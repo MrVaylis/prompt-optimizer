@@ -60,6 +60,7 @@ import {
   DEFAULT_CONTEXT_MODE
 } from '@prompt-optimizer/core';
 import type { AppServices } from '../../types/services';
+import { createApiActivityJournal } from '../../services/api-activity';
 import { scheduleImageStorageGc } from '../../stores/session/imageStorageMaintenance'
 import {
   attachFavoriteAssetGc,
@@ -102,6 +103,7 @@ export function useAppInitializer(): {
   startupRepairReport: Ref<StartupRepairReport | null>;
 } {
   const services = shallowRef<AppServices | null>(null);
+  const apiActivity = createApiActivityJournal();
   const isInitializing = ref(true);
   const error = ref<Error | null>(null);
   const startupRepairReport = ref<StartupRepairReport | null>(null);
@@ -245,7 +247,8 @@ export function useAppInitializer(): {
           historyManager,
           dataManager,
           llmService,
-          promptService,
+          promptService: apiActivity.observePromptService(promptService),
+          apiActivity: apiActivity.journal,
           templateLanguageService, // 使用代理而不是null
           preferenceService, // 使用从core包导入的ElectronPreferenceServiceProxy
           compareService, // 直接使用，无需代理
@@ -258,7 +261,7 @@ export function useAppInitializer(): {
           imageAdapterRegistry: imageAdapterRegistryInstance,
           imageStorageService, // 🆕 图像存储服务
           favoriteImageStorageService,
-          evaluationService, // 🆕 评估服务
+          evaluationService: apiActivity.observeEvaluationService(evaluationService), // 🆕 评估服务
           variableExtractionService, // 🆕 变量提取服务
           variableValueGenerationService, // 🆕 变量值生成服务
         };
@@ -501,7 +504,8 @@ export function useAppInitializer(): {
           dataManager,
           browserBridge,
           llmService,
-          promptService,
+          promptService: apiActivity.observePromptService(promptService),
+          apiActivity: apiActivity.journal,
           templateLanguageService: languageService,
           preferenceService, // 使用从core包导入的PreferenceService
           compareService, // 直接使用
@@ -514,7 +518,7 @@ export function useAppInitializer(): {
           imageAdapterRegistry: imageAdapterRegistryInstance,
           imageStorageService, // 🆕 图像存储服务
           favoriteImageStorageService,
-          evaluationService, // 🆕 评估服务
+          evaluationService: apiActivity.observeEvaluationService(evaluationService), // 🆕 评估服务
           variableExtractionService, // 🆕 变量提取服务
           variableValueGenerationService, // 🆕 变量值生成服务
         };

@@ -84,6 +84,7 @@
                     <!-- - /pro/variable → ContextUserWorkspace -->
                     <!-- - /image/text2image → ImageText2ImageWorkspace -->
                     <!-- - /image/image2image → ImageImage2ImageWorkspace -->
+                    <ApiActivityJournal v-if="services.apiActivity" :journal="services.apiActivity" />
                     <RouterView v-slot="{ Component, route: viewRoute }">
                         <component
                             :is="Component"
@@ -254,6 +255,7 @@ import {
     nextTick,
 } from "vue";
 import { RouterView } from "vue-router";
+import ApiActivityJournal from "../common/ApiActivityJournal.vue";
 import { setLucideProps } from '@lucide/vue';
 import { createProductResourceHandler, startDesktopResourceWorker } from '../../utils/desktop-resource-worker';
 import { initDesktopWindowChrome } from '../../utils/desktop-window-chrome';

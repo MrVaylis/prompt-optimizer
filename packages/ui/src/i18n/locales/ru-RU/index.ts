@@ -1,3 +1,4 @@
+import apiActivity from './apiActivity'
 import arena from './arena'
 import browserBridge from './browserBridge'
 import workspace from './workspace'
@@ -13,6 +14,7 @@ import errors from './errors'
 import video from './video'
 
 const messages = {
+  ...apiActivity,
   ...browserBridge,
   ...arena,
   ...workspace,

@@ -1,4 +1,5 @@
 import { type Ref } from 'vue'
+import type { ApiActivityJournal } from '../services/api-activity'
 
 import type {
   IModelManager,
@@ -35,6 +36,7 @@ export interface AppServices {
   browserBridge?: BrowserBridgeHost;
   llmService: ILLMService;
   promptService: IPromptService;
+  apiActivity?: ApiActivityJournal;
   templateLanguageService: ITemplateLanguageService;
   preferenceService: IPreferenceService;
   compareService: ICompareService;

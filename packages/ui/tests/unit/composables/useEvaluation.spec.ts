@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import { flushPromises } from '@vue/test-utils'
 
-import { useEvaluation } from '../../../src/composables/prompt/useEvaluation'
+import { evaluationTargetFingerprint, useEvaluation } from '../../../src/composables/prompt/useEvaluation'
 import { resetFunctionModelManagerSingleton, useFunctionModelManager } from '../../../src/composables/model/useFunctionModelManager'
 import { FUNCTION_MODEL_KEYS } from '@prompt-optimizer/core'
 import type { AppServices } from '../../../src/types/services'
@@ -69,6 +69,35 @@ describe('useEvaluation model selection', () => {
     selectedLocale.value = 'zh-CN'
     await evaluation.evaluatePromptOnly({ target: { workspacePrompt: 'An English prompt' } })
     expect(evaluateStream.mock.calls[1][0].responseLocale).toBe('zh-CN')
+  })
+
+  it('binds auto-analysis to its exact completed target and ignores a replaced callback', async () => {
+    const pending: { handlers: any; finish: () => void }[] = []
+    const evaluateStream = vi.fn((_request, handlers) => new Promise<void>(resolve => {
+      pending.push({ handlers, finish: resolve })
+    }))
+    const evaluation = useEvaluation(createServices(evaluateStream), {
+      functionMode: ref('basic'), subMode: ref('user'),
+    })
+    const stale = vi.fn(), accepted = vi.fn()
+    const old = evaluation.evaluatePromptOnly({ target: { workspacePrompt: 'old' }, openPanel: false, onResult: stale })
+    await flushPromises()
+    evaluation.clearResult('prompt-only')
+    const next = evaluation.evaluatePromptOnly({ target: { workspacePrompt: 'new\n' }, openPanel: false, onResult: accepted })
+    await flushPromises()
+    pending[0].handlers.onComplete({ summary: 'stale' })
+    pending[0].finish()
+    await old
+    expect(stale).not.toHaveBeenCalled()
+    pending[1].handlers.onComplete({ summary: 'accepted' })
+    pending[1].finish()
+    await next
+    expect(accepted).toHaveBeenCalledOnce()
+    expect(evaluation.state['prompt-only'].targetFingerprint).toBe(evaluationTargetFingerprint('new\n'))
+    expect(evaluation.state['prompt-only'].targetFingerprint).not.toBe(evaluationTargetFingerprint('new'))
+    expect(evaluation.isPanelVisible.value).toBe(false)
+    evaluation.clearResult('prompt-only')
+    expect(evaluation.state['prompt-only'].targetFingerprint).toBeUndefined()
   })
 
   it.each(['complete', 'error', 'reject'])('ignores stale %s callbacks after clearing and restarting evaluation', async (outcome) => {

@@ -21,6 +21,10 @@ import {
   type CompareJudgementRecord,
 } from './compareResultMetadata'
 import type { AppServices } from '../../types/services'
+import { hashText } from '@prompt-optimizer/core'
+
+export const evaluationTargetFingerprint = (workspacePrompt: string, iterateRequirement?: string): string =>
+  hashText(JSON.stringify([workspacePrompt, iterateRequirement ?? null]))
 import type {
   EvaluationType,
   EvaluationResponse,
@@ -47,6 +51,7 @@ export type ScoreLevel = 'excellent' | 'good' | 'acceptable' | 'poor' | 'very-po
  */
 export interface SingleEvaluationState {
   outputRecord?: OutputRecord
+  targetFingerprint?: string
   isEvaluating: boolean
   result: EvaluationResponse | null
   streamContent: string
@@ -138,6 +143,8 @@ export interface UseEvaluationReturn {
     target: EvaluationTarget
     focus?: string
     variables?: Record<string, string>
+    openPanel?: boolean
+    onResult?: (result: EvaluationResponse) => void
   }) => Promise<void>
   evaluatePromptIterate: (params: {
     target: EvaluationTarget
@@ -294,7 +301,7 @@ export function useEvaluation(
   const executeEvaluation = async (
     type: EvaluationType,
     request: EvaluationRequest,
-    options: { variantId?: string; openPanel?: boolean } = {}
+    options: { variantId?: string; openPanel?: boolean; onResult?: (result: EvaluationResponse) => void } = {}
   ): Promise<void> => {
     const evaluationService = services.value?.evaluationService
     if (!evaluationService) {
@@ -311,6 +318,7 @@ export function useEvaluation(
     const isCurrentRequest = () => activeRequests.get(targetState) === requestId && targetState.isEvaluating
     targetState.isEvaluating = true
     targetState.result = null
+    targetState.targetFingerprint = undefined
     targetState.streamContent = ''
     targetState.error = null
     const outputRecord: OutputRecord = { result: '', reasoning: '' }
@@ -341,8 +349,15 @@ export function useEvaluation(
         onComplete: (result: EvaluationResponse) => {
           if (!isCurrentRequest()) return
           stream.finish()
+          if (request.type === 'prompt-only' || request.type === 'prompt-iterate') {
+            targetState.targetFingerprint = evaluationTargetFingerprint(
+              request.target.workspacePrompt,
+              request.type === 'prompt-iterate' ? request.iterateRequirement : undefined,
+            )
+          }
           targetState.result = result
           targetState.isEvaluating = false
+          if (activeRequests.get(targetState) === requestId) options.onResult?.(result)
         },
         onError: (error: Error) => {
           if (!isCurrentRequest()) return
@@ -417,6 +432,8 @@ export function useEvaluation(
     target: EvaluationTarget
     focus?: string
     variables?: Record<string, string>
+    openPanel?: boolean
+    onResult?: (result: EvaluationResponse) => void
   }): Promise<void> => {
     const request: PromptOnlyEvaluationRequest = {
       type: 'prompt-only',
@@ -435,7 +452,7 @@ export function useEvaluation(
           }
         : undefined,
     }
-    await executeEvaluation('prompt-only', request)
+    await executeEvaluation('prompt-only', request, { openPanel: params.openPanel, onResult: params.onResult })
   }
 
   const evaluatePromptIterate = async (params: {
@@ -474,6 +491,7 @@ export function useEvaluation(
     activeRequests.delete(targetState)
     targetState.isEvaluating = false
     targetState.result = null
+    targetState.targetFingerprint = undefined
     targetState.streamContent = ''
     targetState.error = null
 

@@ -78,7 +78,7 @@ export interface UseEvaluationHandlerReturn {
   evaluation: UseEvaluationReturn
   handleEvaluate: (
     type: EvaluationType,
-    options?: { userFeedback?: string; variantId?: string }
+    options?: { userFeedback?: string; variantId?: string; openPanel?: boolean }
   ) => Promise<void>
   handleEvaluateWithFeedback: (
     type: EvaluationType,
@@ -331,7 +331,7 @@ export function useEvaluationHandler(
 
   const handleEvaluate = async (
     type: EvaluationType,
-    options?: { userFeedback?: string; variantId?: string }
+    options?: { userFeedback?: string; variantId?: string; openPanel?: boolean }
   ): Promise<void> => {
     const focus = options?.userFeedback?.trim() || ''
     const evaluationContext = proContext?.value
@@ -400,6 +400,7 @@ export function useEvaluationHandler(
         target: analysisTarget,
         focus: focus || undefined,
         variables: promptAnalysisVariables,
+        ...(options?.openPanel !== undefined ? { openPanel: options.openPanel } : {}),
       })
       return
     }

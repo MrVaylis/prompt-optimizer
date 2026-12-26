@@ -301,6 +301,7 @@ import { NButton, NText, NInput, NFlex, NSpace, NIcon, NSelect } from "naive-ui"
 import { useConfirmDialog } from '../composables/ui/useConfirmDialog';
 import { useToast } from '../composables/ui/useToast';
 import { useEvaluationContextOptional } from '../composables/prompt/useEvaluationContext';
+import { evaluationTargetFingerprint } from '../composables/prompt/useEvaluation';
 import { useProContextOptional } from '../composables/prompt/useProContext';
 import TemplateSelect from "./TemplateSelect.vue";
 import Modal from "./Modal.vue";
@@ -510,6 +511,15 @@ const buildEvaluationFingerprint = (
 const isEvaluationStale = computed(() => {
     if (!hasEvaluationResult.value) return false;
 
+    const completedTarget = evaluation?.state[evaluationType.value].targetFingerprint;
+    if (completedTarget) {
+        const requirement = evaluationType.value === 'prompt-iterate'
+            ? currentIterationNote.value.trim()
+            : undefined;
+        return completedTarget !== evaluationTargetFingerprint(props.optimizedPrompt || '', requirement);
+    }
+
+    // Legacy persisted evaluations lack request-target metadata.
     const storedFingerprint =
         evaluationType.value === "prompt-iterate"
             ? promptIterateEvaluationFingerprint.value

@@ -276,6 +276,23 @@ describe('OutputDisplayCore copy and open action', () => {
     expect(wrapper.emitted('copy')).toEqual([[expect.any(String), 'content']])
   })
 
+  it('copies the exact selected raw Markdown from preview, source, compare and menu', async () => {
+    const source = '\r\n  # Current\r\n\r\n| key | value |\r\n|---|---|\r\n| A | B |\r\n\r\n```js\r\nx()\r\n```\r\n  '
+    const wrapper = mountOutputDisplayCore('Previous')
+    try {
+      await wrapper.setProps({ content: source, originalContent: 'Original', enabledActions: ['copy', 'diff'] })
+      for (const selector of ['[data-testid="output-view-preview"]', '[data-testid="output-view-source"]', '.output-view-modes button:last-child']) {
+        await wrapper.get(selector).trigger('click')
+        await wrapper.get('[data-testid="output-copy-action"]').trigger('click')
+        expect(copyTextMock).toHaveBeenLastCalledWith(source)
+      }
+      await selectCopyAction(wrapper, 'copy')
+      expect(copyTextMock).toHaveBeenLastCalledWith(source)
+      await wrapper.setProps({ content: '' })
+      expect(wrapper.get('[data-testid="output-copy-action"]').attributes('disabled')).toBeDefined()
+    } finally { wrapper.unmount() }
+  })
+
   it('unifies Markdown and HTML preview, preserves source copying and offers only two base views', async () => {
     const source = 'Explanation\n```html\n<html><body><button>Run</button></body></html>\n```\nAfter'
     const wrapper = mountOutputDisplayCore(source)

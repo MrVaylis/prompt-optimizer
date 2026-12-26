@@ -661,6 +661,7 @@ const activeCopyActionTitle = computed(() => {
 const copyActionOptions = computed<DropdownOption[]>(() =>
   COPY_OPEN_ACTIONS.map((action) => ({
     key: action.id,
+    disabled: !hasContent.value,
     label: action.id === 'copy'
       ? t('copyOpen.copyOnly')
       : t('copyOpen.copyAndOpen', { platform: getCopyActionPlatformLabel(action.id) }),
@@ -690,7 +691,7 @@ const copyDisplayText = async (
   textToCopy: string,
   emitType: 'content' | 'reasoning' | 'all',
 ): Promise<boolean> => {
-  if (!textToCopy) return false
+  if (!textToCopy.trim()) return false
 
   try {
     await copyText(textToCopy)
@@ -704,7 +705,7 @@ const copyDisplayText = async (
 }
 
 const handlePrimaryCopyAction = async () => {
-  const textToCopy = readCurrentContent().trim()
+  const textToCopy = readCurrentContent()
   const copied = await copyDisplayText(textToCopy, 'content')
   if (!copied || activeCopyActionId.value === DEFAULT_COPY_OPEN_ACTION_ID) return
 
@@ -724,7 +725,7 @@ const handlePrimaryCopyAction = async () => {
 
 const handleCopyActionSelect = async (key: string | number) => {
   const selected = COPY_OPEN_ACTIONS.find((action) => action.id === key)
-  if (!selected) return
+  if (!selected || !hasContent.value) return
 
   activeCopyActionId.value = selected.id
   writeCopyOpenActionToSession(copyActionWorkspacePath.value, selected.id)

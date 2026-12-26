@@ -23,8 +23,7 @@ export function useClipboard(): ClipboardHooks {
   
   // 检查浏览器支持
   const isSupported = !!(
-    typeof navigator?.clipboard?.writeText === 'function' && 
-    typeof navigator?.clipboard?.readText === 'function'
+    typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function'
   )
   
   /**
@@ -54,7 +53,7 @@ export function useClipboard(): ClipboardHooks {
    * 从剪贴板读取文本
    */
   const readText = async (): Promise<string> => {
-    if (!isSupported) {
+    if (typeof navigator === 'undefined' || typeof navigator.clipboard?.readText !== 'function') {
       throw new Error('Clipboard API not supported')
     }
     

@@ -54,7 +54,7 @@ import {
   EvaluationExecutionError,
   EvaluationParseError,
 } from './errors';
-import { weightedDesignOverall } from './design-score';
+import { selectDesignScore } from './design-score';
 import { extractCodeFences } from '../../utils/json-response';
 import { parseStructuredJson } from '../../utils/structured-llm';
 
@@ -3226,17 +3226,8 @@ export class EvaluationService implements IEvaluationService {
       }
     }
 
-    const weighted = isTextDesign ? weightedDesignOverall(scoreRaw?.dimensions) : undefined;
-    const scoringMetadata: NonNullable<EvaluationResponse['metadata']> = {};
-    if (isTextDesign) {
-      scoringMetadata.overallSource = weighted !== undefined
-        ? 'weighted-dimensions'
-        : overall !== null ? 'model-reported' : 'dimension-mean';
-      if (weighted !== undefined && Number.isFinite(scoreRaw?.overall)) {
-        scoringMetadata.modelOverall = scoreRaw.overall;
-      }
-    }
-    if (weighted !== undefined) overall = weighted;
+    const selected = selectDesignScore(isTextDesign, scoreRaw, overall);
+    overall = selected.overall;
 
     // 如果 overall 缺失，但维度存在，则按平均分计算。
     if (overall === null && dimensions.length > 0) {
@@ -3294,7 +3285,7 @@ export class EvaluationService implements IEvaluationService {
       ...(parsedCompareMode ? { compareMode: parsedCompareMode } : {}),
       ...(parsedCompareStopSignals ? { compareStopSignals: parsedCompareStopSignals } : {}),
       ...metadata,
-      ...scoringMetadata,
+      ...selected.metadata,
       ...(parsedCompareJudgements ? { compareJudgements: parsedCompareJudgements } : {}),
     };
     const derivedCompareStopSignals = this.deriveCompareStopSignalsFromJudgements(

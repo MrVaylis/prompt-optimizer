@@ -1,3 +1,5 @@
+import type { EvaluationResponse } from './types';
+
 const weights = new Map<string, number>([
   ['goalClarity', 2],
   ['instructionCompleteness', 2],
@@ -49,4 +51,22 @@ export function weightedDesignOverall(dimensions: unknown): number | undefined {
     totalWeight += weight;
   }
   return Math.round(total / totalWeight);
+}
+
+/** Preserve the origin of a score independently of the response parser. */
+export function selectDesignScore(isTextDesign: boolean, raw: unknown, reported: number | null): {
+  overall: number | null;
+  metadata: Pick<NonNullable<EvaluationResponse['metadata']>, 'overallSource' | 'modelOverall'>;
+} {
+  if (!isTextDesign) return { overall: reported, metadata: {} };
+  const record = isRecord(raw) ? raw : undefined;
+  const weighted = weightedDesignOverall(record?.dimensions);
+  if (weighted === undefined) {
+    return { overall: reported, metadata: { overallSource: reported === null ? 'dimension-mean' : 'model-reported' } };
+  }
+  const original = record?.overall;
+  return { overall: weighted, metadata: {
+    overallSource: 'weighted-dimensions',
+    ...(typeof original === 'number' && Number.isFinite(original) ? { modelOverall: original } : {}),
+  } };
 }

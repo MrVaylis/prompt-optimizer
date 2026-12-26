@@ -1,4 +1,4 @@
-import MarkdownIt from 'markdown-it'
+import MarkdownIt, { type Env } from 'markdown-it'
 import markdownItCjkFriendly from 'markdown-it-cjk-friendly'
 import hljs from 'highlight.js/lib/common'
 import { diffWords } from 'diff'
@@ -22,13 +22,17 @@ const options = {
 const parser = new MarkdownIt(options).use(markdownItCjkFriendly)
 const previewParser = new MarkdownIt({ ...options, html: true }).use(markdownItCjkFriendly)
 type PreviewEnvironment = { previews: HtmlPreviewBlock[]; lines: string[] }
+function isPreviewEnvironment(env: Env | undefined): env is PreviewEnvironment {
+  return !!env && Array.isArray(env.lines) && Array.isArray(env.previews)
+}
 const previewSlot = (html: string, env: PreviewEnvironment) => {
   const id = env.previews.length
   env.previews.push({ id, html })
   return `<div data-html-preview-slot="${id}"></div>\n`
 }
 const defaultFence = previewParser.renderer.rules.fence!
-previewParser.renderer.rules.fence = (tokens, index, renderOptions, env: PreviewEnvironment, renderer) => {
+previewParser.renderer.rules.fence = (tokens, index, renderOptions, env, renderer) => {
+  if (!isPreviewEnvironment(env)) return defaultFence(tokens, index, renderOptions, env, renderer)
   const token = tokens[index]!
   const language = token.info.trim().split(/\s+/u)[0]?.toLowerCase()
   const lastLine = env.lines[(token.map?.[1] ?? 0) - 1]?.trim().replace(/^(?:>\s*)+/u, '') ?? ''
@@ -36,9 +40,9 @@ previewParser.renderer.rules.fence = (tokens, index, renderOptions, env: Preview
   return (language === 'html' || language === 'html5' || (language === 'svg' && isSvgDocument(token.content))) && closed
     ? previewSlot(token.content, env) : defaultFence(tokens, index, renderOptions, env, renderer)
 }
-previewParser.renderer.rules.html_block = (tokens, index, _options, env: PreviewEnvironment) => {
+previewParser.renderer.rules.html_block = (tokens, index, _options, env) => {
   const source = tokens[index]!.content
-  return extractHtmlCandidate(source) ? previewSlot(source, env) : `<pre><code>${previewParser.utils.escapeHtml(source)}</code></pre>\n`
+  return isPreviewEnvironment(env) && extractHtmlCandidate(source) ? previewSlot(source, env) : `<pre><code>${previewParser.utils.escapeHtml(source)}</code></pre>\n`
 }
 // Keep small inline formatting; attributes and executable markup stay out of
 // the host. Complete HTML blocks use an isolated browsing context instead.

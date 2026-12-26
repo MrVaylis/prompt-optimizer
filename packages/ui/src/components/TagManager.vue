@@ -48,7 +48,7 @@
                 {{ t('favorites.manager.tagManager.useCount') }} · {{ tag.count }}
               </n-text>
             </button>
-            <n-dropdown trigger="click" :options="mobileActions" @select="handleMobileAction($event, tag)">
+            <n-dropdown trigger="click" :options="mobileActions" @select="(key: string | number) => handleMobileAction(key, tag)">
               <n-button quaternary size="small" class="tag-manager__menu" :aria-label="`${t('favorites.manager.tagManager.actions')}: ${tag.name}`">
                 <template #icon><n-icon><DotsVertical /></n-icon></template>
               </n-button>

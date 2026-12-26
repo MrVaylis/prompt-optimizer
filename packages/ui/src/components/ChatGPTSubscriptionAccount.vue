@@ -11,7 +11,7 @@
     <NButton v-else size="small" quaternary :disabled="!!busy" :loading="busy === 'refresh'" @click="emit('action', 'refresh')">
       {{ t('chatgptSubscription.refresh') }}
     </NButton>
-    <NDropdown trigger="click" :options="accountActions" @select="emit('action', $event)">
+    <NDropdown trigger="click" :options="accountActions" @select="selectAccountAction">
       <NButton size="small" circle quaternary :disabled="!!busy" :aria-label="t('modelManager.provider.more')">
         <template #icon><Ellipsis :size="17" /></template>
       </NButton>
@@ -42,6 +42,9 @@ const catalogLabel = computed(() => {
   if (!props.state.synced) return t('chatgptSubscription.unsynced')
   return props.state.count ? t('chatgptSubscription.models', { count: props.state.count }) : t('chatgptSubscription.empty')
 })
+function selectAccountAction(key: string | number) {
+  if (key === 'switch' || key === 'manageUsage' || key === 'disconnect') emit('action', key)
+}
 const accountActions = computed(() => [
   { key: 'switch', label: t('chatgptSubscription.switchAccount') },
   { key: 'manageUsage', label: t('chatgptSubscription.usage') },

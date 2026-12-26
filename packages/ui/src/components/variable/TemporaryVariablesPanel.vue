@@ -186,7 +186,7 @@
 
                         <NDropdown
                             :options="getVariableActionOptions(varName)"
-                            @select="(key) => handleVariableActionSelect(varName, key)"
+                            @select="(key: string | number) => handleVariableActionSelect(varName, key)"
                         >
                             <NButton
                                 size="small"

@@ -88,7 +88,7 @@
 <script setup lang="ts">
 import { computed, h, inject, onMounted, onUnmounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useElementSize, useTimestamp } from '@vueuse/core'
+import { useElementSize, useIntervalFn, useTimestamp } from '@vueuse/core'
 import { NAlert, NButton, NCard, NText } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
 import { buildPromptExecutionContext, checkVideoInputCompatibility, getVideoModelSpec, listVideoModelPresets, MAX_STORED_VIDEO_REFERENCES,
@@ -372,7 +372,7 @@ const confirmRuns = async (ids: readonly VideoVariantId[]) => {
   } catch (e) { toast.error(message(e)) } finally { confirming.value = false }
 }
 
-const now = useTimestamp({ interval: 1000 })
+const now = useTimestamp({ scheduler: update => useIntervalFn(update, 1000) })
 const pollError = (run: VideoRun) => {
   const error = session.pollErrors.get(videoRunKey(run))
   return error === undefined ? undefined : message(error)

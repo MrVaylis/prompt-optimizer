@@ -55,6 +55,7 @@ import {
   EvaluationParseError,
 } from './errors';
 import { selectDesignScore } from './design-score';
+import { localizeEvaluationResponse } from './response-language';
 import { extractCodeFences } from '../../utils/json-response';
 import { parseStructuredJson } from '../../utils/structured-llm';
 
@@ -287,7 +288,9 @@ export class EvaluationService implements IEvaluationService {
 
     const template = await this.getEvaluationTemplate(request.type, request.mode);
     const context = this.buildTemplateContext(request, normalizedCompare);
-    const messages = TemplateProcessor.processTemplate(template, context);
+    const messages = localizeEvaluationResponse(
+      TemplateProcessor.processTemplate(template, context), request.responseLocale
+    );
 
     const startTime = Date.now();
     try {
@@ -376,7 +379,9 @@ export class EvaluationService implements IEvaluationService {
     }
 
     const context = this.buildTemplateContext(request, normalizedCompare);
-    const messages = TemplateProcessor.processTemplate(template, context);
+    const messages = localizeEvaluationResponse(
+      TemplateProcessor.processTemplate(template, context), request.responseLocale
+    );
     const startTime = Date.now();
 
     if (this.shouldUseMultimodalEvaluation(request)) {
@@ -2185,7 +2190,7 @@ export class EvaluationService implements IEvaluationService {
         subject
       );
       const synthesisResult = await this.llmService.sendMessage(
-        synthesisMessages,
+        localizeEvaluationResponse(synthesisMessages, request.responseLocale),
         request.evaluationModelKey
       );
       const duration = Date.now() - startTime;
@@ -2240,7 +2245,7 @@ export class EvaluationService implements IEvaluationService {
       );
 
       let fullContent = '';
-      await this.llmService.sendMessageStream(synthesisMessages, request.evaluationModelKey, {
+      await this.llmService.sendMessageStream(localizeEvaluationResponse(synthesisMessages, request.responseLocale), request.evaluationModelKey, {
         signal: callbacks.signal,
       onToken: (token) => {
           fullContent += token;
@@ -2300,7 +2305,9 @@ export class EvaluationService implements IEvaluationService {
         planItem,
         language
       );
-      const judgeContent = await this.llmService.sendMessage(messages, request.evaluationModelKey);
+      const judgeContent = await this.llmService.sendMessage(
+        localizeEvaluationResponse(messages, request.responseLocale), request.evaluationModelKey
+      );
       const parsed = this.parseStructuredCompareJudgeResult(judgeContent, planItem);
       onProgress?.(
         language === 'en'

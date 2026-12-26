@@ -364,6 +364,8 @@ export interface EvaluationRequestBase {
   evaluationModelKey: string;
   /** 可选：自定义变量 */
   variables?: Record<string, string>;
+  /** Locale of the requested human-readable evaluation, independent of the prompt. */
+  responseLocale?: string;
   /** 评估模式配置（必填） */
   mode: EvaluationModeConfig;
   /** 聚焦说明（最高优先级） */

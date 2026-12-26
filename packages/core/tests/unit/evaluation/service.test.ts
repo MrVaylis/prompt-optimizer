@@ -425,6 +425,52 @@ describe('EvaluationService', () => {
     })
   })
 
+  describe('evaluation response locale', () => {
+    it.each([
+      createPromptOnlyRequest(),
+      createPromptIterateRequest(),
+      createResultRequest(),
+      createCompareRequest(),
+    ])('requests Russian explanations without altering $type evidence or patches', async request => {
+      const original = JSON.parse(mockEvaluationResult)
+      await evaluationService.evaluate(request)
+      const [legacyMessages] = mockLLMService.sendMessage.mock.calls[0]
+      const response = await evaluationService.evaluate({ ...request, responseLocale: 'ru-RU' })
+      const [russianMessages] = mockLLMService.sendMessage.mock.calls[1]
+      expect(russianMessages[0].role).toBe('system')
+      expect(russianMessages[0].content).toContain(legacyMessages[0].content)
+      expect(russianMessages[0].content).toContain('пиши все пояснения оценки по-русски')
+      expect(russianMessages[0].content).toContain('patchPlan[].oldText воспроизводи дословно')
+      expect(russianMessages[0].content).toContain('сохраняй требуемый язык редактируемого промпта')
+      expect(russianMessages.slice(1)).toEqual(legacyMessages.slice(1))
+      expect(response.score.overall).toBe(original.score.overall)
+      if (request.type === 'prompt-only' || request.type === 'prompt-iterate') {
+        expect(response.patchPlan).toEqual(original.patchPlan)
+      }
+      await evaluationService.evaluate({ ...request, responseLocale: 'zh-CN' })
+      expect(mockLLMService.sendMessage.mock.calls[2][0]).toEqual(legacyMessages)
+    })
+
+    it('passes the same locale to streaming requests and parses the original JSON contract', async () => {
+      const onComplete = vi.fn(), onError = vi.fn()
+      const russian = JSON.stringify({ ...JSON.parse(mockEvaluationResult), summary: 'Уточните результат.', improvements: ['Добавьте формат результата.'] })
+      mockLLMService.sendMessageStream.mockImplementation(async (_messages: unknown, _model: unknown, handlers: any) => {
+        handlers.onToken(russian)
+        handlers.onComplete()
+      })
+      await evaluationService.evaluateStream(createPromptOnlyRequest({ responseLocale: 'ru-RU' }), {
+        onToken: vi.fn(), onComplete, onError,
+      })
+      expect(mockLLMService.sendMessageStream.mock.calls[0][0][0].content).toContain('Язык ответа (ru-RU)')
+      expect(onError).not.toHaveBeenCalled()
+      expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({
+        summary: 'Уточните результат.',
+        improvements: ['Добавьте формат результата.'],
+        patchPlan: JSON.parse(mockEvaluationResult).patchPlan,
+      }))
+    })
+  })
+
   describe('prompt design scoring', () => {
     const strongCore = {
       goalClarity: 100, instructionCompleteness: 100, structuralExecutability: 100,

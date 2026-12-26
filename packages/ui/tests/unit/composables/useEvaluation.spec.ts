@@ -7,6 +7,8 @@ import { resetFunctionModelManagerSingleton, useFunctionModelManager } from '../
 import { FUNCTION_MODEL_KEYS } from '@prompt-optimizer/core'
 import type { AppServices } from '../../../src/types/services'
 
+const selectedLocale = ref('zh-CN')
+
 const toast = {
   error: vi.fn(),
 }
@@ -36,7 +38,7 @@ vi.mock('vue-i18n', async (importOriginal) => {
     ...actual,
     useI18n: () => ({
       t: (key: string) => key,
-      locale: ref('zh-CN'),
+      locale: selectedLocale,
     }),
   }
 })
@@ -45,10 +47,28 @@ describe('useEvaluation model selection', () => {
   beforeEach(() => {
     resetFunctionModelManagerSingleton()
     toast.error.mockReset()
+    selectedLocale.value = 'zh-CN'
   })
 
   afterEach(() => {
     resetFunctionModelManagerSingleton()
+  })
+
+  it('passes the current interface locale independently of prompt/template language', async () => {
+    const evaluateStream = vi.fn(async (_request, handlers) => handlers.onComplete({ summary: 'done' }))
+    const evaluation = useEvaluation(createServices(evaluateStream), {
+      functionMode: ref('basic'), subMode: ref('user'), language: ref('en'),
+    })
+    selectedLocale.value = 'ru-RU'
+    await evaluation.evaluatePromptOnly({ target: { workspacePrompt: 'An English prompt' } })
+    expect(evaluateStream.mock.calls[0][0]).toMatchObject({
+      responseLocale: 'ru-RU',
+      variables: { language: 'en' },
+      target: { workspacePrompt: 'An English prompt' },
+    })
+    selectedLocale.value = 'zh-CN'
+    await evaluation.evaluatePromptOnly({ target: { workspacePrompt: 'An English prompt' } })
+    expect(evaluateStream.mock.calls[1][0].responseLocale).toBe('zh-CN')
   })
 
   it.each(['complete', 'error', 'reject'])('ignores stale %s callbacks after clearing and restarting evaluation', async (outcome) => {

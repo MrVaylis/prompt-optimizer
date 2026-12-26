@@ -843,11 +843,12 @@ describe('Result/compare evaluation evidence behavior', () => {
     expect(promptText).toContain('第一条 improvement 必须先处理它')
   })
 
-  it('structured compare runs pairwise judges before synthesis when compare hints provide usable roles', async () => {
+  it.each([undefined, 'ru-RU'])('structured compare runs pairwise judges before synthesis for locale %s', async responseLocale => {
     const { llm, modelKey, service } = createService()
 
     const request: CompareEvaluationRequest = {
       type: 'compare',
+      responseLocale,
       evaluationModelKey: modelKey,
       mode: { functionMode: 'basic', subMode: 'system' },
       target: {
@@ -912,6 +913,9 @@ describe('Result/compare evaluation evidence behavior', () => {
     await service.evaluate(request)
 
     expect(llm.sendMessageCalls).toHaveLength(3)
+    for (const messages of llm.sendMessageCalls) {
+      expect(messages[0].content.includes('Язык ответа (ru-RU)')).toBe(responseLocale === 'ru-RU')
+    }
 
     const firstJudgePrompt = llm.sendMessageCalls[0].map((message) => message.content).join('\n\n')
     expect(firstJudgePrompt).toContain('# Role: 结构化对比成对判断专家')

@@ -330,6 +330,7 @@ export function useEvaluation(
       if (!isCurrentRequest()) return
       await evaluationService.evaluateStream({
         ...request,
+        responseLocale: locale.value,
         evaluationModelKey,
       }, {
         signal: stream.signal,

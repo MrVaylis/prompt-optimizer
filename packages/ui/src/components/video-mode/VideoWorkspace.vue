@@ -159,7 +159,7 @@ const session = useVideoCreateSession()
 const state = computed(() => session.state)
 const toast = useToast()
 const dialog = useConfirmDialog()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const openModels = inject<(tab: 'text', id?: string) => void>('openModelManager', () => {})
 const openTemplates = inject<(type: TemplateType) => void>('openTemplateManager', () => {})
 const saveFavorite = inject<(data: SaveFavoriteData) => void>('handleSaveFavorite')
@@ -459,7 +459,7 @@ const evaluate = async () => {
   const s = state.value, prompt = s.optimizedPrompt
   try {
     const result = await service.evaluate({ type: 'prompt-only', mode: { functionMode: 'video', subMode: 'create' },
-      target: { workspacePrompt: prompt, referencePrompt: s.originalPrompt }, evaluationModelKey: s.selectedTextModelKey })
+      target: { workspacePrompt: prompt, referencePrompt: s.originalPrompt }, evaluationModelKey: s.selectedTextModelKey, responseLocale: locale.value })
     s.evaluation = { prompt, text: [`${result.score.overall}/100 · ${result.summary}`, ...result.improvements].join('\n') }
     showEvaluation.value = !!currentEvaluation.value
   } catch (e) { report(e) } finally { evaluating.value = false }

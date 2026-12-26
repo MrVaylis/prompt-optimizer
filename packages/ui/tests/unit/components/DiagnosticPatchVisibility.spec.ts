@@ -128,6 +128,22 @@ describe('diagnostic visibility in drawer and score popover', () => {
     } finally { wrapper.unmount() }
   })
 
+  it('deduplicates legacy plan entries in both views and removes the entire group after one apply', async () => {
+    const { wrapper, result, first, second, missing, labels, click, history } = mountWorkspace()
+    try {
+      result.value = { ...result.value, patchPlan:[first, {...first}, {...first, occurrence: undefined},
+        {...first, instruction:'dup'}, {...first}, second, missing] }
+      await nextTick()
+      expect(labels('drawer')).toEqual([first.instruction,second.instruction,missing.instruction])
+      expect(labels('hover')).toEqual([first.instruction,second.instruction,missing.instruction])
+      await click('drawer', second.instruction)
+      await click('hover', first.instruction)
+      expect(history.text).toBe('первое | второе')
+      expect(labels('drawer')).toEqual([missing.instruction])
+      expect(labels('hover')).toEqual([missing.instruction])
+    } finally { wrapper.unmount() }
+  })
+
   it('removes the empty diagnosis section after its final successful patch', async () => {
     const { wrapper, result, labels, click, first, history } = mountWorkspace()
     try {

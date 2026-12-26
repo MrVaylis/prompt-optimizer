@@ -656,6 +656,7 @@ const messages = {
       "noFindings": "未發現問題",
       "noPatchPlan": "無修復計畫",
       "applyFix": "應用修復",
+      "occurrence": "第 {occurrence} 處匹配",
       "replaceNow": "立即替換",
       "invariantsWarning": "受限於不可改變項約束",
       "changeBudgetWarning": "受限於變更預算限制",

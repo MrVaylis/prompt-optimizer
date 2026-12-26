@@ -37,7 +37,7 @@
       <div v-else-if="result || previousDiagnosis.length" class="evaluation-results-body">
         <div v-show="!result" role="status" class="previous-diagnosis-notice" data-testid="previous-diagnosis-notice">{{ t('qualityReview.previousDiagnosis') }}</div>
         <NScrollbar class="evaluation-results">
-          <NSpace vertical :size="16">
+          <div class="evaluation-sections">
             <NAlert
               v-if="stale"
               type="info"
@@ -263,13 +263,14 @@
               :title="t('evaluation.diagnose.title')"
               size="small"
             >
-              <NList>
-                <NListItem v-for="{ operation: op, index } in pendingPatches" :key="index" data-testid="diagnostic-patch-item">
+              <div class="diagnostic-list" role="list">
+                <div v-for="{ operation: op, key } in pendingPatches" :key="key" class="diagnostic-row" role="listitem" data-testid="diagnostic-patch-item">
                   <div class="patch-item">
                     <div class="patch-header">
                       <NTag :type="getOperationType(op.op)" size="tiny">
                         {{ getOperationLabel(op.op) }}
                       </NTag>
+                      <NTag v-if="op.occurrence !== undefined" size="tiny" :bordered="false">{{ t('evaluation.diagnose.occurrence', { occurrence: op.occurrence }) }}</NTag>
                       <NText class="patch-instruction">{{ op.instruction }}</NText>
                     </div>
                     <div class="patch-diff-inline">
@@ -279,8 +280,8 @@
                       {{ t('evaluation.diagnose.replaceNow') }}
                     </NButton>
                   </div>
-                </NListItem>
-              </NList>
+                </div>
+              </div>
             </NCard>
 
             <!-- 改进建议 -->
@@ -321,7 +322,7 @@
                 :disabled="isActionDisabled"
               />
             </NCard>
-          </NSpace>
+          </div>
         </NScrollbar>
       </div>
 
@@ -1122,6 +1123,9 @@ watch(() => props.show, (visible) => {
   width: 100%;
 }
 
+.evaluation-sections { display: flex; flex-direction: column; gap: 16px; }
+.diagnostic-list { display: flex; flex-direction: column; gap: 12px; }
+.diagnostic-row + .diagnostic-row { border-top: 1px solid var(--ui-border); padding-top: 12px; }
 .previous-diagnosis-notice { padding: .8rem 1rem; border: 1px solid var(--ui-border); border-radius: 6px; background: var(--ui-surface-muted); }
 .evaluation-loading {
   display: flex;

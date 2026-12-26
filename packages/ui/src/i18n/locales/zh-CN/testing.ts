@@ -656,6 +656,7 @@ const messages = {
       "noFindings": "未发现问题",
       "noPatchPlan": "无修复计划",
       "applyFix": "应用修复",
+      "occurrence": "第 {occurrence} 处匹配",
       "replaceNow": "立即替换",
       "invariantsWarning": "受限于不可改变项约束",
       "changeBudgetWarning": "受限于变更预算限制",

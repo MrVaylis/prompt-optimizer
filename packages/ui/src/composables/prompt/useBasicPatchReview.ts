@@ -1,5 +1,5 @@
-import { computed, inject, provide, shallowRef, watch, type InjectionKey, type Ref } from 'vue'
-import { applyPatchOperationsToText, type PatchOperation } from '@prompt-optimizer/core'
+import { computed, inject, provide, shallowRef, toRaw, watch, type InjectionKey, type Ref } from 'vue'
+import { applyPatchOperationsToText, diagnosticPatchKey, uniqueDiagnosticPatches, type PatchOperation } from '@prompt-optimizer/core'
 import type { UseEvaluationReturn } from './useEvaluation'
 import type { useBasicWorkspaceLogic } from '../workspaces/useBasicWorkspaceLogic'
 import { useI18n } from 'vue-i18n'
@@ -9,28 +9,39 @@ const kinds = ['prompt-only', 'prompt-iterate'] as const
 type PromptKind = typeof kinds[number]
 const key: InjectionKey<Readonly<Ref<{ type: PromptKind; operations: readonly PatchOperation[] } | undefined>>> = Symbol('previous basic prompt diagnosis')
 export function usePreviousDiagnosis() { return inject(key, computed(() => undefined)) }
-const equal = (a: PatchOperation, b: PatchOperation) => a.op === b.op && a.oldText === b.oldText &&
-  a.newText === b.newText && a.occurrence === b.occurrence
+const sameInstance = (a: PatchOperation, b: PatchOperation) => toRaw(a) === toRaw(b)
 
-// Only carry exact, nonoverlapping operations. If occurrence numbering changed,
-// never silently retarget a replacement to a different identical fragment.
+// Rebase by the original exact range, never by blindly reusing an occurrence
+// number. A sibling occurrence survives if its original span was not touched.
 export function remainingCompatible(before: string, operation: PatchOperation, operations: readonly PatchOperation[]) {
   const change = applyPatchOperationsToText(before, operation)
   if (!change.ok || !change.report.range) return []
   const { from, to } = change.report.range
   const delta = change.text.length - before.length
-  return operations.filter(op => {
-    if (equal(op, operation)) return false
-    const prior = applyPatchOperationsToText(before, op), next = applyPatchOperationsToText(change.text, op)
-    if (!prior.ok || !next.ok || !prior.report.range || !next.report.range) return false
-    const range = prior.report.range, after = next.report.range
-    return (range.to <= from && after.from === range.from && after.to === range.to) ||
-      (range.from >= to && after.from === range.from + delta && after.to === range.to + delta)
-  })
+  return uniqueDiagnosticPatches(operations.flatMap(op => {
+    const prior = applyPatchOperationsToText(before, op)
+    const range = prior.report.range
+    if (!prior.ok || !range) return []
+    const expected = range.to <= from ? range.from : range.from >= to ? range.from + delta : -1
+    if (expected < 0 || !op.oldText) return []
+
+    let occurrence = 1, position = change.text.indexOf(op.oldText)
+    while (position >= 0 && position < expected) {
+      position = change.text.indexOf(op.oldText, position + 1)
+      occurrence++
+    }
+    if (position !== expected) return []
+    // A changed occurrence gets a new identity, so an event queued for the
+    // earlier applied card can never be interpreted as this surviving card.
+    const rebased = occurrence === (op.occurrence ?? 1) ? op : { ...op, occurrence }
+    const verified = applyPatchOperationsToText(change.text, rebased)
+    return verified.ok && verified.report.range?.from === expected &&
+      verified.report.range.to === expected + op.oldText.length ? [rebased] : []
+  }))
 }
 
 export function useBasicPatchReview(logic: ReturnType<typeof useBasicWorkspaceLogic>, evaluation: UseEvaluationReturn,
-  panel: Readonly<Ref<{ recordTextReplacement?: (before: string, after: string, operations?: readonly PatchOperation[]) => void } | null>>,
+  panel: Readonly<Ref<{ recordTextReplacement?: (before: string, after: string, operations?: readonly PatchOperation[]) => void; isPatchApplied?: (operation: PatchOperation) => boolean } | null>>,
   blocked: () => boolean = () => false) {
   const { t } = useI18n(), toast = useToast()
   const snapshot = () => [logic.prompt.value, logic.currentVersionId.value, logic.optimizedPrompt.value] as const
@@ -44,12 +55,19 @@ export function useBasicPatchReview(logic: ReturnType<typeof useBasicWorkspaceLo
   }, { flush: 'sync' })
   const apply = ({ operation }: { operation: PatchOperation }) => {
     if (blocked() || !operation) return
+    const source = kinds.find(kind => evaluation.state[kind].result?.patchPlan?.some(op => sameInstance(op, operation)))
+    const prior = source ? { type: source, operations: evaluation.state[source].result!.patchPlan }
+      : carry.value?.operations.some(op => sameInstance(op, operation)) ? carry.value : undefined
+    const other = [evaluation.state.compare, ...Object.values(evaluation.state.result)]
+      .map(state => state.result?.patchPlan ?? []).find(plan => plan.some(op => sameInstance(op, operation)))
+    const plan = prior?.operations ?? other
+    // Events can arrive from an already removed card, even when its oldText
+    // still exists elsewhere. Only the current receipt's actual object may
+    // initiate an edit; matching text alone is never permission to retarget.
+    if (!plan || plan.some(op => diagnosticPatchKey(op) === diagnosticPatchKey(operation) && panel.value?.isPatchApplied?.(op))) return
     const before = logic.optimizedPrompt.value
     const change = applyPatchOperationsToText(before, operation)
     if (!change.ok) { toast.warning(t('toast.warning.patchApplyFailed')); return }
-    const source = kinds.find(kind => evaluation.state[kind].result?.patchPlan?.some(op => equal(op, operation)))
-    const prior = source ? { type: source, operations: evaluation.state[source].result!.patchPlan }
-      : carry.value?.operations.some(op => equal(op, operation)) ? carry.value : undefined
     const operations = prior ? remainingCompatible(before, operation, prior.operations) : []
     const active = evaluation.state.activeDetail
     const keepOpen = evaluation.isPanelVisible.value && (!active || kinds.some(kind => active.type === kind))

@@ -94,9 +94,10 @@
               <NText depth="2" class="section-title">{{ t('evaluation.diagnose.title') }}</NText>
             </NSpace>
           </template>
-          <NList :show-divider="false" class="compact-list">
-            <NListItem v-for="{ operation: op, index } in pendingPatches" :key="index" class="compact-list-item" data-testid="diagnostic-patch-item">
+          <div class="diagnostic-list" role="list">
+            <div v-for="{ operation: op, key } in pendingPatches" :key="key" class="compact-list-item" role="listitem" data-testid="diagnostic-patch-item">
               <NSpace vertical :size="8" class="full-width">
+                <NText v-if="op.occurrence !== undefined" depth="3">{{ t('evaluation.diagnose.occurrence', { occurrence: op.occurrence }) }}</NText>
                 <NText class="patch-instruction">{{ op.instruction }}</NText>
                 <div class="patch-diff-inline">
                   <InlineDiff :old-text="op.oldText" :new-text="op.newText" />
@@ -111,8 +112,8 @@
                   {{ t('evaluation.diagnose.replaceNow') }}
                 </NButton>
               </NSpace>
-            </NListItem>
-          </NList>
+            </div>
+          </div>
         </NCard>
 
         <!-- 改进建议 -->
@@ -342,6 +343,7 @@ const handleApplyPatch = (operation: PatchOperation) => {
 </script>
 
 <style scoped>
+.diagnostic-list { display: flex; flex-direction: column; gap: 8px; }
 .evaluation-hover-card {
   width: min(360px, calc(100vw - 32px));
   /* 避免在视口底部被截断：高度随视口缩放，内容内部滚动 */

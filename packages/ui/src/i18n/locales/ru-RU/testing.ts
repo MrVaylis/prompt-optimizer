@@ -657,6 +657,7 @@ const messages = {
       "noPatchPlan": "Нет плана исправлений",
       "applyFix": "Применить исправление",
       "replaceNow": "Заменить сейчас",
+      "occurrence": "Вхождение №{occurrence}",
       "invariantsWarning": "Ограничено неизменяемыми требованиями",
       "changeBudgetWarning": "Достигнут лимит изменений",
       "status": {

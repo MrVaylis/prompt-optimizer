@@ -214,7 +214,7 @@ test('mixes providers, splits and merges parameters, and preserves input modes a
   await expect(page.getByTestId('video-usage-a')).toHaveCount(0)
   const usage = page.getByTestId('video-usage-b')
   await expect(usage).toContainText('$', { timeout: 10000 })
-  await expect(usage).not.toContainText(/tokens?/i)
+  await expect(usage).not.toContainText(/tokens?|токен/i)
   await usage.tap()
   const tooltip = page.locator('.n-tooltip').filter({ hasText: '$' })
   await expect(tooltip).toBeVisible()

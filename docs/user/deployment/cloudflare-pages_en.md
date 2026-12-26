@@ -8,7 +8,7 @@ Cloudflare подходит для развертывания Prompt Optimizer *
 
 [![Развернуть на Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/linshenkx/prompt-optimizer)
 
-Этот поток клонирует исходный репозиторий в вашу учетную запись GitHub/GitLab, затем создает и развертывает Worker with Workers Builds. Корень репозитория включает в себя `wrangler.jsonc`, который сообщает Cloudflare Workers, как создать веб-интерфейс, опубликовать `packages/web/dist` статические активы и использовать `index.html` резервную маршрутизацию для одностраничного приложения.
+Репозиторий клонируется в вашу учётную запись GitHub или GitLab. Затем Workers Builds создаёт и развёртывает Worker. Файл `wrangler.jsonc` в корне указывает Cloudflare Workers, как собрать веб-интерфейс, опубликовать статические файлы из `packages/web/dist` и возвращать `index.html` для маршрутов одностраничного приложения.
 
 Важные примечания:
 

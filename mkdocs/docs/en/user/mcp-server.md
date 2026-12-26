@@ -86,7 +86,7 @@ npx -y @prompt-optimizer/mcp-server
     | `po_sources_list` / `po_sources_open` / `po_sources_close` / `po_sources_authorize` | Откройте, закройте и авторизуйте настольные или браузерные источники данных |
     | `po_query` / `po_mutate` | Чтение и запись доменов продуктов ()`favorites`, `assets`, `templates`, `models`, `imageModels`, `videoModels`, `providers`, `contexts`, `history`, `variables`, `workspaces`, `settings`, `data`) с `expectedRevision` и `requestKey` |
     | `po_runs_start` / `po_runs_get` / `po_runs_list` / `po_runs_cancel` | Запуск и опрос асинхронизированы ()`optimize`, `iterate`, `optimize-message`, `test`, `test-conversation`, `test-batch`, `evaluate`, `extract-variables`, `generate-variable-values`, `model-list`, `model-test`, `image`, `image-understand`, `video`, `video-understand`и т.д. |
-    | `po_runs_save` / `po_runs_delete` | Archive run results to the active profile or save optimization/iteration runs directly to product History (недоступная ссылка).`target: "history"`) |
+    | `po_runs_save` / `po_runs_delete` | Архивируйте результаты запусков в активном профиле или сохраняйте запуски оптимизации и итерации прямо в истории приложения (`target: "history"`). |
     | `po_resources` / `po_data_export_file` | Управляйте сохраненными изображениями, полными ZIP пакетами ресурсов и полным экспортом JSON |
 
 ## Устранение неполадок

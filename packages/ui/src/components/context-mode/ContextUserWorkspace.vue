@@ -829,7 +829,7 @@ onUnmounted(() => {
 
 // ✨ 新增：直接使用 session store 管理模型和模板选择
 const modelSelection = useWorkspaceModelSelection(servicesRef, proVariableSession)
-const inputPanelRef = ref<{ focusInput?: () => void } | null>(null)
+const inputPanelRef = ref<{ focusInput?: () => void; replaceSourceText?: (text: string) => boolean } | null>(null)
 const showQuickModelSetup = computed(
     () =>
         modelSelection.modelsLoaded.value &&
@@ -1845,6 +1845,7 @@ const handleApplyLocalPatch = (payload: { operation: PatchOperation }) => {
         return
     }
 
+    promptPanelRef.value?.recordTextReplacement?.(current, result.text)
     contextUserOptimization.optimizedPrompt = result.text
     toast.success(t('evaluation.diagnose.applyFix'))
 }
@@ -1922,7 +1923,9 @@ const promptPanelRef = ref<InstanceType<typeof PromptPanelUI> | null>(null);
 const variableExtraction = useVariableExtraction(
     servicesRef,
     (name, value) => proVariableSession.setTemporaryVariable(name, value),
-    (prompt) => { contextUserOptimization.prompt = prompt; },
+    (prompt) => {
+        if (!inputPanelRef.value?.replaceSourceText?.(prompt)) contextUserOptimization.prompt = prompt
+    },
     {
         getCurrentPrompt: () => contextUserOptimization.prompt || '',
         getExistingVariableNames: () => Object.keys(previewVariables.value),

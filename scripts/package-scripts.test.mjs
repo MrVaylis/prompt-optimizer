@@ -125,6 +125,7 @@ test('daily browser gate includes model-free workspace regressions without dropp
 
   for (const spec of [
     'tests/e2e/regression/model-configuration-smoke.spec.ts',
+    'tests/e2e/regression/editor-replacement-history.spec.ts',
     'tests/e2e/session-persistence/workspace-source-preview.spec.ts',
     'tests/e2e/session-persistence/workspace-split-bindings.spec.ts',
     'tests/e2e/session-persistence/cross-window-conflict.spec.ts',

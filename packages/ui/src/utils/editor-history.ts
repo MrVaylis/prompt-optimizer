@@ -1,0 +1,104 @@
+import { EditorState, type EditorSelection, Transaction } from '@codemirror/state'
+import { history, isolateHistory, undo, redo } from '@codemirror/commands'
+
+type Direction = 'undo' | 'redo'
+export type TextSelection = { anchor: number; head?: number }
+interface TextEdit { text: string; selection: TextSelection }
+
+export function editorHistoryDirection(event: KeyboardEvent): Direction | undefined {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey || event.isComposing) return
+  const key = event.key.toLowerCase()
+  if (key === 'z') return event.shiftKey ? 'redo' : 'undo'
+  if (key === 'y' && !event.shiftKey) return 'redo'
+}
+
+function changeBetween(before: string, after: string) {
+  let from = 0
+  while (from < before.length && from < after.length && before[from] === after[from]) from++
+  let suffix = 0
+  while (suffix < before.length - from && suffix < after.length - from &&
+         before[before.length - suffix - 1] === after[after.length - suffix - 1]) suffix++
+  return { from, to: before.length - suffix, insert: after.slice(from, after.length - suffix) }
+}
+
+// Native textareas expose LF even when the underlying document contains CRLF.
+// Keep unchanged model spans exact instead of treating DOM newline normalization
+// as an unrelated edit or replacing every line ending on the first keystroke.
+export const textareaText = (text: string) => text.replace(/\r\n?/g, '\n')
+
+export function modelOffset(text: string, offset: number): number {
+  let index = 0
+  for (let displayed = 0; displayed < offset && index < text.length; displayed++, index++) {
+    if (text[index] === '\r' && text[index + 1] === '\n') index++
+  }
+  return index
+}
+
+export function projectTextareaEdit(before: string, displayedAfter: string): string {
+  const change = changeBetween(textareaText(before), displayedAfter)
+  return before.slice(0, modelOffset(before, change.from)) + change.insert +
+    before.slice(modelOffset(before, change.to))
+}
+
+export const textareaOffset = (text: string, offset: number) => textareaText(text.slice(0, offset)).length
+
+/** Per-document, in-memory history shared by source/preview/fullscreen representations.
+ * It never writes to the model by itself and never crosses a document/version boundary. */
+export class EditorHistory {
+  private state: EditorState
+
+  constructor(text = '') {
+    this.state = this.initialState(text)
+  }
+
+  private initialState(text: string) {
+    return EditorState.create({ doc: text, extensions: [EditorState.lineSeparator.of("\n"), history()] })
+  }
+
+  get text() { return this.state.doc.toString() }
+
+  reset(text: string) { this.state = this.initialState(text) }
+
+  sync(text: string) {
+    if (text !== this.text) this.reset(text)
+  }
+
+  select(selection?: TextSelection) {
+    if (!selection) return
+    const clamp = (n: number) => Math.max(0, Math.min(this.state.doc.length, n))
+    this.state = this.state.update({ selection: {
+      anchor: clamp(selection.anchor), head: clamp(selection.head ?? selection.anchor),
+    }, annotations: Transaction.addToHistory.of(false) }).state
+  }
+
+  record(before: string, after: string, options: {
+    isolated?: boolean; selectionBefore?: TextSelection; selectionAfter?: TextSelection; userEvent?: string
+  } = {}) {
+    if (before === after) return
+    if (this.text === after) return
+    this.sync(before)
+    this.select(options.selectionBefore)
+    const changes = changeBetween(before, after)
+    const selection = options.selectionAfter ?? { anchor: changes.from + changes.insert.length }
+    this.state = this.state.update({
+      changes, selection,
+      userEvent: options.userEvent ?? 'input',
+      annotations: options.isolated ? isolateHistory.of('full') : [],
+    }).state
+  }
+
+  move(direction: Direction, currentText: string): TextEdit | undefined {
+    if (currentText !== this.text) {
+      this.reset(currentText)
+      return
+    }
+    const before = this.state
+    const command = direction === 'undo' ? undo : redo
+    if (!command({ state: before, dispatch: tr => { this.state = tr.state } })) return
+    return { text: this.text, selection: this.selection(this.state.selection) }
+  }
+
+  private selection(selection: EditorSelection): TextSelection {
+    return { anchor: selection.main.anchor, head: selection.main.head }
+  }
+}

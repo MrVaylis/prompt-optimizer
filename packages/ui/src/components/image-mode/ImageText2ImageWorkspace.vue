@@ -1868,6 +1868,7 @@ const handleApplyPatch = (payload: { operation: PatchOperation }) => {
         toast.warning(t('toast.warning.patchApplyFailed'))
         return
     }
+    promptPanelRef.value?.recordTextReplacement?.(current, result.text)
     optimizedPrompt.value = result.text
     toast.success(t('evaluation.diagnose.applyFix'))
 }

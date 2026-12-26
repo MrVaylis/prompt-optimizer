@@ -197,6 +197,7 @@
             :test-id="testId ? testId + '-output' : undefined"
             ref="outputDisplayRef"
             :content="optimizedPrompt"
+            :edit-scope="isV0Selected ? 'v0' : currentVersionId"
             :output-record="outputRecord"
             :original-content="mobileLayout && mobileCompareBase === 'original' ? originalPrompt : previousVersionText"
             :reasoning="reasoning"
@@ -925,7 +926,10 @@ const runIterateWithInput = (input: string) => {
     return started;
 };
 
+const recordTextReplacement = (before: string, after: string) => outputDisplayRef.value?.recordTextReplacement(before, after);
+
 defineExpose({
+    recordTextReplacement,
     refreshIterateTemplateSelect,
     openIterateDialog,
     runIterateWithInput,

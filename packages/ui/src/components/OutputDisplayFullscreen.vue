@@ -9,6 +9,7 @@
             expand-preview
             test-id="output-fullscreen"
             :content="internalContent"
+            :edit-history="editHistory"
             :output-record="outputRecord"
             :originalContent="originalContent"
             :reasoning="reasoning"
@@ -41,6 +42,7 @@
 <script setup lang="ts">
 import { computed, ref, watch, inject, nextTick, type Ref } from 'vue'
 
+import type { EditorHistory } from '../utils/editor-history'
 import { useI18n } from 'vue-i18n'
 import { NDivider, NFlex, NScrollbar } from 'naive-ui'
 import FullscreenDialog from './FullscreenDialog.vue'
@@ -52,6 +54,7 @@ const { t } = useI18n()
 
 // Props
 interface Props {
+  editHistory?: EditorHistory
   modelValue: boolean
   initialViewMode?: 'render' | 'source' | 'diff'
   content?: string
@@ -151,6 +154,7 @@ watch(internalVisible, (newVal) => {
 // Methods
 const handleContentUpdate = (newContent: string) => {
     internalContent.value = newContent
+  if (props.editHistory) emit('update:content', newContent)
 }
 
 const handleCopy = (content: string, type: 'content' | 'reasoning' | 'all') => {

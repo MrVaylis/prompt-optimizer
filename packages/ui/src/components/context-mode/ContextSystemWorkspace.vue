@@ -1819,6 +1819,7 @@ const handleApplyLocalPatch = (payload: { operation: PatchOperation }) => {
         return
     }
 
+    promptPanelRef.value?.recordTextReplacement?.(current, result.text)
     conversationOptimization.optimizedPrompt.value = result.text
     toast.success(t('evaluation.diagnose.applyFix'))
 }

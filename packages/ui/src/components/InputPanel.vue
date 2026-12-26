@@ -376,7 +376,7 @@ const handleHelpMouseLeave = () => {
     }
 }
 
-const variableInputRef = ref<{ focus?: () => void } | null>(null)
+const variableInputRef = ref<{ focus?: () => void; setValue?: (value: string) => boolean } | null>(null)
 const nativeInputRef = ref<{ focus?: () => void } | null>(null)
 
 const focusInput = () => {
@@ -387,7 +387,10 @@ const focusInput = () => {
     }
 };
 
+const replaceSourceText = (text: string) => variableInputRef.value?.setValue?.(text) === true;
+
 defineExpose({
+    replaceSourceText,
     focusInput,
 });
 

@@ -1054,6 +1054,7 @@ const runAllVariants = useWorkspaceTestBatch({
 
 // 组件引用（用于触发迭代对话框、刷新迭代下拉等）
 type PromptPanelExpose = {
+  recordTextReplacement?: (before: string, after: string) => void
   openIterateDialog?: (initialContent?: string) => void
   runIterateWithInput?: (input: string) => boolean
   refreshIterateTemplateSelect?: () => void
@@ -1428,6 +1429,7 @@ const handleApplyPatch = (payload: { operation: PatchOperation }) => {
     toast.warning(t('toast.warning.patchApplyFailed'))
     return
   }
+  promptPanelRef.value?.recordTextReplacement?.(current, result.text)
   logic.optimizedPrompt.value = result.text
   toast.success(t('evaluation.diagnose.applyFix'))
 }

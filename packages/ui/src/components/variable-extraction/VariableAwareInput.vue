@@ -72,8 +72,8 @@ import { X as UiX } from '@lucide/vue'
 import { ref, onMounted, onBeforeUnmount, watch, computed } from 'vue'
 
 import { EditorView, highlightSpecialChars, drawSelection, dropCursor, rectangularSelection, crosshairCursor, keymap, placeholder as cmPlaceholder } from "@codemirror/view";
-import { EditorState, Compartment, Prec } from "@codemirror/state";
-import { history, historyKeymap, defaultKeymap, indentWithTab } from "@codemirror/commands";
+import { EditorState, Compartment, Prec, Transaction } from "@codemirror/state";
+import { history, historyKeymap, defaultKeymap, indentWithTab, isolateHistory, redo } from "@codemirror/commands";
 import { foldGutter, foldKeymap, indentOnInput, bracketMatching, defaultHighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { closeBrackets, completionKeymap, completionStatus } from "@codemirror/autocomplete";
 import { highlightSelectionMatches, searchKeymap, searchPanelOpen, closeSearchPanel, openSearchPanel } from "@codemirror/search";
@@ -83,6 +83,7 @@ import { NPopover, NButton, useThemeVars } from "naive-ui";
 import { useI18n } from "vue-i18n";
 import { editorPhrases } from "../../i18n/editor-phrases";
 import { useToast } from "../../composables/ui/useToast";
+import { EditorHistory, editorHistoryDirection, textareaText, modelOffset, textareaOffset, projectTextareaEdit } from '../../utils/editor-history'
 import { isSubmitShortcut } from "../../utils/keyboard-shortcuts";
 import { useVariableDetection } from "./useVariableDetection";
 import VariableExtractionDialog from "./VariableExtractionDialog.vue";
@@ -110,6 +111,7 @@ import {
 interface Props {
     /** 输入框的值 */
     modelValue: string;
+    editHistory?: EditorHistory;
     /** 占位符文本 */
     placeholder?: string;
     /** 🆕 是否只读 */
@@ -229,6 +231,7 @@ const handleClear = () => {
     }
 
     editorView.dispatch({
+        annotations: isolateHistory.of("full"),
         changes: { from: 0, to: editorView.state.doc.length, insert: "" },
         selection: { anchor: 0 },
     });
@@ -237,6 +240,7 @@ const handleClear = () => {
 
 // 防止“外部 props 同步 -> CodeMirror dispatch -> updateListener emit -> 再同步”的回路
 const isSyncingFromModel = ref(false);
+const historyCompartment = new Compartment();
 const phrasesCompartment = new Compartment();
 
 // 创建 Compartment 用于动态更新扩展
@@ -417,6 +421,7 @@ const replaceAllOccurrencesOutsideVariables = (
 // 变量提取相关状态
 const showExtractionButton = ref(false);
 const showExtractionDialog = ref(false);
+let extractionSource = "";
 const popoverPosition = ref({ x: 0, y: 0 });
 const currentSelection = ref({
     rawText: "",
@@ -515,6 +520,7 @@ const calculatePopoverPosition = () => {
 
 // 处理提取变量按钮点击
 const handleExtractVariable = () => {
+    extractionSource = editorView?.state.doc.toString() ?? "";
     showExtractionButton.value = false;
     showExtractionDialog.value = true;
 };
@@ -537,6 +543,11 @@ const handleExtractionConfirm = (data: {
 
     const placeholder = `{{${data.variableName}}}`;
     const text = editorView.state.doc.toString();
+    if (text !== extractionSource || text.slice(currentSelection.value.start, currentSelection.value.end) !== currentSelection.value.rawText) {
+        message.warning(t("evaluation.variableExtraction.staleResult"));
+        showExtractionDialog.value = false;
+        return;
+    }
     const newValue =
         data.replaceAll && occurrenceCount.value > 1
             ? replaceAllOccurrencesOutsideVariables(
@@ -550,6 +561,8 @@ const handleExtractionConfirm = (data: {
 
     // 更新编辑器内容
     editorView.dispatch({
+        annotations: isolateHistory.of("full"),
+        userEvent: "input.replace",
         changes: {
             from: 0,
             to: editorView.state.doc.length,
@@ -601,7 +614,10 @@ onMounted(() => {
         extensions: [
             highlightSpecialChars(),
             phrasesCompartment.of(EditorState.phrases.of(editorPhrases(locale.value))),
-            history(),
+            historyCompartment.of(props.editHistory ? [] : history()),
+            EditorState.transactionExtender.of(tr => tr.isUserEvent("input.replace")
+                ? { annotations: isolateHistory.of("full") } : null),
+
             foldGutter(),
             drawSelection(),
             dropCursor(),
@@ -624,6 +640,25 @@ onMounted(() => {
             Prec.highest(
                 EditorView.domEventHandlers({
                     keydown: (event, view) => {
+                        const direction = editorHistoryDirection(event);
+                        if (props.editHistory && direction && !props.readonly && !view.composing) {
+                            event.preventDefault();
+                            const document = props.editHistory.text
+                            if (textareaText(document) !== view.state.doc.toString()) {
+                                props.editHistory.reset(view.state.doc.toString());
+                                return true;
+                            }
+                            const result = props.editHistory.move(direction, document);
+                            if (result) {
+                                view.dispatch({
+                                    changes: { from: 0, to: view.state.doc.length, insert: textareaText(result.text) },
+                                    selection: { anchor: textareaOffset(result.text, result.selection.anchor),
+                                        head: textareaOffset(result.text, result.selection.head ?? result.selection.anchor) },
+                                    annotations: Transaction.addToHistory.of(false),
+                                });
+                            }
+                            return true;
+                        }
                         if (!props.submitOnModEnter) {
                             return false;
                         }
@@ -656,6 +691,7 @@ onMounted(() => {
             keymap.of([
                 ...defaultKeymap,
                 ...searchKeymap,
+                { key: "Mod-Shift-z", run: redo, preventDefault: true },
                 ...historyKeymap,
                 ...foldKeymap,
                 ...completionKeymap,
@@ -738,12 +774,30 @@ onMounted(() => {
 
                     // 外部同步导致的变更不回写（避免循环/重复写入）
                     if (!isSyncingFromModel.value) {
-                        emit("update:modelValue", newValue);
+                        let emittedValue = newValue;
+                        if (props.editHistory) {
+                            const prior = props.editHistory.text;
+                            emittedValue = projectTextareaEdit(prior, newValue);
+                            const begin = update.startState.selection.main;
+                            const end = update.state.selection.main;
+                            const isolated = update.transactions.some(tr =>
+                                tr.annotation(isolateHistory) === "full" || tr.isUserEvent("input.paste") || tr.isUserEvent("input.replace"));
+                            props.editHistory.record(prior, emittedValue, {
+                                isolated, selectionBefore: { anchor: modelOffset(prior, begin.anchor), head: modelOffset(prior, begin.head) },
+                                selectionAfter: { anchor: modelOffset(emittedValue, end.anchor), head: modelOffset(emittedValue, end.head) },
+                                userEvent: update.transactions.some(tr => tr.isUserEvent("delete")) ? "delete" : "input.type",
+                            });
+                        }
+                        emit("update:modelValue", emittedValue);
                     }
                 }
 
                 // 监听选择变化
                 if (update.selectionSet) {
+                    if (props.editHistory && !isSyncingFromModel.value) {
+                        const { anchor, head } = update.state.selection.main
+                        props.editHistory.select({ anchor: modelOffset(props.editHistory.text, anchor), head: modelOffset(props.editHistory.text, head) })
+                    }
                     checkSelection();
                 }
             }),
@@ -764,18 +818,16 @@ onMounted(() => {
 watch(
     () => props.modelValue,
     (newValue) => {
-        if (editorView && newValue !== editorView.state.doc.toString()) {
+        if (editorView && textareaText(newValue) !== editorView.state.doc.toString()) {
             isSyncingFromModel.value = true;
+            // An unmatched parent update is a new document/snapshot, not a local edit.
+            if (!props.editHistory) editorView.dispatch({ effects: historyCompartment.reconfigure([]) });
             editorView.dispatch({
-                changes: {
-                    from: 0,
-                    to: editorView.state.doc.length,
-                    insert: newValue,
-                },
+                changes: { from: 0, to: editorView.state.doc.length, insert: newValue },
+                annotations: Transaction.addToHistory.of(false),
             });
-            queueMicrotask(() => {
-                isSyncingFromModel.value = false;
-            });
+            if (!props.editHistory) editorView.dispatch({ effects: historyCompartment.reconfigure(history()) });
+            isSyncingFromModel.value = false;
         }
     },
 );
@@ -946,16 +998,20 @@ defineExpose({
     // 获取当前值
     getValue: () => editorView?.state.doc.toString() || "",
     // 设置值
-    setValue: (value: string) => {
-        if (editorView) {
+    setValue: (value: string): boolean => {
+        if (editorView && !props.readonly) {
             editorView.dispatch({
+                annotations: isolateHistory.of("full"),
+                userEvent: "input.replace",
                 changes: {
                     from: 0,
                     to: editorView.state.doc.length,
                     insert: value,
                 },
             });
+            return true;
         }
+        return false;
     },
     // 获取选中文本
     getSelection: () => {
@@ -969,9 +1025,11 @@ defineExpose({
     },
     // 替换选中文本
     replaceSelection: (text: string) => {
-        if (!editorView) return;
+        if (!editorView || props.readonly) return;
         const { from, to } = editorView.state.selection.main;
         editorView.dispatch({
+            annotations: isolateHistory.of("full"),
+            userEvent: "input.replace",
             changes: { from, to, insert: text },
             selection: { anchor: from + text.length },
         });

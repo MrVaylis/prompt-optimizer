@@ -3,6 +3,7 @@
     ref="coreDisplayRef"
     v-bind="$attrs"
     :content="content"
+    :edit-history="editHistory"
     :output-record="outputRecord"
     :fit-content="fitContent"
     :show-toolbar="showToolbar"
@@ -37,6 +38,7 @@
     </template>
   </OutputDisplayCore>
   <OutputDisplayFullscreen
+    :edit-history="editHistory"
     v-model="isShowingFullscreen"
     :content="content"
     :output-record="outputRecord"
@@ -57,8 +59,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, inject, type Ref } from 'vue'
+import { computed, ref, inject, watch, type Ref } from 'vue'
 
+import { EditorHistory } from '../utils/editor-history'
 import OutputDisplayCore from './OutputDisplayCore.vue';
 import OutputDisplayFullscreen from './OutputDisplayFullscreen.vue';
 import type { LLMTokenUsage } from '@prompt-optimizer/core';
@@ -73,6 +76,7 @@ type ActionName = 'fullscreen' | 'diff' | 'copy' | 'edit' | 'reasoning' | 'favor
 
 // Props
 interface Props {
+  editScope?: string
   fitContent?: boolean
   showToolbar?: boolean
   content?: string
@@ -125,6 +129,14 @@ const emit = defineEmits<{
   'save-favorite': [data: { content: string; originalContent?: string }]
 }>()
 
+const editHistory = new EditorHistory(props.content)
+watch(() => [props.editScope, props.streaming, props.loading, props.mode] as const, () => {
+  editHistory.reset(props.content || '')
+})
+watch(() => props.content, value => editHistory.sync(value || ''))
+const recordTextReplacement = (before: string, after: string) => {
+  editHistory.record(before, after, { isolated: true })
+}
 const isShowingFullscreen = ref(false);
 const fullscreenViewMode = ref<'render' | 'source' | 'diff'>('render')
 
@@ -173,6 +185,7 @@ const handleFullscreen = () => {
 const coreDisplayRef = ref<InstanceType<typeof OutputDisplayCore> | null>(null);
 
 const forceRefreshContent = () => {
+  editHistory.reset(props.content || '');
   if (coreDisplayRef.value) {
     coreDisplayRef.value.forceRefreshContent();
   }
@@ -184,6 +197,6 @@ const forceExitEditing = () => {
   }
 }
 
-defineExpose({ forceRefreshContent, forceExitEditing });
+defineExpose({ forceRefreshContent, forceExitEditing, recordTextReplacement });
 
 </script>

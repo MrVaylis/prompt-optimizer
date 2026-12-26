@@ -1,122 +1,54 @@
 <template>
-  <!-- 降级模式：文本过长或计算失败时直接显示新文本 -->
-  <div v-if="fallback" class="inline-diff fallback">
-    <span class="diff-added">{{ newText }}</span>
-  </div>
-  <!-- 正常 diff 模式 -->
-  <div v-else class="inline-diff">
-    <span
-      v-for="fragment in fragments"
-      :key="fragment.index"
-      :class="getFragmentClass(fragment.type)"
-    >{{ fragment.text }}</span>
+  <div class="inline-diff">
+    <div v-if="oldText && oldText !== newText" class="diff-row diff-removed" data-testid="patch-before">
+      <span class="diff-marker" aria-hidden="true">−</span>
+      <span class="diff-value">{{ oldText }}</span>
+    </div>
+    <div v-if="newText && oldText !== newText" class="diff-row diff-added" data-testid="patch-after">
+      <span class="diff-marker" aria-hidden="true">+</span>
+      <span class="diff-value">{{ newText }}</span>
+    </div>
+    <div v-if="oldText === newText" class="diff-row diff-unchanged">{{ newText }}</div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, inject, ref, type Ref } from 'vue'
-import { createCompareService, type ChangeType, type TextFragment, type ICompareService } from '@prompt-optimizer/core'
-import type { AppServices } from '../../types/services'
-
-const props = defineProps<{
-  oldText: string
-  newText: string
-}>()
-
-// 长度阈值：超过此值降级显示
-// 图像模式的 JSON 提示词可能很长；为保持与其它模式一致，这里不再做长度限制
-const MAX_LENGTH = Number.POSITIVE_INFINITY
-
-// 本地 fallback service（仅在全局不可用时创建）
-let localService: ICompareService | null = null
-const getLocalService = () => {
-  if (!localService) localService = createCompareService()
-  return localService
-}
-
-// 动态获取 compareService（优先全局，fallback 本地）
-const services = inject<Ref<AppServices | null> | null>('services', null)
-const compareService = computed<ICompareService>(() => {
-  const svc = services?.value?.compareService
-  return svc ?? getLocalService()
-})
-
-// 错误状态
-const hasError = ref(false)
-
-// 是否需要降级（长度超限或计算出错）
-const fallback = computed(() => {
-  const totalLen = (props.oldText?.length || 0) + (props.newText?.length || 0)
-  return totalLen > MAX_LENGTH || hasError.value
-})
-
-// 检测是否为无空格文本（如中文），自动选择 char 级 diff
-const detectGranularity = (text: string): 'word' | 'char' => {
-  if (!text) return 'word'
-  const spaceRatio = (text.match(/\s/g)?.length || 0) / text.length
-  return spaceRatio < 0.05 ? 'char' : 'word'
-}
-
-const fragments = computed<TextFragment[]>(() => {
-  // 重置错误状态
-  hasError.value = false
-
-  if (!props.oldText && !props.newText) return []
-
-  const totalLen = (props.oldText?.length || 0) + (props.newText?.length || 0)
-  if (totalLen > MAX_LENGTH) return []
-
-  try {
-    const granularity = detectGranularity(props.oldText + props.newText)
-    const result = compareService.value.compareTexts(props.oldText, props.newText, {
-      granularity,
-      ignoreWhitespace: false,
-      caseSensitive: true
-    })
-    return result.fragments
-  } catch {
-    hasError.value = true
-    return []
-  }
-})
-
-const getFragmentClass = (type: ChangeType): string => {
-  switch (type) {
-    case 'added':
-      return 'diff-added'
-    case 'removed':
-      return 'diff-removed'
-    default:
-      return 'diff-unchanged'
-  }
-}
+// Patch plans are exact old/new excerpts, not a document-wide edit script. Show
+// both complete strings separately so repeated words, Markdown and whitespace
+// stay readable and agree with the text that will actually be replaced.
+defineProps<{ oldText: string; newText: string }>()
 </script>
 
 <style scoped>
 .inline-diff {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: inherit;
+  font-family: var(--ui-font-mono, monospace);
   line-height: 1.5;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.diff-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  color: var(--ui-text-1);
   white-space: pre-wrap;
-  word-break: break-word;
+  overflow-wrap: anywhere;
 }
-
+.diff-value { min-width: 0; }
+.diff-marker { font-weight: 700; }
 .diff-added {
-  background-color: var(--n-success-color-suppl);
-  color: var(--n-success-color);
-  border-radius: 2px;
-  padding: 0 2px;
+  --diff-color: var(--ui-success);
+  background: var(--ui-success-soft);
 }
-
 .diff-removed {
-  background-color: var(--n-error-color-suppl);
-  color: var(--n-error-color);
-  text-decoration: line-through;
-  border-radius: 2px;
-  padding: 0 2px;
+  --diff-color: var(--ui-error);
+  background: var(--ui-error-soft);
 }
-
-.diff-unchanged {
-  color: var(--n-text-color-3);
+.diff-added .diff-marker, .diff-removed .diff-marker {
+  color: color-mix(in srgb, var(--diff-color) 72%, var(--ui-text-1));
 }
+.diff-unchanged { color: var(--ui-text-2); }
 </style>

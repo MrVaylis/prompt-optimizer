@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { nextTick, ref } from 'vue'
 import { createPinia } from 'pinia'
-import type { Template } from '@prompt-optimizer/core'
+import { MemoryStorageProvider, PreferenceService, TemplateLanguageService, TemplateManager as CoreTemplateManager, type Template, type MessageTemplate } from '@prompt-optimizer/core'
 import TemplateManager from '../../../src/components/TemplateManager.vue'
 import { mobileManagementStubs } from './mobile-management-stubs'
 
@@ -22,14 +22,14 @@ const makeTemplate = (overrides: Partial<Template> = {}): Template => ({
   ...overrides,
 })
 const mounted: ReturnType<typeof mount>[] = []
-const mountTemplates = async (templates = [makeTemplate()], templateType: 'optimize' | 'multiimageOptimize' = 'optimize') => {
+const mountTemplates = async (templates = [makeTemplate()], templateType: 'optimize' | 'multiimageOptimize' | 'userOptimize' = 'optimize') => {
   const manager = {
     listTemplates: vi.fn().mockResolvedValue(templates),
     saveTemplate: vi.fn().mockResolvedValue(undefined),
     deleteTemplate: vi.fn().mockResolvedValue(undefined),
   }
   const wrapper = mount(TemplateManager, {
-    props: { show: true, templateType, basicSubMode: 'system' },
+    props: { show: true, templateType, basicSubMode: templateType === 'userOptimize' ? 'user' : 'system' },
     global: { plugins: [createPinia()], stubs: mobileManagementStubs, provide: { services: ref({ templateManager: manager }) } },
   })
   mounted.push(wrapper)
@@ -44,6 +44,43 @@ beforeEach(() => {
 afterEach(() => { mounted.splice(0).forEach(wrapper => wrapper.unmount()); vi.restoreAllMocks() })
 
 describe('TemplateManager mobile flow', () => {
+  it('shows the same three canonical Basic User templates on mobile and desktop without losing custom copies', async () => {
+    const storage = new MemoryStorageProvider()
+    const language = new TemplateLanguageService(new PreferenceService(storage))
+    await language.initialize()
+    const backend = new CoreTemplateManager(storage, language)
+    const oldNames = {
+      'user-prompt-basic': 'Basic Optimization (RU)',
+      'user-prompt-professional': 'Professional Optimization (RU)',
+      'user-prompt-planning': 'Step-by-Step Planning (RU)',
+    }
+    for (const [id, name] of Object.entries(oldNames)) {
+      const current = await backend.getTemplate(id)
+      const content = (current.content as MessageTemplate[]).map(message => ({ ...message }))
+      const originalEnd = content[0]!.content.indexOf('\n\n## Сохранение структуры и отчётов')
+      expect(originalEnd).toBeGreaterThan(0)
+      content[0]!.content = content[0]!.content.slice(0, originalEnd)
+      await backend.saveTemplate({ ...current, id: 'legacy-' + id, name, content, isBuiltin: false })
+    }
+    const original = await backend.getTemplate('legacy-user-prompt-basic')
+    const edited = (original.content as MessageTemplate[]).map(message => ({ ...message }))
+    edited[0]!.content += '\nМоё личное правило.'
+    await backend.saveTemplate({ ...original, metadata: { ...original.metadata }, id: 'personal-basic', name: 'Мой шаблон', content: edited })
+    const all = await backend.listTemplates()
+    const { wrapper, manager } = await mountTemplates(all, 'userOptimize')
+    expect(wrapper.findAll('.mobile-template-open')).toHaveLength(4)
+    expect(wrapper.text()).toContain('Мой шаблон')
+    expect(wrapper.text()).not.toContain('(RU)')
+    compact.value = false
+    await nextTick()
+    expect(wrapper.findAll('.desktop-template-card')).toHaveLength(4)
+    expect(wrapper.text()).toContain('Мой шаблон')
+    expect(wrapper.text()).not.toContain('(RU)')
+    expect(manager.deleteTemplate).not.toHaveBeenCalled()
+    expect(await backend.getTemplate(original.id)).toEqual(original)
+    expect(await backend.listTemplatesByType('userOptimize')).toHaveLength(4)
+  })
+
   it('opens the body without selecting and applies only the explicit use action', async () => {
     const template = makeTemplate()
     const { wrapper } = await mountTemplates([template])

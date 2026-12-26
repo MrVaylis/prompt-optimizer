@@ -24,7 +24,7 @@ export function collapseLegacyBasicCopies(templates: Template[]): Template[] {
     aliases.set(match.id, ids)
     return false
   })
-  // Only selection is canonicalized. Manager, storage, import/export, and
+  // Only the visible list is canonicalized. Storage, import/export, and
   // historical references still see the original user template and its ID.
   return selectable.map(template => {
     const ids = aliases.get(template.id)

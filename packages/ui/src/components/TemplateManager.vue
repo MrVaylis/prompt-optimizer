@@ -612,7 +612,7 @@ import {
   NCode,
   NEl
 } from 'naive-ui'
-import { TemplateProcessor, type Template, type MessageTemplate, type ITemplateManager, TemplateLanguageService } from '@prompt-optimizer/core'
+import { collapseLegacyBasicCopies, TemplateProcessor, type Template, type MessageTemplate, type ITemplateManager, TemplateLanguageService } from '@prompt-optimizer/core'
 import { useConfirmDialog } from '../composables/ui/useConfirmDialog'
 import { useToast } from '../composables/ui/useToast'
 import MarkdownRenderer from './MarkdownRenderer.vue'
@@ -1307,6 +1307,9 @@ const selectTemplate = (template: Template) => {
 
 // 按分类过滤提示词
 const filteredTemplates = computed(() => {
+  if (currentCategory.value === 'user-optimize') {
+    return collapseLegacyBasicCopies(templates.value.filter(t => t.metadata.templateType === 'userOptimize'))
+  }
   return templates.value.filter(t => {
     const templateType = t.metadata.templateType
 
@@ -1314,10 +1317,6 @@ const filteredTemplates = computed(() => {
       case 'system-optimize':
         // 系统提示词优化模板：optimize类型
         return templateType === 'optimize'
-
-      case 'user-optimize':
-        // 用户提示词优化模板：userOptimize类型
-        return templateType === 'userOptimize'
 
       case 'basic-system-iterate':
       case 'basic-user-iterate':

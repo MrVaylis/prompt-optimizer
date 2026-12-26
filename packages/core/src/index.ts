@@ -23,6 +23,7 @@ export * from './services/model/runtime-selection'
 // 导出模板相关
 export { TemplateManager, createTemplateManager } from './services/template/manager'
 export { TemplateProcessor } from './services/template/processor'
+export { collapseLegacyBasicCopies } from './services/template/legacy-basic-copies'
 export { TemplateLanguageService, createTemplateLanguageService } from './services/template/languageService'
 export type { BuiltinTemplateLanguage, ITemplateLanguageService } from './services/template/languageService'
 export * from './services/template/types'

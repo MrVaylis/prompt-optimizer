@@ -26,14 +26,14 @@ test('uses structured reason for WAL unsupported errors and ignores message text
   });
   const en = buildStorageStartupErrorDialog({ error: walStructured, locale: 'en-US', userDataPath: '/tmp/po', stage: 'storage' });
   const tw = buildStorageStartupErrorDialog({ error: walStructured, locale: 'zh-TW', userDataPath: '/tmp/po', stage: 'storage' });
-  assert.equal(en.title, 'Desktop storage unsupported in this directory');
-  assert.match(en.detail, /Data directory: \/tmp\/po/);
+  assert.equal(en.title, 'Хранилище не поддерживается в текущем каталоге');
+  assert.match(en.detail, /Каталог данных: \/tmp\/po/);
   assert.equal(tw.title, '目前目錄不支援桌面儲存');
   assert.deepEqual(tw.buttons, ['開啟資料目錄', '結束']);
 
   const mentionsWalInPayload = new Error('Malformed JSON near WAL secret-token-123');
   const generic = buildStorageStartupErrorDialog({ error: mentionsWalInPayload, locale: 'en-US', userDataPath: '/tmp/po', stage: 'storage' });
-  assert.equal(generic.title, 'Desktop storage initialization failed');
+  assert.equal(generic.title, 'Не удалось инициализировать хранилище');
   assert.doesNotMatch(generic.detail, /secret-token-123/);
 });
 
@@ -74,7 +74,7 @@ test('showStorageStartupErrorDialog surfaces shell.openPath failure string befor
 
   assert.equal(opened, 'C:\\data\\dir');
   assert.equal(errorBoxes.length, 1);
-  assert.equal(errorBoxes[0].title, 'Could not open data directory');
+  assert.equal(errorBoxes[0].title, 'Не удалось открыть каталог данных');
   assert.match(errorBoxes[0].content, /C:\\data\\dir/);
   assert.match(errorBoxes[0].content, /Failed to launch file manager/);
 });
@@ -94,4 +94,17 @@ test('showStorageStartupErrorDialog skips shell.openPath when user selects Quit'
     userDataPath: 'C:\\data\\dir',
   });
   assert.equal(openCalled, false);
+});
+
+test('defaults to Russian and migrates legacy English while preserving explicit locale choices', () => {
+  const base = { error: new Error('test'), userDataPath: '/tmp/po' };
+  const { normalizeUiLocale } = require('./ui-locale');
+  const dialog = buildStorageStartupErrorDialog(base);
+  assert.ok(dialog.title.startsWith('Не удалось'));
+  assert.deepEqual(dialog.buttons, ['Открыть каталог данных', 'Выйти']);
+  assert.deepEqual(buildStorageStartupErrorDialog({ ...base, locale: 'en-GB' }), dialog);
+  assert.equal(normalizeUiLocale('ru'), 'ru-RU');
+  assert.equal(normalizeUiLocale('zh-Hant-HK'), 'zh-TW');
+  assert.equal(normalizeUiLocale('zh-CN'), 'zh-CN');
+  assert.equal(normalizeUiLocale('de'), null);
 });

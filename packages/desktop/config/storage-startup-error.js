@@ -1,3 +1,5 @@
+const { DEFAULT_UI_LOCALE, normalizeUiLocale } = require('./ui-locale');
+
 const DIALOG_COPY = {
   'zh-CN': {
     buttons: ['打开数据目录', '退出'],
@@ -41,36 +43,36 @@ const DIALOG_COPY = {
       detail: '已提交的業務資料均已安全保留。請查看應用程式日誌或開啟資料目錄排查設定後重試。',
     },
   },
-  'en-US': {
-    buttons: ['Open Data Directory', 'Quit'],
-    directoryLabel: 'Data directory',
-    openDirectoryFailedTitle: 'Could not open data directory',
-    openDirectoryFailedMessage: 'Open this data directory manually:',
+  'ru-RU': {
+    buttons: ['Открыть каталог данных', 'Выйти'],
+    directoryLabel: 'Каталог данных',
+    openDirectoryFailedTitle: 'Не удалось открыть каталог данных',
+    openDirectoryFailedMessage: 'Откройте каталог данных вручную:',
     wal: {
-      title: 'Desktop storage unsupported in this directory',
-      message: 'The filesystem for your data directory does not support SQLite WAL mode, so startup was paused.',
-      detail: 'Your data files were not modified. Move the data directory to a local disk volume that supports file locking and try again.',
+      title: 'Хранилище не поддерживается в текущем каталоге',
+      message: 'Файловая система каталога данных не поддерживает режим SQLite WAL, поэтому запуск остановлен.',
+      detail: 'Файлы данных не изменены. Перенесите каталог данных на локальный диск с поддержкой блокировки файлов и повторите попытку.',
     },
     storage: {
-      title: 'Desktop storage initialization failed',
-      message: 'The desktop data store could not be opened or migrated, so startup was paused to protect your data.',
-      detail: 'Existing data files were not overwritten or deleted. Open the data directory to check file permissions and integrity, or inspect the logs, then try again.',
+      title: 'Не удалось инициализировать хранилище',
+      message: 'Не удалось открыть или перенести хранилище данных. Запуск остановлен, чтобы защитить ваши данные.',
+      detail: 'Существующие файлы данных не перезаписаны и не удалены. Откройте каталог данных, проверьте права доступа и целостность файлов или проверьте журнал, затем повторите попытку.',
     },
     services: {
-      title: 'Desktop service initialization failed',
-      message: 'The desktop storage opened successfully, but initializing application services failed.',
-      detail: 'Committed data remains intact. Check the application logs or open the data directory to inspect configuration files before restarting.',
+      title: 'Не удалось запустить службы приложения',
+      message: 'Хранилище данных открыто, но при инициализации служб приложения произошла ошибка.',
+      detail: 'Сохранённые данные не изменены. Проверьте журнал приложения или откройте каталог данных и проверьте настройки перед повторным запуском.',
     },
   },
 };
 
 function resolveLocale(locale) {
-  return Object.prototype.hasOwnProperty.call(DIALOG_COPY, locale) ? locale : 'en-US';
+  return normalizeUiLocale(locale) || DEFAULT_UI_LOCALE;
 }
 
 function buildStorageStartupErrorDialog({
   error,
-  locale = 'en-US',
+  locale = DEFAULT_UI_LOCALE,
   userDataPath = '',
   stage = 'storage',
   walUnsupportedReason = 'DESKTOP_STORAGE_WAL_UNSUPPORTED',
@@ -105,7 +107,7 @@ async function showStorageStartupErrorDialog({
   dialog,
   shell,
   error,
-  locale = 'en-US',
+  locale = DEFAULT_UI_LOCALE,
   userDataPath = '',
   stage = 'storage',
   walUnsupportedReason = 'DESKTOP_STORAGE_WAL_UNSUPPORTED',
@@ -135,7 +137,7 @@ async function showStorageStartupErrorDialog({
         openFailure = outcome.trim();
       }
     } catch (openError) {
-      openFailure = openError?.message ? String(openError.message) : String(openError || 'Unknown error');
+      openFailure = openError?.message ? String(openError.message) : String(openError || 'Неизвестная ошибка');
     }
     if (openFailure) {
       dialog.showErrorBox(

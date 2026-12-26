@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 
 const {
   buildAppMenuTemplate,
+  localizeNativeMenu,
   buildPageZoomMenuItems,
   getPageZoomShortcutAction,
   shouldBlockPageZoomShortcut,
@@ -10,7 +11,7 @@ const {
 
 test('desktop app menu includes explicit page zoom items in the View menu', () => {
   const template = buildAppMenuTemplate({ isMac: false });
-  const viewMenu = template.find((item) => item.label === '&View');
+  const viewMenu = template.find((item) => item.label === '&Вид');
 
   assert.ok(viewMenu);
   assert.deepEqual(
@@ -20,9 +21,9 @@ test('desktop app menu includes explicit page zoom items in the View menu', () =
       'forceReload',
       'toggleDevTools',
       'separator',
-      'Actual Size',
-      'Zoom In',
-      'Zoom Out',
+      'Исходный размер',
+      'Увеличить',
+      'Уменьшить',
       'separator',
       'togglefullscreen',
     ],
@@ -56,9 +57,9 @@ test('desktop page zoom menu items expose the expected accelerators and actions'
   assert.deepEqual(
     items.map((item) => [item.label, item.accelerator]),
     [
-      ['Actual Size', 'CommandOrControl+0'],
-      ['Zoom In', 'CommandOrControl+Plus'],
-      ['Zoom Out', 'CommandOrControl+-'],
+      ['Исходный размер', 'CommandOrControl+0'],
+      ['Увеличить', 'CommandOrControl+Plus'],
+      ['Уменьшить', 'CommandOrControl+-'],
     ],
   );
 
@@ -113,4 +114,25 @@ test('page zoom shortcut detection ignores unrelated shortcuts', () => {
     shouldBlockPageZoomShortcut({ type: 'keyUp', control: true, meta: false, alt: false, key: '=', code: 'Equal' }),
     false,
   );
+});
+
+test('native submenus keep roles, accelerators and identity while their labels follow the selected language', () => {
+  const closeItem = { role: 'close', label: 'Close', accelerator: 'CommandOrControl+W' };
+  const speechItem = { label: 'Speech', submenu: { items: [
+    { role: 'startSpeaking', label: 'Start Speaking' },
+    { role: 'stopSpeaking', label: 'Stop Speaking' },
+  ] } };
+  const fileMenu = { role: 'fileMenu', label: 'File', submenu: { items: [closeItem] } };
+  const menu = { items: [fileMenu, speechItem] };
+  assert.equal(localizeNativeMenu(menu, 'en-US'), menu);
+  assert.equal(fileMenu.label, 'Файл');
+  assert.equal(closeItem.label, 'Закрыть');
+  assert.equal(closeItem.role, 'close');
+  assert.equal(closeItem.accelerator, 'CommandOrControl+W');
+  assert.equal(speechItem.label, 'Речь');
+  assert.equal(speechItem.submenu.items[0].label, 'Начать чтение');
+
+  assert.equal(buildAppMenuTemplate({ locale: 'zh-CN', isMac: false }).find(i => i.role === 'editMenu').label, '编辑');
+  assert.equal(buildAppMenuTemplate({ locale: 'zh-TW', isMac: false }).find(i => i.role === 'windowMenu').label, '視窗');
+  assert.equal(localizeNativeMenu({ items: [closeItem] }, 'zh-TW').items[0].label, '關閉');
 });

@@ -53,6 +53,7 @@ const { ModelNetworkDispatcher } = require('./config/model-network');
 const { discoverDesktopLocalServices, fetchDesktopLocalServiceModels } = require('./config/local-discovery');
 const {
   buildAppMenuTemplate,
+  localizeNativeMenu,
   getPageZoomShortcutAction,
 } = require('./config/app-menu');
 const {
@@ -153,32 +154,22 @@ let uiLocale = null;
 let currentWindowThemeSync = null;
 let nativeThemeSyncBound = false;
 
-const SUPPORTED_UI_LOCALES = new Set(['zh-CN', 'zh-TW', 'en-US']);
-
-function normalizeUiLocale(locale) {
-  if (typeof locale !== 'string' || !locale) return null;
-  if (SUPPORTED_UI_LOCALES.has(locale)) return locale;
-
-  const lower = locale.toLowerCase();
-  if (lower.startsWith('zh')) {
-    // Covers: zh-TW / zh-HK / zh-Hant, etc.
-    if (lower.includes('tw') || lower.includes('hk') || lower.includes('hant')) return 'zh-TW';
-    return 'zh-CN';
-  }
-  if (lower.startsWith('en')) return 'en-US';
-  return null;
-}
+const { DEFAULT_UI_LOCALE, normalizeUiLocale } = require('./config/ui-locale');
 
 function getCurrentUiLocale() {
-  const fromUi = normalizeUiLocale(uiLocale);
-  if (fromUi) return fromUi;
+  return normalizeUiLocale(uiLocale) || DEFAULT_UI_LOCALE;
+}
 
-  try {
-    const fromSystem = typeof app.getLocale === 'function' ? app.getLocale() : null;
-    return normalizeUiLocale(fromSystem) || 'en-US';
-  } catch (_e) {
-    return 'en-US';
-  }
+function refreshNativeAppMenu() {
+  const locale = getCurrentUiLocale();
+  const menu = Menu.buildFromTemplate(buildAppMenuTemplate({
+    isMac: process.platform === 'darwin',
+    locale,
+    onPageZoomAction: (action, targetWebContents = mainWindow?.webContents) => {
+      applyPageZoomAction(targetWebContents, action);
+    },
+  }));
+  Menu.setApplicationMenu(localizeNativeMenu(menu, locale));
 }
 
 const CONTEXT_MENU_LABELS = {
@@ -198,26 +189,26 @@ const CONTEXT_MENU_LABELS = {
     paste: '貼上',
     selectAll: '全選',
   },
-  'en-US': {
-    undo: 'Undo',
-    redo: 'Redo',
-    cut: 'Cut',
-    copy: 'Copy',
-    paste: 'Paste',
-    selectAll: 'Select All',
+  'ru-RU': {
+    undo: 'Отменить',
+    redo: 'Повторить',
+    cut: 'Вырезать',
+    copy: 'Копировать',
+    paste: 'Вставить',
+    selectAll: 'Выбрать всё',
   },
 };
 
 function getContextMenuLabels(locale) {
-  const normalized = normalizeUiLocale(locale) || 'en-US';
-  return CONTEXT_MENU_LABELS[normalized] || CONTEXT_MENU_LABELS['en-US'];
+  const normalized = normalizeUiLocale(locale) || DEFAULT_UI_LOCALE;
+  return CONTEXT_MENU_LABELS[normalized] || CONTEXT_MENU_LABELS[DEFAULT_UI_LOCALE];
 }
 let isUpdaterQuitting = false;
 
 const UNSAVED_WORKSPACE_DIALOG = {
-  'en-US': {
-    message: 'Workspace or application data could not be saved.',
-    buttons: ['Keep open', 'Exit anyway'],
+  'ru-RU': {
+    message: 'Не удалось сохранить рабочую область или данные приложения.',
+    buttons: ['Оставить открытым', 'Всё равно выйти'],
   },
   'zh-CN': {
     message: '工作区或应用数据保存失败。',
@@ -537,14 +528,7 @@ async function createWindow() {
     applyPageZoomAction(targetWebContents, action);
   };
 
-  Menu.setApplicationMenu(
-    Menu.buildFromTemplate(
-      buildAppMenuTemplate({
-        isMac: process.platform === 'darwin',
-        onPageZoomAction: handlePageZoomAction,
-      })
-    )
-  );
+  refreshNativeAppMenu();
   mainWindow.webContents.setZoomLevel(DEFAULT_PAGE_ZOOM_LEVEL);
   void mainWindow.webContents
     .setVisualZoomLevelLimits(VISUAL_ZOOM_LIMITS.minimum, VISUAL_ZOOM_LIMITS.maximum)
@@ -2550,7 +2534,9 @@ function setupIPC() {
   // Used to localize Electron-only UI like context menus.
   ipcMain.handle('app-set-locale', (_event, locale) => {
     try {
-      uiLocale = normalizeUiLocale(locale) || 'en-US';
+      const previousLocale = getCurrentUiLocale();
+      uiLocale = normalizeUiLocale(locale) || DEFAULT_UI_LOCALE;
+      if (uiLocale !== previousLocale && mainWindow && !mainWindow.isDestroyed()) refreshNativeAppMenu();
       return createSuccessResponse(null);
     } catch (error) {
       return createErrorResponse(error);

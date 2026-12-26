@@ -21,27 +21,27 @@ import {
   type CompareJudgementRecord,
 } from './compareResultMetadata'
 import type { AppServices } from '../../types/services'
-import { hashText } from '@prompt-optimizer/core'
+import {
+  hashText,
+  type EvaluationType,
+  type EvaluationResponse,
+  type EvaluationRequest,
+  type ResultEvaluationRequest,
+  type CompareEvaluationRequest,
+  type PromptOnlyEvaluationRequest,
+  type PromptIterateEvaluationRequest,
+  type EvaluationModeConfig,
+  type EvaluationSubMode,
+  type EvaluationTarget,
+  type EvaluationTestCase,
+  type EvaluationSnapshot,
+  type CompareAnalysisHints,
+  type CompareStopSignals,
+  type StructuredCompareRole,
+} from '@prompt-optimizer/core'
 
 export const evaluationTargetFingerprint = (workspacePrompt: string, iterateRequirement?: string): string =>
   hashText(JSON.stringify([workspacePrompt, iterateRequirement ?? null]))
-import type {
-  EvaluationType,
-  EvaluationResponse,
-  EvaluationRequest,
-  ResultEvaluationRequest,
-  CompareEvaluationRequest,
-  PromptOnlyEvaluationRequest,
-  PromptIterateEvaluationRequest,
-  EvaluationModeConfig,
-  EvaluationSubMode,
-  EvaluationTarget,
-  EvaluationTestCase,
-  EvaluationSnapshot,
-  CompareAnalysisHints,
-  CompareStopSignals,
-  StructuredCompareRole,
-} from '@prompt-optimizer/core'
 
 /** 评分等级类型 */
 export type ScoreLevel = 'excellent' | 'good' | 'acceptable' | 'poor' | 'very-poor'

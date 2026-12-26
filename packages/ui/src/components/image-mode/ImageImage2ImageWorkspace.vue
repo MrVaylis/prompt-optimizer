@@ -685,7 +685,6 @@ import {
     type ImageResult,
     type ImageResultItem,
     type OptimizationMode,
-    type OptimizationRequest,
     type PatchOperation,
     type PromptRecordChain,
     type PromptRecordType,

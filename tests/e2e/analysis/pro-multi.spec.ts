@@ -78,7 +78,7 @@ test.describe('Pro Multi-Message - 提示词分析', () => {
     )
     await selectProMultiMessageForOptimization(page, 0)
 
-    await clickProMultiOptimizeButton(page)
+    await clickProMultiOptimizeButton(page, { autoAnalyze: false })
     await expectOptimizedResultNotEmpty(page, MODE)
 
     await triggerPromptPanelAnalyze(page)

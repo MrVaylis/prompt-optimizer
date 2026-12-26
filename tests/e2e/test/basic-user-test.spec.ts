@@ -49,7 +49,7 @@ test.describe('Basic User - 测试（无需填写测试内容）', () => {
 
     // 1) 左侧优化
     await fillOriginalPrompt(page, MODE, '你是一个诗人')
-    await clickOptimizeButton(page, MODE)
+    await clickOptimizeButton(page, MODE, { autoAnalyze: false })
     await expectOptimizedResultNotEmpty(page, MODE)
 
     // 2) 确保列数为 2（避免默认列数变化导致额外请求，影响 VCR fixture 匹配）
@@ -71,7 +71,7 @@ test.describe('Basic User - 测试（无需填写测试内容）', () => {
     await navigateToMode(page, 'basic', 'user')
 
     await fillOriginalPrompt(page, MODE, '你是一个诗人')
-    await clickOptimizeButton(page, MODE)
+    await clickOptimizeButton(page, MODE, { autoAnalyze: false })
     await expectOptimizedResultNotEmpty(page, MODE)
 
     const workspace = page.locator('[data-testid="workspace"][data-mode="basic-user"]').first()
@@ -94,7 +94,7 @@ test.describe('Basic User - 测试（无需填写测试内容）', () => {
     await navigateToMode(page, 'basic', 'user')
 
     await fillOriginalPrompt(page, MODE, '你是一个诗人')
-    await clickOptimizeButton(page, MODE)
+    await clickOptimizeButton(page, MODE, { autoAnalyze: false })
     await expectOptimizedResultNotEmpty(page, MODE)
 
     const workspace = page.locator('[data-testid="workspace"][data-mode="basic-user"]').first()
@@ -120,7 +120,7 @@ test.describe('Basic User - 测试（无需填写测试内容）', () => {
     await navigateToMode(page, 'basic', 'user')
 
     await fillOriginalPrompt(page, MODE, '你是一个中文文案助手。请将用户输入改写成更正式、更清晰的一句话。')
-    await clickOptimizeButton(page, MODE)
+    await clickOptimizeButton(page, MODE, { autoAnalyze: false })
     await expectOptimizedResultNotEmpty(page, MODE)
 
     const workspace = page.locator('[data-testid="workspace"][data-mode="basic-user"]').first()

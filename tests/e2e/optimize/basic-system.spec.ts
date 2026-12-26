@@ -16,7 +16,7 @@ test.describe('Basic System - 提示词优化', () => {
     await navigateToMode(page, 'basic', 'system')
 
     await fillOriginalPrompt(page, MODE, '写一个排序算法')
-    await clickOptimizeButton(page, MODE)
+    await clickOptimizeButton(page, MODE, { autoAnalyze: false })
 
     await expectOptimizedResultNotEmpty(page, MODE)
   })

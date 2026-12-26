@@ -25,7 +25,7 @@ test.describe('Pro Multi - 提示词优化', () => {
     await selectProMultiMessageForOptimization(page, 0)
 
     // 3) 点击 Pro Multi 的优化按钮
-    await clickProMultiOptimizeButton(page)
+    await clickProMultiOptimizeButton(page, { autoAnalyze: false })
 
     // 4) 验证右侧 PromptPanel 出现优化结果（不依赖文案）
     await expectOptimizedResultNotEmpty(page, MODE)

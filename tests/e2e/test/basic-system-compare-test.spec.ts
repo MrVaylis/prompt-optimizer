@@ -34,7 +34,7 @@ test.describe('Basic System - 测试（对比模式）', () => {
 
     // 1) 左侧优化
     await fillOriginalPrompt(page, MODE, '你是一个诗人')
-    await clickOptimizeButton(page, MODE)
+    await clickOptimizeButton(page, MODE, { autoAnalyze: false })
     await expectOptimizedResultNotEmpty(page, MODE)
 
     // 2) 右侧测试输入
@@ -60,7 +60,7 @@ test.describe('Basic System - 测试（对比模式）', () => {
     await navigateToMode(page, 'basic', 'system')
 
     await fillOriginalPrompt(page, MODE, '你是一个诗人')
-    await clickOptimizeButton(page, MODE)
+    await clickOptimizeButton(page, MODE, { autoAnalyze: false })
     await expectOptimizedResultNotEmpty(page, MODE)
 
     const testInput = page.getByTestId('basic-system-test-input').locator('textarea')
@@ -89,7 +89,7 @@ test.describe('Basic System - 测试（对比模式）', () => {
     await navigateToMode(page, 'basic', 'system')
 
     await fillOriginalPrompt(page, MODE, '你是一个诗人')
-    await clickOptimizeButton(page, MODE)
+    await clickOptimizeButton(page, MODE, { autoAnalyze: false })
     await expectOptimizedResultNotEmpty(page, MODE)
     await expectPromptVersionTagVisible(page, 1)
 
@@ -122,7 +122,7 @@ test.describe('Basic System - 测试（对比模式）', () => {
     await navigateToMode(page, 'basic', 'system')
 
     await fillOriginalPrompt(page, MODE, '你是一个诗人')
-    await clickOptimizeButton(page, MODE)
+    await clickOptimizeButton(page, MODE, { autoAnalyze: false })
     await expectOptimizedResultNotEmpty(page, MODE)
 
     const testInput = page.getByTestId('basic-system-test-input').locator('textarea')

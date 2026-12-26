@@ -51,7 +51,7 @@ test.describe('Pro Variable - 测试与评估', () => {
       await addTemporaryVariable(page, entry.name, entry.value)
     }
 
-    await clickOptimizeButton(page, MODE)
+    await clickOptimizeButton(page, MODE, { autoAnalyze: false })
     await expectOptimizedResultNotEmpty(page, MODE)
 
     await page.getByTestId('pro-variable-test-run-a').click()

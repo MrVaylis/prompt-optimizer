@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { test, expect, type Page } from '@playwright/test'
+import { setFixtureAutoAnalyze } from '../helpers/optimize'
 
 // Like the other workspaces, a completed optimization opens the preview. Editing uses Source.
 const showGeneratedSource = async (page: Page, version = 1) => {
@@ -69,6 +70,7 @@ test('author, edit and test a video prompt, then resume the paid task after a re
   await brief.fill(creativeBrief)
   await expect(template).toContainText(/Cinematic single shot|电影感单镜头|Один кинематографичный план/i)
   await chooseTemplate(/^(Multi-shot storyboard|多镜头分镜脚本|Раскадровка из нескольких планов)$/i)
+  await setFixtureAutoAnalyze(page, false)
   await page.getByTestId('video-optimize-button').click()
   await showGeneratedSource(page)
   await expect(editor).toHaveValue(multiShot)
@@ -83,6 +85,7 @@ test('author, edit and test a video prompt, then resume the paid task after a re
   await page.locator('.n-base-select-option').filter({ hasText: /^9:16$/ }).click()
   await expect(editor).toHaveValue(multiShot)
   expect(prompts).toHaveLength(1)
+  await setFixtureAutoAnalyze(page, false)
   await page.getByTestId('video-optimize-button').click()
   // Both new chains start at v1. Wait for the second response before switching its preview to source.
   await expect(page.getByTestId('video-output').getByText(natural, { exact: true })).toBeVisible()
@@ -574,6 +577,7 @@ test('views, copies and selects a video template and uses its actual messages af
   await expect(picker).toContainText('My storyboard')
   await expect(editor).toHaveValue('An existing manual draft.')
   expect(calls).toHaveLength(0)
+  await setFixtureAutoAnalyze(page, false)
   await page.getByTestId('video-optimize-button').click()
   const confirm = page.getByRole('alertdialog').or(page.getByRole('dialog')).last()
   await confirm.getByRole('button', { name: /优化提示词|優化提示詞|Optimize prompt|Оптимизировать промпт/i }).click()
@@ -587,6 +591,7 @@ test('views, copies and selects a video template and uses its actual messages af
   await page.getByTestId('video-input-mode-references').click()
   await page.locator('input[type=file][accept*="webp"]').setInputFiles('tests/e2e/fixtures/images/text2image-output.png')
   await expect(page.getByTestId('video-reference-card-1').locator('img')).toBeVisible()
+  await setFixtureAutoAnalyze(page, false)
   await page.getByTestId('video-optimize-button').click()
   await expect.poll(() => calls.length).toBe(2)
   expect(calls[1]).toEqual([
@@ -875,6 +880,7 @@ test('revises the edited draft in the same chain and compares saved versions aft
   await page.goto('/#/video/create')
   const editor = page.getByTestId('video-output').locator('textarea')
   await page.getByTestId('video-input').locator('textarea').fill(original)
+  await setFixtureAutoAnalyze(page, false)
   await page.getByTestId('video-optimize-button').click()
   await showGeneratedSource(page)
   await expect(editor).toHaveValue(first)

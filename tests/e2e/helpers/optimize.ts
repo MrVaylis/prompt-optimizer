@@ -34,7 +34,19 @@ export async function fillOriginalPrompt(page: Page, mode: OptimizeWorkspaceMode
   await expect(optimizeButton).toBeEnabled({ timeout: 15000 })
 }
 
-export async function clickOptimizeButton(page: Page, mode: OptimizeWorkspaceMode) {
+/** Historical recorded workflows test a fixed manual optimize/evaluate sequence.
+ * Opt out explicitly in that isolated test profile rather than rewriting provider recordings. */
+export async function setFixtureAutoAnalyze(page: Page, enabled: boolean) {
+  await page.evaluate(async value => {
+    const root = document.querySelector('[data-testid="workspace"]') as any
+    const service = root?.__vueParentComponent?.provides?.services?.value?.preferenceService
+    if (!service) throw new Error('Isolated workspace preference service is unavailable')
+    await service.set('app:settings:ui:auto-analyze-optimized-prompt', value ? 'true' : 'false')
+  }, enabled)
+}
+
+export async function clickOptimizeButton(page: Page, mode: OptimizeWorkspaceMode, options?: { autoAnalyze: boolean }) {
+  if (options) await setFixtureAutoAnalyze(page, options.autoAnalyze)
   const workspace = getWorkspace(page, mode)
 
   const button = workspace.locator(`[data-testid="${mode}-optimize-button"]`)
@@ -252,7 +264,8 @@ export async function selectProMultiMessageForOptimization(page: Page, index: nu
   }
 }
 
-export async function clickProMultiOptimizeButton(page: Page) {
+export async function clickProMultiOptimizeButton(page: Page, options?: { autoAnalyze: boolean }) {
+  if (options) await setFixtureAutoAnalyze(page, options.autoAnalyze)
   const button = page.getByTestId('pro-multi-optimize-button')
   await expect(button).toBeVisible({ timeout: 20000 })
   await expect(button).toBeEnabled({ timeout: 20000 })

@@ -33,7 +33,7 @@ test.describe('Image Text2Image - 生成（SiliconFlow）', () => {
     // 2) 输入提示词并优化（左侧）
     // 尽量保持 prompt 简短，避免生成的优化 prompt 过长导致图像模型失败/超时。
     await fillOriginalPrompt(page, MODE, 'corgi, studio photo')
-    await clickOptimizeButton(page, MODE)
+    await clickOptimizeButton(page, MODE, { autoAnalyze: false })
     await expectOptimizedResultNotEmpty(page, MODE)
 
     // 3) 确保列数为 2（避免默认列数变化导致额外请求，影响 VCR fixture 匹配）

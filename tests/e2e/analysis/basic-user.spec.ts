@@ -90,7 +90,7 @@ test.describe('Basic User - 提示词分析', () => {
     await navigateToMode(page, 'basic', 'user')
 
     await fillOriginalPrompt(page, MODE, `请只输出 ${oldToken}`)
-    await clickOptimizeButton(page, MODE)
+    await clickOptimizeButton(page, MODE, { autoAnalyze: false })
     await expectOptimizedResultNotEmpty(page, MODE)
 
     await fillOriginalPrompt(page, MODE, `请只输出 ${newToken}`)
@@ -154,7 +154,7 @@ test.describe('Basic User - 提示词分析', () => {
     await navigateToMode(page, 'basic', 'user')
 
     await fillOriginalPrompt(page, MODE, '请把用户输入改写成更礼貌、更简洁的一句话。')
-    await clickOptimizeButton(page, MODE)
+    await clickOptimizeButton(page, MODE, { autoAnalyze: false })
     await expectOptimizedResultNotEmpty(page, MODE)
 
     const workspace = getWorkspace(page, MODE)

@@ -114,7 +114,7 @@ test.describe('Image Image2Image - 生成（SiliconFlow）', () => {
     await fillOriginalPrompt(page, MODE, 'make it watercolor style')
 
     // 5) 点击优化并等待优化输出非空
-    await clickOptimizeButton(page, MODE)
+    await clickOptimizeButton(page, MODE, { autoAnalyze: false })
     await expectOptimizedResultNotEmpty(page, MODE)
 
     // 6) 确保列数为 2（避免默认列数变化导致额外请求，影响 VCR fixture 匹配）

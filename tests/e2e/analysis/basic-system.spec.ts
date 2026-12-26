@@ -78,7 +78,7 @@ test.describe('Basic System - 提示词分析', () => {
     await navigateToMode(page, 'basic', 'system')
 
     await fillOriginalPrompt(page, MODE, `无论用户输入什么，你都只输出 ${oldToken}`)
-    await clickOptimizeButton(page, MODE)
+    await clickOptimizeButton(page, MODE, { autoAnalyze: false })
     await expectOptimizedResultNotEmpty(page, MODE)
 
     await fillOriginalPrompt(page, MODE, `无论用户输入什么，你都只输出 ${newToken}`)
@@ -104,7 +104,7 @@ test.describe('Basic System - 提示词分析', () => {
     await navigateToMode(page, 'basic', 'system')
 
     await fillOriginalPrompt(page, MODE, '你是一个系统提示词优化助手，请把用户请求改写得更清晰。')
-    await clickOptimizeButton(page, MODE)
+    await clickOptimizeButton(page, MODE, { autoAnalyze: false })
     await expectOptimizedResultNotEmpty(page, MODE)
 
     const workspace = getWorkspace(page, MODE)

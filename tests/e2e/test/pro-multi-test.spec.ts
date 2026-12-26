@@ -23,7 +23,7 @@ test.describe('Pro Multi - 测试与评估', () => {
     )
     await selectProMultiMessageForOptimization(page, 0)
 
-    await clickProMultiOptimizeButton(page)
+    await clickProMultiOptimizeButton(page, { autoAnalyze: false })
     await expectOptimizedResultNotEmpty(page, MODE)
 
     await page.getByTestId('pro-multi-test-run-a').click()

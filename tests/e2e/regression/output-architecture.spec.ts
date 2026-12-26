@@ -36,6 +36,7 @@ test('optimization streams through the same document and commits complete histor
     await new Promise(resolve => setTimeout(resolve, 20))
     session.selectedOptimizeModelKey = modelKey
     session.selectedTemplateId = 'user-prompt-basic'
+    await services.preferenceService.set('app:settings:ui:auto-analyze-optimized-prompt', 'false')
     services.promptService.optimizePromptStream = async (_request: unknown, callbacks: any) => {
       callbacks.onReasoningToken('literal reasoning')
       callbacks.onToken(source.slice(0, 3000))

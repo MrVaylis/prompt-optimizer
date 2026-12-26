@@ -19,7 +19,7 @@ test.describe('Basic User - 提示词优化', () => {
     await selectModelConfiguration(page, page.getByTestId('basic-user-model-select'), /deepseek/i)
 
     await fillOriginalPrompt(page, MODE, '帮我写一封邮件，关于项目进度汇报')
-    await clickOptimizeButton(page, MODE)
+    await clickOptimizeButton(page, MODE, { autoAnalyze: false })
 
     await expectOptimizedResultNotEmpty(page, MODE)
   })

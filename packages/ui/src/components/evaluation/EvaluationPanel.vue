@@ -34,7 +34,8 @@
       </template>
 
       <!-- 评估结果 -->
-      <div v-else-if="result" class="evaluation-results-body">
+      <div v-else-if="result || previousDiagnosis.length" class="evaluation-results-body">
+        <div v-show="!result" role="status" class="previous-diagnosis-notice" data-testid="previous-diagnosis-notice">{{ t('qualityReview.previousDiagnosis') }}</div>
         <NScrollbar class="evaluation-results">
           <NSpace vertical :size="16">
             <NAlert
@@ -57,7 +58,7 @@
             </NAlert>
 
             <!-- 总分展示 -->
-            <div class="score-section" :class="scoreLevelClass">
+            <div v-if="result" class="score-section" :class="scoreLevelClass">
               <div class="overall-score">
                 <span class="score-label">{{ t('evaluation.overallScore') }}</span>
                 <strong class="score-value">{{ result.score.overall }}</strong>
@@ -237,7 +238,7 @@
             </NCard>
 
             <!-- 四维度分数 -->
-            <NCard :title="t('evaluation.dimensions')" size="small">
+            <NCard v-if="result" :title="t('evaluation.dimensions')" size="small">
               <NSpace vertical :size="12">
                 <div v-for="dim in result.score.dimensions" :key="dim.key" class="dimension-item" :class="getDimensionScoreClass(dim.score)">
                   <div class="dimension-header">
@@ -274,7 +275,7 @@
                     <div class="patch-diff-inline">
                       <InlineDiff :old-text="op.oldText" :new-text="op.newText" />
                     </div>
-                    <NButton size="tiny" type="primary" class="patch-apply-btn" @click="handleApplyPatchLocal(op)">
+                    <NButton size="tiny" type="primary" class="patch-apply-btn" :disabled="isActionDisabled" @click="handleApplyPatchLocal(op)">
                       {{ t('evaluation.diagnose.replaceNow') }}
                     </NButton>
                   </div>
@@ -284,7 +285,7 @@
 
             <!-- 改进建议 -->
             <NCard
-              v-if="result.improvements && result.improvements.length > 0"
+              v-if="result && result.improvements && result.improvements.length > 0"
               :title="t('evaluation.improvements')"
               size="small"
             >
@@ -387,6 +388,7 @@ import OutputSourceView from '../OutputSourceView.vue'
 import { getOutputDocument, type OutputRecord } from '../../utils/output-document'
 import { useI18n } from 'vue-i18n'
 import { evaluationDimensionLabel } from '../../utils/evaluation-dimension-label'
+import { usePreviousDiagnosis } from '../../composables/prompt/useBasicPatchReview'
 import { usePendingDiagnosticPatches } from '../../composables/prompt/usePatchVisibility'
 import {
   NDrawer,
@@ -475,7 +477,9 @@ const emit = defineEmits<{
 }>()
 
 const { t, te } = useI18n()
-const pendingPatches = usePendingDiagnosticPatches(() => props.result?.patchPlan)
+const carried = usePreviousDiagnosis()
+const previousDiagnosis = computed(() => carried.value?.type === props.currentType ? carried.value?.operations ?? [] : [])
+const pendingPatches = usePendingDiagnosticPatches(() => props.result?.patchPlan ?? previousDiagnosis.value)
 const drawerContent = ref<InstanceType<typeof NDrawerContent> | null>(null)
 // The upstream BaseClose has a hardcoded English label and no label prop.
 watchPostEffect(() => {
@@ -1093,7 +1097,7 @@ const getOperationLabel = (op: string): string => {
 }
 
 const handleApplyPatchLocal = (operation: PatchOperation) => {
-  if (!pendingPatches.value.some(item => item.operation === operation)) return
+  if (isActionDisabled.value || !pendingPatches.value.some(item => item.operation === operation)) return
   emit('apply-local-patch', { operation })
 }
 
@@ -1118,6 +1122,7 @@ watch(() => props.show, (visible) => {
   width: 100%;
 }
 
+.previous-diagnosis-notice { padding: .8rem 1rem; border: 1px solid var(--ui-border); border-radius: 6px; background: var(--ui-surface-muted); }
 .evaluation-loading {
   display: flex;
   flex-direction: column;

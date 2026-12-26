@@ -126,8 +126,8 @@
                 >
                     <PromptPanelUI
                         :mobile-layout="isCompact"
-                        show-unrated :evaluation-type-override="evaluation.state['prompt-only'].result && !evaluation.state['prompt-iterate'].result ? 'prompt-only' : undefined"
-                        :enable-evaluation="!isCompact && !optimizationReview.busy.value"
+                        show-unrated :evaluation-type-override="evaluation.state['prompt-only'].isEvaluating || evaluation.state['prompt-only'].error || (evaluation.state['prompt-only'].result && !evaluation.state['prompt-iterate'].result) ? 'prompt-only' : undefined"
+                        :enable-evaluation="!isCompact && (!optimizationReview.busy.value || evaluation.state['prompt-only'].isEvaluating)"
                         test-id="basic-user"
                         ref="promptPanelRef"
                         v-model:optimized-prompt="optimizedPromptModel"
@@ -520,6 +520,7 @@ import { versionAssessments } from '../../composables/workspaces/useVersionAsses
 import { useBasicUserOptimizationWorkflow } from '../../composables/workspaces/useBasicUserOptimizationWorkflow'
 import QualityReviewBudget from './QualityReviewBudget.vue'
 import QualityReviewStatus from './QualityReviewStatus.vue'
+import { useBasicPatchReview } from '../../composables/prompt/useBasicPatchReview'
 import { providePatchVisibility } from '../../composables/prompt/usePatchVisibility'
 import { useCompareRoleConfig, useTestSourceAreaFeedback, useTestVariantSourceFeedback } from '../../composables/prompt'
 import { buildCompareEvaluationPayload } from '../../composables/prompt/compareEvaluation'
@@ -560,7 +561,7 @@ import {
   resolveTestPanelVersionSelection,
 } from '../../utils/testPanelVersion'
 import type { AppServices } from '../../types/services'
-import { applyPatchOperationsToText, PROFESSIONAL_90_TEMPLATE_ID, type PatchOperation, type Template } from '@prompt-optimizer/core'
+import { PROFESSIONAL_90_TEMPLATE_ID, type PatchOperation, type Template } from '@prompt-optimizer/core'
 import type { PersistedCompareSnapshotRoles } from '../../types/evaluation'
 import { useWorkspaceTestBatch } from '../../composables/workspaces/useWorkspaceTestBatch'
 
@@ -1431,18 +1432,7 @@ const handleApplyImprovement = (payload: { improvement: string; type: string }) 
 const handleRewriteFromEvaluation = evaluationHandler.createRewriteFromEvaluationHandler(promptPanelRef)
 
 // 应用补丁
-const handleApplyPatch = (payload: { operation: PatchOperation }) => {
-  if (optimizationReview.busy.value || !payload.operation) return
-  const current = logic.optimizedPrompt.value || ''
-  const result = applyPatchOperationsToText(current, payload.operation)
-  if (!result.ok) {
-    toast.warning(t('toast.warning.patchApplyFailed'))
-    return
-  }
-  promptPanelRef.value?.recordTextReplacement?.(current, result.text, [payload.operation])
-  logic.optimizedPrompt.value = result.text
-  toast.success(t('evaluation.diagnose.applyFix'))
-}
+const { apply: handleApplyPatch } = useBasicPatchReview(logic, evaluation, promptPanelRef, () => optimizationReview.busy.value)
 
 const handleClearEvaluation = () => {
   evaluation.closePanel()

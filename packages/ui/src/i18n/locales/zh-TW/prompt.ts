@@ -1,5 +1,6 @@
 const messages = {
   "qualityReview": {
+    "previousDiagnosis": "目前版本尚未評估。此處只顯示上一次分析中仍適用的修改；請重新分析以取得目前評分。",
     "unrated": "未評分",
     "best": "最佳",
     "modelScore": "模型原始分數",

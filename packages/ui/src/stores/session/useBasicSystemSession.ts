@@ -18,7 +18,7 @@ import { defineStore } from 'pinia'
 import { readSessionSnapshot, createSessionSnapshotWriter, runSessionWrite, type SessionWritePermit } from './sessionPersistence'
 import { ref } from 'vue'
 import { getPiniaServices } from '../../plugins/pinia'
-import { TEMPLATE_SELECTION_KEYS, type PromptAssetBinding, type PromptSessionOrigin } from '@prompt-optimizer/core'
+import { hashText, type VersionAssessment, TEMPLATE_SELECTION_KEYS, type PromptAssetBinding, type PromptSessionOrigin } from '@prompt-optimizer/core'
 import { coerceTestPanelVersionValue } from '../../utils/testPanelVersion'
 import { persistImagePayloadAsAssetId } from '../../utils/image-asset-storage'
 import { createSessionAssetBindingState } from './sessionAssetBinding'
@@ -100,6 +100,7 @@ export interface BasicSystemSessionState {
   testVariantLastRunFingerprint: TestVariantLastRunFingerprint
 
   // 评估结果（分类型持久化，用于重启恢复）
+  draftAssessments?: VersionAssessment[]
   evaluationResults: PersistedEvaluationResults
   compareSnapshotRoles: PersistedCompareSnapshotRoles<TestVariantId>
   compareSnapshotRoleSignatures: PersistedCompareSnapshotRoleSignatures<TestVariantId>
@@ -208,6 +209,7 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
   })
 
   // 评估结果
+  const draftAssessments = ref<VersionAssessment[]>([])
   const evaluationResults = ref<PersistedEvaluationResults>(createDefaultEvaluationResults())
   const compareSnapshotRoles = ref<PersistedCompareSnapshotRoles<TestVariantId>>(
     createDefaultCompareSnapshotRoles<TestVariantId>()
@@ -437,6 +439,7 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
     testImageAssetId.value = defaultState.testImageAssetId
     testVariantResults.value = defaultState.testVariantResults
     testVariantLastRunFingerprint.value = defaultState.testVariantLastRunFingerprint
+    draftAssessments.value = []
     evaluationResults.value = defaultState.evaluationResults
     compareSnapshotRoles.value = defaultState.compareSnapshotRoles
     compareSnapshotRoleSignatures.value = defaultState.compareSnapshotRoleSignatures
@@ -467,6 +470,7 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
     testVariants.value = defaultState.testVariants
     testVariantResults.value = defaultState.testVariantResults
     testVariantLastRunFingerprint.value = defaultState.testVariantLastRunFingerprint
+    draftAssessments.value = []
     evaluationResults.value = defaultState.evaluationResults
     compareSnapshotRoles.value = defaultState.compareSnapshotRoles
     compareSnapshotRoleSignatures.value = defaultState.compareSnapshotRoleSignatures
@@ -551,6 +555,7 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
           testVariants: testVariants.value,
           testVariantResults: testVariantResults.value,
           testVariantLastRunFingerprint: testVariantLastRunFingerprint.value,
+          draftAssessments: draftAssessments.value,
           evaluationResults: evaluationResults.value,
           compareSnapshotRoles: compareSnapshotRoles.value,
           compareSnapshotRoleSignatures: compareSnapshotRoleSignatures.value,
@@ -723,6 +728,9 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
         } else {
           testVariants.value = defaultState.testVariants.map((v) => ({ ...v, modelKey: legacyModelKey }))
         }
+        draftAssessments.value = (Array.isArray(parsed.draftAssessments) ? parsed.draftAssessments : []).filter(v =>
+          v?.versionId === 'draft:' + parsed.versionId && v.originHash === hashText(parsed.prompt) && v.contentHash === hashText(parsed.optimizedPrompt) &&
+          (v.result?.type === 'prompt-only' || v.result?.type === 'prompt-iterate')).slice(-2)
         evaluationResults.value = {
           ...createDefaultEvaluationResults(),
           ...(parsed.evaluationResults && typeof parsed.evaluationResults === 'object'
@@ -783,6 +791,7 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
     testVariants,
     testVariantResults,
     testVariantLastRunFingerprint,
+    draftAssessments,
     evaluationResults,
     compareSnapshotRoles,
     compareSnapshotRoleSignatures,

@@ -118,7 +118,8 @@
                 >
                     <PromptPanelUI
                         :mobile-layout="isCompact"
-                        :enable-evaluation="!isCompact"
+                        :enable-evaluation="!isCompact && !unwrappedLogicProps.isOptimizing && !unwrappedLogicProps.isIterating"
+                        show-unrated :evaluation-type-override="evaluation.state['prompt-only'].isEvaluating || evaluation.state['prompt-only'].error || (evaluation.state['prompt-only'].result && !evaluation.state['prompt-iterate'].result) ? 'prompt-only' : undefined"
                         test-id="basic-system"
                         ref="promptPanelRef"
                         v-model:optimized-prompt="optimizedPromptModel"
@@ -506,6 +507,8 @@ import { useWorkspaceModelSelection } from '../../composables/workspaces/useWork
 import { hasTestVariantOutput, quickModelSetupDismissed } from '../../composables/model/useQuickModelSetupState'
 import QuickModelSetupCard from '../common/QuickModelSetupCard.vue'
 import { useWorkspaceTemplateSelection } from '../../composables/workspaces/useWorkspaceTemplateSelection'
+import { versionAssessments } from '../../composables/workspaces/useVersionAssessments'
+import { useBasicPatchReview } from '../../composables/prompt/useBasicPatchReview'
 import { useEvaluationHandler } from '../../composables/prompt/useEvaluationHandler'
 import { buildCompareEvaluationPayload, useCompareRoleConfig, useTestSourceAreaFeedback, useTestVariantSourceFeedback } from '../../composables/prompt'
 import { provideEvaluation } from '../../composables/prompt/useEvaluationContext'
@@ -546,7 +549,6 @@ import {
 import type { AppServices } from '../../types/services'
 import type { IteratePayload } from '../../types/workspace'
 import {
-  applyPatchOperationsToText,
   type ImageInputRef,
   type PatchOperation,
   type Template,
@@ -1359,7 +1361,9 @@ const compareDisabledReason = computed(() => {
   return ''
 })
 
+const versionRatings = versionAssessments({ id: toRef(session, 'versionId'), origin: logic.prompt, text: logic.optimizedPrompt, versions: logic.currentVersions, services, drafts: toRef(session, 'draftAssessments'), persistDraft: session.saveSession })
 const evaluationHandler = useEvaluationHandler({
+  captureAssessment: versionRatings.capture,
   services,
   analysisOptimizedPrompt: computed(() => logic.optimizedPrompt.value || ''),
   resultTargets: resultEvaluationTargets,
@@ -1378,6 +1382,7 @@ const evaluationHandler = useEvaluationHandler({
   })
 })
 
+versionRatings.bind(evaluationHandler.evaluation)
 provideEvaluation(evaluationHandler.evaluation)
 
 const { evaluation, handleEvaluate: handleEvaluateInternal } = evaluationHandler
@@ -1564,18 +1569,7 @@ const handleApplyImprovement = (payload: { improvement: string; type: string }) 
 const handleRewriteFromEvaluation = evaluationHandler.createRewriteFromEvaluationHandler(promptPanelRef)
 
 // 应用补丁
-const handleApplyPatch = (payload: { operation: PatchOperation }) => {
-  if (!payload.operation) return
-  const current = logic.optimizedPrompt.value || ''
-  const result = applyPatchOperationsToText(current, payload.operation)
-  if (!result.ok) {
-    toast.warning(t('toast.warning.patchApplyFailed'))
-    return
-  }
-  promptPanelRef.value?.recordTextReplacement?.(current, result.text, [payload.operation])
-  logic.optimizedPrompt.value = result.text
-  toast.success(t('evaluation.diagnose.applyFix'))
-}
+const { apply: handleApplyPatch } = useBasicPatchReview(logic, evaluation, promptPanelRef, () => logic.isOptimizing.value || logic.isIterating.value)
 
 const handleClearEvaluation = () => {
   evaluation.closePanel()
@@ -1596,11 +1590,13 @@ const handleClearContent = () => {
 
 // 保存本地编辑
 const handleSaveLocalEdit = async (payload: { note?: string }) => {
+  const previous = session.versionId, text = logic.optimizedPrompt.value
   await logic.handleSaveLocalEdit({
-    optimizedPrompt: logic.optimizedPrompt.value || '',
+    optimizedPrompt: text,
     note: payload.note,
     source: 'manual',
   })
+  if (session.versionId !== previous) await versionRatings.promoteDraft(previous, text)
 }
 
 // 保存收藏（从顶层 App 注入）

@@ -17,12 +17,12 @@
         secondary
         :type="badgeType"
         :size="buttonSize"
-        :loading="loading"
-        :disabled="loading"
+        :aria-busy="loading"
+        :aria-label="loading ? $t('evaluation.loading') : undefined"
         class="evaluation-score-badge-btn"
         :class="{
           'evaluation-score-badge-btn--stale': stale,
-          'evaluation-score-badge-btn--interactive': !!result && !loading,
+          'evaluation-score-badge-btn--interactive': loading || !!result || detailOnly,
         }"
         :data-testid="`score-badge-${type}`"
         :data-eval-type="type"
@@ -30,7 +30,8 @@
         @mouseenter="handleMouseEnter"
         @mouseleave="handleMouseLeave"
       >
-        <span v-if="!loading" data-testid="score-value">{{ displayText }}</span>
+        <NSpin v-if="loading" :size="14" data-testid="score-loading" aria-hidden="true" />
+        <span v-else data-testid="score-value">{{ displayText }}</span>
       </NButton>
     </template>
     <div
@@ -62,7 +63,7 @@
 
 <script setup lang="ts">
 import { computed, ref, onBeforeUnmount, watch, nextTick } from 'vue'
-import { NButton, NPopover } from 'naive-ui'
+import { NButton, NPopover, NSpin } from 'naive-ui'
 import EvaluationHoverCard from './EvaluationHoverCard.vue'
 import type { EvaluationResponse, EvaluationType, PatchOperation } from '@prompt-optimizer/core'
 import type { ScoreLevel } from './types'
@@ -79,6 +80,7 @@ const props = withDefaults(
     level?: ScoreLevel | null
     /** 是否正在加载 */
     loading?: boolean
+    detailOnly?: boolean
     /** 尺寸 */
     size?: 'small' | 'medium'
     /** 评估结果（用于悬浮预览） */
@@ -215,9 +217,7 @@ const badgeType = computed(() => {
 
 // 点击处理 - 显示/隐藏悬浮预览
 const handleClick = () => {
-  if (props.loading) return
-
-  if (props.result) {
+  if (props.loading || props.result || props.detailOnly) {
     handleShowDetail()
     return
   }

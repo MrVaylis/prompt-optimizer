@@ -118,7 +118,8 @@
                     >
                         <small v-if="showUnrated && !hasEvaluationResult && !isEvaluating" data-testid="prompt-version-unrated">{{ t('qualityReview.unrated') }}</small>
                         <EvaluationScoreBadge
-                            v-if="hasEvaluationResult || isEvaluating"
+                            v-if="hasEvaluationResult || isEvaluating || hasEvaluationError || (previousDiagnosis?.operations.length || 0)"
+                            :detail-only="hasEvaluationError || !!previousDiagnosis?.operations.length"
                             :score="evaluationScore"
                             :level="evaluationScoreLevel"
                             :loading="isEvaluating"
@@ -309,6 +310,7 @@ import Modal from "./Modal.vue";
 import OutputDisplay from "./OutputDisplay.vue";
 import type { OutputRecord } from "../utils/output-document";
 import ThemedTooltip from './common/ThemedTooltip.vue';
+import { usePreviousDiagnosis } from '../composables/prompt/useBasicPatchReview';
 import { AnalyzeActionIcon, EvaluationScoreBadge, FocusAnalyzeButton } from "./evaluation";
 import type {
     EvaluationContentBlock,
@@ -417,6 +419,8 @@ const props = defineProps({
 
 // 使用评估上下文（可选，不强制要求父组件提供）
 const evaluation = useEvaluationContextOptional();
+const previousDiagnosis = usePreviousDiagnosis();
+const hasEvaluationError = computed(() => !!evaluation?.state[evaluationType.value].error);
 
 // 使用 Pro 模式上下文（可选，仅在 Pro 模式下由 Workspace 提供）
 const proContextRef = useProContextOptional();
@@ -457,6 +461,7 @@ const evaluationType = computed<'prompt-only' | 'prompt-iterate'>(() => {
     if (props.evaluationTypeOverride) {
         return props.evaluationTypeOverride;
     }
+    if (previousDiagnosis.value?.operations.length) return previousDiagnosis.value.type;
     const hasIterateNote = currentIterationNote.value.trim().length > 0;
     return hasIterateNote ? 'prompt-iterate' : 'prompt-only';
 });

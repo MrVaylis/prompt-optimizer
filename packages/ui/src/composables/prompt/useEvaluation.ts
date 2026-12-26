@@ -159,7 +159,7 @@ export interface UseEvaluationReturn {
     variables?: Record<string, string>
   }) => Promise<void>
 
-  clearResult: (type: EvaluationType, variantId?: string) => void
+  clearResult: (type: EvaluationType, variantId?: string, keepPanel?: boolean) => void
   clearAllResults: () => void
   showDetail: (type: EvaluationType, variantId?: string) => void
   closePanel: () => void
@@ -326,7 +326,6 @@ export function useEvaluation(
     const requestId = Symbol('evaluation')
     getOutputDocument(targetState.outputRecord)?.interrupt()
     activeRequests.set(targetState, requestId)
-    const isCurrentRequest = () => activeRequests.get(targetState) === requestId && targetState.isEvaluating
     targetState.isEvaluating = true
     targetState.result = null
     targetState.targetFingerprint = undefined
@@ -334,6 +333,14 @@ export function useEvaluation(
     targetState.error = null
     const outputRecord: OutputRecord = { result: '', reasoning: '' }
     const stream = beginOutputStream(outputRecord)
+    const ownsRequest = () => activeRequests.get(targetState) === requestId
+    const isCurrentRequest = () => ownsRequest() && targetState.isEvaluating && !stream.signal.aborted
+    stream.signal.addEventListener('abort', () => {
+      if (ownsRequest()) {
+        targetState.isEvaluating = false
+        targetState.streamContent = ''
+      }
+    }, { once: true })
     targetState.outputRecord = outputRecord
 
     if (options.openPanel !== false) {
@@ -396,7 +403,13 @@ export function useEvaluation(
       toast.error(t('evaluation.error.failed', { error: targetState.error }))
     } finally {
       stream.finish(true)
-      if (activeRequests.get(targetState) === requestId) targetState.streamContent = outputRecord.result
+      if (ownsRequest()) {
+        targetState.streamContent = stream.signal.aborted ? '' : outputRecord.result
+        if (targetState.isEvaluating) {
+          targetState.isEvaluating = false
+          if (!stream.signal.aborted) targetState.error = t('evaluation.error.title')
+        }
+      }
       await persistence
     }
   }
@@ -506,7 +519,7 @@ export function useEvaluation(
     await executeEvaluation('prompt-iterate', request)
   }
 
-  const clearResult = (type: EvaluationType, variantId?: string): void => {
+  const clearResult = (type: EvaluationType, variantId?: string, keepPanel = false): void => {
     const targetState = getTargetState(type, variantId)
     if (!targetState) return
     getOutputDocument(targetState.outputRecord)?.interrupt()
@@ -520,7 +533,7 @@ export function useEvaluation(
     targetState.error = null
 
     if (
-      state.activeDetail?.type === type &&
+      !keepPanel && state.activeDetail?.type === type &&
       state.activeDetail?.variantId === variantId
     ) {
       state.activeDetail = null

@@ -50,7 +50,7 @@ export function versionAssessments(options: {
       const record = versions.value.find(v => v.id === id.value && v.optimizedPrompt === text.value && v.originalPrompt === origin.value)
       for (const kind of ['prompt-only', 'prompt-iterate'] as const) {
         const state = evaluation.state[kind]
-        if (reset) evaluation.clearResult(kind)
+        if (reset) evaluation.clearResult(kind, undefined, true)
         if (state.isEvaluating || !text.value) continue
         const idKey = record?.id || 'draft:' + id.value
         const expected = [hashText(origin.value), hashText(text.value), idKey, kind].join(':')

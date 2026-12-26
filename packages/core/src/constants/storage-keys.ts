@@ -20,6 +20,7 @@ export const UI_SETTINGS_KEYS = {
   THEME_ID: "app:settings:ui:theme-id",
   PREFERRED_LANGUAGE: "app:settings:ui:preferred-language",
   BUILTIN_TEMPLATE_LANGUAGE: "app:settings:ui:builtin-template-language",
+  AUTO_ANALYZE_OPTIMIZED_PROMPT: "app:settings:ui:auto-analyze-optimized-prompt",
   FUNCTION_MODE: "app:settings:ui:function-mode",
 
   // 子模式持久化（三种功能模式独立存储）

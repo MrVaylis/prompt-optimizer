@@ -4,7 +4,7 @@ import { ImportExportError } from "../../interfaces/import-export";
 import { IMPORT_EXPORT_ERROR_CODES } from "../../constants/error-codes";
 import { StorageError } from "../storage/errors";
 import { toErrorWithCode } from "../../utils/error";
-import { FUNCTION_MODEL_KEYS } from "../../constants/storage-keys";
+import { FUNCTION_MODEL_KEYS, UI_SETTINGS_KEYS as SHARED_UI_SETTINGS_KEYS } from "../../constants/storage-keys";
 import { GLOBAL_SETTINGS_STORAGE_KEY, LEGACY_GLOBAL_SETTING_FIELDS, parseGlobalSettingsSnapshot } from './global-settings';
 
 const SESSION_KEY_PREFIX = "session/";
@@ -60,6 +60,7 @@ const UI_SETTINGS_KEYS = [
   "app:settings:ui:theme-id",
   "app:settings:ui:preferred-language",
   "app:settings:ui:builtin-template-language",
+  SHARED_UI_SETTINGS_KEYS.AUTO_ANALYZE_OPTIMIZED_PROMPT,
 
   // 已废弃：模型选择已迁移到各模式的 session store
   // 保留用于导入旧版本数据时的向后兼容，避免导入失败
@@ -553,6 +554,11 @@ export class PreferenceService implements IPreferenceService {
       if (!['string', 'number', 'boolean'].includes(typeof value)) return false;
       if (key === GLOBAL_SETTINGS_STORAGE_KEY) return parseGlobalSettingsSnapshot(value) !== null;
       if (key === VARIABLE_STORAGE_KEY) return parseVariableStorageSnapshot(value) !== null;
+      // The backup transport stores ordinary settings as strings. Reject any
+      // ambiguous value rather than silently treating a saved opt-out as enabled.
+      if (normalizeSettingKey(key) === SHARED_UI_SETTINGS_KEYS.AUTO_ANALYZE_OPTIMIZED_PROMPT) {
+        return value === "true" || value === "false";
+      }
       // Ignore unsupported legacy/runtime keys, but never silently discard a
       // malformed value for a key this backup claims to restore.
       return !isValidSettingKey(key) || isValidSettingValue(value);

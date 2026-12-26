@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { PreferenceService } from '../../../src/services/preference/service';
 import { MemoryStorageProvider } from '../../../src/services/storage/memoryStorageProvider';
-import { FUNCTION_MODEL_KEYS } from '../../../src/constants/storage-keys';
+import { FUNCTION_MODEL_KEYS, UI_SETTINGS_KEYS } from '../../../src/constants/storage-keys';
 
 describe('PreferenceService Import/Export', () => {
   let preferenceService: PreferenceService;
@@ -56,6 +56,36 @@ describe('PreferenceService Import/Export', () => {
 
       await expect(preferenceService.exportData()).rejects.toThrow('Failed to export preference data');
     });
+  });
+
+  describe('auto-analysis preference backup', () => {
+    const key = UI_SETTINGS_KEYS.AUTO_ANALYZE_OPTIMIZED_PROMPT;
+
+    it('round-trips an explicit opt-out through the string-valued settings backup', async () => {
+      await preferenceService.set(key, 'false');
+      const reopened = new PreferenceService(storageProvider);
+      const backup = await reopened.exportData();
+      expect(backup).toEqual({ [key]: 'false' });
+      const destination = new PreferenceService(new MemoryStorageProvider());
+      await destination.importData(backup);
+      expect(await destination.get(key, 'true')).toBe('false');
+      // Importing an older backup without the new key must not clear an opt-out.
+      await destination.importData({ 'app:settings:ui:theme-id': 'dark' });
+      expect(await destination.get(key, 'true')).toBe('false');
+      await preferenceService.set(key, 'true');
+      await destination.importData(await preferenceService.exportData());
+      expect(await destination.get(key, 'false')).toBe('true');
+    });
+
+    it.each(['False', '', 'enabled', '0', false, 1, null])(
+      'rejects malformed or noncanonical transported value %j',
+      async value => {
+        await preferenceService.set(key, 'false');
+        expect(await preferenceService.validateData({ [key]: value })).toBe(false);
+        await expect(preferenceService.importData({ [key]: value })).rejects.toThrow();
+        expect(await preferenceService.get(key, 'true')).toBe('false');
+      },
+    );
   });
 
   describe('importData', () => {

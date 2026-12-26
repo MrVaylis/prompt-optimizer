@@ -16,7 +16,7 @@ const normalizeProviderText = (value?: string | null) => (value || '').trim().to
 export const getProviderDisplayName = (
   provider: ProviderDisplaySource | undefined | null,
   t: Translate,
-  fallback = 'Unknown'
+  fallback = t('common.unknown')
 ) => {
   const id = normalizeProviderText(provider?.id)
   const name = provider?.name?.trim() || ''

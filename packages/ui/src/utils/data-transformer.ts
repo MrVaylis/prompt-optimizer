@@ -1,4 +1,5 @@
 import type { TextModelConfig, Template } from '@prompt-optimizer/core'
+import ruCore from '../i18n/locales/ru-RU/core'
 import type { ModelSelectOption, TemplateSelectOption, SelectOption } from '../types/select-options'
 
 interface ModelSelectTransformOptions {
@@ -18,7 +19,7 @@ export class DataTransformer {
    */
   static modelsToSelectOptions(models: TextModelConfig[], options: ModelSelectTransformOptions = {}): ModelSelectOption[] {
     return models.map(model => {
-      const providerName = options.getProviderName?.(model) ?? model.providerMeta?.name ?? model.providerMeta?.id ?? 'Unknown'
+      const providerName = options.getProviderName?.(model) ?? model.providerMeta?.name ?? model.providerMeta?.id ?? ruCore.common.unknown
       const modelName = options.getModelName?.(model) ?? model.name
       return {
         primary: modelName,

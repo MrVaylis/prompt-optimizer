@@ -640,7 +640,7 @@ const handleTestFormConnection = async () => {
   if (!isRunningInElectron()) {
     const provider = manager.selectedProvider.value
     if (provider?.corsRestricted) {
-      const providerName = getProviderDisplayName(provider, t, 'Unknown Provider')
+      const providerName = getProviderDisplayName(provider, t)
       dialog.warning({
         title: t('modelManager.corsRestrictedTag'),
         content: () => h('div', { class: 'text-model-cors-message' }, t('modelManager.corsRestrictedConfirm', { provider: providerName })),

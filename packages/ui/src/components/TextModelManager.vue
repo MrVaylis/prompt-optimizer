@@ -165,7 +165,7 @@ const handleTestConnection = async (id: string) => {
     if (model) {
       const isCorsRestricted = !!model.providerMeta?.corsRestricted
       if (isCorsRestricted) {
-        const providerName = getProviderDisplayName(model.providerMeta, t, 'Unknown Provider')
+        const providerName = getProviderDisplayName(model.providerMeta, t)
         dialog.warning({
           title: t('modelManager.corsRestrictedTag'),
           content: () => h('div', { style: 'white-space: pre-line;' }, t('modelManager.corsRestrictedConfirm', { provider: providerName })),

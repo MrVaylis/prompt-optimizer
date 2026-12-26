@@ -5,6 +5,7 @@ import type {
   PromptExample,
 } from '@prompt-optimizer/core'
 import { strFromU8, strToU8, unzlibSync, zlibSync } from 'fflate'
+import favoritesRu from '../i18n/locales/ru-RU/favorites'
 
 import {
   createFavoriteResourcePackageFromJson,
@@ -108,37 +109,48 @@ type PngShareOptions = FavoriteShareBuildOptions & {
 
 const PNG_SIGNATURE = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 
+// The non-UI API and partial-label callers get the same Russian document
+// defaults as the application, not a second English copy of the interface.
+const defaultShare = favoritesRu.favorites.share
+const defaultDocument = defaultShare.document
+const fillShareText = (message: string, values: Record<string, string | number>) =>
+  message.replace(/\{([A-Za-z0-9_]+)\}/g, (match, name: string) =>
+    Object.hasOwn(values, name) ? String(values[name]) : match)
+
 const DEFAULT_FAVORITE_SHARE_LABELS: FavoriteShareLabels = {
-  htmlLang: 'en',
-  documentTitleSuffix: 'Prompt Optimizer Favorite',
-  eyebrow: 'Prompt Optimizer Favorite Share',
-  metaPrefix: 'Prompt Optimizer favorite share',
-  headerImportNote: 'Import: open https://prompt.always200.com/ -> Favorites -> Import -> upload this HTML file.',
-  copyButton: 'Copy',
-  copiedButton: 'Copied',
-  copyFailedButton: 'Failed',
-  descriptionTitle: 'Description',
-  promptTitle: 'Prompt',
-  tagsTitle: 'Tags',
-  modeTitle: 'Mode',
-  variablesTitle: 'Variables',
-  examplesTitle: 'Examples',
-  versionsTitle: 'Versions',
-  inputTitle: 'Input',
-  outputTitle: 'Output',
-  importNoteTitle: 'Import Note',
-  currentVersionLabel: 'current',
-  htmlImportNoteBody1: 'Import: open https://prompt.always200.com/ -> Favorites -> Import -> upload this HTML file.',
-  htmlImportNoteBody2: 'Use the original HTML file to restore embedded data and images.',
-  pngImportNoteText: 'Import: open https://prompt.always200.com/ -> Favorites -> Import -> upload the original PNG file.\nUse the original image. Screenshots, compression, format conversion, or re-saving may remove import data.',
-  pngHeaderBadge: 'Prompt Optimizer Favorite Share',
-  exampleTitle: (index) => `Example ${index}`,
-  exampleOutputAlt: (index) => `Example ${index} output`,
-  exampleInputAlt: (index) => `Example ${index} input`,
-  versionTitle: (version, isCurrent) => `v${version}${isCurrent ? ' · current' : ''}`,
-  parameterSummary: (count) => `${count} parameter${count > 1 ? 's' : ''}`,
-  outputImageSummary: (count) => `${count} output image${count > 1 ? 's' : ''}`,
-  inputImageSummary: (count) => `${count} input image${count > 1 ? 's' : ''}`,
+  htmlLang: 'ru-RU',
+  documentTitleSuffix: defaultDocument.titleSuffix,
+  eyebrow: defaultDocument.eyebrow,
+  metaPrefix: defaultDocument.metaPrefix,
+  headerImportNote: defaultDocument.headerImportNote,
+  copyButton: defaultDocument.copy,
+  copiedButton: defaultDocument.copied,
+  copyFailedButton: defaultDocument.copyFailed,
+  descriptionTitle: defaultShare.sections.description,
+  promptTitle: defaultShare.sections.content,
+  tagsTitle: defaultShare.sections.tags,
+  modeTitle: defaultDocument.mode,
+  variablesTitle: defaultShare.sections.variables,
+  examplesTitle: defaultShare.sections.examples,
+  versionsTitle: defaultShare.sections.versions,
+  inputTitle: defaultDocument.input,
+  outputTitle: defaultDocument.output,
+  importNoteTitle: defaultDocument.importNoteTitle,
+  currentVersionLabel: defaultDocument.current,
+  htmlImportNoteBody1: defaultDocument.htmlImportNoteBody1,
+  htmlImportNoteBody2: defaultDocument.htmlImportNoteBody2,
+  pngImportNoteText: defaultDocument.pngImportNoteText,
+  pngHeaderBadge: defaultDocument.eyebrow,
+  exampleTitle: (index) => fillShareText(defaultDocument.exampleTitle, { index }),
+  exampleOutputAlt: (index) => fillShareText(defaultDocument.exampleOutputAlt, { index }),
+  exampleInputAlt: (index) => fillShareText(defaultDocument.exampleInputAlt, { index }),
+  versionTitle: (version, isCurrent) => fillShareText(
+    isCurrent ? defaultDocument.versionTitleCurrent : defaultDocument.versionTitle,
+    { version, current: defaultDocument.current },
+  ),
+  parameterSummary: (count) => fillShareText(defaultDocument.parameterSummary, { count }),
+  outputImageSummary: (count) => fillShareText(defaultDocument.outputImageSummary, { count }),
+  inputImageSummary: (count) => fillShareText(defaultDocument.inputImageSummary, { count }),
 }
 
 const resolveFavoriteShareLabels = (labels?: Partial<FavoriteShareLabels>): FavoriteShareLabels => ({

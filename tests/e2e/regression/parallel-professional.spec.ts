@@ -72,16 +72,26 @@ async function setup(page: Page) {
   return { calls, unexpected, hold }
 }
 
+// Match the workspace admission hook actually consulted by PWA and session restore.
+const workspaceBusy = (page: Page) => page.evaluate(() => {
+  const instance = (document.querySelector('[data-testid="workspace"][data-mode="basic-user"]') as any).__vueParentComponent
+  if (typeof instance.exposed?.isUpdateBusy !== 'function') throw new Error('Workspace busy hook missing')
+  return instance.exposed.isUpdateBusy()
+})
+
 test('Parallel Professional: gated independent requests, exact weighted winner, durable siblings and no paid action on reload', async ({ page }) => {
   test.setTimeout(80000)
   const { calls, unexpected, hold } = await setup(page)
+  expect(await workspaceBusy(page)).toBe(false)
   try {
     await page.getByTestId('parallel-professional-run').click()
     await expect.poll(() => [...calls].sort()).toEqual(ids.map(id => 'opt:' + id))
+    expect(await workspaceBusy(page)).toBe(true)
   } finally { hold.release() }
   const best = page.getByTestId('parallel-professional-best')
   await expect(best).toContainText('B · 91/100')
   await expect(best).toBeEnabled()
+  expect(await workspaceBusy(page)).toBe(false)
   for (const id of ids) await expect(page.getByTestId('parallel-text-' + id)).toHaveText(output(id))
   expect([...calls].sort()).toEqual(['eval:A','eval:B','eval:C','eval:D','opt:A','opt:B','opt:C','opt:D'])
   await best.click()
@@ -111,6 +121,7 @@ test('Parallel Professional: individual and batch cancellation discard late repl
   try {
     await page.getByTestId('parallel-professional-run').click()
     await expect.poll(() => calls.length).toBe(4)
+    expect(await workspaceBusy(page)).toBe(true)
     await page.getByTestId('parallel-cancel-B').click()
     await expect(page.getByTestId('parallel-status-B')).toContainText('Отменено')
     await expect(page.getByTestId('parallel-status-A')).toContainText('Оптимизация')
@@ -118,6 +129,7 @@ test('Parallel Professional: individual and batch cancellation discard late repl
   } finally { hold.release() }
   for (const id of ids) await expect(page.getByTestId('parallel-status-' + id)).toContainText('Отменено')
   await expect(page.getByTestId('parallel-professional-run')).toBeEnabled()
+  expect(await workspaceBusy(page)).toBe(false)
   await expect(page.getByTestId('parallel-professional-best')).toHaveCount(0)
   expect(calls).toHaveLength(4); expect(unexpected).toEqual([])
 })

@@ -139,6 +139,7 @@ async function applyBest() {
 }
 watch(() => props.origin, () => active?.cancel(), { flush: 'sync' })
 onBeforeUnmount(() => { disposed = true; generation++; active?.cancel() })
+defineExpose({ isUpdateBusy: () => busy.value })
 </script>
 <style scoped>
 .parallel-launch { display: flex; padding-inline: .5rem; }

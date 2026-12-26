@@ -2,7 +2,7 @@ import type { Template } from '../../../types';
 
 export const template: Template = {
   id: 'context-user-prompt-professional',
-  name: 'Professional Rewrite',
+  name: 'Профессиональная переработка',
   content: [
     {
       role: 'system',

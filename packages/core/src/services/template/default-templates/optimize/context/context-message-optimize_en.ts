@@ -2,7 +2,7 @@ import type { Template } from '../../../types';
 
 export const template: Template = {
   id: 'context-message-optimize-en',
-  name: 'General Message Optimization (Recommended)',
+  name: 'Оптимизация сообщений (рекомендуется)',
   content: [
     {
       role: 'system',

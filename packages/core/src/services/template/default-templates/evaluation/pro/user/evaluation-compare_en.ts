@@ -3,8 +3,8 @@ import { createCompareTemplate } from '../../builders';
 export const template = createCompareTemplate(
   {
     id: 'evaluation-pro-variable-compare',
-    name: 'Variable Prompt Compare Evaluation',
-    description: 'Compare-evaluate the current workspace variable prompt from multiple test snapshots',
+    name: 'Сравнительная оценка промпта с переменными',
+    description: 'Сравнивает промпт с переменными рабочего пространства по нескольким снимкам тестов.',
     language: 'en',
     tags: ['evaluation', 'compare', 'pro', 'user', 'variable'],
   },

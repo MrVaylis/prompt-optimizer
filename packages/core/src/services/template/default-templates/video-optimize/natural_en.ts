@@ -2,7 +2,7 @@ import type { Template } from '../../types'
 
 export const template: Template = {
   id: 'video-natural-en',
-  name: 'Cinematic single shot',
+  name: 'Один кинематографичный план',
   content: [
     {
       role: 'system',

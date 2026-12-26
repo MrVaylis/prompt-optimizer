@@ -3,8 +3,8 @@ import { createAnalysisTemplate } from '../../builders';
 export const template = createAnalysisTemplate(
   {
     id: 'evaluation-pro-variable-prompt-iterate',
-    name: 'Variable Prompt Iteration Evaluation',
-    description: 'Evaluate a variable prompt against an iteration requirement',
+    name: 'Оценка итерации промпта с переменными',
+    description: 'Оценивает промпт с переменными с учётом требований к итерации.',
     language: 'en',
     tags: ['evaluation', 'prompt-iterate', 'pro', 'user', 'variable'],
   },

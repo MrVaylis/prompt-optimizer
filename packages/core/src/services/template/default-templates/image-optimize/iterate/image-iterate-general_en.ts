@@ -2,7 +2,7 @@ import type { Template } from '../../../types';
 
 export const template: Template = {
   id: 'image-iterate-general-en',
-  name: 'General Iteration',
+  name: 'Общая итерация',
   content: [
     {
       role: 'system',

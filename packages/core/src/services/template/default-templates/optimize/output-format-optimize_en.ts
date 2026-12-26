@@ -2,7 +2,7 @@ import type { Template } from '../../types';
 
 export const template: Template = {
   id: 'output-format-optimize',
-  name: 'General Optimization with Output Format',
+  name: 'Оптимизация с форматом результата',
   content: `Ты специалист по оптимизации промптов для ИИ. Улучши следующий промпт и верни его по-русски в таком формате:
 
 # Роль: [Название роли]

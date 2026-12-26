@@ -40,9 +40,12 @@ describe('default optimization catalog', () => {
     expect(defaults).toHaveLength(32)
     expect(defaults.filter(t => typeof t.content === 'string')).toHaveLength(5)
     expect(defaults.every(t => !t.name.endsWith('(RU)'))).toBe(true)
+    expect(defaults.filter(t => !/\p{Script=Cyrillic}/u.test(t.name)).map(t => t.name)).toEqual(['Seedance 2.0'])
+    expect(defaults.every(t => /\p{Script=Cyrillic}/u.test(t.description || ''))).toBe(true)
+    expect(createHash('sha256').update(JSON.stringify(defaults.map(({ id, content }) => ({ id, content })))).digest('hex')).toBe('cc437622f50edd627b999d601f9739e7c9ba9cd999dc56e6ad239c4a00513fd7')
     // Includes every message role, placeholder, description and whitespace character.
     expect(createHash('sha256').update(JSON.stringify(defaults)).digest('hex'))
-      .toBe('6ab0bc562aa391b4b9df0c9d3ef70104db10a478ca2d836b032316dbb69cb66c')
+      .toBe('c1180fadf06aec3fa0d602996d01d9e230188bf0ceb1d50dcdb581ee11cfbe38')
     expect(await manager.getTemplate(copy.id)).toMatchObject({ name: copy.name, content: copy.content, isBuiltin: false })
   })
 })

@@ -3,8 +3,8 @@ import { createImageAnalysisTemplate } from '../builders';
 export const template = createImageAnalysisTemplate(
   {
     id: 'evaluation-image-image2image-prompt-only',
-    name: 'Image-to-Image Prompt Direct Evaluation',
-    description: 'Direct evaluation of image-to-image prompt quality',
+    name: 'Прямая оценка промпта преобразования изображения',
+    description: 'Напрямую оценивает качество промпта преобразования изображения.',
     language: 'en',
     tags: ['evaluation', 'prompt-only', 'scoring', 'image', 'image2image'],
   },

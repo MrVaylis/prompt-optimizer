@@ -3,8 +3,8 @@ import { createImageAnalysisTemplate } from '../builders';
 export const template = createImageAnalysisTemplate(
   {
     id: 'evaluation-image-text2image-prompt-iterate',
-    name: 'Image Generation Prompt Iteration Evaluation',
-    description: 'Evaluate an image generation prompt against an iteration requirement (text-to-image mode)',
+    name: 'Оценка итерации промпта генерации изображения',
+    description: 'Оценивает промпт генерации изображения с учётом требований к итерации.',
     language: 'en',
     tags: ['evaluation', 'prompt-iterate', 'scoring', 'image', 'text2image'],
   },

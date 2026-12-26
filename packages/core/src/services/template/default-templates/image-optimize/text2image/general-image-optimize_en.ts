@@ -2,7 +2,7 @@ import type { Template } from '../../../types';
 
 export const template: Template = {
   id: 'image-general-optimize-en',
-  name: 'General Natural-Language Optimization',
+  name: 'Оптимизация описания обычным языком',
   content: [
     {
       role: 'system',

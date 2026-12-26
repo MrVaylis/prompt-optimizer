@@ -2,7 +2,7 @@ import type { Template } from '../../../types';
 
 export const template: Template = {
   id: 'context-user-prompt-basic',
-  name: 'Basic Refinement',
+  name: 'Базовое уточнение',
   content: [
     {
       role: 'system',

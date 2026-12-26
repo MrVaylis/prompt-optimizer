@@ -120,7 +120,7 @@ export class TemplateLanguageService implements ITemplateLanguageService {
       case 'zh-CN':
         return '中文';
       case 'en-US':
-        return 'English';
+        return 'Русский';
       default:
         return language;
     }

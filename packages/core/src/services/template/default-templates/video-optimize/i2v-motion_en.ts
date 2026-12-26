@@ -2,7 +2,7 @@ import type { Template } from '../../types'
 
 export const template: Template = {
   id: 'video-i2v-motion-en',
-  name: 'Image-to-video & reference motion',
+  name: 'Видео из изображения и движение по референсу',
   content: [
     {
       role: 'system',

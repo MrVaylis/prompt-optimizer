@@ -3,8 +3,8 @@ import { createCompareTemplate } from '../../builders';
 export const template = createCompareTemplate(
   {
     id: 'evaluation-pro-multi-compare',
-    name: 'Conversation Prompt Compare Evaluation',
-    description: 'Compare-evaluate the current workspace conversation prompt from multiple test snapshots',
+    name: 'Сравнительная оценка промпта диалога',
+    description: 'Сравнивает промпт диалога рабочего пространства по нескольким снимкам тестов.',
     language: 'en',
     tags: ['evaluation', 'compare', 'pro', 'system', 'multi'],
   },

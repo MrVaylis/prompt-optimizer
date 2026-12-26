@@ -3,8 +3,8 @@ import { createResultTemplate } from '../../builders';
 export const template = createResultTemplate(
   {
     id: 'evaluation-basic-system-result',
-    name: 'System Prompt Result Evaluation',
-    description: 'Evaluate the effectiveness of a single system prompt test result',
+    name: 'Оценка результата системного промпта',
+    description: 'Оценивает эффективность одного результата теста системного промпта.',
     language: 'en',
     tags: ['evaluation', 'result', 'basic', 'system'],
   },

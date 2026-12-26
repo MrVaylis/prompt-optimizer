@@ -2,7 +2,7 @@ import type { MessageTemplate, Template } from '../../../../types';
 
 export const template: Template = {
   id: 'evaluation-image-text2image-compare',
-  name: 'Text-to-Image Compare Evaluation',
+  name: 'Сравнительная оценка генерации изображения',
   content: [
     {
       role: 'system',
@@ -116,7 +116,7 @@ Please use the attached image evidence to perform a generic compare across snaps
     version: '1.0.0',
     lastModified: Date.now(),
     author: 'System',
-    description: 'Generic compare grounded in same image-generation intent, executed prompts, and generated images',
+    description: 'Сравнивает результаты по общему замыслу генерации, применённым промптам и полученным изображениям.',
     templateType: 'evaluation',
     language: 'en',
     tags: ['evaluation', 'image', 'text2image', 'compare'],

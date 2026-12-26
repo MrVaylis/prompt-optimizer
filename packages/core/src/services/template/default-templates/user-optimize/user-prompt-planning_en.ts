@@ -2,7 +2,7 @@ import type { Template } from '../../types';
 
 export const user_prompt_planning_en: Template = {
   id: 'user-prompt-planning',
-  name: 'Step-by-Step Planning',
+  name: 'Пошаговое планирование',
   content: [
     {
       role: 'system',

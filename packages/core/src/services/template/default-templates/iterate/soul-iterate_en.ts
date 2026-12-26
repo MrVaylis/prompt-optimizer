@@ -2,7 +2,7 @@ import type { Template } from '../../types';
 
 export const template: Template = {
   id: 'soul-iterate',
-  name: 'SOUL Targeted Iterate Template',
+  name: 'Шаблон точечной итерации SOUL',
   content: [
     {
       role: 'system',

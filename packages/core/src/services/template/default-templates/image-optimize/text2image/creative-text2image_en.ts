@@ -2,7 +2,7 @@ import type { Template } from '../../../types';
 
 export const template: Template = {
   id: 'image-creative-text2image-en',
-  name: 'Deconstructive Creative Prompt',
+  name: 'Творческое переосмысление промпта',
   content: [
     {
       role: 'system',

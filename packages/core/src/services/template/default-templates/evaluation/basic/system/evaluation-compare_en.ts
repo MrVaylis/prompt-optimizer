@@ -3,8 +3,8 @@ import { createCompareTemplate } from '../../builders';
 export const template = createCompareTemplate(
   {
     id: 'evaluation-basic-system-compare',
-    name: 'System Prompt Compare Evaluation',
-    description: 'Compare-evaluate the current workspace system prompt from multiple test snapshots',
+    name: 'Сравнительная оценка системного промпта',
+    description: 'Сравнивает системный промпт рабочего пространства по нескольким снимкам тестов.',
     language: 'en',
     tags: ['evaluation', 'compare', 'basic', 'system'],
   },

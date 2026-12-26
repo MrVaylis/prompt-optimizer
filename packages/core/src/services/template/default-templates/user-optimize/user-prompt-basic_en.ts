@@ -2,7 +2,7 @@ import type { Template } from '../../types';
 
 export const user_prompt_basic_en: Template = {
   id: 'user-prompt-basic',
-  name: 'Basic Optimization',
+  name: 'Базовая оптимизация',
   content: [
     {
       role: 'system',

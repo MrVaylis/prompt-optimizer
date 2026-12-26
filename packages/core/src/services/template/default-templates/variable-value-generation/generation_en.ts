@@ -8,7 +8,7 @@ import type { Template, MessageTemplate } from '../../types';
 
 export const template: Template = {
   id: 'variable-value-generation',
-  name: 'AI Variable Value Generation',
+  name: 'Генерация значений переменных',
   content: [
     {
       role: 'system',
@@ -99,7 +99,7 @@ Please intelligently infer reasonable example values for each variable based on 
     version: '1.0.0',
     lastModified: Date.now(),
     author: 'System',
-    description: 'AI Variable Value Generation - Infer values based on prompt context',
+    description: 'Подбирает значения переменных на основе контекста промпта.',
     templateType: 'variable-value-generation',
     language: 'en',
     tags: ['variable-generation', 'intelligent', 'testing']

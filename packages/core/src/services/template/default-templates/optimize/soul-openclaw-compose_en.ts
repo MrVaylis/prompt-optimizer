@@ -2,7 +2,7 @@ import type { Template } from '../../types';
 
 export const template: Template = {
   id: 'soul-openclaw-compose',
-  name: 'OpenClaw SOUL Structured Template',
+  name: 'Структурированный шаблон SOUL для OpenClaw',
   content: `Ты составляешь SOUL.md для OpenClaw. Преврати строку запроса, черновик или разрозненные заметки в рабочий файл личности; не отвечай на запрос напрямую и не отыгрывай образ.
 
 ## Цели и стиль OpenClaw

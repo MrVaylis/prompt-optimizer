@@ -2,8 +2,8 @@ import { createAnalysisTemplate } from '../../builders'
 
 export const template = createAnalysisTemplate({
   id: 'evaluation-video-create-prompt-only',
-  name: 'Video Prompt Evaluation',
-  description: 'Evaluate the clarity and feasibility of a video prompt',
+  name: 'Оценка видеопромпта',
+  description: 'Оценивает ясность и выполнимость видеопромпта.',
   language: 'en', tags: ['evaluation', 'prompt-only', 'video'],
 }, {
   subjectLabel: 'video generation prompt',

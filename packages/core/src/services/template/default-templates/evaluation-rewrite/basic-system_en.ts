@@ -3,8 +3,8 @@ import { createEvaluationRewriteTemplate } from './builders';
 export const template = createEvaluationRewriteTemplate(
   {
     id: 'evaluation-rewrite-basic-system',
-    name: 'Rewrite System Prompt From Evaluation',
-    description: 'Rewrite the current workspace system prompt from evaluation evidence',
+    name: 'Переработка системного промпта по оценке',
+    description: 'Перерабатывает системный промпт рабочего пространства по результатам оценки.',
     language: 'en',
     tags: ['evaluation', 'rewrite', 'basic', 'system'],
   },

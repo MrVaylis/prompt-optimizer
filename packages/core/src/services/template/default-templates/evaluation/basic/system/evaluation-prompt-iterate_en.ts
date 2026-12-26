@@ -3,8 +3,8 @@ import { createAnalysisTemplate } from '../../builders';
 export const template = createAnalysisTemplate(
   {
     id: 'evaluation-basic-system-prompt-iterate',
-    name: 'System Prompt Iteration Evaluation',
-    description: 'Evaluate a system prompt against an iteration requirement',
+    name: 'Оценка итерации системного промпта',
+    description: 'Оценивает системный промпт с учётом требований к итерации.',
     language: 'en',
     tags: ['evaluation', 'prompt-iterate', 'basic', 'system'],
   },

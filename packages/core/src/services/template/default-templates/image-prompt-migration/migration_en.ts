@@ -2,7 +2,7 @@ import type { MessageTemplate, Template } from '../../types';
 
 export const template: Template = {
   id: 'image-prompt-migration',
-  name: 'Generate Style Transfer Result From Reference Image',
+  name: 'Перенос стиля с референсного изображения',
   content: [
     {
       role: 'system',
@@ -85,7 +85,7 @@ Additional requirements:
     version: '1.0.0',
     lastModified: Date.now(),
     author: 'System',
-    description: 'Combine a reference image and the current prompt into a reusable style transfer result',
+    description: 'Объединяет референсное изображение и текущий промпт для повторного применения стиля.',
     templateType: 'image-prompt-migration',
     language: 'en',
     tags: ['image', 'json', 'prompt', 'migration', 'internal'],

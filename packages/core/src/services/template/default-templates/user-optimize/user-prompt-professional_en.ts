@@ -2,7 +2,7 @@ import type { Template } from '../../types';
 
 export const user_prompt_professional_en: Template = {
   id: 'user-prompt-professional',
-  name: 'Professional Optimization',
+  name: 'Профессиональная оптимизация',
   content: [
     {
       role: 'system',

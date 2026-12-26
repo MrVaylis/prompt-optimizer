@@ -2,7 +2,7 @@ import { Template, MessageTemplate } from '../../../types'
 
 export const template: Template = {
   id: 'multiimage-optimize-en',
-  name: 'Reference Relationship Builder',
+  name: 'Настройка связей между референсами',
   content: [
     {
       role: 'system',
@@ -55,7 +55,7 @@ Internally identify the edited object and scope, reference attributes and their 
     version: '1.1.0',
     lastModified: 1792972800000,
     author: 'System',
-    description: 'Organizes user requests around Image 1, Image 2, Image 3, and their visual relationships',
+    description: 'Структурирует запрос по изображениям 1, 2 и 3 и их визуальным связям.',
     templateType: 'multiimageOptimize',
     language: 'en',
   },

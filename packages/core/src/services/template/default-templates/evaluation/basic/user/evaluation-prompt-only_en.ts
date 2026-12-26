@@ -3,8 +3,8 @@ import { createAnalysisTemplate } from '../../builders';
 export const template = createAnalysisTemplate(
   {
     id: 'evaluation-basic-user-prompt-only',
-    name: 'User Prompt Direct Evaluation',
-    description: 'Directly evaluate user prompt quality',
+    name: 'Прямая оценка пользовательского промпта',
+    description: 'Напрямую оценивает качество пользовательского промпта.',
     language: 'en',
     tags: ['evaluation', 'prompt-only', 'basic', 'user'],
   },

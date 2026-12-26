@@ -2,7 +2,7 @@ import type { Template } from '../../../types';
 
 export const template: Template = {
   id: 'context-analytical-optimize-en',
-  name: 'Analytical Optimization (Technical)',
+  name: 'Аналитическая оптимизация (техническая)',
   content: [
     {
       role: 'system',

@@ -2,7 +2,7 @@ import type { Template } from '../../types'
 
 export const template: Template = {
   id: 'video-feedback-en',
-  name: 'Targeted revision',
+  name: 'Точечная доработка',
   content: [
     {
       role: 'system',

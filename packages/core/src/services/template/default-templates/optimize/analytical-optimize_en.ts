@@ -2,7 +2,7 @@ import type { Template } from '../../types';
 
 export const template: Template = {
   id: 'analytical-optimize',
-  name: 'Analytical Structured Optimization',
+  name: 'Структурированная аналитическая оптимизация',
   content: `# Роль: инженер промптов
 
 ## Акцент

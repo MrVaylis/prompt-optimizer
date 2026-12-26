@@ -2,7 +2,7 @@ import type { Template } from '../../../types';
 
 export const template: Template = {
   id: 'image2image-general-optimize-en',
-  name: 'General Image Editing',
+  name: 'Редактирование изображения',
   content: [
     {
       role: 'system',

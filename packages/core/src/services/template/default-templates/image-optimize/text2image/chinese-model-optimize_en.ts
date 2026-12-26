@@ -2,7 +2,7 @@ import type { Template } from '../../../types';
 
 export const template: Template = {
   id: 'image-chinese-optimize-en',
-  name: 'Chinese Aesthetics Optimization',
+  name: 'Оптимизация в китайской эстетике',
   content: [
     {
       role: 'system',

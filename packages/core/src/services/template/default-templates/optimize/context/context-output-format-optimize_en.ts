@@ -2,7 +2,7 @@ import type { Template } from '../../../types';
 
 export const template: Template = {
   id: 'context-output-format-optimize-en',
-  name: 'Format Optimization (Data)',
+  name: 'Оптимизация формата (данные)',
   content: [
     {
       role: 'system',

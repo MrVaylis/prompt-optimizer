@@ -2,7 +2,7 @@ import type { Template } from '../../types'
 
 export const template: Template = {
   id: 'video-structured-en',
-  name: 'Multi-shot storyboard',
+  name: 'Раскадровка из нескольких планов',
   content: [
     {
       role: 'system',

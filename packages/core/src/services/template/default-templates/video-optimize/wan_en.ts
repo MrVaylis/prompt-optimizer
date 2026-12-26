@@ -2,7 +2,7 @@ import type { Template } from '../../types'
 
 export const template: Template = {
   id: 'video-wan-en',
-  name: 'Wan 2.2 / 2.5 (Open-Source)',
+  name: 'Wan 2.2 / 2.5 (открытый исходный код)',
   content: [
     {
       role: 'system',

@@ -3,8 +3,8 @@ import { createResultTemplate } from '../../builders';
 export const template = createResultTemplate(
   {
     id: 'evaluation-pro-variable-result',
-    name: 'Variable Prompt Result Evaluation',
-    description: 'Evaluate the effectiveness of a single result in variable mode',
+    name: 'Оценка результата промпта с переменными',
+    description: 'Оценивает эффективность одного результата в режиме переменных.',
     language: 'en',
     tags: ['evaluation', 'result', 'pro', 'user', 'variable'],
   },

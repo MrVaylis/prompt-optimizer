@@ -2,7 +2,7 @@ import type { Template } from '../../types'
 
 export const template: Template = {
   id: 'video-prompt-from-reference',
-  name: 'Replicate a reference video',
+  name: 'Воспроизведение видео по референсу',
   content: `Watch the entire reference video and write a self-contained video-generation prompt in English. Open with the subject, its setting and its position in the frame. Include distinctive features and the framing, light, color or visual style that matters to the recreation.
 
 Follow the main action from its starting state through each visible change to the way it ends. Use concrete verbs. Make clear whether the subject, the surroundings or the camera moves. Give direction, pace, pauses or interactions when evident. If the camera is locked or the scene is still, say so. Keep a continuous shot together. When there is a cut, describe what is visible on either side. Use timestamps only when the timing is discernible and helps recreate the sequence.

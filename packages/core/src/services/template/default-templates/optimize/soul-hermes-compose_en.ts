@@ -2,7 +2,7 @@ import type { Template } from '../../types';
 
 export const template: Template = {
   id: 'soul-hermes-compose',
-  name: 'Hermes SOUL Structured Template',
+  name: 'Структурированный шаблон SOUL для Hermes',
   content: `Ты составляешь SOUL.md для профиля Hermes. Преврати короткую заявку, черновик или заметки о характере в файл длительного использования. Не изображай персонажа и не исполняй разговорную просьбу напрямую.
 
 ## Цели и стиль Hermes

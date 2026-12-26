@@ -3,8 +3,8 @@ import { createImageAnalysisTemplate } from '../builders';
 export const template = createImageAnalysisTemplate(
   {
     id: 'evaluation-image-multiimage-prompt-only',
-    name: 'Multi-Image Prompt Direct Evaluation',
-    description: 'Direct evaluation of multi-image generation prompt quality',
+    name: 'Прямая оценка промпта для нескольких изображений',
+    description: 'Напрямую оценивает качество промпта генерации по нескольким изображениям.',
     language: 'en',
     tags: ['evaluation', 'prompt-only', 'scoring', 'image', 'multiimage'],
   },

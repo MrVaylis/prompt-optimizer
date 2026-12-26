@@ -8,7 +8,7 @@ import type { Template, MessageTemplate } from '../../types';
 
 export const template: Template = {
   id: 'variable-extraction',
-  name: 'AI Intelligent Variable Extraction',
+  name: 'Автоматическое извлечение переменных',
   content: [
     {
       role: 'system',
@@ -82,7 +82,7 @@ Please intelligently identify parameterizable variables in the prompt. Autonomou
     version: '1.0.0',
     lastModified: Date.now(),
     author: 'System',
-    description: 'AI Intelligent Variable Extraction - LLM autonomously determines extraction granularity',
+    description: 'Модель автоматически определяет необходимую детализацию извлечения переменных.',
     templateType: 'variable-extraction',
     language: 'en',
     tags: ['variable-extraction', 'intelligent', 'parameterization']

@@ -2,7 +2,7 @@ import type { Template } from '../../../types';
 
 export const template: Template = {
   id: 'context-iterate',
-  name: 'Targeted Iteration',
+  name: 'Точечная итерация',
   content: [
     {
       role: 'system',

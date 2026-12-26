@@ -3,8 +3,8 @@ import { createEvaluationRewriteTemplate } from './builders';
 export const template = createEvaluationRewriteTemplate(
   {
     id: 'evaluation-rewrite-pro-multi',
-    name: 'Rewrite Multi-Message Prompt From Evaluation',
-    description: 'Rewrite the current workspace multi-message system prompt from evaluation evidence',
+    name: 'Переработка промпта диалога по оценке',
+    description: 'Перерабатывает системный промпт диалога рабочего пространства по результатам оценки.',
     language: 'en',
     tags: ['evaluation', 'rewrite', 'pro', 'multi'],
   },

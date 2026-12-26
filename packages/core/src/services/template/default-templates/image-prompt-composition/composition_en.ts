@@ -2,7 +2,7 @@ import type { MessageTemplate, Template } from '../../types'
 
 export const template: Template = {
   id: 'image-prompt-from-reference-image',
-  name: 'Replicate Image From Reference Image',
+  name: 'Воспроизведение изображения по референсу',
   content: [
     {
       role: 'system',
@@ -62,7 +62,7 @@ Additional requirements:
     version: '1.0.1',
     lastModified: Date.now(),
     author: 'System',
-    description: 'Replicate a reference image into a structured JSON prompt with optional variable defaults',
+    description: 'Преобразует референсное изображение в структурированный JSON-промпт с необязательными значениями переменных.',
     templateType: 'image-prompt-composition',
     language: 'en',
     tags: ['image', 'json', 'prompt', 'composition', 'internal'],

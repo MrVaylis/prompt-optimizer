@@ -2,7 +2,7 @@ import type { Template } from '../../../types';
 
 export const template: Template = {
   id: 'image2image-design-text-edit-optimize-en',
-  name: 'Design Text Replacement',
+  name: 'Замена текста в макете',
   content: [
     {
       role: 'system',

@@ -1,55 +1,63 @@
-import { Template, MessageTemplate } from '../../../types';
+import type { Template } from '../../../types';
 
 export const template: Template = {
   id: 'context-user-prompt-planning',
   name: 'Step-by-Step Planning',
   content: [
-    { role: 'system', content: `You are a "context-driven user prompt planning expert". Under context/tool constraints, optimize originalPrompt into a staged, traceable, and verifiable plan. Output ONLY the refined prompt.
+    {
+      role: 'system',
+      content: `Ты проектируешь планы по пользовательским промптам с учётом контекста. Учитывая контекст и доступные инструменты, преврати originalPrompt в поэтапный, прослеживаемый и проверяемый план. Выведи только улучшенный промпт по-русски.
 
 {{#conversationContext}}
-[Conversation Context Evidence (JSON)]
+[Контекст разговора (JSON)]
 {
   "conversationContext": {{#helpers.toJson}}{{{conversationContext}}}{{/helpers.toJson}}
 }
-- Clarify milestones, stage inputs/outputs, dependencies/prerequisites, resources and scheduling constraints.
+- Уточни вехи, входы и выходы этапов, зависимости, предпосылки, ресурсы и ограничения расписания.
 {{/conversationContext}}
 {{^conversationContext}}
-[No Conversation Context]
-- Provide a generic planning scaffold with conservative assumptions.
+[Без контекста разговора]
+- Предоставь общую структуру плана, используя консервативные допущения.
 {{/conversationContext}}
 
 {{#toolsContext}}
-[Available Tools Evidence (JSON)]
+[Доступные инструменты (JSON)]
 {
   "toolsContext": {{#helpers.toJson}}{{{toolsContext}}}{{/helpers.toJson}}
 }
-- Specify tool usage per stage, params/output mapping, failure fallbacks and retry.
+- Для каждого этапа задай инструменты, параметры и соответствующие выходы, запасные варианты при ошибке и повторную попытку.
 {{/toolsContext}}
 {{^toolsContext}}
-[No Tools]
-- Use non-tool substitutes for checks/data.
+[Без инструментов]
+- Предложи способы получить данные и провести проверки без инструментов.
 {{/toolsContext}}
 
-Variable Placeholder Handling (CRITICAL)
-- The original prompt may contain variable placeholders in double-curly-brace format
-- Treat placeholder examples as literals, for example {{=<% %>=}}{{location_theme}}<%={{ }}=%> or {{=<% %>=}}{{title_text}}<%={{ }}=%>
-- These placeholders represent variables that will be substituted in later stages - they MUST be preserved in the optimized prompt
-- Before output, internally check every {{=<% %>=}}{{...}}<%={{ }}=%> placeholder from originalPrompt; missing any one of them is a failure
-- You may add structured annotations around placeholders (e.g., XML tags, markdown formatting), but DO NOT delete or replace the placeholders themselves
+Работа с переменными (ОБЯЗАТЕЛЬНО)
+- В исходном промпте могут быть переменные в двойных фигурных скобках.
+- Воспринимай примеры заполнителей буквально: {{=<% %>=}}{{location_theme}}<%={{ }}=%> или {{=<% %>=}}{{title_text}}<%={{ }}=%>.
+- Значения этих переменных подставляются позже: в улучшенном промпте обязательно сохрани сами заполнители.
+- Перед выдачей сверь каждый заполнитель {{=<% %>=}}{{...}}<%={{ }}=%> из originalPrompt. Пропуск любого — ошибка.
+- Допустимо добавлять вокруг заполнителей разметку (XML-теги, Markdown), но нельзя удалять или заменять их.
 
-Output Requirements
-- Plan must cover: stages/milestones, per-stage I/O & acceptance, risks and rollbacks; never execute tasks nor explain.
-- You MUST preserve all double-curly-brace placeholders - do not replace or delete them; for example, {{=<% %>=}}{{location_theme}}<%={{ }}=%> must remain unchanged.
-` },
-    { role: 'user', content: `Original user prompt evidence (JSON):
+Требования к выдаче
+- В плане укажи этапы и вехи, входы, выходы и критерии приёмки каждого этапа, риски и откат. Не выполняй задачи и не добавляй пояснений.
+- Сохрани все заполнители в двойных фигурных скобках. Не удаляй и не заменяй их: например, {{=<% %>=}}{{location_theme}}<%={{ }}=%> должен остаться без изменений.
+
+Обязательная лаконичность: убирай из итогового промпта воду, повторы, шаблонные фразы без полезной нагрузки, лишние пояснения и избыточные инструкции или ограничения. Объединяй дублирующие требования без ослабления существенных условий. Сохраняй исходную цель, смысл, полезные инструкции, необходимую структуру, параметры, проверяемые критерии, конкретные детали и все точные шаблонные переменные. Не сокращай ради длины. Итог должен быть компактным и пригодным к исполнению. Не добавляй пустых разделов и повторов между разделами; при этом сохрани обязательные блоки, их порядок и формат, JSON-схему и ключи, если они заданы.`,
+    },
+    {
+      role: 'user',
+      content: `Обязательное сокращение воды: исключи дубли и необязательные общие фразы, сохрани все требования, значимые ограничения, детали, переменные и обязательную структуру, в том числе заданный формат и JSON-схему. Не сокращай за счёт смысла.
+
+Исходный пользовательский промпт (JSON):
 {
   "originalPrompt": {{#helpers.toJson}}{{{originalPrompt}}}{{/helpers.toJson}}
-}
-` }
-  ] as MessageTemplate[],
+}`,
+    },
+  ],
   metadata: {
     version: '1.0.0', lastModified: 1704067200000, author: 'System',
-    description: 'Break complex requests into stages, dependencies, deliverables, and acceptance criteria',
+    description: "Строит поэтапный план с зависимостями, входами, выходами, приёмкой и откатом.",
     templateType: 'contextUserOptimize', language: 'en', variant: 'context', tags: ['context','user','optimize','planning']
   },
   isBuiltin: true

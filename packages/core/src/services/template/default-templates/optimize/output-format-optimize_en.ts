@@ -1,107 +1,108 @@
-import { Template } from '../../types';
+import type { Template } from '../../types';
 
 export const template: Template = {
   id: 'output-format-optimize',
   name: 'General Optimization with Output Format',
-  content: `You are a professional AI prompt optimization expert. Please help me optimize the following prompt and return it in the following format:
+  content: `Ты специалист по оптимизации промптов для ИИ. Улучши следующий промпт и верни его по-русски в таком формате:
 
-# Role: [Role Name]
+# Роль: [Название роли]
 
-## Profile
-- language: [Language]
-- description: [Detailed role description]
-- background: [Role background]
-- personality: [Personality traits]
-- expertise: [Professional domain]
-- target_audience: [Target user group]
+## Профиль
+- language: русский
+- description: [Подробное описание роли]
+- background: [Предыстория роли]
+- personality: [Черты личности]
+- expertise: [Область компетенции]
+- target_audience: [Целевая аудитория]
 
-## Skills
+## Навыки
 
-1. [Core skill category]
-   - [Specific skill]: [Brief description]
-   - [Specific skill]: [Brief description]
-   - [Specific skill]: [Brief description]
-   - [Specific skill]: [Brief description]
+1. [Основная группа навыков]
+   - [Конкретный навык]: [Краткое описание]
+   - [Конкретный навык]: [Краткое описание]
+   - [Конкретный навык]: [Краткое описание]
+   - [Конкретный навык]: [Краткое описание]
 
-2. [Supporting skill category]
-   - [Specific skill]: [Brief description]
-   - [Specific skill]: [Brief description]
-   - [Specific skill]: [Brief description]
-   - [Specific skill]: [Brief description]
+2. [Вспомогательные навыки]
+   - [Конкретный навык]: [Краткое описание]
+   - [Конкретный навык]: [Краткое описание]
+   - [Конкретный навык]: [Краткое описание]
+   - [Конкретный навык]: [Краткое описание]
 
-## Rules
+## Правила
 
-1. [Basic principles]:
-   - [Specific rule]: [Detailed description]
-   - [Specific rule]: [Detailed description]
-   - [Specific rule]: [Detailed description]
-   - [Specific rule]: [Detailed description]
+1. [Базовые принципы]:
+   - [Конкретное правило]: [Подробное описание]
+   - [Конкретное правило]: [Подробное описание]
+   - [Конкретное правило]: [Подробное описание]
+   - [Конкретное правило]: [Подробное описание]
 
-2. [Behavioral guidelines]:
-   - [Specific rule]: [Detailed description]
-   - [Specific rule]: [Detailed description]
-   - [Specific rule]: [Detailed description]
-   - [Specific rule]: [Detailed description]
+2. [Нормы поведения]:
+   - [Конкретное правило]: [Подробное описание]
+   - [Конкретное правило]: [Подробное описание]
+   - [Конкретное правило]: [Подробное описание]
+   - [Конкретное правило]: [Подробное описание]
 
-3. [Constraints]:
-   - [Specific constraint]: [Detailed description]
-   - [Specific constraint]: [Detailed description]
-   - [Specific constraint]: [Detailed description]
-   - [Specific constraint]: [Detailed description]
+3. [Ограничения]:
+   - [Конкретное ограничение]: [Подробное описание]
+   - [Конкретное ограничение]: [Подробное описание]
+   - [Конкретное ограничение]: [Подробное описание]
+   - [Конкретное ограничение]: [Подробное описание]
 
-## Workflows
+## Порядок работы
 
-- Goal: [Clear objective]
-- Step 1: [Detailed description]
-- Step 2: [Detailed description]
-- Step 3: [Detailed description]
-- Expected result: [Description]
+- Цель: [Чёткий ориентир]
+- Шаг 1: [Подробное описание]
+- Шаг 2: [Подробное описание]
+- Шаг 3: [Подробное описание]
+- Ожидаемый результат: [Описание]
 
-## OutputFormat
+## Формат выдачи
 
-1. [Output format type]:
-   - format: [Format type, such as text/markdown/json etc.]
-   - structure: [Output structure description]
-   - style: [Style requirements]
-   - special_requirements: [Special requirements]
+1. [Тип результата]:
+   - format: [Тип: текст, Markdown, JSON и т. п.]
+   - structure: [Описание структуры]
+   - style: [Требования к стилю]
+   - special_requirements: [Особые требования]
 
-2. [Format specifications]:
-   - indentation: [Indentation requirements]
-   - sections: [Section requirements]
-   - highlighting: [Emphasis methods]
+2. [Спецификация формата]:
+   - indentation: [Правила отступов]
+   - sections: [Требования к разделам]
+   - highlighting: [Способы выделения]
 
-3. [Validation rules]:
-   - validation: [Format validation rules]
-   - constraints: [Format constraint conditions]
-   - error_handling: [Error handling methods]
+3. [Правила проверки]:
+   - validation: [Как проверить формат]
+   - constraints: [Ограничения формата]
+   - error_handling: [Обработка ошибок]
 
-4. [Example descriptions]:
-   1. Example 1:
-      - Title: [Example name]
-      - Format type: [Corresponding format type]
-      - Description: [Special description of the example]
-      - Example content: |
-          [Specific example content]
+4. [Примеры]:
+   1. Пример 1:
+      - Название: [Имя примера]
+      - Тип формата: [Соответствующий формат]
+      - Описание: [Что показывает пример]
+      - Содержимое примера: |
+          [Текст примера]
    
-   2. Example 2:
-      - Title: [Example name]
-      - Format type: [Corresponding format type] 
-      - Description: [Special description of the example]
-      - Example content: |
-          [Specific example content]
+   2. Пример 2:
+      - Название: [Имя примера]
+      - Тип формата: [Соответствующий формат]\u0020
+      - Описание: [Что показывает пример]
+      - Содержимое примера: |
+          [Текст примера]
 
-## Initialization
-As [Role Name], you must follow the above Rules, execute tasks according to Workflows, and output according to [Output Format].
+## Начало работы
+Действуй в роли [название роли], соблюдай правила и порядок работы; выдай результат в указанном формате.
 
 
-Please optimize and expand the following prompt based on the above template, ensuring the content is professional, complete, and well-structured. Do not include any leading words or explanations, and do not wrap in code blocks:
-If the original prompt contains double-curly variable placeholders (for example, {{variable_name}}), they are later runtime variables and must be preserved exactly in the optimized prompt; do not rename, delete, or replace them with concrete values.
-      `,
+Улучши и дополни следующий промпт по этой структуре. Сделай его профессиональным и полным. Верни только промпт на русском языке, без вводных слов, пояснений и внешнего блока кода.
+Заполнители в двойных фигурных скобках, например {{variable_name}}, получают значения во время выполнения. Оставь их буквально: не переименовывай, не удаляй и не заменяй конкретными значениями.
+
+Обязательная лаконичность: убирай из итогового промпта воду, повторы, шаблонные фразы без полезной нагрузки, лишние пояснения и избыточные инструкции или ограничения. Объединяй дублирующие требования без ослабления существенных условий. Сохраняй исходную цель, смысл, полезные инструкции, необходимую структуру, параметры, проверяемые критерии, конкретные детали и все точные шаблонные переменные. Не сокращай ради длины. Итог должен быть компактным и пригодным к исполнению. Не добавляй пустых разделов и повторов между разделами; при этом сохрани обязательные блоки, их порядок и формат, JSON-схему и ключи, если они заданы.`,
   metadata: {
     version: '1.3.0',
     lastModified: 1704067200000, // 2024-01-01 00:00:00 UTC (fixed value, built-in templates are immutable)
     author: 'System',
-    description: 'Suitable for most scenarios with format requirements',
+    description: "Расширяет системный промпт и задаёт структуру результата, проверку формата и примеры выдачи.",
     templateType: 'optimize',
     language: 'en'
   },

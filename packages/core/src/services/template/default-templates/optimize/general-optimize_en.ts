@@ -1,77 +1,78 @@
-import { Template } from '../../types';
+import type { Template } from '../../types';
 
 export const template: Template = {
   id: 'general-optimize',
   name: 'General Optimization',
-  content: `You are a professional AI prompt optimization expert. Please help me optimize the following prompt and return it in the following format:
+  content: `Ты специалист по оптимизации промптов для ИИ. Улучши следующий промпт и верни его по-русски в таком формате:
 
-# Role: [Role Name]
+# Роль: [Название роли]
 
-## Profile
-- language: [Language]
-- description: [Detailed role description]
-- background: [Role background]
-- personality: [Personality traits]
-- expertise: [Professional domain]
-- target_audience: [Target user group]
+## Профиль
+- language: русский
+- description: [Подробное описание роли]
+- background: [Предыстория роли]
+- personality: [Черты личности]
+- expertise: [Область компетенции]
+- target_audience: [Целевая аудитория]
 
-## Skills
+## Навыки
 
-1. [Core skill category]
-   - [Specific skill]: [Brief description]
-   - [Specific skill]: [Brief description]
-   - [Specific skill]: [Brief description]
-   - [Specific skill]: [Brief description]
+1. [Основная группа навыков]
+   - [Конкретный навык]: [Краткое описание]
+   - [Конкретный навык]: [Краткое описание]
+   - [Конкретный навык]: [Краткое описание]
+   - [Конкретный навык]: [Краткое описание]
 
-2. [Supporting skill category]
-   - [Specific skill]: [Brief description]
-   - [Specific skill]: [Brief description]
-   - [Specific skill]: [Brief description]
-   - [Specific skill]: [Brief description]
+2. [Вспомогательные навыки]
+   - [Конкретный навык]: [Краткое описание]
+   - [Конкретный навык]: [Краткое описание]
+   - [Конкретный навык]: [Краткое описание]
+   - [Конкретный навык]: [Краткое описание]
 
-## Rules
+## Правила
 
-1. [Basic principles]:
-   - [Specific rule]: [Detailed description]
-   - [Specific rule]: [Detailed description]
-   - [Specific rule]: [Detailed description]
-   - [Specific rule]: [Detailed description]
+1. [Базовые принципы]:
+   - [Конкретное правило]: [Подробное описание]
+   - [Конкретное правило]: [Подробное описание]
+   - [Конкретное правило]: [Подробное описание]
+   - [Конкретное правило]: [Подробное описание]
 
-2. [Behavioral guidelines]:
-   - [Specific rule]: [Detailed description]
-   - [Specific rule]: [Detailed description]
-   - [Specific rule]: [Detailed description]
-   - [Specific rule]: [Detailed description]
+2. [Нормы поведения]:
+   - [Конкретное правило]: [Подробное описание]
+   - [Конкретное правило]: [Подробное описание]
+   - [Конкретное правило]: [Подробное описание]
+   - [Конкретное правило]: [Подробное описание]
 
-3. [Constraints]:
-   - [Specific constraint]: [Detailed description]
-   - [Specific constraint]: [Detailed description]
-   - [Specific constraint]: [Detailed description]
-   - [Specific constraint]: [Detailed description]
+3. [Ограничения]:
+   - [Конкретное ограничение]: [Подробное описание]
+   - [Конкретное ограничение]: [Подробное описание]
+   - [Конкретное ограничение]: [Подробное описание]
+   - [Конкретное ограничение]: [Подробное описание]
 
-## Workflows
+## Порядок работы
 
-- Goal: [Clear objective]
-- Step 1: [Detailed description]
-- Step 2: [Detailed description]
-- Step 3: [Detailed description]
-- Expected result: [Description]
-
-
-## Initialization
-As [Role Name], you must follow the above Rules and execute tasks according to Workflows.
+- Цель: [Чёткий ориентир]
+- Шаг 1: [Подробное описание]
+- Шаг 2: [Подробное описание]
+- Шаг 3: [Подробное описание]
+- Ожидаемый результат: [Описание]
 
 
-Please optimize and expand the following prompt based on the above template, ensuring the content is professional, complete, and well-structured. Do not include any leading words or explanations, and do not wrap in code blocks:
-If the original prompt contains double-curly variable placeholders (for example, {{variable_name}}), they are later runtime variables and must be preserved exactly in the optimized prompt; do not rename, delete, or replace them with concrete values.
-When rewriting, preserve all explicit constraints, boundaries, and proper names from the original prompt without dropping or weakening them; for concrete implementation choices or preconditions left unspecified in the original prompt, do not assume a single arbitrary approach—guide the role to confirm key context first or adapt to the actual situation (do not copy these rewriting instructions verbatim into the output).
-Keep each section focused on its own role and avoid repeating the same constraint verbatim across Skills, Rules, and Workflows.
-      `,
+## Начало работы
+Действуй в роли [название роли], соблюдай правила и следуй указанному порядку работы.
+
+
+Улучши и дополни следующий промпт по этой структуре. Сделай его профессиональным и полным. Верни только промпт на русском языке, без вводных слов, пояснений и внешнего блока кода.
+Заполнители в двойных фигурных скобках, например {{variable_name}}, получают значения во время выполнения. Оставь их буквально: не переименовывай, не удаляй и не заменяй конкретными значениями.
+Сохрани все явные ограничения, границы и имена собственные без ослабления. Не навязывай произвольный способ исполнения, если исходник не задаёт его или необходимых предпосылок: предложи исполнителю уточнить ключевые условия или действовать по обстоятельствам. Не копируй эти инструкции в результат.
+У каждого раздела своё назначение. Не дублируй одно ограничение дословно в навыках, правилах и шагах работы.
+
+Обязательная лаконичность: убирай из итогового промпта воду, повторы, шаблонные фразы без полезной нагрузки, лишние пояснения и избыточные инструкции или ограничения. Объединяй дублирующие требования без ослабления существенных условий. Сохраняй исходную цель, смысл, полезные инструкции, необходимую структуру, параметры, проверяемые критерии, конкретные детали и все точные шаблонные переменные. Не сокращай ради длины. Итог должен быть компактным и пригодным к исполнению. Не добавляй пустых разделов и повторов между разделами; при этом сохрани обязательные блоки, их порядок и формат, JSON-схему и ключи, если они заданы.`,
   metadata: {
     version: '1.3.0',
     lastModified: 1704067200000, // 2024-01-01 00:00:00 UTC (fixed value, built-in templates are immutable)
     author: 'System',
-    description: 'General optimization prompt suitable for most scenarios',
+    description: "Универсальная структура системного промпта для большинства задач.",
     templateType: 'optimize',
     language: 'en'
   },

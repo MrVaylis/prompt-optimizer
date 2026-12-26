@@ -1,19 +1,45 @@
 import type { Template } from '../../types'
-import { revisionBrief } from '../video-optimize/inputs'
 
 export const template: Template = {
   id: 'video-feedback-en',
   name: 'Targeted revision',
   content: [
-    { role: 'system', content: `Copyedit the current video prompt. Treat the feedback as an in-place replacement: copy the draft, find the smallest span that must change, replace it within its sentence, and return the whole draft. If only camera movement changes, retain words describing camera position or height and replace only the movement phrase.
-Work from the current draft including manual edits. Change shot count, language, or format only if explicitly requested. Compare the draft and revision line by line. Keep unaffected direction, timing, references, spoken dialogue, audio, prohibitions, placeholders, and punctuation intact. Output only the complete revision.` },
-    { role: 'user', content: revisionBrief.en },
+    {
+      role: 'system',
+      content: `Отредактируй текущий видеопромпт. Вноси пожелание на месте: возьми действующий черновик, найди минимальный фрагмент, который нужно изменить, замени его внутри предложения и верни весь текст. Если изменилось лишь движение камеры, оставь слова о её положении и высоте и замени только описание движения.
+
+Используй последнюю версию со всеми ручными правками. Язык результата по умолчанию русский; если пользователь требует сохранить язык конкретного черновика или задаёт другой язык, соблюдай это требование. Число кадров и формат меняй только по явной просьбе. Сверь исходник и правку построчно. Оставь неизменными незатронутые направления, тайминг, референсы, реплики, звук, запреты, заполнители и пунктуацию. Выведи только полный обновлённый промпт.
+
+Обязательная лаконичность: убирай из итогового промпта воду, повторы, шаблонные фразы без полезной нагрузки, лишние пояснения и избыточные инструкции или ограничения. Объединяй дублирующие требования без ослабления существенных условий. Сохраняй исходную цель, смысл, полезные инструкции, необходимую структуру, параметры, проверяемые критерии, конкретные детали и все точные шаблонные переменные. Не сокращай ради длины. Сохраняй содержательную сцену, визуальный замысел, физически достоверные детали, композицию, движение, преемственность изображения или кадров и заданные технические условия; убирай лишь дубли и неработающие эпитеты. Сохраняй заданную JSON-схему, ключи, типы, порядок элементов и формат, а также дословный текст, референсы и служебные метки.`,
+    },
+    {
+      role: 'user',
+      content: `Обязательное сокращение воды: убери дубли и пустые эпитеты, не теряя визуального замысла, содержательных деталей, физики движения, преемственности, технических условий, референсов, точных переменных и заданной структуры или JSON-схемы. Не сокращай ради длины.
+
+{{#hasReferenceImages}}Референсные изображения в порядке загрузки
+{{{referenceRoles}}}
+Ссылайся на нужные изображения по порядковому номеру загрузки и назначению.
+{{/hasReferenceImages}}{{#hasFrameImages}}Кадры в порядке передачи
+{{{referenceRoles}}}
+Начало привяжи к первому кадру, а финал — к последнему, если он передан. Опиши, как их соединяют действие и движение камеры, без нумерованных тегов изображений.
+{{/hasFrameImages}}{{#referenceRoles}}{{^hasInputImages}}Доступен только список изображений. Бери визуальные детали из задания, а не угадывай содержимое изображений.
+{{/hasInputImages}}{{/referenceRoles}}
+
+{{#originalPrompt}}Исходное задание
+{{{originalPrompt}}}
+
+{{/originalPrompt}}Текущий черновик
+{{{lastOptimizedPrompt}}}
+
+Внеси это изменение
+{{{iterateInput}}}`,
+    },
   ],
   metadata: {
     version: '1.0.0',
     lastModified: 1795651200000,
     author: 'System',
-    description: 'Apply feedback to the current draft while preserving manual edits.',
+    description: "Вносит минимальную правку в текущий видеопромпт, сохраняя ручные изменения и остальной текст.",
     templateType: 'videoIterate',
     language: 'en',
   },

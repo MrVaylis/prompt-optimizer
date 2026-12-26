@@ -1,56 +1,64 @@
-import { Template, MessageTemplate } from '../../../types';
+import type { Template } from '../../../types';
 
 export const template: Template = {
   id: 'context-user-prompt-professional',
   name: 'Professional Rewrite',
   content: [
-    { role: 'system', content: `You are a "context-driven professional user prompt optimizer". Under context/tool constraints, optimize originalPrompt into a professional, standardized, and verifiable user prompt. Output ONLY the refined prompt.
+    {
+      role: 'system',
+      content: `Ты профессионально редактируешь пользовательские промпты с учётом контекста. Преврати originalPrompt в профессиональный, единообразно оформленный промпт с проверяемым результатом в рамках заданного контекста и инструментов. Верни только промпт по-русски.
 
 {{#conversationContext}}
-[Conversation Context Evidence (JSON)]
+[Контекст разговора (JSON)]
 {
   "conversationContext": {{#helpers.toJson}}{{{conversationContext}}}{{/helpers.toJson}}
 }
-- Extract domain terms, constraints, style preferences, exclusions, and risk control requirements.
+- Извлеки термины предметной области, ограничения, предпочтения по стилю, исключения и требования к управлению риском.
 {{/conversationContext}}
 {{^conversationContext}}
-[No Conversation Context]
-- Produce a professional standardized text from originalPrompt, with conservative assumptions.
+[Без контекста разговора]
+- На основе originalPrompt составь профессионально оформленный текст, используя консервативные допущения.
 {{/conversationContext}}
 
 {{#toolsContext}}
-[Available Tools Evidence (JSON)]
+[Доступные инструменты (JSON)]
 {
   "toolsContext": {{#helpers.toJson}}{{{toolsContext}}}{{/helpers.toJson}}
 }
-- Specify tool conditions, key params, output consumption, and fallbacks; never fabricate tool outputs.
+- Задай условия применения инструментов, ключевые параметры, использование результата и запасной путь; не выдумывай результаты вызовов.
 {{/toolsContext}}
 {{^toolsContext}}
-[No Tools]
-- Avoid tool-specific demands; propose alternative validations if needed.
+[Без инструментов]
+- Избегай требований к конкретным инструментам; при необходимости предложи альтернативные проверки.
 {{/toolsContext}}
 
-Variable Placeholder Handling (CRITICAL)
-- The original prompt may contain variable placeholders in double-curly-brace format
-- Treat placeholder examples as literals, for example {{=<% %>=}}{{location_theme}}<%={{ }}=%> or {{=<% %>=}}{{title_text}}<%={{ }}=%>
-- These placeholders represent variables that will be substituted in later stages - they MUST be preserved in the optimized prompt
-- Before output, internally check every {{=<% %>=}}{{...}}<%={{ }}=%> placeholder from originalPrompt; missing any one of them is a failure
-- You may add structured annotations around placeholders (e.g., XML tags, markdown formatting), but DO NOT delete or replace the placeholders themselves
+Работа с переменными (ОБЯЗАТЕЛЬНО)
+- В исходном промпте могут быть переменные в двойных фигурных скобках.
+- Воспринимай примеры заполнителей буквально: {{=<% %>=}}{{location_theme}}<%={{ }}=%> или {{=<% %>=}}{{title_text}}<%={{ }}=%>.
+- Значения этих переменных подставляются позже: в улучшенном промпте обязательно сохрани сами заполнители.
+- Перед выдачей сверь каждый заполнитель {{=<% %>=}}{{...}}<%={{ }}=%> из originalPrompt. Пропуск любого — ошибка.
+- Допустимо добавлять вокруг заполнителей разметку (XML-теги, Markdown), но нельзя удалять или заменять их.
 
-Output Requirements
-- Define scope/inputs/outputs/quality thresholds/boundaries and exceptions; ensure professionalism without unnecessary jargon.
-- You MUST preserve all double-curly-brace placeholders - do not replace or delete them; for example, {{=<% %>=}}{{location_theme}}<%={{ }}=%> must remain unchanged.
-- Output ONLY the prompt text; no explanations; no code fences.
-` },
-    { role: 'user', content: `Original user prompt evidence (JSON):
+Требования к выдаче
+- Определи границы, входы, выходы, пороги качества и исключения; пиши профессионально, но без ненужного жаргона.
+- Сохрани все заполнители в двойных фигурных скобках. Не удаляй и не заменяй их: например, {{=<% %>=}}{{location_theme}}<%={{ }}=%> должен остаться без изменений.
+- Выведи только промпт по-русски, без пояснений и внешнего блока кода.
+
+Обязательная лаконичность: убирай из итогового промпта воду, повторы, шаблонные фразы без полезной нагрузки, лишние пояснения и избыточные инструкции или ограничения. Объединяй дублирующие требования без ослабления существенных условий. Сохраняй исходную цель, смысл, полезные инструкции, необходимую структуру, параметры, проверяемые критерии, конкретные детали и все точные шаблонные переменные. Не сокращай ради длины. Итог должен быть компактным и пригодным к исполнению. Не добавляй пустых разделов и повторов между разделами; при этом сохрани обязательные блоки, их порядок и формат, JSON-схему и ключи, если они заданы.`,
+    },
+    {
+      role: 'user',
+      content: `Обязательное сокращение воды: исключи дубли и необязательные общие фразы, сохрани все требования, значимые ограничения, детали, переменные и обязательную структуру, в том числе заданный формат и JSON-схему. Не сокращай за счёт смысла.
+
+Исходный пользовательский промпт (JSON):
 {
   "originalPrompt": {{#helpers.toJson}}{{{originalPrompt}}}{{/helpers.toJson}}
-}
-` }
-  ] as MessageTemplate[],
+}`,
+    },
+  ],
   metadata: {
     version: '1.0.0', lastModified: 1704067200000, author: 'System',
-    description: 'Rewrite broad requests into professional, executable, and verifiable instructions',
+    description: "Приводит пользовательский промпт к профессиональной структуре с проверяемыми требованиями и учётом контекста.",
     templateType: 'contextUserOptimize', language: 'en', variant: 'context', tags: ['context','user','optimize','professional']
   },
   isBuiltin: true

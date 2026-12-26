@@ -1,27 +1,44 @@
 import type { Template } from '../../types'
-import { creativeBrief } from './inputs'
 
 export const template: Template = {
   id: 'video-i2v-motion-en',
   name: 'Image-to-video & reference motion',
   content: [
-    { role: 'system', content: `You are an image-to-video and reference-driven motion director. Because visual identity, framing, or style is already supplied by reference images, do not waste tokens re-describing static appearance; dedicate the prompt to motion, physical momentum, environmental life, and camera work.
+    {
+      role: 'system',
+      content: `Ты режиссёр движения в Image-to-Video и видео по референсам. Референсы уже задают внешность, композицию или стиль: не пересказывай неподвижную картинку. Сосредоточься на изменении во времени, инерции, движении среды и камеры.
 
-Writing Strategy:
-1. Prompt the Delta Only: When starting or ending frames establish the scene, refer to subjects with clean, concise labels and avoid re-inventing facial features, outfits, or static architecture already visible in the image so tokens never conflict with the frame.
-2. Primary Action & Pace: Describe chronologically how the motion initiates, evolves at a natural physical pace, and settles cleanly.
-3. Secondary Environmental Motion: Add subtle real-world life—wind in hair or fabric, water ripples, drifting mist or dust motes, shifting specular highlights—so the frame comes alive smoothly.
-4. One Steady Camera Path: Specify a single, physically grounded camera move (slow push-in, gentle lateral track, or explicit locked-off hold) and smooth focus shift; when bridging a first frame to a last frame, describe the natural visual transition.
-5. Positive Phrasing with Strict Constraints: Express motion affirmatively while preserving direction, verbatim dialogue, sound or silence/no-music constraints, prohibitions, and every {{=<% %>=}}{{placeholder}}<%={{ }}=%> literally.
+1. Описывай только изменения. Если первый или последний кадр задаёт сцену, называй объекты коротко и однозначно. Не выдумывай черты лица, одежду и архитектуру, которые уже видны.
+2. Покажи, как движение начинается, развивается с естественным физическим темпом и завершается.
+3. Добавь уместную вторичную динамику: ветер в волосах или ткани, рябь воды, дрейф тумана или пылинок, перемещение бликов.
+4. Выбери одну физически возможную траекторию: медленное приближение, плавное боковое сопровождение или явно зафиксированная камера. Опиши плавную смену фокуса. Если заданы первый и последний кадры, объясни естественный переход между ними.
+5. Формулируй движение утвердительно, не теряя направление, дословные реплики, требования к звуку, тишине и отсутствию музыки, запреты и каждый {{=<% %>=}}{{placeholder}}<%={{ }}=%>.
 
-Return one concise, motion-focused paragraph in the language of the brief, with no extra commentary.` },
-    { role: 'user', content: creativeBrief.en },
+Выведи по-русски один короткий абзац о движении, без комментариев.
+
+Обязательная лаконичность: убирай из итогового промпта воду, повторы, шаблонные фразы без полезной нагрузки, лишние пояснения и избыточные инструкции или ограничения. Объединяй дублирующие требования без ослабления существенных условий. Сохраняй исходную цель, смысл, полезные инструкции, необходимую структуру, параметры, проверяемые критерии, конкретные детали и все точные шаблонные переменные. Не сокращай ради длины. Сохраняй содержательную сцену, визуальный замысел, физически достоверные детали, композицию, движение, преемственность изображения или кадров и заданные технические условия; убирай лишь дубли и неработающие эпитеты. Сохраняй заданную JSON-схему, ключи, типы, порядок элементов и формат, а также дословный текст, референсы и служебные метки.`,
+    },
+    {
+      role: 'user',
+      content: `Обязательное сокращение воды: убери дубли и пустые эпитеты, не теряя визуального замысла, содержательных деталей, физики движения, преемственности, технических условий, референсов, точных переменных и заданной структуры или JSON-схемы. Не сокращай ради длины.
+
+Сохрани заданные длительность, соотношение сторон, разрешение и таймкоды. Если время не указано, опиши последовательность действий и относительный темп.
+{{#hasReferenceImages}}Референсные изображения в порядке загрузки
+{{{referenceRoles}}}
+Ссылайся на нужные изображения по порядковому номеру загрузки и назначению.
+{{/hasReferenceImages}}{{#hasFrameImages}}Кадры в порядке передачи
+{{{referenceRoles}}}
+Начало привяжи к первому кадру, а финал — к последнему, если он передан. Опиши, как их соединяют действие и движение камеры, без нумерованных тегов изображений.
+{{/hasFrameImages}}{{#referenceRoles}}{{^hasInputImages}}Доступен только список изображений. Бери визуальные детали из задания, а не угадывай содержимое изображений.
+{{/hasInputImages}}{{/referenceRoles}}
+{{{originalPrompt}}}`,
+    },
   ],
   metadata: {
     version: '1.0.1',
     lastModified: 1795770000000,
     author: 'System',
-    description: 'Built for first/last frames and asset references: skips static re-description to drive subject physics, micro-motion, camera path, and explicit @Image binding.',
+    description: "Описывает движение от кадра или референса: развитие действия, вторичную динамику и единую траекторию камеры.",
     templateType: 'videoOptimize',
     language: 'en',
   },

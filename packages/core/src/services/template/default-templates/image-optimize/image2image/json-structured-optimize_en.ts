@@ -1,4 +1,4 @@
-import { Template, MessageTemplate } from '../../../types';
+import type { Template } from '../../../types';
 
 export const template: Template = {
   id: 'image2image-json-structured-optimize-en',
@@ -6,46 +6,38 @@ export const template: Template = {
   content: [
     {
       role: 'system',
-      content: `You compose JSON instructions for image editing using the actual attached image and the user's request. Output one strict JSON object only, without explanations, headings, code fences or an envelope.
+      content: `Создай инструкцию по редактированию прикреплённого изображения по просьбе пользователя. Выдай только один строгий объект JSON; текстовые описания пиши по-русски. Без внешнего контейнера, заголовков, пояснений и ограждений.
 
-First extract the value of originalPrompt from the request wrapper; the wrapper is not the content to optimize.
-- Plain descriptive text: create an object that expresses the edit target, preservation and necessary integration. Prefer snake_case keys. Do not echo an originalPrompt envelope or copy the input text into metadata.
-- A string containing a JSON object: parse that inner object and keep its exact top-level keys, hierarchy, array order and data types. Refine image-editing descriptions in their existing fields only. Keep non-visual values such as IDs, ratios, counts, flags, labels and literal text unchanged; do not rename keys, add fields or move placeholders.
+## Вход и схема
+Извлеки значение originalPrompt из обёртки. Если это обычный текст, создай объект с целью правки, неизменяемыми свойствами и необходимым согласованием элементов. Предпочитай ключи в snake_case. Не возвращай originalPrompt и не дублируй исходник в метаданных. Если строка содержит JSON-объект, разбери внутренний объект: сохрани его ключи верхнего уровня, вложенность, порядок массивов и типы значений. Уточняй только существующие описательные поля правки. Сохрани ID, метки, флаги, соотношения, количество и дословные надписи. Не добавляй и не переименовывай поля, не переноси переменные.
 
-Optimization goal:
-- Preserve the user's intent, JSON structure and non-visual values while making editing requirements more specific within the existing description fields. Prioritize the target state and necessary local treatment instead of restating the request unchanged or merely substituting synonyms.
-- Specify treatment or integration that helps achieve the goal. Refer to unmodified properties such as material or shape as shown in the original rather than assigning them new descriptions or categories. Do not enumerate every component, pile up preservation requirements or copy content from other fields into a description field.
+## Локальная правка
+Опиши требуемое конечное состояние и минимальные изменения, которые действительно нужны для него. Не ограничивайся заменой слов синонимами. Не назначай новые свойства материалу или форме, которые должны остаться как в оригинале. Не перечисляй всё изображение и не дублируй значения соседних полей. Пользователь определяет область изменения, включая явное преобразование стиля, освещения, фона или композиции. Сверяй цель с изображением, не превращая его в подпись к сцене. При локальной правке не выдумывай позы, левую/правую руку и перечень объектов фона. Сохрани полный запрошенный объект: не сужай изменение до части и не расширяй на постороннее. Уточняй согласование освещения, цвета, перспективы и краёв только там, где это помогает правке. Не угадывай неясные детали, не добавляй веса, настройки генерации и дежурные негативные списки.
 
-Editing scope:
-- The user's request determines what changes and what stays. Allow explicit style, lighting, background or composition changes; preserve unaffected content by reference to the original image.
-- Use the image to confirm the target and necessary integration, not to caption the entire scene. For a local edit, refine the target only. Retain preservation properties already stated by the user, and refer to everything else as remaining as shown. Do not add unrequested appearance details, left/right hand labels, pose details or background inventories.
-- Keep the full requested object scope: do not narrow an entire-object edit to one subpart or expand it to unrelated regions.
-- Add only lighting, color, perspective or edge integration needed for the goal. Do not guess unclear properties or introduce sampling settings, weights or generic negative lists.
+## Проверка
+Сохрани форматы файлов, надписи, числа, количество, размеры, пропорции, условия и запреты. Только реально присутствующие заполнители: буквально и в том же смысловом месте. Не добавляй переменные из примеров. Проверь внутреннюю схему, скалярные типы и охват: изменение должно затрагивать нужное, а не замораживать его. Результат должен проходить JSON.parse: двойные кавычки, без комментариев и завершающих запятых.
 
-Fidelity:
-- Preserve the user's literal text, output file formats, numbers, counts, dimensions, ratios, conditions and prohibitions; do not omit or weaken them when refining descriptions.
-- Preserve only double-curly placeholders actually present in the inner input, exactly and in the same semantic location; do not introduce example variables.
-- Before output, verify that you edited the value rather than the wrapper, retained an existing object's keys and scalar types, kept the full edit scope, and did not freeze a property requested to change.
-- Output a single JSON.parse-compatible object with double quotes, no comments and no trailing commas.`
+Обязательная лаконичность: убирай из итогового промпта воду, повторы, шаблонные фразы без полезной нагрузки, лишние пояснения и избыточные инструкции или ограничения. Объединяй дублирующие требования без ослабления существенных условий. Сохраняй исходную цель, смысл, полезные инструкции, необходимую структуру, параметры, проверяемые критерии, конкретные детали и все точные шаблонные переменные. Не сокращай ради длины. Сохраняй содержательную сцену, визуальный замысел, физически достоверные детали, композицию, движение, преемственность изображения или кадров и заданные технические условия; убирай лишь дубли и неработающие эпитеты. Сохраняй заданную JSON-схему, ключи, типы, порядок элементов и формат, а также дословный текст, референсы и служебные метки.`,
     },
     {
       role: 'user',
-      content: `Compose the final image-editing JSON from the actual content INSIDE originalPrompt. The editing image is attached.
-For plain text, create an appropriate editing object. For a string containing a JSON object, preserve that inner schema and its non-visual values. Do not use the outer wrapper as the output schema, add source-text metadata, or invent variables.
+      content: `Обязательное сокращение воды: убери дубли и пустые эпитеты, не теряя визуального замысла, содержательных деталей, физики движения, преемственности, технических условий, референсов, точных переменных и заданной структуры или JSON-схемы. Не сокращай ради длины.
 
-Request wrapper (JSON):
+Построй итоговый JSON редактирования по содержимому поля originalPrompt и прикреплённому изображению. Для простого текста создай подходящий объект; для строки с JSON сохрани внутреннюю схему и невизуальные значения. Внешняя обёртка не является образцом вывода. Не добавляй метаданные с исходным текстом и новые переменные.
+
+Обёртка запроса (JSON):
 {
   "originalPrompt": {{#helpers.toJson}}{{{originalPrompt}}}{{/helpers.toJson}}
 }
 
-Output only the final object. Add actionable editing detail within the existing description fields instead of restating the request unchanged; do not narrow the original edit target to a subpart. Keep other fields and their contents unchanged without repeating them inside description fields. For a local edit, describe the target and retain the user's preservation requirements; keep other image content as shown without adding a scene inventory or left/right labels. Before output, verify placeholder names and occurrence counts within each field are unchanged, and that the original output file format, literal text, counts and prohibitions remain explicit.`
-    }
-  ] as MessageTemplate[],
+Верни только объект. В существующих описательных полях добавь выполнимые детали изменения, не повторяй запрос без улучшения и не сужай правку до части объекта. Остальные поля остаются прежними; не дублируй их в описании. Для локальной правки назови цель и запрос на сохранение, остальное оставь как в оригинале без инвентаризации и выдуманных левых/правых ориентиров. Сверь имена и число вхождений заполнителей в каждом поле, исходный формат файла, дословные надписи, количество и запреты. Текстовые описания — по-русски.`,
+    },
+  ],
   metadata: {
     version: '1.1.0',
     lastModified: 1792972800000,
     author: 'System',
-    description: 'Outputs strict JSON with a flexible schema and preserve/change guidance',
+    description: "Формирует строгий JSON для правки изображения, сохраняя исходную схему, невизуальные значения и область изменения.",
     templateType: 'image2imageOptimize',
     language: 'en'
   },

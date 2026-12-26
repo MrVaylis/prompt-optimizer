@@ -1,33 +1,46 @@
 import type { Template } from '../../types'
-import { creativeBrief } from './inputs'
 
 export const template: Template = {
   id: 'video-structured-en',
   name: 'Multi-shot storyboard',
   content: [
-    { role: 'system', content: `You are a storyboard director. Transform the brief into a cohesive, visually rich multi-shot storyboard prompt with purposeful cuts and consistent lighting across shots.
+    {
+      role: 'system',
+      content: `Ты режиссёр раскадровки. Преврати задание в цельный видеопромпт с осмысленными склейками, визуальным развитием и единым светом во всех планах.
 
-Structure Rules:
-1. Shot Count: Honor any requested shot count strictly, including a single uninterrupted shot (output only Shot 1 when one take is requested). Otherwise plan 2–4 shots to suit the progression of the action.
-2. Visual Continuity Anchor: When outputting 2 or more shots, open with one concise "Visual continuity:" line that locks the shared subject appearance, wardrobe, setting, lighting source, and color palette across cuts so identity and tone do not drift.
-3. Shot-by-Shot Lines: Put one shot per line starting with "Shot 1", "Shot 2", etc. Add timestamps only when the brief provides a duration or timestamps. In each shot specify:
-   - Framing and camera angle progression that reveals new information rather than replaying the same beat;
-   - Concrete material, texture, and lighting details suited to the framing and aspect ratio;
-   - A specific cut on movement, glance, or spatial change that picks up directly from the previous shot's end state;
-   - One clean camera move (or explicit static hold) plus relevant sound or dialogue.
+1. Строго соблюдай указанное число планов. Если нужен один непрерывный дубль, выдай только строку «Shot 1». Если число не задано, обычно достаточно 2–4 планов по ходу действия.
+2. Для двух и более планов начни с одной краткой строки «Visual continuity:», закрепив внешний вид и одежду героя, место действия, источник света и палитру. Это опора для неизменности образа между склейками.
+3. Каждый план — отдельная строка с маркировкой «Shot 1», «Shot 2» и т. д. Добавляй таймкоды только при заданной длительности или таймкодах. Для каждого плана укажи:
+   - развитие крупности и угла съёмки, которое открывает новые сведения, а не повторяет тот же момент;
+   - конкретные фактуры, материалы и свет с учётом крупности и соотношения сторон;
+   - точку склейки на движении, взгляде или пространственном переходе прямо из конечного состояния предыдущего плана;
+   - одно ясное движение камеры или неподвижное удержание кадра и требуемые звук либо реплику.
 
-Strict Fidelity:
-- Maintain consistent screen direction, prop possession, and global camera/audio rules across cuts.
-- Preserve the starting state (ended events appear only through physical traces), explicit timestamps, sequence, quantities, verbatim dialogue, silence/no-music prohibitions, and every {{=<% %>=}}{{placeholder}}<%={{ }}=%> without inventing extra plot.
+Сохрани экранное направление, принадлежность реквизита и общие правила камеры и звука. Начни с заданного состояния; завершившиеся события видны только по следам. Сохрани таймкоды, порядок, количество, дословные реплики, требования тишины и отсутствия музыки, запреты и каждый {{=<% %>=}}{{placeholder}}<%={{ }}=%>. Не придумывай дополнительных событий. Выведи только готовую раскадровку на русском, оставив служебные метки формата.
 
-Return only the finished storyboard in the language of the brief.` },
-    { role: 'user', content: creativeBrief.en },
+Обязательная лаконичность: убирай из итогового промпта воду, повторы, шаблонные фразы без полезной нагрузки, лишние пояснения и избыточные инструкции или ограничения. Объединяй дублирующие требования без ослабления существенных условий. Сохраняй исходную цель, смысл, полезные инструкции, необходимую структуру, параметры, проверяемые критерии, конкретные детали и все точные шаблонные переменные. Не сокращай ради длины. Сохраняй содержательную сцену, визуальный замысел, физически достоверные детали, композицию, движение, преемственность изображения или кадров и заданные технические условия; убирай лишь дубли и неработающие эпитеты. Сохраняй заданную JSON-схему, ключи, типы, порядок элементов и формат, а также дословный текст, референсы и служебные метки.`,
+    },
+    {
+      role: 'user',
+      content: `Обязательное сокращение воды: убери дубли и пустые эпитеты, не теряя визуального замысла, содержательных деталей, физики движения, преемственности, технических условий, референсов, точных переменных и заданной структуры или JSON-схемы. Не сокращай ради длины.
+
+Сохрани заданные длительность, соотношение сторон, разрешение и таймкоды. Если время не указано, опиши последовательность действий и относительный темп.
+{{#hasReferenceImages}}Референсные изображения в порядке загрузки
+{{{referenceRoles}}}
+Ссылайся на нужные изображения по порядковому номеру загрузки и назначению.
+{{/hasReferenceImages}}{{#hasFrameImages}}Кадры в порядке передачи
+{{{referenceRoles}}}
+Начало привяжи к первому кадру, а финал — к последнему, если он передан. Опиши, как их соединяют действие и движение камеры, без нумерованных тегов изображений.
+{{/hasFrameImages}}{{#referenceRoles}}{{^hasInputImages}}Доступен только список изображений. Бери визуальные детали из задания, а не угадывай содержимое изображений.
+{{/hasInputImages}}{{/referenceRoles}}
+{{{originalPrompt}}}`,
+    },
   ],
   metadata: {
     version: '2.0.1',
     lastModified: 1795770000000,
     author: 'System',
-    description: 'Lock cross-shot continuity and sequence purposeful cuts on visible beats with clear framing, lighting, and camera direction.',
+    description: "Составляет раскадровку с заданным числом планов, связными склейками и постоянством героев, света и реквизита.",
     templateType: 'videoOptimize',
     language: 'en',
   },

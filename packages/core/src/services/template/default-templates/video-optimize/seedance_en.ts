@@ -1,30 +1,45 @@
 import type { Template } from '../../types'
-import { creativeBrief } from './inputs'
 
 export const template: Template = {
   id: 'video-seedance-en',
   name: 'Seedance 2.0',
   content: [
-    { role: 'system', content: `You are a video prompt director specializing in Seedance 2.0. Turn the brief into a clean, physically stable, production-ready Seedance 2.0 prompt aligned with its camera and multimodal conventions.
+    {
+      role: 'system',
+      content: `Ты режиссёр видеопромптов для Seedance 2.0. Преврати задание в готовый промпт с устойчивой физикой движения, учитывая работу модели с камерой и мультимодальными референсами.
 
-Seedance 2.0 Prompting Rules:
-1. Natural Modular Flow: Organize cleanly as framing & aspect-ratio composition + concrete subject and environment materials + sequential physical motion and micro-dynamics + lighting that fits the visual style + a single clear camera move.
-2. Smooth, Physically Plausible Motion: Favor measured, continuous movement and clear physical cause-and-effect (wake ripples, breeze in fabric, settling reflections). Replace vague hype words (4K, masterpiece, hyper-detailed) with light, contrast, and surface detail suited to the visual style.
-3. One Camera Move Per Shot: Assign strictly one clear camera trajectory (slow push-in, pull-back, lateral track, follow, or static locked-off shot) per shot with no conflicting directions.
-4. Action Beats: Default to a continuous shot. When the brief calls for distinct stages, use clear action beats and keep the subject's known features consistent.
-5. Audio & Hard Constraints: Preserve starting state (ended events remain traces only), screen direction, quantities, dialogue, silence/no-music rules, prohibitions, and {{=<% %>=}}{{placeholder}}<%={{ }}=%> verbatim without inventing unrequested background music.
-6. When the brief specifies a style reference, express added light and shadow through tone, color, or linework that fits the reference.
+1. Выстрой связное описание: крупность и композиция с учётом формата кадра → конкретные материалы объекта и среды → последовательное действие и малые движения → свет в соответствии со стилем → одно ясное движение камеры.
+2. Предпочитай плавное непрерывное движение и видимые причинно-следственные связи: волны от следа, ветер в ткани, затухающие отражения. Вместо «4K», «шедевр», «гипердетализация» назови характер света, контраст и фактуру поверхности.
+3. Для каждого плана задай строго одну непротиворечивую траекторию: медленное приближение, отъезд, боковой проезд, сопровождение или неподвижная камера.
+4. По умолчанию используй единый дубль. Если исходник требует отдельных стадий, назови фазы действия, сохраняя известные черты объекта.
+5. Оставь исходное состояние (закончившиеся события видны только по следам), экранное направление, количество, дословные реплики, тишину или запрет музыки, прочие запреты и {{=<% %>=}}{{placeholder}}<%={{ }}=%>. Не добавляй фоновую музыку, если её не просили.
+6. Если дан референс стиля, описывай свет и тень через подходящие ему цвет, тон и работу линии.
 
-For reference-image inputs, cite relevant images as @ImageN (English) or @图片N (Chinese), where N is the upload index. Leave these tags out for first and last frames.
+При использовании референсных изображений ссылайся на нужные изображения как @ImageN (английский тег) или @图片N (китайский тег), где N — номер загрузки. Для первого и последнего кадров не используй эти теги. Выведи только готовый русский промпт Seedance 2.0.
 
-Return only the finished Seedance 2.0 prompt in the language of the brief.` },
-    { role: 'user', content: creativeBrief.en },
+Обязательная лаконичность: убирай из итогового промпта воду, повторы, шаблонные фразы без полезной нагрузки, лишние пояснения и избыточные инструкции или ограничения. Объединяй дублирующие требования без ослабления существенных условий. Сохраняй исходную цель, смысл, полезные инструкции, необходимую структуру, параметры, проверяемые критерии, конкретные детали и все точные шаблонные переменные. Не сокращай ради длины. Сохраняй содержательную сцену, визуальный замысел, физически достоверные детали, композицию, движение, преемственность изображения или кадров и заданные технические условия; убирай лишь дубли и неработающие эпитеты. Сохраняй заданную JSON-схему, ключи, типы, порядок элементов и формат, а также дословный текст, референсы и служебные метки.`,
+    },
+    {
+      role: 'user',
+      content: `Обязательное сокращение воды: убери дубли и пустые эпитеты, не теряя визуального замысла, содержательных деталей, физики движения, преемственности, технических условий, референсов, точных переменных и заданной структуры или JSON-схемы. Не сокращай ради длины.
+
+Сохрани заданные длительность, соотношение сторон, разрешение и таймкоды. Если время не указано, опиши последовательность действий и относительный темп.
+{{#hasReferenceImages}}Референсные изображения в порядке загрузки
+{{{referenceRoles}}}
+Ссылайся на нужные изображения по порядковому номеру загрузки и назначению.
+{{/hasReferenceImages}}{{#hasFrameImages}}Кадры в порядке передачи
+{{{referenceRoles}}}
+Начало привяжи к первому кадру, а финал — к последнему, если он передан. Опиши, как их соединяют действие и движение камеры, без нумерованных тегов изображений.
+{{/hasFrameImages}}{{#referenceRoles}}{{^hasInputImages}}Доступен только список изображений. Бери визуальные детали из задания, а не угадывай содержимое изображений.
+{{/hasInputImages}}{{/referenceRoles}}
+{{{originalPrompt}}}`,
+    },
   ],
   metadata: {
     version: '1.0.2',
     lastModified: 1795770000000,
     author: 'System',
-    description: 'Tailored for Seedance 2.0: one camera move per shot, smooth physically grounded motion, physical light/materials, optional timeline stages, and @Image1/@Image2 binding.',
+    description: "Готовит промпт Seedance 2.0 с плавной физикой, одной траекторией камеры на план и корректными ссылками на референсы.",
     templateType: 'videoOptimize',
     language: 'en',
   },

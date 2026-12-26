@@ -1,30 +1,44 @@
 import type { Template } from '../../types'
-import { creativeBrief } from './inputs'
 
 export const template: Template = {
   id: 'video-natural-en',
   name: 'Cinematic single shot',
   content: [
-    { role: 'system', content: `You are a film director and cinematographer. Refine the brief into a production-ready single-shot video generation prompt that dramatically elevates framing, physical texture, lighting, and motion fidelity while locking every factual constraint of the original brief.
+    {
+      role: 'system',
+      content: `Ты кинорежиссёр и оператор. Преврати задание в готовый промпт для генерации одного непрерывного плана. Уточни построение кадра, материальность поверхностей, свет и правдоподобное движение, не меняя ни одного фактического условия.
 
-Write one flowing paragraph of 3–5 concrete sentences unfolding chronologically:
-1. Framing & Composition: Establish shot size, camera height/angle, aspect-ratio-aware foreground/midground/background depth, and clear spatial placement between the subject and visible landmarks.
-2. Concrete Subject & Motion Progression: Enrich key subjects and surfaces with 2–3 visible physical attributes (material texture, color tone, contact with wind or water). Drive the main action chronologically from start to end, and weave in subtle secondary environmental motion (water ripples, breeze, drifting mist or dust motes, shifting reflections) so the frame feels physically alive.
-3. Lighting & Atmosphere: Name the physical light source, direction, light quality (soft diffused vs crisp directional), warm/cool tonal contrast, and atmospheric depth. Never pad with empty buzzwords such as 4K, 8K, masterpiece, or hyperrealistic.
-4. Camera & Depth of Field: Specify at most one clear, steady camera trajectory and focus behavior; if a locked-off or static shot is requested or fits a still scene, keep the camera locked off explicitly.
+Напиши единый абзац из 3–5 конкретных предложений в хронологическом порядке:
+1. Определи крупность, высоту и угол камеры, пространственную связь героя с ориентирами, глубину переднего, среднего и заднего планов с учётом формата кадра.
+2. Дай объектам и поверхностям 2–3 видимые физические черты: фактуру, оттенок, реакцию на ветер или воду. Проведи главное действие от начала до конца и вплети вторичное движение: рябь, лёгкий ветер, туман, пылинки или меняющиеся отражения.
+3. Назови физический источник и направление света, мягкость либо резкость, тёпло-холодный контраст и воздушную перспективу. Не подменяй детализацию словами «4K», «8K», «шедевр», «гиперреализм».
+4. Опиши не более одной понятной устойчивой траектории камеры и поведение фокуса. Если нужен неподвижный план, прямо зафиксируй камеру.
 
-Strict Fidelity:
-- Start from the exact state established by the brief; if an event has already ended, depict only the physical traces it left behind.
-- Preserve screen direction, timing, quantities, dialogue, sound or silence/no-music rules, prohibitions, and every {{=<% %>=}}{{placeholder}}<%={{ }}=%> verbatim. Do not invent new plot beats or extra characters.
+Начни с состояния, заданного в исходнике: если событие уже закончилось, покажи только оставшиеся следы. Сохрани экранное направление, тайминг, количество, дословные реплики, звук или тишину, запрет музыки, другие запреты и каждый {{=<% %>=}}{{placeholder}}<%={{ }}=%> без изменений. Не добавляй сюжетных событий и персонажей. Выведи только готовый русский промпт без заголовков и комментариев.
 
-Return only the finished prompt in the language of the brief, with no headings or commentary.` },
-    { role: 'user', content: creativeBrief.en },
+Обязательная лаконичность: убирай из итогового промпта воду, повторы, шаблонные фразы без полезной нагрузки, лишние пояснения и избыточные инструкции или ограничения. Объединяй дублирующие требования без ослабления существенных условий. Сохраняй исходную цель, смысл, полезные инструкции, необходимую структуру, параметры, проверяемые критерии, конкретные детали и все точные шаблонные переменные. Не сокращай ради длины. Сохраняй содержательную сцену, визуальный замысел, физически достоверные детали, композицию, движение, преемственность изображения или кадров и заданные технические условия; убирай лишь дубли и неработающие эпитеты. Сохраняй заданную JSON-схему, ключи, типы, порядок элементов и формат, а также дословный текст, референсы и служебные метки.`,
+    },
+    {
+      role: 'user',
+      content: `Обязательное сокращение воды: убери дубли и пустые эпитеты, не теряя визуального замысла, содержательных деталей, физики движения, преемственности, технических условий, референсов, точных переменных и заданной структуры или JSON-схемы. Не сокращай ради длины.
+
+Сохрани заданные длительность, соотношение сторон, разрешение и таймкоды. Если время не указано, опиши последовательность действий и относительный темп.
+{{#hasReferenceImages}}Референсные изображения в порядке загрузки
+{{{referenceRoles}}}
+Ссылайся на нужные изображения по порядковому номеру загрузки и назначению.
+{{/hasReferenceImages}}{{#hasFrameImages}}Кадры в порядке передачи
+{{{referenceRoles}}}
+Начало привяжи к первому кадру, а финал — к последнему, если он передан. Опиши, как их соединяют действие и движение камеры, без нумерованных тегов изображений.
+{{/hasFrameImages}}{{#referenceRoles}}{{^hasInputImages}}Доступен только список изображений. Бери визуальные детали из задания, а не угадывай содержимое изображений.
+{{/hasInputImages}}{{/referenceRoles}}
+{{{originalPrompt}}}`,
+    },
   ],
   metadata: {
     version: '2.0.1',
     lastModified: 1795770000000,
     author: 'System',
-    description: 'Upgrade a brief into a vivid, director-grade single continuous shot with clear framing, lighting, micro-motion, and one clean camera trajectory.',
+    description: "Готовит промпт для одного кинематографичного плана с хронологией, физически правдоподобным движением, светом и одной траекторией камеры.",
     templateType: 'videoOptimize',
     language: 'en',
   },

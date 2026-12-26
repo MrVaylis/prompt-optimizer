@@ -104,6 +104,20 @@ describe('diagnostic replacement receipts', () => {
     expect([a, b, mid].every(op => history.isPatchApplied(op))).toBe(true)
   })
 
+  it('retains the exact CRLF text and receipt across replacement history', () => {
+    const history = new EditorHistory('# Заголовок\r\nслово')
+    const patch = operation('слово', '## Отчёт\r\nkeep  spaces')
+    const before = history.text
+    expect(apply(history, patch)).toBe(true)
+    const after = '# Заголовок\r\n## Отчёт\r\nkeep  spaces'
+    expect(history.text).toBe(after)
+    expect(history.isPatchApplied(patch)).toBe(true)
+    expect(history.move('undo', after)?.text).toBe(before)
+    expect(history.isPatchApplied(patch)).toBe(false)
+    expect(history.move('redo', before)?.text).toBe(after)
+    expect(history.isPatchApplied(patch)).toBe(true)
+  })
+
   it('keeps the identity scoped to the current editor/version and invalidates redo on a new edit', () => {
     const history = new EditorHistory('alpha beta')
     const another = new EditorHistory(history.text)

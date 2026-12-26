@@ -85,7 +85,9 @@ export function diagnosticTransaction(
     const range = result.report.range
     if (!result.ok || !range || result.text === text) return
     const insert = operation.newText ?? ''
-    const step = ChangeSet.of({ ...range, insert }, text.length)
+    // Match the editor's LF separator configuration so literal CRLF
+    // and other exact input characters survive the replacement.
+    const step = ChangeSet.of({ ...range, insert }, text.length, '\n')
     receipts = [
       ...mapReceipts(receipts, step),
       { operation: toRaw(operation), signature: signature(operation), from: range.from, to: range.from + insert.length },

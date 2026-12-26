@@ -23,7 +23,9 @@ export const buildAnalysisSystemPrompt = (
   language: Language,
   subject: SubjectConfig,
   iterate: boolean,
+  tags: readonly string[] = [],
 ): string => {
+  const textDesign = tags.includes('basic') || tags.includes('pro');
   const jsonContract = language === 'en' ? analysisJsonContractEn : analysisJsonContractZh;
   if (language === 'en') {
     return `# Role: ${iterate ? 'Prompt_Iteration_Analysis_Expert' : 'Prompt_Design_Analysis_Expert'}
@@ -74,7 +76,7 @@ export const buildAnalysisSystemPrompt = (
 
 ## Output Contract
 - Return valid JSON only.
-- Use these dimensions:
+${textDesign ? '- Judge only ambiguities that would change the intended result and risks relevant to this task. Do not reward length, redundant instructions, or unnecessary restrictions on how the task is done.\n' : ''}- Use these dimensions:
   - goalClarity
   - instructionCompleteness
   - structuralExecutability
@@ -138,7 +140,7 @@ As ${subject.roleName}, you must follow the Rules, execute the Workflow, and out
 
 ## Output Contract
 - 只输出合法 JSON。
-- 评分维度固定为：
+${textDesign ? '- 只评价会改变预期结果的歧义和与任务有关的风险；不要因篇幅、重复指令或对执行方式的不必要限制而加分。\n' : ''}- 评分维度固定为：
   - goalClarity
   - instructionCompleteness
   - structuralExecutability
@@ -813,7 +815,7 @@ export const createAnalysisTemplate = (
   content: [
     {
       role: 'system',
-      content: buildAnalysisSystemPrompt(identity.language, subject, iterate),
+      content: buildAnalysisSystemPrompt(identity.language, subject, iterate, identity.tags),
     },
     {
       role: 'user',

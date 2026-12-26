@@ -52,7 +52,7 @@ export const createAnalysisTemplate = (
   content: [
     {
       role: 'system',
-      content: buildAnalysisSystemPrompt(identity.language, subject, iterate),
+      content: buildAnalysisSystemPrompt(identity.language, subject, iterate, identity.tags),
     },
     {
       role: 'user',

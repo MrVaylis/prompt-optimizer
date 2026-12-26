@@ -38,6 +38,7 @@
 
 ## Output Contract
 - 只输出合法 JSON。
+- 只评价会改变预期结果的歧义和与任务有关的风险；不要因篇幅、重复指令或对执行方式的不必要限制而加分。
 - 评分维度固定为：
   - goalClarity
   - instructionCompleteness

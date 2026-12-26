@@ -3396,36 +3396,25 @@ export class EvaluationService implements IEvaluationService {
           return null;
         }
 
-        let opType: PatchOperationType = 'replace';
-        if (op.op && validOps.includes(op.op)) {
-          opType = op.op;
-        }
+        // A malformed location or replacement must not become a valid edit
+        // through coercion, truncation, or treating an unknown operation as replace.
+        const opType: PatchOperationType = op.op === undefined ? 'replace' : op.op;
+        if (!validOps.includes(opType) || typeof op.oldText !== 'string') return null;
+        if (op.newText === undefined && opType !== 'delete') return null;
+        if (op.newText !== undefined && typeof op.newText !== 'string') return null;
+        if (op.occurrence !== undefined
+          && (!Number.isSafeInteger(op.occurrence) || op.occurrence < 1)) return null;
 
-        // 反转义 HTML 实体（LLM 可能返回转义后的 XML 标签）
-        const oldText = this.unescapeHtmlEntities(String(op.oldText || ''));
-        if (!oldText) {
-          return null;
-        }
-
-        const newText = this.unescapeHtmlEntities(
-          op.newText !== undefined ? String(op.newText) : ''
-        );
-
-        const operation: PatchOperation = {
+        const oldText = this.unescapeHtmlEntities(op.oldText);
+        if (!oldText) return null;
+        const newText = this.unescapeHtmlEntities(op.newText ?? '');
+        return {
           op: opType,
           oldText,
           newText,
           instruction: String(op.instruction || ''),
-        };
-
-        if (typeof op.occurrence === 'number' && Number.isFinite(op.occurrence)) {
-          const occ = Math.trunc(op.occurrence);
-          if (occ > 0) {
-            operation.occurrence = occ;
-          }
-        }
-
-        return operation;
+          ...(op.occurrence !== undefined ? { occurrence: op.occurrence } : {}),
+        } satisfies PatchOperation;
       })
       .filter((op): op is PatchOperation => op !== null);
   }

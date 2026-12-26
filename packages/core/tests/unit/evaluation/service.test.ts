@@ -425,6 +425,23 @@ describe('EvaluationService', () => {
     })
   })
 
+  it('does not coerce malformed diagnostic operations into applicable replacements', async () => {
+    const good = { op: 'replace', oldText: 'A', newText: 'B', instruction: 'fix', occurrence: 2 }
+    mockLLMService.sendMessage.mockResolvedValueOnce(JSON.stringify({
+      ...JSON.parse(mockEvaluationResult),
+      patchPlan: [
+        { ...good, occurrence: 1.5 },
+        { ...good, occurrence: 0 },
+        { ...good, occurrence: '2' },
+        { ...good, op: 'unknown' },
+        { ...good, newText: undefined },
+        { ...good, oldText: 123 },
+        good,
+      ],
+    }))
+    expect((await evaluationService.evaluate(createPromptOnlyRequest())).patchPlan).toEqual([good])
+  })
+
   describe('evaluation response locale', () => {
     it.each([
       createPromptOnlyRequest(),

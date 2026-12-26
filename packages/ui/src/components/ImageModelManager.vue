@@ -287,7 +287,7 @@ const selectTestType = (model: ImageModel): 'text2image' | 'image2image' => {
     return 'text2image'  // 两种都支持，优先文生图
   }
 
-  throw new Error('The model does not support image generation')
+  throw new Error(t('image.model.generationUnsupported'))
 }
 
 const getPreviewImageSrc = (configId: string): string | null => {
@@ -317,7 +317,7 @@ const cloneConfig = (configId: string) => {
     const cloned = {
       ...JSON.parse(JSON.stringify(source)),
       id: '',
-      name: `${source.name || source.id} (Copy)`
+      name: t('common.copyName', { name: source.name || source.id })
     }
     emit('clone', cloned)
   } catch (error) {
@@ -339,11 +339,11 @@ const testConnection = async (configId: string) => {
       // 清除之前的测试结果
       delete testResults.value[configId]
 
-      if (!config) throw new Error('Config not found')
+      if (!config) throw new Error(t('image.config.notFound'))
 
       // 获取选中的模型信息
       if (!config.model) {
-        throw new Error('The selected model could not be found')
+        throw new Error(t('image.model.notFound'))
       }
 
       // 根据模型能力确定测试类型

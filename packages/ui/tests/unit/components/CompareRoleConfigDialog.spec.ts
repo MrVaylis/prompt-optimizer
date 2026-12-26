@@ -136,8 +136,8 @@ describe('CompareRoleConfigDialog', () => {
     })
 
     expect(wrapper.text()).toContain('A · workspace')
-    expect(wrapper.text()).toContain('Smart Compare')
-    expect(wrapper.text()).toContain('targetBaseline')
+    expect(wrapper.text()).toContain('Умное сравнение')
+    expect(wrapper.text()).toContain('Целевая версия и базовая (предыдущая)')
   })
 
   it('only shows the actually enabled pair tags for the current compare setup', () => {
@@ -155,9 +155,9 @@ describe('CompareRoleConfigDialog', () => {
       },
     })
 
-    expect(wrapper.text()).toContain('targetBaseline')
-    expect(wrapper.text()).toContain('targetReference')
-    expect(wrapper.text()).not.toContain('targetReplica')
+    expect(wrapper.text()).toContain('Целевая версия и базовая (предыдущая)')
+    expect(wrapper.text()).toContain('Целевая версия и эталон')
+    expect(wrapper.text()).not.toContain('Целевая версия и повторная проверка')
   })
 
   it('emits only explicit manual overrides on confirm', async () => {

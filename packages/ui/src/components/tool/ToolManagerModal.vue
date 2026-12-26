@@ -246,13 +246,13 @@ const createWeatherToolTemplate = (): ToolDefinition => ({
     type: 'function',
     function: {
         name: 'get_weather',
-        description: 'Get current weather information for a specific location',
+        description: t('contextEditor.weatherToolDescription'),
         parameters: {
             type: 'object',
             properties: {
                 location: {
                     type: 'string',
-                    description: 'The location to get weather for',
+                    description: t('contextEditor.weatherLocationDescription'),
                 },
                 unit: {
                     type: 'string',

@@ -548,7 +548,7 @@ export function useTextModelManager() {
 
       form.value = {
         id: '',
-        name: `${model.name || id} (Copy)`,
+        name: t('common.copyName', { name: model.name || id }),
         enabled: model.enabled,
         providerId: getEditableIdentity(model).providerId,
         modelId: getEditableIdentity(model).modelId,

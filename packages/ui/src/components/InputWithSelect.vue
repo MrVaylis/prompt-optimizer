@@ -28,7 +28,7 @@
     <transition name="fade">
       <div v-if="!isOpen && !isLoading && showHint" 
           class="select-hint absolute right-12 top-0 bottom-0 min-w-[120px] flex items-center pointer-events-none">
-        {{ hintText }}
+        {{ hintText ?? t('common.fetchOptionsHint') }}
       </div>
     </transition>
     
@@ -39,8 +39,8 @@
       class="absolute z-10 mt-1 w-full shadow-lg max-h-60 overflow-auto"
       :bordered="true"
     >
-      <NEmpty v-if="isLoading" size="small" :description="loadingText" />
-      <NEmpty v-else-if="filteredOptions.length === 0" size="small" :description="noOptionsText" />
+      <NEmpty v-if="isLoading" size="small" :description="loadingText ?? t('common.loading')" />
+      <NEmpty v-else-if="filteredOptions.length === 0" size="small" :description="noOptionsText ?? t('common.noOptionsAvailable')" />
       <NSpace v-else vertical size="small">
         <NButton
           v-for="option in filteredOptions"
@@ -64,6 +64,7 @@
 <script setup>
 import { ChevronDown as UiChevronDown } from '@lucide/vue'
 import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import { NInput, NButton, NCard, NEmpty, NSpace } from 'naive-ui';
 
@@ -94,11 +95,11 @@ const props = defineProps({
   },
   loadingText: {
     type: String,
-    default: 'Loading...'
+    default: undefined
   },
   noOptionsText: {
     type: String,
-    default: 'No options available'
+    default: undefined
   },
   fetchOptions: {
     type: Function,
@@ -110,10 +111,11 @@ const props = defineProps({
   },
   hintText: {
     type: String,
-    default: 'Click to fetch options'
+    default: undefined
   }
 });
 
+const { t } = useI18n();
 const emit = defineEmits(['update:modelValue', 'select', 'fetchOptions']);
 
 const isOpen = ref(false);

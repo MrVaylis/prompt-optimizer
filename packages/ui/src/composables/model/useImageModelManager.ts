@@ -394,7 +394,7 @@ export function useImageModelManager() {
       return 'text2image'  // 两种都支持，优先文生图
     }
 
-    throw new Error('This model does not support text-to-image or image-to-image generation')
+    throw new Error(t('image.model.generationUnsupported'))
   }
 
   const testConnection = async () => {

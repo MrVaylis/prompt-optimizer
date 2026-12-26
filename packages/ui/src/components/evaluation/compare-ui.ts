@@ -1,3 +1,4 @@
+import ruRU from '../../i18n/locales/ru-RU'
 import type {
   EvaluationPromptRef,
   StructuredCompareRole,
@@ -54,79 +55,51 @@ type ComparePairPreviewKey = typeof COMPARE_PAIR_PREVIEW_ORDER[number]
 const normalizeInlineText = (value: string | undefined): string =>
   (value || '').replace(/\s+/gu, ' ').trim()
 
-const tOr = (
+// The interface uses Russian as its fallback locale. Keep this pure helper
+// useful also for callers whose translator cannot resolve a comparison key.
+export const translateCompareLabel = (
   t: CompareUiTranslator,
   key: string,
-  fallback: string,
-  params?: Record<string, unknown>
+  params?: Record<string, unknown>,
+  fallback: string = key,
 ): string => {
   const translated = t(key, params)
-  return translated === key ? fallback : translated
+  if (translated !== key) return translated
+  let value: unknown = ruRU
+  for (const segment of key.split('.')) {
+    if (value === null || typeof value !== 'object' || !Object.hasOwn(value, segment)) return fallback
+    value = (value as Record<string, unknown>)[segment]
+  }
+  if (typeof value !== 'string') return fallback
+  return params
+    ? value.replace(/\{([A-Za-z0-9_]+)\}/g, (match, name: string) =>
+        Object.hasOwn(params, name) ? String(params[name]) : match)
+    : value
 }
 
 export const getCompareRoleLabel = (
   t: CompareUiTranslator,
   role: StructuredCompareRole
 ): string =>
-  tOr(
-    t,
-    `evaluation.compareShared.roleValues.${role}`,
-    {
-      target: 'Optimization Target',
-      baseline: 'Previous Version',
-      reference: 'Teacher',
-      referenceBaseline: 'Teacher Previous Version',
-      replica: 'Retest',
-      auxiliary: 'Other Test',
-    }[role] || role
-  )
+  translateCompareLabel(t, `evaluation.compareShared.roleValues.${role}`, undefined, role)
 
 export const getCompareRoleDescription = (
   t: CompareUiTranslator,
   role: StructuredCompareRole
 ): string =>
-  tOr(
-    t,
-    `evaluation.compareShared.roleDescriptions.${role}`,
-    {
-      target:
-        'This is the prompt you are actively optimizing and trying to improve.',
-      baseline:
-        'This is the previous version of the optimization target, used to judge whether the latest rewrite is a real improvement.',
-      reference:
-        'This is the teacher output worth learning from, usually from a stronger or more stable model.',
-      referenceBaseline:
-        'This is the previous version on the teacher side, used to verify whether the same prompt change also helps the teacher side.',
-      replica:
-        'This is a retest used to check whether the observed gain is stable instead of a one-off win on the current sample.',
-      auxiliary:
-        'This test can still appear in standard comparison, but it will not become a core smart-compare pair.',
-    }[role]
-  )
+  translateCompareLabel(t, `evaluation.compareShared.roleDescriptions.${role}`)
 
 export const getCompareModeLabel = (
   t: CompareUiTranslator,
   mode: 'structured' | 'generic'
 ): string =>
-  tOr(
-    t,
-    `evaluation.compareShared.modeValues.${mode}`,
-    mode === 'structured' ? 'Smart Compare' : 'Standard Compare'
-  )
+  translateCompareLabel(t, `evaluation.compareShared.modeValues.${mode}`)
 
 export const getCompareRecommendationLabel = (
   t: CompareUiTranslator,
   recommendation: 'continue' | 'stop' | 'review'
 ): string =>
-  tOr(
-    t,
-    `evaluation.compareShared.recommendationValues.${recommendation}`,
-    {
-      continue: 'Keep Iterating',
-      stop: 'Stop for Now',
-      review: 'Needs Review',
-    }[recommendation]
-  )
+  translateCompareLabel(t, `evaluation.compareShared.recommendationValues.${recommendation}`)
 
 export const getCompareRoleTagType = (
   role?: StructuredCompareRole
@@ -152,22 +125,14 @@ export const buildCompareToolbarStatus = (
 ): { label: string; type: 'warning' | 'info' } | null => {
   if (needsTargetSelection) {
     return {
-      label: tOr(
-        t,
-        'evaluation.compareShared.status.needTarget',
-        'Please choose the optimization target first.'
-      ),
+      label: translateCompareLabel(t, 'evaluation.compareShared.status.needTarget'),
       type: 'warning',
     }
   }
 
   if (needsManualReview) {
     return {
-      label: tOr(
-        t,
-        'evaluation.compareShared.status.needReview',
-        'Settings changed. Please confirm again.'
-      ),
+      label: translateCompareLabel(t, 'evaluation.compareShared.status.needReview'),
       type: 'warning',
     }
   }
@@ -181,29 +146,15 @@ export const buildCompareRoleAssignmentSummary = (
   source: 'auto' | 'manual' | undefined
 ): string => {
   if (!role) {
-    return tOr(
-      t,
-      'evaluation.compareShared.assignment.unassigned',
-      'No role has been assigned yet.'
-    )
+    return translateCompareLabel(t, 'evaluation.compareShared.assignment.unassigned')
   }
 
   const roleLabel = getCompareRoleLabel(t, role)
   if (source === 'manual') {
-    return tOr(
-      t,
-      'evaluation.compareShared.assignment.manual',
-      'You selected: {role}',
-      { role: roleLabel }
-    )
+    return translateCompareLabel(t, 'evaluation.compareShared.assignment.manual', { role: roleLabel })
   }
 
-  return tOr(
-    t,
-    'evaluation.compareShared.assignment.auto',
-    'System suggestion: {role}',
-    { role: roleLabel }
-  )
+  return translateCompareLabel(t, 'evaluation.compareShared.assignment.auto', { role: roleLabel })
 }
 
 export const buildCompareRoleTooltipCopy = (
@@ -223,52 +174,24 @@ export const buildCompareRoleTooltipCopy = (
   const unresolved = !effectiveRole
 
   const label = unresolved
-    ? tOr(
-        t,
-        'evaluation.compareShared.unresolved.label',
-        'Not Clear Yet'
-      )
+    ? translateCompareLabel(t, 'evaluation.compareShared.unresolved.label')
     : getCompareRoleLabel(t, effectiveRole)
 
   const description = unresolved
-    ? tOr(
-        t,
-        'evaluation.compareShared.unresolved.description',
-        'This column is not clearly assigned to a core compare role yet.'
-      )
+    ? translateCompareLabel(t, 'evaluation.compareShared.unresolved.description')
     : getCompareRoleDescription(t, effectiveRole)
 
   const source = unresolved
-    ? tOr(
-        t,
-        'evaluation.compareShared.unresolved.source',
-        'The system could not map this column to optimization target, previous version, teacher, or retest.'
-      )
+    ? translateCompareLabel(t, 'evaluation.compareShared.unresolved.source')
     : entry.roleSource === 'manual'
-      ? tOr(
-          t,
-          'evaluation.compareShared.roleSource.manual',
-          'You manually confirmed this role.'
-        )
-      : tOr(
-          t,
-          'evaluation.compareShared.roleSource.auto',
-          'This role is suggested automatically by the system.'
-        )
+      ? translateCompareLabel(t, 'evaluation.compareShared.roleSource.manual')
+      : translateCompareLabel(t, 'evaluation.compareShared.roleSource.auto')
 
   const warning = entry.workspaceChangedManualRole
-    ? tOr(
-        t,
-        'evaluation.compareShared.review.workspaceChanged',
-        'The workspace content changed after this role was confirmed. Please review it again.'
-      )
+    ? translateCompareLabel(t, 'evaluation.compareShared.review.workspaceChanged')
     : null
 
-  const action = tOr(
-    t,
-    'evaluation.compareShared.roleAction',
-    'Click this tag to update the comparison role.'
-  )
+  const action = translateCompareLabel(t, 'evaluation.compareShared.roleAction')
 
   return {
     label,
@@ -326,11 +249,7 @@ export const buildComparePairPreviewEntries = (
   return COMPARE_PAIR_PREVIEW_ORDER.map((pairKey) => ({
     key: pairKey,
     enabled: enabledPairSet.has(pairKey),
-    label: tOr(
-      t,
-      `evaluation.compareConfig.pairValues.${pairKey}`,
-      pairKey,
-    ),
+    label: translateCompareLabel(t, `evaluation.compareConfig.pairValues.${pairKey}`, undefined, pairKey),
   }))
 }
 
@@ -365,25 +284,13 @@ export const buildCompareRoleSuggestionReason = (
   switch (suggestedRole) {
     case 'target':
       if (candidate.promptRef.kind === 'workspace' && workspaceCandidates.length === 1) {
-        return tOr(
-          t,
-          'evaluation.compareConfig.suggestionReasons.target.uniqueWorkspace',
-          'This is the only workspace column, so it is suggested as the optimization target.'
-        )
+        return translateCompareLabel(t, 'evaluation.compareConfig.suggestionReasons.target.uniqueWorkspace')
       }
 
-      return tOr(
-        t,
-        'evaluation.compareConfig.suggestionReasons.target.workspace',
-        'This is the current workspace column, so it is suggested as the optimization target.'
-      )
+      return translateCompareLabel(t, 'evaluation.compareConfig.suggestionReasons.target.workspace')
     case 'baseline':
       if (candidate.promptRef.dynamicAlias === 'previous') {
-        return tOr(
-          t,
-          'evaluation.compareConfig.suggestionReasons.baseline.dynamicPrevious',
-          'This is the previous version of the current workspace, so it is suggested as the baseline.'
-        )
+        return translateCompareLabel(t, 'evaluation.compareConfig.suggestionReasons.baseline.dynamicPrevious')
       }
 
       if (
@@ -391,11 +298,7 @@ export const buildCompareRoleSuggestionReason = (
         normalizedCandidateModel === normalizedTargetModel &&
         normalizedCandidatePrompt !== normalizedTargetPrompt
       ) {
-        return tOr(
-          t,
-          'evaluation.compareConfig.suggestionReasons.baseline.sameModelDifferentPrompt',
-          'It uses the same model as the optimization target but a different prompt, so it is suggested as the previous version.'
-        )
+        return translateCompareLabel(t, 'evaluation.compareConfig.suggestionReasons.baseline.sameModelDifferentPrompt')
       }
 
       break
@@ -405,19 +308,11 @@ export const buildCompareRoleSuggestionReason = (
         normalizedCandidateModel !== normalizedTargetModel &&
         normalizedCandidatePrompt === normalizedTargetPrompt
       ) {
-        return tOr(
-          t,
-          'evaluation.compareConfig.suggestionReasons.reference.samePromptDifferentModel',
-          'This is a workspace result from a different model, so it is suggested as the teacher.'
-        )
+        return translateCompareLabel(t, 'evaluation.compareConfig.suggestionReasons.reference.samePromptDifferentModel')
       }
 
       if (normalizedCandidateModel && normalizedCandidateModel !== normalizedTargetModel) {
-        return tOr(
-          t,
-          'evaluation.compareConfig.suggestionReasons.reference.differentModel',
-          'It uses a different model from the optimization target, so it is suggested as the teacher.'
-        )
+        return translateCompareLabel(t, 'evaluation.compareConfig.suggestionReasons.reference.differentModel')
       }
 
       break
@@ -427,11 +322,7 @@ export const buildCompareRoleSuggestionReason = (
         normalizedCandidateModel === normalizedReferenceModel &&
         normalizedCandidatePrompt !== normalizedReferencePrompt
       ) {
-        return tOr(
-          t,
-          'evaluation.compareConfig.suggestionReasons.referenceBaseline.sameModelDifferentPrompt',
-          "It uses the same model as the teacher but a different prompt, so it is suggested as the teacher's previous version."
-        )
+        return translateCompareLabel(t, 'evaluation.compareConfig.suggestionReasons.referenceBaseline.sameModelDifferentPrompt')
       }
 
       break
@@ -440,11 +331,7 @@ export const buildCompareRoleSuggestionReason = (
         candidate.promptRef.dynamicAlias === 'previous' &&
         normalizedCandidatePrompt === normalizedTargetPrompt
       ) {
-        return tOr(
-          t,
-          'evaluation.compareConfig.suggestionReasons.replica.previousMatchesWorkspace',
-          'It matches the current workspace content, so it is suggested as a retest.'
-        )
+        return translateCompareLabel(t, 'evaluation.compareConfig.suggestionReasons.replica.previousMatchesWorkspace')
       }
 
       if (
@@ -452,25 +339,13 @@ export const buildCompareRoleSuggestionReason = (
         normalizedCandidateModel === normalizedTargetModel &&
         normalizedCandidatePrompt === normalizedTargetPrompt
       ) {
-        return tOr(
-          t,
-          'evaluation.compareConfig.suggestionReasons.replica.samePromptAsTarget',
-          'It uses the same prompt as the optimization target, so it is suggested as a retest.'
-        )
+        return translateCompareLabel(t, 'evaluation.compareConfig.suggestionReasons.replica.samePromptAsTarget')
       }
 
       break
     case 'auxiliary':
-      return tOr(
-        t,
-        'evaluation.compareConfig.suggestionReasons.auxiliary.default',
-        'This column will not enter the core pairwise smart compare, so it stays as another test.'
-      )
+      return translateCompareLabel(t, 'evaluation.compareConfig.suggestionReasons.auxiliary.default')
   }
 
-  return tOr(
-    t,
-    'evaluation.compareConfig.suggestionReasons.default',
-    'The system inferred this suggestion from the current versions, models, and prompt relationships.'
-  )
+  return translateCompareLabel(t, 'evaluation.compareConfig.suggestionReasons.default')
 }

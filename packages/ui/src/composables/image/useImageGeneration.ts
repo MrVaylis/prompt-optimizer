@@ -11,6 +11,7 @@ import type {
   MultiImageRequest,
 } from '@prompt-optimizer/core'
 import { getI18nErrorMessage } from '../../utils/error'
+import { i18n } from '../../plugins/i18n'
 import {
   normalizeGeneratedImagePayload,
   persistImagePayloadAsAssetId,
@@ -116,7 +117,7 @@ export function useImageGeneration() {
     } catch (e) {
       // Preserve structured errors ({ code, params }) coming from core / Electron preload.
       // Do not wrap non-Error objects into Error, otherwise code/params get lost.
-      error.value = getI18nErrorMessage(e, 'Image generation failed')
+      error.value = getI18nErrorMessage(e, i18n.global.t('imageWorkspace.generation.generateFailed'))
       progress.value = 'error'
       throw e
     } finally {
@@ -126,38 +127,38 @@ export function useImageGeneration() {
 
   // 兼容入口：保留原 generate（内部可能仍会按 inputImage 推断模式）
   const generate = async (req: ImageRequest) => {
-    if (!services?.value?.imageService) throw new Error('Image service not available')
+    if (!services?.value?.imageService) throw new Error(i18n.global.t('imageWorkspace.generation.serviceUnavailable'))
     return await callGenerate(() => services.value!.imageService!.generate(req))
   }
 
   // 显式入口：由 UI 明确决定模式
   const generateText2Image = async (req: Text2ImageRequest) => {
-    if (!services?.value?.imageService) throw new Error('Image service not available')
+    if (!services?.value?.imageService) throw new Error(i18n.global.t('imageWorkspace.generation.serviceUnavailable'))
     return await callGenerate(() => services.value!.imageService!.generateText2Image(req))
   }
 
   const generateImage2Image = async (req: Image2ImageRequest) => {
-    if (!services?.value?.imageService) throw new Error('Image service not available')
+    if (!services?.value?.imageService) throw new Error(i18n.global.t('imageWorkspace.generation.serviceUnavailable'))
     return await callGenerate(() => services.value!.imageService!.generateImage2Image(req))
   }
 
   const generateMultiImage = async (req: MultiImageGenerationRequest) => {
-    if (!services?.value?.imageService) throw new Error('Image service not available')
+    if (!services?.value?.imageService) throw new Error(i18n.global.t('imageWorkspace.generation.serviceUnavailable'))
     return await callGenerate(() => services.value!.imageService!.generateMultiImage(req))
   }
 
   const validateText2ImageRequest = async (req: Text2ImageRequest) => {
-    if (!services?.value?.imageService) throw new Error('Image service not available')
+    if (!services?.value?.imageService) throw new Error(i18n.global.t('imageWorkspace.generation.serviceUnavailable'))
     await services.value.imageService.validateText2ImageRequest(req)
   }
 
   const validateImage2ImageRequest = async (req: Image2ImageRequest) => {
-    if (!services?.value?.imageService) throw new Error('Image service not available')
+    if (!services?.value?.imageService) throw new Error(i18n.global.t('imageWorkspace.generation.serviceUnavailable'))
     await services.value.imageService.validateImage2ImageRequest(req)
   }
 
   const validateMultiImageRequest = async (req: MultiImageRequest) => {
-    if (!services?.value?.imageService) throw new Error('Image service not available')
+    if (!services?.value?.imageService) throw new Error(i18n.global.t('imageWorkspace.generation.serviceUnavailable'))
     await services.value.imageService.validateMultiImageRequest(req)
   }
 

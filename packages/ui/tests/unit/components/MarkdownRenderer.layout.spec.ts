@@ -15,15 +15,15 @@ describe('MarkdownRenderer responsive reading', () => {
     })
     vi.useFakeTimers()
     try {
-      expect(wrapper.findAll('.code-language-label').map(label => label.text())).toEqual(['js', 'code'])
+      expect(wrapper.findAll('.code-language-label').map(label => label.text())).toEqual(['js', 'Код'])
       const [first, second] = wrapper.findAll('.code-copy-button')
-      expect(second!.attributes('aria-label')).toBe('Copy')
+      expect(second!.attributes('aria-label')).toBe('Копировать')
       await second!.trigger('click')
       expect(writeText).toHaveBeenCalledWith('  plain\n\n  text\n')
       expect(second!.attributes('data-copied')).toBe('true')
       expect(first!.attributes('data-copied')).toBeUndefined()
       vi.advanceTimersByTime(1500)
-      expect(second!.text()).toBe('Copy')
+      expect(second!.text()).toBe('Копировать')
       expect(second!.attributes('data-copied')).toBeUndefined()
     } finally {
       wrapper.unmount()

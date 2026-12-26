@@ -1,7 +1,7 @@
 <template>
   <div v-if="hasAnyData" class="image-token-usage" :class="{ 'image-token-usage--compact': compact }">
     <div v-if="inputTokens != null || outputTokens != null || totalTokens != null" class="usage-overview" :aria-label="t('imageWorkspace.usage.tokens')">
-      <span class="ui-section-label" aria-hidden="true">Token</span>
+      <span class="ui-section-label" aria-hidden="true">{{ t('imageWorkspace.usage.tokens') }}</span>
       <span v-if="inputTokens != null">{{ t('imageWorkspace.usage.promptTokens') }}: {{ inputTokens }}</span>
       <span v-if="outputTokens != null">{{ t('imageWorkspace.usage.imageTokens') }}: {{ outputTokens }}</span>
       <span v-if="totalTokens != null">{{ t('imageWorkspace.usage.totalTokens') }}: {{ totalTokens }}</span>
@@ -13,12 +13,12 @@
         <div class="usage-values">
           <template v-if="normalizedInputImagesInfo.length > 0">
             <span v-for="(item, index) in normalizedInputImagesInfo" :key="index">
-              {{ t('imageWorkspace.usage.image') }} {{ index + 1 }}{{ item.imageType ? ' (' + item.imageType + ')' : '' }}: {{ item.width }}x{{ item.height }}px,
+              {{ t('imageWorkspace.usage.image') }} {{ index + 1 }}{{ item.imageType ? ' (' + item.imageType + ')' : '' }}: {{ t('imageWorkspace.usage.pixels', { width: item.width, height: item.height }) }},
               {{ t('imageWorkspace.usage.aspect') }}: {{ formatAspectRatio(item) }}, {{ t('imageWorkspace.usage.tier') }}: {{ sizeMultiplier(item) }}
             </span>
           </template>
           <span v-else-if="inputImageDimensions">
-            {{ t('imageWorkspace.usage.image') }}{{ inputImageType ? ' (' + inputImageType + ')' : '' }}: {{ inputImageDimensions.width }}x{{ inputImageDimensions.height }}px,
+            {{ t('imageWorkspace.usage.image') }}{{ inputImageType ? ' (' + inputImageType + ')' : '' }}: {{ t('imageWorkspace.usage.pixels', { width: inputImageDimensions.width, height: inputImageDimensions.height }) }},
             {{ t('imageWorkspace.usage.aspect') }}: {{ formatAspectRatio(inputImageDimensions) }}, {{ t('imageWorkspace.usage.tier') }}: {{ sizeMultiplier(inputImageDimensions) }}
           </span>
         </div>
@@ -27,11 +27,11 @@
         <span class="ui-section-label">{{ t('imageWorkspace.usage.output') }}</span>
         <div class="usage-values">
           <span v-if="outputImageDimensions">
-            {{ t('imageWorkspace.usage.image') }}{{ outputImageType ? ' (' + outputImageType + ')' : '' }}: {{ outputImageDimensions.width }}x{{ outputImageDimensions.height }}px,
+            {{ t('imageWorkspace.usage.image') }}{{ outputImageType ? ' (' + outputImageType + ')' : '' }}: {{ t('imageWorkspace.usage.pixels', { width: outputImageDimensions.width, height: outputImageDimensions.height }) }},
             {{ t('imageWorkspace.usage.aspect') }}: {{ formatAspectRatio(outputImageDimensions) }}, {{ t('imageWorkspace.usage.tier') }}: {{ sizeMultiplier(outputImageDimensions) }}
           </span>
           <span v-if="thinkingTokens != null">{{ t('imageWorkspace.usage.thinkingTokens') }}: {{ thinkingTokens }}</span>
-          <span v-if="inferenceTime != null">{{ t('imageWorkspace.usage.inference') }}: {{ inferenceTime }}s</span>
+          <span v-if="inferenceTime != null">{{ t('imageWorkspace.usage.inference') }}: {{ t('imageWorkspace.usage.seconds', { value: inferenceTime }) }}</span>
         </div>
       </div>
     </details>

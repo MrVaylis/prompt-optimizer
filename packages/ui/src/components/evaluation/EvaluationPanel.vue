@@ -78,7 +78,7 @@
               <NSpace vertical :size="12">
                 <div class="compare-section-header">
                   <div class="compare-section-header__main">
-                    <NText strong>{{ tOr('evaluation.compareSummary.decision.title', 'Iteration Advice') }}</NText>
+                    <NText strong>{{ tOr('evaluation.compareSummary.decision.title') }}</NText>
                     <NTooltip
                       trigger="hover"
                       :theme-overrides="tooltipThemeOverrides"
@@ -194,7 +194,7 @@
 
             <NCard
               v-if="!compareDecisionSummary && hasCompareMetadata"
-              :title="tOr('evaluation.compareSummary.advanced.title', 'Comparison Details')"
+              :title="tOr('evaluation.compareSummary.advanced.title')"
               size="small"
               data-testid="evaluation-panel-compare-metadata"
             >
@@ -428,6 +428,7 @@
 </template>
 
 <script setup lang="ts">
+import { translateCompareLabel } from './compare-ui'
 import { computed, ref, watch } from 'vue'
 import OutputSourceView from '../OutputSourceView.vue'
 import { getOutputDocument, type OutputRecord } from '../../utils/output-document'
@@ -546,7 +547,7 @@ const isRewriteDisabled = computed(() =>
   !props.result || props.isEvaluating || !!props.stale
 )
 const rewriteButtonLabel = computed(() =>
-  tOr('evaluation.compareSummary.rewriteButton', 'Rewrite from This Evaluation')
+  tOr('evaluation.compareSummary.rewriteButton')
 )
 const rewriteButtonIsSoft = computed(() =>
   props.rewriteRecommendation === 'skip'
@@ -558,26 +559,18 @@ const rewriteHintMessage = computed(() => {
   }
 
   if (props.rewriteRecommendation === 'skip') {
-    return tOr(
-      'evaluation.compareSummary.rewriteSkipHint',
-      'The current guidance is to keep the prompt as-is unless you have already confirmed there is still clear, reusable improvement headroom.'
-    )
+    return tOr('evaluation.compareSummary.rewriteSkipHint')
   }
 
   if (props.rewriteRecommendation === 'minor-rewrite') {
-    return tOr(
-      'evaluation.compareSummary.rewriteMinorHint',
-      'A smaller correction is recommended here instead of another large rewrite.'
-    )
+    return tOr('evaluation.compareSummary.rewriteMinorHint')
   }
 
   return ''
 })
 
-const tOr = (key: string, fallback: string): string => {
-  const translated = t(key)
-  return translated === key ? fallback : translated
-}
+const tOr = (key: string, fallback?: string): string =>
+  translateCompareLabel(t, key, undefined, fallback)
 
 const normalizeInlineText = (value: string | undefined): string =>
   (value || '').replace(/\s+/gu, ' ').trim()
@@ -624,9 +617,9 @@ const formatCompareMode = (mode: string | null): string => {
 
   switch (mode) {
     case 'structured':
-      return tOr('evaluation.compareShared.modeValues.structured', 'Smart Compare')
+      return tOr('evaluation.compareShared.modeValues.structured')
     case 'generic':
-      return tOr('evaluation.compareShared.modeValues.generic', 'Standard Compare')
+      return tOr('evaluation.compareShared.modeValues.generic')
     default:
       return mode
   }
@@ -635,17 +628,17 @@ const formatCompareMode = (mode: string | null): string => {
 const formatCompareRole = (role: string): string => {
   switch (role) {
     case 'target':
-      return tOr('evaluation.compareShared.roleValues.target', 'Optimization Target')
+      return tOr('evaluation.compareShared.roleValues.target')
     case 'baseline':
-      return tOr('evaluation.compareShared.roleValues.baseline', 'Previous Version')
+      return tOr('evaluation.compareShared.roleValues.baseline')
     case 'reference':
-      return tOr('evaluation.compareShared.roleValues.reference', 'Teacher')
+      return tOr('evaluation.compareShared.roleValues.reference')
     case 'referenceBaseline':
-      return tOr('evaluation.compareShared.roleValues.referenceBaseline', 'Teacher Previous Version')
+      return tOr('evaluation.compareShared.roleValues.referenceBaseline')
     case 'replica':
-      return tOr('evaluation.compareShared.roleValues.replica', 'Retest')
+      return tOr('evaluation.compareShared.roleValues.replica')
     case 'auxiliary':
-      return tOr('evaluation.compareShared.roleValues.auxiliary', 'Other Test')
+      return tOr('evaluation.compareShared.roleValues.auxiliary')
     default:
       return role
   }
@@ -698,36 +691,15 @@ const formatStopSignalValue = (key: string, value: string): string => {
 
   switch (key) {
     case 'targetVsBaseline':
-      return tOr(translationKey, {
-        improved: 'Improved',
-        flat: 'Flat',
-        regressed: 'Regressed',
-      }[value] || value)
+      return tOr(translationKey, value)
     case 'targetVsReferenceGap':
-      return tOr(translationKey, {
-        none: 'None',
-        minor: 'Minor',
-        major: 'Major',
-      }[value] || value)
+      return tOr(translationKey, value)
     case 'improvementHeadroom':
-      return tOr(translationKey, {
-        none: 'None',
-        low: 'Low',
-        medium: 'Medium',
-        high: 'High',
-      }[value] || value)
+      return tOr(translationKey, value)
     case 'overfitRisk':
-      return tOr(translationKey, {
-        low: 'Low',
-        medium: 'Medium',
-        high: 'High',
-      }[value] || value)
+      return tOr(translationKey, value)
     case 'stopRecommendation':
-      return tOr(`evaluation.compareShared.recommendationValues.${value}`, {
-        continue: 'Keep Iterating',
-        stop: 'Stop for Now',
-        review: 'Needs Review',
-      }[value] || value)
+      return tOr(`evaluation.compareShared.recommendationValues.${value}`, value)
     default:
       return value
   }
@@ -736,15 +708,15 @@ const formatStopSignalValue = (key: string, value: string): string => {
 const getStopSignalLabel = (key: string): string => {
   switch (key) {
     case 'targetVsBaseline':
-      return tOr('evaluation.compareMetadata.targetVsBaseline', 'Optimization Target vs Previous Version')
+      return tOr('evaluation.compareMetadata.targetVsBaseline')
     case 'targetVsReferenceGap':
-      return tOr('evaluation.compareMetadata.targetVsReferenceGap', 'Optimization Target vs Teacher Gap')
+      return tOr('evaluation.compareMetadata.targetVsReferenceGap')
     case 'improvementHeadroom':
-      return tOr('evaluation.compareMetadata.improvementHeadroom', 'Improvement Headroom')
+      return tOr('evaluation.compareMetadata.improvementHeadroom')
     case 'overfitRisk':
-      return tOr('evaluation.compareMetadata.overfitRisk', 'Overfit Risk')
+      return tOr('evaluation.compareMetadata.overfitRisk')
     case 'stopRecommendation':
-      return tOr('evaluation.compareMetadata.stopRecommendation', 'Stop Recommendation')
+      return tOr('evaluation.compareMetadata.stopRecommendation')
     default:
       return key
   }
@@ -753,13 +725,13 @@ const getStopSignalLabel = (key: string): string => {
 const getCompactStopSignalLabel = (key: string): string => {
   switch (key) {
     case 'targetVsBaseline':
-      return tOr('evaluation.compareSummary.compactSignals.targetVsBaseline', 'Previous')
+      return tOr('evaluation.compareSummary.compactSignals.targetVsBaseline')
     case 'targetVsReferenceGap':
-      return tOr('evaluation.compareSummary.compactSignals.targetVsReferenceGap', 'Teacher Gap')
+      return tOr('evaluation.compareSummary.compactSignals.targetVsReferenceGap')
     case 'improvementHeadroom':
-      return tOr('evaluation.compareSummary.compactSignals.improvementHeadroom', 'Headroom')
+      return tOr('evaluation.compareSummary.compactSignals.improvementHeadroom')
     case 'overfitRisk':
-      return tOr('evaluation.compareSummary.compactSignals.overfitRisk', 'Overfit')
+      return tOr('evaluation.compareSummary.compactSignals.overfitRisk')
     default:
       return getStopSignalLabel(key)
   }
@@ -805,30 +777,18 @@ const getCompareDecisionHeadline = (
   targetVsBaseline: 'improved' | 'flat' | 'regressed' | undefined,
 ): string => {
   if (targetVsBaseline === 'regressed') {
-    return tOr(
-      'evaluation.compareMetadata.decision.headlines.regressed',
-      'The optimization target appears to have regressed relative to the previous version; do not accept this rewrite directly.'
-    )
+    return tOr('evaluation.compareMetadata.decision.headlines.regressed')
   }
 
   if (recommendation === 'stop') {
-    return tOr(
-      'evaluation.compareMetadata.decision.headlines.stop',
-      'The current result looks close to convergence; further automatic rewrites are unlikely to help much.'
-    )
+    return tOr('evaluation.compareMetadata.decision.headlines.stop')
   }
 
   if (recommendation === 'review') {
-    return tOr(
-      'evaluation.compareMetadata.decision.headlines.review',
-      'The current compare result needs manual review before accepting another rewrite.'
-    )
+    return tOr('evaluation.compareMetadata.decision.headlines.review')
   }
 
-  return tOr(
-    'evaluation.compareMetadata.decision.headlines.continue',
-    'The optimization target is moving in the right direction, but there is still actionable improvement headroom.'
-  )
+  return tOr('evaluation.compareMetadata.decision.headlines.continue')
 }
 
 const compareDecisionSummary = computed<CompareDecisionSummary | null>(() => {
@@ -936,20 +896,11 @@ const compareReasonCards = computed<CompareReasonCard[]>(() => {
     const body = insights?.progressSummary?.analysis || (() => {
       switch (targetVsBaseline) {
         case 'improved':
-          return tOr(
-            'evaluation.compareSummary.reasonBodies.progress.improved',
-            'The optimization target is ahead of the previous version, but you should still confirm which gains are truly reusable.'
-          )
+          return tOr('evaluation.compareSummary.reasonBodies.progress.improved')
         case 'flat':
-          return tOr(
-            'evaluation.compareSummary.reasonBodies.progress.flat',
-            'The optimization target is close to the previous version, so you should combine teacher and stability evidence before deciding the next step.'
-          )
+          return tOr('evaluation.compareSummary.reasonBodies.progress.flat')
         case 'regressed':
-          return tOr(
-            'evaluation.compareSummary.reasonBodies.progress.regressed',
-            'The optimization target regressed relative to the previous version, so you should inspect what went backward first.'
-          )
+          return tOr('evaluation.compareSummary.reasonBodies.progress.regressed')
         default:
           return ''
       }
@@ -958,7 +909,7 @@ const compareReasonCards = computed<CompareReasonCard[]>(() => {
     if (body) {
       cards.push({
         key: 'progress',
-        title: tOr('evaluation.compareSummary.reasonTitles.progress', 'Previous'),
+        title: tOr('evaluation.compareSummary.reasonTitles.progress'),
         body,
       })
     }
@@ -971,20 +922,11 @@ const compareReasonCards = computed<CompareReasonCard[]>(() => {
     const body = insights?.referenceGapSummary?.analysis || (() => {
       switch (targetVsReferenceGap) {
         case 'none':
-          return tOr(
-            'evaluation.compareSummary.reasonBodies.reference.none',
-            'The optimization target is already close to the teacher, so another rewrite may have limited payoff.'
-          )
+          return tOr('evaluation.compareSummary.reasonBodies.reference.none')
         case 'minor':
-          return tOr(
-            'evaluation.compareSummary.reasonBodies.reference.minor',
-            'There are still a few structural moves the optimization target can learn from the teacher.'
-          )
+          return tOr('evaluation.compareSummary.reasonBodies.reference.minor')
         case 'major':
-          return tOr(
-            'evaluation.compareSummary.reasonBodies.reference.major',
-            'There is still a clear gap to the teacher, so the next round should focus on learning the stronger teacher-side strategy.'
-          )
+          return tOr('evaluation.compareSummary.reasonBodies.reference.major')
         default:
           return ''
       }
@@ -993,7 +935,7 @@ const compareReasonCards = computed<CompareReasonCard[]>(() => {
     if (body) {
       cards.push({
         key: 'reference',
-        title: tOr('evaluation.compareSummary.reasonTitles.reference', 'Teacher'),
+        title: tOr('evaluation.compareSummary.reasonTitles.reference'),
         body,
       })
     }
@@ -1004,33 +946,21 @@ const compareReasonCards = computed<CompareReasonCard[]>(() => {
   if (insights?.stabilitySummary) {
     const body = insights?.stabilitySummary?.analysis || (() => {
       if (overfitRisk === 'high') {
-        return tOr(
-          'evaluation.compareSummary.reasonBodies.stability.high',
-          'The current gain may contain strong sample-fitting risk, so overfit rules should be filtered before another rewrite.'
-        )
+        return tOr('evaluation.compareSummary.reasonBodies.stability.high')
       }
       if (overfitRisk === 'medium') {
-        return tOr(
-          'evaluation.compareSummary.reasonBodies.stability.medium',
-          'There is still some overfit risk, so the next round should preserve only reusable rules more conservatively.'
-        )
+        return tOr('evaluation.compareSummary.reasonBodies.stability.medium')
       }
       if (improvementHeadroom === 'none' || improvementHeadroom === 'low') {
-        return tOr(
-          'evaluation.compareSummary.reasonBodies.stability.low',
-          'The result is already close to convergence, so confirm there is still real improvement headroom before adding more rules.'
-        )
+        return tOr('evaluation.compareSummary.reasonBodies.stability.low')
       }
 
-      return tOr(
-        'evaluation.compareSummary.reasonBodies.stability.default',
-        'You still need more shared-input evidence to confirm whether this conclusion is stable.'
-      )
+      return tOr('evaluation.compareSummary.reasonBodies.stability.default')
     })()
 
     cards.push({
       key: 'stability',
-      title: tOr('evaluation.compareSummary.reasonTitles.stability', 'Stability'),
+      title: tOr('evaluation.compareSummary.reasonTitles.stability'),
       body,
     })
   }

@@ -77,7 +77,13 @@ const labelCopyButton = (button) => {
     : button.dataset.copied === 'false' ? 'common.copyFailed' : 'common.copy');
 };
 
-watch(() => locale?.value, () => { for (const button of codeBlocks.keys()) labelCopyButton(button); });
+watch(() => locale?.value, () => {
+  for (const button of codeBlocks.keys()) {
+    labelCopyButton(button);
+    const defaultLabel = button.parentElement?.querySelector('[data-default-code-label]');
+    if (defaultLabel) defaultLabel.textContent = t('common.code');
+  }
+});
 
 const copyCode = async (event) => {
   const button = event.target.closest?.('.code-copy-button');
@@ -126,7 +132,8 @@ const commit = () => {
     header.className = 'code-block-header';
     const label = document.createElement('span');
     label.className = 'code-language-label';
-    label.textContent = language?.toLowerCase() || 'code';
+    label.textContent = language?.toLowerCase() || t('common.code');
+    if (!language) label.setAttribute('data-default-code-label', '');
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'code-copy-button';

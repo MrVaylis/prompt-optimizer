@@ -55,7 +55,7 @@ function stringifyUnknownObject(value: unknown, fallback: string): string {
  * @param fallback - 默认错误消息
  * @returns 错误消息字符串
  */
-export function getErrorMessage(error: unknown, fallback = 'Unknown error'): string {
+export function getErrorMessage(error: unknown, fallback = i18n.global.t('common.unknownError')): string {
   if (error instanceof Error) {
     const message = error.message?.trim()
     if (message && !isObjectString(message)) {
@@ -100,7 +100,7 @@ export function getErrorMessage(error: unknown, fallback = 'Unknown error'): str
       ?? (error as { response?: { data?: unknown } }).response?.data
     if (status !== undefined) {
       const detail = body !== undefined && body !== error ? getErrorMessage(body, '') : ''
-      return detail ? `HTTP ${String(status)}: ${detail}` : `HTTP ${String(status)} error`
+      return detail ? `HTTP ${String(status)}: ${detail}` : i18n.global.t('common.httpError', { status: String(status) })
     }
 
     return stringifyUnknownObject(error, fallback)
@@ -135,7 +135,7 @@ function normalizeI18nParams(params: Record<string, unknown> | undefined): Recor
     Object.entries(params).map(([key, value]) => [
       key,
       isRecord(value) || Array.isArray(value)
-        ? getErrorMessage(value, stringifyUnknownObject(value, 'Unknown error'))
+        ? getErrorMessage(value, stringifyUnknownObject(value, i18n.global.t('common.unknownError')))
         : value,
     ])
   )
@@ -148,7 +148,7 @@ function normalizeI18nParams(params: Record<string, unknown> | undefined): Recor
  * - 不解析 error.message（避免把 `[error.xxx] ...` 暴露给用户）
  * - 只有在 i18n 存在该 key 时才使用翻译，否则回退到 getErrorMessage
  */
-export function getI18nErrorMessage(error: unknown, fallback = 'Unknown error'): string {
+export function getI18nErrorMessage(error: unknown, fallback = i18n.global.t('common.unknownError')): string {
   if (!isRecord(error)) {
     return getErrorMessage(error, fallback)
   }
@@ -177,7 +177,7 @@ export function getI18nErrorMessage(error: unknown, fallback = 'Unknown error'):
   return message
 }
 
-export function formatErrorSummary(summary: string, error: unknown, fallback = 'Unknown error'): string {
+export function formatErrorSummary(summary: string, error: unknown, fallback = i18n.global.t('common.unknownError')): string {
   const normalizedSummary = summary.trim()
   const detail = getI18nErrorMessage(error, fallback).trim()
   const suppressPlainObjectDetail =
@@ -234,7 +234,7 @@ export function asExtendedError(error: unknown): ExtendedError | null {
  * @param fallback - 默认错误消息
  * @returns 详细的错误消息字符串
  */
-export function getDetailedErrorMessage(error: unknown, fallback = 'Unknown error'): string {
+export function getDetailedErrorMessage(error: unknown, fallback = i18n.global.t('common.unknownError')): string {
   const extendedError = asExtendedError(error)
 
   if (extendedError) {
@@ -308,7 +308,7 @@ export function createErrorHandler(context: string) {
     handleError(error: unknown) {
       console.error(`[${context}] Error:`, error)
 
-      toast.error(getI18nErrorMessage(error, 'An unexpected error occurred'))
+      toast.error(getI18nErrorMessage(error, i18n.global.t('common.unknownError')))
     }
   }
 }

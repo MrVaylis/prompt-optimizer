@@ -484,7 +484,7 @@ const dedupeStrings = (items: string[]): string[] => {
 const readFileAsDataUrl = (file: File): Promise<string> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
-    reader.onerror = () => reject(new Error('Failed to read image file'))
+    reader.onerror = () => reject(new Error(t('favorites.dialog.messages.imageReadFailed')))
     reader.onload = () => resolve(String(reader.result || ''))
     reader.readAsDataURL(file)
   })

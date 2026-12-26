@@ -20,7 +20,7 @@
               <NFlex align="center" :size="8" :wrap="false">
                 <AppPreviewImage
                   :src="logoSrc"
-                  alt="Logo"
+                  alt=""
                   :width="logoSize"
                   :height="logoSize"
                   object-fit="cover"

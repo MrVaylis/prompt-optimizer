@@ -14,12 +14,12 @@ describe('ImageTokenUsage', () => {
     })
     try {
       expect(wrapper.get('details').attributes('open')).toBeUndefined()
-      expect(wrapper.get('summary').text()).toBe('Generation details')
-      expect(wrapper.get('.usage-overview').text()).toContain('All tokens: 456')
-      expect(wrapper.get('details').text()).toContain('Image (JPEG): 1024x768px')
+      expect(wrapper.get('summary').text()).toBe('Подробности генерации')
+      expect(wrapper.get('.usage-overview').text()).toContain('Всего токенов: 456')
+      expect(wrapper.get('details').text()).toContain('Изображение (JPEG): 1024×768 пикс.')
       await wrapper.setProps({ compact: false })
       expect(wrapper.find('details').exists()).toBe(true)
-      expect(wrapper.get('.usage-overview').text()).toContain('Prompt tokens: 123')
+      expect(wrapper.get('.usage-overview').text()).toContain('Токены промпта: 123')
     } finally { wrapper.unmount() }
   })
 
@@ -41,9 +41,9 @@ describe('ImageTokenUsage', () => {
     })
 
     const text = wrapper.text()
-    expect(text).toContain('Image (JPEG): 1024x768px')
-    expect(text).toContain('Prompt tokens: 123')
-    expect(text).toContain('All tokens: 456')
+    expect(text).toContain('Изображение (JPEG): 1024×768 пикс.')
+    expect(text).toContain('Токены промпта: 123')
+    expect(text).toContain('Всего токенов: 456')
   })
 
   it('renders ordered multi-image input usage without collapsing it into one fake input image', () => {
@@ -70,9 +70,9 @@ describe('ImageTokenUsage', () => {
     })
 
     const text = wrapper.text()
-    expect(text).toContain('Image 1 (JPEG): 1024x1024px')
-    expect(text).toContain('Image 2 (PNG): 768x1344px')
-    expect(text).toContain('Prompt tokens: 321')
-    expect(text).not.toContain('Image (JPEG): 1024x1024px')
+    expect(text).toContain('Изображение 1 (JPEG): 1024×1024 пикс.')
+    expect(text).toContain('Изображение 2 (PNG): 768×1344 пикс.')
+    expect(text).toContain('Токены промпта: 321')
+    expect(text).not.toContain('Изображение (JPEG): 1024×1024 пикс.')
   })
 })

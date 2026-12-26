@@ -4,11 +4,19 @@ import {
   buildComparePairPreviewEntries,
   buildCompareRoleSuggestionReason,
   buildCompareRoleTooltipCopy,
+  buildCompareRoleAssignmentSummary,
+  translateCompareLabel,
 } from '../../../src/components/evaluation/compare-ui'
 
 const t = (key: string) => key
 
 describe('compare-ui', () => {
+  it('uses the Russian fallback and interpolates role labels when a translator cannot resolve the key', () => {
+    expect(buildCompareRoleAssignmentSummary(t, 'target', 'manual')).toBe('Вы выбрали: Цель оптимизации')
+    expect(translateCompareLabel(t, 'evaluation.unknown', undefined, 'unknown-id')).toBe('unknown-id')
+    expect(translateCompareLabel(() => '已选择', 'evaluation.compareShared.roleValues.target')).toBe('已选择')
+  })
+
   it('does not show a warning for stale manual roles that are already ignored', () => {
     const tooltip = buildCompareRoleTooltipCopy(t, {
       effectiveRole: 'baseline',
@@ -29,7 +37,7 @@ describe('compare-ui', () => {
 
     expect(tooltip).not.toBeNull()
     expect(tooltip?.warning).toBe(
-      'The workspace content changed after this role was confirmed. Please review it again.'
+      'Связанный рабочий промпт изменился. Проверьте роль ещё раз.'
     )
   })
 
@@ -40,7 +48,7 @@ describe('compare-ui', () => {
     })
 
     expect(tooltip).not.toBeNull()
-    expect(tooltip?.label).toBe('Not Clear Yet')
+    expect(tooltip?.label).toBe('Роль не определена')
   })
 
   it('auto-releases an existing singleton role when another entry takes it manually', () => {
@@ -112,7 +120,7 @@ describe('compare-ui', () => {
     })
 
     expect(reason).toBe(
-      'This is the only workspace column, so it is suggested as the optimization target.'
+      'Это единственный столбец рабочей области, поэтому он предложен как цель оптимизации.'
     )
   })
 
@@ -146,7 +154,7 @@ describe('compare-ui', () => {
     })
 
     expect(reason).toBe(
-      'It matches the current workspace content, so it is suggested as a retest.'
+      'Содержимое совпадает с текущей рабочей версией. Столбец предложен для повторной проверки.'
     )
   })
 })

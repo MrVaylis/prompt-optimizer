@@ -57,6 +57,19 @@ describe('web shell update boundary', () => {
 
   const updateButton = () => document.querySelector<HTMLButtonElement>('[data-testid="pwa-update"] .pwa-notice__primary')!
 
+  it('removes a waiting-at-startup banner when the worker goes away without reloading the draft', async () => {
+    const registration = await vi.mocked(navigator.serviceWorker.register).mock.results[0].value
+    const worker = registration.waiting
+    expect(updateButton()).not.toBeNull()
+    registration.waiting = null
+    worker.state = 'redundant'
+    worker.dispatchEvent(new Event('statechange'))
+    await flush()
+    expect(updateButton()).toBeNull()
+    expect(document.querySelector<HTMLTextAreaElement>('[data-testid="draft"]')?.value).toBe('preserved draft')
+    expect(fixture.requestWorker).not.toHaveBeenCalled()
+  })
+
   it('locks workspace interaction while saving, then restores it if the workspace is busy', async () => {
     let resolve: (result: 'busy') => void = () => {}
     fixture.prepare.mockImplementation(() => new Promise(done => { resolve = done }))

@@ -55,8 +55,15 @@ export function usePwa(prepare: PrepareForUpdate) {
     installPrompt.value = null
     standalone.value = true
   }
+  let observedWaiting: ServiceWorker | null = null
   const inspectWaiting = () => {
-    updateAvailable.value = Boolean(registration?.waiting)
+    const next = registration?.waiting ?? null
+    if (observedWaiting !== next) {
+      observedWaiting?.removeEventListener('statechange', inspectWaiting)
+      observedWaiting = next
+      observedWaiting?.addEventListener('statechange', inspectWaiting)
+    }
+    updateAvailable.value = Boolean(next && next.state === 'installed')
     offlineReady.value = registration?.active?.state === 'activated'
   }
   const onUpdateFound = () => {
@@ -179,6 +186,7 @@ export function usePwa(prepare: PrepareForUpdate) {
     applyingWorker = null
     if (activationTimer) clearTimeout(activationTimer)
     media?.removeEventListener('change', syncStandalone)
+    observedWaiting?.removeEventListener('statechange', inspectWaiting)
     registration?.removeEventListener('updatefound', onUpdateFound)
     window.removeEventListener('online', syncNetwork)
     window.removeEventListener('offline', syncNetwork)

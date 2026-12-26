@@ -4,6 +4,7 @@ import { UI_SETTINGS_KEYS } from '../../../src/constants/storage-keys'
 import { PreferenceService } from '../../../src/services/preference/service'
 import { MemoryStorageProvider } from '../../../src/services/storage/memoryStorageProvider'
 import { TemplateLanguageService } from '../../../src/services/template/languageService'
+import { TemplateProcessor } from '../../../src/services/template/processor'
 import { TemplateManager } from '../../../src/services/template/manager'
 
 const types = new Set([
@@ -25,7 +26,15 @@ describe('default optimization catalog', () => {
     await manager.saveTemplate(copy)
 
     const all = await manager.listTemplates()
-    const defaults = all.filter(t => t.isBuiltin && types.has(t.metadata.templateType))
+    const selected = all.filter(t => t.isBuiltin && types.has(t.metadata.templateType))
+    for (const t of selected) {
+      const rendered = TemplateProcessor.processTemplate(t, {
+        originalPrompt: 'Проверь {{topic}}', lastOptimizedPrompt: 'Сохрани {{topic}}', iterateInput: 'Сделай короче',
+      })
+      expect(rendered.map(m => m.role)).toEqual(['system', 'user'])
+      expect(rendered.map(m => m.content).join('\n')).toMatch(/обязательн(?:ая лаконичность|ое сокращение воды)/i)
+    }
+    const defaults = selected
       .map(t => ({ id: t.id, name: t.name, description: t.metadata.description, content: t.content }))
       .sort((a, b) => a.id < b.id ? -1 : 1)
     expect(defaults).toHaveLength(32)

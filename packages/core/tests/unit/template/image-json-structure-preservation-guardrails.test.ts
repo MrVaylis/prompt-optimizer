@@ -115,13 +115,13 @@ describe('Image JSON structure preservation guardrails', () => {
       const system = getFirstMessageContent(template, 'system')
       const renderedSystem = getRenderedFirstMessageContent(template, 'system')
 
-      expect(system).toContain('content being optimized itself is a JSON object')
-      expect(system).toContain('Preserve every')
-      expect(system).toContain('token exactly')
-      expect(system).toContain('Do not wrap natural-language input as')
-      expect(renderedSystem).toMatch(/missing any (placeholder|one)/)
+      expect(system).toContain('Структурированный объект, массив, JSON-подобный объект')
+      expect(system).toContain('Сохрани каждый')
+      expect(system).toContain('в том же поле без переименования')
+      expect(system).toContain('не заворачивай текст в')
+      expect(renderedSystem).toContain('сверь каждое условие и каждое вхождение переменных')
       expect(renderedSystem).toContain('{{placeholder}}')
-      expect(renderedSystem).toContain('"{{subject}}"')
+      expect(renderedSystem).toContain('«{{subject}}»')
     }
   })
 
@@ -150,12 +150,12 @@ describe('Image JSON structure preservation guardrails', () => {
     expect(zhUser).toContain('硬约束短语尽量原词复用')
     expect(zhUser).toContain('{{...}}')
 
-    expect(enSystem).toContain('Hard-Constraint Preservation Priority')
-    expect(enSystem).toContain('Final Preservation Check')
-    expect(enSystem).toContain('Conditional Branch and Explicit Phrase Preservation')
-    expect(enSystem).toContain('Verifiable Phrase Preservation')
-    expect(enUser).toContain('missing any one of them is a failure')
-    expect(enUser).toContain('reuse hard-constraint phrases where practical')
+    expect(enSystem).toContain('все неизменяемые условия')
+    expect(enSystem).toContain('Перед выдачей сверь каждое условие')
+    expect(enSystem).toContain('все ветви «если / когда / иначе»')
+    expect(enSystem).toContain('сохраняй проверяемые формулировки')
+    expect(enUser).toContain('пропуск недопустим')
+    expect(enUser).toContain('Сохрани ограничения, заголовок, ориентацию и соотношение сторон, условные ветви и запреты')
     expect(enUser).toContain('{{...}}')
   })
 
@@ -189,12 +189,12 @@ describe('Image JSON structure preservation guardrails', () => {
     const system = getFirstMessageContent(template, 'system')
     const renderedSystem = getRenderedFirstMessageContent(template, 'system')
 
-    expect(system).toContain('Prefer to keep the existing JSON structure')
-    expect(system).toContain('Preserve all original placeholder tokens exactly')
-    expect(system).toContain('Do not replace placeholders with generic nouns')
-    expect(system).toContain('do not rename fields or add top-level keys just to make it look more complete')
-    expect(system).toContain('keep the original top-level key set by default')
-    expect(system).toContain('the output top-level key set must match the input exactly')
+    expect(system).toContain('разбери внутренний объект и примени его схему')
+    expect(system).toContain('Сохрани исходные заполнители')
+    expect(system).toContain('не заменяй словами')
+    expect(system).toContain('оставь названия ключей и их смысл')
+    expect(system).toContain('сохрани точное множество ключей верхнего уровня')
+    expect(system).toContain('внутри имеющихся блоков')
     expect(renderedSystem).toContain('{{subject}}')
     expect(renderedSystem).toContain('{{title_text}}')
   })
@@ -222,9 +222,9 @@ describe('Image JSON structure preservation guardrails', () => {
     const template = await templateManager.getTemplate('image-iterate-general-en')
     const system = getFirstMessageContent(template, 'system')
 
-    expect(system).toContain('Follow the structure of lastOptimizedPrompt itself first')
-    expect(system).toContain('Keep existing structured JSON output even if iterateInput does not mention JSON explicitly')
-    expect(system).toContain('Preserve all original placeholder tokens exactly')
+    expect(system).toContain('Сохрани формат lastOptimizedPrompt')
+    expect(system).toContain('верни строгий JSON, даже если пожелание выражено разговорно')
+    expect(system).toContain('Сохрани каждый исходный заполнитель')
   })
 
   it('image optimize templates render literal double-curly placeholder examples in non-text2image modes', async () => {
@@ -293,7 +293,7 @@ describe('Image JSON structure preservation guardrails', () => {
       const rendered = getRenderedFirstMessageContent(template, role)
 
       expect(rendered).toContain(expected)
-      expect(rendered).toMatch(/缺少任意一个|missing any one/)
+      expect(rendered).toMatch(/缺少任意一个|missing any one|сверь (?:каждый|все)|пропуск (?:любого|или подстановка)|потеря или подстановка/i)
       expect(rendered).not.toContain('{{=<% %>=}}')
       expect(rendered).not.toContain('<%={{ }}=%>')
     }
@@ -358,7 +358,7 @@ describe('Image JSON structure preservation guardrails', () => {
 
       expect(renderedSystem).toContain('{{location_theme}}')
       expect(renderedSystem).toContain('{{title_text}}')
-      expect(renderedSystem).toMatch(/缺少任意一个|missing any one/)
+      expect(renderedSystem).toMatch(/缺少任意一个|missing any one|сверь (?:каждый|все)|пропуск (?:любого|или подстановка)|потеря или подстановка/i)
       expect(renderedSystem).not.toContain('{{=<% %>=}}')
       expect(renderedSystem).not.toContain('<%={{ }}=%>')
     }
@@ -391,7 +391,7 @@ describe('Image JSON structure preservation guardrails', () => {
 
       expect(renderedSystem).toContain(expected)
       if (templateId === 'iterate' || templateId.startsWith('user-prompt-')) {
-        expect(renderedSystem).toMatch(/缺少任意一个|missing any one/)
+        expect(renderedSystem).toMatch(/缺少任意一个|missing any one|сверь (?:каждый|все)|пропуск (?:любого|или подстановка)|потеря или подстановка/i)
       }
       expect(renderedSystem).not.toContain('{{=<% %>=}}')
       expect(renderedSystem).not.toContain('<%={{ }}=%>')

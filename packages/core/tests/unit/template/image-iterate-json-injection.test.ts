@@ -11,7 +11,7 @@ describe('image iterate templates JSON evidence injection', () => {
 
   it.each([
     ['zh', imageIterateZh, '不要机械保留证据中的说明性包装语', '如果它是结构化 JSON 或稳定的 JSON 风格对象，输出必须仍为严格 JSON'],
-    ['en', imageIterateEn, 'Do not mechanically preserve wrapper text from the evidence', 'if it is structured JSON or a stable JSON-like object, the output must stay strict JSON'],
+    ['en', imageIterateEn, 'Удали метаобёртки', 'Для структурированного JSON или устойчивого JSON-подобного объекта верни строгий JSON'],
   ])('should render %s image iterate template with JSON-wrapped iteration evidence', (_label, template, wrapperGuardText, structuredOutputGuardText) => {
     const messages = TemplateProcessor.processTemplate(template, baseContext);
 

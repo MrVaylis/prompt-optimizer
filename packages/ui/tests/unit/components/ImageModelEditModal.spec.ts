@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, ref, defineComponent, h } from 'vue'
-import { flushPromises, shallowMount } from '@vue/test-utils'
+import { flushPromises, mount, shallowMount } from '@vue/test-utils'
 import { NInput, NCard } from 'naive-ui'
 import ImageModelEditModal from '../../../src/components/ImageModelEditModal.vue'
 import { allowConsole } from '../../utils/error-detection'
@@ -158,9 +158,13 @@ describe('mobile image model editor draft lifecycle', () => {
       props: ['title', 'show'],
       setup: (props, { slots }) => () => h(NCard, { title: props.title }, slots),
     })
-    const wrapper = shallowMount(ImageModelEditModal, {
+    // Mount Card's internal slot helpers instead of shallow-stubbing them:
+    // Naive relies on these helpers to render the real card header.
+    const wrapper = mount(ImageModelEditModal, {
       props: { show: false, configId: 'image-a' },
-      global: { renderStubDefaultSlot: true, stubs: { ...stubs, AdaptiveModal: CardModal, Card: false } },
+      global: { renderStubDefaultSlot: true, stubs: {
+        ...stubs, AdaptiveModal: CardModal, Card: false, Form: stubs.NForm, FormItem: stubs.NFormItem,
+      } },
     })
     await wrapper.setProps({ show: true })
     await flushPromises()
@@ -172,7 +176,7 @@ describe('mobile image model editor draft lifecycle', () => {
       await flushPromises()
       expect(wrapper.emitted('update:show')).toEqual([[false]])
     } else {
-      expect(heading.text()).toBe('Edit Connection')
+      expect(heading.text()).toBe('Изменить подключение')
     }
     wrapper.unmount()
   })

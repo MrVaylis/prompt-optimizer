@@ -141,6 +141,38 @@ const mountOutputDisplayCore = (content = 'Optimized prompt', initialProps: { st
     },
   })
 
+// jsdom does not calculate layout dimensions. Feed the genuine ResizeObserver
+// boundary measurable toolbar widths (content-box) rather than mocking the
+// component's responsive computed state.
+const observedLayouts = new Set<TestResizeObserver>()
+class TestResizeObserver {
+  targets = new Set<Element>()
+  constructor(readonly callback: ResizeObserverCallback) {
+    observedLayouts.add(this)
+  }
+  observe(target: Element) { this.targets.add(target) }
+  unobserve(target: Element) { this.targets.delete(target) }
+  disconnect() { this.targets.clear(); observedLayouts.delete(this) }
+}
+
+async function resizeToolbar(wrapper: ReturnType<typeof mountOutputDisplayCore>, width: number) {
+  await flushPromises()
+  const toolbar = wrapper.get('.output-display-toolbar').element
+  const observers = [...observedLayouts].filter(observer => observer.targets.has(toolbar))
+  expect(observers.length).toBeGreaterThan(0)
+  for (const observer of observers) {
+    const contentBoxSize = [{ inlineSize: width, blockSize: 44 }]
+    observer.callback([{
+      target: toolbar,
+      contentRect: { width, height: 44, x: 0, y: 0, top: 0, left: 0, right: width, bottom: 44 },
+      contentBoxSize,
+      borderBoxSize: contentBoxSize,
+      devicePixelContentBoxSize: contentBoxSize,
+    } as ResizeObserverEntry], observer as unknown as ResizeObserver)
+  }
+  await flushPromises()
+}
+
 const selectCopyAction = async (
   wrapper: ReturnType<typeof mountOutputDisplayCore>,
   actionId: string,
@@ -207,6 +239,8 @@ describe('OutputDisplayCore copy and open action', () => {
   let originalElectronAPI: unknown
 
   beforeEach(() => {
+    observedLayouts.clear()
+    vi.stubGlobal('ResizeObserver', TestResizeObserver)
     copyTextMock.mockResolvedValue(undefined)
     errorMock.mockClear()
     window.sessionStorage.clear()
@@ -227,6 +261,8 @@ describe('OutputDisplayCore copy and open action', () => {
       value: originalElectronAPI,
     })
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+    observedLayouts.clear()
   })
 
   it('copies content by default without opening an AI platform', async () => {
@@ -245,7 +281,7 @@ describe('OutputDisplayCore copy and open action', () => {
     const wrapper = mountOutputDisplayCore(source)
     try {
       expect(wrapper.findAll('.output-view-modes button')).toHaveLength(2)
-      expect(wrapper.get('[data-testid="output-view-preview"]').text()).toBe('Preview')
+      expect(wrapper.get('[data-testid="output-view-preview"]').text()).toBe('Предпросмотр')
       expect(wrapper.find('[data-testid="output-view-html"]').exists()).toBe(false)
       const renderer = wrapper.getComponent({ name: 'MarkdownRenderer' })
       expect(renderer.props('content')).toBe(source)
@@ -263,6 +299,7 @@ describe('OutputDisplayCore copy and open action', () => {
     const wrapper = mountOutputDisplayCore('<html><body>First</body></html>')
     try {
       await wrapper.setProps({ fitContent: true })
+      await resizeToolbar(wrapper, 280)
       await selectCopyAction(wrapper, 'source')
       expect(wrapper.findComponent({ name: 'MarkdownRenderer' }).exists()).toBe(false)
       await selectCopyAction(wrapper, 'render')
@@ -322,6 +359,7 @@ describe('OutputDisplayCore copy and open action', () => {
     const content = `${'A long answer line\n'.repeat(100)}<b>Last line</b>`
     const wrapper = mountOutputDisplayCore(content)
     await wrapper.setProps({ fitContent: true })
+    await resizeToolbar(wrapper, 280)
     await selectCopyAction(wrapper, 'source')
 
     expect(wrapper.get('pre').element.textContent).toBe(content)
@@ -345,6 +383,7 @@ describe('OutputDisplayCore copy and open action', () => {
         enabledActions: ['copy', 'diff'],
         compareService: new CompareService(),
       })
+      await resizeToolbar(wrapper, 280)
       expect(wrapper.find('.output-view-modes').exists()).toBe(false)
       await selectCopyAction(wrapper, 'diff')
       expect(wrapper.emitted('view-change')?.at(-1)).toEqual(['diff'])
@@ -357,6 +396,7 @@ describe('OutputDisplayCore copy and open action', () => {
     const wrapper = mountOutputDisplayCore('Useful answer')
     try {
       await wrapper.setProps({ fitContent: true, enabledActions: ['copy', 'favorite'] })
+      await resizeToolbar(wrapper, 280)
       expect(wrapper.find('[data-testid="output-compact-actions"]').exists()).toBe(true)
       expect(wrapper.find('[data-testid="output-copy-action"]').exists()).toBe(false)
       await selectCopyAction(wrapper, 'copy')
@@ -364,6 +404,7 @@ describe('OutputDisplayCore copy and open action', () => {
       await selectCopyAction(wrapper, 'favorite')
       expect(wrapper.emitted('save-favorite')?.at(-1)?.[0]).toMatchObject({ content: 'Useful answer' })
       await wrapper.setProps({ fitContent: false })
+      await resizeToolbar(wrapper, 720)
       expect(wrapper.find('[data-testid="output-compact-actions"]').exists()).toBe(false)
       expect(wrapper.find('[data-testid="output-copy-action"]').exists()).toBe(true)
     } finally { wrapper.unmount() }

@@ -570,6 +570,22 @@ const messages = {
         "businessAnalysis": "Бизнес-анализ",
         "businessAnalysisDesc": "Промпты для бизнес-анализа"
       }
+    },
+    "library": {
+      "card": {
+        "copyContent": "Копировать содержимое",
+        "delete": "Удалить",
+        "edit": "Редактировать",
+        "toggleCategory": "Изменить категорию",
+        "useNow": "Использовать"
+      },
+      "time": {
+        "daysAgo": "Дней назад: {days}",
+        "hoursAgo": "Часов назад: {hours}",
+        "justNow": "Только что",
+        "minutesAgo": "Минут назад: {minutes}",
+        "yesterday": "Вчера"
+      }
     }
   }
 } as const;

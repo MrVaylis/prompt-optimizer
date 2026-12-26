@@ -54,9 +54,9 @@ const availableLanguages = computed<LanguageOption[]>(() => [
     locale: 'zh-TW'
   },
   {
-    key: 'en-US',
-    label: t('settings.languageSwitcher.languages.en-US'),
-    locale: 'en-US'
+    key: 'ru-RU',
+    label: t('settings.languageSwitcher.languages.ru-RU'),
+    locale: 'ru-RU'
   }
 ])
 
@@ -77,7 +77,7 @@ const dropdownOptions = computed<DropdownOption[]>(() => {
 })
 
 const isSupportedLocale = (value: unknown): value is SupportedLocale =>
-  value === 'zh-CN' || value === 'zh-TW' || value === 'en-US'
+  value === 'zh-CN' || value === 'zh-TW' || value === 'ru-RU'
 
 const handleLanguageSelect = async (key: string) => {
   if (!isSupportedLocale(key)) return

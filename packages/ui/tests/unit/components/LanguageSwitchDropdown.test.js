@@ -13,11 +13,11 @@ vi.mock('vue-i18n', async (importOriginal) => {
     useI18n: () => ({
       t: (key, params = {}) => {
         const dictionary = {
-          'settings.languageSwitcher.label': 'Switch language',
-          'settings.languageSwitcher.ariaLabel': `Switch language (${params.language ?? ''})`,
-          'settings.languageSwitcher.languages.zh-CN': 'Chinese (Simplified)',
-          'settings.languageSwitcher.languages.zh-TW': 'Chinese (Traditional)',
-          'settings.languageSwitcher.languages.en-US': 'English'
+          'settings.languageSwitcher.label': 'Переключить язык',
+          'settings.languageSwitcher.ariaLabel': `Переключить язык (${params.language ?? ''})`,
+          'settings.languageSwitcher.languages.zh-CN': '简体中文',
+          'settings.languageSwitcher.languages.zh-TW': '繁體中文',
+          'settings.languageSwitcher.languages.ru-RU': 'Русский'
         }
 
         return dictionary[key] ?? key
@@ -82,18 +82,18 @@ describe('LanguageSwitchDropdown', () => {
       const vm = wrapper.vm
       expect(vm.availableLanguages).toHaveLength(3)
       expect(vm.availableLanguages[0].key).toBe('zh-CN')
-      expect(vm.availableLanguages[0].label).toBe('Chinese (Simplified)')
+      expect(vm.availableLanguages[0].label).toBe('简体中文')
       expect(vm.availableLanguages[1].key).toBe('zh-TW')
-      expect(vm.availableLanguages[1].label).toBe('Chinese (Traditional)')
-      expect(vm.availableLanguages[2].key).toBe('en-US')
-      expect(vm.availableLanguages[2].label).toBe('English')
+      expect(vm.availableLanguages[1].label).toBe('繁體中文')
+      expect(vm.availableLanguages[2].key).toBe('ru-RU')
+      expect(vm.availableLanguages[2].label).toBe('Русский')
     })
 
     it('应该通过 locale 生成当前语言提示文案', () => {
       wrapper = createWrapper()
       const vm = wrapper.vm
 
-      expect(vm.currentLanguageLabel).toBe('Switch language (English)')
+      expect(vm.currentLanguageLabel).toBe('Переключить язык (Русский)')
     })
 
     it('应该能够调用语言切换方法', async () => {
@@ -102,9 +102,9 @@ describe('LanguageSwitchDropdown', () => {
 
       // The visible language and the backup snapshot must follow the same selection.
       expect(typeof vm.handleLanguageSelect).toBe('function')
-      await vm.handleLanguageSelect('en-US')
+      await vm.handleLanguageSelect('ru-RU')
       expect(mockServices.value.preferenceService.set).toHaveBeenCalled()
-      expect(useGlobalSettings().state.preferredLanguage).toBe('en-US')
+      expect(useGlobalSettings().state.preferredLanguage).toBe('ru-RU')
     })
 
     it('keeps the snapshot unchanged for unsupported language selections', async () => {

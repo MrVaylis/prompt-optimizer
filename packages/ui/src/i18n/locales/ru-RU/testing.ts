@@ -96,7 +96,8 @@ const messages = {
       "forbiddenTemplateSyntax": "Синтаксис Mustache без экранирования (тройные скобки и теги с амперсандом) не поддерживается. Используйте обычные заполнители переменных.",
       "originalTestFailed": "Проверка исходного промпта не удалась",
       "optimizedTestFailed": "Проверка улучшенного промпта не удалась",
-      "saveToGlobalFailed": "Не удалось сохранить {name} в глобальных переменных"
+      "saveToGlobalFailed": "Не удалось сохранить {name} в глобальных переменных",
+      "noConversation": "Нет диалога для тестирования"
     },
     "enableMarkdown": "Включить отображение Markdown",
     "disableMarkdown": "Выключить отображение Markdown",

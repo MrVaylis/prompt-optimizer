@@ -361,8 +361,10 @@ const messages = {
     },
     "error": {
       "noTemplate": "Сначала выберите шаблон доработки",
-      "noOptimizedPrompt": "Сначала оптимизируйте промпт"
-    }
+      "noOptimizedPrompt": "Сначала оптимизируйте промпт",
+      "noIterateInput": "Укажите направление доработки"
+    },
+    "share": "Поделиться"
   },
   "output": {
     "title": "Результат теста",

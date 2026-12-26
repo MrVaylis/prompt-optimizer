@@ -234,7 +234,9 @@ const messages = {
       "toolEditToolNotFound": "工具編輯失敗：索引 {index} 處的工具不存在",
       "toolSaveMissingFunction": "工具儲存失敗：缺少 function 屬性",
       "toolDataStructureError": "工具資料結構錯誤：缺少 function 屬性"
-    }
+    },
+    "weatherToolDescription": "取得指定地點的目前天氣資訊",
+    "weatherLocationDescription": "要查詢天氣的地點"
   },
   "dataManager": {
     "tasks": {
@@ -584,6 +586,9 @@ const messages = {
       "refreshFailed": "重新整理儲存占用失敗"
     },
     "warning": "匯入會取代備份中對應工作區的草稿和測試結果，並覆蓋或更新所選歷史記錄、模型配置、情境、收藏和設定；請先備份重要資料。"
+  },
+  "context": {
+    "saveSuccess": "上下文已儲存"
   }
 } as const;
 

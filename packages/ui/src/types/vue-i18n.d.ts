@@ -1,6 +1,6 @@
 import 'vue-i18n'
 
-type MessageSchema = typeof import('../i18n/locales/en-US').default
+type MessageSchema = typeof import('../i18n/locales/ru-RU').default
 
 declare module 'vue-i18n' {
   export interface DefineLocaleMessage extends MessageSchema {}

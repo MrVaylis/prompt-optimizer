@@ -570,6 +570,22 @@ const messages = {
         "businessAnalysis": "商业分析",
         "businessAnalysisDesc": "商业分析相关的提示词"
       }
+    },
+    "library": {
+      "card": {
+        "copyContent": "复制内容",
+        "delete": "删除",
+        "edit": "编辑",
+        "toggleCategory": "切换分类",
+        "useNow": "立即使用"
+      },
+      "time": {
+        "daysAgo": "{days} 天前",
+        "hoursAgo": "{hours} 小时前",
+        "justNow": "刚刚",
+        "minutesAgo": "{minutes} 分钟前",
+        "yesterday": "昨天"
+      }
     }
   }
 } as const;

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import enUS from '../../../src/i18n/locales/en-US'
+import ruRU from '../../../src/i18n/locales/ru-RU'
 import zhCN from '../../../src/i18n/locales/zh-CN'
 import zhTW from '../../../src/i18n/locales/zh-TW'
 
 const readUiSource = (relativePath: string) =>
   readFileSync(resolve(process.cwd(), relativePath), 'utf8')
 
-describe('ui runtime english guards', () => {
+describe('ui runtime locale guards', () => {
   it('localizes favorite list item actions and relative time labels', () => {
     const source = readUiSource('src/components/FavoriteListItem.vue')
 
@@ -60,7 +60,7 @@ describe('ui runtime english guards', () => {
     expect(source).not.toMatch(/toast\.success\('Context updated'\)/)
     expect(source).not.toMatch(/Automatically repaired .* local storage issue\(s\) during startup\./)
 
-    expect(enUS.toast.warning.startupRepair).toContain('{count}')
+    expect(ruRU.toast.warning.startupRepair).toContain('{count}')
     expect(zhCN.toast.warning.startupRepair).toContain('{count}')
     expect(zhTW.toast.warning.startupRepair).toContain('{count}')
   })
@@ -106,10 +106,10 @@ describe('ui runtime english guards', () => {
     expect(source).toMatch(/params\.deepseek\.thinking_type\.label/)
     expect(source).toMatch(/params\.deepseek\.thinking_type\.enabled/)
     expect(source).toMatch(/params\.reasoning_effort\.label/)
-    expect(enUS.params.deepseek.thinking_type.enabled).toBe('Enabled')
+    expect(ruRU.params.deepseek.thinking_type.enabled).toBe('Включено')
     expect(zhCN.params.deepseek.thinking_type.enabled).toBe('开启')
     expect(zhTW.params.deepseek.thinking_type.enabled).toBe('開啟')
-    expect(enUS.params.reasoning_effort.label).toBe('Reasoning Effort')
+    expect(ruRU.params.reasoning_effort.label).toBe('Глубина рассуждений')
     expect(zhCN.params.reasoning_effort.label).toBe('推理强度')
     expect(zhTW.params.reasoning_effort.label).toBe('推理強度')
   })
@@ -149,11 +149,11 @@ describe('ui runtime english guards', () => {
     expect(source).toMatch(/modelManager\.provider\.minimaxHint/)
     expect(source).not.toMatch(/:title="t\('modelManager\.apiUrlHint'\)"/)
 
-    expect(enUS.modelManager.apiUrlHintAriaLabel).toBe('Show API URL help')
-    expect(enUS.modelManager.provider.xiaomiMimoHint).toContain('https://token-plan-cn.xiaomimimo.com/v1')
+    expect(ruRU.modelManager.apiUrlHintAriaLabel).toBe('Справка об адресе API')
+    expect(ruRU.modelManager.provider.xiaomiMimoHint).toContain('https://token-plan-cn.xiaomimimo.com/v1')
     expect(zhCN.modelManager.provider.xiaomiMimoHint).toContain('https://token-plan-cn.xiaomimimo.com/v1')
     expect(zhTW.modelManager.provider.xiaomiMimoHint).toContain('https://token-plan-cn.xiaomimimo.com/v1')
-    expect(enUS.modelManager.provider.minimaxHint).toContain('https://api.minimaxi.com/v1')
+    expect(ruRU.modelManager.provider.minimaxHint).toContain('https://api.minimaxi.com/v1')
     expect(zhCN.modelManager.provider.minimaxHint).toContain('https://api.minimaxi.com/v1')
     expect(zhTW.modelManager.provider.minimaxHint).toContain('https://api.minimaxi.com/v1')
   })

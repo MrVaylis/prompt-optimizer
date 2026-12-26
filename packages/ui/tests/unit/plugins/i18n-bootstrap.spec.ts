@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { UI_SETTINGS_KEYS } from '@prompt-optimizer/core'
 import zhCN from '../../../src/i18n/locales/zh-CN'
 import zhTW from '../../../src/i18n/locales/zh-TW'
-import enUS from '../../../src/i18n/locales/en-US'
+import ruRU from '../../../src/i18n/locales/ru-RU'
 import {
   i18n,
   initializeI18nWithStorage,
@@ -25,62 +25,51 @@ const setNavigatorLocales = (language: string, languages: string[] = [language])
 }
 
 afterEach(() => {
-  i18n.global.locale.value = 'en-US'
+  i18n.global.locale.value = 'ru-RU'
   vi.restoreAllMocks()
 })
 
 describe('i18n bootstrap helpers', () => {
-  it('defaults to en-US when browser language is missing', () => {
-    expect(resolveDefaultLocale(undefined)).toBe('en-US')
-    expect(resolveDefaultLocale('')).toBe('en-US')
+  it('defaults to Russian regardless of system or browser language', () => {
+    for (const locale of [undefined, '', 'en-US', 'zh-CN', 'zh-TW', 'ja-JP', 'ru-RU']) {
+      expect(resolveDefaultLocale(locale)).toBe('ru-RU')
+    }
+    expect(resolveDefaultLocale(['zh-CN', 'en-US'])).toBe('ru-RU')
   })
 
-  it('maps Chinese browser languages to supported Chinese locales', () => {
-    expect(resolveDefaultLocale('zh-CN')).toBe('zh-CN')
-    expect(resolveDefaultLocale('zh-SG')).toBe('zh-CN')
-    expect(resolveDefaultLocale('zh-TW')).toBe('zh-TW')
-    expect(resolveDefaultLocale('zh-HK')).toBe('zh-TW')
-    expect(resolveDefaultLocale('zh-Hant')).toBe('zh-TW')
-  })
-
-  it('keeps supported saved locales', () => {
+  it('preserves explicit supported Chinese and Russian preferences', () => {
     expect(sanitizeSupportedLocale('zh-CN')).toBe('zh-CN')
     expect(sanitizeSupportedLocale('zh-TW')).toBe('zh-TW')
-    expect(sanitizeSupportedLocale('en-US')).toBe('en-US')
+    expect(sanitizeSupportedLocale('ru-RU')).toBe('ru-RU')
   })
 
-  it('normalizes legacy short locale values', () => {
+  it('normalizes legacy English, abbreviated Russian and Chinese preferences', () => {
     expect(sanitizeSupportedLocale('zh')).toBe('zh-CN')
-    expect(sanitizeSupportedLocale('en')).toBe('en-US')
+    expect(sanitizeSupportedLocale('zh-HK')).toBe('zh-TW')
+    expect(sanitizeSupportedLocale('zh-Hant')).toBe('zh-TW')
+    expect(sanitizeSupportedLocale('en')).toBe('ru-RU')
+    expect(sanitizeSupportedLocale('en-US')).toBe('ru-RU')
+    expect(sanitizeSupportedLocale('ru')).toBe('ru-RU')
   })
 
-  it('falls back to en-US for unsupported saved locales', () => {
-    expect(sanitizeSupportedLocale('ja-JP')).toBe('en-US')
-    expect(sanitizeSupportedLocale('')).toBe('en-US')
-    expect(sanitizeSupportedLocale(undefined)).toBe('en-US')
+  it('falls back to Russian for unsupported or missing saved locales', () => {
+    expect(sanitizeSupportedLocale('ja-JP')).toBe('ru-RU')
+    expect(sanitizeSupportedLocale('')).toBe('ru-RU')
+    expect(sanitizeSupportedLocale(undefined)).toBe('ru-RU')
   })
 
-  it('initializes to Chinese when browser language is Chinese and no saved preference exists', async () => {
+  it.each([null, 'en-US'])('initializes the former or missing UI preference %s to Russian', async (saved) => {
     setNavigatorLocales('zh-CN')
-
-    const get = vi.fn().mockResolvedValue(null)
+    const get = vi.fn().mockResolvedValue(saved)
     const set = vi.fn().mockResolvedValue(undefined)
-
-    setI18nServices({
-      preferenceService: {
-        get,
-        set,
-      },
-    } as any)
-
+    setI18nServices({ preferenceService: { get, set } } as any)
     await initializeI18nWithStorage()
-
-    expect(i18n.global.locale.value).toBe('zh-CN')
+    expect(i18n.global.locale.value).toBe('ru-RU')
     expect(get).toHaveBeenCalledWith(UI_SETTINGS_KEYS.PREFERRED_LANGUAGE, null)
-    expect(set).toHaveBeenCalledWith(UI_SETTINGS_KEYS.PREFERRED_LANGUAGE, 'zh-CN')
+    expect(set).toHaveBeenCalledWith(UI_SETTINGS_KEYS.PREFERRED_LANGUAGE, 'ru-RU')
   })
 
-  it('normalizes legacy zh preference during initialization instead of overwriting it with English', async () => {
+  it('normalizes legacy zh preference during initialization instead of overwriting it with Russian', async () => {
     setNavigatorLocales('en-US')
 
     const get = vi.fn().mockResolvedValue('zh')
@@ -103,11 +92,11 @@ describe('i18n bootstrap helpers', () => {
     const expected = {
       'zh-CN': '简体中文',
       'zh-TW': '繁體中文',
-      'en-US': 'English',
+      'ru-RU': 'Русский',
     }
 
     expect(zhCN.settings.languageSwitcher.languages).toEqual(expected)
     expect(zhTW.settings.languageSwitcher.languages).toEqual(expected)
-    expect(enUS.settings.languageSwitcher.languages).toEqual(expected)
+    expect(ruRU.settings.languageSwitcher.languages).toEqual(expected)
   })
 })

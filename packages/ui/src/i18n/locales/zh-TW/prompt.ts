@@ -361,8 +361,10 @@ const messages = {
     },
     "error": {
       "noTemplate": "請先選擇迭代範本",
-      "noOptimizedPrompt": "請先優化提示詞"
-    }
+      "noOptimizedPrompt": "請先優化提示詞",
+      "noIterateInput": "請輸入迭代方向"
+    },
+    "share": "分享"
   },
   "output": {
     "title": "測試結果",

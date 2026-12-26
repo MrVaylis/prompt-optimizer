@@ -96,7 +96,8 @@ const messages = {
       "forbiddenTemplateSyntax": "不支持使用未转义 Mustache 语法（如三花括号或 & 标签），请使用普通变量占位符",
       "originalTestFailed": "原始提示词测试失败",
       "optimizedTestFailed": "优化提示词测试失败",
-      "saveToGlobalFailed": "保存变量 {name} 到全局失败"
+      "saveToGlobalFailed": "保存变量 {name} 到全局失败",
+      "noConversation": "没有可测试的对话"
     },
     "enableMarkdown": "启用Markdown渲染",
     "disableMarkdown": "关闭Markdown渲染",

@@ -36,7 +36,7 @@ export type DocHelpTopic =
   | 'image2image-workspace'
   | 'multiimage-workspace'
   | 'video-workspace'
-export type DocHelpLocale = 'zh' | 'en'
+export type DocHelpLocale = 'zh' | 'ru'
 
 export interface ParsedSiteDoc {
   title: string
@@ -63,94 +63,94 @@ const SITE_DOCS: Record<DocHelpTopic, SiteDocEntry> = {
     docPath: 'user/choose-workspace.md',
     content: {
       zh: chooseWorkspaceZh,
-      en: chooseWorkspaceEn,
+      ru: chooseWorkspaceEn,
     },
   },
   'testing-evaluation': {
     docPath: 'user/testing-evaluation.md',
     content: {
       zh: testingEvaluationZh,
-      en: testingEvaluationEn,
+      ru: testingEvaluationEn,
     },
   },
   models: {
     docPath: 'basic/models.md',
     content: {
       zh: modelsZh,
-      en: modelsEn,
+      ru: modelsEn,
     },
   },
   templates: {
     docPath: 'basic/templates.md',
     content: {
       zh: templatesZh,
-      en: templatesEn,
+      ru: templatesEn,
     },
   },
   variables: {
     docPath: 'advanced/variables.md',
     content: {
       zh: variablesZh,
-      en: variablesEn,
+      ru: variablesEn,
     },
   },
   context: {
     docPath: 'advanced/context.md',
     content: {
       zh: contextZh,
-      en: contextEn,
+      ru: contextEn,
     },
   },
   arena: {
     docPath: 'advanced/arena.md',
     content: {
       zh: arenaZh,
-      en: arenaEn,
+      ru: arenaEn,
     },
   },
   data: {
     docPath: 'basic/data.md',
     content: {
       zh: dataZh,
-      en: dataEn,
+      ru: dataEn,
     },
   },
   'text2image-workspace': {
     docPath: 'image/text2image-workspace.md',
     content: {
       zh: text2imageWorkspaceZh,
-      en: text2imageWorkspaceEn,
+      ru: text2imageWorkspaceEn,
     },
   },
   'image2image-workspace': {
     docPath: 'image/image2image-workspace.md',
     content: {
       zh: image2imageWorkspaceZh,
-      en: image2imageWorkspaceEn,
+      ru: image2imageWorkspaceEn,
     },
   },
   'multiimage-workspace': {
     docPath: 'image/multiimage-workspace.md',
     content: {
       zh: multiimageWorkspaceZh,
-      en: multiimageWorkspaceEn,
+      ru: multiimageWorkspaceEn,
     },
   },
   'video-workspace': {
     docPath: 'video/video-workspace.md',
     content: {
       zh: videoWorkspaceZh,
-      en: videoWorkspaceEn,
+      ru: videoWorkspaceEn,
     },
   },
 }
 
 export const normalizeDocHelpLocale = (rawLocale?: string): DocHelpLocale => {
-  const normalized = String(rawLocale || 'zh-CN').toLowerCase()
-  return normalized.startsWith('zh') ? 'zh' : 'en'
+  const normalized = String(rawLocale || 'ru-RU').toLowerCase()
+  return normalized.startsWith('zh') ? 'zh' : 'ru'
 }
 
-const getLocalePrefix = (locale: DocHelpLocale): string => (locale === 'en' ? '/en/' : '/')
+const getLocalePrefix = (locale: DocHelpLocale): string => (locale === 'ru' ? '/en/' : '/')
 
 const resolveRelativeDocHref = (href: string, currentDocPath: string, locale: DocHelpLocale): string => {
   if (/^(?:https?:|mailto:|#)/i.test(href)) return href

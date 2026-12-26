@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createI18n } from 'vue-i18n'
 import zhCN from '../../../src/i18n/locales/zh-CN'
 import zhTW from '../../../src/i18n/locales/zh-TW'
-import enUS from '../../../src/i18n/locales/en-US'
+import ruRU from '../../../src/i18n/locales/ru-RU'
 
 function collectLeafKeys(node: Record<string, unknown>, prefix = ''): string[] {
   const keys: string[] = []
@@ -21,7 +21,7 @@ describe('i18n locale message compilation', () => {
   it.each([
     ['zh-CN', zhCN],
     ['zh-TW', zhTW],
-    ['en-US', enUS],
+    ['ru-RU', ruRU],
   ] as const)('compiles every message in %s without vue-i18n syntax errors', (localeName, messages) => {
     const instance = createI18n({
       legacy: false,

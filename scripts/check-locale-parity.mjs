@@ -154,7 +154,7 @@ function getLocaleMessage(locale) {
 }
 
 function main() {
-  const baseLocale = 'en-US'
+  const baseLocale = 'ru-RU'
   const otherLocales = ['zh-CN', 'zh-TW']
   const baseMessages = getLocaleMessage(baseLocale)
   let hasError = false

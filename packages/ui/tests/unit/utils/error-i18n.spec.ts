@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest'
 import { i18n } from '../../../src/plugins/i18n'
 import { formatErrorSummary, getI18nErrorMessage } from '../../../src/utils/error'
 
-function setLocale(locale: 'zh-CN' | 'zh-TW' | 'en-US') {
+function setLocale(locale: 'zh-CN' | 'zh-TW' | 'ru-RU') {
   i18n.global.locale.value = locale
 }
 
@@ -17,7 +17,7 @@ describe('getI18nErrorMessage', () => {
     setLocale('zh-CN')
     const zh = getI18nErrorMessage(error)
 
-    setLocale('en-US')
+    setLocale('ru-RU')
     const en = getI18nErrorMessage(error)
 
     expect(zh).toContain('DETAILS_X')
@@ -40,7 +40,7 @@ describe('getI18nErrorMessage', () => {
     setLocale('zh-TW')
     const zhtw = getI18nErrorMessage(error)
 
-    setLocale('en-US')
+    setLocale('ru-RU')
     const en = getI18nErrorMessage(error)
 
     expect(zhtw).toContain('HISTORY_ID_1')

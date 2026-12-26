@@ -20,7 +20,9 @@ const messages = {
       "aspect": "比例",
       "tier": "尺寸档位",
       "thinkingTokens": "思考 Token",
-      "inference": "耗时"
+      "inference": "耗时",
+      "pixels": "{width}×{height} 像素",
+      "seconds": "{value} 秒"
     },
     "input": {
       "originalPrompt": "原始提示词",
@@ -89,7 +91,8 @@ const messages = {
       "forbiddenTemplateSyntax": "不支持使用未转义 Mustache 语法（如三花括号或 & 标签），请使用普通变量占位符",
       "inputImageRequired": "请先上传输入图像（图生图模式需要输入图）",
       "multiImageUnsupported": "当前模型不支持多图输入，请切换到支持多图输入的图像模型",
-      "generationCompleted": "图像生成完成"
+      "generationCompleted": "图像生成完成",
+      "serviceUnavailable": "图像生成服务不可用"
     },
     "results": {
       "originalPromptResult": "原始提示词",
@@ -164,7 +167,9 @@ const messages = {
       "updateSuccess": "配置已更新",
       "createSuccess": "配置已创建",
       "saveFailed": "保存配置失败",
-      "loadFailed": "加载配置失败"
+      "loadFailed": "加载配置失败",
+      "notFound": "未找到配置",
+      "incomplete": "模型配置不完整"
     },
     "provider": {
       "title": "提供商选择",
@@ -208,7 +213,8 @@ const messages = {
       "validation": {
         "missing": "缺少必填字段：{fields}",
         "invalidType": "{field} 类型应为 {expected}，实际为 {actual}"
-      }
+      },
+      "configRequired": "请先配置连接"
     },
     "model": {
       "section": "默认模型",
@@ -241,7 +247,10 @@ const messages = {
         "fetchFailed": "获取在线图像模型列表失败：{error}，可继续选择本地默认模型。",
         "updateSuccess": "已切换为 {model}",
         "updateFailed": "切换图像模型失败：{error}"
-      }
+      },
+      "generationUnsupported": "模型不支持图像生成",
+      "notFound": "未找到所选模型",
+      "refreshNotSupported": "该模型不支持刷新模型列表"
     },
     "parameters": {
       "noParameters": "该模型暂无可配置参数",

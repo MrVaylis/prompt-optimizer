@@ -20,7 +20,9 @@ const messages = {
       "aspect": "Соотношение сторон",
       "tier": "Тариф",
       "thinkingTokens": "Токены рассуждения",
-      "inference": "Вычисление"
+      "inference": "Вычисление",
+      "pixels": "{width}×{height} пикс.",
+      "seconds": "{value} с"
     },
     "input": {
       "originalPrompt": "Исходный промпт",
@@ -89,7 +91,8 @@ const messages = {
       "forbiddenTemplateSyntax": "Синтаксис Mustache без экранирования (например, тройные скобки или теги с амперсандом) не поддерживается. Используйте обычные заполнители переменных.",
       "inputImageRequired": "Загрузите исходное изображение (обязательно для преобразования)",
       "multiImageUnsupported": "Эта модель не поддерживает несколько исходных изображений. Выберите совместимую графическую модель.",
-      "generationCompleted": "Генерация изображения завершена"
+      "generationCompleted": "Генерация изображения завершена",
+      "serviceUnavailable": "Сервис генерации изображений недоступен"
     },
     "results": {
       "originalPromptResult": "Исходный промпт",
@@ -164,7 +167,9 @@ const messages = {
       "updateSuccess": "Конфигурация обновлена",
       "createSuccess": "Конфигурация создана",
       "saveFailed": "Не удалось сохранить конфигурацию",
-      "loadFailed": "Не удалось загрузить конфигурации"
+      "loadFailed": "Не удалось загрузить конфигурации",
+      "notFound": "Конфигурация не найдена",
+      "incomplete": "Конфигурация модели не заполнена"
     },
     "provider": {
       "title": "Выбор провайдера",
@@ -208,7 +213,8 @@ const messages = {
       "validation": {
         "missing": "Отсутствуют обязательные поля: {fields}",
         "invalidType": "Поле {field} должно иметь тип {expected}, получен {actual}"
-      }
+      },
+      "configRequired": "Сначала настройте подключение"
     },
     "model": {
       "section": "Модель по умолчанию",
@@ -241,7 +247,10 @@ const messages = {
         "fetchFailed": "Не удалось загрузить графические модели: {error}. Можно выбрать локальную модель по умолчанию.",
         "updateSuccess": "Выбрана {model}",
         "updateFailed": "Не удалось переключить графическую модель: {error}"
-      }
+      },
+      "generationUnsupported": "Модель не поддерживает генерацию изображений",
+      "notFound": "Выбранная модель не найдена",
+      "refreshNotSupported": "Эта модель не поддерживает обновление списка моделей"
     },
     "parameters": {
       "noParameters": "У этой модели нет настраиваемых параметров",

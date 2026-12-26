@@ -136,7 +136,14 @@ const messages = {
     "preview": "預覽",
     "import": "匯入",
     "export": "匯出",
-    "next": "下一步"
+    "next": "下一步",
+    "unknown": "未知",
+    "code": "程式碼",
+    "noOptionsAvailable": "暫無可用選項",
+    "fetchOptionsHint": "點擊取得選項",
+    "copyName": "{name}（副本）",
+    "unknownError": "未知錯誤",
+    "httpError": "HTTP {status} 錯誤"
   },
   "actions": {
     "copy": "複製",
@@ -253,7 +260,7 @@ const messages = {
       "languages": {
         "zh-CN": "简体中文",
         "zh-TW": "繁體中文",
-        "en-US": "English"
+        "ru-RU": "Русский"
       }
     },
     "theme": "主題設定",
@@ -305,7 +312,10 @@ const messages = {
       "appInitFailed": "應用程式初始化失敗，請重新整理或聯絡支援",
       "historyUnavailable": "歷史紀錄服務暫時不可用",
       "loadRecordFailed": "載入版本內容失敗",
-      "promptGardenImportFailed": "從 Prompt Garden 匯入失敗"
+      "promptGardenImportFailed": "從 Prompt Garden 匯入失敗",
+      "optimizeCompleteButHistoryFailed": "優化完成，但儲存歷史失敗",
+      "iterateCompleteButHistoryFailed": "迭代完成，但儲存歷史失敗",
+      "favoriteLoadFailed": "載入收藏失敗：{error}"
     },
     "success": {
       "optimizeSuccess": "優化成功",
@@ -352,7 +362,8 @@ const messages = {
       "promptGardenFavoriteSaveFailed": "Prompt Garden 匯入成功，但收藏未儲存。",
       "startupRepair": "啟動時已自動修復 {count} 項本地儲存異常。",
       "chunkLoadRefreshConfirm": "偵測到應用已更新。為繼續使用，請重新整理頁面（不會清除歷史紀錄和設定）。現在重新整理嗎？",
-      "chunkLoadRefreshDeclined": "已取消重新整理；部分功能可能無法正常使用。"
+      "chunkLoadRefreshDeclined": "已取消重新整理；部分功能可能無法正常使用。",
+      "historyFailed": "儲存歷史失敗"
     },
     "info": {
       "modelUpdated": "模型已更新",

@@ -18,7 +18,7 @@ vi.mock('@prompt-optimizer/core', () => ({
 
 vi.mock('vue-i18n', () => ({
   useI18n: () => ({
-    locale: { value: 'en-US' },
+    locale: { value: 'ru-RU' },
     t: (key: string) => {
       const messages: Record<string, string> = {
         'common.promptGarden.noExampleImage': 'No example image',
@@ -277,7 +277,7 @@ describe('PromptGardenInspirationPopover', () => {
         mode: 'image-image2image',
         limit: 4,
         strategy: 'mixed',
-        locale: 'en-US',
+        locale: 'ru-RU',
       }),
     )
     expect(wrapper.text()).toContain('Cinematic portrait')

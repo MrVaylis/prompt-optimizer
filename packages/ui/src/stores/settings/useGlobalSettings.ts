@@ -15,6 +15,7 @@
 import { defineStore } from 'pinia'
 import { ref, watch, type Ref } from 'vue'
 import { UI_SETTINGS_KEYS, GLOBAL_SETTINGS_STORAGE_KEY, type GlobalSettingsSnapshot } from '@prompt-optimizer/core'
+import { sanitizeSupportedLocale } from '../../i18n/locale'
 import { getPiniaServices } from '../../plugins/pinia'
 
 export type FunctionMode = GlobalSettingsSnapshot['functionMode']
@@ -27,8 +28,8 @@ const STORAGE_KEY = GLOBAL_SETTINGS_STORAGE_KEY
 
 const createDefaultState = (): GlobalSettingsState => ({
   selectedThemeId: 'auto',
-  preferredLanguage: 'zh-CN',
-  builtinTemplateLanguage: 'zh-CN',
+  preferredLanguage: 'ru-RU',
+  builtinTemplateLanguage: 'en-US',
   functionMode: 'basic',
   basicSubMode: 'user',
   proSubMode: 'variable',
@@ -89,8 +90,9 @@ export const useGlobalSettings = defineStore('globalSettings', () => {
   const updateThemeId = (themeId: string) => updateSelectedThemeId(themeId)
 
   const updatePreferredLanguage = (language: string) => {
-    if (state.value.preferredLanguage === language) return
-    state.value.preferredLanguage = language
+    const resolved = sanitizeSupportedLocale(language)
+    if (state.value.preferredLanguage === resolved) return
+    state.value.preferredLanguage = resolved
     touch()
   }
 
@@ -190,7 +192,7 @@ export const useGlobalSettings = defineStore('globalSettings', () => {
           UI_SETTINGS_KEYS.PREFERRED_LANGUAGE,
           ''
         )
-        if (language) state.value.preferredLanguage = language
+        if (language) state.value.preferredLanguage = sanitizeSupportedLocale(language)
       }
 
       if (shouldOverride(state.value.builtinTemplateLanguage, defaults.builtinTemplateLanguage)) {
@@ -277,6 +279,7 @@ export const useGlobalSettings = defineStore('globalSettings', () => {
           state.value = {
             ...defaults,
             ...parsed,
+            preferredLanguage: sanitizeSupportedLocale(parsed.preferredLanguage ?? defaults.preferredLanguage),
             functionMode: isFunctionMode(parsed.functionMode)
               ? parsed.functionMode
               : defaults.functionMode,
@@ -294,6 +297,7 @@ export const useGlobalSettings = defineStore('globalSettings', () => {
           state.value = {
             ...defaults,
             ...state.value,
+            preferredLanguage: sanitizeSupportedLocale(state.value.preferredLanguage),
             functionMode: isFunctionMode(state.value.functionMode)
               ? state.value.functionMode
               : defaults.functionMode,

@@ -234,7 +234,9 @@ const messages = {
       "toolEditToolNotFound": "工具编辑失败：索引 {index} 处的工具不存在",
       "toolSaveMissingFunction": "工具保存失败：缺少 function 属性",
       "toolDataStructureError": "工具数据结构错误：缺少 function 属性"
-    }
+    },
+    "weatherToolDescription": "获取指定地点的当前天气信息",
+    "weatherLocationDescription": "要查询天气的地点"
   },
   "dataManager": {
     "tasks": {
@@ -584,6 +586,9 @@ const messages = {
       "refreshFailed": "刷新存储占用失败"
     },
     "warning": "导入会替换备份中对应工作区的草稿和测试结果，并覆盖或更新所选历史记录、模型配置、上下文、收藏夹和设置；请先备份重要数据。"
+  },
+  "context": {
+    "saveSuccess": "上下文已保存"
   }
 } as const;
 

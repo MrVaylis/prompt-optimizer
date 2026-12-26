@@ -20,7 +20,7 @@ vi.mock('naive-ui', async (original) => ({
 }))
 vi.mock('vue-i18n', async (original) => ({
   ...await original<typeof import('vue-i18n')>(),
-  useI18n: () => ({ t: (key: string) => key, locale: ref('en-US') }),
+  useI18n: () => ({ t: (key: string) => key, locale: ref('ru-RU') }),
 }))
 
 const modes = [

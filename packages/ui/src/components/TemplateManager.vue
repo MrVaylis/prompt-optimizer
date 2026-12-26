@@ -884,7 +884,7 @@ const processedPreview = computed(() => {
   try {
     const tempTemplate: Template = {
       id: 'preview',
-      name: 'Preview',
+      name: t('common.preview'),
       content: JSON.parse(JSON.stringify(form.value.messages)),
       metadata: { version: '1.0', lastModified: Date.now(), templateType: currentType.value }
     }
@@ -1291,7 +1291,7 @@ const copyTemplate = (template: Template) => {
   const isAdvanced = Array.isArray(template.content)
 
   form.value = {
-    name: `${template.name} - Copy`,
+    name: t('common.copyName', { name: template.name }),
     content: isAdvanced ? '' : template.content as string,
     description: template.metadata.description || '',
     isAdvanced,
@@ -1359,7 +1359,7 @@ const filteredTemplates = computed(() => {
 // 获取当前语言的语法指南内容
 const syntaxGuideMarkdown = computed(() => {
   const lang = i18n.global.locale.value as keyof typeof syntaxGuideContent
-  return syntaxGuideContent[lang] || syntaxGuideContent['zh-CN']
+  return syntaxGuideContent[lang] || syntaxGuideContent['ru-RU']
 })
 
 // 处理内置模板语言变化（仅刷新列表，不隐式修改选择）

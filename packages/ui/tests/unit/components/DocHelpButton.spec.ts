@@ -13,8 +13,9 @@ describe('site-docs helper', () => {
   it('normalizes locales to zh or en', () => {
     expect(normalizeDocHelpLocale('zh-CN')).toBe('zh')
     expect(normalizeDocHelpLocale('zh-TW')).toBe('zh')
-    expect(normalizeDocHelpLocale('en-US')).toBe('en')
-    expect(normalizeDocHelpLocale('')).toBe('zh')
+    expect(normalizeDocHelpLocale('ru-RU')).toBe('ru')
+    expect(normalizeDocHelpLocale('en-US')).toBe('ru')
+    expect(normalizeDocHelpLocale('')).toBe('ru')
   })
 
   it('builds locale-aware docs URLs from shared DOCS_BASE_URL', () => {
@@ -61,7 +62,7 @@ describe('site-docs helper', () => {
     expect(zhDoc.bodyMarkdown).toContain(`[Models](${DOCS_BASE_URL}/basic/models/#model-types)`)
     expect(zhDoc.bodyMarkdown).toContain(`![Shot](${DOCS_BASE_URL}/assets/images/demo.jpg)`)
 
-    const enDoc = parseSiteDocMarkdown(raw, 'user/choose-workspace.md', 'en')
+    const enDoc = parseSiteDocMarkdown(raw, 'user/choose-workspace.md', 'ru')
     expect(enDoc.title).toBe('Title')
     expect(enDoc.hasDetails).toBe(true)
     expect(enDoc.summaryMarkdown).toContain(`[Quick Start](${DOCS_BASE_URL}/en/user/quick-start/)`)
@@ -76,7 +77,7 @@ describe('site-docs helper', () => {
   it('loads unified mkdocs source markdown including plain compare-evaluation guidance', () => {
     const zhWorkspace = getSiteDoc('choose-workspace', 'zh-CN')
     const zhTesting = getSiteDoc('testing-evaluation', 'zh-CN')
-    const enTesting = getSiteDocMarkdown('testing-evaluation', 'en-US')
+    const enTesting = getSiteDocMarkdown('testing-evaluation', 'ru-RU')
 
     expect(zhWorkspace.title).toBe('选择工作区')
     expect(zhWorkspace.hasDetails).toBe(true)
@@ -90,12 +91,12 @@ describe('site-docs helper', () => {
     expect(zhTesting.bodyMarkdown).toContain('参考标杆')
     expect(zhTesting.bodyMarkdown).not.toMatch(/^#\s+测试与评估/m)
 
-    expect(enTesting).toContain('The 4 Column Roles in Compare Evaluation')
-    expect(enTesting).toContain('Reference Benchmark')
+    expect(enTesting).toContain('4 роли столбцов в сравнительной оценке')
+    expect(enTesting).toContain('Эталон')
     expect(enTesting).toContain(`${DOCS_BASE_URL}/en/user/quick-start/`)
   })
 
-  it('loads all 12 registered doc help topics in zh-CN and en-US with quick-card summaries', () => {
+  it('loads all 12 registered doc help topics in zh-CN and ru-RU with quick-card summaries', () => {
     const topics: DocHelpTopic[] = [
       'choose-workspace',
       'testing-evaluation',
@@ -112,7 +113,7 @@ describe('site-docs helper', () => {
     ]
 
     for (const topic of topics) {
-      for (const locale of ['zh-CN', 'en-US'] as const) {
+      for (const locale of ['zh-CN', 'ru-RU'] as const) {
         const doc = getSiteDoc(topic, locale)
         expect(doc.title.trim().length, `${topic} (${locale}) title`).toBeGreaterThan(0)
         expect(doc.summaryMarkdown.trim().length, `${topic} (${locale}) summary`).toBeGreaterThan(0)
@@ -126,7 +127,7 @@ describe('site-docs helper', () => {
         expect(doc.bodyMarkdown, `${topic} (${locale}) marker leaked`).not.toContain('<!-- more -->')
         expect(doc.bodyMarkdown, `${topic} (${locale}) leading H1`).not.toMatch(/^#\s+/m)
         expect(doc.url.startsWith(`${DOCS_BASE_URL}/`), `${topic} (${locale}) url`).toBe(true)
-        if (locale === 'en-US') {
+        if (locale === 'ru-RU') {
           expect(doc.url.startsWith(`${DOCS_BASE_URL}/en/`), `${topic} (${locale}) en prefix`).toBe(true)
         }
       }

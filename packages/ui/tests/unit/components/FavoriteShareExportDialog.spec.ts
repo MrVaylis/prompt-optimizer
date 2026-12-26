@@ -15,7 +15,7 @@ const exportMocks = vi.hoisted(() => ({
   createFavoriteSharePng: vi.fn(),
 }))
 
-const i18nLocale = vi.hoisted(() => ({ value: 'en-US' }))
+const i18nLocale = vi.hoisted(() => ({ value: 'ru-RU' }))
 
 const naiveComponents = vi.hoisted(() => ({
   NAlert: {
@@ -209,7 +209,7 @@ const mountDialog = () =>
 describe('FavoriteShareExportDialog', () => {
   beforeEach(() => {
     vi.useFakeTimers()
-    i18nLocale.value = 'en-US'
+    i18nLocale.value = 'ru-RU'
     toastMock.success.mockReset()
     toastMock.error.mockReset()
     toastMock.warning.mockReset()

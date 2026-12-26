@@ -179,7 +179,7 @@ const { t, locale } = useI18n() as unknown as {
 }
 const message = useToast()
 const services = inject<Ref<AppServices | null> | null>('services', null)
-const activeLocale = computed(() => String(locale.value || 'en-US'))
+const activeLocale = computed(() => String(locale.value || 'ru-RU'))
 
 const getDefaultShareSections = (): FavoriteShareSections => ({
   ...DEFAULT_FAVORITE_SHARE_SECTIONS,

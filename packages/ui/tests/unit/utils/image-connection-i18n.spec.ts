@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import enUS from '../../../src/i18n/locales/en-US'
+import ruRU from '../../../src/i18n/locales/ru-RU'
 import zhCN from '../../../src/i18n/locales/zh-CN'
 import zhTW from '../../../src/i18n/locales/zh-TW'
 
@@ -12,9 +12,9 @@ describe('image connection i18n', () => {
   })
 
   it('defines Cloudflare accountId labels for en-US', () => {
-    expect(enUS.image.connection.accountId.label).toBeTruthy()
-    expect(enUS.image.connection.accountId.description).toBeTruthy()
-    expect(enUS.image.connection.accountId.placeholder).toBeTruthy()
+    expect(ruRU.image.connection.accountId.label).toBeTruthy()
+    expect(ruRU.image.connection.accountId.description).toBeTruthy()
+    expect(ruRU.image.connection.accountId.placeholder).toBeTruthy()
   })
 
   it('defines Cloudflare accountId labels for zh-TW', () => {

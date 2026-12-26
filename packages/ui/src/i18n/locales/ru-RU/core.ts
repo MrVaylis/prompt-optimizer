@@ -136,7 +136,14 @@ const messages = {
     "preview": "Предпросмотр",
     "import": "Импорт",
     "export": "Экспорт",
-    "next": "Далее"
+    "next": "Далее",
+    "unknown": "Неизвестно",
+    "code": "Код",
+    "noOptionsAvailable": "Нет доступных вариантов",
+    "fetchOptionsHint": "Нажмите, чтобы загрузить варианты",
+    "copyName": "{name} (копия)",
+    "unknownError": "Неизвестная ошибка",
+    "httpError": "Ошибка HTTP {status}"
   },
   "actions": {
     "copy": "Копировать",
@@ -253,7 +260,7 @@ const messages = {
       "languages": {
         "zh-CN": "简体中文",
         "zh-TW": "繁體中文",
-        "en-US": "Русский"
+        "ru-RU": "Русский"
       }
     },
     "theme": "Настройки темы",
@@ -305,7 +312,10 @@ const messages = {
       "initTemplateFailed": "Не удалось инициализировать выбор шаблона",
       "appInitFailed": "Не удалось запустить приложение. Обновите страницу или обратитесь в поддержку",
       "loadRecordFailed": "Не удалось загрузить содержимое версии",
-      "promptGardenImportFailed": "Не удалось импортировать из сада промптов"
+      "promptGardenImportFailed": "Не удалось импортировать из сада промптов",
+      "optimizeCompleteButHistoryFailed": "Оптимизация завершена, но не удалось сохранить историю",
+      "iterateCompleteButHistoryFailed": "Доработка завершена, но не удалось сохранить историю",
+      "favoriteLoadFailed": "Не удалось загрузить избранное: {error}"
     },
     "success": {
       "optimizeSuccess": "Оптимизация завершена",
@@ -352,7 +362,8 @@ const messages = {
       "promptGardenFavoriteSaveFailed": "Импорт из сада промптов выполнен, но сохранение в избранное не удалось.",
       "startupRepair": "При запуске автоматически устранены проблемы локального хранилища: {count}.",
       "chunkLoadRefreshConfirm": "Доступна новая версия. Чтобы продолжить, обновите страницу (история и настройки сохранятся). Обновить сейчас?",
-      "chunkLoadRefreshDeclined": "Обновление отменено. Некоторые функции могут работать некорректно."
+      "chunkLoadRefreshDeclined": "Обновление отменено. Некоторые функции могут работать некорректно.",
+      "historyFailed": "Не удалось сохранить историю"
     },
     "info": {
       "modelUpdated": "Модель обновлена",

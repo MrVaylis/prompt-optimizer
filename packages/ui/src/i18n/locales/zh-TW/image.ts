@@ -20,7 +20,9 @@ const messages = {
       "aspect": "比例",
       "tier": "尺寸級別",
       "thinkingTokens": "思考 Token",
-      "inference": "耗時"
+      "inference": "耗時",
+      "pixels": "{width}×{height} 像素",
+      "seconds": "{value} 秒"
     },
     "input": {
       "originalPrompt": "原始提示詞",
@@ -89,7 +91,8 @@ const messages = {
       "forbiddenTemplateSyntax": "不支援使用未轉義 Mustache 語法（如三花括號或 & 標籤），請使用一般變數占位符",
       "inputImageRequired": "請先上傳輸入圖像（圖生圖模式需要輸入圖）",
       "multiImageUnsupported": "目前模型不支援多圖輸入，請切換到支援多圖輸入的圖像模型",
-      "generationCompleted": "圖像生成完成"
+      "generationCompleted": "圖像生成完成",
+      "serviceUnavailable": "圖像生成服務無法使用"
     },
     "results": {
       "originalPromptResult": "原始提示詞",
@@ -164,7 +167,9 @@ const messages = {
       "updateSuccess": "配置已更新",
       "createSuccess": "配置已建立",
       "saveFailed": "儲存配置失敗",
-      "loadFailed": "載入配置失敗"
+      "loadFailed": "載入配置失敗",
+      "notFound": "未找到設定",
+      "incomplete": "模型設定不完整"
     },
     "provider": {
       "title": "提供商選擇",
@@ -208,7 +213,8 @@ const messages = {
       "validation": {
         "missing": "缺少必填欄位：{fields}",
         "invalidType": "{field} 類型應為 {expected}，實際為 {actual}"
-      }
+      },
+      "configRequired": "請先設定連線"
     },
     "model": {
       "section": "預設模型",
@@ -241,7 +247,10 @@ const messages = {
         "fetchFailed": "取得線上圖像模型列表失敗：{error}，可繼續選擇本地預設模型。",
         "updateSuccess": "已切換為 {model}",
         "updateFailed": "切換圖像模型失敗：{error}"
-      }
+      },
+      "generationUnsupported": "模型不支援圖像生成",
+      "notFound": "未找到所選模型",
+      "refreshNotSupported": "該模型不支援更新模型清單"
     },
     "parameters": {
       "noParameters": "該模型暫無可配置參數",

@@ -11,7 +11,7 @@ import { createTestPinia } from '../utils/pinia-test-helpers'
 
 vi.mock('vue-i18n', async (importOriginal) => ({
   ...await importOriginal<typeof import('vue-i18n')>(),
-  useI18n: () => ({ t: (key: string) => key, locale: ref('en-US') }),
+  useI18n: () => ({ t: (key: string) => key, locale: ref('ru-RU') }),
 }))
 vi.mock('../../src/composables/ui/useToast', () => ({
   useToast: () => ({ error: vi.fn(), warning: vi.fn(), success: vi.fn(), info: vi.fn() }),

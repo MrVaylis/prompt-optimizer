@@ -16,7 +16,7 @@ vi.mock('vue-i18n', async (importOriginal) => {
   return {
     ...actual,
     useI18n: () => ({
-      locale: ref('en-US'),
+      locale: ref('ru-RU'),
       t: (key: string) => key,
     }),
   }

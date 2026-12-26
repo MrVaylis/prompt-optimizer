@@ -570,6 +570,22 @@ const messages = {
         "businessAnalysis": "商業分析",
         "businessAnalysisDesc": "商業分析相關的提示詞"
       }
+    },
+    "library": {
+      "card": {
+        "copyContent": "複製內容",
+        "delete": "刪除",
+        "edit": "編輯",
+        "toggleCategory": "切換分類",
+        "useNow": "立即使用"
+      },
+      "time": {
+        "daysAgo": "{days} 天前",
+        "hoursAgo": "{hours} 小時前",
+        "justNow": "剛剛",
+        "minutesAgo": "{minutes} 分鐘前",
+        "yesterday": "昨天"
+      }
     }
   }
 } as const;

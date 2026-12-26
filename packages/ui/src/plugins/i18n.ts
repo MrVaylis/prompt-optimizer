@@ -3,7 +3,7 @@ import { createI18n } from "vue-i18n";
 
 import zhCN from "../i18n/locales/zh-CN";
 import zhTW from "../i18n/locales/zh-TW";
-import enUS from "../i18n/locales/en-US";
+import ruRU from "../i18n/locales/ru-RU";
 import {
   getPreference,
   setPreference,
@@ -11,81 +11,8 @@ import {
 import { UI_SETTINGS_KEYS } from "@prompt-optimizer/core";
 import type { AppServices } from "../types/services";
 
-export type SupportedLocale = "zh-CN" | "zh-TW" | "en-US";
-
-export const DEFAULT_LOCALE: SupportedLocale = "en-US";
-export const SUPPORTED_LOCALES: SupportedLocale[] = ["zh-CN", "zh-TW", "en-US"];
-
-function normalizeLocaleCandidate(
-  locale: string | null | undefined,
-): SupportedLocale | null {
-  if (!locale) return null;
-
-  const normalized = String(locale).trim();
-  if (!normalized) return null;
-
-  if (SUPPORTED_LOCALES.includes(normalized as SupportedLocale)) {
-    return normalized as SupportedLocale;
-  }
-
-  const lower = normalized.toLowerCase();
-
-  if (lower === 'en' || lower.startsWith('en-')) {
-    return 'en-US';
-  }
-
-  if (lower === 'zh' || lower.startsWith('zh-')) {
-    if (
-      lower.includes('hant') ||
-      lower.startsWith('zh-tw') ||
-      lower.startsWith('zh-hk') ||
-      lower.startsWith('zh-mo')
-    ) {
-      return 'zh-TW';
-    }
-
-    return 'zh-CN';
-  }
-
-  return null;
-}
-
-function getBrowserPreferredLocale(): SupportedLocale {
-  if (typeof navigator === 'undefined') {
-    return DEFAULT_LOCALE;
-  }
-
-  const candidates =
-    Array.isArray(navigator.languages) && navigator.languages.length > 0
-      ? navigator.languages
-      : [navigator.language];
-
-  return resolveDefaultLocale(candidates);
-}
-
-export function sanitizeSupportedLocale(
-  locale: string | null | undefined,
-  fallback: SupportedLocale = DEFAULT_LOCALE,
-): SupportedLocale {
-  return normalizeLocaleCandidate(locale) ?? fallback;
-}
-
-export function resolveDefaultLocale(
-  browserLanguage?: string | readonly string[],
-): SupportedLocale {
-  const candidates = Array.isArray(browserLanguage)
-    ? browserLanguage
-    : [browserLanguage];
-
-  for (const candidate of candidates) {
-    const resolved = normalizeLocaleCandidate(candidate);
-    if (resolved) {
-      return resolved;
-    }
-  }
-
-  return DEFAULT_LOCALE;
-}
+import { DEFAULT_LOCALE, sanitizeSupportedLocale } from '../i18n/locale'
+export { DEFAULT_LOCALE, SUPPORTED_LOCALES, resolveDefaultLocale, sanitizeSupportedLocale, type SupportedLocale } from '../i18n/locale'
 
 // 服务引用
 const servicesRef = shallowRef<AppServices | null>(null);
@@ -98,16 +25,16 @@ export function setI18nServices(services: AppServices) {
 // 创建i18n实例
 const i18n = createI18n({
   legacy: false,
-  locale: getBrowserPreferredLocale(),
+  locale: DEFAULT_LOCALE,
   fallbackLocale: {
-    "zh-TW": ["zh-CN", "en-US"],
-    "zh-CN": ["en-US"],
-    default: ["en-US"],
+    "zh-TW": ["zh-CN", "ru-RU"],
+    "zh-CN": ["ru-RU"],
+    default: ["ru-RU"],
   },
   messages: {
     "zh-CN": zhCN,
     "zh-TW": zhTW,
-    "en-US": enUS,
+    "ru-RU": ruRU,
   },
 });
 
@@ -129,6 +56,7 @@ watch(
   (locale) => {
     const value = String(locale || '');
     if (!value) return;
+    if (typeof document !== "undefined") document.documentElement.lang = value;
     syncLocaleToElectronMain(value);
   },
   { immediate: true },
@@ -137,7 +65,7 @@ watch(
 // 初始化语言设置
 async function initializeLanguage() {
   try {
-    const browserLocale = getBrowserPreferredLocale();
+    const browserLocale = DEFAULT_LOCALE;
 
     if (!servicesRef.value) {
       console.warn("[i18n] Services unavailable during locale initialization. Falling back to default locale.");
@@ -163,7 +91,7 @@ async function initializeLanguage() {
     }
   } catch (error) {
     console.error("[i18n] Failed to initialize locale:", error);
-    i18n.global.locale.value = getBrowserPreferredLocale();
+    i18n.global.locale.value = DEFAULT_LOCALE;
   }
 }
 

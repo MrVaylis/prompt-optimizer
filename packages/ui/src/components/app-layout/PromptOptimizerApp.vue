@@ -12,6 +12,8 @@
         - 减少 web/extension 应用的重复代码
     -->
     <NConfigProvider
+        :locale="naiveLocales.locale"
+        :date-locale="naiveLocales.dateLocale"
         :theme="naiveTheme"
         :theme-overrides="themeOverrides"
         :style="isCompact ? { '--compact-accent': themeOverrides.common?.primaryColor } : undefined"
@@ -276,6 +278,7 @@ import {
     NAlert,
     NButton,
     NConfigProvider,
+    ruRU, dateRuRU, zhCN, dateZhCN, zhTW, dateZhTW,
     NGlobalStyle,
     NResult,
     NSpin,
@@ -383,6 +386,11 @@ import { type IPromptService, type PromptAssetBinding, type PromptSessionOrigin,
 // 1. 基础 composables
 const hljsInstance = hljs;
 const i18n = useI18n();
+const naiveLocales = computed(() => {
+    if (i18n.locale.value === "zh-CN") return { locale: zhCN, dateLocale: dateZhCN };
+    if (i18n.locale.value === "zh-TW") return { locale: zhTW, dateLocale: dateZhTW };
+    return { locale: ruRU, dateLocale: dateRuRU };
+});
  
 const t = i18n.t;  // 在模板中使用
 const toast = useToast();

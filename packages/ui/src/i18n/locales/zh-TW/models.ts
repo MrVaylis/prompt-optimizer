@@ -327,7 +327,8 @@ const messages = {
       "successMessage": "DeepSeek 已啟用並自動選取，可以開始優化了",
       "apiKeyRequired": "請先輸入 DeepSeek API Key",
       "verifyFailed": "連線驗證失敗：{error}"
-    }
+    },
+    "loadFailed": "載入模型失敗"
   },
   "functionModel": {
     "introHint": "未單獨指定時，文字分析與評估預設複用目前優化模型；圖像反推與影片理解需在此指定支援多模態的模型。",

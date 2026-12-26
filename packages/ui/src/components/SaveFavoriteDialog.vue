@@ -29,23 +29,22 @@
               {{ t('favorites.dialog.saveTarget.update') }}
             </NButton>
           </NButtonGroup>
-          <NSelect
-            key="favorite-target"
-            v-if="targetMode === 'update'"
-            v-model:value="selectedFavoriteId"
-            :options="favoriteOptions"
-            :placeholder="t('favorites.dialog.saveTarget.targetPlaceholder')"
-            size="small"
-            filterable
-          />
-          <NAlert
-            key="missing-target"
-            v-if="targetMode === 'update' && !selectedFavorite"
-            type="warning"
-            :show-icon="false"
-          >
-            {{ t('favorites.dialog.saveTarget.targetMissing') }}
-          </NAlert>
+          <div v-if="targetMode === 'update'" key="update-controls" class="save-target-controls">
+            <NSelect
+              v-model:value="selectedFavoriteId"
+              :options="favoriteOptions"
+              :placeholder="t('favorites.dialog.saveTarget.targetPlaceholder')"
+              size="small"
+              filterable
+            />
+            <NAlert
+              v-if="!selectedFavorite"
+              type="warning"
+              :show-icon="false"
+            >
+              {{ t('favorites.dialog.saveTarget.targetMissing') }}
+            </NAlert>
+          </div>
         </NSpace>
       </template>
 
@@ -193,6 +192,11 @@ const handleSaved = (favoriteId: string) => {
 </script>
 
 <style scoped>
+.save-target-controls {
+  display: grid;
+  gap: 10px;
+}
+
 :global(.n-modal.save-favorite-dialog) {
   width: min(92vw, 1040px);
 }

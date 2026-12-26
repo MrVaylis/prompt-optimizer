@@ -14,7 +14,7 @@ function trackAnalyticsEvent(name, props) {
 const STORAGE_KEY = 'prompt-optimizer-site-locale'
 const THEME_STORAGE_KEY = 'prompt-optimizer-site-theme'
 const SPONSOR_BAR_DISMISSED_KEY = 'prompt-optimizer-sponsor-bar-dismissed'
-const SUPPORTED_LOCALES = ['zh-CN', 'en']
+const SUPPORTED_LOCALES = ['zh-CN', 'ru-RU']
 const THEME_MODES = ['system', 'dark', 'light']
 
 const translations = {
@@ -29,14 +29,17 @@ const translations = {
       docs: '文档',
       github: 'GitHub',
       githubLabel: '开源仓库',
+      githubStars: 'GitHub 星标',
+      navigationAria: '主导航',
+      mediaAria: '演示内容视图',
       themeAria: '切换主题模式',
       themeLabels: {
         system: '自动',
         dark: '深',
         light: '浅'
       },
-      locale: 'EN',
-      localeAria: '切换到英文',
+      locale: 'Русский',
+      localeAria: '切换到俄文',
       menuAria: '切换导航菜单'
     },
     hero: {
@@ -164,168 +167,167 @@ const translations = {
       closeAria: '关闭特别鸣谢提示条'
     }
   },
-  en: {
-    htmlLang: 'en',
-    title: 'Prompt Optimizer | Rewrite and test AI prompts',
-    description: 'An open-source tool to rewrite prompts with your own models, compare actual responses, and save prompts for reuse.',
-    brandAriaLabel: 'Prompt Optimizer website home',
+  'ru-RU': {
+    htmlLang: "ru-RU",
+    title: "Prompt Optimizer | Редактирование и проверка промптов для ИИ",
+    description: "Открытый инструмент для редактирования промптов с помощью собственных моделей, сравнения реальных ответов и сохранения промптов для повторного использования.",
+    brandAriaLabel: "Главная страница Prompt Optimizer",
     nav: {
-      product: 'Optimizer',
-      garden: 'Prompt Library',
-      docs: 'Docs',
-      github: 'GitHub',
-      githubLabel: 'Open-source repository',
-      themeAria: 'Switch theme mode',
+      product: "Оптимизатор",
+      garden: "Библиотека промптов",
+      docs: "Документация",
+      github: "GitHub",
+      githubLabel: "Репозиторий с открытым кодом",
+      githubStars: "Звёзды GitHub",
+      navigationAria: "Главная навигация",
+      mediaAria: "Вариант демонстрации",
+      themeAria: "Переключить тему",
       themeLabels: {
-        system: 'Auto',
-        dark: 'Dark',
-        light: 'Light'
+        system: "Авто",
+        dark: "Тёмная",
+        light: "Светлая"
       },
-      locale: '中文',
-      localeAria: 'Switch to Chinese',
-      menuAria: 'Toggle navigation menu'
+      locale: "中文",
+      localeAria: "Переключить на китайский",
+      menuAria: "Открыть или закрыть меню"
     },
     hero: {
-      title: 'Prompt Optimizer',
-      lead: 'Paste a prompt, rewrite it, and test both versions with the same model. See which answer fits your task better.',
-      primary: 'Open Optimizer',
-      secondary: 'Quick start',
-      guide: 'https://docs.always200.com/en/user/quick-start/',
-      setupNote: 'To get started, add an API key or connect to a running local model.',
-      visualTitle: '32s overview: Optimize → Same-model A/B → Arena → Image',
-      screenshotTitle: 'Edit on the left, compare answers on the right',
-      videoTab: '32s Demo Video',
-      screenshotTab: 'Workspace Screenshot',
-      videoSrc: '/videos/showcase-en.mp4',
-      videoPoster: '/videos/poster-en.jpg',
-      videoAriaLabel: 'Prompt Optimizer 32-second product showcase video',
-      screenshotLabel: 'Click to enlarge the workspace screenshot',
-      screenshotAlt: 'Prompt Optimizer workspace with answers before and after rewriting shown side by side',
-      screenshot: 'system-workspace-en.jpg'
+      title: "Prompt Optimizer",
+      lead: "Вставьте промпт, уточните его и проверьте обе версии на одной модели. Сравните, какой ответ лучше решает задачу.",
+      primary: "Открыть оптимизатор",
+      secondary: "Быстрый старт",
+      guide: "https://docs.always200.com/en/user/quick-start/",
+      setupNote: "Для начала укажите ключ API или подключите работающую локальную модель.",
+      visualTitle: "Обзор за 32 секунды: оптимизация → сравнение на одной модели → арена → изображение",
+      screenshotTitle: "Слева — редактирование, справа — сравнение ответов",
+      videoTab: "Демо за 32 с (англ.)",
+      screenshotTab: "Снимок рабочей области (англ.)",
+      videoSrc: "/videos/showcase-en.mp4",
+      videoPoster: "/videos/poster-en.jpg",
+      videoAriaLabel: "32-секундная демонстрация функций Prompt Optimizer на английском",
+      screenshotLabel: "Увеличить снимок рабочей области",
+      screenshotAlt: "Рабочая область Prompt Optimizer с ответами до и после изменения промпта рядом; снимок исходной английской версии",
+      screenshot: "system-workspace-en.jpg"
     },
     imagePreview: {
-      title: 'Screenshot preview',
-      hint: 'Click to enlarge',
-      actualSize: 'View actual size',
-      fit: 'Fit to window',
-      close: 'Close preview'
+      title: "Предпросмотр снимка",
+      hint: "Нажмите для увеличения",
+      actualSize: "Исходный размер",
+      fit: "По размеру окна",
+      close: "Закрыть предпросмотр"
     },
     workflow: {
-      title: 'How to improve a prompt',
+      title: "Как улучшить промпт",
       steps: [
         {
-          title: 'Start with a prompt',
-          body: 'Paste your own prompt or import one from a template, file, or Prompt Garden.'
+          title: "Введите промпт",
+          body: "Вставьте собственный промпт или импортируйте его из шаблона, файла либо Prompt Garden."
         },
         {
-          title: 'Clarify the instructions',
-          body: 'Use a model you choose to make the task, constraints, and output format more specific.'
+          title: "Уточните инструкции",
+          body: "Выберите модель, чтобы конкретнее сформулировать задачу, ограничения и формат вывода."
         },
         {
-          title: 'Compare responses',
-          body: 'Test both prompts with the same model to see whether the rewrite helped.'
+          title: "Сравните ответы",
+          body: "Проверьте оба промпта на одной модели, чтобы оценить пользу изменений."
         },
         {
-          title: 'Save the version you prefer',
-          body: 'Keep the prompt and its test examples in Favorites for next time.'
+          title: "Сохраните удачный вариант",
+          body: "Добавьте промпт и примеры проверки в избранное для дальнейшего использования."
         }
       ]
     },
     workspaces: {
-      title: 'Choose a workspace',
+      title: "Выберите рабочую область",
       items: [
         {
-          title: 'Single prompt',
-          body: 'Rewrite a system or user prompt to clarify its role, rules, and output format.'
+          title: "Один промпт",
+          body: "Уточняйте роль, правила и формат вывода в системном или пользовательском промпте."
         },
         {
-          title: 'Variable templates',
-          body: 'Test a reusable prompt with the real values you plan to swap in.'
+          title: "Шаблоны с переменными",
+          body: "Проверяйте многоразовый промпт с реальными значениями, которые собираетесь подставлять."
         },
         {
-          title: 'Multi-message context',
-          body: 'Test how system instructions, user messages, and conversation history affect the answer together.'
+          title: "Контекст диалога",
+          body: "Проверяйте, как системные инструкции, пользовательские сообщения и история диалога вместе влияют на ответ."
         },
         {
-          title: 'Image prompts',
-          body: 'Rewrite prompts and compare results for text-to-image, image-to-image, and multi-image tasks.'
+          title: "Промпты для изображений",
+          body: "Редактируйте промпты и сравнивайте результаты генерации по тексту, по изображению и по нескольким изображениям."
         }
       ]
     },
     arena: {
-      title: 'Compare models and settings in Arena',
-      lead: 'Give different models the same task, or compare one model at different settings, such as reasoning effort.',
-      screenshot: 'arena-comparison-en.jpg',
-      screenshotLabel: 'Click to enlarge the Arena screenshot',
-      screenshotAlt: 'Arena showing three models’ drawings of a mechanical whale side by side',
-      caption: 'Same HTML/SVG drawing task. From left to right: GPT-6.2 Astra, GPT-6.2 Sol, and DeepSeek Flash.',
-      guide: 'https://docs.always200.com/en/advanced/arena/',
-      action: 'Explore Arena'
+      title: "Сравнивайте модели и настройки на арене",
+      lead: "Давайте одинаковую задачу разным моделям или сравнивайте одну модель при разных настройках, например интенсивности рассуждений.",
+      screenshot: "arena-comparison-en.jpg",
+      screenshotLabel: "Увеличить снимок арены",
+      screenshotAlt: "Арена с тремя изображениями механического кита, созданными разными моделями; снимок исходной английской версии",
+      caption: "Одна задача по созданию HTML/SVG-иллюстрации. Слева направо: GPT-6.2 Astra, GPT-6.2 Sol и DeepSeek Flash.",
+      guide: "https://docs.always200.com/en/advanced/arena/",
+      action: "Подробнее об арене"
     },
     access: {
-      title: 'Ways to use Prompt Optimizer',
-      repository: 'GitHub repository',
-      mcp: 'MCP integration',
-      mcpGuide: 'https://docs.always200.com/en/user/mcp-server/',
-      dataNote: 'Settings, history, and favorites stay in your current environment by default. Model requests and remote backups go to the model service and storage you configure.',
+      title: "Как пользоваться Prompt Optimizer",
+      repository: "Репозиторий GitHub",
+      mcp: "Интеграция MCP",
+      mcpGuide: "https://docs.always200.com/en/user/mcp-server/",
+      dataNote: "Настройки, история и избранное по умолчанию остаются в текущей среде. Запросы к моделям и облачные копии отправляются в настроенные вами сервис модели и хранилище.",
       entries: [
         {
-          title: 'Web app',
-          body: 'Open the workspace in your browser.',
-          href: 'https://prompt.always200.com'
+          title: "Веб-приложение",
+          body: "Откройте рабочую область в браузере.",
+          href: "https://prompt.always200.com"
         },
         {
-          title: 'Desktop downloads',
-          body: 'Get installers and archives from Releases.',
-          href: 'https://github.com/linshenkx/prompt-optimizer/releases'
+          title: "Настольное приложение",
+          body: "Скачайте установщик или архив в разделе Releases.",
+          href: "https://github.com/linshenkx/prompt-optimizer/releases"
         },
         {
-          title: 'Chrome extension',
-          body: 'Install it from the Chrome Web Store.',
-          href: 'https://chromewebstore.google.com/detail/prompt-optimizer/cakkkhboolfnadechdlgdcnjammejlna'
+          title: "Расширение Chrome",
+          body: "Установите из интернет-магазина Chrome.",
+          href: "https://chromewebstore.google.com/detail/prompt-optimizer/cakkkhboolfnadechdlgdcnjammejlna"
         },
         {
-          title: 'Docker deployment',
-          body: 'Host your own instance.',
-          href: 'https://docs.always200.com/deployment/docker-basic/'
+          title: "Развёртывание в Docker",
+          body: "Запустите собственный экземпляр.",
+          href: "https://docs.always200.com/deployment/docker-basic/"
         }
       ]
     },
     footer: {
-      title: 'Prompt Optimizer',
-      body: 'Bring prompt optimization back to real outputs.',
-      product: 'Product',
-      docs: 'Docs',
-      github: 'GitHub'
+      title: "Prompt Optimizer",
+      body: "Оценивайте оптимизацию промптов по реальным результатам.",
+      product: "Продукт",
+      docs: "Документация",
+      github: "GitHub"
     },
     sponsor: {
-      label: 'Special Thanks',
-      text: 'Worldpane (AI Live Wallpaper) — interactive desktop wallpapers for Windows & macOS.',
-      linkText: 'worldpane.com ↗',
-      url: 'https://worldpane.com/?utm_source=po_site&utm_medium=site&utm_campaign=prompt-optimizer',
-      popoverTitle: 'Worldpane (AI Live Wallpaper)',
-      popoverMeta: 'Windows & macOS',
-      popoverBody: 'Click and play with objects right on your desktop, or turn prompts, web art, and mini-games into wallpapers (BYOK, local models, or optional Store credits). Dozens free.',
-      imageAlt: 'Worldpane interactive desktop wallpaper demo',
-      closeAria: 'Dismiss sponsor notice'
+      label: "Особая благодарность",
+      text: "Worldpane — интерактивные обои с ИИ для Windows и macOS.",
+      linkText: "worldpane.com ↗",
+      url: "https://worldpane.com/?utm_source=po_site&utm_medium=site&utm_campaign=prompt-optimizer",
+      popoverTitle: "Worldpane — живые обои с ИИ",
+      popoverMeta: "Windows и macOS",
+      popoverBody: "Взаимодействуйте с объектами рабочего стола или превращайте промпты, веб-арт и мини-игры в обои. Поддерживаются свои ключи API, локальные модели и баллы магазина по желанию. Десятки бесплатных вариантов.",
+      imageAlt: "Демонстрация интерактивных обоев Worldpane",
+      closeAria: "Закрыть сообщение о спонсоре"
     }
   }
 }
 
 function normalizeLocale(locale) {
-  if (!locale) return 'zh-CN'
-  if (locale.startsWith('zh')) return 'zh-CN'
-  return 'en'
+  if (typeof locale === 'string' && locale.toLowerCase().startsWith('zh')) return 'zh-CN'
+  return 'ru-RU'
 }
 
 function getInitialLocale() {
   const storedLocale = window.localStorage.getItem(STORAGE_KEY)
-  if (storedLocale && SUPPORTED_LOCALES.includes(storedLocale)) {
-    return storedLocale
-  }
-
-  const browserLocale = normalizeLocale(navigator.language || navigator.languages?.[0] || 'zh-CN')
-  return SUPPORTED_LOCALES.includes(browserLocale) ? browserLocale : 'zh-CN'
+  const locale = normalizeLocale(storedLocale)
+  if (storedLocale && storedLocale !== locale) window.localStorage.setItem(STORAGE_KEY, locale)
+  return SUPPORTED_LOCALES.includes(locale) ? locale : 'ru-RU'
 }
 
 function normalizeThemeMode(themeMode) {
@@ -404,7 +406,7 @@ function renderGithubPill(copy) {
       <img
         class="github-pill__badge"
         src="https://img.shields.io/github/stars/linshenkx/prompt-optimizer?style=flat&label=stars&color=2563eb&labelColor=f8fbff&logo=github&logoColor=0f172a"
-        alt="GitHub stars"
+        alt="${copy.nav.githubStars}"
       />
     </a>
   `
@@ -514,7 +516,7 @@ function renderApp(locale, themeMode) {
           <span></span>
           <span></span>
         </button>
-        <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <nav class="site-nav" id="site-nav" aria-label="${copy.nav.navigationAria}">
           ${renderNav(copy, themeMode)}
         </nav>
       </header>
@@ -538,7 +540,7 @@ function renderApp(locale, themeMode) {
                   ? `<p class="hero-visual__meta" id="hero-screenshot-caption">${copy.hero.screenshotTitle}<span class="screenshot-hint" aria-hidden="true">${copy.imagePreview.hint}</span></p>`
                   : ''
               }
-              <div class="hero-media-switch" role="tablist" aria-label="Hero media view">
+              <div class="hero-media-switch" role="tablist" aria-label="${copy.nav.mediaAria}">
                 <button
                   type="button"
                   role="tab"
@@ -711,7 +713,7 @@ function bindInteractions(locale, themeMode) {
 
   document.querySelectorAll('[data-locale-toggle="true"]').forEach((button) => {
     button.addEventListener('click', () => {
-      const nextLocale = locale === 'zh-CN' ? 'en' : 'zh-CN'
+      const nextLocale = locale === 'zh-CN' ? 'ru-RU' : 'zh-CN'
       window.localStorage.setItem(STORAGE_KEY, nextLocale)
       currentLocale = nextLocale
       renderApp(currentLocale, currentThemeMode)
@@ -737,7 +739,7 @@ function bindInteractions(locale, themeMode) {
     })
   })
 
-  const analyticsLocale = locale === 'en' ? 'en' : 'zh'
+  const analyticsLocale = locale === 'ru-RU' ? 'ru' : 'zh'
 
   document.querySelectorAll('[data-hero-cta]').forEach((link) => {
     link.addEventListener('click', () => {

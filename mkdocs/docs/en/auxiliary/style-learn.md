@@ -1,71 +1,71 @@
-# Style Learning
+# Изучение стиля
 
-The Style Learning feature can extract style, composition, and color characteristics from reference images while preserving your current prompt's subject content.
+Функция «Обучение стилю» может извлекать стиль, композицию и цветовые характеристики из эталонных изображений, сохраняя при этом содержание предмета вашей текущей инструкции.
 
-## When to Use
+## Когда использовать
 
-- Already have a prompt subject and want to learn a specific style from a reference image
-- Want to preserve the prompt's core content while only changing visual style
-- Need to learn unified style characteristics from multiple reference images
+- У вас уже есть предмет инструкции и вы хотите изучить определенный стиль из справочного изображения.
+- Вы хотите сохранить основной контент инструкции, изменяя только визуальный стиль.
+- Необходимо изучить унифицированные характеристики стиля из нескольких эталонных изображений
 
-## How to Use
+## Как пользоваться
 
-### Steps
+### Порядок действий
 
-1. Enter the Text-to-Image workspace
-2. First enter what you want to draw (prompt subject)
-3. Upload a reference image (click the "Reference Image" button)
-4. Select **Style Learning** mode
-5. Click start processing
-6. AI analyzes the reference image style and generates a stylized prompt
-7. Preview the generated results
-8. Click **Apply to Current Prompt**
+1. Введите рабочее пространство Text-to-Image
+2. Сначала введите то, что вы хотите нарисовать (предмет инструкции)
+3. Загрузите справочное изображение (нажмите кнопку «Справочное изображение»)
+4. Выберите режим **Style Learning**
+5. Нажмите, чтобы начать обработку
+6. AI анализирует стиль эталонного изображения и генерирует стилизованную инструкцию
+7. Просмотреть сгенерированные результаты
+8. Нажмите **Применить текущую инструкцию**
 
-### Prerequisites
+### Перед началом
 
-- Must first enter prompt subject content
-- Prompt cannot be empty
-- Reference image clarity must be sufficient
+- Для начала необходимо ввести предметный контент
+- Инструкция не может быть пустой
+- Четкость изображения должна быть достаточной
 
-### Interface Description
+### Элементы интерфейса
 
-- **Reference Image Area**: Displays the uploaded reference image thumbnail
-- **Generated Prompt**: Preserved subject + style-learned prompt
-- **Extracted Variables**: Style-related variables extracted from the image
-- **Apply Button**: Writes results to the current workspace
+- **Reference Image Area**: Отображает загруженный эскиз ссылочного изображения
+- **Созданная инструкция**: Сохраненный предмет + инструкция по стилю
+- **Извлеченные переменные**: переменные, связанные со стилем, извлеченные из изображения
+- **Применить кнопку**: записывает результаты в текущее рабочее пространство
 
-## How It Works
+## Как это работает
 
-### Analysis Process
+### Как проходит анализ
 
-AI analyzes the reference image's:
+AI анализирует исходное изображение:
 
-- Color matching and tone
-- Composition method and perspective
-- Lighting effects and atmosphere
-- Artistic style and techniques
+- Подбор цвета и тон
+- Метод композиции и перспектива
+- Световые эффекты и атмосфера
+- Художественный стиль и техники
 
-But does not change:
+Но не меняется:
 
-- Prompt's subject content
-- Core descriptions and key elements
+- тематическое содержание инструкции
+- Основные описания и ключевые элементы
 
-### Output
+### Результат
 
-After analysis, it generates:
+После анализа он генерирует:
 
-- **Stylized Prompt**: Subject content + learned style characteristics
-- **Style Variables**: Style parameters extracted from the image (e.g., tone, composition, style)
+- **Стилизованная инструкция**: содержание темы + изученные характеристики стиля
+- **Стильные переменные**: Параметры стиля, извлеченные из изображения (например, тон, композиция, стиль)
 
-### Variable Processing
+### Обработка переменных
 
-- Extracted variables focus on style characteristics
-- Variable names are semantic (e.g., "tone", "composition", "style")
-- You can modify variable values to adjust style intensity
+- Извлеченные переменные фокусируются на характеристиках стиля.
+- Переменные названия семантические (например, «тон», «композиция», «стиль»).
+- Вы можете изменять переменные значения для корректировки интенсивности стиля.
 
-## Use Cases
+## Примеры использования
 
-### Case 1: Learn Color Style
+### Пример 1. Изучение цветовой палитры
 
 ```
 Original prompt:
@@ -84,7 +84,7 @@ Extracted variables:
 - Style: Photography
 ```
 
-### Case 2: Learn Composition Method
+### Пример 2. Анализ композиции
 
 ```
 Original prompt:
@@ -104,7 +104,7 @@ Extracted variables:
 - Style: Landscape photography
 ```
 
-### Case 3: Learn Artistic Style
+### Пример 3. Изучение художественного стиля
 
 ```
 Original prompt:
@@ -123,42 +123,42 @@ Extracted variables:
 - Lines: Decorative
 ```
 
-## Difference from Replicate
+## Отличие от воссоздания изображения
 
-| Feature | Style Learning | Replicate |
+| Особенность | Изучение стиля | дублировать |
 |---------|---------------|-----------|
-| Current prompt | Preserves subject | Ignores |
-| Analysis focus | Only style, composition, color | Overall style and content |
-| Use case | Learning style on existing prompt | Starting from scratch |
+| Текущая инструкция | Сохраняет субъект | Игнорировать |
+| Фокус анализа | Только стиль, композиция, цвет | Общий стиль и контент |
+| Случай использования | Стиль обучения по существующим инструкциям | Начинать с нуля |
 
-## Common Questions
+## Частые вопросы
 
-### Why must I input content first?
+### Зачем сначала вводить исходный текст?
 
-The core of style learning is "preserve subject, learn style." Without subject content, it cannot determine what needs to be preserved and what needs to be learned.
+Ядро обучения стилю — «сохраняй предмет, учись стилю».Без предметного содержания оно не может определить, что нужно сохранить и чему нужно научиться.
 
-### What if the learned style is not distinctive enough?
+### Что делать, если у результата нет выразительных признаков исходного стиля?
 
-- Check if the reference image's style characteristics are distinct
-- Try adjusting the extracted variable values
-- Use a more stylized reference image
+- Проверьте, отличаются ли характеристики стиля эталонного изображения
+- Попробуйте отрегулировать извлеченные переменные значения
+- Используйте более стилизованное справочное изображение
 
-### Can I learn styles from multiple reference images at once?
+### Можно ли изучить стиль сразу нескольких референсов?
 
-The current version only supports uploading one reference image at a time. If you need to blend multiple styles, you can:
+Текущая версия поддерживает только загрузку одного эталонного изображения за раз. Если вам нужно смешать несколько стилей, вы можете:
 
-1. First learn the style from the first reference image
-2. Apply to the prompt
-3. Then upload the second reference image to continue learning
+1. Сначала узнайте стиль из первого справочного изображения.
+2. Применять к инструкции
+3. Затем загрузите второе эталонное изображение, чтобы продолжить обучение.
 
-### How to further optimize after learning?
+### Как доработать результат после изучения стиля?
 
-- After applying to current prompt, you can continue using the optimization feature
-- Adjust variable values to fine-tune style intensity
-- Use the testing feature to verify the result
+- После подачи заявки на текущую инструкцию вы можете продолжить использование функции оптимизации.
+- Настройка переменных значений для точной настройки интенсивности стиля
+- Используйте функцию тестирования для проверки результата
 
-## Related Pages
+## См. также
 
-- [Text-to-Image Workspace](../image/text2image-workspace.md)
+- [Рабочее пространство в формате «текст-изображение»](../image/text2image-workspace.md)
 - [Replicate](replicate.md)
 - [Smart Variable Fill](smart-fill.md)

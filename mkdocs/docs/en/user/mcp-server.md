@@ -1,17 +1,17 @@
-# MCP Integration
+# Интеграция MCP
 
-With Prompt Optimizer's redesigned **MCP (Model Context Protocol)** server, AI clients such as Claude Desktop, Codex, and Cursor can connect directly to your existing **desktop or web workspace**—reusing your configured models, favorites, history, templates, and variables with no duplicate API keys—to optimize prompts, run same-model A/B comparisons, evaluate outputs, and save the final version.
+С обновленным сервером Prompt Optimizer **MCP (Model Context Protocol)** клиенты AI, такие как Claude Desktop, Codex и Cursor, могут напрямую подключаться к существующему рабочему столу **или веб-рабочему пространству** - повторно используя настроенные модели, фавориты, историю, шаблоны и переменные без дубликатов API ключей - для оптимизации инструкций, запуска сравнений с той же моделью A/B, оценки результатов и сохранения окончательной версии.
 
-> Example request to your assistant:
+> Пример обращения к Вашему помощнику:
 >
-> "Optimize this prompt: 'Turn my work notes into a weekly report.' Test both the original and optimized prompts on the same model using these notes: 'Fixed login timeout on Monday, shipped Wednesday, got two user reports Friday.' Show both outputs side by side and save the run to history."
+> Оптимизируйте эту инструкцию: «Включите мои рабочие заметки в еженедельный отчет.» Проверьте как оригинальные, так и оптимизированные инструкции на одной и той же модели, используя эти заметки: «Зафиксированный тайм-аут входа в понедельник, отправленный в среду, получил два пользовательских отчета в пятницу».
 
-!!! info "Version & Runtime"
-    The redesigned MCP server (`@prompt-optimizer/mcp-server`, versioned in lockstep with the main app starting at `v2.18.0`) requires **Node.js 24, 25, or 26**. If you still use the legacy Docker `/mcp` endpoint, see [Legacy Docker Streamable HTTP (Compatibility Only)](#legacy-docker-mcp) below.
+!!! info "Версия и среда выполнения"
+    Перепроектированный сервер MCP (`@prompt-optimizer/mcp-server`, в версии с блокировкой с основным приложением, начинающимся с `v2.18.0`) требует **Node.js 24, 25 или 26**. Если вы все еще используете унаследованную конечную точку Docker `/mcp`, см. [Наследие Docker Потоковое HTTP (Только совместимость)](#legacy-docker-mcp) ниже.
 
-## Quick Setup (`stdio`)
+## Быстрая настройка (`stdio`)
 
-Add a `stdio` MCP server entry in your AI client (Claude Desktop, Cursor, etc.):
+Добавьте запись сервера `stdio` MCP в клиенте AI (Claude Настольный компьютер, курсор и т.д.):
 
 ```json
 {
@@ -24,86 +24,86 @@ Add a `stdio` MCP server entry in your AI client (Claude Desktop, Cursor, etc.):
 }
 ```
 
-Or use the launch command directly in CLI clients such as Codex:
+Или используйте команду запуска непосредственно в клиентах CLI, таких как Codex:
 
 ```bash
 npx -y @prompt-optimizer/mcp-server
 ```
 
-- If your client separates command and arguments, set command to `npx` (`npx.cmd` on Windows if needed) and arguments to `-y` and `@prompt-optimizer/mcp-server`.
-- You can append optional data source flags (`--desktop-profile` or `--product-url`) at the end of the arguments.
+- Если клиент разделяет команду и аргументы, установите команду на `npx` (`npx.cmd` на Windows, если это необходимо) и аргументы на `-y` и `@prompt-optimizer/mcp-server`.
+- В конце аргументов можно добавить дополнительные флаги источников данных (`--desktop-profile` или `--product-url`).
 
-## Choose Your Data Source: Desktop or Web
+## Выбор источника данных: настольное приложение или браузер
 
-Instead of re-entering API keys in environment variables, the MCP server reuses the models and data already stored in your Prompt Optimizer app.
+Вместо повторного ввода ключей API в переменные среды сервер MCP повторно использует модели и данные, уже сохраненные в вашем приложении Prompt Optimizer.
 
-### Option 1: Desktop Profile (Default)
+### Вариант 1. Профиль настольного приложения (по умолчанию)
 
-- With no extra flags, MCP uses the local desktop app's existing SQLite profile.
-- **Optimization, testing, evaluation, and saving work even when the desktop app is closed.** Keep the Windows desktop app open only when reading/writing the desktop image library or importing/exporting full ZIP backups.
-- To point to one or more initialized desktop profile directories explicitly, append:
+- Без дополнительных флагов MCP использует существующий профиль локального настольного приложения SQLite.
+- **Оптимизация, тестирование, оценка и сохранение работы даже при закрытии настольного приложения.** Держите настольное приложение Windows открытым только при reading/writing библиотеке изображений рабочего стола или importing/exporting полном ZIP резервном копировании.
+- Чтобы указать один или несколько инициализированных каталогов профилей рабочего стола явно, приложите:
 
 ```text
 --desktop-profile=<absolute-directory-path>
 ```
 
-As long as the directory contains an initialized desktop profile, MCP can use its models, favorites, and history even if the desktop app is not installed.
+Пока каталог содержит инициализированный профиль рабочего стола, MCP может использовать свои модели, фавориты и историю, даже если настольное приложение не установлено.
 
-### Option 2: Web Workspace (Online or Self-Hosted)
+### Вариант 2. Веб-версия (онлайн или на собственном сервере)
 
-The web app stores models, favorites, and history in your browser profile's IndexedDB. **Even at the same URL, Chrome "Work", Chrome "Personal", and Edge each keep separate data.** Within a single browser profile, storage is scoped by protocol, host, and port.
+В веб-приложении хранятся модели, фавориты и история в профиле вашего браузера IndexedDB. **Даже при одинаковых URL, Chrome «Работа», Chrome «Личный» и Edge каждый сохраняет отдельные данные.** В одном профиле браузера хранилище ограничено протоколом, хостом и портом.
 
-1. Give your assistant the full Prompt Optimizer URL you use (`https://prompt.always200.com` or your self-hosted URL), or set it as the default source by appending:
+1. Дайте своему помощнику полный Prompt Optimizer URL, который вы используете (`https://prompt.always200.com` или ваш собственный хостинг URL), или установите его в качестве источника по умолчанию, добавив:
 
     ```text
     --product-url=https://prompt.always200.com
     ```
 
-2. On first connection, open the one-time authorization link from your assistant on the same machine, using the **exact browser and profile** that holds your data.
-3. Verify the site and permissions, optionally assign a friendly label (such as "Chrome Work"), and click **Allow Connection**.
-4. **Keep the authorized tab open** while reading, writing, or running models. Click disconnect or close the tab to revoke access; next time, ask the assistant for that source by name and open a fresh authorization link in the same browser profile.
+2. При первом подключении откройте одноразовую ссылку авторизации от вашего помощника на той же машине, используя **точный браузер и профиль**, который содержит ваши данные.
+3. Проверьте сайт и разрешения, необязательно назначьте дружественную этикетку (например, «Chrome Работа») и нажмите **Разрешить подключение**.
+4. **Держите авторизованную вкладку открытой** при чтении, написании или запуске моделей. Нажмите отключить или закрыть вкладку, чтобы отозвать доступ; в следующий раз попросите помощника для этого источника по имени и откройте свежую ссылку авторизации в том же профиле браузера.
 
-!!! tip "Web bridge notes"
-    - Authorization connects the web page to a local loopback bridge (`ws://127.0.0.1:<port>/bridge`). If your browser prompts for local network access, verify the origin and allow it. For self-hosted deployments with a custom CSP, make sure `connect-src` allows local loopback WebSockets.
-    - Read/write and profile isolation are verified on Windows with Chrome, Edge, and Firefox; equivalent real-device verification on macOS (including Safari) and Linux is still pending.
+!!! tip "Особенности подключения веб-версии"
+    - Авторизация подключает веб-страницу к локальному мосту обратной связи (`ws://127.0.0.1:<port>/bridge`). Если ваши инструкции браузера для доступа к локальной сети проверяют происхождение и разрешают его. Для самостоятельно размещенных развертываний с пользовательским CSP, убедитесь, что `connect-src` позволяет локальную обратную связь WebSockets.
+    - Read/write и изоляция профиля проверяются на Windows с Chrome, Edge и Firefox; эквивалентная проверка реального устройства на macOS (включая Safari) и Linux все еще находится на рассмотрении.
 
-## What You Can Do via MCP
+## Что можно делать через MCP
 
-| Workflow | Capabilities |
+| Рабочий процесс | Возможности |
 | --- | --- |
-| **Optimize & Iterate** | Refine system prompts, user prompts, and multi-message contexts, or iterate with feedback using your saved models and templates |
-| **Side-by-Side Comparison** | Run 2–4 candidates in one `test-batch` call—compare prompt versions on the same model or compare multiple models on the same prompt—and run evaluations |
-| **Reuse & Save Assets** | Select exact favorite versions, manage templates, variables, and multi-message contexts, and explicitly save results back to History or Favorites |
-| **Multimodal Tasks** | Reuse configured image and video models for image generation/understanding, video understanding/generation, and image library management |
-| **Safety Boundaries** | API keys and auth headers are masked on config reads; only existing saved model configs can execute; writes enforce optimistic revision checks |
+| **Оптимизация и итерация** | Уточните системные инструкции, пользовательские инструкции и контексты с несколькими сообщениями или итерируйте с обратной связью, используя сохраненные модели и шаблоны. |
+| **Side-by-Side Сравнение** | 2-4 кандидата в одном `test-batch` вызов — сравните версии инструкций на одной и той же модели или сравните несколько моделей на одной и той же инструкции — и запустите оценки |
+| **Повторное использование и сохранение активов** | Выберите точные любимые версии, управляйте шаблонами, переменными и контекстами с несколькими сообщениями и явно сохраняйте результаты обратно в Историю или Любимые. |
+| **Мультимодальные задачи** | Повторное использование сконфигурированных моделей изображений и видео для изображения generation/understanding, видео understanding/generation и управления библиотекой изображений |
+| **Границы безопасности** | API ключи и заголовки auth маскируются на считываниях конфигураций; могут выполняться только существующие сохраненные конфигурации моделей; пишется для обеспечения оптимистичных проверок ревизии |
 
-??? info "Advanced Reference: MCP Tool Catalog"
-    Clients can call `po_catalog` after connecting to inspect all domains, positional arguments, and `runContracts`:
+??? info "Расширенная справка: каталог инструментов MCP"
+    Клиенты могут позвонить по телефону `po_catalog` после подключения для проверки всех доменов, позиционных аргументов и `runContracts`:
 
-    | Tool | Purpose |
+    | Инструмент | Цель |
     | --- | --- |
-    | `po_catalog` | Lists all supported product domains, operations, argument positions, and async run contracts |
-    | `po_sources_list` / `po_sources_open` / `po_sources_close` / `po_sources_authorize` | Discover, open, close, and authorize desktop or browser data sources |
-    | `po_query` / `po_mutate` | Read and write product domains (`favorites`, `assets`, `templates`, `models`, `imageModels`, `videoModels`, `providers`, `contexts`, `history`, `variables`, `workspaces`, `settings`, `data`) with `expectedRevision` and `requestKey` |
-    | `po_runs_start` / `po_runs_get` / `po_runs_list` / `po_runs_cancel` | Start and poll async runs (`optimize`, `iterate`, `optimize-message`, `test`, `test-conversation`, `test-batch`, `evaluate`, `extract-variables`, `generate-variable-values`, `model-list`, `model-test`, `image`, `image-understand`, `video`, `video-understand`, etc.) |
-    | `po_runs_save` / `po_runs_delete` | Archive run results to the active profile or save optimization/iteration runs directly to product History (`target: "history"`) |
-    | `po_resources` / `po_data_export_file` | Manage stored images, full ZIP resource packages, and full JSON exports |
+    | `po_catalog` | Перечислите все поддерживаемые домены продуктов, операции, позиции аргументов и контракты на запуск Async |
+    | `po_sources_list` / `po_sources_open` / `po_sources_close` / `po_sources_authorize` | Откройте, закройте и авторизуйте настольные или браузерные источники данных |
+    | `po_query` / `po_mutate` | Чтение и запись доменов продуктов ()`favorites`, `assets`, `templates`, `models`, `imageModels`, `videoModels`, `providers`, `contexts`, `history`, `variables`, `workspaces`, `settings`, `data`) с `expectedRevision` и `requestKey` |
+    | `po_runs_start` / `po_runs_get` / `po_runs_list` / `po_runs_cancel` | Запуск и опрос асинхронизированы ()`optimize`, `iterate`, `optimize-message`, `test`, `test-conversation`, `test-batch`, `evaluate`, `extract-variables`, `generate-variable-values`, `model-list`, `model-test`, `image`, `image-understand`, `video`, `video-understand`и т.д. |
+    | `po_runs_save` / `po_runs_delete` | Archive run results to the active profile or save optimization/iteration runs directly to product History (недоступная ссылка).`target: "history"`) |
+    | `po_resources` / `po_data_export_file` | Управляйте сохраненными изображениями, полными ZIP пакетами ресурсов и полным экспортом JSON |
 
-## Troubleshooting
+## Устранение неполадок
 
-- **Node.js version error**: Make sure `node -v` is **24, 25, or 26**.
-- **No enabled models found**: MCP only executes models already enabled in your desktop or authorized web profile. Set up and test at least one model in [Model Connections](../basic/models.md) first.
-- **Web source shows `offline`**: The authorized browser tab was closed or the MCP process restarted. Ask your assistant to generate a new authorization link and open it in the original browser profile.
-- **`DESKTOP_STATE_IN_USE` on workspace/settings writes**: The desktop window is open. Close the desktop app before writing workspace/settings state directly so unsaved UI edits are not overwritten.
+- **Node.js ошибка версии**: Убедитесь, что `node -v` **24, 25 или 26**.
+- **Нет включенных моделей**: MCP выполняет только модели, уже включенные в вашем рабочем столе или авторизованном веб-профиле. Сначала настройте и протестируйте хотя бы одну модель в [Подключения к моделям](../basic/models.md).
+- **Источник веб-страницы показывает `offline`**: Закрыта авторизованная вкладка браузера или перезапущен процесс MCP.Попросите своего помощника создать новую ссылку авторизации и открыть ее в исходном профиле браузера.
+- **`DESKTOP_STATE_IN_USE` на workspace/settings пишет**: Окно рабочего стола открыто. Закройте настольное приложение перед написанием workspace/settings прямо, чтобы несохраненные UI правки не были перезаписаны.
 
 ---
 
-## Legacy Docker Streamable HTTP (Compatibility Only) {#legacy-docker-mcp}
+## Устаревший транспорт Docker Streamable HTTP (для совместимости) {#legacy-docker-mcp}
 
-!!! note "Legacy notice"
-    The `/mcp` Streamable HTTP endpoint bundled inside the Docker image is the legacy architecture. It only exposes 3 static optimization tools and requires configuring model API keys via container environment variables. **No new features are added to this endpoint; it is kept for backwards compatibility only.** For new setups, use the redesigned `stdio` MCP server above.
+!!! note "О прежней версии"
+    Конечная точка `/mcp` Streamable HTTP в комплекте с изображением Docker представляет собой унаследованную архитектуру. Она предоставляет только 3 статических инструмента оптимизации и требует настройки ключей модели API через переменные среды контейнера. **Никакие новые функции не добавляются к этой конечной точке; она сохраняется только для обратной совместимости.** Для новых настроек используйте переработанный сервер `stdio` MCP выше.
 
-If an existing workflow relies on Docker `/mcp`:
+Если существующий рабочий процесс опирается на Docker `/mcp`:
 
 ```bash
 docker run -d -p 8081:80 \
@@ -113,13 +113,13 @@ docker run -d -p 8081:80 \
   linshen/prompt-optimizer
 ```
 
-- **MCP Endpoint**: `http://localhost:8081/mcp` (select **Streamable HTTP** in your client; Nginx automatically bypasses `ACCESS_PASSWORD` Basic Auth for `/mcp`)
-- **Exposed Tools**: `optimize-user-prompt`, `optimize-system-prompt`, `iterate-prompt`
-- **Verification**: Use `npx @modelcontextprotocol/inspector` with **Streamable HTTP** (`curl /mcp` only tests routing, not MCP protocol handshakes)
+- **MCP Конечная точка**: `http://localhost:8081/mcp` (выберите **Система HTTP** в вашем клиенте; Nginx автоматически обходит `ACCESS_PASSWORD` Базовый аут для `/mcp`)
+- **Обнаженные инструменты**: `optimize-user-prompt`, `optimize-system-prompt`, `iterate-prompt`
+- **Verification**: Используйте `npx @modelcontextprotocol/inspector` с **Streamable HTTP** (`curl /mcp` только тесты маршрутизации, а не MCP рукопожатия протокола)
 
-## Related Pages
+## См. также
 
-- [Quick Start](quick-start.md)
-- [Model Connections](../basic/models.md)
-- [Basic Docker Deployment](../deployment/docker-basic.md)
-- [Connection Issues](../help/connection-issues.md)
+- [Быстрый старт](quick-start.md)
+- [Модельные подключения](../basic/models.md)
+- [Базовый Docker Развертывание](../deployment/docker-basic.md)
+- [Проблемы связи](../help/connection-issues.md)

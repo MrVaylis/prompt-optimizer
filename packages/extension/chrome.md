@@ -6,11 +6,11 @@
 
 ### 插件名称
 - **中文**：提示词优化器
-- **英文**：Prompt Optimizer
+- **俄文**：Prompt Optimizer
 
 ### 插件简短描述（132字符以内）
 - **中文**：智能提示词增强工具：一键优化、改进提示词质量，提升AI回复准确度。多模型支持(OpenAI/Gemini/DeepSeek)，纯客户端处理确保数据安全，无需中间服务器。
-- **英文**：Smart prompt enhancement tool: One-click optimization to improve prompt quality and AI response accuracy. Multi-model support (OpenAI/Gemini/DeepSeek), client-side processing for data security, no intermediary servers.
+- **俄文**：Оптимизируйте промпты одним нажатием, чтобы получать более точные ответы. Поддерживаются OpenAI, Gemini и DeepSeek; данные обрабатываются в браузере без промежуточного сервера.
 
 ### 版本号
 1.0.0
@@ -61,46 +61,46 @@
 **注意事项：**
 虽然本扩展是纯客户端应用，但优化提示词的功能需要调用第三方AI服务提供商的API。这些API调用直接从您的浏览器发起，不经过我们的服务器，但会将您的提示词内容发送到相应的AI服务提供商（如OpenAI、Google等）。
 
-### 英文详细描述
-Prompt Optimizer is a Chrome extension designed to enhance your AI conversation experience, allowing you to easily optimize prompts for more accurate AI responses. As a pure client-side application, it operates without any proprietary servers, with all data storage and processing done locally in your browser, only directly calling AI service providers' APIs from your browser when optimizing prompts.
+### 俄文详细描述
+Prompt Optimizer - это расширение Chrome, предназначенное для улучшения вашего опыта общения AI, позволяющее легко оптимизировать инструкции для более точных ответов AI. Как чистое клиентское приложение, оно работает без каких-либо проприетарных серверов, при этом все хранение и обработка данных выполняются локально в вашем браузере, только напрямую вызывая AI поставщиков услуг APIs из вашего браузера при оптимизации инструкций.
 
-**Core Features:**
+**Основные характеристики:**
 
-✅ **One-Click Optimization** - Select text on any webpage and optimize prompts with a right-click
-✅ **Pure Client-Side Architecture** - No proprietary servers, all data storage and processing done locally
-✅ **Direct API Calls** - Optimization requests sent directly from your browser to AI service providers, without passing through intermediate servers
-✅ **Multi-Model Support** - Integrated with OpenAI, Gemini, DeepSeek and other mainstream AI models
-✅ **Personalized Configuration** - Customize API keys and model parameters for complete control
-✅ **Local Storage** - Securely store history and settings to protect your privacy
-✅ **Easy Operation** - Clean and intuitive interface with smooth workflow
-✅ **Security** - Encrypted storage of API keys ensuring data security
+✅ **Оптимизация одним кликом** - Выберите текст на любой веб-странице и оптимизируйте инструкции правым кликом
+**Чистая клиентоориентированная архитектура** - нет проприетарных серверов, все хранение и обработка данных выполняется локально
+**Прямые вызовы API** - запросы на оптимизацию, отправляемые непосредственно из вашего браузера поставщикам услуг AI, без прохождения через промежуточные серверы
+Поддержка мультимодели **** - Интегрированная с моделями OpenAI, Gemini, DeepSeek и другими основными моделями AI
+**Персонализированная конфигурация** - Настройка API ключей и параметров модели для полного управления
+**Local Storage** - Безопасное хранение истории и настроек для защиты вашей конфиденциальности
+**Простая операция** - чистый и интуитивно понятный интерфейс с плавным рабочим процессом
+**Безопасность** - Зашифрованное хранение ключей API, обеспечивающее безопасность данных
 
-**Use Cases:**
+**Случаи использования:**
 
-- Optimize prompts for ChatGPT, Claude and other AI platforms
-- Improve search prompts for Google Gemini and Microsoft Copilot
-- Enhance AI content generation quality
-- Adjust AI code generation instructions
-- Optimize AI image generation prompts
+- Оптимизируйте инструкции для ChatGPT, Claude и других платформ AI
+- Улучшение инструкций поиска для Google Gemini и Microsoft Copilot
+- Улучшение качества генерации контента AI
+- Настройка инструкций по генерации кода AI
+- Оптимизируйте инструкции по генерации изображений AI
 
-**How to Use:**
+**Как использовать:**
 
-1. Select the prompt text you want to optimize on any webpage
-2. Right-click and select "Prompt Optimizer"
-3. View the optimized result in the popup window
-4. Copy the optimized prompt with one click
+1. Выберите текст инструкции, который вы хотите оптимизировать на любой веб-странице
+2. Нажмите правой кнопкой мыши и выберите «Prompt Optimizer»
+3. Посмотреть оптимизированный результат в всплывающем окне
+4. Скопировать оптимизированную инструкцию одним щелчком мыши
 
-**Privacy & Security:**
+**Конфиденциальность и безопасность:**
 
-- Pure client-side app with no proprietary servers collecting data
-- All AI model calls made directly from your browser to AI service providers
-- All API keys are encrypted and stored locally
-- No personal information is collected
-- No tracking of user behavior or browsing history
-- Open-source project with transparent code
+- Чистое клиентское приложение без собственных серверов, собирающих данные
+- Все вызовы модели AI, сделанные непосредственно из вашего браузера поставщикам услуг AI
+- Все клавиши API шифруются и хранятся локально.
+- Никакая личная информация не собирается
+- Отсутствие отслеживания поведения пользователя или истории просмотров
+- Открытый проект с прозрачным кодом
 
-**Important Note:**
-While this extension is a pure client-side application, the prompt optimization feature requires calling third-party AI service providers' APIs. These API calls are made directly from your browser without passing through our servers, but they will send your prompt content to the respective AI service provider (such as OpenAI, Google, etc.).
+**Важное примечание:**
+Хотя это расширение является чистым приложением на стороне клиента, функция оптимизации инструкций требует вызова сторонних поставщиков услуг AI APIs. Эти вызовы API выполняются непосредственно из вашего браузера без прохождения через наши серверы, но они будут отправлять ваш контент инструкций соответствующему поставщику услуг AI (например, OpenAI, Google и т. Д.).
 
 ## 分类和标签
 
@@ -113,7 +113,7 @@ While this extension is a pure client-side application, the prompt optimization 
 ### 关键词标签
 - AI
 - 提示词
-- Prompt
+- Промпт
 - ChatGPT
 - 优化
 - Gemini

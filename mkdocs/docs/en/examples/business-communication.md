@@ -1,16 +1,16 @@
-# Business Communication Examples
+# Примеры деловой переписки
 
-Business writing works best when **audience, goal, tone, and structure** are explicit. Start in [User Prompt Workspace](../basic/user-optimization.md), or put company-wide voice rules in [System Prompt Workspace](../basic/system-optimization.md).
+Бизнес-написание лучше всего работает, когда **аудитория, цель, тон и структура** являются явными.Начните с [Инструкция пользователя Workspace](../basic/user-optimization.md) или поместите правила голоса всей компании в [Системная инструкция Workspace](../basic/system-optimization.md).
 
-## Pattern 1: Project Status Email (`basic/user`)
+## Пример 1. Письмо о ходе проекта (`basic/user`)
 
-**Before**:
+**Прежде чем**:
 
 ```text
 Write a project update email to my boss
 ```
 
-**After**:
+**После**
 
 ```text
 Draft a project status email to the Engineering Director.
@@ -25,7 +25,7 @@ Format:
 Keep the tone direct and objective, under 200 words.
 ```
 
-## Pattern 2: Customer Support Reply
+## Пример 2. Ответ службы поддержки
 
 ```text
 Draft a reply to a customer reporting a delayed shipment.
@@ -36,7 +36,7 @@ Requirements:
 4. Keep the tone calm, empathetic, and concise.
 ```
 
-## Pattern 3: Meeting Notes & Action Items
+## Пример 3. Протокол встречи и список задач
 
 ```text
 Summarize the following meeting transcript using this fixed structure:
@@ -49,8 +49,8 @@ Rules:
 - Mark missing owners as "TBD".
 ```
 
-## Related Pages
+## См. также
 
-- [User Prompt Workspace](../basic/user-optimization.md)
-- [System Prompt Workspace](../basic/system-optimization.md)
-- [Testing & Evaluation](../user/testing-evaluation.md)
+- [Инструкция пользователя Workspace](../basic/user-optimization.md)
+- [Инструкция по системе Workspace](../basic/system-optimization.md)
+- [Тестирование и оценка](../user/testing-evaluation.md)

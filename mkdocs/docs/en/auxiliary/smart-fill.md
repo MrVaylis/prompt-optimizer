@@ -1,65 +1,65 @@
-# Smart Variable Fill
+# Автозаполнение переменных
 
-Smart Variable Fill uses AI to automatically generate reasonable values for empty variables, suitable for quickly testing and validating variable-based prompts.
+Smart Variable Fill использует AI для автоматического генерирования разумных значений для пустых переменных, подходящих для быстрого тестирования и проверки инструкций на основе переменных.
 
-## When to Use
+## Когда использовать
 
-- Prompt has multiple variables, but you only want to fill core variables
-- Want to quickly test prompt results without manually filling all variables
-- Unsure what value a variable should have
+- Инструкция имеет несколько переменных, но вы хотите заполнить только основные переменные.
+- Хотите быстро тестировать результаты команд без ручного заполнения всех переменных
+- Неизвестно, какое значение должна иметь переменная.
 
-## How to Use
+## Как пользоваться
 
-### Batch Fill
+### Пакетное заполнение
 
-1. Fill core variables in the variable panel (e.g., "Product Name")
-2. Click the **Smart Fill Variable Values** button at the top of the variable panel
-3. AI automatically generates values for all empty variables
-4. Preview the generated results
-5. Confirm application
+1. Заполните основные переменные в панели переменных (например, «Название продукта»)
+2. Нажмите кнопку **Smart Fill Variable Values** в верхней части панели переменных
+3. AI автоматически генерирует значения для всех пустых переменных.
+4. Просмотреть сгенерированные результаты
+5. Подтвердить заявку
 
-### Single Variable Fill
+### Заполнение одной переменной
 
-1. Find the target variable in the variable panel
-2. Click the variable row's dropdown menu
-3. Select **Smart Fill** option
-4. AI generates a value for only this variable
-5. Preview and confirm
+1. Найдите целевую переменную в панели переменных
+2. Нажмите выпадающее меню переменной строки
+3. Выберите опцию **Smart Fill**
+4. AI генерирует значение только для этой переменной
+5. Предварительный просмотр и подтверждение
 
-## How It Works
+## Как это работает
 
-### Variable Identification
+### Как распознаются переменные
 
-- **Only fills empty variables**: Already filled variables won't be overwritten
-- **Filled variables serve as context**: AI references filled variables to generate coordinated values
+- **Только заполняет пустые переменные**: уже заполненные переменные не будут перезаписаны
+- **Заполненные переменные служат контекстом**: AI ссылки заполненные переменные для генерации согласованных значений
 
-### AI Derivation Logic
+### Как модель подбирает значения
 
-AI derives variable values based on:
+AI вычисляет переменные значения на основе:
 
-- Prompt's theme and style
-- Variable's semantic role in the prompt
-- Scene composition implied by filled variables
-- Mutual coordination between generated values
+- Тема и стиль обучения
+- Семантическая роль переменной в инструкции
+- Композиция сцены, подразумеваемая заполненными переменными
+- Взаимная координация между генерируемыми ценностями
 
-### Preview Dialog
+### Окно предпросмотра
 
-After generation, a preview dialog appears showing:
+После поколения появляется диалог предварительного просмотра, показывающий:
 
-- Generated value for each variable
-- Generation reason
-- Confidence level
-- Editable generated results
-- Option to select which variables to apply
+- Сгенерированная величина для каждой переменной
+- Поколение причины
+- Уровень доверия
+- Редактируемые генерируемые результаты
+- Выбор того, какие переменные применять
 
-## Prerequisites
+## Перед началом
 
-- Configure a function default model under **Model Connections → Function Defaults**
-- Prompt cannot be empty
+- Настройка функциональной модели по умолчанию под **Модульные подключения → Дефолты функций**
+- Инструкция не может быть пустой
 
-## Use Cases
+## Примеры использования
 
-### Quick Testing
+### Быстрая проверка
 
 ```
 Prompt: Write an article about {{topic}}, targeting {{audience}}, in {{style}} style
@@ -68,7 +68,7 @@ Manually fill: topic = Artificial Intelligence
 Smart fill: audience = Tech enthusiasts, style = Professional but easy to understand
 ```
 
-### Scene Building
+### Построение сцены
 
 ```
 Prompt: Write launch copy for {{product}}, targeting {{user_group}}, emphasizing {{core_selling_point}}
@@ -77,28 +77,28 @@ Manually fill: product = Prompt Optimizer
 Smart fill: user_group = AI developers and prompt engineers, core_selling_point = One-click prompt optimization
 ```
 
-## Common Questions
+## Частые вопросы
 
-### Why weren't any values generated?
+### Почему значения не сгенерировались?
 
-- Check if an evaluation model is configured
-- Confirm the prompt is not empty
-- Check if all variables are already filled (in batch mode)
+- Проверьте, настроена ли модель оценки
+- Подтвердите, что инструкция не пуста.
+- Проверьте, все ли переменные уже заполнены (в пакетном режиме)
 
-### How to improve generation quality
+### Как улучшить качество генерации
 
-- Be specific when filling core variables
-- Variable names should be semantic (e.g., "product_name" not "variable1")
-- The prompt itself should clearly describe the variable's purpose
+- Будьте конкретны при заполнении основных переменных
+- Переменные имена должны быть семантическими (например, "product_name", а не "вариабельный1").
+- Сама инструкция должна четко описывать цель переменной.
 
-### What if generated values are inappropriate?
+### Что делать, если сгенерированные значения не подходят?
 
-- Edit generated results in the preview dialog
-- Uncheck variables you don't want to apply
-- Regenerate if needed; each run may produce different results
+- Редактирование генерирует результаты в диалоге предварительного просмотра
+- Отключите переменные, которые вы не хотите применять
+- Регенерировать, если это необходимо; каждый запуск может привести к различным результатам;
 
-## Related Pages
+## См. также
 
-- [Variable Workspace](../advanced/variables.md)
-- [Model Connections](../basic/models.md)
-- [Prompt Garden](../basic/prompt-garden.md)
+- [Переменное рабочее пространство](../advanced/variables.md)
+- [Модельные подключения](../basic/models.md)
+- [Инструкция Сад](../basic/prompt-garden.md)

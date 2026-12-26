@@ -1,4 +1,4 @@
-export const syntaxGuideContent = {
+const guides = {
   'zh-CN': `# 语法指南
 
 ## 语法规则
@@ -221,112 +221,112 @@ export const syntaxGuideContent = {
 - 🔸 **避免嵌套**：不要过度复杂的嵌套结构
 `,
 
-  'en-US': `# Syntax Guide
+  'ru-RU': `# Справочник по синтаксису
 
-## Syntax Rules
+## Правила синтаксиса
 
-### Variable Syntax
-Use double curly braces around variable names: \`{{variableName}}\`
+### Запись переменных
+Заключайте имя переменной в двойные фигурные скобки: \`{{variableName}}\`.
 
-### Variable Naming
-Use English camelCase naming, e.g., \`originalPrompt\`
+### Имена переменных
+Используйте латиницу и нижний верблюжий регистр (camelCase), например \`originalPrompt\`.
 
-### Case Sensitive
-\`{{prompt}}\` and \`{{Prompt}}\` are different variables
+### Регистр букв
+\`{{prompt}}\` и \`{{Prompt}}\` обозначают разные переменные.
 
-## Variable Syntax
+## Переменные
 
-### Predefined Variables
+### Предопределённые переменные
 
-The system currently supports the following 3 predefined variables:
+Поддерживаются следующие 3 предопределённые переменные:
 
-#### \`{{originalPrompt}}\` - Original Prompt
-- Contains the original prompt content initially entered by the user
-- Maintains consistent semantics across optimization and iteration scenarios
+#### \`{{originalPrompt}}\` — исходный промпт
+- Содержит первоначальный текст, который ввёл пользователь.
+- Сохраняет одно и то же значение при оптимизации и на последующих итерациях.
 
-#### \`{{lastOptimizedPrompt}}\` - Last Optimized Prompt
-- **Iteration scenario only**
-- Contains the prompt content generated from the previous optimization round, used as the basis for current iteration
+#### \`{{lastOptimizedPrompt}}\` — последняя оптимизированная версия
+- **Только для итераций.**
+- Содержит результат предыдущей оптимизации. Он служит основой для следующей правки.
 
-#### \`{{iterateInput}}\` - Iteration Optimization Requirement
-- **Iteration scenario only**
-- Contains user-specific iteration requirements and directions for the optimized prompt
+#### \`{{iterateInput}}\` — требования к следующей правке
+- **Только для итераций.**
+- Содержит пожелания пользователя к доработке улучшенного промпта.
 
-**Important Reminder:** Only advanced templates support variable replacement functionality
+**Важно:** подстановка переменных работает только в расширенных шаблонах.
 
-## Template Type Description
+## Типы шаблонов
 
-### 📝 Simple Template
+### 📝 Простой шаблон
 
-**Working Principle:** No template technology used, directly uses template content as system prompt, user input as user message
+**Как работает:** система отправляет текст шаблона как системное сообщение, а введённое пользователем задание как отдельное пользовательское сообщение. Шаблонизатор не используется.
 
-**Usage Scenarios:** 
-- ✅ Optimization scenarios only
-- ✅ Simple and easy to use, easy to edit
-- ✅ Quick creation of basic templates
+**Когда подходит:**
+- ✅ Нужна только первоначальная оптимизация.
+- ✅ Нужен простой шаблон, который легко отредактировать.
+- ✅ Требуется быстро создать базовый шаблон.
 
-**Processing Method:** 
-1. Template content → system message
-2. User input → user message
+**Как обрабатываются сообщения:**
+1. Содержимое шаблона → системное сообщение.
+2. Пользовательский ввод → сообщение пользователя.
 
-**Limitations:** 
-- ❌ No variable replacement support
-- ❌ Does not support iteration scenarios
-- ❌ Does not support complex multi-turn conversation structures
-- ❌ Cannot customize message roles
+**Ограничения:**
+- ❌ Нет подстановки переменных.
+- ❌ Не поддерживает итерации.
+- ❌ Не поддерживает сложные диалоги из нескольких сообщений.
+- ❌ Нельзя настраивать роли сообщений.
 
-### ⚡ Advanced Template
+### ⚡ Расширенный шаблон
 
-**Working Principle:** Uses message array format and Mustache template technology, supports variable replacement and precise message control
+**Как работает:** сообщения задаются массивом, а переменные подставляет Mustache. Вы управляете ролью, содержанием и порядком каждого сообщения.
 
-**Usage Scenarios:** 
-- ✅ Optimization and iteration scenarios
-- ✅ Complex dialogue structures
-- ✅ Role-playing conversations
-- ✅ Multi-turn conversation simulation
+**Когда подходит:**
+- ✅ Первоначальная оптимизация и итерации.
+- ✅ Сложная структура диалога.
+- ✅ Ролевые диалоги.
+- ✅ Моделирование обмена несколькими сообщениями.
 
-**Processing Method:** 
-1. Send according to message array structure
-2. Use \`{{variable}}\` for variable replacement
-3. Support custom message roles
+**Как обрабатываются сообщения:**
+1. Сообщения отправляются в порядке, заданном в массиве.
+2. На место \`{{variable}}\` подставляется значение переменной.
+3. Для каждого сообщения можно выбрать роль.
 
-**Required Scenarios:** Iteration scenarios mandatorily require advanced templates
+**Когда обязателен:** для итераций нужен расширенный шаблон.
 
-### Message Role Description
+### Роли сообщений
 
-Advanced templates support the following three message roles:
+Расширенные шаблоны поддерживают три роли:
 
-- **system**: System message, defines AI's role, capabilities, and behavioral norms
-- **user**: User message, simulates user input and requests
-- **assistant**: Assistant message, simulates AI responses, used for multi-turn conversations
+- **system**: задаёт роль, возможности и правила поведения модели.
+- **user**: представляет вопрос, задание или другой пользовательский ввод.
+- **assistant**: представляет ответ модели; используется и для построения диалогов.
 
-## Template Format Conversion
+## Преобразование формата
 
-The system supports converting simple templates to advanced templates:
+Простой шаблон можно преобразовать в расширенный:
 
-1. Find the target simple template in the template manager
-2. Click the "Upgrade" button
-3. System automatically converts string content to message array format
-4. After conversion, variable replacement functionality can be used
-5. Manually adjust message structure to fit specific needs
+1. Найдите простой шаблон в менеджере шаблонов.
+2. Нажмите кнопку преобразования в расширенный формат.
+3. Система автоматически представит исходный текст в виде массива сообщений.
+4. Теперь в тексте сообщений можно использовать переменные.
+5. При необходимости измените структуру сообщений вручную.
 
-## Template Preview Feature
+## Предпросмотр шаблона
 
-When editing advanced templates in the template manager:
+При редактировании расширенного шаблона в менеджере доступны:
 
-1. **Real-time Preview**: System automatically shows template effects using sample data
-2. **Sample Data**:
-   - \`originalPrompt\`: "Write a story"
-   - \`lastOptimizedPrompt\`: "Create an engaging narrative"
-   - \`iterateInput\`: "Make it more creative and add space exploration theme"
-3. **Preview Display**: Shows actual message content after variable replacement
-4. **Role Identification**: Different roles are identified with different colors
+1. **Предпросмотр в реальном времени:** при изменении шаблона система показывает результат на тестовых данных.
+2. **Примеры данных:**
+   - \`originalPrompt\`: «Напиши рассказ».
+   - \`lastOptimizedPrompt\`: «Создай увлекательную историю».
+   - \`iterateInput\`: «Добавь больше оригинальных деталей и тему освоения космоса».
+3. **Результат подстановки:** вы видите сообщения с заполненными переменными.
+4. **Различия между ролями:** сообщения разных ролей выделяются разными цветами.
 
-## Examples
+## Примеры
 
-### Simple Template Example (Optimization Scenario)
+### Простой шаблон для оптимизации
 
-**Note: Simple templates do not support variable replacement, the following content will be sent directly as system message**
+**В простых шаблонах переменные не подставляются. Следующий текст целиком отправится как системное сообщение.**
 
 \`\`\`
 You are a professional AI prompt optimization expert. Please help me optimize the prompt provided by the user.
@@ -340,9 +340,9 @@ Please optimize according to the following requirements:
 Please output the optimized prompt directly without explaining the process.
 \`\`\`
 
-### Advanced Template Example (Single-turn Optimization)
+### Расширенный шаблон для одного запроса
 
-Using variables: \`{{originalPrompt}}\`
+Переменные: \`{{originalPrompt}}\`.
 
 \`\`\`json
 [
@@ -357,9 +357,9 @@ Using variables: \`{{originalPrompt}}\`
 ]
 \`\`\`
 
-### Advanced Template Example (Multi-turn Conversation)
+### Расширенный шаблон для диалога
 
-Using variables: \`{{originalPrompt}}\`
+Переменные: \`{{originalPrompt}}\`.
 
 \`\`\`json
 [
@@ -382,9 +382,9 @@ Using variables: \`{{originalPrompt}}\`
 ]
 \`\`\`
 
-### Advanced Template Example (Iteration Scenario)
+### Расширенный шаблон для итерации
 
-Using variables: \`{{originalPrompt}}\`, \`{{lastOptimizedPrompt}}\`, \`{{iterateInput}}\`
+Переменные: \`{{originalPrompt}}\`, \`{{lastOptimizedPrompt}}\`, \`{{iterateInput}}\`.
 
 \`\`\`json
 [
@@ -399,47 +399,49 @@ Using variables: \`{{originalPrompt}}\`, \`{{lastOptimizedPrompt}}\`, \`{{iterat
 ]
 \`\`\`
 
-## Common Errors & Solutions
+## Частые ошибки и способы исправления
 
-### 1. Using Simple Template in Iteration Scenarios
-**Error Message**: Iteration scenarios must use advanced templates (message array format)
-**Solution**: Convert simple template to advanced template, or create new advanced template
+### 1. Для итерации выбран простой шаблон
+**Сообщение об ошибке:** для итераций нужен расширенный шаблон в формате массива сообщений.
+**Решение:** преобразуйте простой шаблон в расширенный или создайте новый расширенный шаблон.
 
-### 2. Variable Name Spelling Errors
-**Problem**: Variables in template are not replaced, showing original \`{{variableName}}\`
-**Solution**: Check if variable name is one of the three predefined variables
+### 2. Опечатка в имени переменной
+**Признак:** вместо значения в результате осталось имя, например \`{{variableName}}\`.
+**Решение:** проверьте, совпадает ли имя с одной из трёх предопределённых переменных.
 
-### 3. Empty Message Content
-**Error Message**: Message content cannot be empty
-**Solution**: Ensure each message's content field has content
+### 3. Пустое сообщение
+**Сообщение об ошибке:** содержимое сообщения не может быть пустым.
+**Решение:** заполните поле content каждого сообщения.
 
-### 4. Advanced Template Format Error
-**Problem**: Template cannot be saved or used
-**Solution**: Ensure JSON format is correct, each message has role and content fields
+### 4. Неверный формат расширенного шаблона
+**Признак:** шаблон не удаётся сохранить или использовать.
+**Решение:** проверьте синтаксис JSON и наличие полей role и content в каждом сообщении.
 
-## Best Practices
+## Рекомендации
 
-### Selection Recommendations
-- 🔸 **New Users**: Recommend starting with simple templates
-- 🔸 **Need Variable Replacement**: Must use advanced templates
-- 🔸 **Iteration Scenarios**: Mandatorily require advanced templates
-- 🔸 **Complex Conversations**: Use multi-message structure of advanced templates
+### Как выбрать тип шаблона
+- 🔸 **Начинающим:** начните с простого шаблона.
+- 🔸 **Подстановка переменных:** используйте расширенный шаблон.
+- 🔸 **Итерации:** для них обязателен расширенный шаблон.
+- 🔸 **Сложные диалоги:** используйте несколько сообщений в расширенном шаблоне.
 
-### Writing Techniques
-- 🔸 **System Messages**: Clearly define AI's role, capabilities, and behavioral norms
-- 🔸 **User Messages**: Provide specific task content and requirements
-- 🔸 **Assistant Messages**: Guide conversation direction or provide example responses
-- 🔸 **Variable Usage**: Use variables reasonably to avoid hard-coding
+### Как формулировать сообщения
+- 🔸 **Системные сообщения:** чётко задайте роль, возможности и правила поведения модели.
+- 🔸 **Пользовательские сообщения:** опишите конкретное задание и требования.
+- 🔸 **Сообщения ассистента:** покажите пример ответа или задайте направление диалога.
+- 🔸 **Переменные:** выносите в них значения, которые предстоит менять.
 
-### Debugging Methods
-- 🔸 **Preview Feature**: View real-time preview effects while editing
-- 🔸 **Simple Testing**: Test template with simple content first to ensure it works
-- 🔸 **Gradual Improvement**: Start with basic version, gradually add complex features
-- 🔸 **Format Conversion**: Use upgrade feature to convert simple templates to advanced templates
+### Как найти ошибку
+- 🔸 **Предпросмотр:** следите за результатом подстановки во время редактирования.
+- 🔸 **Простой тест:** сначала проверьте шаблон на небольшом примере.
+- 🔸 **Постепенное усложнение:** начните с базовой версии и добавляйте возможности по одной.
+- 🔸 **Преобразование:** если простого шаблона недостаточно, переведите его в расширенный формат.
 
-### Performance Optimization
-- 🔸 **Avoid Excessive Length**: Message content should not be too long, affecting processing speed
-- 🔸 **Clear Structure**: Keep template structure clear and understandable
-- 🔸 **Avoid Nesting**: Don't over-complicate nested structures
+### Производительность
+- 🔸 **Длина:** слишком длинные сообщения замедляют обработку.
+- 🔸 **Структура:** организуйте шаблон так, чтобы его было легко читать.
+- 🔸 **Вложенность:** не усложняйте вложенные структуры без необходимости.
 `
-} 
+}
+
+export const syntaxGuideContent = { ...guides, 'en-US': guides['ru-RU'] }

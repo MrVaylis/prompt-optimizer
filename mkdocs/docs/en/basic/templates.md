@@ -1,37 +1,37 @@
-# Template Management
+# Управление шаблонами
 
-Open **Optimization Templates** in the top toolbar to manage the instruction templates used when you click **Optimize** or **Iterate** on the left side of any workspace.
+Откройте шаблоны **Оптимизация** в верхней панели инструментов для управления шаблонами команд, используемыми при нажатии **Оптимизация** или **Итерация** в левой части любого рабочего пространства.
 
-- **Browse built-in templates**: Organized by workspace type, with switchable built-in template language.
-- **Duplicate & customize**: Copy any built-in template to tweak its rules, or create your own simple or multi-message template.
-- **Use in workspaces**: Saved templates appear directly in the matching workspace's **Optimization Template** dropdown.
+- **Просмотр встроенных шаблонов**: организован по типу рабочего пространства, с переключаемым встроенным языком шаблонов.
+- **Дубликат и настройка**: копируйте любой встроенный шаблон, чтобы настроить его правила или создать свой собственный простой или многосообщающий шаблон.
+- **Использование в рабочих пространствах**: Сохраненные шаблоны отображаются непосредственно в раскрывающемся раскрывающемся шаблоне оптимизации **Optimization**.
 
 <!-- more -->
 
-## Templates Are Scoped by Workspace
+## Для каждой рабочей области — свои шаблоны
 
-Each workspace has its own template group so instructions match its workflow:
+Каждое рабочее пространство имеет свою собственную группу шаблонов, поэтому инструкции соответствуют его рабочему процессу:
 
-- **Basic**: System prompt optimization, User prompt optimization, Iteration
-- **Pro**: Context system message optimization, Variable prompt optimization, Iteration
-- **Image**: Text-to-image optimization, Image-to-image optimization, Iteration
+- **Основной**: оптимизация системных инструкций, оптимизация пользовательских инструкций, итерация
+- **Pro**: Оптимизация текстовых сообщений, оптимизация переменных команд, итерация
+- **Изображение**: оптимизация текста к изображению, оптимизация изображения к изображению, итерация
 
-## Simple vs. Advanced Message Templates
+## Простые и расширенные шаблоны
 
-| Type | Best for | Format |
+| Тип | Лучшее для | Формат |
 | --- | --- | --- |
-| **Simple Template** | Straightforward single-block instructions | One text body with placeholders |
-| **Advanced Message Template** | Role separation or few-shot examples | Structured `system / user / assistant` messages (one-click migration from simple templates) |
+| **Простой шаблон** | Одноблоковые инструкции Straightforward | Один текстовый корпус с заполнителями |
+| **Расширенный шаблон сообщений** | Разделение ролей или примеры с несколькими кадрами | структурированный `system / user / assistant` сообщения (миграция в один клик из простых шаблонов) |
 
-## Practical Tips
+## Практические советы
 
-- **Duplicate before writing from scratch**: Cloning a built-in template and adjusting 2–3 rules is faster and more reliable.
-- **Name by purpose**: e.g., `Concise Tech Docs - User Optimize`, so it is easy to spot in dropdowns.
-- **Included in full backups**: Custom templates are automatically backed up via [Data Management](data.md).
+- **Дублировать перед написанием с нуля**: Клонирование встроенного шаблона и настройка правил 2–3 быстрее и надежнее.
+- **Имя по назначению**: например, `Concise Tech Docs - User Optimize`, поэтому его легко обнаружить в выпадающих списках.
+- **Включено в полные резервные копии**: Пользовательские шаблоны автоматически резервируются через [Управление данными](data.md).
 
-## Related Pages
+## См. также
 
-- [User Prompt Workspace](user-optimization.md)
-- [System Prompt Workspace](system-optimization.md)
-- [Choose Workspace](../user/choose-workspace.md)
-- [Data Management](data.md)
+- [Инструкция пользователя Workspace](user-optimization.md)
+- [Инструкция по системе Workspace](system-optimization.md)
+- [Выберите рабочую область](../user/choose-workspace.md)
+- [Управление данными](data.md)

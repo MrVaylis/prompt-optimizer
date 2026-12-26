@@ -1,21 +1,21 @@
-# Troubleshooting
+# Устранение неполадок
 
-## Optimize or Analyze is unavailable
+## Оптимизация или анализ недоступны
 
-Check that **Original Prompt** contains text and that you selected an enabled **Optimization Model** on the left. If no model appears, [configure one text model](../basic/models.md#first-text-model). Context and image workspaces may also require a selected target message or input image.
+Проверьте, что **Оригинальная инструкция** содержит текст и что вы выбрали включенную **Оптимизация Модель** слева. Если модель не отображается, [конфигурируйте одну текстовую модель](../basic/models.md#first-text-model). Контекст и рабочие пространства изображения также могут потребовать выбранного целевого сообщения или входного изображения.
 
-## Test or evaluation is unavailable
+## Проверка или оценка недоступны
 
-Check the required input for your workspace: a System Prompt test needs a user message; variable templates need values; image generation needs an image model; Compare Evaluation needs multiple actual test results. See [Testing & Evaluation](../user/testing-evaluation.md).
+Проверьте необходимый вход для вашего рабочего пространства: тест системной инструкции нуждается в сообщении пользователя; переменные шаблоны нуждаются в значениях; генерация изображений нуждается в модели изображения; Сравните оценку нуждается в нескольких фактических результатах теста. [Тестирование и оценка](../user/testing-evaluation.md).
 
-## A model request fails
+## Запрос к модели завершается ошибкой
 
-Use **Test Connection** in Model Connections, then check the key, model, quota, URL, and browser network restrictions in [Connection Issues](connection-issues.md). A successful connection test does not guarantee every later request will succeed.
+Используйте **Test Connection** в Model Connections, затем проверьте ключ, модель, квоту, URL и ограничения сети браузера в [Connection Issues](connection-issues.md).Успешный тест соединения не гарантирует, что каждый последующий запрос будет успешным.
 
-## History or settings seem missing
+## История или настройки пропали
 
-Check whether you changed browsers, browser profiles, or devices, or cleared site data. Import an existing backup through [Data Management](../basic/data.md) if you have one. Inspect backup files for sensitive model keys before sharing them.
+Проверьте, изменили ли вы браузеры, профили браузеров или устройства, или очистили данные сайта. Импортируйте существующую резервную копию через [Управление данными](../basic/data.md), если она у вас есть. Проверяйте файлы резервного копирования для чувствительных ключей модели, прежде чем делиться ими.
 
-## The app opens to a blank page
+## После запуска открывается пустая страница
 
-Refresh once, try a current browser without blocking extensions, and check whether the problem also occurs in a fresh profile. If it persists, report the version, browser, route, and console error through [Technical Support](support.md).
+Обновите один раз, попробуйте текущий браузер без блокировки расширений и проверьте, возникает ли проблема также в свежем профиле. Если она сохраняется, сообщите об ошибке версии, браузера, маршрута и консоли через [Техническая поддержка](support.md).

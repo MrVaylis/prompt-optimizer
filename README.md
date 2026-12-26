@@ -2,166 +2,168 @@
 
 <div align="center">
 
-English | [中文](README.zh-CN.md)
+Русский | [中文](README.zh-CN.md)
 
-[![GitHub stars](https://img.shields.io/github/stars/linshenkx/prompt-optimizer)](https://github.com/linshenkx/prompt-optimizer/stargazers)
-![Chrome Web Store Users](https://img.shields.io/chrome-web-store/users/cakkkhboolfnadechdlgdcnjammejlna?style=flat&label=Chrome%20Users&link=https%3A%2F%2Fchromewebstore.google.com%2Fdetail%2F%25E6%258F%2590%25E7%25A4%25BA%25E8%25AF%258D%25E4%25BC%2598%25E5%258C%2596%25E5%2599%25A8%2Fcakkkhboolfnadechdlgdcnjammejlna)
+[![Звёзды GitHub](https://img.shields.io/github/stars/linshenkx/prompt-optimizer)](https://github.com/linshenkx/prompt-optimizer/stargazers)
+![Пользователи расширения в Chrome Web Store](https://img.shields.io/chrome-web-store/users/cakkkhboolfnadechdlgdcnjammejlna?style=flat&label=Chrome%20Users&link=https%3A%2F%2Fchromewebstore.google.com%2Fdetail%2F%25E6%258F%2590%25E7%25A4%25BA%25E8%25AF%258D%25E4%25BC%2598%25E5%258C%2596%25E5%2599%25A8%2Fcakkkhboolfnadechdlgdcnjammejlna)
 
 <a href="https://trendshift.io/repositories/13813" target="_blank"><img src="https://trendshift.io/api/badge/repositories/13813" alt="linshenkx%2Fprompt-optimizer | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
 
-[![License](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
-[![Docker Pulls](https://img.shields.io/docker/pulls/linshen/prompt-optimizer)](https://hub.docker.com/r/linshen/prompt-optimizer)
-![GitHub forks](https://img.shields.io/github/forks/linshenkx/prompt-optimizer?style=flat)
-[![Deploy with Vercel](https://img.shields.io/badge/Vercel-indigo?style=flat&logo=vercel)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Flinshenkx%2Fprompt-optimizer)
+[![Лицензия](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+[![Загрузки образа Docker](https://img.shields.io/docker/pulls/linshen/prompt-optimizer)](https://hub.docker.com/r/linshen/prompt-optimizer)
+![Форки на GitHub](https://img.shields.io/github/forks/linshenkx/prompt-optimizer?style=flat)
+[![Развернуть в Vercel](https://img.shields.io/badge/Vercel-indigo?style=flat&logo=vercel)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Flinshenkx%2Fprompt-optimizer)
 
-[Website](https://always200.com) | [Online Optimizer](https://prompt.always200.com) | [Prompt Garden](https://garden.always200.com) | [Docs](https://docs.always200.com) | [Quick Start](#quick-start) | [Chrome Extension](https://chromewebstore.google.com/detail/prompt-optimizer/cakkkhboolfnadechdlgdcnjammejlna)
+[Сайт](https://always200.com) | [Веб-версия](https://prompt.always200.com) | [Библиотека промптов](https://garden.always200.com) | [Документация](https://docs.always200.com) | [Быстрый старт](#quick-start) | [Расширение Chrome](https://chromewebstore.google.com/detail/prompt-optimizer/cakkkhboolfnadechdlgdcnjammejlna)
 
-[First-time Tutorial](https://docs.always200.com/en/user/quick-start/) | [Development Docs](docs/developer/development.md) | [Vercel Deployment Guide](docs/user/deployment/vercel_en.md) | [Cloudflare Deployment Guide](docs/user/deployment/cloudflare-pages_en.md) | [MCP Guide](https://docs.always200.com/en/user/mcp-server/) | [DeepWiki Docs](https://deepwiki.com/linshenkx/prompt-optimizer) | [ZRead Docs](https://zread.ai/linshenkx/prompt-optimizer)
+[Первое знакомство](https://docs.always200.com/en/user/quick-start/) | [Разработчикам](docs/developer/development.md) | [Установка в Vercel](docs/user/deployment/vercel_en.md) | [Установка в Cloudflare](docs/user/deployment/cloudflare-pages_en.md) | [Руководство по MCP](https://docs.always200.com/en/user/mcp-server/) | [Документация в DeepWiki](https://deepwiki.com/linshenkx/prompt-optimizer) | [Документация в ZRead](https://zread.ai/linshenkx/prompt-optimizer)
 
 </div>
 
 <details open>
-<summary><b>💖 Special Thanks</b></summary>
+<summary><b>💖 Благодарности</b></summary>
 <br>
 <table>
   <tr>
     <td width="380" align="center">
       <a href="https://worldpane.com/?utm_source=github&utm_medium=readme&utm_campaign=prompt-optimizer">
-        <img src="images/other/worldpane-silicon.webp" alt="Worldpane AI Live Wallpaper Demo" width="360" />
+        <img src="images/other/worldpane-silicon.webp" alt="Демонстрация живых обоев Worldpane" width="360" />
       </a>
     </td>
     <td>
-      <p>Special thanks to <a href="https://worldpane.com/?utm_source=github&utm_medium=readme&utm_campaign=prompt-optimizer"><b>Worldpane (AI Live Wallpaper)</b></a> for supporting this project.</p>
-      <p>An interactive desktop wallpaper app for Windows &amp; macOS — click and play with objects right on your desktop, arrange scenes like a mini sandbox, or create your own from prompts, web art, and mini-games (BYOK, local models, or optional Store credits).</p>
-      <p>Dozens of interactive scenes are free to use — try a live demo at <a href="https://worldpane.com/?utm_source=github&utm_medium=readme&utm_campaign=prompt-optimizer"><b>worldpane.com</b></a>.</p>
+      <p>Спасибо <a href="https://worldpane.com/?utm_source=github&utm_medium=readme&utm_campaign=prompt-optimizer"><b>Worldpane (живые обои с ИИ)</b></a> за поддержку проекта.</p>
+      <p>В этом приложении для Windows и macOS можно взаимодействовать с объектами прямо на рабочем столе: расставлять их в сценах, как в небольшой песочнице, или создавать свои сцены по промптам, веб-графике и мини-играм. Можно использовать свой API-ключ (BYOK), локальные модели или необязательные кредиты магазина.</p>
+      <p>Десятки интерактивных сцен бесплатны. Демонстрация доступна на <a href="https://worldpane.com/?utm_source=github&utm_medium=readme&utm_campaign=prompt-optimizer"><b>worldpane.com</b></a>.</p>
     </td>
   </tr>
 </table>
 </details>
 
-## 📖 Project Introduction
+## 📖 О проекте
 
-Prompt Optimizer is a powerful AI prompt optimization tool that helps you write better AI prompts and improve the quality of AI outputs. It supports four usage methods: web application, desktop application, Chrome extension, and Docker deployment.
+Prompt Optimizer помогает точнее формулировать инструкции для моделей ИИ и проверять, улучшаются ли ответы после правки. Доступны веб-версия, настольное приложение, расширение Chrome и развёртывание в Docker.
 
-Prompts can start from manual writing, templates, local imports, or sources such as [Prompt Garden](https://garden.always200.com). Prompt Optimizer is where those prompts are optimized, tested, evaluated, and saved as reusable prompt assets.
+Промпт можно написать с нуля, создать по шаблону, импортировать из файла или взять из [библиотеки промптов](https://garden.always200.com). В Prompt Optimizer его можно улучшить, проверить на модели, оценить и сохранить для повторного использования.
 
-### 🎥 Feature Demonstration
+### 🎥 Демонстрация возможностей
 
 https://github.com/user-attachments/assets/add424fc-bcc9-4d6b-8f07-1238f0b39266
 
 <details>
-<summary>📸 View full-resolution screenshots (Optimization / Variable Templates / Arena)</summary>
+<summary>📸 Снимки в полном разрешении: оптимизация, переменные и Арена</summary>
 <br>
 <div align="center">
-  <p id="reviewer"><b>1. Prompt Optimization: Clearer, Better-Structured Output</b></p>
-  <p>Clarify goals, constraints, and output structure. Compare both prompt versions on the same model to see changes in organization and emphasis.</p>
-  <img src="images/product/2026-11/system-workspace-en.jpg" alt="Comparing output structure before and after prompt optimization" width="100%">
+  <p id="reviewer"><b>1. Оптимизация промпта: ясная инструкция и предсказуемая структура ответа</b></p>
+  <p>Уточните цель, ограничения и формат результата. Сравните ответы одной модели на обе версии промпта и посмотрите, как изменились их структура и акценты.</p>
+  <img src="images/product/2026-11/system-workspace-en.jpg" alt="Сравнение структуры ответов до и после оптимизации промпта" width="100%">
   <br>
-  <p id="variables"><b>2. Variable Templates: Optimize Once, Reuse Across Inputs</b></p>
-  <p>Turn changing inputs into variables while reusing instructions and constraints. Compare prompt versions side by side for concise replies that follow your requirements.</p>
-  <img src="images/product/2026-11/variable-workspace-en.jpg" alt="Reusing a variable template and comparing original and optimized replies" width="100%">
+  <p id="variables"><b>2. Шаблоны с переменными: одна инструкция для разных входных данных</b></p>
+  <p>Вынесите изменяемые значения в переменные, а инструкции и ограничения оставьте общими. Сопоставьте ответы на несколько версий промпта и выберите ту, с которой модель отвечает кратко и соблюдает требования.</p>
+  <img src="images/product/2026-11/variable-workspace-en.jpg" alt="Повторное использование шаблона с переменными и сравнение ответов" width="100%">
   <details>
-    <summary>See test results with different variable values</summary>
-    <img src="images/product/2026-11/variable-workspace-low-offer-en.jpg" alt="Comparing original and optimized replies with different variable values" width="100%">
+    <summary>Результаты проверки с разными значениями переменных</summary>
+    <img src="images/product/2026-11/variable-workspace-low-offer-en.jpg" alt="Сравнение ответов исходного и улучшенного промптов с разными значениями переменных" width="100%">
   </details>
   <br>
-  <p id="arena"><b>3. Arena: One Task, Multiple Models</b></p>
-  <p>Give the same prompt to multiple models. Compare output quality, style, and instruction following side by side to choose a model for your task.</p>
-  <img src="images/product/2026-11/arena-comparison-en.jpg" alt="Arena comparing GPT-6.2 Astra, GPT-6.2 Sol, and DeepSeek Flash on the same task" width="100%">
+  <p id="arena"><b>3. Арена: одна задача для нескольких моделей</b></p>
+  <p>Отправьте один промпт нескольким моделям. Чтобы выбрать модель для задачи, сравните качество ответов, их стиль и точность выполнения инструкции.</p>
+  <img src="images/product/2026-11/arena-comparison-en.jpg" alt="Сравнение GPT-6.2 Astra, GPT-6.2 Sol и DeepSeek Flash на одной задаче в Арене" width="100%">
 </div>
 </details>
 
-## ✨ Core Features
+## ✨ Основные возможности
 
-- 🎯 **Intelligent Optimization**: One-click prompt optimization with multi-round iterative improvements to enhance AI response accuracy
-- 📝 **Multiple Optimization Modes**: System prompts, user prompts, variable templates, and multi-message context
-- ⚖️ **Arena Comparisons**: Compare models or parameter settings side by side on the same task
-- 🔄 **Analysis and Compare Evaluation**: Supports analysis, single-result evaluation, and multi-result compare evaluation to help determine whether a prompt has truly improved
-- 🤖 **Multi-model Integration**: Support for mainstream AI models including OpenAI, Gemini, DeepSeek, Grok, Zhipu AI, SiliconFlow, MiniMax, etc.
-- 🖼️ **Image Generation**: Support for Text-to-Image (T2I), Image-to-Image (I2I), and Multi-Image generation with models like Gemini, Seedream, Grok
-- 🎬 Use the **Video workspace** to write and refine video prompts. On web and desktop, generate clips with Seedance or MiniMax Hailuo and compare them side by side.
-- 🌱 **Prompt Sources**: Start from manual writing, templates, local imports, or Prompt Garden import codes
-- ⭐ **Smart Favorites**: Resource-aware prompt assets with version history, reproducible examples, media support, source binding, and workspace application
-- 📊 **Advanced Testing Mode**: Context variable management, multi-turn conversation testing, Function Calling support
-- 🔒 **Secure Architecture**: App data is stored locally by default; model requests go to your configured service
-- 📱 **Multi-platform Support**: Available as web application, desktop application, Chrome extension, and Docker deployment
-- 🔐 **Access Control**: Password protection feature for secure deployment
-- 🧩 **MCP Integration**: Connect Claude Desktop, Codex, Cursor, and other MCP clients via `@prompt-optimizer/mcp-server` (`stdio`) to reuse your desktop or web models, favorites, and history for optimization, A/B testing, and saving
+- 🎯 **Оптимизация:** улучшайте промпт одним нажатием, затем последовательно уточняйте его, чтобы повысить точность ответа.
+- 📝 **Режимы работы:** системные и пользовательские промпты, шаблоны с переменными, диалоги из нескольких сообщений.
+- ⚖️ **Арена:** сопоставляйте модели или их настройки на одном задании.
+- 🔄 **Анализ и сравнительная оценка:** проверяйте сам промпт, оценивайте отдельный ответ или несколько результатов, чтобы понять, действительно ли правка помогла.
+- 🤖 **Подключение моделей:** поддерживаются OpenAI, Gemini, DeepSeek, Grok, Zhipu AI, SiliconFlow, MiniMax и другие провайдеры.
+- 🖼️ **Генерация изображений:** создавайте изображения по тексту (T2I), по одному (I2I) или нескольким референсам с помощью Gemini, Seedream, Grok и других моделей.
+- 🎬 **Видео:** пишите и уточняйте промпты для роликов. В веб-версии и настольном приложении можно генерировать видео через Seedance или MiniMax Hailuo и сравнивать результаты.
+- 🌱 **Источники промптов:** ручной ввод, шаблоны, локальные файлы и коды импорта из библиотеки.
+- ⭐ **Избранное:** храните промпты с версиями, воспроизводимыми примерами, медиафайлами и ссылками на источники; открывайте их в подходящей рабочей области.
+- 📊 **Расширенное тестирование:** переменные контекста, многоходовые диалоги и вызов функций.
+- 🔒 **Хранение данных:** по умолчанию данные приложения остаются на устройстве, а запросы к моделям уходят настроенному провайдеру.
+- 📱 **Платформы:** веб-версия, настольное приложение, расширение Chrome и Docker.
+- 🔐 **Контроль доступа:** развёрнутую версию можно защитить паролем.
+- 🧩 **Интеграция MCP:** подключите Claude Desktop, Codex, Cursor или другой клиент MCP через `@prompt-optimizer/mcp-server` (`stdio`). Используйте модели, историю и избранное из веб-версии или настольного профиля для оптимизации, A/B-тестов и сохранения результатов.
 
-## 🚀 Advanced Features
+## 🚀 Расширенные возможности
 
-### Image Generation Mode
-- 🖼️ **Text-to-Image (T2I)**: Generate images from text prompts
-- 🎨 **Image-to-Image (I2I)**: Transform and optimize images based on local files
-- 🖼️ **Multi-Image Generation**: Use multiple input images to constrain subject relationships, sequential semantics, and final generation goals
-- 🔌 **Multi-model Support**: Integrated with mainstream image generation models like Gemini, Seedream, Grok
-- ⚙️ **Model Parameters**: Support model-specific parameter configuration (size, style, etc.)
-- 📥 **Preview & Download**: Real-time preview of generated results with download support
-- 🔄 **Style Transfer**: Learn style, composition, and color from reference images
+### Создание изображений
+- 🖼️ **Изображение по тексту (T2I):** создайте изображение по описанию.
+- 🎨 **Изображение по референсу (I2I):** преобразуйте или улучшите изображение из локального файла.
+- 🖼️ **Несколько референсов:** задавайте связи между объектами, роль порядка изображений и цель итоговой композиции.
+- 🔌 **Модели:** поддерживаются Gemini, Seedream, Grok и другие модели генерации изображений.
+- ⚙️ **Параметры:** настраивайте доступные конкретной модели размер, стиль и другие свойства.
+- 📥 **Предпросмотр и скачивание:** просматривайте результаты по мере генерации и сохраняйте их.
+- 🔄 **Перенос стиля:** извлекайте из референса стиль, композицию и палитру.
 
-### Prompt Sources & Smart Favorites
-- 🌱 **Optional Prompt Sources**: Bring prompts from manual writing, templates, local files, or [Prompt Garden](https://garden.always200.com)
-- 📥 **Import & Collect**: Import prompts with metadata, media, examples, and source binding when available
-- ⭐ **Resource-aware Assets**: Save stable prompts as reusable favorites with version history
-- 🔗 **Source Binding**: Track prompt origins and maintain reproducible examples without requiring a specific source
-- 📦 **Complete Backup**: Export and import favorites with all referenced resources
+### Источники промптов и избранное
+- 🌱 **Источники:** напишите промпт сами, используйте шаблон, локальный файл или [библиотеку промптов](https://garden.always200.com).
+- 📥 **Импорт:** вместе с промптом можно импортировать метаданные, медиафайлы, примеры и привязку к источнику, если они есть.
+- ⭐ **Повторное использование:** сохраняйте удачные промпты в избранное вместе с историей версий.
+- 🔗 **Привязка к источнику:** отслеживайте происхождение промпта и храните воспроизводимые примеры. Источник указывать необязательно.
+- 📦 **Полная резервная копия:** экспортируйте и импортируйте избранное со всеми связанными ресурсами.
 
-### Advanced Testing Mode
-- 📊 **Context Variable Management**: Custom variables, batch replacement, variable preview
-- 💬 **Multi-turn Conversation Testing**: Simulate real conversation scenarios to test prompt performance in multi-turn interactions
-- 🛠️ **Function Calling Support**: Function Calling integration with support for OpenAI and Gemini tool calling
-- 🔍 **Analysis and Evaluation Pipeline**: Supports analysis, evaluation, compare evaluation, and evaluation-driven smart rewrite in text modes
+### Расширенное тестирование
+- 📊 **Переменные контекста:** определяйте свои переменные, заменяйте значения пакетно и просматривайте результат.
+- 💬 **Многоходовые диалоги:** проверяйте, как промпт ведёт себя при последовательном обмене сообщениями.
+- 🛠️ **Вызов функций:** тестируйте вызовы инструментов OpenAI и Gemini.
+- 🔍 **Анализ и оценка:** в текстовых режимах доступны анализ промпта, оценка и сравнение результатов, а также переработка промпта по итогам оценки.
 
-Image workspace guides: [Text-to-Image](https://docs.always200.com/en/image/text2image-workspace/) · [Image-to-Image](https://docs.always200.com/en/image/image2image-workspace/) · [Multi-Image](https://docs.always200.com/en/image/multiimage-workspace/)
+Руководства: [изображение по тексту](https://docs.always200.com/en/image/text2image-workspace/) · [изображение по референсу](https://docs.always200.com/en/image/image2image-workspace/) · [несколько референсов](https://docs.always200.com/en/image/multiimage-workspace/).
 
-## Quick Start
+<a id="quick-start"></a>
 
-### 1. Use Online Version (Recommended)
+## Быстрый старт
 
-Direct access: [https://prompt.always200.com](https://prompt.always200.com)
+### 1. Веб-версия (рекомендуется)
 
-The online app stores its app data in your browser. Model requests go directly to the provider you configure. For your first run, connect one working text model in **Model Manager**, then follow the [first-time tutorial](https://docs.always200.com/en/user/quick-start/) to improve and copy a prompt.
+Адрес: [https://prompt.always200.com](https://prompt.always200.com)
 
-### 2. Web Deployment
+Веб-версия хранит данные приложения в вашем браузере и отправляет запросы непосредственно выбранному провайдеру. Подключите работающую текстовую модель в **Менеджере моделей** и пройдите [краткое руководство](https://docs.always200.com/en/user/quick-start/).
 
-#### Vercel Deployment
-Method 1: One-click deployment to your own Vercel:
-   [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Flinshenkx%2Fprompt-optimizer)
+### 2. Развёртывание веб-версии
 
-Method 2: Fork the project and import to Vercel (Recommended):
-   - First fork the project to your GitHub account
-   - Then import the project to Vercel
-   - This allows tracking of source project updates for easy syncing of new features and fixes
-- Configure environment variables:
-  - `ACCESS_PASSWORD`: Set access password to enable access restriction
-  - `VITE_OPENAI_API_KEY` etc.: Optional private-deployment model settings. Do not preconfigure API keys on public frontend deployments because `VITE_*` values are exposed in browser assets.
+#### Развёртывание в Vercel
+Способ 1. Разверните проект в своей учётной записи Vercel одним нажатием:
+   [![Развернуть в Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Flinshenkx%2Fprompt-optimizer)
 
-For more detailed deployment steps and important notes, please check:
-- [Vercel Deployment Guide](docs/user/deployment/vercel_en.md)
-- [Cloudflare Deployment Guide](docs/user/deployment/cloudflare-pages_en.md)
+Способ 2. Создайте форк и импортируйте его в Vercel (рекомендуется):
+   - Создайте форк проекта в своей учётной записи GitHub.
+   - Импортируйте проект в Vercel.
+   - Так можно отслеживать и переносить новые возможности и исправления исходного проекта.
+- Настройте переменные окружения:
+  - `ACCESS_PASSWORD`: пароль для ограничения доступа к сайту.
+  - `VITE_OPENAI_API_KEY` и другие параметры моделей необязательны и подходят только для закрытого развёртывания. Не задавайте API-ключи публичному фронтенду через `VITE_*`: их значения доступны в файлах, которые загружает браузер.
 
-#### Cloudflare Deployment
+Подробнее о порядке развёртывания и ограничениях:
+- [Руководство по Vercel](docs/user/deployment/vercel_en.md)
+- [Руководство по Cloudflare](docs/user/deployment/cloudflare-pages_en.md)
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/linshenkx/prompt-optimizer)
+#### Развёртывание в Cloudflare
 
-Use the Deploy to Cloudflare button for the quickest public-repository setup. It creates a repository under your GitHub/GitLab account and deploys with Workers Builds. For private repositories or stricter repository-access control, import your own repository manually; keep the default deploy commands and clear the build command if Cloudflare auto-fills `pnpm run build`, because `wrangler.jsonc` builds the Web frontend and publishes `packages/web/dist` as static assets.
+[![Развернуть в Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/linshenkx/prompt-optimizer)
 
-For access control and analytics on Cloudflare, configure Cloudflare Access and Cloudflare Web Analytics in the Cloudflare dashboard. No frontend dependency or application-code change is required.
+Используйте кнопку Развертывание для Cloudflare для самой быстрой настройки публичного хранилища. Он создает репозиторий под вашей учетной записью GitHub/GitLab и развертывается с помощью Workers Builds. Для частных репозиториев или более строгого контроля доступа к репозиториям импортируйте свой собственный репозиторий вручную; сохраняйте команды развертывания по умолчанию и очищайте команду сборки, если Cloudflare автозаполняет `pnpm run build`, потому что `wrangler.jsonc` строит веб-интерфейс и публикует `packages/web/dist` в качестве статических активов.
 
-### 3. Download Desktop Application
-Download the desktop build for your platform from [GitHub Releases](https://github.com/linshenkx/prompt-optimizer/releases). Use the `.exe` installer for Windows, the `.dmg` disk image for macOS, or the `.AppImage` for Linux. Where available, `.zip` archives can be extracted and run directly.
+Для управления доступом и аналитики на Cloudflare настройте Cloudflare Access и Cloudflare Web Analytics на панели инструментов Cloudflare.
 
-The desktop app can connect to local models such as Ollama and to API providers that restrict browser requests. The Windows installer and Linux AppImage support in-app updates. On macOS, the app can check for updates. Download and install the new build from GitHub Releases.
+### 3. Настольное приложение
+Загрузите сборку рабочего стола для вашей платформы из [GitHub Releases](https://github.com/linshenkx/prompt-optimizer/releases). Используйте установщик `.exe` для Windows, изображение диска `.dmg` для macOS или `.AppImage` для Linux. Там, где доступно, архивы `.zip` можно извлечь и запустить напрямую.
 
-### 4. Install Chrome Extension
-1. Install from Chrome Web Store (may not be the latest version due to approval delays): [Chrome Web Store](https://chromewebstore.google.com/detail/prompt-optimizer/cakkkhboolfnadechdlgdcnjammejlna)
-2. Click the icon to open the Prompt Optimizer
+Десктопное приложение может подключаться к локальным моделям, таким как Ollama и API провайдерам, которые ограничивают запросы браузера. Установщик Windows и Linux AppImage поддерживают обновления в приложении. На macOS приложение может проверять наличие обновлений. Загрузить и установить новую сборку из GitHub Релизов.
 
-### 5. Docker Deployment
+### 4. Расширение Chrome
+1. Установите расширение из [Chrome Web Store](https://chromewebstore.google.com/detail/prompt-optimizer/cakkkhboolfnadechdlgdcnjammejlna). Из-за проверки обновлений в магазине версия может отставать от последней выпущенной.
+2. Откройте Prompt Optimizer, нажав значок расширения.
+
+### 5. Развёртывание в Docker
 <details>
-<summary>Click to view Docker deployment commands</summary>
+<summary>Команды для запуска в Docker</summary>
 
-Set `ACCESS_PASSWORD` to protect the web interface. `ACCESS_USERNAME` is optional and defaults to `admin`.
+Задайте `ACCESS_PASSWORD`, чтобы защитить веб-интерфейс. Переменная `ACCESS_USERNAME` необязательна; по умолчанию используется `admin`.
 
 ```bash
 # Run container (default configuration)
@@ -178,9 +180,9 @@ docker run -d -p 8081:80 \
 ```
 </details>
 
-### 6. Docker Compose Deployment
+### 6. Развёртывание через Docker Compose
 <details>
-<summary>Click to view Docker Compose deployment steps</summary>
+<summary>Порядок запуска через Docker Compose</summary>
 
 ```bash
 # 1. Clone the repository
@@ -198,16 +200,16 @@ docker compose --env-file .env -f docker/docker-compose.yml up -d
 docker compose --env-file .env -f docker/docker-compose.yml logs -f
 ```
 
-The included Compose file serves the web app at `http://localhost:28081` and MCP at `http://localhost:28081/mcp`. Edit the [Compose file](docker/docker-compose.yml) to change the host port or which environment variables are passed to the container.
+Включенный файл Compose обслуживает веб-приложение по адресу `http://localhost:28081` и MCP по адресу `http://localhost:28081/mcp`. Редактируйте файл [Compose](docker/docker-compose.yml), чтобы изменить порт хоста или какие переменные среды передаются в контейнер.
 </details>
 
-### 7. MCP Integration (Claude Desktop / Codex / Cursor)
+### 7. Интеграция MCP (Claude Desktop / Codex / Cursor)
 <details>
-<summary>Click to view MCP setup instructions</summary>
+<summary>Настройка MCP</summary>
 
-With the redesigned `@prompt-optimizer/mcp-server` (requires Node.js 24–26), AI assistants can directly reuse your existing **desktop or web** models, favorites, and history to optimize prompts, run side-by-side A/B tests, evaluate outputs, and save results—without duplicating API keys.
+С переработанным `@prompt-optimizer/mcp-server` (требуется Node.js 24-26), помощники AI могут напрямую повторно использовать существующие модели **рабочего стола или веб**, фавориты и историю для оптимизации инструкций, выполнения бок о бок тестов A/B, оценки результатов и сохранения результатов - без дублирования клавиш API.
 
-#### Quick Setup (`stdio`)
+#### Быстрая настройка (`stdio`)
 
 ```json
 {
@@ -220,29 +222,29 @@ With the redesigned `@prompt-optimizer/mcp-server` (requires Node.js 24–26), A
 }
 ```
 
-- **Desktop profile (default)**: Launch with no extra arguments to reuse your local desktop app profile (works even while the desktop app is closed), or pass `--desktop-profile=<dir>`.
-- **Web workspace**: Give your assistant the web app URL (`https://prompt.always200.com` or your self-hosted URL, or pass `--product-url=<url>`), open the one-time authorization link in the target browser profile, and click **Allow Connection**.
+- **Профиль рабочего стола (по умолчанию)**: Запуск без дополнительных аргументов для повторного использования вашего локального профиля настольного приложения (работает даже при закрытии настольного приложения) или прохождение `--desktop-profile=<dir>`.
+- **Рабочее пространство веб-сайта**: Дайте своему помощнику веб-приложение URL (`https://prompt.always200.com` или ваш собственный хостинг URL, или перейдите `--product-url=<url>`), откройте одноразовую ссылку авторизации в профиле целевого браузера и нажмите **Разрешить подключение**.
 
-See the full **[MCP Integration Guide](https://docs.always200.com/en/user/mcp-server/)** for details and troubleshooting.
+Подробнее: **[руководство по интеграции MCP](https://docs.always200.com/en/user/mcp-server/)**, включая устранение неполадок.
 
-> **Legacy note**: The Docker Streamable HTTP `/mcp` endpoint (3 static optimization tools) is kept for backwards compatibility only and receives no new features. See [Legacy Docker MCP](https://docs.always200.com/en/user/mcp-server/#legacy-docker-mcp).
+> **Заметка о наследстве**: Docker Потоковая HTTP `/mcp` конечная точка (3 статических инструмента оптимизации) сохраняется только для обратной совместимости и не получает новых функций. См. [Наследие Docker MCP](https://docs.always200.com/en/user/mcp-server/#legacy-docker-mcp).
 </details>
 
-## ⚙️ API Key Configuration
+## ⚙️ Настройка API-ключей (API Key)
 
 <details>
-<summary>Click to view API key configuration methods</summary>
+<summary>Способы настройки API-ключей</summary>
 
-### Method 1: Via Interface (Recommended)
+### Способ 1. Через интерфейс (рекомендуется)
 
-1. Open **Model Manager** from the top bar.
-2. In **Text Models**, click **Add**. Select a provider, enter its API key, and select a model your account can use.
-3. Click **Test Connection**, then **Create**.
+1. Откройте **Менеджер моделей** на верхней панели.
+2. В разделе **Текстовые модели** нажмите **Добавить**. Выберите провайдера, введите его API-ключ и укажите доступную вашей учётной записи модель.
+3. Нажмите **Проверить подключение**, затем **Создать**.
 
-Set connection defaults under **Advanced Parameters** in Model Manager. To try a different setting for one test, open that test's model dropdown and adjust the parameters it exposes. See [Model Selection and Parameters](https://docs.always200.com/en/basic/model-parameters/).
+Установите по умолчанию соединения в **Advanced Parameters** в диспетчере моделей. Чтобы попробовать другую настройку для одного теста, откройте выпадение модели этого теста и настройте параметры, которые он раскрывает. См. [Выбор модели и параметры](https://docs.always200.com/en/basic/model-parameters/).
 
-### Method 2: Via Environment Variables
-Configure environment variables through the `-e` parameter when deploying with Docker:
+### Способ 2. Через переменные окружения
+При запуске Docker укажите переменные окружения параметром `-e`:
 
 ```bash
 -e VITE_OPENAI_API_KEY=your_key
@@ -258,15 +260,15 @@ Configure environment variables through the `-e` parameter when deploying with D
 -e VITE_CUSTOM_API_MODEL_ollama=qwen2.5:7b
 ```
 
-> 📖 **Detailed Configuration Guide**: See [Multiple Custom Models Documentation](./docs/user/multi-custom-models_en.md) for complete configuration methods and advanced usage
+> 📖 **Подробное руководство по конфигурации**: См. [Множественные пользовательские модели Документация](./docs/user/multi-custom-models_en.md) для полных методов конфигурации и расширенного использования
 
 </details>
 
-## Local Development
-Use Node.js 24 (24.22.1 or later in the 24.x series) and pnpm 10.6.1. See the [development guide](docs/developer/development.md) for details.
+## Локальная разработка
+Используйте Node.js 24 (24.22.1 или более поздней версии в серии 24.x) и pnpm 10.6.1. Подробности см. в руководстве по разработке [](docs/developer/development.md).
 
 <details>
-<summary>Click to view local development commands</summary>
+<summary>Команды локальной разработки</summary>
 
 ```bash
 # 1. Clone the project
@@ -282,91 +284,91 @@ pnpm dev:fresh        # Complete reset and restart development environment
 ```
 </details>
 
-## 🗺️ Roadmap
+## 🗺️ План развития
 
-- [x] Basic feature development
-- [x] Web application release
-- [x] Chrome extension release
-- [x] Internationalization support
-- [x] Support for system prompt optimization and user prompt optimization
-- [x] Desktop application release
-- [x] MCP service release
-- [x] Advanced mode: Variable management, context testing, function calling
-- [x] Image generation: Text-to-Image (T2I) and Image-to-Image (I2I) support
-- [x] Prompt favorites and template management
-- [ ] Support for workspace/project management
+- [x] Базовые возможности
+- [x] Выпуск веб-версии
+- [x] Выпуск расширения Chrome
+- [x] Интернационализация
+- [x] Оптимизация системных и пользовательских промптов
+- [x] Выпуск настольного приложения
+- [x] Выпуск сервиса MCP
+- [x] Расширенный режим: управление переменными, тестирование контекста и вызов функций
+- [x] Генерация изображений по тексту (T2I) и референсу (I2I)
+- [x] Избранные промпты и управление шаблонами
+- [ ] Управление рабочими областями и проектами
 
-For detailed project status, see [Project Status Document](docs/project/project-status.md)
+Актуальное состояние проекта см. в [отчёте о статусе](docs/project/project-status.md).
 
-## 📖 Related Documentation
+## 📖 Дополнительная документация
 
-- [Documentation Index](docs/README.md) - Index of all documentation
-- [Technical Development Guide](docs/developer/technical-development-guide.md) - Technology stack and development specifications
-- [LLM Parameters Configuration Guide](docs/developer/llm-params-guide.md) - Detailed guide for advanced LLM parameter configuration
-- [Project Structure](docs/developer/project-structure.md) - Detailed project structure description
-- [Project Status](docs/project/project-status.md) - Current progress and plans
-- [Product Requirements](docs/project/prd.md) - Product requirements document
-- [Vercel Deployment Guide](docs/user/deployment/vercel_en.md) - Detailed instructions for Vercel deployment
-- [Cloudflare Deployment Guide](docs/user/deployment/cloudflare-pages_en.md) - Web frontend deployment on Cloudflare Workers / Pages
+- [Указатель документации](docs/README.md): полный перечень материалов.
+- [Руководство разработчика](docs/developer/technical-development-guide.md): стек технологий и правила разработки.
+- [Параметры языковых моделей](docs/developer/llm-params-guide.md): расширенная настройка LLM.
+- [Структура проекта](docs/developer/project-structure.md): каталоги и назначение компонентов.
+- [Состояние проекта](docs/project/project-status.md): ход работ и планы.
+- [Требования к продукту](docs/project/prd.md): функциональные требования.
+- [Развёртывание в Vercel](docs/user/deployment/vercel_en.md): подробная инструкция.
+- [Развёртывание в Cloudflare](docs/user/deployment/cloudflare-pages_en.md): веб-интерфейс на Workers или Pages.
 
-## Star History
+## История звёзд GitHub
 
 <a href="https://star-history.com/#linshenkx/prompt-optimizer&Date">
  <picture>
    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=linshenkx/prompt-optimizer&type=Date&theme=dark" />
    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=linshenkx/prompt-optimizer&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=linshenkx/prompt-optimizer&type=Date" />
+   <img alt="Число звёзд на GitHub по времени" src="https://api.star-history.com/svg?repos=linshenkx/prompt-optimizer&type=Date" />
  </picture>
 </a>
 
-## FAQ
+## Частые вопросы
 
 <details>
-<summary>Click to view frequently asked questions</summary>
+<summary>Вопросы и ответы</summary>
 
-### API Connection Issues
+### Проблемы подключения к API
 
-#### Q1: Why can't I connect to the model service after configuring the API key?
-**A**: Most connection failures are caused by **Cross-Origin Resource Sharing (CORS)** issues. As this project is a pure frontend application, browsers block direct access to API services from different origins for security reasons. Model services will reject direct requests from browsers if CORS policies are not correctly configured.
+#### 1. Почему после ввода API-ключа не удаётся подключиться к сервису модели?
+**A**: Большинство сбоев подключения вызваны проблемами **Cross-Origin Resource Sharing (CORS)**. Поскольку этот проект является чистым фронтенд-приложением, браузеры блокируют прямой доступ к сервисам API из разных источников по соображениям безопасности. Модели сервисов будут отклонять прямые запросы от браузеров, если политики CORS не настроены правильно.
 
-#### Q2: How to solve Ollama connection issues?
-**A**: Ollama fully supports the OpenAI standard interface, just configure the correct CORS policy:
-1. Set environment variable `OLLAMA_ORIGINS=*` to allow requests from any origin
-2. If issues persist, set `OLLAMA_HOST=0.0.0.0:11434` to listen on any IP address
+#### 2. Как устранить проблемы подключения к Ollama?
+**A**: Ollama полностью поддерживает стандартный интерфейс OpenAI, просто настройте правильную политику CORS:
+1. Установите переменную среды `OLLAMA_ORIGINS=*`, чтобы разрешить запросы любого происхождения.
+2. Если проблемы сохраняются, установите `OLLAMA_HOST=0.0.0.0:11434` для прослушивания на любой адрес IP.
 
-#### Q3: How to solve CORS issues with commercial APIs (such as Nvidia's DS API, ByteDance's Volcano API)?
-**A**: These platforms typically have strict CORS restrictions. Recommended solutions:
+#### 3. Что делать с ограничениями CORS коммерческих API, например Nvidia DS API и ByteDance Volcano API?
+**A**: Эти платформы обычно имеют строгие ограничения CORS.
 
-1. **Use Desktop Application** (Most Recommended)
-   - Desktop app has no CORS restrictions as a native application
-   - Can directly connect to any API service, including locally deployed models
-   - Provides the most complete and stable feature experience
-   - Download from [GitHub Releases](https://github.com/linshenkx/prompt-optimizer/releases)
+1. **Использовать приложение для рабочего стола** (Самое рекомендуемое)
+   - Настольное приложение не имеет ограничений CORS в качестве нативного приложения
+   - Может напрямую подключаться к любому сервису API, включая локально развернутые модели
+   - Обеспечивает наиболее полный и стабильный опыт работы с функциями
+   - Скачать из [GitHub Releases](https://github.com/linshenkx/prompt-optimizer/releases)
 
-2. **Use Self-deployed API Proxy Service** (Professional solution)
-   - Deploy open-source API aggregation/proxy tools like OneAPI, NewAPI
-   - Configure as custom API endpoint in settings
-   - Request flow: Browser → Proxy service → Model service provider
-   - Full control over security policies and access permissions
+2. **Использовать саморазвертывающийся API Proxy Service** (Профессиональное решение)
+   - Развертывайте инструменты с открытым исходным кодом API aggregation/proxy, такие как OneAPI, NewAPI
+   - Конечная точка API в настройках
+   - Поток запросов: Браузер → Прокси-сервис → Модельный поставщик услуг
+   - Полный контроль над политиками безопасности и разрешениями на доступ
 
-**Note**: All web versions (including online version, Vercel deployment, Docker deployment) are pure frontend applications and subject to browser CORS restrictions. Only the desktop version or using an API proxy service can solve CORS issues.
+**Примечание**: Все веб-версии (включая онлайн-версию, развертывание Vercel, развертывание Docker) являются чистыми фронтенд-приложениями и подвержены ограничениям браузера CORS. Только настольная версия или использование прокси-сервиса API может решить проблемы CORS.
 
-#### Q4: I have correctly configured CORS policies for my local model (like Ollama), why can't I still connect using the online version?
-**A**: This is caused by the browser's **Mixed Content security policy**. For security reasons, browsers block secure HTTPS pages (like the online version) from sending requests to insecure HTTP addresses (like your local Ollama service).
+#### 4. Почему веб-версия не подключается к локальной модели, например Ollama, хотя CORS уже настроен?
+**A**: Это вызвано политикой безопасности браузера **Mixed Content**. По соображениям безопасности браузеры блокируют защищенные страницы HTTPS (например, онлайн-версию) от отправки запросов на небезопасные адреса HTTP (например, ваш локальный сервис Ollama).
 
-**Solutions**:
-To bypass this limitation, you need to have the application and API under the same protocol (e.g., both HTTP). We recommend the following approaches:
-1. **Use the desktop version**: Desktop applications have no browser restrictions and are the most stable and reliable way to connect to local models
-2. **Use Docker deployment (HTTP)**: Access via `http://localhost:8081`, both the app and local Ollama use HTTP
-3. **Use Chrome extension**: Extensions can bypass some security restrictions in certain situations
+**Решения**:
+Чтобы обойти это ограничение, вам необходимо иметь приложение и API по одному и тому же протоколу (например, оба HTTP).
+1. **Использование десктопной версии**: приложения для настольных компьютеров не имеют ограничений браузера и являются наиболее стабильным и надежным способом подключения к локальным моделям
+2. **Использовать развертывание Docker (HTTP)**: Доступ через `http://localhost:8081`, как приложение, так и локальное использование Ollama HTTP
+3. **Использовать расширение Chrome**: Расширения могут обходить некоторые ограничения безопасности в определенных ситуациях
 
-### macOS Desktop Application Issues
+### Проблемы настольного приложения в macOS
 
-#### Q5: macOS shows "damaged" or "unverified developer" when opening the app?
-**A**: This is because the application has not been signed with an Apple Developer certificate. Due to the high cost of Apple Developer accounts, the desktop application is currently unsigned.
+#### 5. Почему macOS считает приложение повреждённым или не может подтвердить разработчика?
+**A**: Это связано с тем, что приложение не было подписано с сертификатом Apple Developer. Из-за высокой стоимости аккаунтов Apple Developer настольное приложение в настоящее время не подписано.
 
-**Solution**:
-Run the following command in Terminal to remove the quarantine attribute:
+**Решение**:
+Запустите следующую команду в Терминале, чтобы удалить атрибут карантина:
 
 ```bash
 # For installed applications
@@ -376,74 +378,74 @@ xattr -rd com.apple.quarantine /Applications/PromptOptimizer.app
 xattr -rd com.apple.quarantine ~/Downloads/PromptOptimizer-*.dmg
 ```
 
-After running the command, you can open the application normally.
+После запуска команды вы можете открыть приложение в обычном режиме.
 
 </details>
 
 
-## 🤝 Contributing
+## 🤝 Участие в разработке
 
 <details>
-<summary>Click to view contribution guidelines</summary>
+<summary>Как внести изменения</summary>
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some feature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+1. Создайте форк репозитория.
+2. Создайте ветку для своей задачи (`git checkout -b feature/AmazingFeature`).
+3. Сохраните изменения в коммите (`git commit -m 'Add some feature'`).
+4. Отправьте ветку в свой репозиторий (`git push origin feature/AmazingFeature`).
+5. Откройте pull request.
 
-Tip: When developing with Cursor tool, it is recommended to do the following before committing:
-1. Use the "CodeReview" rule for review
-2. Check according to the review report format:
-   - Overall consistency of changes
-   - Code quality and implementation method
-   - Test coverage
-   - Documentation completeness
-3. Optimize based on review results before submitting
+При разработке в Cursor перед отправкой коммита рекомендуется:
+1. Провести ревью по правилу «CodeReview».
+2. Проверить по отчёту о ревью:
+   - согласованность изменений;
+   - качество кода и способ реализации;
+   - покрытие тестами;
+   - полноту документации.
+3. Исправить обнаруженные недостатки перед отправкой.
 
 </details>
 
-## 👏 Contributors
+## 👏 Участники разработки
 
-Thanks to all the developers who have contributed to this project!
+Спасибо всем, кто участвовал в разработке проекта!
 
 <a href="https://github.com/linshenkx/prompt-optimizer/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=linshenkx/prompt-optimizer" alt="Contributors" />
+  <img src="https://contrib.rocks/image?repo=linshenkx/prompt-optimizer" alt="Участники разработки" />
 </a>
 
-## 🙏 Acknowledgements
+## 🙏 Благодарности
 
-This project was partly inspired by [LangGPT](https://github.com/langgptai/LangGPT) in prompt engineering and structured prompt design. Thanks to the LangGPT project and community for their open-source sharing and continued exploration.
+При разработке подхода к промптам и их структуре проект частично опирался на идеи [LangGPT](https://github.com/langgptai/LangGPT). Спасибо авторам и сообществу за то, что они открыто делятся наработками и продолжают исследования.
 
-## 📄 License
+## 📄 Лицензия
 
-This project is licensed under [AGPL-3.0](LICENSE).
+Проект распространяется по лицензии [AGPL-3.0](LICENSE).
 
-**In simple terms**: You can freely use, modify, and commercialize this project, but if you turn it into a website or service for others, you must share your source code.
+**Простыми словами**: Вы можете свободно использовать, изменять и коммерциализировать этот проект, но если вы превратите его в веб-сайт или услугу для других, вы должны поделиться своим исходным кодом.
 
 <details>
-<summary>👉 Click for detailed explanation</summary>
+<summary>👉 Подробнее об условиях</summary>
 
-**What you can do:**
-- ✅ Personal use, learning, and research
-- ✅ Internal company use (not offering public services)
-- ✅ Modify code for commercial projects
-- ✅ Charge for products or services
+**Что разрешено:**
+- ✅ Личное использование, обучение и исследования.
+- ✅ Внутреннее использование компанией без публичного сервиса.
+- ✅ Изменение кода для коммерческих проектов.
+- ✅ Взимание платы за продукты и услуги.
 
-**What you must do:**
-- 📖 If distributing software or offering network services, disclose source code
-- 📝 Preserve original author's copyright notices
+**Что необходимо делать:**
+- 📖 Предоставлять исходный код при распространении программного обеспечения или предоставлении сетевого сервиса.
+- 📝 Сохранять уведомления об авторских правах.
 
-**Core principle**: Commercial use is allowed, but not closed-source.
+**Главный принцип:** коммерческое использование разрешено, закрытое распространение изменённого исходного кода — нет.
 
 </details>
 
 ---
 
-If this project is helpful to you, please consider giving it a Star ⭐️
+Если проект полезен, поставьте ему звезду ⭐️
 
-## 👥 Contact Us
+## 👥 Обратная связь
 
-- Submit an Issue
-- Create a Pull Request
-- Join the discussion group 
+- Сообщите о проблеме в Issues.
+- Предложите правку через pull request.
+- Присоединитесь к группе обсуждения.

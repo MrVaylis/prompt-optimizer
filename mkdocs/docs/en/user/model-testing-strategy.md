@@ -1,168 +1,168 @@
-# Model Testing Strategy
+# Стратегия тестирования моделей
 
-This page does not explain provider fields. It answers two questions:
+Эта страница не объясняет полей провайдера. Она отвечает на два вопроса:
 
-1. which model should you use on the left side
-2. how should you compare versions and models on the right side
+1. Какую модель использовать с левой стороны
+2. Как сравнивать версии и модели с правой стороны
 
-## First-time users: follow this order
+## С чего начать при первом запуске
 
-1. Pick one stable optimization model for the left side
-2. Pick the real target model you actually care about on the right side
-3. Compare prompt versions first, then compare model differences
+1. Выберите одну стабильную модель оптимизации для левой стороны.
+2. Выберите реальную целевую модель, о которой вы действительно заботитесь, на правой стороне.
+3. Сначала сравните версии инструкций, а затем сравните различия моделей.
 
-## Remember these 4 lines
+## Четыре главных правила
 
-1. The left-side model is for analysis, optimization, and iteration. It does not prove real output quality.
-2. The right-side model is for real execution. It is the source of test evidence.
-3. If you want to compare prompt versions, keep model and input fixed.
-4. If you want to compare models, keep prompt and input fixed.
+1. Левая модель предназначена для анализа, оптимизации и итерации. Она не доказывает реальное качество продукции.
+2. Модель правой стороны предназначена для реального исполнения. Это источник доказательств.
+3. Если вы хотите сравнить версии инструкций, сохраните фиксированную модель и ввод.
+4. Если вы хотите сравнить модели, держите инструкцию и ввод фиксированным.
 
-## How to choose the left-side optimization model
+## Как выбрать модель оптимизации слева
 
-The left-side model is responsible for:
+Левая модель отвечает за:
 
-- analyzing prompt structure
-- generating improved drafts
-- continuing iterations
-- evaluation uses the model selected by the workspace's evaluation settings; basic workspaces prefer the selected right-side test model
+- Анализ структуры инструкций
+- Создание улучшенных проектов
+- продолжающиеся итерации
+- Оценка использует модель, выбранную настройками оценки рабочего пространства; базовые рабочие пространства предпочитают выбранную модель тестирования правой стороны.
 
-Prioritize:
+Приоритет:
 
-- the model you know best
-- a model that is stable at reasoning and rewriting
-- a cost and speed level you can afford
+- Модель, которую вы знаете лучше всего
+- Модель, которая стабильна при рассуждении и переписывании
+- Стоимость и скорость, которые вы можете себе позволить
 
-It does not have to match your production model exactly.
+Он не должен точно соответствовать вашей производственной модели.
 
-## How to choose the right-side test model
+## Как выбрать модель для проверки справа
 
-The right-side model is responsible for:
+Правая модель отвечает за:
 
-- real prompt execution
-- producing results
-- supplying evidence for Result Evaluation and Compare Evaluation
+- Реальное исполнение инструкций
+- Производить результаты
+- Предоставление доказательств для оценки результатов и сравнение оценки
 
-If you already know your target model, use it on the right side first.
+Если вы уже знаете свою целевую модель, используйте ее с правой стороны.
 
-## If you only want the shortest advice
+## Если нужен короткий ответ
 
-1. Use one stable text model on the left
-2. Use the model you truly care about on the right
-3. Compare versions before you compare models
+1. Используйте одну стабильную текстовую модель слева
+2. Используйте модель, о которой вы действительно заботитесь справа.
+3. Сравните версии, прежде чем сравнивать модели
 
-## In text workspaces: compare versions or compare models first?
+## Что сначала сравнивать в текстовом режиме: версии или модели?
 
-If you want to know whether a prompt change actually helped, compare **versions** first:
+Если вы хотите узнать, действительно ли помогло изменение инструкции, сначала сравните **версии**:
 
-- keep the right-side input fixed
-- keep the test model fixed
-- compare `original / workspace / vN`
+- Держите правый вход фиксированным
+- Держите тестовую модель фиксированной
+- Сравнение `original / workspace / vN`
 
-If you want to know whether the same prompt is stable across models, compare **models**:
+Если вы хотите узнать, стабильна ли одна и та же инструкция в разных моделях, сравните **модели**:
 
-- keep the same prompt fixed
-- keep the same test input fixed
-- switch right-side models
+- Держите ту же инструкцию фиксированной
+- сохраняйте один и тот же тестовый вход фиксированным
+- переключать правые модели
 
-The least helpful starting point is changing both at once:
+Наименее полезная отправная точка меняется одновременно:
 
-- prompt version
-- test model
+- инструкция версия
+- испытательная модель
 
-If both change together, it becomes hard to tell what actually caused the change.
+Если они меняются вместе, становится трудно сказать, что на самом деле вызвало изменения.
 
-## Compare settings on the same model
+## Сравнение настроек на одной модели
 
-In [Arena](../advanced/arena.md) or a workspace's test columns, select the same connection and model, keep the prompt and input fixed, and change one parameter. Depending on the model, that may be an effort level, a thinking switch, a budget, or another configured parameter such as temperature.
+В [Arena](../advanced/arena.md) или тестовых столбцах рабочего пространства выберите одно и то же соединение и модель, сохраните инструкцию и ввод фиксированным и измените один параметр. В зависимости от модели это может быть уровень усилия, переключатель мышления, бюджет или другой сконфигурированный параметр, такой как температура.
 
-Controls follow existing model definitions; providers do not necessarily support the same levels. Run again after a change, because existing outputs belong to the previous settings. See [Model Selection & Parameters](../basic/model-parameters.md) for editing and restoring inherited values.
+Контроль следует существующим определениям моделей; провайдеры не обязательно поддерживают одни и те же уровни. Запуск снова после изменения, потому что существующие выходы относятся к предыдущим настройкам. См. [Выбор модели и параметры](../basic/model-parameters.md) для редактирования и восстановления унаследованных значений.
 
-Decide whether you are comparing **prompt versions, models, or parameters**. Change one factor at a time and repeat runs. More reasoning does not guarantee better results.
+Решите, сравниваете ли вы **версии инструкций, модели или параметры**. Измените один фактор за раз и повторите прогоны. Больше рассуждений не гарантирует лучших результатов.
 
-## Variable and context workspaces need extra care
+## Особенности проверки переменных и контекста
 
-### Variable Workspace
+### Рабочая область переменных
 
-When comparing prompt versions, keep the variable values the same.
+При сравнении версий команд сохраняйте переменные значения одинаковыми.
 
-### Context Workspace
+### Рабочая область контекста
 
-When comparing one target message version, keep the full conversation context stable.
+Сравнивая одну версию целевого сообщения, сохраняйте полный контекст разговора стабильным.
 
-## Image workspaces are naturally dual-model
+## Зачем для изображений нужны две модели
 
-Image workspaces differ from text workspaces because the left and right sides already use different model types.
+Рабочие пространства изображений отличаются от текстовых, потому что левая и правая стороны уже используют разные типы моделей.
 
-### Left side
+### Левая панель
 
-The left side still uses a **text model** for:
+Левая сторона по-прежнему использует **текстовую модель** для:
 
-- analyzing image prompts
-- optimizing image prompts
-- continuing iterations
+- Анализ изображений инструкций
+- Оптимизация инструкций по изображению
+- продолжающиеся итерации
 
-### Right side
+### Правая панель
 
-The right side uses an **image model** for:
+Правая сторона использует модель **изображения** для:
 
-- generating the actual image
-- comparing prompt versions through real images
-- comparing style differences across image models
+- Создание реального изображения
+- Сравнение версий инструкций с помощью реальных изображений
+- Сравнение различий в стиле между моделями изображений
 
-## A better testing order for image workspaces
+## Порядок тестирования при работе с изображениями
 
-### Text-to-image
+### Изображение по тексту
 
-1. keep one image model fixed and compare `original / workspace / vN`
-2. find the more reliable prompt version
-3. then keep that version fixed and compare different image models
+1. Сохраните одну модель изображения фиксированной и сравните `original / workspace / vN`
+2. Найдите более надежную версию инструкции
+3. Затем сохраните эту версию фиксированной и сравните различные модели изображений.
 
-### Image-to-image
+### Изображение по референсу
 
-Keep the same input image whenever possible. If the input image changes, your comparison baseline changes too.
+Сохраняйте одно и то же входное изображение, когда это возможно. Если входное изображение изменяется, ваш базовый уровень сравнения также изменяется.
 
-### Multi-image
+### Несколько изображений
 
-In addition to keeping the prompt and model fixed, try to keep these stable too:
+В дополнение к поддержанию инструкции и модели, постарайтесь сохранить их стабильными:
 
-- the input image set
-- the input image order
-- the prompt references to each image
+- Набор входного изображения
+- порядок входного изображения
+- Инструкция ссылается на каждое изображение
 
-If you change the order of `image 1 / image 2 / image 3` without updating the prompt, your comparison becomes unreliable very quickly.
+Если вы измените порядок `image 1 / image 2 / image 3` без обновления инструкции, ваше сравнение станет ненадежным очень быстро.
 
-Before comparing versions, a safer sequence is:
+Перед сравнением версий более безопасная последовательность:
 
-1. confirm the order with drag-and-drop
-2. remove mistaken images with the top-right `X`
-3. then compare `original / workspace / vN`
+1. Подтвердить заказ с помощью drag-and-drop
+2. Удалите ошибочные изображения с верхнего правого `X`
+3. Сравните `original / workspace / vN`
 
-## Browser vs desktop
+## Браузер и настольное приложение
 
-If you mainly connect to public HTTPS APIs, the browser version is usually enough.
+Если вы в основном подключаетесь к общедоступной версии HTTPS APIs, обычно достаточно версии браузера.
 
-If you mainly connect to local or internal services that are affected by browser restrictions, the desktop app is usually more reliable.
+Если вы в основном подключаетесь к локальным или внутренним службам, на которые влияют ограничения браузера, настольное приложение обычно более надежно.
 
-## The simplest starting strategy
+## Самый простой способ начать
 
-### Text workspaces
+### Текстовые рабочие области
 
-- left side: one familiar optimization model
-- right side: one target model you actually care about
-- compare versions first, then models
+- Левая сторона: знакомая модель оптимизации
+- Правая сторона: одна целевая модель, которую вы действительно заботитесь
+- Сначала сравнивайте версии, затем модели.
 
-### Image workspaces
+### Рабочие области для изображений
 
-- left side: one stable text model
-- right side: start with one main image model
-- compare prompt versions first, then image models
+- левая сторона: одна стабильная текстовая модель
+- Правая сторона: начните с одной основной модели изображения
+- Сначала сравнивайте версии инструкций, а затем модели изображений.
 
-## Related pages
+## См. также
 
-- [Quick Start](quick-start.md)
-- [Testing & Evaluation](testing-evaluation.md)
-- [Model Connections](../basic/models.md)
-- [Text-to-Image Workspace](../image/text2image-workspace.md)
-- [Image-to-Image Workspace](../image/image2image-workspace.md)
-- [Multi-Image Workspace](../image/multiimage-workspace.md)
+- [Быстрый старт](quick-start.md)
+- [Тестирование и оценка](testing-evaluation.md)
+- [Модельные подключения](../basic/models.md)
+- [Рабочее пространство в формате «текст-изображение»](../image/text2image-workspace.md)
+- [Рабочее пространство от изображения к изображению](../image/image2image-workspace.md)
+- [Рабочее пространство с несколькими изображениями](../image/multiimage-workspace.md)

@@ -1,25 +1,25 @@
-# Common Questions
+# Частые вопросы
 
-## Why do I need to configure a model?
+## Почему нужно настроить модель?
 
-Prompt Optimizer provides the interface for improving and testing prompts. An AI request is handled by the model provider you connect. Follow [Quick Start](../user/quick-start.md) to set up a text model, and use [Model Connections](../basic/models.md) for the individual fields.
+Prompt Optimizer обеспечивает интерфейс для улучшения и тестирования инструкций. Запрос AI обрабатывается поставщиком моделей, к которому вы подключаетесь. Следуйте [Быстрый запуск](../user/quick-start.md) для настройки текстовой модели и используйте [Модельные соединения](../basic/models.md) для отдельных полей.
 
-## Is a chat subscription enough?
+## Достаточно ли подписки на чат?
 
-Chat subscriptions and API access may be managed separately. Check your provider's API console for a key, model access, quota, and charges.
+Подписка на чат и доступ API могут управляться отдельно. Проверьте консоль вашего провайдера API на наличие ключа, доступа к модели, квоты и сборов.
 
-## Where are my prompts and settings stored?
+## Где хранятся промпты и настройки?
 
-The online version keeps app data in the current browser. The desktop app stores it on your device. Model requests go to the provider you selected. Export a backup from [Data Management](../basic/data.md) before clearing site data or moving devices, and inspect backups for sensitive keys before sharing them.
+Онлайн-версия хранит данные приложения в текущем браузере. Десктопное приложение хранит их на вашем устройстве. Запросы моделей идут к выбранному вами провайдеру. Экспортировать резервную копию из [Управление данными](../basic/data.md) перед очисткой данных сайта или движущихся устройств и проверять резервные копии для чувствительных ключей, прежде чем делиться ими.
 
-## Can the online version call Ollama or LM Studio on my computer?
+## Может ли веб-версия подключиться к Ollama или LM Studio на моём компьютере?
 
-Browser requests to a local HTTP service may be blocked by browser security rules or CORS. The [desktop app](../deployment/desktop.md) is usually easier for local models. See [Connection Issues](connection-issues.md).
+Запросы браузера на локальную службу HTTP могут быть заблокированы правилами безопасности браузера или CORS.Приложение [для рабочего стола](../deployment/desktop.md) обычно проще для локальных моделей. См. [Проблемы связи](connection-issues.md).
 
-## Why does the User Prompt workspace have no separate test message?
+## Почему в пользовательском режиме нет отдельного сообщения для теста?
 
-It executes the user prompt itself. The System Prompt workspace needs a separate user question to test its rules. See [Choose Workspace](../user/choose-workspace.md).
+Он выполняет саму инструкцию пользователя. Рабочее пространство команд системы нуждается в отдельном пользовательском вопросе для проверки своих правил. См. [Выберите Рабочее пространство](../user/choose-workspace.md).
 
-## Where can I report a problem?
+## Куда сообщить о проблеме?
 
-See [Technical Support](support.md). Include the app version, workspace, provider and model name, steps to reproduce, and the actual error. Never post an API key.
+См. [Техническая поддержка](support.md). Включите версию приложения, рабочее пространство, имя поставщика и модель, шаги для воспроизведения и фактическую ошибку. Никогда не публикуйте ключ API.

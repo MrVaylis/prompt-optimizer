@@ -1,40 +1,40 @@
-# Chrome Extension
+# Расширение Chrome
 
-The Chrome Extension gives you a lightweight, one-click way to launch Prompt Optimizer directly in a dedicated browser tab without installing the desktop app.
+Расширение Chrome дает вам легкий способ запуска Prompt Optimizer одним щелчком мыши непосредственно в специальной вкладке браузера без установки настольного приложения.
 
-## What It Includes
+## Что входит в состав
 
-- Opens the full Prompt Optimizer workspace in an extension tab when you click the toolbar icon.
-- Stores your models, history, templates, and favorites in the extension's isolated local storage.
-- Works on Chromium browsers (Chrome 88+).
+- Открывает полное рабочее пространство Prompt Optimizer во вкладке расширения, когда вы нажимаете значок панели инструментов.
+- Хранит ваши модели, историю, шаблоны и фавориты в изолированном локальном хранилище расширения.
+- Работает в браузерах Chromium (Chrome 88+).
 
-> Note: The extension runs as a standalone tab (no webpage injection or context-menu insertion). Like the Web app, video generation requires the Web or Desktop build, and local/LAN models work best in the [Desktop App](desktop.md).
+> Примечание: Расширение выполняется как отдельная вкладка (без вставки веб-страницы или вставки контекст-меню). Как и веб-приложение, для генерации видео требуется сборка Web или Desktop, а модели local/LAN лучше всего работают в приложении [Desktop App](desktop.md).
 
-## Installation
+## Установка
 
-### Chrome Web Store (Recommended)
+### Установка из Chrome Web Store (рекомендуется)
 
-Install directly from the Chrome Web Store for automatic updates.
+Установите непосредственно из Chrome Web Store для автоматических обновлений.
 
-### Load Unpacked (Developer Mode)
+### Загрузка распакованного расширения (режим разработчика)
 
 ```bash
 pnpm install
 pnpm build:ext
 ```
 
-Then open `chrome://extensions/`, enable **Developer mode**, click **Load unpacked**, and select `packages/extension/dist`.
+Затем откройте `chrome://extensions/`, включите **Режим разработчика**, нажмите **Загрузить неупакованный** и выберите `packages/extension/dist`.
 
-## Choosing Between Extension, Web, and Desktop
+## Что выбрать: расширение, веб-версию или настольное приложение
 
-| Edition | Best for | Main trade-off |
+| Издательство | Лучшее для | Главный компромисс |
 | --- | --- | --- |
-| **Chrome Extension** | Instant launch from your browser toolbar | Subject to browser network/CORS rules |
-| **Web App** | Zero-install access across devices | Subject to browser CORS / Mixed Content |
-| **Desktop App** | Local models (Ollama, etc.), LAN APIs, proxy settings | Requires local installation |
+| **Chrome Расширение** | Мгновенный запуск с панели инструментов вашего браузера | При условии соблюдения правил браузера network/CORS |
+| **Web App** | Zero-install доступ к устройствам | С учетом браузера CORS / Смешанный контент |
+| **Desktop App** | Локальные модели (Ollama и т.д.), LAN APIs, настройки прокси | Требуется локальная установка |
 
-## Related Pages
+## См. также
 
 - [Desktop App](desktop.md)
-- [Web Deployment](web.md)
-- [Connection Issues](../help/connection-issues.md)
+- [Веб-развертывание](web.md)
+- [Проблемы связи](../help/connection-issues.md)

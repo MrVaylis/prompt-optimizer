@@ -1,41 +1,41 @@
-# Video Workspace
+# Рабочая область видео
 
-Route: `/#/video/create`
+Маршрут: `/#/video/create`
 
-Write and optimize video generation prompts, **reverse-engineer camera/motion prompts from reference videos**, and compare generated clips side by side across models or settings.
+Пишите и оптимизируйте инструкции по генерации видео, **обратный инженер camera/motion инструкции из справочных видео** и сравнивайте сгенерированные клипы бок о бок между моделями или настройками.
 
-- **Required models**: **Text model** for left-side rewriting, **Video model** (under Model Connections → Video Models) for generation, and a **Video Understanding or Vision model** (under Function Defaults) for reference-video reverse engineering. See [Model Connections](../basic/models.md#model-types).
-- **Three input modes**: **Text-to-Video** (prompt only), **First/Last Frame** (anchor start/end frames), and **Multi-Image Reference** (drag-ordered reference images for subject/style consistency).
+- **Требуемые модели**: **Текстная модель** для левого переписывания, **Видео модель** (в рамках Model Connections → Video Models) для генерации, и **Видеопонимание или модель Vision** (в рамках функционального по умолчанию) для эталонно-видео реверсивного инжиниринга. См. [Модельные соединения](../basic/models.md#model-types).
+- **Три режима ввода**: **Text-to-Video** (только инструкция), **First/Last Frame** (якорные start/end кадры) и **Multi-Image Reference** (упорядоченные по фрагментам справочные изображения для subject/style согласованности).
 
-!!! note "Runtime support"
-    The Chrome Extension supports writing and optimizing video prompts only. Submitting video generation tasks and tracking job progress requires the **Web app** or **Desktop app**.
+!!! note "Поддерживаемые среды выполнения"
+    Расширение Chrome поддерживает только написание и оптимизацию видеоинструкций. Для отправки задач генерации видео и отслеживания прогресса работы требуется приложение **Web** или **Настольное приложение**.
 
 <!-- more -->
 
-## Reference Video Reverse Engineering
+## Восстановление промпта по видеореференсу
 
-To learn camera motion, pacing, lighting, or shot composition from an existing clip, open **Replicate from Reference Video** on the left:
+Чтобы узнать движение камеры, темп, освещение или композицию кадра из существующего клипа, откройте **Replicate из справочного видео** слева:
 
-1. Upload a local video file or paste a direct video URL.
-2. Optionally **trim a clip segment** (start/end timestamps) to focus on the key seconds.
-3. Choose **Native Video Analysis** (uses a Video Understanding model to capture full motion timing) or **Frame Extraction Analysis** (uses a Vision model on sampled keyframes).
-4. Apply the extracted prompt to the left workspace, swap subjects or style, and iterate with a text model.
+1. Загрузите локальный видеофайл или вставьте прямое видео URL.
+2. Необязательно **обрезать сегмент клипа** (start/end временные метки), чтобы сосредоточиться на ключевых секундах.
+3. Выберите **Native Video Analysis** (использует модель Video Understanding для захвата полного времени движения) или **Frame Extraction Analysis** (использует модель Vision на отобранных ключевых кадрах).
+4. Применяйте извлеченную инструкцию к левому рабочему пространству, меняйте предметы или стиль и повторяйте с текстовой моделью.
 
-## Left vs. Right Side
+## Левая и правая панели
 
-- **Left (Prompt & Version Chain)**: Uses a text model to analyze, optimize, or iterate video prompts across `Original / Workspace / vN`.
-- **Right (Multi-Column Async Generation)**: Set global **duration / aspect ratio / resolution / audio** or override per column, review **estimated cost** before submitting, and track queued/running/completed clips side by side.
+- **Left (инструкция и цепочка версий)**: Использует текстовую модель для анализа, оптимизации или итерации видеоинструкций через `Original / Workspace / vN`.
+- **Право (Multi-Column Async Generation)**: Установите глобальный **соотношение длительности / аспекта / разрешение / аудио** или переопределите за колонку, просмотрите **предполагаемую стоимость** перед отправкой и отследите клипы queued/running/completed бок о бок.
 
-## Recommended Workflow
+## Порядок работы
 
-1. Draft a prompt manually or reverse-engineer one from a reference video.
-2. Optimize subject motion, camera movement, lighting, and pacing on the left.
-3. Fix one video model and settings on the right to compare `Original / Workspace / vN`.
-4. Fix the winning prompt to compare different video models or parameters.
+1. Нарисуйте инструкцию вручную или реверс-инженерную из справочного видео.
+2. Оптимизируйте движение объекта, движение камеры, освещение и движение слева.
+3. Исправьте одну видеомодель и настройки справа, чтобы сравнить `Original / Workspace / vN`.
+4. Исправьте инструкцию-победитель для сравнения различных моделей видео или параметров.
 
-## Related Pages
+## См. также
 
-- [Choose Workspace](../user/choose-workspace.md)
-- [Testing & Evaluation](../user/testing-evaluation.md)
-- [Model Connections](../basic/models.md)
-- [Quick Start](../user/quick-start.md)
+- [Выберите рабочую область](../user/choose-workspace.md)
+- [Тестирование и оценка](../user/testing-evaluation.md)
+- [Модельные подключения](../basic/models.md)
+- [Быстрый старт](../user/quick-start.md)

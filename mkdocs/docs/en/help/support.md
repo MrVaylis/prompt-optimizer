@@ -1,7 +1,7 @@
-# Technical Support
+# Техническая поддержка
 
-For setup questions, start with [Common Questions](common-questions.md), [Connection Issues](connection-issues.md), or [Troubleshooting](troubleshooting.md).
+Для вопросов настройки начните с [Общие вопросы](common-questions.md), [Проблемы связи](connection-issues.md) или [Устранение неполадок](troubleshooting.md).
 
-For a reproducible bug or documentation error, use the [project's GitHub issues](https://github.com/linshenkx/prompt-optimizer/issues). Include the app version (web, desktop, or extension), your operating system and browser, workspace, steps to reproduce, expected and actual behavior, and any visible error.
+Для воспроизводимой ошибки или ошибки документации используйте проблемы [проекта GitHub](https://github.com/linshenkx/prompt-optimizer/issues). Включите версию приложения (веб, рабочий стол или расширение), вашу операционную систему и браузер, рабочее пространство, шаги для воспроизведения, ожидаемое и фактическое поведение и любую видимую ошибку.
 
-For model requests, include the provider, model name, and API URL if they help reproduce the issue. **Remove API keys and other secrets from screenshots, logs, and URLs before posting.**
+Для запросов на модели, включите поставщика, имя модели и API URL, если они помогают воспроизвести проблему. **Удалите API ключи и другие секреты из скриншотов, журналов и URLs перед публикацией.**

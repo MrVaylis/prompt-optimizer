@@ -1,37 +1,37 @@
-# Favorites & Import
+# Избранное и импорт
 
-Simple distinction: **History tracks your editing trail; Favorites stores proven, reusable prompt assets.**
+Простое различие: **История отслеживает ваш след редактирования; Любимые магазины проверенные, многоразовые ресурсы инструкций.**
 
-- **Save & Organize**: Click **Save to Favorites** from any workspace or result card to add a title, description, category, tags, cover image, or reproducible example. Open **Favorites** in the top toolbar to search, filter, organize, and import/export.
-- **One-Click Reuse**: Clicking **Use Now** switches to the matching workspace (Basic / Pro / Image) and restores the prompt, variables, and attached media.
+- **Сохранить и упорядочить**: Нажмите **Сохранить для избранных** из любого рабочего пространства или карты результатов, чтобы добавить заголовок, описание, категорию, теги, изображение крышки или воспроизводимый пример.Откройте **Любимые** в верхней панели инструментов для поиска, фильтрации, организации и import/export.
+- **One-Click Reuse**: Нажатие **Use Now** переключается на соответствующее рабочее пространство (базовое / Pro / Изображение) и восстанавливает инструкцию, переменные и прикрепленные носители.
 
 <!-- more -->
 
-## Single-Item Sharing & Re-Import
+## Как поделиться одной записью и импортировать её повторно
 
-Click **Share** inside a favorite's detail view to export a single prompt:
+Нажмите **Поделиться** в подробном виде фаворита, чтобы экспортировать одну инструкцию:
 
-- **HTML**: Self-contained web page anyone can open to read, copy, or re-import into Prompt Optimizer.
-- **PNG**: Shareable card image with embedded import data inside the **original PNG file** (screenshots or social-media compression strip embedded data—prefer HTML when reliable re-import matters).
+- **HTML**: Автономная веб-страница, которую может открыть любой желающий, чтобы прочитать, скопировать или реимпортировать в Prompt Optimizer.
+- **PNG**: совместно используемое изображение карты со встроенными данными импорта внутри **оригинальный файл PNG** (снимки экрана или встроенные данные сжатия в социальных сетях - предпочтительнее HTML, когда имеет значение надежный реимпорт).
 
-Under **Favorites → Import**, one upload dialog accepts `.po-favorites.zip`, `.json`, shared `.html`, original shared `.png`, as well as [Prompt Garden](prompt-garden.md) import codes.
+В разделе **Любимые → Импорт** один диалог загрузки принимает `.po-favorites.zip`, `.json`, общие `.html`, исходные общие `.png`, а также [коды импорта Garden](prompt-garden.md).
 
-## Reproducible Examples & Source Binding
+## Воспроизводимые примеры и привязка к источнику
 
-- **Reproducible Examples**: Favorites can bundle verified variable values, parameters, and input images so you can resume iterating from the exact same test case.
-- **Prompt Garden Binding**: Favorites imported from Prompt Garden automatically keep their import code and source link; re-importing the same code updates the existing favorite.
+- **Воспроизводимые примеры**: Любимые могут связывать верифицированные переменные значения, параметры и входные изображения, чтобы вы могли возобновить итерацию из того же тестового случая.
+- **instruction Garden Binding**: Любимые импортируемые из инструкции Garden автоматически сохраняют свой код импорта и исходную ссылку; повторно импортируя тот же код обновляет существующий фаворит.
 
-## Favorites Export vs. Data Management
+## Экспорт избранного и управление всеми данными
 
-| Entry point | Formats | Best for |
+| Точка входа | Форматы | Лучшее для |
 | --- | --- | --- |
-| **Favorites → Export** | `.po-favorites.zip` / `.json` / `.html` / `.png` | Sharing or moving curated prompts and images (no API keys) |
-| **Data Management → Export** | `.po-backup.zip` | Full environment backup and device migration (includes model configs) |
+| **Любимые → Экспорт** | `.po-favorites.zip` / `.json` / `.html` / `.png` | Совместное использование или перемещение курируемых инструкций и изображений (без ключей API) |
+| **Управление данными > Экспорт** | `.po-backup.zip` | Полное резервное копирование среды и миграция устройств (включая конфигурации моделей) |
 
-Always review prompt text, examples, and images for private details before sharing.
+Всегда просматривайте текст инструкций, примеры и изображения для личных данных, прежде чем делиться ими.
 
-## Related Pages
+## См. также
 
-- [Prompt Garden](prompt-garden.md)
-- [History Management](history.md)
-- [Data Management](data.md)
+- [Инструкция Сад](prompt-garden.md)
+- [Управление историей](history.md)
+- [Управление данными](data.md)

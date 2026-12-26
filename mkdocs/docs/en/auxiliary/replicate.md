@@ -1,59 +1,59 @@
-# Text-to-Image Replicate
+# Воссоздание изображения по описанию
 
-The Text-to-Image Replicate feature can reverse-engineer prompts and variables from reference images, suitable for generating similar style works from images you like.
+Функция Text-to-Image Replicate может реверс-инжиниринг инструкций и переменных от эталонных изображений, подходящих для создания аналогичных стилей работ из изображений, которые вам нравятся.
 
-## When to Use
+## Когда использовать
 
-- See a reference image you like and want to generate similar style images
-- Want to learn an image's style, composition, or color scheme
-- Need to extract reproducible prompts from reference images
+- Посмотрите справочное изображение, которое вам нравится, и хотите создать похожие изображения стиля.
+- Хотите узнать стиль, композицию или цветовую схему изображения
+- Необходимо извлечь воспроизводимые инструкции из справочных изображений
 
-## How to Use
+## Как пользоваться
 
-### Steps
+### Порядок действий
 
-1. Enter the Text-to-Image workspace
-2. Upload a reference image (click the "Reference Image" button)
-3. Select **Replicate** mode
-4. Click start processing
-5. AI analyzes the reference image and generates a prompt
-6. Preview the generated results
-7. Click **Apply to Current Prompt**
+1. Введите рабочее пространство Text-to-Image
+2. Загрузите справочное изображение (нажмите кнопку «Справочное изображение»)
+3. Выберите режим **Replicate**
+4. Нажмите, чтобы начать обработку
+5. AI анализирует эталонное изображение и генерирует инструкцию
+6. Просмотреть сгенерированные результаты
+7. Нажмите **Применить текущую инструкцию**
 
-### Interface Description
+### Элементы интерфейса
 
-- **Reference Image Area**: Displays the uploaded reference image thumbnail
-- **Generated Prompt**: The AI reverse-engineered prompt text
-- **Extracted Variables**: Variable parameters identified from the image
-- **Apply Button**: Writes results to the current workspace
+- **Reference Image Area**: Отображает загруженный эскиз ссылочного изображения
+- **Сгенерированная инструкция**: текст обратной инженерии инструкции AI
+- **Извлеченные переменные**: Изменяемые параметры, идентифицированные по изображению
+- **Применить кнопку**: записывает результаты в текущее рабочее пространство
 
-## How It Works
+## Как это работает
 
-### Analysis Process
+### Как проходит анализ
 
-AI analyzes the reference image's:
+AI анализирует исходное изображение:
 
-- Subject content and composition
-- Color matching and tone
-- Lighting effects and atmosphere
-- Style characteristics and artistic techniques
+- Субъектное содержание и состав
+- Подбор цвета и тон
+- Световые эффекты и атмосфера
+- Характеристики стиля и художественные методы
 
-### Output
+### Результат
 
-After analysis, it generates:
+После анализа он генерирует:
 
-- **Prompt**: A complete prompt describing the image content and style
-- **Variables**: Variable parameters extracted from the image (e.g., subject, style, tone)
+- **инструкция**: полная инструкция, описывающая содержание и стиль изображения
+- **Переменные**: Переменные параметры, извлеченные из изображения (например, предмет, стиль, тон)
 
-### Variable Processing
+### Обработка переменных
 
-- Extracted variables automatically fill with default values
-- Variable names are semantic (e.g., "subject", "style", "tone")
-- You can modify variable values to adjust generation results
+- Извлеченные переменные автоматически заполняются значениями по умолчанию.
+- Переменные имена семантические (например, «субъект», «стиль», «тон»)
+- Вы можете изменять переменные значения для корректировки результатов генерации.
 
-## Use Cases
+## Примеры использования
 
-### Case 1: Replicate Artistic Style
+### Пример 1. Воссоздание художественного стиля
 
 ```
 Reference image: A cyberpunk-style city night scene
@@ -70,7 +70,7 @@ Extracted variables:
 - Atmosphere: Rainy night
 ```
 
-### Case 2: Learn Composition Methods
+### Пример 2. Изучение композиционных приёмов
 
 ```
 Reference image: A portrait using golden ratio composition
@@ -87,36 +87,36 @@ Extracted variables:
 - Style: Photography
 ```
 
-## Difference from Style Learning
+## Отличие от изучения стиля
 
-| Feature | Replicate | Style Learning |
+| Особенность | дублировать | Изучение стиля |
 |---------|-----------|----------------|
-| Current prompt | Ignored | Preserves subject |
-| Analysis focus | Overall style and content | Only style, composition, color |
-| Use case | Starting from scratch | Learning style on existing prompt |
+| Текущая инструкция | Игнорированный | Сохраняет субъект |
+| Фокус анализа | Общий стиль и контент | Только стиль, композиция, цвет |
+| Случай использования | Начинать с нуля | Стиль обучения по существующим инструкциям |
 
-## Common Questions
+## Частые вопросы
 
-### What if the generated prompt is inaccurate?
+### Что делать, если сгенерированный промпт неточен?
 
-- Edit the generated results in the preview dialog
-- Adjust the extracted variable values
-- Regenerate if needed; each run may produce different results
+- Редактировать сгенерированные результаты в диалоге предварительного просмотра
+- Настройка извлеченных переменных значений
+- Регенерировать, если это необходимо; каждый запуск может привести к различным результатам;
 
-### Can I replicate any image?
+### Можно ли воссоздать любое изображение?
 
-- Supports PNG/JPEG format
-- File size must not exceed 10MB
-- Replication effect depends on image clarity and feature distinctiveness
+- Поддержка формата PNG/JPEG
+- Размер файла не должен превышать 10 МБ
+- Эффект репликации зависит от четкости изображения и отличительности признака
 
-### How to further optimize after replication?
+### Как доработать результат после воссоздания изображения?
 
-- After applying to current prompt, you can continue using the optimization feature
-- Adjust variable values for fine-tuning
-- Use the testing feature to verify the result
+- После подачи заявки на текущую инструкцию вы можете продолжить использование функции оптимизации.
+- Корректировка переменных значений для точной настройки
+- Используйте функцию тестирования для проверки результата
 
-## Related Pages
+## См. также
 
-- [Text-to-Image Workspace](../image/text2image-workspace.md)
-- [Style Learning](style-learn.md)
+- [Рабочее пространство в формате «текст-изображение»](../image/text2image-workspace.md)
+- [Стиль обучения](style-learn.md)
 - [Smart Variable Fill](smart-fill.md)

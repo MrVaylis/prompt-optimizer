@@ -6,28 +6,28 @@ hide:
 
 <div class="po-docs-home">
   <header class="po-docs-home-heading">
-    <h1>Prompt Optimizer Docs</h1>
-    <p>Rewrite prompts with your own models and compare actual responses.</p>
+    <h1>Документация Prompt Optimizer</h1>
+    <p>Улучшайте промпты с помощью своих моделей и сравнивайте реальные ответы.</p>
   </header>
 
   <div class="po-docs-entry-layout">
     <section class="po-docs-start" aria-labelledby="first-optimization">
-      <h2 id="first-optimization">First time here?</h2>
-      <p>Connect a model, rewrite your first prompt, and copy the result.</p>
+      <h2 id="first-optimization">С чего начать?</h2>
+      <p>Подключите модель, улучшите первый промпт и скопируйте результат.</p>
       <div class="po-docs-start-actions">
-        <p>You’ll need a provider API key or a running local text model.</p>
-        <a class="md-button md-button--primary" href="user/quick-start/">Quick Start</a>
+        <p>Вам понадобится API-ключ провайдера или запущенная локальная текстовая модель.</p>
+        <a class="md-button md-button--primary" href="user/quick-start/">Быстрый старт</a>
       </div>
     </section>
 
     <section class="po-docs-guides" aria-labelledby="common-tasks">
-      <h2 id="common-tasks">Common tasks</h2>
+      <h2 id="common-tasks">Частые задачи</h2>
       <ul class="po-docs-guide-list">
         <li>
           <a class="po-docs-guide-link" href="basic/models/">
             <span>
-              <strong>Connect a model</strong>
-              <span class="po-docs-guide-description">Add an API provider or a local model and test the connection.</span>
+              <strong>Подключить модель</strong>
+              <span class="po-docs-guide-description">Добавьте API провайдера или локальную модель и проверьте подключение.</span>
             </span>
             <svg class="po-docs-guide-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
               <path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
@@ -37,8 +37,8 @@ hide:
         <li>
           <a class="po-docs-guide-link" href="user/choose-workspace/">
             <span>
-              <strong>Choose a workspace</strong>
-              <span class="po-docs-guide-description">Find the right guide for your text or image task.</span>
+              <strong>Выбрать рабочую область</strong>
+              <span class="po-docs-guide-description">Найдите руководство для работы с текстом или изображениями.</span>
             </span>
             <svg class="po-docs-guide-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
               <path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
@@ -48,8 +48,8 @@ hide:
         <li>
           <a class="po-docs-guide-link" href="user/testing-evaluation/">
             <span>
-              <strong>Compare responses before and after a rewrite</strong>
-              <span class="po-docs-guide-description">Run both prompt versions with the same model and compare results.</span>
+              <strong>Сравнить ответы до и после оптимизации</strong>
+              <span class="po-docs-guide-description">Запустите обе версии на одной модели и сравните результаты.</span>
             </span>
             <svg class="po-docs-guide-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
               <path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
@@ -59,8 +59,8 @@ hide:
         <li>
           <a class="po-docs-guide-link" href="basic/model-parameters/">
             <span>
-              <strong>Adjust reasoning and model parameters</strong>
-              <span class="po-docs-guide-description">See which settings your model supports and change them for a test.</span>
+              <strong>Настроить рассуждения и параметры модели</strong>
+              <span class="po-docs-guide-description">Узнайте, какие настройки поддерживает ваша модель, и измените их для проверки.</span>
             </span>
             <svg class="po-docs-guide-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
               <path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
@@ -70,8 +70,8 @@ hide:
         <li>
           <a class="po-docs-guide-link" href="help/connection-issues/">
             <span>
-              <strong>Fix a failed connection</strong>
-              <span class="po-docs-guide-description">Check the API key, endpoint, and model availability.</span>
+              <strong>Восстановить подключение</strong>
+              <span class="po-docs-guide-description">Проверьте API-ключ, адрес сервера и доступность модели.</span>
             </span>
             <svg class="po-docs-guide-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
               <path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
@@ -82,13 +82,13 @@ hide:
     </section>
 
     <section class="po-docs-platforms">
-      <h2>Install and deploy</h2>
+      <h2>Установка и развёртывание</h2>
       <ul>
-        <li><a href="deployment/desktop/">Desktop App</a></li>
-        <li><a href="deployment/extension/">Chrome Extension</a></li>
-        <li><a href="deployment/web/">Web Deployment</a></li>
-        <li><a href="deployment/docker-basic/">Docker Deployment</a></li>
-        <li><a href="user/mcp-server/">MCP Integration</a></li>
+        <li><a href="deployment/desktop/">Настольное приложение</a></li>
+        <li><a href="deployment/extension/">Расширение Chrome</a></li>
+        <li><a href="deployment/web/">Веб-версия</a></li>
+        <li><a href="deployment/docker-basic/">Развёртывание в Docker</a></li>
+        <li><a href="user/mcp-server/">Интеграция MCP</a></li>
       </ul>
     </section>
   </div>

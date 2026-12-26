@@ -1,8 +1,8 @@
-# Docker Basic Deployment
+# Базовое развёртывание в Docker
 
-This guide shows how to run Prompt Optimizer with Docker and how to configure custom OpenAI-compatible models with runtime environment variables.
+В этом руководстве показано, как запускать Prompt Optimizer с Docker и как настраивать пользовательские OpenAI-совместимые модели с переменными среды выполнения.
 
-## Quick Start
+## Быстрый старт {#quick-start}
 
 ```bash
 docker run -d -p 8081:80 \
@@ -11,11 +11,11 @@ docker run -d -p 8081:80 \
   linshen/prompt-optimizer:latest
 ```
 
-Open the app at `http://localhost:8081`.
+Откройте приложение на `http://localhost:8081`.
 
-## Custom Model Environment Variables
+## Переменные окружения для пользовательских моделей
 
-Custom models support the following runtime variables:
+Пользовательские модели поддерживают следующие переменные времени выполнения:
 
 ```bash
 VITE_CUSTOM_API_KEY_<suffix>=your-api-key
@@ -24,14 +24,14 @@ VITE_CUSTOM_API_MODEL_<suffix>=your-model-name
 VITE_CUSTOM_API_PARAMS_<suffix>=json-object-string
 ```
 
-Notes:
+Примечания:
 
-- `KEY`, `BASE_URL`, and `MODEL` are required
-- `PARAMS` is optional and must be a JSON object string
-- `PARAMS` is injected into the final OpenAI-compatible request body
-- reserved keys `model`, `messages`, and `stream` are ignored automatically
+- `KEY`, `BASE_URL` и `MODEL` требуются
+- `PARAMS` является необязательным и должен быть строкой объекта JSON
+- `PARAMS` вводится в конечный OpenAI-совместимый орган запроса
+- Зарезервированные клавиши `model`, `messages` и `stream` игнорируются автоматически.
 
-## Example: Docker Run
+## Пример: Docker Run
 
 ```bash
 docker run -d -p 8081:80 \
@@ -44,13 +44,13 @@ docker run -d -p 8081:80 \
   linshen/prompt-optimizer:latest
 ```
 
-This is useful for:
+Это полезно для:
 
-- standard OpenAI-compatible fields such as `temperature`, `top_p`, and `max_tokens`
-- vendor-specific fields such as NVIDIA NIM's `chat_template_kwargs`
-- stable Docker defaults that should survive browser cache resets
+- стандартные OpenAI-совместимые поля, такие как `temperature`, `top_p` и `max_tokens`
+- Специфические поля для поставщиков, такие как NVIDIA NIM `chat_template_kwargs`
+- стабильные Docker по умолчанию, которые должны пережить сброс кэша браузера
 
-## Example: Docker Compose
+## Пример: Docker Compose
 
 ```yaml
 services:
@@ -66,23 +66,23 @@ services:
       VITE_CUSTOM_API_PARAMS_nvidia: '{"chat_template_kwargs":{"enable_thinking":true},"temperature":0.6,"top_p":0.95,"max_tokens":16384}'
 ```
 
-## Install as a mobile app (PWA)
+## Установка мобильного приложения (PWA)
 
-Without `ACCESS_PASSWORD`, the production app can be installed from trusted HTTPS or browser-trusted `localhost`. A plain LAN HTTP IP does not meet the installation requirement. Offline use supports reading and editing saved local workspaces; model requests still need a network connection.
+Без `ACCESS_PASSWORD` производственное приложение может быть установлено из доверенного HTTPS или доверенного браузеру `localhost`. Простое LAN HTTP IP не соответствует требованию установки. Оффлайн-использование поддерживает чтение и редактирование сохраненных локальных рабочих пространств; запросы модели по-прежнему нуждаются в сетевом подключении.
 
-Docker permits caching public build resources while keeping runtime `config.js`, API/model responses and the worker script `sw.js` under `no-store`. Updates activate only after choosing **Save and update**. Preserve these cache rules when adding a reverse proxy.
+Docker позволяет кэшировать общедоступные ресурсы сборки при сохранении времени выполнения `config.js`, API/model ответов и рабочего скрипта `sw.js` под `no-store`. Обновления активируются только после выбора **Сохранить и обновить**. Сохранить эти правила кэша при добавлении обратного прокси.
 
-With `ACCESS_PASSWORD`, authenticated online use remains available. The protected page does not support offline-shell installation and does not show the install reminder. Do not expose a protected document or cache credential-bearing runtime configuration to enable installation.
+С `ACCESS_PASSWORD` остается доступным аутентифицированное онлайн-использование. Защищенная страница не поддерживает установку офлайн-оболочки и не показывает напоминание об установке. Не разоблачайте защищенный документ или конфигурацию времени выполнения с кэшем, чтобы включить установку.
 
-## Verification
+## Проверка
 
-1. Start the container.
-2. Select the custom model in the UI.
-3. Send a message.
-4. Inspect the request payload in browser DevTools and confirm the extra fields are present.
+1. Запустите контейнер.
+2. Выберите пользовательскую модель в UI.
+3. Отправь сообщение.
+4. Проверьте полезную нагрузку запроса в браузере DevTools и подтвердите наличие дополнительных полей.
 
-## Troubleshooting
+## Устранение неполадок
 
-- If `PARAMS` is not valid JSON, the model still loads, but the extra parameters are ignored.
-- If the custom model does not appear, make sure all required variables use the same suffix.
-- For complex JSON values in shell commands or Compose files, wrap the entire string in single quotes.
+- Если `PARAMS` недействительно JSON, модель все равно загружается, но дополнительные параметры игнорируются.
+- Если пользовательская модель не отображается, убедитесь, что все необходимые переменные используют один и тот же суффикс.
+- Для сложных значений JSON в командах оболочки или композитных файлах оберните всю строку в единичные цитаты.

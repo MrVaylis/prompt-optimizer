@@ -1,24 +1,24 @@
-# Choose Workspace
+# Как выбрать рабочую область
 
-Start with [Quick Start](quick-start.md) in the **User Prompt Workspace**, then pick a workspace based on your task:
+Начните с [краткого руководства](quick-start.md) в **рабочей области пользовательских промптов**, затем выберите режим для своей задачи:
 
-| What you want to do | Workspace | What you need |
+| Задача | Рабочая область | Что потребуется |
 | --- | --- | --- |
-| Write an email, rewrite copy, or summarize | [User Prompt Workspace](../basic/user-optimization.md) | One task prompt |
-| Define an assistant role, rules, and boundaries | [System Prompt Workspace](../basic/system-optimization.md) | A sample user question to test the rules |
-| Reuse a prompt with changing inputs (`{{topic}}`, `{{tone}}`) | [Variable Workspace](../advanced/variables.md) | A `{{variable}}` template + sample values |
-| Optimize one message inside a multi-turn conversation or with tools | [Context Workspace](../advanced/context.md) | A message list with a target message selected |
-| Generate images from text only | [Text-to-Image Workspace](../image/text2image-workspace.md) | Text model + Image model |
-| Edit or restyle an existing image | [Image-to-Image Workspace](../image/image2image-workspace.md) | Input image + Text model + Image model |
-| Combine 2+ images into a new image | [Multi-Image Workspace](../image/multiimage-workspace.md) | 2+ input images + multi-image capable model |
-| Write/reverse-engineer video prompts and compare generated videos | [Video Workspace](../video/video-workspace.md) | Text model + Video model (plus vision/video model for reverse-engineering) |
-| Compare models or settings side by side on the same prompt | [Arena](../advanced/arena.md) | One shared input + per-column model settings |
+| Написать письмо, переписать текст или составить резюме | [Пользовательские промпты](../basic/user-optimization.md) | Промпт с заданием |
+| Задать роль, правила и ограничения ассистента | [Системные промпты](../basic/system-optimization.md) | Пример запроса для проверки правил |
+| Повторно использовать промпт с разными входными данными (`{{topic}}`, `{{tone}}`) | [Переменные](../advanced/variables.md) | Шаблон с `{{variable}}` и примеры значений |
+| Отредактировать одно сообщение в диалоге или при вызове инструментов | [Контекст](../advanced/context.md) | Диалог с отмеченным сообщением |
+| Создать изображение исключительно по описанию | [Текст → изображение](../image/text2image-workspace.md) | Текстовая модель и модель генерации изображений |
+| Изменить изображение или его стиль | [Изображение → изображение](../image/image2image-workspace.md) | Исходное изображение, текстовая модель и модель генерации изображений |
+| Объединить 2 и более изображения в одно | [Несколько изображений](../image/multiimage-workspace.md) | 2 и более исходных изображения и модель, принимающая несколько изображений |
+| Написать промпт для видео, восстановить его по ролику или сравнить сгенерированные видео | [Видео](../video/video-workspace.md) | Текстовая модель и видеомодель; для восстановления промпта по ролику также нужна модель с поддержкой анализа видео |
+| Сравнить модели или параметры на одном запросе | [Арена](../advanced/arena.md) | Общий входной текст и параметры модели для каждого столбца |
 
 <!-- more -->
 
-- **User vs. System Prompt**: "Draft a follow-up email" is a one-off task → User Prompt Workspace. "You are a support agent who checks order IDs first and never invents policies" is a standing rule → System Prompt Workspace.
-- **When to use Variables**: Use when the prompt structure stays fixed and only inputs change repeatedly. For one-off tasks, User Prompt Workspace is faster.
-- **When to use Context Workspace**: Use when model output depends on prior conversation turns or tool definitions and you want to tune one `system` or `user` message in place.
-- **When to use Arena**: Use when your prompt is already ready and you just want to compare models or parameters side by side. See [Model Selection & Parameters](../basic/model-parameters.md).
+- **Пользовательский или системный промпт?** «Напиши письмо с напоминанием» — разовая задача для пользовательского промпта. «Ты сотрудник поддержки: сначала проверяй номер заказа и не выдумывай правила» — постоянная инструкция для системного промпта.
+- **Когда нужны переменные?** Когда структура задания не меняется, но его входные данные постоянно различаются. Для разовой задачи быстрее использовать пользовательский промпт.
+- **Когда нужен контекст?** Когда результат зависит от предшествующего диалога или описаний инструментов, а вы хотите изменить конкретное сообщение `system` или `user` на его месте.
+- **Когда нужна Арена?** Если промпт уже готов и осталось сопоставить модели или наборы параметров. См. [выбор и параметры моделей](../basic/model-parameters.md).
 
-Text workspaces need at least one text model; image/video workspaces also need a matching generation model. See [Model Connections](../basic/models.md#model-types) or [Troubleshooting](../help/troubleshooting.md).
+Для текстовой рабочей области нужна хотя бы одна текстовая модель. Для изображений и видео дополнительно нужна соответствующая модель генерации. См. [подключение моделей](../basic/models.md#model-types) и [устранение неполадок](../help/troubleshooting.md).

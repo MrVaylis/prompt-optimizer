@@ -1,14 +1,14 @@
 # @prompt-optimizer/mcp-server
 
-Connect Claude Desktop, Codex, Cursor, and other MCP clients directly to your existing **Prompt Optimizer** desktop or web workspace. Reuse your configured models, favorites, history, templates, and variables—optimize prompts, run same-model A/B tests, evaluate results, and save the final prompt without duplicating API keys.
+Соединить Claude Desktop, Codex, Cursor и другие MCP клиентов непосредственно к вашим существующим **Prompt Optimizer** Повторное использование настроенных моделей, фаворитов, истории, шаблонов и переменных - оптимизируйте инструкции, запустите одну и ту же модель A/B тесты, оценка результатов и сохранение окончательной инструкции без дублирования; API Ключи.
 
-> Example request:
+> Пример запроса:
 >
-> "Optimize this prompt: 'Turn my work notes into a weekly report.' Test both the original and optimized prompts on the same model using these notes: 'Fixed login timeout on Monday, shipped Wednesday, got two user reports Friday.' Show both outputs side by side and save the run to history."
+> Оптимизируйте эту инструкцию: «Включите мои рабочие заметки в еженедельный отчет.» Проверьте как оригинальные, так и оптимизированные инструкции на одной и той же модели, используя эти заметки: «Зафиксированный тайм-аут входа в понедельник, отправленный в среду, получил два пользовательских отчета в пятницу».
 
-## Quick Setup (`stdio`)
+## Быстрая настройка (`stdio`)
 
-Requires **Node.js 24, 25, or 26** (`v2.18.0`+):
+Требуется **Node.js 24, 25 или 26** (`v2.18.0`+):
 
 ```json
 {
@@ -21,21 +21,21 @@ Requires **Node.js 24, 25, or 26** (`v2.18.0`+):
 }
 ```
 
-Or launch directly from the command line:
+Или запустить прямо из командной строки:
 
 ```sh
 npx -y @prompt-optimizer/mcp-server
 ```
 
-If your client separates command and arguments, set command to `npx` (or `npx.cmd` on Windows) and arguments to `-y` and `@prompt-optimizer/mcp-server`.
+Если клиент разделяет команду и аргументы, установите команду на `npx` (или `npx.cmd` на Windows) и аргументы на `-y` и `@prompt-optimizer/mcp-server`.
 
-## Data Sources
+## Источники данных
 
-- **Desktop Profile (default)**: Reuses your local desktop app's existing SQLite profile—optimization, testing, evaluation, and saving work even while the desktop app is closed. Pass `--desktop-profile=<absolute-dir>` to target specific profile directories. Keep the Windows desktop app open for image library operations or full ZIP backup import/export.
-- **Web Workspace (online or self-hosted)**: Give your assistant your Prompt Optimizer URL (e.g. `https://prompt.always200.com`, or pass `--product-url=<url>`). Open the one-time authorization link in the exact browser profile holding your data, click **Allow Connection**, and keep that tab open while reading/writing. Storage is isolated per browser profile (e.g. Chrome Work vs Chrome Personal vs Edge).
+- **Профиль рабочего стола (по умолчанию)**: повторно использует существующий профиль вашего локального настольного приложения SQLite - оптимизация, тестирование, оценка и сохранение работы даже в то время, когда настольное приложение закрыто. Пройдите `--desktop-profile=<absolute-dir>` для таргетинга конкретных каталогов профиля. Держите настольное приложение Windows открытым для операций библиотеки изображений или полное ZIP резервное копирование import/export.
+- **Web Workspace (онлайн или самостоятельно размещенный)**: Дайте своему помощнику Prompt Optimizer URL (например, `https://prompt.always200.com` или перейдите `--product-url=<url>`). Откройте одноразовую ссылку авторизации в точном профиле браузера, содержащем ваши данные, нажмите **Разрешить подключение** и держите эту вкладку открытой, в то время как reading/writing. Хранение изолировано в профиле браузера (например, Chrome Работа против Chrome Личный против Edge).
 
-## Documentation
+## Документация
 
-- **English Guide**: https://docs.always200.com/en/user/mcp-server/
+- **Английское руководство**: https://docs.always200.com/en/user/mcp-server/
 - **中文集成指南**: https://docs.always200.com/user/mcp-server/
-- **Technical Reference**: https://github.com/linshenkx/prompt-optimizer/blob/develop/docs/user/desktop-mcp.md
+- **Техническая ссылка**: https://github.com/linshenkx/prompt-optimizer/blob/develop/docs/user/desktop-mcp.md

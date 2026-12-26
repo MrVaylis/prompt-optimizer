@@ -1,21 +1,21 @@
-# History Management
+# История
 
-Open **History** in the top toolbar to browse saved optimization chains and restore any previous version back into your workspace.
+Откройте **History** в верхней панели инструментов для просмотра сохраненных цепочек оптимизации и восстановления любой предыдущей версии обратно в рабочее пространство.
 
-- **What each chain stores**: Original prompt, every saved revision (`v1`, `v2`, ...), timestamps, model used, and iteration notes.
-- **What you can do**: Search by prompt text or notes, expand version chains, load any version into the active workspace, delete a single chain, or clear all history.
+- **Что каждая цепочка хранит**: Оригинальная инструкция, каждая сохраненная редакция (`v1`, `v2`,...), временные метки, использованная модель и примечания к итерации.
+- **Что вы можете сделать**: поиск по тексту инструкции или заметкам, расширение цепочек версий, загрузка любой версии в активное рабочее пространство, удаление одной цепи или очистка всей истории.
 
-## Unsaved Drafts vs. Saved Versions
+## Несохранённые черновики и сохранённые версии
 
-Temporary edits sitting in the left workspace—or suggestions from **Analyze**—are not permanently recorded until you run an optimization or save them as a version.
+Временные правки, находящиеся в левом рабочем пространстве, или предложения из **Анализировать**, не записываются постоянно, пока вы не запустите оптимизацию или не сохраните их в качестве версии.
 
-## History vs. Favorites
+## История и избранное: в чём разница
 
-- **History**: Your working trail and version chains for tracing how a prompt evolved.
-- **Favorites**: Curated, proven prompts organized with tags, categories, and media for reuse and sharing. See [Favorites & Import](favorites.md).
+- **История**: Ваш рабочий маршрут и цепочки версий для отслеживания развития инструкции.
+- **Фавориты**: Кураторские, проверенные инструкции, организованные с тегами, категориями и носителями для повторного использования и совместного использования. См. [Фавориты и импорт](favorites.md).
 
-## Related Pages
+## См. также
 
-- [Favorites & Import](favorites.md)
-- [Template Management](templates.md)
-- [Data Management](data.md)
+- [Любимые и импортные](favorites.md)
+- [Управление шаблонами](templates.md)
+- [Управление данными](data.md)

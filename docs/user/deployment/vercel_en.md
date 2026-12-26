@@ -1,114 +1,114 @@
-## Vercel Deployment Guide
+## Vercel Руководство по развертыванию
 
-### Deployment Method Comparison
+### Сравнение методов развертывания
 
-| Deployment Method | Advantages | Disadvantages |
+| Метод развертывания | Преимущества | Недостатки |
 |---------|------|------|
-| One-click Deployment | Quick and convenient, no additional setup required | Cannot automatically sync updates from the source project |
-| Fork and Import | Can track source project updates, easier to maintain | First deployment may require checking the project root and build settings |
+| Развертывание одним щелчком мыши | Быстрая и удобная, без дополнительной настройки | Невозможно автоматически синхронизировать обновления из исходного проекта |
+| Вилка и импорт | Может отслеживать обновления исходного проекта, легче поддерживать | Первое развертывание может потребовать проверки корня проекта и настройки сборки. |
 
-### Recommended Method: Fork the Project and Import to Vercel (Recommended)
+### Рекомендуемый метод: вилка проекта и импорт до Vercel (рекомендуется)
 
-This method allows you to track project updates, making it easier to sync the latest features and bug fixes.
+Этот метод позволяет отслеживать обновления проекта, облегчая синхронизацию последних функций и исправлений ошибок.
 
-1. **Fork the project to your GitHub account**
-   - Visit the [prompt-optimizer project](https://github.com/linshenkx/prompt-optimizer)
-   - Click the "Fork" button in the top right corner
-   - After completing the fork operation, you will have a copy of this project under your GitHub account
+1. **Включите проект в свою учетную запись GitHub**
+   - Посещение проекта [оптимизация инструкций](https://github.com/linshenkx/prompt-optimizer)
+   - Нажмите кнопку «Вилка» в правом верхнем углу
+   - После завершения операции вилки у вас будет копия этого проекта под вашей учетной записью GitHub.
 
-2. **Import the project to Vercel**
-   - Log in to the [Vercel platform](https://vercel.com/)
-   - Click "Add New..." → "Project"
-   - Find your forked project in the "Import Git Repository" section and click "Import"
-   - Configure the project (**Note**: Although you can set the root directory here, it is ineffective for multi-module projects and will still require manual fixing later)
-   - Click "Deploy" to start deployment
+2. **Импортировать проект в Vercel**
+   - Войдите в платформу [Vercel](https://vercel.com/)
+   - Нажмите «Добавить новый...» → «Проект»
+   - Найдите свой разветвленный проект в разделе «Импорт Git Репозиторий» и нажмите «Импорт»
+   - Настройка проекта (**Примечание**: хотя вы можете установить корневой каталог здесь, он неэффективен для многомодульных проектов и все равно потребует ручной фиксации позже)
+   - Нажмите «Развернуть», чтобы начать развертывание
 
-   ![Import project to Vercel](../images/vercel/import.png)
+   ![Импортный проект Vercel](../images/vercel/import.png)
 
-3. **Check the root directory setting (Recommended)**
-   - When deploying through import, make sure the Vercel project root remains the repository root
-   - If Vercel automatically detects a subdirectory as the project root, fix it manually:
+3. **Проверьте настройку корневого каталога (рекомендуется)**
+   - При развертывании через импорт убедитесь, что корень проекта Vercel остается корнем хранилища.
+   - Если Vercel автоматически обнаруживает подкаталог в качестве корня проекта, исправьте его вручную:
    
-   a. After the project is deployed, go to project settings
+   После развертывания проекта перейдите к настройкам проекта
    
-   b. Click "Build and Deployment" in the left menu
+   Нажмите «Строить и развернуть» в левом меню
    
-   c. In the "Root Directory" section, **clear** the content in the input box
+   c. В разделе «Корневая директория» **очистить** содержимое во входном поле
    
-   d. Click "Save" to save the settings
+   d. Нажмите "Сохранить", чтобы сохранить настройки
    
-   ![Clear root directory setting](../images/vercel/setting.png)
+   ![Настройка явных корневых каталогов](../images/vercel/setting.png)
 
-4. **Configure environment variables (Optional)**
-   - After deployment is complete, go to project settings
-   - Click "Environment Variables"
-   - Do not preconfigure model API keys for a public Vercel site. `VITE_*` variables are bundled into the frontend build output, so visitors can download those values in the browser. For public sites, let users configure their own API keys in the application UI.
-   - Only consider preconfigured `VITE_*` model settings for controlled private deployments, and use keys that are rotatable, scoped, and cost-limited.
-   - To add access restriction functionality:
-     - Add an environment variable named `ACCESS_PASSWORD`
-     - Set a secure password as its value
-   - Save the environment variable settings
+4. **Настройка переменных среды (необязательно)**
+   - После завершения развертывания перейдите к настройкам проекта
+   - Нажмите «Изменения окружающей среды»
+   - Не настраивайте предварительную модель API клавиш для общедоступного сайта Vercel. `VITE_*` переменные объединяются в выходной интерфейс сборки, поэтому посетители могут загрузить эти значения в браузере. Для общедоступных сайтов позвольте пользователям настроить свои собственные API ключи в приложении UI.
+   - Рассмотрите только предварительно сконфигурированные настройки модели `VITE_*` для контролируемых частных развертываний и используйте вращающиеся, ограниченные по объему и стоимости ключи.
+   - Чтобы добавить функциональность ограничения доступа:
+     - Добавить переменную среды, названную `ACCESS_PASSWORD`
+     - Установите безопасный пароль в качестве его значения
+   - Сохранить переменные настройки среды
 
-5. **Redeploy the project**
-   - After saving the settings, you need to manually trigger a redeployment to make the fixes and environment variables effective
-   - Click "Deployments" in the top navigation bar
-   - On the right side of the latest deployment record, click the "..." button
-   - Select the "Redeploy" option to trigger redeployment
+5. **Развернуть проект**
+   - После сохранения настроек вам нужно вручную запустить передислокацию, чтобы сделать исправления и переменные среды эффективными.
+   - Нажмите «Развертывания» в верхней панели навигации
+   - На правой стороне последней записи развертывания нажмите кнопку «...»
+   - Выберите опцию «Перераспределение» для запуска передислокации
    
-   ![Redeploy the project](../images/vercel/redeploy.png)
+   ![Развернуть проект](../images/vercel/redeploy.png)
 
-6. **Sync upstream updates**
-   - Open your forked project on GitHub
-   - If there are updates, it will show "This branch is X commits behind linshenkx:main"
-   - Click the "Sync fork" button to sync the latest changes
-   - Vercel will automatically detect code changes and redeploy
+6. **Sync upstream обновления**
+   - Откройте свой разветвленный проект на GitHub
+   - Если будут обновления, то это покажет "Этот филиал X совершает за linshenkx:main"
+   - Нажмите кнопку «Sync fork», чтобы синхронизировать последние изменения.
+   - Vercel будет автоматически обнаруживать изменения кода и перераспределять
 
-### Alternative Method: One-click Deployment to Vercel
+### Альтернативный метод: развертывание одним щелчком мыши до Vercel
 
-If you only need quick deployment and don't care about subsequent updates, you can use the one-click deployment method:
+Если вам нужно только быстрое развертывание и вам не нужны последующие обновления, вы можете использовать метод развертывания одним щелчком мыши:
 
-1. Click the button below to deploy directly to Vercel
-   [![Deploy to Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Flinshenkx%2Fprompt-optimizer)
+1. Нажмите кнопку ниже, чтобы развернуться непосредственно в Vercel
+   [![Развернуть на Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Flinshenkx%2Fprompt-optimizer)
 
-2. Follow Vercel's guidance to complete the deployment process
+2. Следуйте указаниям Vercel для завершения процесса развертывания
    
-   **Advantage:** With one-click deployment, Vercel can usually identify the root directory correctly without manual fixing.
+   **Преимущество:** При развертывании одним щелчком мыши Vercel обычно может правильно идентифицировать корневой каталог без ручного исправления.
 
-### Password Protected Access
+### Защищенный пароль доступа
 
-When the `ACCESS_PASSWORD` environment variable is configured, your site will enable password protection:
-- A password verification page will be displayed when accessing the site
-- Access to the application is granted after entering the correct password
-- The system will set a cookie to remember the user, eliminating the need to re-enter the password for a period of time
+При настройке переменной среды `ACCESS_PASSWORD` ваш сайт обеспечит защиту паролем:
+- Страница проверки пароля будет отображаться при доступе к сайту
+- Доступ к заявке предоставляется после ввода правильного пароля
+- Система установит файл cookie для запоминания пользователя, устраняя необходимость повторного ввода пароля в течение определенного периода времени.
 
-### About built-in proxy functionality
+### О встроенном функционале прокси
 
-Prompt Optimizer had Vercel / Docker built-in proxy support in early versions, but current versions have removed built-in model proxy endpoints because of SSRF security risk.
+Prompt Optimizer имел встроенную поддержку прокси-сервера Vercel / Docker в ранних версиях, но в текущих версиях были удалены встроенные конечные точки прокси-сервера из-за риска безопасности SSRF.
 
-The Web version is still a pure frontend application:
+Веб-версия по-прежнему является чистым фронтенд-приложением:
 
-- The browser calls the configured model service directly
-- If the model service does not allow browser CORS requests, Vercel deployment cannot bypass that by itself
-- If you need a relay, use the desktop app or configure a trusted API relay service yourself
+- Браузер напрямую вызывает службу настроенной модели
+- Если служба модели не разрешает запросы браузера CORS, развертывание Vercel не может обойти это само по себе.
+- Если вам нужна ретрансляция, используйте настольное приложение или настройте доверенную службу ретрансляции API самостоятельно.
 
-The root `api/auth.js` and `middleware.js` files are only used for access-password verification in Vercel deployments. They are not model API proxy routes.
+Корневые файлы `api/auth.js` и `middleware.js` используются только для проверки пароля доступа в развертываниях Vercel. Они не являются прокси-маршрутами модели API.
 
-### Common Issues
+### Распространённые проблемы
 
-1. **Blank page or error after deployment**
-   - Check if environment variables are correctly configured
-   - View Vercel deployment logs to find the cause of errors
+1. **Чистая страница или ошибка после развертывания**
+   - Проверьте, правильно ли настроены переменные среды.
+   - Просмотр журналов развертывания Vercel, чтобы найти причину ошибок
 
-2. **Cannot connect to model API**
-   - Confirm the API key is correctly configured
-   - Check whether the model service allows browser CORS requests
-   - If CORS is blocked, use the desktop app or a self-hosted API relay service
+2. **Не удается подключиться к модели API**
+   - Подтвердите, что клавиша API правильно настроена
+   - Проверьте, разрешает ли модельный сервис запросы браузера CORS
+   - Если CORS заблокирован, используйте приложение для рабочего стола или саморазмещённый сервис ретрансляции API
 
-3. **How to update a deployed project**
-   - If forked and imported: sync the fork and wait for automatic deployment
-   - If one-click deployed: need to redeploy the new version (cannot automatically track source project updates)
+3. **Как обновить развернутый проект**
+   - Если разветвлено и импортировано: синхронизируйте вилку и ждите автоматического развертывания
+   - При развертывании одним щелчком мыши: необходимо перераспределить новую версию (невозможно автоматически отслеживать обновления исходного кода проекта)
 
-4. **How to add a custom domain**
-   - Select "Domains" in the Vercel project settings
-   - Add and verify your domain
-   - Follow the guidance to configure DNS records
+4. **Как добавить пользовательский домен**
+   - Выберите «Домены» в настройках проекта Vercel
+   - Добавьте и проверьте свой домен
+   - Следуйте инструкциям для настройки записей DNS

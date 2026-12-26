@@ -1,92 +1,92 @@
-# Import an Image Prompt from the Prompt Library and Compare Models
+# Как импортировать промпт для изображения из библиотеки и сравнить модели
 
-This example walks through a complete image prompt workflow: choose a reusable template from the prompt library, import it into Optimizer, edit a few core variables, use smart variable fill for the remaining fields, and compare outputs from two image models.
+Этот пример проходит через полный рабочий процесс инструкции изображения: выберите многоразовый шаблон из библиотеки инструкций, импортируйте его в Оптимизатор, отредактируйте несколько основных переменных, используйте интеллектуальное заполнение переменных для оставшихся полей и сравните результаты двух моделей изображений.
 
-The example uses the [vintage commemorative postage stamp poster](https://garden.always200.com/prompts/vintage-commemorative-postage-stamp-poster) prompt from the prompt library. Its import code is `ZH-NB-151`.
+В примере используется надпись [vintage commemorative postage stamp poster](https://garden.always200.com/prompts/vintage-commemorative-postage-stamp-poster) из библиотеки инструкций. Его код импорта `ZH-NB-151`.
 
-## 1. Choose a Template in the Prompt Library
+## 1. Выберите шаблон в библиотеке промптов
 
-Open the prompt detail page and review the prompt description, sample images, and import code. This template is designed to turn solar terms, cities, character birthdays, product launches, or commemorative events into vertical collectible postage stamp posters.
+Откройте страницу подробностей инструкций и просмотрите описание инструкций, образцы изображений и код импорта. Этот шаблон предназначен для превращения солнечных терминов, городов, дней рождения персонажей, запусков продуктов или памятных мероприятий в вертикальные коллекционные плакаты почтовых марок.
 
-There are two entry points on the prompt page:
+На странице инструкций есть две точки входа:
 
-- Click "Open in Optimizer" to jump directly to the Optimizer web interface.
-- Copy the import code `ZH-NB-151` and import it manually in Optimizer later.
+- Нажмите «Открыть в Оптимизаторе», чтобы перейти непосредственно к веб-интерфейсу Оптимизатора.
+- Скопируйте код импорта `ZH-NB-151` и импортируйте его вручную в Optimizer позже.
 
-![Vintage commemorative postage stamp prompt](../../assets/images/nb151-yoimiya-flow/garden-postage-stamp-prompt-detail.png)
+![Винтажная памятная инструкция по почтовой марке](../../assets/images/nb151-yoimiya-flow/garden-postage-stamp-prompt-detail.png)
 
-## 2. Import It into Optimizer
+## 2. Импортируйте шаблон в оптимизатор
 
-Open Optimizer's text-to-image workspace. If you did not jump directly from the prompt library page, click the flower icon in the right toolbar and choose the Prompt Garden import action.
+Откройте рабочее пространство «Текст-изображение» Оптимизатора. Если вы не прыгнули прямо со страницы библиотеки инструкций, нажмите на значок цветка в правой панели инструментов и выберите действие импорта инструкций Garden.
 
-![Import from the flower toolbar entry](../../assets/images/nb151-yoimiya-flow/optimizer-flower-import-entry.png)
+![Импорт из цветочной панели инструментов](../../assets/images/nb151-yoimiya-flow/optimizer-flower-import-entry.png)
 
-Paste the import code `ZH-NB-151` into the dialog and click Import.
+Вставьте код импорта `ZH-NB-151` в диалог и нажмите Импорт.
 
-![Paste the import code](../../assets/images/nb151-yoimiya-flow/optimizer-import-code-dialog.png)
+![Вставьте код импорта](../../assets/images/nb151-yoimiya-flow/optimizer-import-code-dialog.png)
 
-After import, Optimizer keeps the template body and detects 7 variables: `title`, `commemoration`, `date`, `subject`, `palette`, `denomination`, and `tagline`. The sample values from the template are also imported, so you can edit them directly.
+После импорта Optimizer сохраняет тело шаблона и обнаруживает 7 переменных: `title`, `commemoration`, `date`, `subject`, `palette`, `denomination` и `tagline`. Значения выборки из шаблона также импортируются, поэтому вы можете редактировать их напрямую.
 
-![Imported template variables](../../assets/images/nb151-yoimiya-flow/optimizer-imported-template-variables.png)
+![Импортированные переменные шаблона](../../assets/images/nb151-yoimiya-flow/optimizer-imported-template-variables.png)
 
-## 3. Edit the Core Variables
+## 3. Измените основные переменные
 
-You can edit variables one by one. In this example, the stamp poster structure stays the same, while the core theme changes to Beginning of Summer and Yoimiya from Genshin Impact:
+В этом примере структура плаката марок остается прежней, в то время как основная тема меняется на Начало лета и Йоимию от Genshin Impact:
 
-| Variable | Example value |
+| переменный | Примерная величина |
 | --- | --- |
 | `title` | 立夏 |
 | `commemoration` | 二十四节气·立夏纪念 |
 | `date` | 2026 / 05 / 05 |
 | `subject` | 原神的宵宫 |
 
-The remaining variables can be filled manually, or left empty and completed with smart variable fill.
+Остальные переменные могут быть заполнены вручную или оставлены пустыми и заполнены с помощью интеллектуального заполнения переменных.
 
-![Edit core variables](../../assets/images/nb151-yoimiya-flow/optimizer-edited-core-variables.png)
+![Изменить основные переменные](../../assets/images/nb151-yoimiya-flow/optimizer-edited-core-variables.png)
 
-## 4. Complete Details with Smart Fill
+## 4. Уточните детали с помощью автозаполнения
 
-Click Smart Variable Fill. Optimizer generates values for the remaining fields from the existing variables. The confirmation dialog shows the generated values, reasons, and confidence scores, so you can apply only the suggestions you want.
+Нажмите Smart Variable Fill. Оптимизатор генерирует значения для оставшихся полей из существующих переменных. Диалог подтверждения показывает сгенерированные значения, причины и оценки уверенности, поэтому вы можете применять только те предложения, которые вы хотите.
 
-In this run, smart fill completed the palette, denomination, and tagline so they matched the Beginning of Summer and Yoimiya theme.
+В этом забеге умное наполнение завершило палитру, номинал и слоган, чтобы они соответствовали теме Начало лета и Йоимия.
 
-![Preview smart fill results](../../assets/images/nb151-yoimiya-flow/optimizer-smart-fill-preview.png)
+![Просмотр результатов интеллектуального заполнения](../../assets/images/nb151-yoimiya-flow/optimizer-smart-fill-preview.png)
 
-After applying the suggestions, you can still adjust the values. The final generation used:
+После применения предложений все еще можно отрегулировать значения. В последнем поколении используются:
 
-| Variable | Example value |
+| переменный | Примерная величина |
 | --- | --- |
 | `palette` | 暖金、翠竹绿、浅米纸色 |
 | `denomination` | 120分 纪念邮资 编号:2026-4 |
 | `tagline` | 夏木已成阴，烟花映长空 |
 
-## 5. Select Models and Generate a Comparison
+## 5. Выберите модели и запустите сравнение
 
-After confirming the variables, choose the image models in the test area. In this example:
+После подтверждения переменных выберите модели изображений в тестовой зоне. В этом примере:
 
-- Column A: `gpt-image-2`
-- Column B: `Doubao Seedream 5.0 Lite`
+- Колонка А: `gpt-image-2`
+- Колонка B: `Doubao Seedream 5.0 Lite`
 
-Generate both columns to compare how the models interpret the same prompt. Column A is closer to a complete vintage postage stamp poster, with more stable perforations, postmark, denomination, date block, and title hierarchy. Column B looks more like a bright character illustration card: lighter and cleaner, but less like a collectible poster.
+Создавайте обе колонки, чтобы сравнить, как модели интерпретируют одну и ту же инструкцию. Колонка А ближе к полному винтажному плакату почтовой марки, с более стабильными перфорациями, почтовым штемпелем, номиналом, блоком дат и иерархией заголовков. Колонка B больше похожа на яркую иллюстративную карту персонажа: легче и чище, но меньше похожа на коллекционный плакат.
 
-![Model comparison results](../../assets/images/nb151-yoimiya-flow/model-comparison-results.png)
+![Результаты сравнения моделей](../../assets/images/nb151-yoimiya-flow/model-comparison-results.png)
 
-## 6. Review the Final Result
+## 6. Проверьте результат
 
-If one result is closer to the target, download it or continue refining the variables around that direction. Below is the final `gpt-image-2` result from this run.
+Если один результат ближе к цели, загрузите его или продолжайте уточнение переменных вокруг этого направления. Ниже приведен окончательный результат `gpt-image-2` из этого прогона.
 
-![Final gpt-image-2 stamp result](../../assets/images/nb151-yoimiya-flow/gpt-image2-final-stamp-result.png)
+![Окончательный результат печати gpt-изображения-2](../../assets/images/nb151-yoimiya-flow/gpt-image2-final-stamp-result.png)
 
-## What This Example Validates
+## Что проверяет этот пример
 
-- Whether a prompt library template imports smoothly into the text-to-image workspace.
-- Whether the variable structure is preserved and can be edited directly or completed with smart fill.
-- How different image models handle layout, text, subject identity, and detail from the same prompt.
-- Whether the image prompt keeps the output aligned with a vintage commemorative postage stamp poster.
+- Является ли шаблон библиотеки инструкций плавным импортом в рабочее пространство текста к изображению.
+- Сохранена ли переменная структура и может быть отредактирована напрямую или завершена с помощью интеллектуального заполнения.
+- Как различные модели изображений обрабатывают макет, текст, идентификацию предмета и детали из одной и той же инструкции.
+- Сохраняет ли инструкция по изображению вывод, выровненный с винтажным памятным плакатом почтовой марки.
 
-## Related Pages
+## См. также
 
-- [Text-to-Image Workspace](../image/text2image-workspace.md)
+- [Рабочее пространство в формате «текст-изображение»](../image/text2image-workspace.md)
 - [Smart Variable Fill](../auxiliary/smart-fill.md)
-- [Prompt Library](../basic/prompt-garden.md)
-- [Model Testing Strategy](../user/model-testing-strategy.md)
+- [Библиотека инструкций](../basic/prompt-garden.md)
+- [Стратегия тестирования моделей](../user/model-testing-strategy.md)

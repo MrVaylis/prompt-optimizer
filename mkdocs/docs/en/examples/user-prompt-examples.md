@@ -1,27 +1,27 @@
-# User Prompt Examples & Best Practices
+# Пользовательские промпты: примеры и рекомендации
 
-This page belongs to the [User Prompt Workspace](../basic/user-optimization.md).
+Эта страница принадлежит к [Инструкции пользователя Workspace](../basic/user-optimization.md).
 
-It answers one question:
+Он отвечает на один вопрос:
 
-**how to phrase a task more clearly.**
+**как более четко сформулировать задачу.**
 
-## Four high-frequency improvement directions
+## Четыре распространённых способа улучшить промпт
 
-- make the task goal concrete
-- make the output format explicit
-- separate hard constraints into their own list
-- write requirements like “no explanation” or “JSON only” as explicit rules
+- сделать задачу конкретной
+- сделать выходной формат явным
+- Отдельные жесткие ограничения в свой список
+- Пишите требования типа «нет объяснений» или «нет объяснений».JSON "только" в виде четких правил
 
-## Pattern 1: from vague sentence to executable task
+## Приём 1. От расплывчатой формулировки к конкретному заданию
 
-### Basic version
+### Базовая версия
 
 ```text
 Write a poem.
 ```
 
-### More reliable version
+### Более надёжная версия
 
 ```text
 Write a seven-character regulated verse about autumn longing.
@@ -32,21 +32,21 @@ Requirements:
 4. Output only the poem, with no extra explanation.
 ```
 
-### Why this is stronger
+### Почему эта формулировка лучше
 
-- the topic is clearer
-- the form and format are clearer
-- the “no explanation” requirement is explicit
+- Тема более ясная
+- Форма и формат более понятны.
+- Требование «без объяснения» является явным.
 
-## Pattern 2: lock down the output structure
+## Приём 2. Зафиксируйте структуру результата
 
-### Basic version
+### Базовая версия
 
 ```text
 Organize this meeting content.
 ```
 
-### More reliable version
+### Более надёжная версия
 
 ```text
 Turn the following meeting content into a concise meeting summary.
@@ -62,15 +62,15 @@ Requirements:
 3. Write in concise professional English.
 ```
 
-## Pattern 3: make output format strict
+## Приём 3. Задайте строгий формат результата
 
-### Basic version
+### Базовая версия
 
 ```text
 Analyze this feedback.
 ```
 
-### More reliable version
+### Более надёжная версия
 
 ```text
 Read the following user feedback and output JSON.
@@ -87,32 +87,32 @@ Requirements:
 3. If the source lacks evidence, do not invent details.
 ```
 
-## How to test user prompts
+## Как тестировать пользовательские промпты
 
-In `basic/user`, a common test flow is:
+В `basic/user` общий испытательный поток:
 
-1. create a workspace version on the left
-2. choose original, workspace, or a saved version on the right
-3. run testing
-4. compare whether outputs become more complete, more format-compliant, and less likely to drift
+1. Создайте рабочую версию слева
+2. Выберите оригинал, рабочее место или сохраненную версию справа
+3. запустить тестирование
+4. сравнить, становятся ли выходы более полными, более совместимыми с форматом и менее склонными к дрейфу.
 
-Because the executed object is the user prompt itself, this mode usually does not need extra test text on the right.
+Поскольку исполняемый объект является самой инструкцией пользователя, этот режим обычно не требует дополнительного тестового текста справа.
 
-## When to move to variable mode
+## Когда использовать режим переменных
 
-If your prompt clearly contains reusable slots such as:
+Если ваша инструкция содержит многоразовые слоты, такие как:
 
 - `{{topic}}`
 - `{{audience}}`
 - `{{tone}}`
 - `{{productName}}`
 
-and you plan to run the same structure across many inputs, [Variable Workspace](../advanced/variables.md) is usually a better fit.
+и вы планируете запустить одну и ту же структуру на многих входах, [Переменное рабочее пространство](../advanced/variables.md) обычно лучше подходит.
 
-## Related pages
+## См. также
 
-- [User Prompt Workspace](../basic/user-optimization.md)
-- [Testing & Evaluation](../user/testing-evaluation.md)
-- [Creative Writing](creative-writing.md)
-- [Business Communication](business-communication.md)
-- [Educational Training](educational-training.md)
+- [Инструкция пользователя Workspace](../basic/user-optimization.md)
+- [Тестирование и оценка](../user/testing-evaluation.md)
+- [Творческое письмо](creative-writing.md)
+- [Бизнес-коммуникации](business-communication.md)
+- [Образовательная подготовка](educational-training.md)

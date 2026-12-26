@@ -1,16 +1,16 @@
-# Docker Advanced Configuration
+# Расширенная настройка Docker
 
-This page covers the advanced runtime configuration pattern for custom OpenAI-compatible models in Docker deployments.
+Эта страница охватывает расширенный шаблон конфигурации среды выполнения для пользовательских OpenAI-совместимых моделей в развертываниях Docker.
 
-## Extra Request Parameters for Custom Models
+## Дополнительные параметры запросов для пользовательских моделей
 
-When a provider needs more than `apiKey`, `baseURL`, and `model`, use:
+Когда поставщику требуется больше, чем `apiKey`, `baseURL` и `model`, используйте:
 
 ```bash
 VITE_CUSTOM_API_PARAMS_<suffix>=json-object-string
 ```
 
-Example:
+Пример:
 
 ```yaml
 services:
@@ -23,22 +23,22 @@ services:
       VITE_CUSTOM_API_PARAMS_nvidia: '{"chat_template_kwargs":{"enable_thinking":true},"temperature":0.6,"top_p":0.95,"max_tokens":16384}'
 ```
 
-## What It Supports
+## Какие возможности поддерживаются
 
-- standard request fields such as `temperature`, `top_p`, and `max_tokens`
-- vendor-specific fields such as NVIDIA NIM's `chat_template_kwargs`
-- stable runtime defaults supplied by Docker instead of manual UI input
+- Стандартные поля запросов, такие как `temperature`, `top_p` и `max_tokens`
+- Специфические поля для поставщиков, такие как NVIDIA NIM `chat_template_kwargs`
+- стабильные по умолчанию среды выполнения, поставляемые Docker вместо ручного ввода UI
 
-## Constraints
+## Ограничения
 
-- `PARAMS` must be a JSON object string
-- reserved keys `model`, `messages`, and `stream` are ignored automatically
-- `timeout` is allowed and can be used to override request timeout
-- invalid JSON does not break the model configuration; only the extra params are ignored
+- `PARAMS` должна быть строка объекта JSON
+- Зарезервированные клавиши `model`, `messages` и `stream` игнорируются автоматически.
+- `timeout` допускается и может использоваться для отмены тайм-аута запроса
+- Недействительный JSON не нарушает конфигурацию модели; игнорируются только дополнительные параметры.
 
-## Verification
+## Проверка
 
-1. Start the container.
-2. Pick the custom model in the UI.
-3. Send a message.
-4. Inspect the outgoing request body in browser DevTools.
+1. Запустите контейнер.
+2. Выберите пользовательскую модель в UI.
+3. Отправь сообщение.
+4. Проверьте исходящий орган запроса в браузере DevTools.

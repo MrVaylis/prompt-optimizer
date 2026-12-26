@@ -89,159 +89,159 @@
 
 ---
 
-# Mobile screenshot-layout follow-up — 2026-10-21
+# Мобильный скриншот-раскладывание — 2026-10-21
 
-Status: scoped layout and interaction checks passed; user hands-on acceptance remains open.
+Статус: пройденные проверки компоновки и взаимодействия; практическое принятие пользователем остается открытым.
 
-The user's later screenshots exposed density problems missed by the earlier report. Its broad “no remaining actionable P0/P1/P2 findings” conclusion is superseded by this follow-up. The current boundary is **mobile presentation only**, with the existing desktop arrangement, controls, and business behavior retained.
+Более поздние скриншоты пользователя выявили проблемы с плотностью, пропущенные в предыдущем отчете. Его широкий вывод «не остается работоспособным P0/P1/P2 выводов» заменяется этим последующим. Текущая граница **мобильная презентация только**, с существующим расположением рабочего стола, управлением и деловым поведением сохранены.
 
-## Screenshot findings and changes
+## Скриншоты результатов и изменений
 
-- The empty variables card spent several rows on a title, disabled actions, and empty copy. An opt-in `compact` presentation now leaves one add-variable action; the existing dialog and nonempty variable editor remain available. All image and context workspaces pass the flag only on mobile. Desktop defaults to the full existing panel.
-- Text-to-image helper actions wrapped the collapse button onto a row of its own. Mobile now groups inspiration, replicate, and style learning in an auxiliary-tools popover, reusing their existing components and handlers. Desktop still renders the direct actions.
-- Test controls consumed a separate row between configuration and answers. Mobile run-current/run-all share the test-plan heading; group-count options remain in More. A/B/C/D are still the only answer switch.
-- The prompt reference now uses a smaller label and a two-line excerpt, with a full-text expansion and independent per-group expansion state. Expanded references remain in normal scroll flow.
-- Image-result favorite controls now sit over the image on mobile. The existing image preview is bounded to the viewport with `object-fit: contain`, allowing a complete result to be seen rather than a narrow strip. Download/copy actions retain their existing handlers.
-- Image-mode editor gaps, selector typography, and original-editor minimum height were reduced only beneath the compact workspace root. No shared theme defaults were changed.
+- Карта с пустыми переменными потратила несколько строк на заголовок, отключенные действия и пустую копию. Представление Opt-in `compact` теперь оставляет одно действие с возможностью добавления; существующий диалог и непустый редактор переменных остаются доступными. Все рабочие пространства изображения и контекста передают флаг только на мобильном устройстве. Десктопные по умолчанию на всю существующую панель.
+- Действия помощника по тексту-изображению завернули кнопку коллапса в собственный ряд. Мобильный теперь группирует вдохновение, репликацию и обучение стилю во вспомогательном инструменте, повторно используя свои существующие компоненты и обработчики. Настольный компьютер по-прежнему отображает прямые действия.
+- Тестовые элементы управления потребляли отдельный ряд между конфигурацией и ответами.Мобильный run-current/run-all разделяет заголовок плана тестирования; параметры группового счета остаются в More. A/B/C/D по-прежнему являются единственным переключателем ответов.
+- Ссылка на инструкцию теперь использует меньший ярлык и двухстрочный отрывок с полнотекстовым расширением и независимым состоянием расширения на группу. Расширенные ссылки остаются в нормальном потоке прокрутки.
+- Любимые элементы управления с эффектом изображения теперь находятся над изображением на мобильном устройстве. Существующий предварительный просмотр изображения ограничен портом просмотра `object-fit: contain`, что позволяет увидеть полный результат, а не узкую полосу. Download/copy действия сохраняют своих существующих обработчиков.
+- Пробелы в редакторе в режиме изображения, типографика селектора и минимальная высота оригинального редактора были уменьшены только под корнем компактного рабочего пространства.
 
-## Evidence and checks
+## Доказательства и проверки
 
-- User source screenshots: `codex-clipboard-9ebdd7d0-ed77-4364-bab6-bad2a9085e10.png` (local evidence only) and `codex-clipboard-22cf6f59-48b5-4fdd-8901-307f3c63b9f7.png`, both 469 × 835 screenshot pixels. Their exact CSS viewport/scale was not established; they are layout references, not pixel-match baselines.
-- Final phone captures: `.codex-run/mobile-polish/optimize-classic-375.png` and `test-classic-375.png`, at 375 × 667 CSS/image pixels. The original short prompt and entire sample working draft are visible in the optimize capture. The test image occupies y=343.85–563.69, before the bottom navigation, with no document horizontal overflow.
-- These captures render real workspace components with isolated in-memory state. The clearly labeled 640 × 420 “LOCAL UI FIXTURE” image is a layout fixture, not a claimed model-generated result or the user's original artwork. Classic/light and dark appearances were checked without changing the user's theme.
-- All seven workspaces were captured at mobile widths, including 390 × 844 for six companion modes. Source/model rows, bottom region navigation, and result areas remain within the viewport. Both context workspaces pass the compact flag through their test-panel wrappers; the variable workspace received an additional browser check of the smart-fill menu at 430 × 844 after that change.
-- Mobile interactions: auxiliary tools reveal the original actions; the compact add-variable action opens the existing dialog; A/B switches the prompt reference; full-text expansion exposes the complete working draft; run-all completes through the existing image service handler with the recorded submitted prompt shown afterward. No paid request was made.
-- At 375 × 667 dark, four groups fit as four source/model rows. The 24-section basic-user result was scrolled to its final line (y=547.90–567.90) with bottom navigation still visible. Evidence: `four-groups-dark-375.png` and `long-answer-end-dark-375.png`.
-- Desktop before/after captures are `desktop-before.png` and `desktop-after-final.png`, both 1280 × 900. Both panes retain widths 640/628 and height 835.2; the variable card retains x=652, y=64.8, width=628, height=145. Desktop direct smart-fill and inspiration/reference buttons remain present, with no mobile auxiliary menu. Button/display-mode state differs between captures; this is a layout/default-behavior comparison, not a claim of pixel-identical screenshots.
-- UI typecheck and targeted production-file ESLint passed. Four targeted test files contain 13 passing tests: shared layouts, variant run controls, prompt-reference expansion, and temporary variables. The first variables-test run used an incorrect English label; correcting the test selector and rerunning yielded all 8 tests in that file passing. Desktop-default and mobile add/fill/disabled behavior are covered.
-- Locale parity, runtime-language check, and `git diff --check` passed. The main checkout remains clean; edits are confined to the existing mobile worktree.
-- The preview was restarted on **127.0.0.1:18181**, and returned HTTP 200. Logs: `.codex-run/mobile-polish-restart-20261021-final.log` and `.err.log`. The existing Vite future-config-loader warning remains non-blocking.
-- The real application entry `/#/image/text2image` was opened after restart at 390 × 844. It loaded the new auxiliary-tools control and original workspace components successfully; capture: `live-restarted-mobile.png`. Earlier fixture navigation logged a missing `predefinedVariables` prop and performance diagnostics in the isolated variable fixture; no production runtime-error claim is inferred from those fixture warnings.
+- Скриншоты источника пользователя: `codex-clipboard-9ebdd7d0-ed77-4364-bab6-bad2a9085e10.png` (только локальные доказательства) и `codex-clipboard-22cf6f59-48b5-4fdd-8901-307f3c63b9f7.png`, оба 469 × 835 пикселей скриншота. Их точные CSS viewport/scale не были установлены; они являются ссылками на макет, а не исходными линиями пикселей-матчей.
+- Заключительные захваты телефона: `.codex-run/mobile-polish/optimize-classic-375.png` и `test-classic-375.png`, при 375 × 667 CSS/image пиксели. Оригинальная короткая инструкция и весь рабочий проект образца видны в захвате оптимизации. Тестовое изображение занимает y=343.85-563.69, перед нижней навигацией, без горизонтального переполнения документа.
+- Эти захваты отображают реальные компоненты рабочего пространства с изолированным состоянием в памяти. Четко обозначенное изображение 640 × 420 «LOCAL UI FIXTURE» является фиксатором макета, а не заявленным результатом, генерируемым моделью, или оригинальным произведением искусства пользователя. Classic/light и темные изображения были проверены без изменения темы пользователя.
+- Все семь рабочих пространств были захвачены на мобильной ширине, в том числе 390 × 844 для шести режимов компаньона. Source/model строки, навигация по нижней области и области результатов остаются в пределах порта обзора. Оба контекстных рабочих пространства проходят компактный флаг через свои обертки испытательной панели; переменное рабочее пространство получило дополнительную проверку браузера меню смарт-заполнения при 430 × 844 после этого изменения.
+- Мобильные взаимодействия: вспомогательные инструменты раскрывают исходные действия; компактное добавочное переменное действие открывает существующий диалог; A/B переключает ссылку на инструкцию; полнотекстовое расширение раскрывает полный рабочий проект; все выполняется через существующий обработчик службы изображений с записанной представленной инструкцией, показанной после этого.
+- При 375 × 667 темнота четыре группы помещаются в четыре строки source/model. Результат 24-секционного базового пользователя был прокручен до его конечной строки (y=547.90-567.90) с донной навигацией, все еще видимой. Доказательства: `four-groups-dark-375.png` и `long-answer-end-dark-375.png`.
+- Настольные захваты before/after являются `desktop-before.png` и `desktop-after-final.png`, оба 1280 × 900. Обе панели сохраняют ширину 640/628 и высоту 835.2; переменная карта сохраняет x=652, y=64.8, ширину=628, высоту=145. Настольные кнопки прямого смарт-заполнения и inspiration/reference остаются присутствующими, без мобильного вспомогательного меню. Button/display-mode состояние отличается между захватами; это сравнение layout/default-behavior, а не претензия на пиксель-идентичные скриншоты.
+- UI typecheck and target production-file ESLint passed. Четыре целевых тестовых файла содержат 13 pass tests: общие макеты, элементы управления выполнением вариантов, расширение ссылки на инструкции и временные переменные. В первом тесте на переменные использовалась неправильная английская метка; исправление селектора тестирования и повторение дали все тесты 8 в этом прохождении файла. Поведение рабочего стола и мобильного add/fill/disabled покрыто.
+- Локальный паритет, проверка среды выполнения и языка `git diff --check` прошли. Основной кассовый сбор остается чистым; правки ограничены существующим мобильным деревом.
+- Предварительный просмотр был перезапущен на **127.0.0.1:18181** и возвращен HTTP 200. Журналы: `.codex-run/mobile-polish-restart-20261021-final.log` и `.err.log`. Существующее предупреждение Vite о будущем конфигураторе-загрузчике остается неблокирующим.
+- Реальная запись приложения `/#/image/text2image` была открыта после перезапуска при 390 × 844. Он успешно загрузил новые вспомогательные инструменты управления и оригинальные компоненты рабочего пространства; захват: `live-restarted-mobile.png`. Более ранняя навигация фиксации зарегистрировала недостающий `predefinedVariables` реквизит и диагностику производительности в изолированном переменном фиксаторе; из этих предупреждений о фиксации не выводится утверждение об ошибке производственного времени выполнения.
 
-## Remaining acceptance boundary
+## Сохраняющаяся граница принятия
 
-Browser checks establish the mobile layout and existing local interactions, not physical-phone keyboard/safe-area behavior or real model output quality. Ego's `xyz` task space was selected first, but screenshot capture timed out; visual verification used a separate temporary in-app-browser tab instead. The user's open editing tabs and saved prompts were not used as test fixtures.
+Проверки браузера устанавливают мобильную компоновку и существующие локальные взаимодействия, а не поведение физического телефона keyboard/safe-area или реальное качество вывода модели. Сначала было выбрано пространство задачи Ego `xyz`, но время захвата скриншота вычислено; визуальная проверка вместо этого использовала отдельную временную вкладку в браузере приложения. Открытые вкладки редактирования и сохраненные инструкции пользователя не использовались в качестве тестовых приспособлений.
 
 ---
 
-# Historical co-visible workspace QA — 2026-10-21
+# Историческое совместно видимое рабочее пространство QA — 2026-10-21
 
-stage result: passed within the checks listed below; not current overall mobile UX acceptance
+результат этапа: пройденные в рамках проверок, перечисленных ниже; не текущий общий мобильный прием UX
 
-This report covers the current implementation in the isolated mobile worktree. It supersedes the earlier inner-page tab design. The earlier prototype report is preserved below as history, not as evidence for this iteration.
+Этот отчет охватывает текущую реализацию в изолированном мобильном дереве. Он заменяет более ранний дизайн вкладки на внутренней странице. Более ранний отчет прототипа сохраняется ниже как история, а не как доказательство этой итерации.
 
-## Findings
+## Поиски
 
 No remaining actionable P0/P1/P2 findings in the tested scope. The approved direction is two navigation levels (优化/测试 and answer A/B/C/D), with local folding and compact controls. Seven real workspace components now use that structure.
 
-## Source, normalization and visible comparison
+## Источник, нормализация и видимое сравнение
 
-- Approved source: `exec-e8b9cf1d-6bc4-4b42-acb6-d960e099f5d1.png` (local evidence only) (the second design image, 1254 × 1254 board).
-- Source artboards: left crop (31,62)-(620,1233), right crop (634,62)-(1223,1233), each 589 × 1171; normalized to 430 × 854. Canvas padding is removed; no fake device frame or status bar is app content.
-- Implementation URL: `http://127.0.0.1:18181/#/basic/user`. Isolated fixture: `/.codex-run/density-fixture.html?mode=basic/user&width=430&height=844&short=1#/basic/user`.
-- Main implementation captures: `.codex-run/density-basic-optimize-final.png` and `density-basic-test-final.png`, each 430 × 844 image pixels and CSS viewport. One output image pixel per CSS pixel; the 10 px normalized-source height difference is intentional viewport variation, not layout drift.
-- Combined source/implementation comparison: `.codex-run/density-design-comparison.png` (1760 × 894). Opened and inspected together after the fixes. Final actual-screen pair: `.codex-run/density-result.png` (880 × 884).
-- State: Chinese, light theme, basic user mode, headphone-support example, editable current draft; test B with its actual submitted prompt and locally simulated answer. Fixture has no saved version chain, so its draft header has no version selector; saved-version and dirty-draft behavior are covered separately.
-- Additional final captures: `density-360-dark-four-final.png` (360 × 740, dark, four visible configuration rows), `density-desktop.png` (1280 × 900), `density-long-answer-final.png`, `density-comparison-mode.png`, `density-pro-multi-optimize-final.png`, `density-image-multiimage-test-final.png`, and `density-live-default-port.png` (real application entry, empty session).
-- Focused checks: full-size individual captures were inspected for model/source controls, original/current text, diff baseline, and answer body. The combined image keeps these regions readable at native 430 px panel width; a further crop was unnecessary. Actual CJK font resolution was inspected with CDP, not inferred from a scaled thumbnail.
+- Утвержденный источник: `exec-e8b9cf1d-6bc4-4b42-acb6-d960e099f5d1.png` (только локальные доказательства) (второе конструктивное изображение, доска 1254 × 1254).
+- Исходные платы: левая культура (31,62)-(620,1233), правая культура (634,62)-(1223,1233), каждая 589 × 1171; нормализована до 430 × 854. Холстовая накладка удаляется; никакой поддельный кадр устройства или строка состояния не является содержимым приложения.
+- Внедрение URL: `http://127.0.0.1:18181/#/basic/user` Изолированный светильник: `/.codex-run/density-fixture.html?mode=basic/user&width=430&height=844&short=1#/basic/user`.
+- Основная реализация фиксирует: `.codex-run/density-basic-optimize-final.png` и `density-basic-test-final.png`, каждый 430 × 844 пикселей изображения и CSS видопорт. Один пиксель изображения на выходе на CSS пиксель; разница в высоте 10 px нормализованного источника является преднамеренной вариацией видопорта, а не дрейфом макета.
+- Комбинированное сравнение source/implementation: `.codex-run/density-design-comparison.png` (1760 × 894). Открываем и проверяем вместе после исправлений. Окончательная фактическая пара экрана: `.codex-run/density-result.png` (880 × 884).
+- Состояние: китайский, светлая тема, базовый пользовательский режим, пример поддержки наушников, редактируемый текущий черновик; тест B с его фактически представленной инструкцией и локально смоделированным ответом. Fixture не имеет сохраненной цепочки версий, поэтому в заголовке проекта нет селектора версий; сохраненная версия и поведение грязного рисунка рассматриваются отдельно.
+- Дополнительные окончательные захваты: `density-360-dark-four-final.png` (360 × 740, темный, четыре видимых ряда конфигурации), `density-desktop.png` (1280 × 900), `density-long-answer-final.png`, `density-comparison-mode.png`, `density-pro-multi-optimize-final.png`, `density-image-multiimage-test-final.png` и `density-live-default-port.png` (реальный ввод приложения, пустая сессия).
+- Фокусированные проверки: полноразмерные индивидуальные захваты были проверены на наличие элементов управления model/source, текста original/current, исходного уровня дифференциации и тела ответа. Объединенное изображение сохраняет эти области читаемыми при нативной ширине панели 430 px; дополнительная культура была ненужной. Фактическое разрешение шрифта CJK было проверено с помощью CDP, не выведено из масштабированного миниатюра.
 
-## Five fidelity surfaces
+## Пять поверхностей верности
 
-- Typography: 16 px editable prompt body with 1.7 line-height; 13 px compact selectors/reference text and smaller utility labels; existing UI heading hierarchy. CDP reports Microsoft YaHei UI for Chinese and Segoe UI for Latin. Naive UI autosize-mirror tokens match the visible textarea; the four-line requirements sample is not clipped (clientHeight and scrollHeight both 228).
-- Spacing/layout: both prompt regions co-visible; model/template/optimize share one row. All enabled test configurations appear before the answer selector and visible prompt reference. No configuration/results page switch. Prompt and answer scrolling have a single region owner; reference and answer selector stick while reading, and an expanded long reference returns to normal flow. No horizontal overflow at 360/430 px.
-- Colors/tokens: existing application theme is retained, including neutral primary buttons instead of mock purple. Compact paper/soft/ink/muted tokens support light/dark. Dark test heading contrast was corrected. Selection/focus states remain visible.
-- Assets: existing product logo, original icon components, original management dialogs and renderers are retained. No screenshot is used as page content; no substitute drawn logo or device bezel. Image modes use local simulated image output only for UI verification.
+- Типография: 16 px редактируемый корпус инструкций с 1.7 высотой строки; 13 px компактный текст selectors/reference и меньшие по размеру метки утилиты; существующая UI иерархия заголовков. CDP сообщает Microsoft YaHei UI для китайского языка и Segoe UI для латинского. Naive UI токены авторазмера-зеркала соответствуют видимой текстовой области; образец требований к четырем строкам не обрезан (clientHeight и scrollHeight оба 228).
+- Пространство/выкладка: обе области команд видны совместно; model/template/optimize разделяют одну строку. Все включенные конфигурации тестов появляются перед селектором ответов и видимой ссылкой на инструкции. No configuration/results переключатель страниц. инструкция и прокрутка ответов имеют одного владельца области; селектор ссылок и ответов при чтении и расширенная длинная ссылка возвращается к нормальному потоку. Нет горизонтального переполнения при 360/430 px.
+- Цвета/токены: сохранена существующая тема приложения, включая нейтральные первичные кнопки вместо макета фиолетового. Поддерживается компактная поддержка токенов paper/soft/ink/muted light/dark. Был исправлен контраст заголовка темного теста. Selection/focus состояния остаются видимыми.
+- Активы: существующий логотип продукта, оригинальные компоненты значка, оригинальные диалоги управления и рендереры сохранены. В качестве содержимого страницы не используется скриншот; нет заменяющей нарисованного логотипа или рамки устройства. Режимы изображения используют локальный имитируемый вывод изображения только для проверки UI.
 - Copy/content: application labels/locales are reused. New labels distinguish 本次实际提示词 from 当前提示词参考 for legacy/unrun results; empty prompt guidance is source-neutral. The current draft, original prompt, full source, and rendered answer remain selectable/editable through their original components. No invented assessment score or mobile AI evaluation was added.
 
-## Comparison history and fixes
+## Сравнение истории и фиксации
 
-1. P1: inner original/workspace and configuration/results tabs forced a sequence and hid essential context. Removed both inner page switches; `OptimizeWorkspaceLayout` and `TestWorkspaceLayout` keep content co-visible. Final basic screenshots and seven-mode fixture checks verify the new structure.
-2. P2: full-page editor minimum heights and oversized controls pushed the answer/current draft below the fold. Removed fill-height assumptions, bounded input editors, condensed selector rows, and made original content locally collapsible. Final optimize/test/360 screenshots show the density change.
-3. P1: stale results could be explained by edited current text rather than the submitted request. Capture optional request text at request start; persist it in four text session stores, use resolved text in image result metadata, and retain it across subsequent edits. Browser mutation-after-run checks and persistence tests verify this.
-4. P2: visible textarea typography differed from its autosize mirror, clipping the final requirement. Synchronize Naive UI font/line-height tokens; final textarea dimensions and screenshot show every line.
-5. P2: changing to diff through the compact menu did not emit the already-declared view-change event, hiding the comparison-baseline selector. Emit base/diff changes; verified real TextDiff and baseline selector in `density-comparison-mode.png`, with a menu event regression test.
-6. P2: sticky prompt reference initially overlapped the group selector by 8 px. Match its top offset to the 60 px selector region. Long-answer test reaches the final line with bottom navigation visible; direct pointer taps restore the exact per-group scroll position (B 2321.6001 → A 0 → B 2321.6001).
+1. P1: внутренние вкладки original/workspace и configuration/results заставили последовательность и скрыли существенный контекст. Сняты оба внутренних переключателя страниц; `OptimizeWorkspaceLayout` и `TestWorkspaceLayout` сохраняют контент видимым. Окончательные базовые скриншоты и семирежимные проверки крепления проверяют новую структуру.
+2. P2: минимальная высота полностраничного редактора и негабаритные элементы управления подтолкнули черновик answer/current ниже сгиба. Снятые предположения о высоте заполнения, ограниченные входные редакторы, сжатые строки селектора и сделали оригинальный контент локально сжимаемым. Финальные скриншоты optimize/test/360 показывают изменение плотности.
+3. P1: устаревшие результаты могут быть объяснены отредактированным текущим текстом, а не представленным запросом. Захват необязательного текста запроса при запуске запроса; сохраняйте его в четырех хранилищах текстовых сессий, используйте разрешенный текст в метаданных результата изображения и сохраняйте его в последующих изменениях.
+4. P2: видимая текстовая типография отличалась от своего зеркала авторазмера, вырезая конечное требование. Синхронизируйте токены Naive UI font/line-height; окончательные размеры текстовой области и скриншот показывают каждую строку.
+5. P2: изменение на дифференцирование через компактное меню не испускало уже объявленное событие изменения просмотра, скрывая селектор сравнения-базового уровня. Emit base/diff изменяется; верифицированный реальный TextDiff и базовый селектор в `density-comparison-mode.png`, с тестом регрессии события меню.
+6. P2: липкая ссылка на команду первоначально перекрывала селектор группы 8 px. Сопоставьте его верхнее смещение с областью селектора 60 px. Тест с длинным ответом достигает конечной линии с видимой нижней навигацией; прямые касания указателя восстанавливают точное положение прокрутки в каждой группе (B 2321.6001 → A 0 → B 2321.6001).
 7. P2: original content remained folded when “前往编辑” was selected. Expand the existing editor/conversation manager and scroll to the selected original/current section after nextTick. Verified in the real multi-message component; shared image/variable handlers follow the same path.
-8. P2: multi-message NFlex inline display overrode the intended compact grid. Correct the compact override and minimum widths. Final screenshot and DOM measurement show columns 166/166/50 within 398 px, with all controls in one row.
-9. P3: empty original source initially displayed the optimized-output placeholder. Replaced it with a source-neutral instruction in all three locales; real default-port page shows the corrected state.
+8. P2: многосообщение NFlex встроенного дисплея перекрывает предполагаемую компактную сетку. Корректируйте компактное перекрытие и минимальную ширину. Окончательный скриншот и DOM измерения показывают столбцы 166/166/50 в пределах 398 px, со всеми элементами управления в одном ряду.
+9. P3: пустой исходный источник изначально отображал оптимизированный выходной заполнитель. Заменил его на инструкцию с нейтральным источником во всех трех местах; реальная страница порта по умолчанию показывает исправленное состояние.
 
-## Interactions and checks
+## Взаимодействие и проверки
 
-- All seven modes: optimize and test regions render, enabled groups are configured together, answer selection remains available. Basic system request includes system + user input; multi-message and variable modes display resolved variable text after a test; all image modes preserve the submitted resolved prompt.
-- Basic user: run all simulated requests; edit source after running and verify the old request reference stays unchanged; stale indication appears. Long response readable through the final line. Fold/unfold source and prompt reference. Group selection preserves reading/expansion state.
-- Existing versions: compact dropdown retains unsaved-edit confirmation; original comparison, copy, source/render, full-screen and source preview still use original components. Source preview can return directly to the correct editor.
-- Responsive: 430 × 844 all modes; 360 × 740 dark with four configuration rows; desktop 1280 × 900 retains both panes. Fresh real default-port tab also checked at desktop and 430 px, including optimize/test switching; zero warning/error entries in that fresh tab.
-- UI typecheck passed. Targeted ESLint passed for changed production components/composable/stores; test paths are excluded by existing lint configuration and were executed by Vitest instead.
-- Vitest passed: shared layouts/reference/scroll/request-context (5 files, 10 tests); request-context plus basic/pro persistence (3 files, 22 tests; overlaps previous command); PromptPanelSourceFeedback (6 tests); OutputDisplayCore copy/open/menu (10 tests); context user tester and image generation (6 tests). Across those commands, 11 distinct files and 50 distinct tests passed.
-- Initial test-only failures: persistence stub retained a reactive reference, version stub omitted forceRefreshContent, and the diff menu test supplied no comparison service. Fixed those harness omissions; reruns passed. No production error was suppressed to pass tests.
-- Locale parity and runtime-Chinese checks passed. `git diff --check` passed. Main checkout remained clean; changes stay in the existing mobile worktree.
+- Все семь режимов: оптимизация и рендер тестовых областей, включенные группы сконфигурированы вместе, выбор ответов остается доступным.Базовый системный запрос включает в себя системный + пользовательский ввод; многосообщение и переменные режимы отображают разрешенный переменный текст после теста; все режимы изображения сохраняют предоставленную разрешенную инструкцию.
+- Основной пользователь: запустите все смоделированные запросы; отредактируйте источник после запуска и проверьте, что старая ссылка на запрос остается неизменной; появляется несвоевременная индикация. Долгий ответ можно прочитать через конечную строку. Fold/unfold источник и ссылка на инструкцию. Выбор группы сохраняет состояние reading/expansion.
+- Существующие версии: компактное выпадение сохраняет несохранённое подтверждение; оригинальное сравнение, копия, source/render, полноэкранный и исходный предварительный просмотр по-прежнему используют оригинальные компоненты.
+- Отзывчивый: 430 × 844 все режимы; 360 × 740 темный с четырьмя строками конфигурации; рабочий стол 1280 × 900 сохраняет обе панели.Свежие реальные вкладки порта по умолчанию также проверяются на рабочем столе и 430 px, включая переключение optimize/test; нулевые записи warning/error в этой свежей вкладке.
+- UI typecheck pass. Targeted ESLint passed for change production components/composable/stores; тестовые пути исключаются существующей конфигурацией винта и вместо этого выполняются Vitest.
+- Vitest пройдено: совместно используемый layouts/reference/scroll/request-context (5 файлов, 10 тестов); запрос-контекст плюс basic/pro постоянство (3 файла, 22 теста; перекрывает предыдущую команду); PromptPanelSourceFeedback (6 тестов); OutputDisplayCore copy/open/menu (10 тестов); тестировщик контекста пользователя и генерация изображений (6 тестов). По всем этим командам прошли 11 отдельных файлов и 50 различных тестов.
+- Первоначальные сбои только в тестировании: персистентная заглушка сохранила реактивную ссылку, заглушка версии опущена forceRefreshContent, а тест дифф-меню не предоставлял услуги сравнения. Исправлены эти упущения в упряжке; повторы прошли. Никакая производственная ошибка не была подавлена для прохождения тестов.
+- Пройдены локальный паритет и время выполнения-китайские проверки. `git diff --check` Пройден. Основной кассовый сбор остался чистым; изменения остаются в существующем мобильном рабочем дереве.
 
-## Intentional reuse choices and remaining boundaries
+## Преднамеренное повторное использование вариантов и оставшихся границ
 
-The supplied image is the approved structural/density direction, not a request to replace the existing product theme or feature set. Existing Prompt Garden/header utilities, neutral theme, continue-optimization modal, and a display-mode menu are preserved. Saved versions use a dropdown; text comparison uses the existing renderer and baseline selector. No extra page is introduced for them.
+Представленное изображение является утвержденным направлением structural/density, а не запросом на замену существующей темы продукта или набора функций. Сохранены существующие инструкции Garden/header утилиты, нейтральная тема, модальный режим непрерывной оптимизации и меню режима отображения. Сохраненные версии используют выпадающий; сравнение текста использует существующий рендерер и базовый селектор. Для них не вводится дополнительная страница.
 
-The browser flows use isolated in-memory services and local simulated requests; no paid model request or modification of the user's current prompt was required. Physical phone keyboard/safe-area behavior, model output quality and user usability acceptance remain unverified. Minor future polish can tune utility-icon grouping after hands-on feedback; it does not require another navigation level.
+Потоки браузера используют изолированные сервисы в памяти и локальные смоделированные запросы; не требовался платный запрос модели или модификация текущей инструкции пользователя. Поведение физического телефона keyboard/safe-area, качество вывода модели и приемлемость удобства использования пользователя остаются непроверенными. Незначительная будущая полировка может настроить группировку утилиты-икона после практической обратной связи; она не требует другого уровня навигации.
 
-## Implementation checklist
+## Контрольный перечень осуществления
 
-- [x] Replace inner page tabs with co-visible content in all seven workspaces.
-- [x] Preserve editing, version protection, diff/source previews, full reading and per-group position.
-- [x] Capture and persist actual prompt references.
-- [x] Compare source and actual captures; correct all observed P0/P1/P2 issues.
-- [x] Typecheck, targeted tests/lint, locale checks and live default-port verification.
-- [x] Keep default preview running for user feedback.
+- [x] Замените вкладки внутренних страниц на совместно видимый контент во всех семи рабочих пространствах.
+- [x] Сохраняйте редактирование, защиту версий, предварительные просмотры diff/source, полное чтение и положение в группе.
+- [x] Захват и сохранение фактических ссылок на инструкции.
+- [x] Сравните источник и фактические захваты; исправьте все наблюдаемые проблемы P0/P1/P2.
+- [x] Typecheck, таргетированный tests/lint, локальные проверки и верификацию порта по умолчанию.
+- [x] Держите предварительный просмотр по умолчанию для обратной связи с пользователем.
 
 ---
 
-# Historical prototype QA
+# Исторический прототип QA
 
-# Two-region mobile prototype QA — 2026-10-20
+# Двухрегиональный мобильный прототип QA — 2026-10-20
 
-Historical prototype record. The subsequent real implementation and its separate validation are documented in [mobile-basic-implementation.md](../../architecture/mobile-basic-implementation.md). This prototype's pass status does not represent real-device acceptance.
+Последующая реальная реализация и ее отдельная валидация задокументированы в [mobile-basic-implementation.md](../../architecture/mobile-basic-implementation.md). Статус пропуска этого прототипа не представляет собой принятие реального устройства.
 
-stage result: passed within the checks listed below; not current overall mobile UX acceptance
+результат этапа: пройденные в рамках проверок, перечисленных ниже; не текущий общий мобильный прием UX
 
-## Current approved design and evidence
+## Текущий утвержденный дизайн и доказательства
 
 The user requested a clickable prototype of two regions, 优化 and 测试, based on the original Web components. This supersedes the independent editor/trial-modal prototype and the rejected three-region proposals. This is a local interaction prototype, not user acceptance of the design or a production mobile release.
 
-- Source visual truth: `web-structure-review/01-original-web.png` (local evidence only) (1280 x 720 desktop Web).
-- Implementation URL: http://127.0.0.1:18234/#/basic/system
-- Final full-view evidence: two-region-prototype/05-final-optimize.png and 06-final-test.png under the same visualization root. Both saved native image files were reopened and inspected; their encoding is JPEG despite the capture filenames.
-- Implementation images: 393 x 852 pixels. Requested CSS viewport 393 x 852; browser reports rounded width 394 CSS px. Small viewport: 360 x 640 CSS px and native image pixels, 04-small-test.png.
-- State: Chinese, light theme, original input collapsed, current V2 selected from V1/V2/V3, local demo model A. Test groups A=v1 and B=v2 share the same input and model, with B selected.
+- Источник визуальной правды: `web-structure-review/01-original-web.png` (только локальные доказательства) (1280 x 720 настольная сеть).
+- Реализация URL: http://127.0.0.1:18234/#/basic/system
+- Окончательное доказательство полного просмотра: two-region-prototype/05-final-optimize.png и 06-final-test.png под одним и тем же корнем визуализации. Оба сохраненных нативных файла изображения были вновь открыты и проверены; их кодирование JPEG, несмотря на имена файлов захвата.
+- Изображения реализации: 393 x 852 пикселей. Запрошенный CSS видопорт 393 x 852; браузер сообщает о округленной ширине 394 CSS px. Малый видопорт: 360 x 640 CSS px и родные пиксели изображения, 04-small-test.png.
+- Состояние: китайский, светлая тема, исходный вход схлопнулся, текущий V2 выбран из V1/V2/V3, локальная демо-модель A. Тестовые группы A=v1 и B=v2 разделяют один и тот же вход и модель, с выбранной B.
 - Full-view comparison: original Web left-side original input plus prompt workspace map to 优化; original right-side input/config/results map to 测试. The actual InputPanel, PromptPanel, TestInputSection, TestPanelVersionSelect, SelectWithConfig and OutputDisplay are rendered. Management components remain the existing forms.
-- Density normalization: none. The original desktop screenshot is a structural/component reference, not a phone pixel-match target. The old generated reading mock is no longer the source of navigation or component structure.
-- Focused comparison: version controls, actual output toolbar and per-group source/model controls are visible in the two full-size phone captures; no separate resized/cropped comparison was required.
+- Нормализация плотности: нет. Оригинальный скриншот рабочего стола - это ссылка structural/component, а не цель для пикселей телефона. Старый сгенерированный макет чтения больше не является источником навигации или структурой компонентов.
+- Фокусированное сравнение: элементы управления версиями, фактическая панель инструментов вывода и элементы управления по группе source/model видны в двух полноразмерных захватах телефона; отдельного сравнения resized/cropped не требовалось.
 
-## Findings and fixes in this iteration
+## Находки и исправления в этой итерации
 
-1. Resolved P1: the rejected layout had a separate editor and subordinate trial modal. Both basic workspace pages now keep their original component instances and switch visibility between two persistent regions. The obsolete MobileBasicWorkspace source was archived in .codex-run/before-two-regions and removed from the active source tree.
-2. Resolved P1 during implementation: the shared input's fragment root dropped its compact class, retaining cramped desktop controls. An explicit compact prop now applies the class to its real root. The existing model/template selects sit in two columns and the optimize button spans the row.
-3. Resolved P1 during implementation: the header tool Teleport initially mounted before its target. Deferred mounting restores the original Prompt Garden, source binding and workspace tools. The final fresh browser tab has zero warning/error logs.
-4. Resolved P2: existing OutputDisplayCore rendered both the text diff and rendered document in diff mode. Its source/render branch now follows the diff branch exclusively. Text comparison works through the real CompareService and TextDiff component.
-5. Resolved P2: evaluation controls leaked through the user-mode result fallback. Both basic modes now omit those controls in the opt-in prototype; normal Web behavior is retained.
+1. Решен P1: в отклоненном макете был отдельный редактор и подчиненный метод проб. Обе основные страницы рабочего пространства теперь сохраняют свои оригинальные экземпляры компонентов и переключают видимость между двумя постоянными областями. Устаревший источник MobileBasicWorkspace был заархивирован в.codex-run/before-two-regions и удален из дерева активных источников.
+2. Решен P1 во время реализации: общий корень фрагмента ввода сбросил свой компактный класс, сохранив стесненные элементы управления рабочего стола. Явный компактный реквизит теперь применяет класс к его реальному корню. Существующий model/template выбирает сидеть в двух столбцах, а кнопка оптимизации охватывает строку.
+3. Решен P1 во время реализации: заголовок инструмента Teleport изначально установлен перед его целью. Отложенное монтирование восстанавливает оригинальную инструкцию Garden, привязку к источнику и инструменты рабочего пространства. Окончательная свежая вкладка браузера имеет ноль warning/error журналов.
+4. Решен P2: существующий OutputDisplayCore отображает как текстовый дифф, так и визуализированный документ в дифф-режиме. Его ветвь source/render теперь следует исключительно за дифф-ветвью. Сравнение текста работает через реальный компонент CompareService и TextDiff.
+5. Решено P2: элементы управления оценкой просочились через резервный результат пользовательского режима. Оба основных режима теперь опускают эти элементы управления в прототипе; нормальное поведение в Интернете сохраняется.
 6. Resolved P2: demo output heading used A/B for a model suffix, confusing test-group labels. The heading now simply says 演示回答; the actual model remains in each group's selector.
-7. Resolved P2: hiding the test region reported zero width and could downgrade a stored four-group layout. Prototype group count no longer depends on hidden panel width. Each region and test group keeps its mounted component state.
+7. Решено P2: скрытие тестовой области сообщило о нулевой ширине и может понизить сохраненную четырехгрупповую компоновку. Количество групп прототипов больше не зависит от скрытой ширины панели. Каждая область и тестовая группа сохраняет свое установленное состояние компонента.
 
-## Interaction verification
+## Проверка взаимодействия
 
-- System: switch freely between optimization and test; original input and test input expand/collapse; result render/source/diff; V2 to V3 iteration and V2 restoration using real version tags.
-- System: submit an iteration then switch to test; completion leaves the test region selected. Test A/B and the source/model selections remain available after returning from optimization.
-- User: choose and run original prompt A without a separate test-input field; return to optimization; no evaluation control in the final user test view.
-- Run both system test groups using the same input/model; select B and retain its configuration/result across region changes.
-- Open global menu and real model manager, close, return to the selected B group. Mode selector preserves original Web mode hierarchy.
-- Small viewport: 360 x 640, document scrollWidth equals viewport width, both bottom region buttons stay inside the viewport. Long content remains scrollable.
-- Fresh final tab 8: restored real stored session, switched V2, rendered result, switched test B and returned. Browser warning/error log array was empty after these actions.
+- Система: свободно переключаться между оптимизацией и тестом; исходный ввод и ввод теста expand/collapse; результат render/source/diff; V2 на V3 итерацию и V2 восстановление с использованием реальных тегов версии.
+- Система: отправьте итерацию, затем переключитесь на тестирование; завершение оставляет выбранную область тестирования. Тест A/B и выбор source/model остаются доступными после возвращения из оптимизации.
+- Пользователь: выберите и запустите оригинальную инструкцию A без отдельного поля ввода-испытания; вернитесь к оптимизации; никакого контроля оценки в окончательном виде тестирования пользователя.
+- Запустите обе группы тестирования системы, используя один и тот же input/model; выберите B и сохраните его configuration/result в изменениях региона.
+- Открытое глобальное меню и реальный менеджер моделей, закрытие, возвращение в выбранную группу B. Селектор режимов сохраняет оригинальную иерархию веб-режимов.
+- Небольшой видопорт: 360 x 640, документ scrollWidth равен ширине видопорта, обе кнопки нижней области остаются внутри видопорта.
+- Свежая финальная вкладка 8: восстановлен реальный сохраненный сеанс, переключен V2, визуализирован результат, переключен тест B и возвращен. Браузер warning/error лог-массив был пуст после этих действий.
 
-## Checks
+## Проверка
 
-- UI typecheck: passed.
-- Focused ESLint on changed shared components, both basic workspaces, new region switch/navigation and demo service: passed.
-- Existing version/favorite utility regressions: 3 files, 32 tests passed.
-- Opt-in prototype Web production build: passed (existing large chunk warning remains).
-- git diff --check: passed. The main checkout was clean at that stage.
+- UI Typecheck: Пройдено.
+- Сосредоточенный ESLint на изменившихся общих компонентах, как базовых рабочих пространствах, так и новом регионе switch/navigation и демонстрационном сервисе: пройден.
+- Существующие version/favorite регрессии утилиты: 3 файла, 32 пройденных теста.
+- Оптимизированный прототип сборки веб-производства: пройден (существующее предупреждение о большом куске остается).
+- Гит дифф - проверь: прошел. Основной кассовый сбор был чистым на этом этапе.
 
-## Boundaries
+## Границы
 
-Only the isolated worktree and local prototype are changed. Basic system/user modes are the current redesign scope; context/image still open their existing workspaces. Local demo output is explicitly synthetic. Actual LLM quality, physical phone keyboard/safe-area behavior, full localization, screen-reader acceptance and production performance are not established by these checks. The current prototype still uses the original components' nested scrolling and full-page iteration form; these are design choices for the user to assess, not claims of completed usability acceptance.
+Изменены только изолированное дерево и локальный прототип. Базовые режимы system/user являются текущей областью редизайна; context/image по-прежнему открывают свои существующие рабочие пространства. Локальный демонстрационный выход явно синтетический. Фактическое качество LLM, поведение физического телефона keyboard/safe-area, полная локализация, приемка считывателя экрана и производительность производства не устанавливаются этими проверками. Текущий прототип по-прежнему использует вложенную прокрутку оригинальных компонентов и форму итерации на полной странице; это варианты дизайна для оценки, а не заявления о завершенном принятии юзабилити.

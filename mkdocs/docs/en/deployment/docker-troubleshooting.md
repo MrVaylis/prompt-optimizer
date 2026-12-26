@@ -1,12 +1,12 @@
-# Docker Troubleshooting
+# Устранение неполадок Docker
 
-Start by checking which launch method and port you used:
+Начните с проверки того, какой метод запуска и порт вы использовали:
 
-- `docker run -p 8081:80 ...` → port `8081`
-- `docker compose --env-file .env -f docker/docker-compose.yml up -d` → default port `28081`
-- `docker compose -f docker/docker-compose.dev.yml up -d --build` → default port `28082`
+- `docker run -p 8081:80 ...` Порт `8081`
+- `docker compose --env-file .env -f docker/docker-compose.yml up -d` порт по умолчанию `28081`
+- `docker compose -f docker/docker-compose.dev.yml up -d --build` порт по умолчанию `28082`
 
-## Quick Diagnostic Checklist
+## Быстрая диагностика
 
 ```bash
 docker ps -a
@@ -16,22 +16,22 @@ curl http://localhost:<port>/mcp
 docker exec -it prompt-optimizer cat /usr/share/nginx/html/config.js
 ```
 
-## Common Issues
+## Распространённые проблемы
 
-### Page will not load
-Check container status and logs with `docker ps -a` and `docker logs prompt-optimizer`, and confirm the host port is not already in use.
+### Страница не загружается
+Проверьте состояние контейнера и журналы с `docker ps -a` и `docker logs prompt-optimizer` и подтвердите, что порт хоста еще не используется.
 
-### Environment variables did not take effect
-The container writes `VITE_*` variables into `/usr/share/nginx/html/config.js` on startup. Verify that variable names start with `VITE_`, are passed into Compose/Docker, and restart the container (`docker compose down && docker compose up -d`), then hard-refresh the browser.
+### Переменные окружения не применились
+Контейнер записывает переменные `VITE_*` в `/usr/share/nginx/html/config.js` при запуске. Убедитесь, что имена переменных начинаются с `VITE_`, передаются в Compose/Docker и перезагружают контейнер (`docker compose down && docker compose up -d`), а затем жестко обновляют браузер.
 
-### Cannot reach local Ollama / host services from inside Docker
-Inside a container, `localhost` points to the container itself. Use `http://host.docker.internal:11434/v1` instead (on Linux, add `extra_hosts: ["host.docker.internal:host-gateway"]`, which is already included in `docker/docker-compose.dev.yml`).
+### Из контейнера недоступны Ollama или другие сервисы хоста
+Внутри контейнера `localhost` указывает на сам контейнер. Используйте вместо этого `http://host.docker.internal:11434/v1` (в Linux добавьте `extra_hosts: ["host.docker.internal:host-gateway"]`, который уже включен в `docker/docker-compose.dev.yml`).
 
-### `/mcp` endpoint fails or Basic Auth blocks access
-Nginx proxies `/mcp` to the internal MCP process (`localhost:3000`) and bypasses `ACCESS_PASSWORD` Basic Auth on `/mcp`. Inspect `docker logs prompt-optimizer` and `/etc/supervisor/conf.d/supervisord.conf` to confirm both Nginx and the MCP server are running. Use MCP Inspector (`npx @modelcontextprotocol/inspector`) rather than `curl` to verify full MCP handshakes.
+### Сервис `/mcp` недоступен или Basic Auth блокирует доступ
+Прокси Nginx `/mcp` для внутреннего процесса MCP (`localhost:3000`) и обходов `ACCESS_PASSWORD` Basic Auth на `/mcp`. Проверить `docker logs prompt-optimizer` и `/etc/supervisor/conf.d/supervisord.conf`, чтобы подтвердить, что Nginx и сервер MCP работают. Используйте MCP Inspector (`npx @modelcontextprotocol/inspector`), а не `curl` для проверки полных MCP рукопожатий.
 
-## Related Pages
+## См. также
 
-- [Basic Docker Deployment](docker-basic.md)
-- [Advanced Docker Configuration](docker-advanced.md)
-- [MCP Server](../user/mcp-server.md)
+- [Базовый Docker Развертывание](docker-basic.md)
+- [Расширенная конфигурация Docker](docker-advanced.md)
+- [MCP Сервер](../user/mcp-server.md)

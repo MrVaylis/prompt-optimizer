@@ -79,7 +79,7 @@ ACCESS_PASSWORD=your_password
 
 公开仓库用户可以优先使用 Cloudflare 官方的一键部署按钮：
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/linshenkx/prompt-optimizer)
+[Cloudflare 徽标](https://deploy.workers.cloudflare.com/button) · [部署到 Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/linshenkx/prompt-optimizer)
 
 这个流程会把源仓库克隆到你的 GitHub/GitLab 账号下，并使用 Workers Builds 创建和部署 Worker。仓库根目录的 `wrangler.jsonc` 会配置 Web 前端构建命令，把 `packages/web/dist` 配置为 Workers Static Assets 的静态资源目录，并为单页应用启用 `index.html` 回退。
 

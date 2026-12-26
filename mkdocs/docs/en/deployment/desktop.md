@@ -1,68 +1,68 @@
-# Desktop App
+# Настольное приложение
 
-The desktop app is the best fit for long-term Prompt Optimizer usage, especially when you need local models, custom gateways, or internal enterprise APIs.
+Десктопное приложение лучше всего подходит для долгосрочного использования Prompt Optimizer, особенно когда вам нужны локальные модели, пользовательские шлюзы или внутренние корпоративные APIs.
 
-## Why We Recommend The Desktop App First
+## Почему мы рекомендуем начать с настольного приложения
 
-- No browser CORS or mixed-content restrictions
-- Easier access to `http://localhost`, LAN services, and internal APIs
-- Shares the main workspace capabilities with the web app
-- Keeps data inside the local application directory for easier backup
-- Built-in update checks are available in release builds, although actual update availability still depends on platform and distribution channel
+- Нет браузера CORS или смешанных ограничений контента
+- Более легкий доступ к сервисам `http://localhost`, LAN и внутренним сервисам APIs
+- Разделяет основные возможности рабочего пространства с веб-приложением
+- Хранит данные в локальном каталоге приложений для облегчения резервного копирования
+- Встроенные проверки обновлений доступны в сборках релизов, хотя фактическая доступность обновлений по-прежнему зависит от платформы и канала распространения.
 
-## Downloads
+## Загрузки
 
-GitHub Releases: <https://github.com/linshenkx/prompt-optimizer/releases>
+GitHub Релизы: <https://github.com/linshenkx/prompt-optimizer/releases>
 
-The current desktop product name is **`PromptOptimizer`**. Build artifacts follow this naming pattern:
+Текущее название продукта для настольных компьютеров - **`PromptOptimizer`**. Артефакты сборки следуют этой схеме именования:
 
 ```text
 PromptOptimizer-<version>-<os>-<arch>.<ext>
 ```
 
-Common examples:
+Общие примеры:
 
-- Windows installer: `PromptOptimizer-<version>-win-x64.exe`
-- Windows archive: `PromptOptimizer-<version>-win-x64.zip`
-- macOS disk image: `PromptOptimizer-<version>-mac-arm64.dmg`
+- Windows инсталлятор: `PromptOptimizer-<version>-win-x64.exe`
+- Windows архив: `PromptOptimizer-<version>-win-x64.zip`
+- macOS образ диска: `PromptOptimizer-<version>-mac-arm64.dmg`
 - Linux AppImage: `PromptOptimizer-<version>-linux-x64.AppImage`
 
-## Installation
+## Установка
 
 ### Windows
 
-1. Download the `.exe` installer.
-2. Double-click to install.
-3. If SmartScreen appears, choose "More info" and continue.
+1. Загрузите установщик `.exe`.
+2. Двойной клик для установки.
+3. Если появляется SmartScreen, выберите «Дополнительная информация» и продолжайте.
 
 ### macOS
 
-1. Download the `.dmg`.
-2. Drag the app into `Applications`.
-3. If the first launch is blocked, allow it in "System Settings -> Privacy & Security".
+1. Скачать `.dmg`.
+2. Переведите приложение в `Applications`.
+3. Если первый запуск заблокирован, допустите его в разделе «Настройки системы -> Конфиденциальность и безопасность».
 
 ### Linux
 
-1. Download the `.AppImage` or `.zip`.
-2. If you use the AppImage build, run:
+1. Скачать `.AppImage` или `.zip`.
+2. Если вы используете сборку AppImage, запустите:
 
 ```bash
 chmod +x PromptOptimizer-<version>-linux-x64.AppImage
 ```
 
-3. Then launch the file.
+3. Затем запустите файл.
 
-## Recommended First-Time Setup
+## Первоначальная настройка
 
-1. Open the app.
-2. Go to **Model Connections**.
-3. Configure your primary text models.
-4. If you use Ollama, prefer the built-in `Ollama` provider directly.
-5. If you use LM Studio, an enterprise gateway, or another OpenAI-compatible endpoint, use `Custom`.
-6. If you plan to use image modes, configure the relevant image models as well.
-7. Enter the workspace that matches your task.
+1. Откройте приложение.
+2. Перейдите в **Модельные соединения**.
+3. Настройте свои основные текстовые модели.
+4. Если вы используете Ollama, отдавайте предпочтение встроенному провайдеру `Ollama` напрямую.
+5. Если вы используете LM Studio, шлюз предприятия или другую OpenAI-совместимую конечную точку, используйте `Custom`.
+6. Если вы планируете использовать режимы изображения, настройте соответствующие модели изображений.
+7. Войдите в рабочее пространство, которое соответствует вашей задаче.
 
-### Example: Connect A Local Model
+### Пример подключения локальной модели
 
 #### Ollama
 
@@ -82,22 +82,22 @@ Model: the model name currently exposed by LM Studio
 API Key: any non-empty string
 ```
 
-#### When To Still Use Custom
+#### Когда нужен пользовательский провайдер
 
-`Custom` is usually a better fit when your service is one of the following:
+`Custom`, как правило, лучше подходит, когда ваша услуга является одной из следующих:
 
 - LM Studio
-- vLLM / OneAPI / a self-hosted gateway
-- An OpenAI-compatible endpoint inside an enterprise network
-- A setup where you need a special Base URL or extra request parameters
+- vLLM / OneAPI / саморасположенный шлюз
+- Совместимая конечная точка OpenAI внутри корпоративной сети
+- Настройка, в которой вам нужна специальная база URL или дополнительные параметры запроса
 
-For `localhost`, private-network, and LAN OpenAI-compatible endpoints, the desktop app can route requests directly where appropriate. This avoids common proxy or browser-network misrouting issues while still allowing public HTTPS providers to use the normal network path.
+Для `localhost`, частной сети и LAN OpenAI-совместимых конечных точек, настольное приложение может маршрутизировать запросы напрямую, где это необходимо. Это позволяет избежать распространенных проблем с неправильной маршрутизацией прокси или сети браузера, в то же время позволяя общедоступным поставщикам HTTPS использовать обычный сетевой путь.
 
-## Data And Logs
+## Данные и журналы
 
-The desktop app uses the standard OS application-data directory, and the folder name follows the product name `PromptOptimizer`.
+В настольном приложении используется стандартный каталог прикладных данных OS, а имя папки следует за именем продукта `PromptOptimizer`.
 
-Common locations:
+Общие места:
 
 ```text
 Windows: %APPDATA%\PromptOptimizer\
@@ -105,32 +105,32 @@ macOS: ~/Library/Application Support/PromptOptimizer/
 Linux: ~/.config/PromptOptimizer/
 ```
 
-If you mainly need logs, they are typically under:
+Если вам в основном нужны бревна, они, как правило, под:
 
 ```text
 %APPDATA%\PromptOptimizer\logs\
 ```
 
-## When You Probably Do Not Need The Desktop App
+## Когда можно обойтись без настольного приложения
 
-If you only need:
+Если вам нужно только:
 
-- occasional access
-- public HTTPS model APIs
-- quick temporary usage across devices
+- случайный доступ
+- Публичная модель HTTPS APIs
+- быстрое временное использование на устройствах
 
-then the hosted site or a self-deployed web app is usually enough.
+Тогда хостинг сайта или саморазвернутого веб-приложения, как правило, достаточно.
 
-## FAQ
+## Частые вопросы
 
-### Does the desktop app match the Chinese documentation feature set?
+### Совпадают ли возможности настольной версии с описанием в китайской документации?
 
-Yes. The current desktop app reuses the core application workspaces and most of the same features. The Chinese documentation reflects the current implementation.
+Да. Текущее настольное приложение повторно использует основные рабочие пространства приложений и большинство тех же функций. Китайская документация отражает текущую реализацию.
 
-### Is the desktop app always faster than the web app?
+### Всегда ли настольное приложение быстрее веб-версии?
 
-Not always, but it is usually more stable when you depend on local models, custom endpoints, or more complex network environments.
+Не всегда, но обычно он более стабилен, когда вы зависите от локальных моделей, пользовательских конечных точек или более сложных сетевых сред.
 
-### Can desktop app data be migrated?
+### Можно ли перенести данные настольного приложения?
 
-Yes. Prefer using **Data Management** inside the app for export and import instead of editing files directly inside the application directory.
+Предпочитаете использовать **Управление данными** внутри приложения для экспорта и импорта вместо редактирования файлов непосредственно в каталоге приложений.

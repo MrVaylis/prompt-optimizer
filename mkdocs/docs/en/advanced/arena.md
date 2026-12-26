@@ -1,39 +1,39 @@
-# Arena
+# Арена
 
-Route: `/#/arena`
+Маршрут: `/#/arena`
 
-Send **one shared prompt to multiple models or parameter setups side by side**—ideal for model selection, parameter tuning, and consistency checks without rewriting the prompt.
+Отправьте **одну общую инструкцию нескольким моделям или настройкам параметров бок о бок** - идеально подходит для выбора модели, настройки параметров и проверки согласованности без переписывания инструкции.
 
-**4-step workflow**:
+**4-ступенчатый рабочий процесс**:
 
-1. Enable at least one model in [Model Connections](../basic/models.md).
-2. Enter a shared task prompt (or pick a preset benchmark / import from Prompt Garden; attach reference images for image models).
-3. Choose a model per column and tweak column-specific parameters inside its dropdown (click **Add Column** for more).
-4. Click **Test All** to compare outputs side by side—HTML/SVG outputs support live preview.
+1. Включить по меньшей мере одну модель в [Model Connections](../basic/models.md).
+2. Введите общую инструкцию по задаче (или выберите заданный бенчмарк/импорт из инструкции Garden; приложите справочные изображения для моделей изображений).
+3. Выберите модель для столбца и настройте параметры столбца внутри его выпадающего списка (нажмите **Добавить столбец** для получения дополнительной информации).
+4. Нажмите **Проверьте все**, чтобы сравнить выходы бок о бок - HTML/SVG выходы поддерживают предварительный просмотр в реальном времени.
 
 <!-- more -->
 
-![Outputs from GPT-6.2 Astra, GPT-6.2 Sol, and DeepSeek Flash on the same mechanical whale drawing task](../assets/images/product/2026-11/arena-comparison.jpg)
+![Выходы из GPT-6.2 Astra, GPT-6.2 Sol и DeepSeek Flash на той же механической задаче рисования китов](../assets/images/product/2026-11/arena-comparison.jpg)
 
-*One prompt run across three models with live HTML/SVG preview and independent per-column parameters.*
+*Одна инструкция выполняется на трех моделях с живым предварительным просмотром HTML/SVG и независимыми параметрами для каждой колонки*.
 
-## Change One Variable at a Time
+## Меняйте по одной переменной за раз
 
-| What you want to compare | Keep constant | Vary |
+| Что вы хотите сравнить | Непрерывно | Варь |
 | --- | --- | --- |
-| **Different models** | Prompt, reference images, default settings | Model per column |
-| **Model parameters** | Prompt, input, and same model | Thinking level, temperature, or budget |
-| **Output consistency** | Prompt, model, and settings | Repeated runs across columns |
+| **Разные модели** | инструкция, ссылочные изображения, настройки по умолчанию | Модель на колонку |
+| **Модельные параметры** | Инструкция, ввод и та же модель | Уровень мышления, температура или бюджет |
+| **Консистенция вывода** | Инструкция, модель и настройки | Повторяющиеся пробеги через колонны |
 
-## Per-Column Parameters & Multimodal Output
+## Параметры каждого столбца и мультимодальный результат
 
-- **Independent overrides**: Each column inherits its connection's defaults and can override parameters locally without affecting other columns. See [Model Selection & Parameters](../basic/model-parameters.md).
-- **Text, HTML/SVG, and Images**: Switch HTML/SVG replies into live preview, compare image models with shared reference images, and expand reasoning traces when returned by the provider.
-- **Need to rewrite the prompt?**: Arena executes directly without version chains—use [Basic or Pro Workspaces](../user/choose-workspace.md) when optimizing prompts.
+- **Независимые переопределения**: Каждая колонка наследует по умолчанию свое соединение и может локально переопределять параметры, не затрагивая другие колонки. См. [Выбор моделей и параметры](../basic/model-parameters.md).
+- **Текст, HTML/SVG и Изображения**: Переключите ответы HTML/SVG на предварительный просмотр в реальном времени, сравните модели изображений с общими эталонными изображениями и расширьте следы рассуждений при возврате поставщиком.
+- **Необходимо переписать инструкцию?**: Arena выполняется напрямую без цепочек версий — при оптимизации инструкций используйте [Basic или Pro Workspaces](../user/choose-workspace.md).
 
-## Related Pages
+## См. также
 
-- [Choose Workspace](../user/choose-workspace.md)
-- [Model Selection & Parameters](../basic/model-parameters.md)
-- [Model Testing Strategy](../user/model-testing-strategy.md)
-- [Data Management](../basic/data.md)
+- [Выберите рабочую область](../user/choose-workspace.md)
+- [Выбор моделей и параметры](../basic/model-parameters.md)
+- [Стратегия тестирования моделей](../user/model-testing-strategy.md)
+- [Управление данными](../basic/data.md)

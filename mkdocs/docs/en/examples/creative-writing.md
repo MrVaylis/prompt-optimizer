@@ -1,16 +1,16 @@
-# Creative Writing Examples
+# Примеры для художественных текстов
 
-Most creative writing tasks start in the [User Prompt Workspace](../basic/user-optimization.md). Once you reuse the same structure across topics, move it to the [Variable Workspace](../advanced/variables.md).
+Большинство творческих заданий по написанию начинаются в инструкции пользователя Workspace [](../basic/user-optimization.md).Как только вы повторно используете одну и ту же структуру по темам, переместите ее в [Переменное рабочее пространство](../advanced/variables.md).
 
-## Pattern 1: Short Poem or Micro-Story (`basic/user`)
+## Пример 1. Короткое стихотворение или миниатюра (`basic/user`)
 
-**Before**:
+**Прежде чем**:
 
 ```text
 Write a poem
 ```
 
-**After**:
+**После**
 
 ```text
 Write a modern short poem about light rain on a spring night.
@@ -21,7 +21,7 @@ Requirements:
 4. Output only the poem.
 ```
 
-## Pattern 2: Reusable Story Opening Template (`pro/variable`)
+## Пример 2. Шаблон начала рассказа (`pro/variable`)
 
 ```text
 Write the opening of a story in {{pov}} point of view.
@@ -34,18 +34,18 @@ Requirements:
 3. Keep it under {{word_limit}} words and end with a hook.
 ```
 
-## Pattern 3: Consistent Author Voice (`basic/system`)
+## Пример 3. Постоянный авторский стиль (`basic/system`)
 
-Put the standing voice in the **System Prompt**:
+Поместите стоячий голос в команду **Система**:
 
 ```text
 You are a fiction writer known for restrained prose, vivid sensory details, and subtle subtext. Never explain the moral directly.
 ```
 
-Then test different story ideas in the right-side **Test Text** box and compare versions side by side.
+Затем проверьте различные идеи истории в правой стороне **Тестовый текст** и сравните версии бок о бок.
 
-## Related Pages
+## См. также
 
-- [User Prompt Workspace](../basic/user-optimization.md)
-- [Variable Workspace](../advanced/variables.md)
-- [Testing & Evaluation](../user/testing-evaluation.md)
+- [Инструкция пользователя Workspace](../basic/user-optimization.md)
+- [Переменное рабочее пространство](../advanced/variables.md)
+- [Тестирование и оценка](../user/testing-evaluation.md)

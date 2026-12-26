@@ -1,22 +1,22 @@
-# Multiple Custom Models Configuration Guide
+# Многопользовательские модели Configuration Guide
 
-## Overview
+## Обзор
 
-Prompt Optimizer now supports configuring unlimited number of custom models, allowing you to use multiple local models or self-hosted API services simultaneously.
+Prompt Optimizer теперь поддерживает настройку неограниченного количества пользовательских моделей, позволяя одновременно использовать несколько локальных моделей или самостоятельно размещенных сервисов API.
 
-## Features
+## Возможности
 
-- ✅ Support unlimited number of custom models
-- ✅ Automatic discovery and registration via environment variables
-- ✅ Friendly model name display
-- ✅ Fully backward compatible with existing configurations
-- ✅ Support all deployment methods (Web, Desktop, Docker, MCP)
+- Поддержка неограниченного количества пользовательских моделей
+- Автоматическое обнаружение и регистрация с помощью переменных среды
+- Дружелюбный дисплей имени модели
+- Полностью обратная совместимость с существующими конфигурациями
+- Поддержка всех методов развертывания (Web, Desktop, Docker, MCP)
 
-## Configuration Method
+## Метод конфигурирования
 
-### Environment Variable Format
+### Изменяемый формат окружающей среды
 
-Use the following format to configure multiple custom models:
+Используйте следующий формат для настройки нескольких пользовательских моделей:
 
 ```bash
 VITE_CUSTOM_API_KEY_<suffix>=your-api-key          # Required
@@ -26,18 +26,18 @@ VITE_CUSTOM_API_PARAMS_<suffix>=json-object-string # Optional extra request para
 VITE_CUSTOM_API_HEADERS_<suffix>=json-object-string # Optional extra request headers
 ```
 
-### Configuration Requirements
+### Требования к конфигурации
 
-- **Suffix**: Only letters (a-z, A-Z), numbers (0-9), underscores (_), hyphens (-), maximum 50 characters
-- **API_KEY**: Required for API authentication
-- **BASE_URL**: Required, API service base URL
-- **MODEL**: Required, specific model name
-- **PARAMS**: Optional JSON object string injected into the final request body
-- **HEADERS**: Optional JSON object string sent as request headers, intended for gateway headers such as `x-auth-token` or `x-tenant-id`
+- **Суффикс**: Только буквы (a-z, A-Z), цифры (0-9), подчеркивания (_), дефисы (-), максимум 50 символов
+- **API_KEY**: Требуется для проверки подлинности API
+- **BASE_URL**: Требуемая, API сервисная база URL
+- **MODEL**: Требуемое название модели
+- **PARAMS**: Факультативная строка объекта JSON, введенная в тело конечного запроса
+- **HEADERS**: Факультативная строка объекта JSON, отправляемая в качестве заголовков запросов, предназначенная для заголовков шлюзов, таких как `x-auth-token` или `x-tenant-id`
 
-### Configuration Examples
+### Примеры конфигурации
 
-#### Example 1: Local Ollama Models
+#### Пример 1: Местные модели Ollama
 
 ```bash
 # Qwen 2.5 Model
@@ -51,7 +51,7 @@ VITE_CUSTOM_API_BASE_URL_qwen3=http://localhost:11434/v1
 VITE_CUSTOM_API_MODEL_qwen3=qwen3:8b
 ```
 
-#### Example 2: Cloud API Services
+#### Пример 2: Облачные сервисы API
 
 ```bash
 # Claude API
@@ -67,7 +67,7 @@ VITE_CUSTOM_API_MODEL_custom=custom-model-name
 VITE_CUSTOM_API_PARAMS_custom={"temperature":0.7,"top_p":0.9,"max_tokens":4096}
 ```
 
-#### Example 3: Mixed Configuration
+#### Пример 3: Смешанная конфигурация
 
 ```bash
 # Local model
@@ -87,23 +87,23 @@ VITE_CUSTOM_API_MODEL_dev=dev-model
 VITE_CUSTOM_API_PARAMS_dev={"temperature":0.4}
 ```
 
-### Extra Request Parameters
+### Дополнительные параметры запроса
 
-`VITE_CUSTOM_API_HEADERS_<suffix>` is useful when an enterprise gateway requires additional authentication or tenant headers, for example:
+`VITE_CUSTOM_API_HEADERS_<suffix>` полезен, когда шлюз предприятия требует дополнительной аутентификации или заголовков арендаторов, например:
 
 ```bash
 VITE_CUSTOM_API_HEADERS_company='{"x-auth-token":"gateway-token","x-tenant-id":"team-a"}'
 ```
 
-Header configuration only applies to Custom API (OpenAI Compatible). `Authorization` is still generated from the API key, and `Content-Type` is managed by the client and SDK.
+Конфигурация заголовка применяется только к пользовательскому API (OpenAI Совместимо). `Authorization` по-прежнему генерируется из ключа API, а `Content-Type` управляется клиентом и SDK.
 
-`VITE_CUSTOM_API_PARAMS_<suffix>` is useful when you need to:
+`VITE_CUSTOM_API_PARAMS_<suffix>` полезно, когда вам нужно:
 
-- set standard OpenAI-compatible fields such as `temperature`, `top_p`, or `max_tokens`
-- pass vendor-specific payload fields such as NVIDIA NIM's `chat_template_kwargs`
-- define stable defaults in Docker runtime configuration instead of re-entering them in the UI
+- устанавливают стандартные OpenAI-совместимые поля, такие как `temperature`, `top_p` или `max_tokens`
+- пропускайте поля полезной нагрузки для конкретного поставщика, такие как NVIDIA NIM `chat_template_kwargs`
+- Определить стабильные по умолчанию в конфигурации времени выполнения Docker вместо их повторного ввода в UI
 
-Example JSON payload:
+Пример JSON полезной нагрузки:
 
 ```json
 {
@@ -116,19 +116,19 @@ Example JSON payload:
 }
 ```
 
-Notes:
+Примечания:
 
-- `PARAMS` must be a JSON object string
-- `model`, `messages`, and `stream` are reserved and will be ignored automatically
-- `timeout` is allowed and can be used to override request timeout behavior
-- `HEADERS` cannot override client/browser-managed headers such as `Authorization`, `Content-Type`, `Host`, or `Cookie`
-- for complex Docker Compose values, wrap the entire JSON string in single quotes
+- `PARAMS` должна быть строка объекта JSON
+- `model`, `messages` и `stream` зарезервированы и будут проигнорированы автоматически.
+- `timeout` допускается и может быть использована для отмены запроса тайм-аута.
+- `HEADERS` не может переопределять заголовки client/browser-managed, такие как `Authorization`, `Content-Type`, `Host` или `Cookie`
+- для комплексных значений Docker Compose, оберните всю строку JSON в одиночные котировки
 
-## Deployment Methods
+## Методы развертывания
 
-### Web Development Environment
+### Веб-разработка среды
 
-Create `.env.local` file in project root:
+Создайте файл `.env.local` в корне проекта:
 
 ```bash
 # Basic models
@@ -142,9 +142,9 @@ VITE_CUSTOM_API_MODEL_ollama=qwen2.5:7b
 VITE_CUSTOM_API_PARAMS_ollama={"temperature":0.7}
 ```
 
-### Docker Deployment
+### Docker Развертывание
 
-#### Method 1: Environment Variables
+#### Способ 1: Переменные среды
 
 ```bash
 docker run -d -p 8081:80 \
@@ -162,9 +162,9 @@ docker run -d -p 8081:80 \
   linshen/prompt-optimizer
 ```
 
-#### Method 2: Environment File
+#### Метод 2: Экологический файл
 
-Create `.env` file:
+Создайте файл `.env`:
 
 ```bash
 VITE_OPENAI_API_KEY=your-openai-key
@@ -178,7 +178,7 @@ VITE_CUSTOM_API_MODEL_qwen3=qwen3:8b
 VITE_CUSTOM_API_PARAMS_qwen3={"temperature":0.6,"top_p":0.95}
 ```
 
-Run with environment file:
+Запустите файл окружения:
 
 ```bash
 docker run -d -p 8081:80 --env-file .env \
@@ -187,9 +187,9 @@ docker run -d -p 8081:80 --env-file .env \
   linshen/prompt-optimizer
 ```
 
-#### Method 3: Docker Compose
+#### Способ 3: Docker Compose
 
-Modify `docker/docker-compose.yml` to add `env_file` configuration:
+Изменить `docker/docker-compose.yml`, чтобы добавить конфигурацию `env_file`:
 
 ```yaml
 services:
@@ -202,114 +202,114 @@ services:
     restart: unless-stopped
 ```
 
-Then configure variables in `.env` file (same as Method 2).
+Затем настройте переменные в файле `.env` (в том же виде, что и в методе 2).
 
-### Desktop Application
+### Десктопное приложение
 
-Desktop version automatically reads environment variables from system or `.env.local` file.
+Версия рабочего стола автоматически считывает переменные среды из системного файла или файла `.env.local`.
 
-### MCP Server
+### MCP Сервер
 
-MCP server supports all custom model configurations and automatically maps environment variables.
+Сервер MCP поддерживает все пользовательские конфигурации моделей и автоматически отображает переменные среды.
 
-## Model Name Display
+## Модель Name Display
 
-The system automatically converts suffix names to friendly display names:
+Система автоматически преобразует имена суффиксов в дружественные названия дисплеев:
 
-| Suffix | Display Name |
+| суффикс | Название дисплея |
 |--------|--------------|
-| `qwen25` | Qwen25 |
-| `claude_local` | Claude Local |
-| `my_model_v2` | My Model V2 |
-| `test123` | Test123 |
+| `qwen25` | QWEN25 |
+| `claude_local` | Claude Местный |
+| `my_model_v2` | Моя модель V2 |
+| `test123` | Тест 123 |
 
-## Advanced Configuration
+## Расширенная конфигурация
 
-### Suffix Naming Best Practices
+### Suffix назвал лучшие практики
 
-**Recommended**:
-- `ollama` - Local Ollama service
+**Рекомендуемый**:
+- `ollama` - локальный сервис Ollama
 - `claude` - Claude API
-- `qwen25` - Qwen 2.5 model
-- `local_llama` - Local Llama model
-- `dev_model` - Development environment model
+- `qwen25` - Qwen 2.5 модель
+- `local_llama` - местная модель Llama
+- `dev_model` - Модель среды разработки
 
-**Not Recommended**:
-- `model.v1` - Contains dots
-- `my model` - Contains spaces
-- `test@api` - Contains special characters
+**Не рекомендуется**:
+- `model.v1` - содержит точки
+- `my model` - Содержит пробелы
+- `test@api` - Содержит специальные символы
 
-### Configuration Validation
+### Валидация конфигурации
 
-The system automatically validates configurations:
+Система автоматически проверяет конфигурации:
 
-1. **Suffix Format Check**: Only allows valid characters
-2. **Required Fields Check**: Ensures all three environment variables are present
-3. **URL Format Check**: Validates BASE_URL format
-4. **Conflict Detection**: Prevents conflicts with built-in model names
-5. **PARAMS Shape Check**: Accepts only JSON objects for extra request parameters
+1. **Проверка формата суффикса** позволяет использовать только действительные символы
+2. **Требуемая проверка полей**: обеспечивает наличие всех трех переменных среды
+3. **URL Формат Проверка** Валидаты BASE_URL
+4. **Обнаружение конфликтов**: Предотвращение конфликтов со встроенными именами моделей
+5. **PARAMS Проверка формы**: Прием только объектов JSON для дополнительных параметров запроса
 
-### Error Handling
+### Обработка ошибок
 
-- **Incomplete Configuration**: Automatically ignored, doesn't affect other models
-- **Invalid Suffix**: Configuration skipped with warning log
-- **Duplicate Suffix**: Later configuration overwrites earlier one
-- **Network Issues**: Individual model failures don't affect system stability
-- **Invalid PARAMS JSON**: Extra parameters are ignored, but the model remains available
+- **Неполная конфигурация**: Автоматически игнорируется, не влияет на другие модели
+- **Недействительный суффикс**: конфигурация, пропущенная в журнал предупреждения
+- **Дублированный суффикс**: более поздняя конфигурация перезаписывается
+- **Проблемы сети**: Отдельные сбои модели не влияют на стабильность системы
+- **Недействительный PARAMS JSON**: Дополнительные параметры игнорируются, но модель остается доступной
 
-## Troubleshooting
+## Устранение неполадок
 
-### Common Issues
+### Распространённые проблемы
 
-#### Q: Custom model not appearing in interface?
+#### В: Пользовательская модель не отображается в интерфейсе?
 
-A: Check the following:
-1. All three environment variables configured correctly
-2. Suffix name follows naming rules
-3. No conflicts with built-in model names
-4. Application restarted after configuration changes
+A: Проверьте следующее:
+1. Все три переменные среды сконфигурированы правильно.
+2. Имя суффикса следует правилам именования
+3. Нет конфликтов со встроенными именами моделей
+4. Приложение перезапущено после изменения конфигурации
 
-#### Q: Model connection test fails?
+#### В: Тест на подключение модели не срабатывает?
 
-A: Verify:
-1. BASE_URL is accessible
-2. API_KEY is valid
-3. MODEL name exists in the service
-4. Network connectivity is normal
+A: Проверить:
+1. BASE_URL Доступно
+2. API_KEY является действительным
+3. MODEL имя в сервисе
+4. Сетевое подключение – это нормально
 
-#### Q: How to check if configuration is loaded correctly?
+#### В: Как проверить, правильно ли загружена конфигурация?
 
-A: Check browser console or application logs for:
+A: Проверьте консоль браузера или журналы приложений для:
 ```
 [scanCustomModelEnvVars] Found X valid custom models: [model1, model2, ...]
 [generateDynamicModels] Generated model: custom_modelname (Display Name)
 ```
 
-If you configured `PARAMS`, inspect the outgoing request payload in browser DevTools to verify the extra fields are present.
+Если вы настроили `PARAMS`, проверьте исходящую полезную нагрузку запроса в браузере DevTools, чтобы проверить наличие дополнительных полей.
 
-### Performance Optimization
+### Оптимизация эффективности
 
-- **Configuration Caching**: Configurations are cached at startup, restart required for changes
-- **Validation Optimization**: Single-point validation reduces redundant checks by 66%
-- **Dynamic Loading**: Models are loaded on-demand to improve startup performance
+- **Конфигурационное кэширование**: Конфигурации кэшируются при запуске, перезапуск необходим для изменений
+- **Оптимизация проверки**: одноточечная валидация снижает избыточные проверки на 66%
+- **Динамическая загрузка**: Модели загружаются по требованию для повышения производительности запуска
 
-## FAQ
+## Частые вопросы
 
-### Q: How many custom models can be configured?
+### Q: Сколько пользовательских моделей можно настроить?
 
-A: Theoretically unlimited, but recommend reasonable configuration based on actual needs to avoid UI clutter.
+Теоретически неограниченный, но рекомендуется разумная конфигурация, основанная на фактических потребностях, чтобы избежать беспорядка UI.
 
-### Q: How to remove unwanted custom models?
+### Q: Как удалить нежелательные пользовательские модели?
 
-A: Remove corresponding environment variables and restart the application.
+A: Удалите соответствующие переменные среды и перезапустите приложение.
 
-### Q: Do custom models support all features?
+### Q: Поддерживают ли пользовательские модели все функции?
 
-A: Yes, custom models support all features including prompt optimization, comparison testing, etc.
+A: Да, пользовательские модели поддерживают все функции, включая оптимизацию инструкций, тестирование сравнения и т. Д.
 
-### Q: How to configure models for different environments?
+### В: Как настроить модели для разных сред?
 
-A: Use different suffixes for different environments:
+A: Используйте различные суффиксы для разных сред:
 ```bash
 # Production
 VITE_CUSTOM_API_KEY_prod=prod-key
@@ -322,23 +322,23 @@ VITE_CUSTOM_API_BASE_URL_dev=https://dev-api.com/v1
 VITE_CUSTOM_API_MODEL_dev=dev-model
 ```
 
-## Technical Details
+## Технические подробности
 
-- Model key format: `custom_<suffix>`
-- Configuration validation: Automatic checks for suffix format, API key, baseURL, etc.
-- Error tolerance: Individual configuration errors don't affect other models
-- Default values: Reasonable defaults ensure system stability
+- Формат ключа модели: `custom_<suffix>`
+- Проверка конфигурации: автоматическая проверка формата суффикса, ключа API, baseURL и т.д.
+- Допуск к ошибкам: индивидуальные ошибки конфигурации не влияют на другие модели
+- Значения по умолчанию: разумные значения по умолчанию обеспечивают стабильность системы
 
-## Changelog
+## История изменений
 
-- **v1.2.6**: Code quality fixes and performance optimization
-  - Fixed MCP Server case conversion bug for more accurate environment variable mapping
-  - Optimized configuration validation logic with 66% performance improvement
-  - Resolved ValidationResult interface conflicts, improved type safety
-  - Implemented dynamic static model key retrieval with automatic synchronization
-  - All fixes thoroughly tested to ensure cross-environment consistency
+- **v1.2.6**: исправления качества кода и оптимизация производительности
+  - Исправленная ошибка конверсии сервера MCP для более точного отображения переменных среды
+  - Оптимизированная логика проверки конфигурации с улучшением производительности на 66%
+  - Разрешены конфликты интерфейсов ValidationResult, улучшена безопасность типов
+  - Реализован поиск ключа динамической статической модели с автоматической синхронизацией
+  - Все исправления тщательно протестированы для обеспечения согласованности между окружающей средой
 
-- **v1.4.0**: Added multiple custom models support
-  - Fully backward compatible with existing configurations
-  - Support all deployment methods
-  - Added configuration validation and error handling
+- **v1.4.0**: поддержка нескольких пользовательских моделей
+  - Полностью обратная совместимость с существующими конфигурациями
+  - Поддержка всех методов развертывания
+  - Добавлена валидация конфигурации и обработка ошибок

@@ -1,56 +1,56 @@
-# Testing & Evaluation
+# Тестирование и оценка
 
-One rule keeps every button clear: **Left side edits the prompt; right side runs real outputs and evaluates them.**
+**Слева вы редактируете промпт. Справа запускаете его на моделях и оцениваете полученные ответы.**
 
-| Action | Location | What it checks | Edits the left workspace? |
+| Действие | Где | Что проверяет | Меняет промпт слева? |
 | --- | --- | --- | --- |
-| **Analyze** | Left | Clarity, structure, and constraints of the prompt itself (ignores right-side outputs) | Suggests fixes you can apply |
-| **Optimize / Iterate** | Left | Rewrites or refines the prompt with an optimization template | Yes |
-| **Test / Test All** | Right | Runs real models to compare versions or models side by side | No |
-| **Result Evaluation** | Right (single column) | Whether one column's actual output met the goal | Suggests fixes + Smart Rewrite |
-| **Compare Evaluation** | Right (multi-column) | Which outputs win, why they differ, and whether to keep iterating | Suggests fixes + Smart Rewrite |
+| **Анализ** | Слева | Ясность, структуру и ограничения самого промпта; ответы справа не учитываются | Предлагает правки, которые можно применить |
+| **Оптимизация / Итерация** | Слева | Переписывает или уточняет промпт по шаблону оптимизации | Да |
+| **Проверить / Проверить все** | Справа | Запускает реальные модели для сравнения версий или моделей | Нет |
+| **Оценка результата** | Справа, один столбец | Отвечает ли полученный результат цели | Предлагает правки и умную переработку |
+| **Сравнительная оценка** | Справа, несколько столбцов | Какой результат лучше, почему ответы различаются и стоит ли продолжать итерации | Предлагает правки и умную переработку |
 
-**Recommended loop**: Optimize once on the left → run 2–4 columns on the right (e.g., Original vs. Workspace) → use **Result Evaluation** or **Compare Evaluation** → apply useful suggestions back to the left workspace.
+**Рекомендуемый порядок:** оптимизируйте промпт слева → запустите 2–4 столбца справа (например, исходную и рабочую версии) → выберите **Оценка результата** или **Сравнительная оценка** → примените полезные рекомендации к рабочей версии слева.
 
 <!-- more -->
 
-## What Each Workspace Tests on the Right
+## Что проверяет правая панель в разных рабочих областях
 
-| Workspace | Right-side input | Core evidence used by evaluation |
+| Рабочая область | Что задать справа | На чём основана оценка |
 | --- | --- | --- |
-| User Prompt | None needed | Prompt version + real output |
-| System Prompt | Test text | System prompt + test text + real output |
-| Variable Workspace | Shared variables | Template version + variable values + real output |
-| Context Workspace | Full conversation + variables + tools | Full conversation snapshot + real output |
-| Image Workspaces | Image model (and input image(s)) | Prompt version + input image(s) + generated image |
-| Video Workspace | Video model (and keyframes/refs) | Prompt version + reference media + generated video |
+| Пользовательский промпт | Дополнительные данные не нужны | Версия промпта и фактический ответ |
+| Системный промпт | Текст запроса для теста | Системный промпт, текст запроса и фактический ответ |
+| Переменные | Общие значения переменных | Версия шаблона, значения переменных и фактический ответ |
+| Контекст | Полный диалог, переменные и инструменты | Снимок всего диалога и фактический ответ |
+| Изображения | Модель изображений и, если нужны, исходные изображения | Версия промпта, исходные и сгенерированное изображения |
+| Видео | Видеомодель и, если нужны, ключевые кадры или референсы | Версия промпта, исходные материалы и сгенерированное видео |
 
-In the right-side version picker, **Workspace** always means your current live edit on the left (even before saving it as `vN`).
+В списке версий справа **Рабочая область** всегда обозначает текущий текст слева, даже если вы ещё не сохранили его как `vN`.
 
-## The 4 Column Roles in Compare Evaluation
+## 4 роли столбцов в сравнительной оценке
 
-Assigning roles lets Compare Evaluation judge progress and stability accurately:
+Назначьте роли, чтобы оценка учитывала как улучшение относительно предыдущей версии, так и воспроизводимость результата:
 
-- **Target**: The column you are actively trying to improve.
-- **Baseline (Previous Version)**: The reference version to beat (defaults to your previous saved version or Original).
-- **Reference Benchmark**: A stronger output to learn from (typically a stronger model or proven version).
-- **Repeat Check**: Re-runs the same setup to verify consistency instead of one-off luck.
+- **Цель:** столбец, результат которого вы хотите улучшить.
+- **Базовая версия (предыдущая):** результат, который новая версия должна превзойти. По умолчанию это последняя сохранённая или исходная версия.
+- **Эталон:** более сильный ответ, на который стоит ориентироваться. Обычно его берут у другой модели или у проверенной версии промпта.
+- **Повторная проверка:** повторяет тот же запрос с теми же настройками, чтобы отличить стабильный результат от случайно удачного.
 
-**Common setups**:
+**Примеры сравнения:**
 
-- **2 columns (Target + Baseline)**: Quickly judge whether your edit is worth keeping.
-- **3 columns (+ Reference Benchmark)**: Measure both progress and the remaining gap to a stronger result.
-- **4 columns (+ Repeat Check)**: Guard against edits that only work on one lucky example.
+- **2 столбца (цель + базовая версия):** стоит ли сохранять правку?
+- **3 столбца (+ эталон):** что улучшилось и насколько результат пока отстаёт от эталона?
+- **4 столбца (+ повторная проверка):** работает ли правка на повторном запуске, а не только на одном удачном примере?
 
-## Reading Recommendations & Focus Notes
+## Рекомендации и фокус оценки
 
-- **Next-step verdict**: Shows whether to **Keep Iterating** (clear gap remains), **Good to Stop** (results have stabilized—avoid stacking extra rules), or **Needs Review** (trade-offs or risks detected).
-- **Focus note**: Before running evaluation, add a short concern (e.g., "Stop adding explanations" or "Missing tool parameters") so evaluation prioritizes it.
-- **Applying suggestions / Smart Rewrite**: Suggestions always target your **current left workspace**. If you later edit the workspace heavily, old evaluations are marked stale so you know to re-run.
+- **Что делать дальше:** «Продолжить итерации», если заметны конкретные недостатки; «Можно остановиться», если результаты уже стабильны и новые правила не нужны; «Требует проверки», если обнаружены риски или компромиссы.
+- **Фокус оценки:** перед запуском кратко укажите, на что обратить внимание, например «Не добавлять объяснения» или «Не хватает параметров инструментов». Оценка отдаст этому вопросу приоритет.
+- **Применение советов и умная переработка:** правки всегда относятся к **текущей рабочей версии слева**. После существенного редактирования старая оценка помечается как устаревшая: запустите её повторно.
 
-## Related Pages
+## См. также
 
-- [Quick Start](quick-start.md)
-- [Choose Workspace](choose-workspace.md)
-- [Model Testing Strategy](model-testing-strategy.md)
-- [Arena](../advanced/arena.md)
+- [Быстрый старт](quick-start.md)
+- [Выбор рабочей области](choose-workspace.md)
+- [Стратегия тестирования моделей](model-testing-strategy.md)
+- [Арена](../advanced/arena.md)

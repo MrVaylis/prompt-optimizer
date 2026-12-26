@@ -1,122 +1,122 @@
-## Cloudflare Deployment Guide
+## Cloudflare Руководство по развертыванию
 
-Cloudflare is suitable for deploying the Prompt Optimizer **Web frontend**. The current Cloudflare Dashboard may import GitHub repositories through the **Workers Static Assets** flow instead of the older **Pages** form. Both can deploy the static frontend, but if your screen says "Create Worker" and shows a deploy command like `npx wrangler deploy`, use the Workers settings below.
+Cloudflare подходит для развертывания Prompt Optimizer **Web frontend**. Текущая Cloudflare Dashboard может импортировать репозитории GitHub через поток **Workers Static Assets** вместо более старой формы **Pages**. Оба могут развертывать статический интерфейс, но если на экране написано "Create Worker" и отображается команда развертывания, такая как `npx wrangler deploy`, используйте настройки Workers ниже.
 
-### Recommended method: one-click deploy
+### Рекомендуемый метод: развертывание одним щелчком мыши
 
-Public-repository users can start with Cloudflare's official one-click deploy button:
+Пользователи публичного хранилища могут начать с официальной кнопки развертывания Cloudflare одним щелчком мыши:
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/linshenkx/prompt-optimizer)
+[![Развернуть на Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/linshenkx/prompt-optimizer)
 
-This flow clones the source repository into your GitHub/GitLab account, then creates and deploys a Worker with Workers Builds. The repository root includes `wrangler.jsonc`, which tells Cloudflare Workers how to build the Web frontend, publish the `packages/web/dist` static assets, and use `index.html` fallback routing for the single-page application.
+Этот поток клонирует исходный репозиторий в вашу учетную запись GitHub/GitLab, затем создает и развертывает Worker with Workers Builds. Корень репозитория включает в себя `wrangler.jsonc`, который сообщает Cloudflare Workers, как создать веб-интерфейс, опубликовать `packages/web/dist` статические активы и использовать `index.html` резервную маршрутизацию для одностраничного приложения.
 
-Important notes:
+Важные примечания:
 
-- Deploy to Cloudflare buttons require a public GitHub/GitLab source repository.
-- If you want to use a private repository, or restrict the Cloudflare GitHub App to selected repositories manually, use the manual import flow below.
+- Для развертывания кнопок Cloudflare требуется общедоступное хранилище источников GitHub/GitLab.
+- Если вы хотите использовать частный репозиторий или ограничить приложение Cloudflare GitHub выбранными репозиториями вручную, используйте ручной поток импорта ниже.
 
-### Alternative: manually import a repository
+### Альтернатива: вручную импортировать репозиторий
 
-Manual import is useful for private repositories, organization repositories, stricter GitHub App access control, or cases where the one-click button does not fit your setup.
+Ручной импорт полезен для частных репозиториев, репозиториев организаций, более строгого контроля доступа к приложениям GitHub или случаев, когда кнопка с одним щелчком мыши не соответствует вашей настройке.
 
-1. **Fork the project to your GitHub account**
-   - Visit the [prompt-optimizer repository](https://github.com/linshenkx/prompt-optimizer)
-   - Click "Fork" in the top right corner
-   - After forking, you will have a copy of the repository under your own GitHub account
+1. **Включите проект в свою учетную запись GitHub**
+   - Посетить репозиторий [instruction-optimizer](https://github.com/linshenkx/prompt-optimizer)
+   - Нажмите «Вилка» в правом верхнем углу
+   - После разветвления у вас будет копия хранилища под вашей собственной учетной записью GitHub.
 
-2. **Import the repository into Cloudflare**
-   - Log in to the [Cloudflare Dashboard](https://dash.cloudflare.com/)
-   - Open **Workers & Pages**
-   - Create an application from your GitHub/Git repository
-   - Choose your forked `prompt-optimizer` repository
+2. **Включить репозиторий в Cloudflare**
+   - Войдите в [Cloudflare Dashboard](https://dash.cloudflare.com/)
+   - Открыть **Работники и страницы**
+   - Создайте приложение из своего репозитория GitHub/Git
+   - Выберите свой раздвоенный репозиторий `prompt-optimizer`
 
-3. **Review Worker settings**
+3. **Обзор настроек рабочего**
 
-   If the screen says "Create Worker", most settings can stay at their defaults. The Worker name must match the `name` field in the root `wrangler.jsonc`.
+   Если на экране написано «Create Worker», большинство настроек могут оставаться на своих по умолчанию. Имя Worker должно соответствовать полю `name` в корне `wrangler.jsonc`.
 
-   | Setting | Recommended value |
+   | Настройка | Рекомендуемая стоимость |
    | --- | --- |
-   | Worker name | Keep `prompt-optimizer` if it is auto-filled; otherwise change it to `prompt-optimizer` |
-   | Root directory / Path | Keep the default, usually `/` or empty |
-   | Build command | Clear it; if Cloudflare auto-fills `pnpm run build`, delete it. `wrangler.jsonc` already configures the build command |
-   | Deploy command | Keep the default `npx wrangler deploy` |
-   | Non-production branch deploy command | Keep the default `npx wrangler versions upload` |
+   | Имя работника | Держите. `prompt-optimizer` если он заполнен автоматически; в противном случае изменить его на `prompt-optimizer` |
+   | Корневая директория / Path | Держите дефолт, как правило `/` или пустой |
+   | Строить команду | Очистите его; если Cloudflare автозаполнение `pnpm run build`Удалите его. `wrangler.jsonc` уже настраивает команду сборки |
+   | Развернуть команду | Держите дефолт `npx wrangler deploy` |
+   | Командование развертывания непроизводственного подразделения | Держите дефолт `npx wrangler versions upload` |
 
-4. **Environment variables**
+4. **Переменные окружающей среды**
 
-   You usually do not need to configure build environment variables manually. Cloudflare detects the `pnpm` and Node.js versions from the repository `packageManager` and `engines` fields.
+   Обычно вам не нужно настраивать параметры среды сборки вручную. Cloudflare обнаруживает версии `pnpm` и Node.js из полей репозитория `packageManager` и `engines`.
 
-   If Cloudflare detects the wrong versions, add these build environment variables:
+   Если Cloudflare обнаруживает неправильные версии, добавьте эти переменные среды сборки:
 
    ```bash
    NODE_VERSION=22
    PNPM_VERSION=10.6.1
    ```
 
-   Do not preconfigure model API keys for a public Cloudflare site. Every `VITE_*` variable is bundled into the frontend build output, so visitors can download those values in the browser. For public sites, leave API keys out of the hosting platform and let users configure their own keys in the application UI.
+   Не настраивайте предварительно модель API клавиш для общедоступного сайта Cloudflare.Каждая переменная `VITE_*` встроена в выходной интерфейс сборки, поэтому посетители могут загрузить эти значения в браузере.Для общедоступных сайтов оставьте API ключи из платформы хостинга и позвольте пользователям настроить свои собственные ключи в приложении UI.
 
-   Only consider preconfigured `VITE_*` model settings for controlled private deployments. Pair that with Cloudflare Access, and use keys that are rotatable, scoped, and cost-limited.
+   Рассмотрите только предварительно сконфигурированные настройки модели `VITE_*` для контролируемых частных развертываний. Совместите их с доступом Cloudflare и используйте вращающиеся, ограниченные и ограниченные по стоимости ключи.
 
-5. **Deploy**
-   - Save the settings and start the deployment
-   - After deployment succeeds, Cloudflare Workers provides a `*.workers.dev` domain; you can bind a custom domain later
-   - Later, whenever your fork receives new commits, Cloudflare rebuilds and redeploys automatically
+5. **Развернуть**
+   - Сохранить настройки и начать развертывание
+   - После успешного развертывания Cloudflare Рабочие предоставляют домен `*.workers.dev`; вы можете связать пользовательский домен позже.
+   - Позже, когда ваш форк получает новые обязательства, Cloudflare автоматически перестраивается и перераспределяется.
 
-6. **Sync upstream updates**
-   - Open your forked repository on GitHub
-   - When GitHub shows that it is behind `linshenkx/prompt-optimizer`, click **Sync fork**
-   - Once the sync creates new commits in your fork, Cloudflare redeploys automatically
+6. **Sync upstream обновления**
+   - Откройте свой раздвоенный репозиторий на GitHub
+   - Когда GitHub показывает, что он позади `linshenkx/prompt-optimizer`, нажмите **Sync fork**
+   - Как только синхронизация создает новые фиксы в форке, Cloudflare перераспределяется автоматически.
 
-### Alternative: older Cloudflare Pages form
+### Альтернатива: старая форма Cloudflare Pages
 
-If your Cloudflare Dashboard still shows **Create application** -> **Pages** -> **Connect to Git**, you can use the Pages form:
+Если ваша панель управления Cloudflare по-прежнему показывает **Создать приложение** -> **Страницы** -> **Связаться с Git**, вы можете использовать форму Страницы:
 
-| Setting | Recommended value |
+| Настройка | Рекомендуемая стоимость |
 | --- | --- |
-| Framework preset | `None` or empty |
-| Root directory | `/` or empty |
-| Build command | `pnpm -F @prompt-optimizer/core build && pnpm -F @prompt-optimizer/ui build && pnpm -F @prompt-optimizer/web build` |
-| Build output directory | `packages/web/dist` |
+| Предустановленный Framework | `None` или пустой |
+| Корневая директория | `/` или пустой |
+| Строить команду | `pnpm -F @prompt-optimizer/core build && pnpm -F @prompt-optimizer/ui build && pnpm -F @prompt-optimizer/web build` |
+| Создайте каталог выходных данных | `packages/web/dist` |
 
-### Optional: access control
+### Факультативно: контроль доступа
 
-Cloudflare deployment does not use Vercel's `ACCESS_PASSWORD`, `middleware.js`, or `api/auth.js`. If you want restricted access, use **Cloudflare Access**:
+Cloudflare развертывание не использует Vercel `ACCESS_PASSWORD`, `middleware.js` или `api/auth.js`.Если вы хотите ограниченный доступ, используйте **Cloudflare Access**:
 
-1. Open Cloudflare Zero Trust
-2. Create a Self-hosted application
-3. Bind it to your Workers or Pages domain
-4. Configure allowed emails, domains, identity providers, or other access policies
+1. Открытый Cloudflare Zero Trust
+2. Создайте самоорганизующееся приложение
+3. Привяжите его к своим рабочим или страницам домена
+4. Настройка разрешенных электронных писем, доменов, поставщиков идентификационных данных или других политик доступа
 
-Requests will pass through Cloudflare Access before reaching the static site, without frontend code changes.
+Запросы будут проходить через Cloudflare Access перед входом на статический сайт, без изменения интерфейсного кода.
 
-### Optional: analytics
+### Факультатив: аналитика
 
-Cloudflare Web Analytics can be enabled from the Cloudflare dashboard, so you do not need a frontend dependency like `@vercel/analytics`.
+Cloudflare Веб-аналитика может быть включена с панели инструментов Cloudflare, поэтому вам не нужна интерфейсная зависимость, такая как `@vercel/analytics`.
 
-Note that Prompt Optimizer currently uses hash routing. Cloudflare Web Analytics can track overall site visits and performance, but it will not automatically treat `/#/xxx` hash route changes as separate page views.
+Обратите внимание, что Prompt Optimizer в настоящее время использует хеш-маршрутизацию. Cloudflare Веб-аналитика может отслеживать общие посещения сайта и производительность, но она не будет автоматически обрабатывать изменения хеш-маршрута `/#/xxx` как отдельные просмотры страниц.
 
-### Differences from Vercel deployment
+### Отличия от развертывания Vercel
 
-| Capability | Vercel | Cloudflare Workers / Pages |
+| Способность | Vercel | Cloudflare Работники / Страницы |
 | --- | --- | --- |
-| Web frontend deployment | Supported | Supported |
-| Auto deploy after fork commits | Supported | Supported |
-| Automatic upstream sync | Not supported; users sync their fork | Not supported; users sync their fork |
-| Site access control | `ACCESS_PASSWORD` password page | Use Cloudflare Access |
-| Vercel Analytics | Supported | Not applicable; use Cloudflare Web Analytics |
+| Web frontend развертывание | Поддерживаемый | Поддерживаемый |
+| Автоматическое развертывание после совершения вилки | Поддерживаемый | Поддерживаемый |
+| Автоматическая синхронизация upstream | Не поддерживается; пользователи синхронизируют свои вилки | Не поддерживается; пользователи синхронизируют свои вилки |
+| Контроль доступа к сайту | `ACCESS_PASSWORD` страница пароля | Использование Cloudflare Доступ |
+| Vercel Аналитика | Поддерживаемый | Не применимо; используйте Cloudflare Web Analytics |
 
-### FAQ
+### Частые вопросы
 
-#### Environment variable changes did not take effect
+#### Изменения окружающей среды не вступают в силу
 
-Cloudflare build environment variables are included in the frontend build output only after a new deployment. After saving variables, redeploy from **Deployments**.
+Cloudflare переменные среды сборки включаются в выходной выход сборки интерфейса только после нового развертывания.После сохранения переменных перераспределение из **Развертывания**.
 
-#### Why does the dashboard show Worker instead of Pages?
+#### Почему приборная панель показывает Рабочего вместо Страниц?
 
-The Cloudflare dashboard may now import GitHub static sites through the Workers Static Assets flow. This project is a pure frontend static site. In the Workers flow, `wrangler.jsonc` owns both the build command and the `packages/web/dist` static asset directory, which serve the same roles as the Pages build command and build output directory fields.
+Панель инструментов Cloudflare теперь может импортировать статические сайты GitHub через поток статических активов рабочих. Этот проект представляет собой чистый интерфейс статического сайта. В потоке рабочих `wrangler.jsonc` владеет как командой сборки, так и статическим каталогом активов `packages/web/dist`, которые выполняют те же роли, что и поля каталогов сборки страниц и построения выходных каталогов.
 
-If the deployment log says `The Wrangler application detection logic has been run in the root of a workspace`, Wrangler did not read the root `wrangler.jsonc` and tried to auto-detect an app from the monorepo root. Make sure the deployed commit includes `wrangler.jsonc`. If it still fails, set the deploy command to `npx wrangler deploy --config wrangler.jsonc`, and set the non-production branch deploy command to `npx wrangler versions upload --config wrangler.jsonc`.
+Если в журнале развертывания указано `The Wrangler application detection logic has been run in the root of a workspace`, Wrangler не считывал корень `wrangler.jsonc` и пытался автоматически обнаружить приложение из корня monorepo. Убедитесь, что развернутое соединение содержит `wrangler.jsonc`. Если оно все еще не удается, установите команду развертывания на `npx wrangler deploy --config wrangler.jsonc` и установите команду развертывания непроизводственного отделения на `npx wrangler versions upload --config wrangler.jsonc`.
 
-#### What if model API connections fail?
+#### Что делать, если соединение API не работает?
 
-Cloudflare deploys a pure frontend page. The browser still calls model services directly. If a model provider does not allow browser CORS requests, the Web version will fail. Use the desktop app or configure your own API relay service in that case.
+Cloudflare развертывает чистую фронтенд-страницу. Браузер по-прежнему напрямую вызывает сервисы моделей. Если провайдер модели не разрешает запросы браузера CORS, веб-версия выйдет из строя. Используйте настольное приложение или настройте в этом случае собственную службу ретрансляции API.

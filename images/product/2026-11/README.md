@@ -1,33 +1,33 @@
-# Product screenshots — November 2026
+# Скриншоты продукта — ноябрь 2026
 
-These screenshots capture the real application. The repository READMEs reference the original files in this directory. The website and MkDocs use copies synchronized by `node scripts/sync-product-screenshots.mjs`. Run the same command with `--check` to verify those copies.
+Эти скриншоты захватывают реальное приложение. Репозиторий READMEs ссылается на исходные файлы в этом каталоге. Веб-сайт и MkDocs используют копии, синхронизированные `node scripts/sync-product-screenshots.mjs`. Запустите ту же команду с `--check` для проверки этих копий.
 
-- Captured: 2026-11-16–18, light theme, Chinese and English UI.
-- Product source: development branch at `cbba5f959f26a4e7846e5458664564b265def8b3` (package version 2.15.2), including independent model parameters.
-- Environment: local preview origins with demonstration data, isolated from existing user sessions. The two Arena languages use separate origins to keep their sessions independent. The local gateway supplies the example models; no production credentials or private session data are shown.
-- Examples use real model responses. Outputs can vary between runs.
-- The red-team, variable, and Arena workspace screenshots are 2047×1018. The Arena capture includes the top navigation, shared prompt, and all three result panels. Parameter controls use 1280×720. The basic quick-start example, model manager, and model form use 1440×1000.
-- Independent controls are development-build features. Available fields and values follow existing provider/model definitions; server support and released platform versions may differ.
+- Захвачено: 2026-11-16-18, светлая тема, китайский и английский UI.
+- Источник продукта: ветка разработки `cbba5f959f26a4e7846e5458664564b265def8b3` (версия пакета 2.15.2), включая независимые параметры модели.
+- Окружающая среда: локальные источники предварительного просмотра с демонстрационными данными, изолированными от существующих пользовательских сессий. Два языка Arena используют отдельные источники для сохранения своих сессий независимыми. Местный шлюз поставляет примерные модели; никаких производственных учетных данных или данных частного сеанса не показано.
+- В примерах используются реальные модельные ответы. Выходы могут варьироваться между запусками.
+- Скриншоты рабочего пространства Red-team, variable и Arena 2047×1018. Захват Arena включает в себя верхнюю навигацию, общую инструкцию и все три панели результатов. Управление параметрами использует 1280×720. Основной пример быстрого запуска, менеджер моделей и использование формы модели 1440×1000.
+- Доступные поля и значения следуют существующим определениям provider/model; поддержка сервера и выпущенные версии платформы могут отличаться.
 
-| Filename prefix | What it shows | Example setup |
+| Префикс имени файла | Что показывает | Примерная настройка |
 | --- | --- | --- |
-| `basic-workspace` | Prompt optimization and original/revised tests | A polite email requesting weekly progress by Friday 17:00; `antigravity/gemini-3.8-flash` for optimization and both tests |
-| `system-workspace` | A one-line red-team role expanded into a structured review | The original feature-heavy product proposal is reviewed with the original role prompt and one fresh optimization. Chinese and English are run independently; optimization with `codex/gpt-6.1-sol`, both tests with `codex/gpt-6-luna`, inherited defaults |
-| `variable-workspace` | Accepting a viable marketplace offer | The original seven-variable request covers item, asking price, buyer offer, facts, acceptable terms, tone, and needs. CNY 1380 including shipping meets the terms. Optimization with `codex/gpt-6.1-sol` using Basic Refinement; both tests with `codex/gpt-6-luna`, inherited defaults |
-| `variable-workspace-low-offer` | Countering a low offer with the same template | Only the buyer offer changes to CNY 1100 including shipping. The other six variables, both prompt versions, and models stay fixed. Each language is optimized and tested independently |
-| `arena-comparison` | Three models answering the same drawing task | `codex/gpt-6.2-astra`, `codex/gpt-6.2-sol`, and `deepseek/deepseek-flash` draw a mechanical whale above clouds, with a greenhouse, airship, and coastal city. Each uses its inherited defaults |
-| `model-parameters` | Expanded model dropdown and native reasoning options | The selected model's available options, opened without changing the settings used for the displayed results |
-| `model-manager` | Current connection-management interface | Demo connection alongside unconfigured presets |
-| `model-form` | The current provider setup form | DeepSeek selected, no key entered, draft discarded |
+| `basic-workspace` | Оптимизация инструкций и тесты original/revised | Вежливое электронное письмо с просьбой о еженедельном прогрессе к пятнице 17:00; `antigravity/gemini-3.8-flash` Для оптимизации и обоих тестов |
+| `system-workspace` | Роль красной команды в одной линии расширилась до структурированного обзора | Оригинальное предложение продукта с большой функциональностью рассматривается с оригинальной инструкцией по ролям и одной новой оптимизацией. китайский и английский языки запускаются независимо; оптимизация с помощью `codex/gpt-6.1-sol`Оба теста с `codex/gpt-6-luna`унаследованные дефолты |
+| `variable-workspace` | Принятие жизнеспособного рыночного предложения | Оригинальный семивариабельный запрос охватывает товар, запрашиваемую цену, предложение покупателя, факты, приемлемые условия, тон и потребности. CNY 1380, включая доставку, соответствует условиям. `codex/gpt-6.1-sol` с использованием базового уточнения; оба теста `codex/gpt-6-luna`унаследованные дефолты |
+| `variable-workspace-low-offer` | Противодействие низкому предложению с тем же шаблоном | Только покупатель предлагает изменения в CNY 1100, включая доставку. Остальные шесть переменных, как версии инструкций, так и модели остаются фиксированными. Каждый язык оптимизирован и протестирован независимо. |
+| `arena-comparison` | Три модели, отвечающие одной и той же задаче рисования | `codex/gpt-6.2-astra`, `codex/gpt-6.2-sol`и `deepseek/deepseek-flash` Нарисуйте механического кита над облаками, с оранжереей, дирижаблем и прибрежным городом. Каждый использует свои унаследованные по умолчанию |
+| `model-parameters` | Расширенное выпадение модели и нативные варианты рассуждений | Доступные опции выбранной модели открываются без изменения настроек, используемых для отображаемых результатов. |
+| `model-manager` | Современный интерфейс управления соединением | Демо-соединение вместе с неконфигурированными предустановками |
+| `model-form` | Текущая форма установки провайдера | DeepSeek выбрано, ключ не введен, черновик выброшен |
 
-`-zh-CN` and `-en` identify the language of both the interface and the example prompt. Each language is run independently, including Arena, rather than relabeling a response from the other language. Drawings are rendered from each model's actual HTML. Result panels may be scrolled to the illustration so introductory prose does not obscure the comparison.
+`-zh-CN` и `-en` идентифицируют язык как интерфейса, так и инструкции примера. Каждый язык запускается независимо, включая Arena, а не переименовывая ответ с другого языка. Рисунки визуализируются с фактического HTML каждой модели. Панели результатов могут быть прокручены на иллюстрацию, поэтому вводная проза не заслоняет сравнение.
 
-Chinese Arena task:
+Задачи китайской арены:
 
 > 请用单个完整 HTML 文件（内嵌 SVG）绘制一艘漂浮在云海上的机械鲸鱼：鲸鱼背上有玻璃温室花园，旁边有小飞艇，远处有海边城市。构图、配色和画风自行设计，主体清晰、机械细节丰富。画面比例 4:3，HTML/CSS/SVG 全部内联，不使用外部资源，总长不超过 8000 字符。画面中的文字使用中文。只输出完整 HTML，不要 Markdown 代码块。
 
-English Arena task:
+Задание English Arena:
 
-> Create one complete HTML file with inline SVG showing a mechanical whale floating above a sea of clouds, carrying a glass greenhouse garden, with a small airship nearby and a coastal city in the distance. Choose your own composition, palette and visual style. Make the subject clear and include mechanical detail. Use a 4:3 canvas, inline HTML/CSS/SVG, no external resources, and at most 8000 characters. Any visible text in the scene must be in English. Return only the complete HTML, without Markdown fences.
+> Создайте один полный файл HTML с встроенным SVG, показывающим механического кита, плавающего над морем облаков, несущего стеклянный оранжерейный сад, с небольшим дирижаблем поблизости и прибрежным городом вдалеке. Выберите свою композицию, палитру и визуальный стиль. Сделайте предмет ясным и включите механическую деталь. Используйте холст 4:3, встроенный HTML/CSS/SVG, никаких внешних ресурсов и не более 8000 символов. Любой видимый текст в сцене должен быть на английском языке. Возвратите только полный HTML, без заборов Markdown.
 
-To refresh: use an isolated demo environment, capture both interface languages, replace only these canonical files, synchronize the copies, and rebuild the site and documentation. Review the generated pages before publishing.
+Чтобы обновить: используйте изолированную демонстрационную среду, захватывайте оба языка интерфейса, заменяйте только эти канонические файлы, синхронизируйте копии и перестраивайте сайт и документацию.

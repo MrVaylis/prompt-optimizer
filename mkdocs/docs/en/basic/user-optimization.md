@@ -1,32 +1,32 @@
-# User Prompt Workspace
+# Рабочая область пользовательских промптов
 
-Route: `/#/basic/user`
+Путь: `/#/basic/user`
 
-Best for refining **a specific one-off task prompt** (writing, rewriting, summarizing, translating, structured extraction). For standing assistant rules and roles, use [System Prompt Workspace](system-optimization.md).
+Выбирайте этот режим для **конкретной разовой задачи**: написать или переписать текст, составить резюме, перевести или извлечь структурированные данные. Постоянные правила и роль ассистента задавайте в [рабочей области системных промптов](system-optimization.md).
 
-**4-step workflow**:
+**Четыре шага**:
 
-1. Enter your task prompt on the left (connect one text model in [Model Connections](models.md#first-text-model) first).
-2. Click **Optimize** to generate a stronger version, then **Iterate** or **Analyze** as needed.
-3. Click **Test All** on the right—no extra test text is needed—to compare Original vs. Workspace.
-4. Run **Result Evaluation** or **Compare Evaluation**, apply helpful feedback, or copy the final prompt.
+1. Подключите текстовую модель в [настройках подключений](models.md#first-text-model) и введите задание слева.
+2. Нажмите **Оптимизировать**. Затем при необходимости доработайте промпт кнопкой **Итерация** или проверьте его кнопкой **Анализ**.
+3. Нажмите справа **Проверить все**, чтобы сравнить исходную и текущую версии. Дополнительный текст для теста не нужен.
+4. Запустите **Оценку результата** или **Сравнительную оценку**, примените полезные рекомендации либо скопируйте итоговый промпт.
 
 <!-- more -->
 
-## Left vs. Right Side
+## Левая и правая панели
 
-- **Left (Prompt Editing)**: Keeps your original prompt on top and your live workspace + `v1 / v2...` version chain below. **Analyze** reviews only the prompt text itself.
-- **Right (Live Testing)**: Sends the selected prompt version straight to your chosen model(s), which is why no separate "Test Text" box is shown. Add columns anytime to compare versions or models.
+- **Слева: редактирование.** Исходный промпт находится сверху, а рабочая версия и цепочка сохранённых версий `v1 / v2...` снизу. **Анализ** оценивает только текст инструкции.
+- **Справа: проверка на модели.** Выбранная версия промпта отправляется непосредственно выбранной модели или нескольким моделям, поэтому отдельного поля для тестового текста нет. Добавляйте столбцы, чтобы сопоставлять версии и модели.
 
-## Minimal Example
+## Простой пример
 
-**Original**:
+**Исходный промпт**:
 
 ```text
 Write a poem
 ```
 
-**After optimization**:
+**После оптимизации**:
 
 ```text
 Write an 8-line poem about autumn longing.
@@ -36,16 +36,16 @@ Requirements:
 3. Output only the poem with no commentary.
 ```
 
-Running Original and Workspace side by side immediately shows whether the rewrite produces cleaner, more consistent output.
+Запустив исходную и рабочую версии рядом, вы сразу увидите, стала ли модель отвечать точнее и стабильнее.
 
-## FAQ
+## Частые вопросы
 
-- **Why is there no "Test Text" box on the right?** Because the user prompt itself is the complete input being executed.
-- **Does applying evaluation feedback overwrite saved versions?** No—it updates only your active left workspace.
+- **Почему справа нет поля для тестового текста?** Пользовательский промпт уже содержит задание целиком и передаётся модели как есть.
+- **При применении рекомендаций сохранённые версии перезаписываются?** Нет, меняется только текущая рабочая версия на левой панели.
 
-## Related Pages
+## См. также
 
-- [Quick Start](../user/quick-start.md)
-- [System Prompt Workspace](system-optimization.md)
-- [Testing & Evaluation](../user/testing-evaluation.md)
-- [User Prompt Examples](../examples/user-prompt-examples.md)
+- [Быстрый старт](../user/quick-start.md)
+- [Рабочая область системных промптов](system-optimization.md)
+- [Тестирование и оценка](../user/testing-evaluation.md)
+- [Примеры пользовательских промптов](../examples/user-prompt-examples.md)

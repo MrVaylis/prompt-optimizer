@@ -1,58 +1,58 @@
-# Test Area Version/Model Selection (basic-user first)
+# Тестовая область Version/Model Выбор (первый базовый пользователь)
 
-## 1. Background
+## 1. Предыстория.
 
-In the current `/basic/user` workspace, the right-side test area implicitly tests:
+В текущем рабочем пространстве `/basic/user`, правая сторона тестовой области неявно тестирует:
 
-- "original" = `session.prompt` (v0)
-- "optimized" = `session.optimizedPrompt` (whatever is currently in the optimized editor)
-- model = `session.selectedTestModelKey` (single shared model)
+- "оригинал" = `session.prompt` (v0)
+- «Оптимизированный» = `session.optimizedPrompt` (что бы ни было в оптимизированном редакторе)
+- Модель = `session.selectedTestModelKey` (единая общая модель)
 
-This creates hard coupling between test inputs and the editor textareas. Users want to compare arbitrary versions (v0..vn) and also compare the same version under different models.
+Это создает жесткую связь между тестовыми входами и текстовыми областями редактора.Пользователи хотят сравнивать произвольные версии (v0..vn), а также сравнивать одну и ту же версию под разными моделями.
 
-## 2. Scope
+## 2. Сфера охвата
 
-Phase 1 (this doc): implement only for `/basic/user`.
+Фаза 1 (этот док): реализуется только для `/basic/user`.
 
-Out of scope for phase 1:
+Вне сферы охвата для этапа 1:
 
-- `/basic/system`, `/pro/*`, `/image/*` rollout
-- draft/unsaved text selection
-- one-click "latest two versions" shortcut (can be added later)
+- `/basic/system`, `/pro/*`, `/image/*` развертывание
+- draft/unsaved Выбор текста
+- ярлык «последние две версии» (можно добавить позже)
 
-## 3. Requirements
+## 3. Требования
 
-Functional:
+Функционально:
 
-1. Each test result panel has independent selectors:
-   - prompt version: v0..vn plus `latest`
-   - model key
-2. Default selection is v0 vs latest(vn).
-3. Compare mode runs both tests in parallel.
-4. Version chain is session-scoped and isolated per sub-mode.
+1. Каждая панель результатов испытаний имеет независимые селекторы:
+   - версия инструкции v0..vn plus `latest`
+   - Модельный ключ
+2. Выбор по умолчанию v0 vs last(vn).
+3. Режим сравнения выполняет оба теста параллельно.
+4. Цепочка версий сессионно-скопированна и изолирована в подрежиме.
 
-Non-functional:
+Нефункциональный:
 
-- Backward compatible with existing persisted sessions.
-- Missing/invalid version selection must gracefully fall back.
-- No new "draft" state.
+- Обратно совместим с существующими сеансами.
+- Missing/invalid Выбор версии должен грациозно отступать.
+- Никакого нового «проекта» государства.
 
-## 4. Current Implementation Touchpoints
+## 4. Текущие точки соприкосновения с осуществлением
 
-- Basic-user workspace: `packages/ui/src/components/basic-mode/BasicUserWorkspace.vue`
-- Basic test logic: `packages/ui/src/composables/workspaces/useBasicWorkspaceLogic.ts#handleTest`
-- Session store: `packages/ui/src/stores/session/useBasicUserSession.ts`
-- Test UI components:
+- Рабочее пространство базового пользователя: `packages/ui/src/components/basic-mode/BasicUserWorkspace.vue`
+- Базовая логика тестирования: `packages/ui/src/composables/workspaces/useBasicWorkspaceLogic.ts#handleTest`
+- Сеансовый магазин: `packages/ui/src/stores/session/useBasicUserSession.ts`
+- Тестирование компонентов UI:
   - `packages/ui/src/components/TestAreaPanel.vue`
   - `packages/ui/src/components/TestResultSection.vue`
   - `packages/ui/src/components/TestControlBar.vue`
-- History chain types: `packages/core/src/services/history/types.ts`
+- Типы цепей истории: `packages/core/src/services/history/types.ts`
 
-## 5. Data Model
+## 5. Модель данных
 
-### 5.1 Persisted selector value
+### 5.1 Селективное значение
 
-Use a JSON-serializable union value:
+Используйте значение JSON-serializable Union:
 
 ```ts
 // 0 represents v0.
@@ -61,7 +61,7 @@ Use a JSON-serializable union value:
 export type TestPanelVersionValue = 0 | number | 'latest'
 ```
 
-### 5.2 Per-panel config
+### 5.2 Конфигурация перпанель
 
 ```ts
 export interface TestPanelConfig {
@@ -75,152 +75,152 @@ export interface BasicUserTestPanelsConfig {
 }
 ```
 
-### 5.3 Session store changes (basic-user)
+### 5.3 Изменения в магазине сеансов (основной пользователь)
 
-Add to `BasicUserSessionState`:
+Добавить в `BasicUserSessionState`:
 
 ```ts
 testPanels?: BasicUserTestPanelsConfig
 ```
 
-Add update helpers (exact names can vary):
+Добавьте помощников по обновлению (точные имена могут различаться):
 
 - `updateTestPanelVersion(panel: 'original'|'optimized', v: TestPanelVersionValue)`
 - `updateTestPanelModel(panel: 'original'|'optimized', modelKey: string)`
 
-Persist these inside the existing preference key `session/v1/basic-user`.
+Сохраняйте их внутри существующего предпочтительного ключа `session/v1/basic-user`.
 
-### 5.4 Migration / Defaults
+### 5.4 Миграция/дефолты
 
-When restoring session state:
+При восстановлении состояния сеанса:
 
-- If `testPanels` is missing (legacy session):
+- Если отсутствует `testPanels` (сессия наследства):
   - `original.version = 0`
   - `optimized.version = 'latest'`
   - `original.modelKey = parsed.selectedTestModelKey || fallbackModelKey`
   - `optimized.modelKey = parsed.selectedTestModelKey || fallbackModelKey`
 
-If any selected model key is not in enabled models, apply the existing fallback strategy (first enabled model).
+Если какой-либо выбранный ключ модели не находится в включенных моделях, примените существующую стратегию резервного копирования (первая включенная модель).
 
-## 6. Version Resolver
+## 6 Версия Resolver
 
-At test time (not at render time), resolve selection into actual prompt text.
+Во время тестирования (не во время рендеринга) решите выбор в фактический текст инструкции.
 
-Inputs:
+Вводы:
 
-- `v0Prompt: string` (from `session.prompt`)
-- `chainVersions: PromptRecord[]` (from `logic.currentVersions`)
+- `v0Prompt: string` (от `session.prompt`)
+- `chainVersions: PromptRecord[]` (от `logic.currentVersions`)
 - `selected: TestPanelVersionValue`
 
-Algorithm:
+Алгоритм:
 
-1. If `selected === 0`: return `v0Prompt`.
-2. Let `latestRecord = max(chainVersions, by record.version)`.
-3. If `selected === 'latest'`:
-   - return `latestRecord.optimizedPrompt` if present
-   - else return `v0Prompt`
-4. If `selected` is a number >= 1:
-   - find record with `record.version === selected`
-   - if found return its `optimizedPrompt`
-   - else fall back to latest (step 3)
+1. Если `selected === 0`: вернитесь `v0Prompt`.
+2. Пусть `latestRecord = max(chainVersions, by record.version)`.
+3. Если `selected === 'latest'`:
+   - Возврат `latestRecord.optimizedPrompt`, если присутствует
+   - Возвращение `v0Prompt`
+4. Если `selected` - это число >= 1:
+   - Найти запись с `record.version === selected`
+   - Если найдено, верните его `optimizedPrompt`
+   - Обратно в последний (этап 3)
 
-Note: history chain versions start at 1, so v0 is always external.
+Примечание: версии цепочки истории начинаются с 1, поэтому v0 всегда внешний.
 
-## 7. UI Design (basic-user)
+## 7. UI Дизайн (основной пользователь)
 
-### 7.1 Control placement
+### 7.1 Контрольное размещение
 
-To avoid ambiguity, place selectors in each result card header:
+Чтобы избежать двусмысленности, поместите селекторы в каждый заголовок карты результата:
 
-- Original result header: version select + model select
-- Optimized result header: version select + model select
+- Оригинальный заголовок результата: Выбор версии + Выбор модели
+- Оптимизированный заголовок результата: выбор версии + выбор модели
 
-The main TestControlBar retains:
+Основной TestControlBar сохраняет:
 
-- compare mode toggle
-- start test button
+- Сравнение Mode Moggle
+- Кнопка запуска теста
 
-### 7.2 Component changes
+### 7.2 Изменения компонентов
 
 `TestResultSection.vue`:
 
-- Add optional header slots:
+- Добавить дополнительные слоты заголовка:
   - `original-header-extra`
   - `optimized-header-extra`
-  - `single-header-extra` (optional)
+  - `single-header-extra` (необязательно)
 
-Render them next to the title (and before/after evaluation entry).
+Оформите их рядом с заголовком (и записью оценки before/after).
 
 `TestAreaPanel.vue`:
 
-- Pass through these slots from `TestAreaPanel` to `TestResultSection`.
+- Пройдите через эти слоты от `TestAreaPanel` до `TestResultSection`.
 
 `BasicUserWorkspace.vue`:
 
-- Build version options list:
-  - always include `v0`
-  - include `latest` if chain exists (still allowed if empty; it falls back)
-  - include `v1..vn` derived from `logic.currentVersions`
-- Bind `v-model` of each select to session store `testPanels` state.
-- Remove the single model select slot usage for basic-user; instead provide per-panel model selects via the new header slots.
+- Составьте список вариантов версии:
+  - всегда включать `v0`
+  - включите `latest`, если цепь существует (по-прежнему разрешена, если она пуста; она падает обратно)
+  - `v1..vn`, полученный из `logic.currentVersions`
+- Свяжите `v-model` каждого выбранного состояния в магазине сеансов `testPanels`.
+- Удалите использование слота для базового пользователя; вместо этого предоставьте выбор модели для каждой панели через новые слоты заголовка.
 
-### 7.3 Titles
+### 7.3 Названия
 
-Keep existing i18n titles but append selection info for clarity, e.g.
+Сохраните существующие названия i18n, но добавьте информацию о выборе для ясности, например.
 
 - `原始提示词结果 (v0)`
 - `优化后提示词结果 (latest=v6)`
 
-This can be implemented by computing `originalResultTitle` and `optimizedResultTitle` from the selected values.
+Это может быть реализовано посредством вычисления `originalResultTitle` и `optimizedResultTitle` из выбранных значений.
 
-## 8. Test Execution (basic-user)
+## 8. Исполнение тестов (основной пользователь)
 
-Update the test handler for `/basic/user` so that it no longer depends on editor textareas.
+Обновите обработчик тестов для `/basic/user`, чтобы он больше не зависел от текстовых редакторов.
 
-Compare mode ON:
+Сравните режим ON:
 
-- Resolve both prompt texts (left/right) using the resolver.
-- Execute both tests in parallel:
-  - left uses `testPanels.original.modelKey`
-  - right uses `testPanels.optimized.modelKey`
-- Stream results into the existing `testResults` shape:
+- Решите оба текста команд (left/right) с помощью решателя.
+- Выполните оба теста параллельно:
+  - левое использование `testPanels.original.modelKey`
+  - Правильное использование `testPanels.optimized.modelKey`
+- Поток приводит к существующей форме `testResults`:
   - `originalResult/originalReasoning`
   - `optimizedResult/optimizedReasoning`
 
-Compare mode OFF:
+Сравните режим OFF:
 
-- Only run the "optimized" panel test.
+- Проведите только «оптимизированный» тест.
 
-## 9. Evaluation Alignment
+## 9. Выравнивание оценки
 
-Current evaluation logic assumes:
+Текущая логика оценки предполагает:
 
-- originalPrompt/optimizedPrompt are the prompts being evaluated
-- originalResult/optimizedResult are the corresponding outputs
+- originalPrompt/optimizedPrompt - оцениваемые инструкции
+- originalResult/optimizedResult - соответствующие выходы
 
-After this change, the evaluation handler in `BasicUserWorkspace.vue` must be bound to:
+После этого изменения обработчик оценки в `BasicUserWorkspace.vue` должен быть связан с:
 
 - `originalPrompt = resolvedPrompt(original panel)`
 - `optimizedPrompt = resolvedPrompt(optimized panel)`
 
-So that "compare evaluation" reflects the actual selected versions.
+Таким образом, «сравнительная оценка» отражает фактически выбранные версии.
 
-## 10. Edge Cases
+## 10. Краеугольные дела
 
-1. No history chain yet (only v0):
-   - `latest` resolves to v0.
-2. Selected fixed version does not exist anymore:
-   - fall back to latest.
-3. Model key invalid/unavailable:
-   - fall back to first enabled model.
-4. User selects the same version and same model on both sides:
-   - allowed; results should be identical unless provider variance.
+1. Исторической цепочки пока нет (только v0):
+   - `latest` означает v0.
+2. Выбранной фиксированной версии больше не существует:
+   - Вернемся к последней.
+3. Недействительный/недоступный ключ модели:
+   - Вернемся к первой модели.
+4. Пользователь выбирает одну и ту же версию и одну и ту же модель с обеих сторон:
+   - Допускается; результаты должны быть идентичными, если дисперсия провайдера не указана.
 
-## 11. Implementation Plan (basic-user)
+## 11. План осуществления (основной пользователь)
 
-1. Extend `useBasicUserSession` with `testPanels` persisted state and migration defaults.
-2. Add header slots to `TestResultSection` and pass-through in `TestAreaPanel`.
-3. Implement selectors in `BasicUserWorkspace` and bind to session store.
-4. Update test execution to resolve prompts by selection and run in parallel.
-5. Bind evaluation handler prompts to resolved prompts.
-6. Update unit/integration/e2e tests for basic-user as needed.
+1. Продлить `useBasicUserSession` с `testPanels` сохраняющимися дефолтами по состоянию и миграции.
+2. Добавьте слоты заголовка в `TestResultSection` и пройдите в `TestAreaPanel`.
+3. Реализуйте селекторы в `BasicUserWorkspace` и свяжитесь с магазином сеансов.
+4. Обновление выполнения теста для решения инструкций путем выбора и запуска параллельно.
+5. Обязательные инструкции обработчика оценки к решенным инструкциям.
+6. Обновление unit/integration/e2e тестов для базового пользователя по мере необходимости.

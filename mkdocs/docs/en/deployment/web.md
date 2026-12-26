@@ -1,188 +1,188 @@
-# Web Deployment
+# Развёртывание веб-версии
 
-The Web version is a frontend page, not a model proxy layer.
+Веб-версия предоставляет интерфейс, а не проксирует запросы к моделям.
 
-Whether you use the official online site or deploy your own static site, model requests are sent directly from the browser to the model provider.
+Независимо от того, используете ли вы официальный сайт или развертываете свой собственный статический сайт, запросы на модели отправляются непосредственно из браузера поставщику моделей.
 
-## How it relates to Docker and MCP
+## Как это связано с Docker и MCP
 
-| Method | What you get | Best for |
+| метод | Что ты получаешь | Лучшее для |
 | --- | --- | --- |
-| Web | A reachable frontend page | Online use, static hosting |
-| Docker | Web page + `/mcp` service inside the container | Self-hosting and LAN deployments |
+| Веб-версия | Веб-интерфейс, доступный по URL | Использование в Интернете, статический хостинг |
+| Docker | Веб-страница + `/mcp` Услуга внутри контейнера | Самостоятельный хостинг и развертывание LAN |
 
-If you want Web and MCP together, start with [Docker Basics](docker-basic.md).
+Если вы хотите использовать Web и MCP вместе, начните с [Docker Основы](docker-basic.md).
 
-To connect an AI client to the container’s `/mcp` endpoint, see [MCP Server](../user/mcp-server.md).
+Для подключения клиента AI к конечной точке контейнера `/mcp` см. [MCP Server](../user/mcp-server.md).
 
-## When the Web version is a good fit
+## Когда подходит веб-версия
 
-Good fit:
+Хорошая посадка:
 
-- You mainly connect to public HTTPS model APIs
-- You want to quickly publish a reachable frontend site
-- You do not need to access local interfaces such as `http://localhost`
+- Вы в основном подключаетесь к публичной модели HTTPS APIs
+- Вы хотите быстро опубликовать доступный веб-сайт
+- Вам не нужно иметь доступ к локальным интерфейсам, таким как `http://localhost`
 
-Not a good fit:
+Не очень хорошо подходит:
 
-- You mainly connect to Ollama, LM Studio, or local gateways
-- You need to access enterprise intranet APIs with strict CORS policies
-- You expect frontend deployment to bypass browser restrictions
+- Вы в основном подключаетесь к Ollama, LM Studio или локальным шлюзам.
+- Вы должны получить доступ к корпоративной интрасети APIs со строгими политиками CORS.
+- Вы ожидаете развертывание интерфейса в обход ограничений браузера
 
-## Two simple ways to use it
+## Два простых способа использования
 
-### 1. Use the official online site
+### 1. Откройте официальный сайт
 
 URL: <https://prompt.always200.com>
 
-This is the easiest option, but browser restrictions still apply:
+Это самый простой вариант, но ограничения браузера по-прежнему применяются:
 
-- Data is stored locally in the current browser by default
-- Requests are sent directly to the model service you configure
-- If the model service does not allow browser CORS access, the online site cannot bypass that restriction
+- Данные хранятся локально в текущем браузере по умолчанию
+- Запросы отправляются непосредственно в модельный сервис, который вы настраиваете.
+- Если модельный сервис не позволяет браузеру CORS получить доступ, сайт не может обойти это ограничение.
 
-### 2. Deploy your own static site
+### 2. Разверните собственный статический сайт
 
-The repository root includes `vercel.json`, so it can be deployed to Vercel directly.
+Корень репозитория включает в себя `vercel.json`, поэтому он может быть развернут непосредственно в Vercel.
 
-You can also deploy the build output to Cloudflare Pages or any other static hosting platform.
+Вы также можете развернуть вывод сборки на Cloudflare Pages или любую другую платформу статического хостинга.
 
-## Deploy to Vercel
+## Развёртывание в Vercel
 
-Recommended flow:
+Рекомендуемый поток:
 
-1. Fork this repository
-2. Import the repository into Vercel
-3. Keep the repository root as the project root
-4. Configure environment variables
-5. Deploy
+1. Вилка этого репозитория
+2. Импортировать репозиторий в Vercel
+3. Храните корень репозитория как корень проекта
+4. Конфигурировать переменные среды
+5. развертывать
 
-### Environment variable safety
+### Безопасное использование переменных окружения
 
-Do not preconfigure model API keys for a public Web site. `VITE_*` variables are bundled into the frontend build output, so visitors can download those values in the browser. For public sites, let users configure their own API keys in the application UI.
+Не настраивайте предварительную модель API клавиш для общедоступного веб-сайта. `VITE_*` переменные встроены в выход интерфейсной сборки, поэтому посетители могут загрузить эти значения в браузере. Для общедоступных сайтов позвольте пользователям настроить свои собственные API клавиши в приложении UI.
 
-Only consider preconfigured `VITE_*` model settings for controlled private deployments. Pair that with access control, and use keys that are rotatable, scoped, and cost-limited.
+Только рассмотрите предварительно сконфигурированные настройки модели `VITE_*` для контролируемых частных развертываний.Пара, которая с контролем доступа, и используйте вращающиеся, ограниченные и ограниченные по стоимости ключи.
 
-### Optional: site password protection
+### Дополнительно: защита сайта паролем
 
-If you set this on Vercel:
+Если вы установите это на Vercel:
 
 ```bash
 ACCESS_PASSWORD=your_password
 ```
 
-The site shows a password page first. This behavior is provided by the root `middleware.js` and `api/auth.js`.
+На сайте сначала отображается страница пароля. Такое поведение обеспечивается корнем `middleware.js` и `api/auth.js`.
 
-## Deploy to Cloudflare
+## Развёртывание в Cloudflare
 
-Public-repository users can start with Cloudflare's official one-click deploy button:
+Пользователи публичного хранилища могут начать с официальной кнопки развертывания Cloudflare одним щелчком мыши:
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/linshenkx/prompt-optimizer)
+[Значок Cloudflare](https://deploy.workers.cloudflare.com/button) · [Развернуть в Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/linshenkx/prompt-optimizer)
 
-This flow clones the source repository into your GitHub/GitLab account, then creates and deploys a Worker with Workers Builds. The root `wrangler.jsonc` configures the Web frontend build command, sets `packages/web/dist` as the Workers Static Assets directory, and enables `index.html` fallback routing for the single-page application.
+Этот поток клонирует репозиторий источника в вашу учетную запись GitHub/GitLab, затем создает и развертывает Worker with Workers Builds. Корень `wrangler.jsonc` настраивает команду сборки веб-интерфейса, устанавливает `packages/web/dist` в качестве каталога статических активов рабочих и позволяет `index.html` маршрутизировать резервные копии для одностраничного приложения.
 
-Important notes:
+Важные примечания:
 
-- Deploy to Cloudflare buttons require a public GitHub/GitLab source repository.
-- If you want to use a private repository, or restrict the Cloudflare GitHub App to selected repositories manually, use the manual import flow below.
+- Для развертывания кнопок Cloudflare требуется общедоступное хранилище источников GitHub/GitLab.
+- Если вы хотите использовать частный репозиторий или ограничить приложение Cloudflare GitHub выбранными репозиториями вручную, используйте ручной поток импорта ниже.
 
-### Manually import a repository
+### Импорт репозитория вручную
 
-Manual import is useful for private repositories, organization repositories, stricter GitHub App access control, or cases where the one-click button does not fit your setup. The current Cloudflare Dashboard may enter the **Workers Static Assets** flow. If the screen says "Create Worker" and shows a deploy command like `npx wrangler deploy`, use the Workers settings.
+Ручной импорт полезен для частных репозиториев, репозиториев организаций, более строгого управления доступом к приложению GitHub или случаев, когда кнопка с одним щелчком мыши не соответствует вашей настройке. Текущая панель инструментов Cloudflare может вводить поток **Рабочие статические активы**. Если на экране написано «Создать работника» и отображается команда развертывания, такая как `npx wrangler deploy`, используйте настройки Рабочих.
 
-1. Fork this repository
-2. In the Cloudflare Dashboard, open **Workers & Pages**
-3. Create an application from your GitHub/Git repository
-4. Choose your forked `prompt-optimizer` repository
-5. If the screen says "Create Worker", keep most settings at their defaults:
+1. Вилка этого репозитория
+2. В панели инструментов Cloudflare откройте **Рабочие и страницы**
+3. Создайте приложение из своего репозитория GitHub/Git
+4. Выберите свой раздвоенный репозиторий `prompt-optimizer`
+5. Если на экране написано «Создать работника», сохраняйте большинство настроек по умолчанию:
 
-| Setting | Recommended value |
+| Настройка | Рекомендуемая стоимость |
 | --- | --- |
-| Worker name | Keep `prompt-optimizer` if it is auto-filled; otherwise change it to `prompt-optimizer` |
-| Root directory / Path | Keep the default, usually `/` or empty |
-| Build command | Clear it; if Cloudflare auto-fills `pnpm run build`, delete it. `wrangler.jsonc` already configures the build command |
-| Deploy command | Keep the default `npx wrangler deploy` |
-| Non-production branch deploy command | Keep the default `npx wrangler versions upload` |
+| Имя работника | Держите. `prompt-optimizer` если он заполнен автоматически; в противном случае изменить его на `prompt-optimizer` |
+| Корневая директория / Path | Держите дефолт, как правило `/` или пустой |
+| Строить команду | Очистите его; если Cloudflare автозаполнение `pnpm run build`Удалите его. `wrangler.jsonc` уже настраивает команду сборки |
+| Развернуть команду | Держите дефолт `npx wrangler deploy` |
+| Командование развертывания непроизводственного подразделения | Держите дефолт `npx wrangler versions upload` |
 
-If the deployment log says `The Wrangler application detection logic has been run in the root of a workspace`, Wrangler did not read the root `wrangler.jsonc` and tried to auto-detect an app from the monorepo root. Make sure the deployed commit includes `wrangler.jsonc`. If it still fails, set the deploy command to `npx wrangler deploy --config wrangler.jsonc`, and set the non-production branch deploy command to `npx wrangler versions upload --config wrangler.jsonc`.
+Если в журнале развертывания указано `The Wrangler application detection logic has been run in the root of a workspace`, Wrangler не считывал корень `wrangler.jsonc` и пытался автоматически обнаружить приложение из корня monorepo. Убедитесь, что развернутое соединение содержит `wrangler.jsonc`. Если оно все еще не удается, установите команду развертывания на `npx wrangler deploy --config wrangler.jsonc` и установите команду развертывания непроизводственного отделения на `npx wrangler versions upload --config wrangler.jsonc`.
 
-If your Cloudflare Dashboard still shows **Create application** -> **Pages** -> **Connect to Git**, you can use the Pages form:
+Если ваша панель управления Cloudflare по-прежнему показывает **Создать приложение** -> **Страницы** -> **Связаться с Git**, вы можете использовать форму Страницы:
 
-| Setting | Recommended value |
+| Настройка | Рекомендуемая стоимость |
 | --- | --- |
-| Framework preset | `None` or empty |
-| Root directory | `/` or empty |
-| Build command | `pnpm -F @prompt-optimizer/core build && pnpm -F @prompt-optimizer/ui build && pnpm -F @prompt-optimizer/web build` |
-| Build output directory | `packages/web/dist` |
+| Предустановленный Framework | `None` или пустой |
+| Корневая директория | `/` или пустой |
+| Строить команду | `pnpm -F @prompt-optimizer/core build && pnpm -F @prompt-optimizer/ui build && pnpm -F @prompt-optimizer/web build` |
+| Создайте каталог выходных данных | `packages/web/dist` |
 
-You usually do not need to configure build environment variables manually. Cloudflare detects the `pnpm` and Node.js versions from the repository `packageManager` and `engines` fields.
+Обычно вам не нужно настраивать параметры среды сборки вручную. Cloudflare обнаруживает версии `pnpm` и Node.js из полей репозитория `packageManager` и `engines`.
 
-If Cloudflare detects the wrong versions, set these build environment variables:
+Если Cloudflare обнаруживает неправильные версии, установите эти переменные среды сборки:
 
 ```bash
 NODE_VERSION=22
 PNPM_VERSION=10.6.1
 ```
 
-Do not preconfigure model API keys for a public Cloudflare site. Every `VITE_*` variable is bundled into the frontend build output, so visitors can download those values in the browser. For public sites, leave API keys out of the hosting platform and let users configure their own keys in the application UI.
+Не настраивайте предварительно модель API клавиш для общедоступного сайта Cloudflare.Каждая переменная `VITE_*` встроена в выходной интерфейс сборки, поэтому посетители могут загрузить эти значения в браузере.Для общедоступных сайтов оставьте API ключи из платформы хостинга и позвольте пользователям настроить свои собственные ключи в приложении UI.
 
-Only consider preconfigured `VITE_*` model settings for controlled private deployments. Pair that with Cloudflare Access, and use keys that are rotatable, scoped, and cost-limited.
+Рассмотрите только предварительно сконфигурированные настройки модели `VITE_*` для контролируемых частных развертываний. Совместите их с доступом Cloudflare и используйте вращающиеся, ограниченные и ограниченные по стоимости ключи.
 
-### Optional: Cloudflare Access and Web Analytics
+### Дополнительно: Cloudflare Access и Web Analytics
 
-Cloudflare deployment does not use Vercel's `ACCESS_PASSWORD`, `middleware.js`, or `/api/auth`. If you need restricted access, configure Cloudflare Access for your Workers or Pages domain in Cloudflare Zero Trust.
+Развертывание Cloudflare не использует Vercel `ACCESS_PASSWORD`, `middleware.js` или `/api/auth` Если вам нужен ограниченный доступ, настройте Cloudflare Доступ для ваших рабочих или страниц домена в Cloudflare Zero Trust.
 
-Cloudflare Web Analytics can be enabled from the Cloudflare dashboard, so no frontend dependency like `@vercel/analytics` is required.
+Cloudflare Веб-аналитика может быть включена с панели инструментов Cloudflare, поэтому не требуется никакой зависимости от интерфейса, такой как `@vercel/analytics`.
 
 !!! note
-    The Web version currently uses hash routing. Cloudflare Web Analytics can track site visits and performance data, but it will not automatically treat `/#/xxx` hash route changes as separate page views.
+    Веб-версия в настоящее время использует хеш-маршрутизацию. Cloudflare Веб-аналитика может отслеживать посещения сайтов и данные о производительности, но она не будет автоматически обрабатывать изменения хеш-маршрута `/#/xxx` в виде отдельных просмотров страниц.
 
-## Deploy to other static hosting
+## Развёртывание на другом статическом хостинге
 
-Local build:
+Местное строительство:
 
 ```bash
 pnpm install
 pnpm build
 ```
 
-After the build completes, the Web frontend output is:
+После завершения сборки выход веб-интерфейса:
 
 ```text
 packages/web/dist
 ```
 
-Deploy this directory to Nginx, OSS, S3, Cloudflare Pages, or another static hosting platform.
+Разверните этот каталог на Nginx, OSS, S3, Cloudflare Pages или другую статическую платформу хостинга.
 
 !!! note
-    If you are not using Vercel, static hosting does not automatically provide the `ACCESS_PASSWORD` password page or `/api/auth`. Those are part of the Vercel deployment path.
+    Если вы не используете VercelСтатический хостинг не обеспечивает автоматического `ACCESS_PASSWORD` Страница пароля или `/api/auth`Они являются частью Vercel Путь развертывания.
 
-## Main limitation of the Web version
+## Основное ограничение веб-версии
 
-The problem is usually not whether the page can open. The problem is whether the browser can connect to your model service.
+Проблема обычно не в том, может ли страница открыться. Проблема в том, может ли браузер подключиться к вашему модельному сервису.
 
 ### CORS
 
-If the model service does not return browser-compatible CORS headers, the Web version fails directly.
+Если модельный сервис не возвращает совместимые с браузером заголовки CORS, веб-версия выходит из строя напрямую.
 
-### Mixed Content
+### Смешанное содержимое
 
-If your site is served over `https://...` but your model API is `http://localhost:...`, browsers usually block the request.
+Если ваш сайт обслуживается выше `https://...`, а ваша модель API - `http://localhost:...`, браузеры обычно блокируют запрос.
 
-### Enterprise network policies
+### Политики корпоративной сети
 
-If a company network blocks unknown API domains, restricts self-signed certificates, or requires a proxy, the frontend site itself cannot solve that automatically.
+Если сеть компании блокирует неизвестные домены API, ограничивает самоподписанные сертификаты или требует прокси-сервера, сам интерфейсный сайт не может решить эту проблему автоматически.
 
-## When to use another option
+## Когда выбрать другой вариант
 
-Choose another option for these needs:
+Выберите другой вариант для этих потребностей:
 
-- Connect to Ollama / LM Studio: use the [desktop app](desktop.md)
-- Connect to LAN HTTP APIs: use the [desktop app](desktop.md)
-- Provide Web and MCP together: use [Docker Basics](docker-basic.md)
+- Подключитесь к Ollama / LM Studio: используйте приложение [desktop](desktop.md)
+- Подключитесь к LAN HTTP APIs: используйте приложение [для рабочего стола](desktop.md)
+- Предоставьте Web и MCP вместе: используйте [Docker Основы](docker-basic.md)
 
-## Related pages
+## См. также
 
 - [Desktop App](desktop.md)
-- [Docker Basics](docker-basic.md)
-- [MCP Server](../user/mcp-server.md)
+- [Docker Основы](docker-basic.md)
+- [MCP Сервер](../user/mcp-server.md)

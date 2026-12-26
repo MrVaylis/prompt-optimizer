@@ -1,54 +1,54 @@
-# Model Selection & Parameters
+# Выбор и параметры модели
 
-Model Connections stores providers and defaults. The model menu selects the model for this run and lets you adjust its parameters independently.
+Model Connections хранит провайдеров и по умолчанию.Модельное меню выбирает модель для этого запуска и позволяет самостоятельно регулировать его параметры.
 
-!!! info "App version"
-    These independent controls correspond to the November 2026 development build. If your model menu has no parameter section, use the features available in your installed version. Supported parameters and values also vary by provider and model.
+!!! info "Версия приложения"
+    Эти независимые элементы управления соответствуют сборке разработки за ноябрь 2026 года. Если в меню вашей модели нет раздела параметров, используйте функции, доступные в установленной версии. Поддерживаемые параметры и значения также варьируются в зависимости от поставщика и модели.
 
-## Choose a connection and a model
+## Выбор подключения и модели
 
-1. Configure and enable a provider, URL, and credential in [Model Connections](models.md).
-2. Open a workspace's model menu. Choices are grouped by connection; select an available model within that group.
-3. Add another connection when you need another account, endpoint, or provider.
+1. Настройка и включение провайдера, URL и учетных данных в [Модульные соединения](models.md).
+2. Откройте меню модели рабочего пространства. Выбор группируется по соединению; выберите доступную модель в этой группе.
+3. Добавьте еще одно соединение, когда вам нужна другая учетная запись, конечная точка или поставщик.
 
-The **connection name** identifies saved settings. The **model name / ID** determines what is called. One connection can offer multiple models without requiring you to enter credentials again for each test column.
+Имя соединения **** идентифицирует сохраненные настройки. Имя модели **/ ID** определяет, что называется. Одно соединение может предлагать несколько моделей, не требуя повторного ввода учетных данных для каждой тестовой колонки.
 
-## Adjust parameters inside the menu
+## Настройка параметров в меню
 
-The closed menu shows a compact setting summary. Open it to edit common parameters or expand **Other parameters…**.
+Закрытое меню показывает компактную настройку резюме.Откройте его для редактирования общих параметров или расширения **Другие параметры...**.
 
-![Thinking settings and other parameters inside the model menu](../assets/images/product/2026-11/model-parameters.jpg)
+![Настройки мышления и другие параметры в меню модели](../assets/images/product/2026-11/model-parameters.jpg)
 
-| Existing parameter definition | Possible control |
+| Существующее определение параметров | Возможный контроль |
 | --- | --- |
-| Reasoning effort | The model's declared levels |
-| Thinking switch | On, off, and an inherited default |
-| Thinking budget | A numeric input using its native range |
-| Other text parameters | Choices, numbers, text, JSON, and more |
-| Image parameters | Output format, size, and other settings |
+| Обоснование усилий | Объявленные уровни модели |
+| Переключатель мышления | Включено, выключено и унаследованный дефолт |
+| Мыслительный бюджет | Цифровой ввод с использованием его родного диапазона |
+| Другие текстовые параметры | Выбор, цифры, текст, JSON и многое другое |
+| Параметры изображения | Формат вывода, размер и другие настройки |
 
-Controls follow existing definitions: there is no universal low/medium/high scale. Models without thinking fields can still expose other parameters. Custom names, structures, and support must match the provider's API.
+Контроль следует существующим определениям: не существует универсальной шкалы low/medium/high. Модели без мыслящих полей могут по-прежнему выставлять другие параметры. Пользовательские имена, структуры и поддержка должны соответствовать API провайдера.
 
-## Defaults, local overrides, and inheritance
+## Значения по умолчанию, локальные настройки и наследование
 
-| Setting | Scope |
+| Настройка | Сфера применения |
 | --- | --- |
-| Model Connections defaults | Values inherited by workspaces using that configuration |
-| Workspace or test-column parameters | Overrides for this selection, without changing another column or the connection |
-| A parameter's restore button | Removes that override and uses the inherited value again |
-| **Reset to defaults** | Clears all local overrides for this selection |
+| Дефолты Model Connections | Значения, унаследованные рабочими пространствами с использованием этой конфигурации |
+| Рабочее пространство или параметры испытательных колонок | Переопределяется для этого выбора, без изменения другой колонки или соединения. |
+| Кнопка восстановления параметра | Устраняет, что переопределяет и использует унаследованное значение снова. |
+| **Перезагрузка по умолчанию** | Очищает все локальные переопределения для этого выбора |
 
-**Other parameters…** displays existing inherited values. Select **Edit** to start from a configured value; custom JSON does not require re-entering the parameter name.
+**Другие параметры...** отображают существующие унаследованные значения.Выберите **Edit**, чтобы начать с настроенного значения; пользовательский JSON не требует повторного ввода имени параметра.
 
-The reasoning selector is a shortcut. You can also adjust and restore its original switch, effort, and budget fields independently in **Other parameters…**.
+Селектор рассуждений — это ярлык. Также можно самостоятельно настраивать и восстанавливать исходные переключатели, усилие и бюджетные поля в **Другие параметры...**.
 
-## Compare settings for the same model
+## Сравнение разных настроек одной модели
 
-1. Select the same connection and model in two columns.
-2. Keep the prompt version and input fixed. Change one parameter only.
-3. Run both columns and check constraints, factual accuracy, and usefulness.
-4. Repeat before deciding which setting to keep.
+1. Выберите одно и то же соединение и модель в двух колонках.
+2. Держите версию инструкции и ввод фиксированным. Измените только один параметр.
+3. Запустите оба столбца и проверьте ограничения, фактическую точность и полезность.
+4. Повторите, прежде чем решить, какую установку сохранить.
 
-Run again after changing settings: existing outputs belong to the previous run. Higher effort, more tokens, or a longer answer does not necessarily improve the result.
+Запуск снова после изменения настроек: существующие выходы относятся к предыдущему запуску.Высшие усилия, больше токенов или более длинный ответ не обязательно улучшают результат.
 
-Use [Arena](../advanced/arena.md) for direct task comparisons, or see [Model Testing Strategy](../user/model-testing-strategy.md) for prompt-version comparisons.
+Используйте [Arena](../advanced/arena.md) для прямых сравнений задач или см. [Стратегия тестирования моделей](../user/model-testing-strategy.md) для сравнений командной версии.

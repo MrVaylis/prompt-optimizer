@@ -1,39 +1,39 @@
-# Text-to-Image Workspace
+# Рабочая область: изображение по тексту
 
-Route: `/#/image/text2image`
+Маршрут: `/#/image/text2image`
 
-Optimize and compare **text-only image generation prompts**. If you already have a base image to edit, use [Image-to-Image Workspace](image2image-workspace.md).
+Оптимизируйте и сравните инструкции по генерации изображений **только для текста** Если у вас уже есть базовое изображение для редактирования, используйте [Image-to-Image Workspace](image2image-workspace.md).
 
-**4-step workflow**:
+**4-ступенчатый рабочий процесс**:
 
-1. Configure **1 text model** (for left-side rewriting) and **1 image model** (for right-side generation) in [Model Connections](../basic/models.md#model-types).
-2. Write your scene description on the left (or use **Replicate / Style Learn** from a reference image).
-3. Click **Optimize** to refine composition, lighting, and visual details.
-4. Keep one image model fixed on the right to compare `Original / Workspace / vN`, then compare image models side by side.
+1. Настройка **1 текстовой модели** (для переписывания с левой стороны) и **1 модели изображения** (для генерации с правой стороны) в [Модельные соединения](../basic/models.md#model-types).
+2. Напишите описание сцены слева (или используйте **Replicate / Style Learn** из справочного изображения).
+3. Нажмите **Оптимизируйте**, чтобы уточнить композицию, освещение и визуальные детали.
+4. Держите одну модель изображения фиксированной справа, чтобы сравнить `Original / Workspace / vN`, а затем сравнивайте модели изображений бок о бок.
 
 <!-- more -->
 
-## Left vs. Right Side
+## Левая и правая панели
 
-- **Left (Prompt Editing)**: Uses a **text model** to analyze, optimize, and iterate your image prompt without spending image quota. Supports `{{variable}}` templates (a variable form appears automatically on the right).
-- **Right (Live Image Runs)**: Calls your selected **image model(s)** and displays the generated images, dimensions, latency, and token metadata.
+- **Left (Instruction Editing)**: Использует **text model** для анализа, оптимизации и итерации инструкции по изображению без расходования квоты изображения. Поддерживает шаблоны `{{variable}}` (измененная форма появляется автоматически справа).
+- **Живое изображение (Live Image Runs)**Позвоните по выбранному вами **Модель(ы) изображения** и отображает сгенерированные изображения, размеры, задержку и метаданные токена.
 
-## Reference Image Helpers: Replicate & Style Learn
+## Работа с референсами: воссоздание изображения и изучение стиля
 
-Both actions appear on the left prompt header and require a vision-capable model under **Model Connections → Function Defaults**:
+Оба действия отображаются в левом заголовке инструкции и требуют модели с возможностью видения в разделе **Модульные соединения → Дефолты функций**:
 
-- **Replicate**: Reverse-engineers a reusable prompt and variables from a reference image. See [Text-to-Image Replicate](../auxiliary/replicate.md).
-- **Style Learn**: Keeps your current subject while borrowing lighting, palette, and composition style from a reference image. See [Style Learning](../auxiliary/style-learn.md).
+- **Replicate**: Reverse-engineers a reusable instruction and variables from a reference image. См. [Text-to-Image Replicate](../auxiliary/replicate.md).
+- **Style Learn**: сохраняет текущий предмет, заимствуя освещение, палитру и стиль композиции из эталонного изображения. См. [Style Learning](../auxiliary/style-learn.md).
 
-## Recommended Comparison Order
+## Рекомендуемый порядок сравнения
 
-1. **Fix one image model** (and identical variable values) to compare `Original / Workspace / vN`.
-2. **Fix the winning prompt version** to compare different image models side by side.
+1. **Исправьте одну модель изображения** (и идентичные переменные значения) для сравнения `Original / Workspace / vN`.
+2. **Исправьте выигрышную версию команды**, чтобы сравнить различные модели изображений бок о бок.
 
-## Related Pages
+## См. также
 
-- [Image-to-Image Workspace](image2image-workspace.md)
-- [Multi-Image Workspace](multiimage-workspace.md)
+- [Рабочее пространство от изображения к изображению](image2image-workspace.md)
+- [Рабочее пространство с несколькими изображениями](multiimage-workspace.md)
 - [Text-to-Image Replicate](../auxiliary/replicate.md)
-- [Style Learning](../auxiliary/style-learn.md)
-- [Model Connections](../basic/models.md)
+- [Стиль обучения](../auxiliary/style-learn.md)
+- [Модельные подключения](../basic/models.md)

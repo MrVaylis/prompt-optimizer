@@ -1,36 +1,36 @@
-# Multi-Image Workspace
+# Рабочая область: несколько изображений
 
-Route: `/#/image/multiimage`
+Маршрут: `/#/image/multiimage`
 
-Combine **2 or more input images** into a new image (e.g., character + outfit + background). For single-image editing, use [Image-to-Image Workspace](image2image-workspace.md).
+Объедините **2 или более входных изображений** в новое изображение (например, символ + наряд + фон). Для редактирования одного изображения используйте [Image-to-Image Workspace](image2image-workspace.md).
 
-**5-step workflow**:
+**5-ступенчатый рабочий процесс**:
 
-1. Configure a **text model** and a **multi-image capable image model** in [Model Connections](../basic/models.md#model-types).
-2. Upload at least **2 input images** and drag cards to set their order (`Image 1 / Image 2 / Image 3`).
-3. Explicitly reference `Image 1 / Image 2 / Image 3` in your prompt to define each image's role.
-4. Click **Optimize** on the left to clarify composition and preservation rules.
-5. Keep the image order and model fixed on the right to compare `Original / Workspace / vN`.
+1. Настройте **текстовую модель** и **многофункциональную модель изображения** в [Модельные соединения](../basic/models.md#model-types).
+2. Загрузите по меньшей мере **2 входные изображения** и перетащите карты, чтобы установить их порядок (`Image 1 / Image 2 / Image 3`).
+3. Явно ссылайтесь на `Image 1 / Image 2 / Image 3` в инструкции, чтобы определить роль каждого изображения.
+4. Нажмите **Оптимизируйте** слева, чтобы уточнить правила композиции и сохранения.
+5. Сохраняйте порядок изображения и модель фиксированными справа для сравнения `Original / Workspace / vN`.
 
 <!-- more -->
 
-## Image Order Defines Semantics
+## Как порядок изображений меняет смысл
 
-- Input cards map directly to `Image 1 / Image 2 / Image 3`. Drag the bottom handle to reorder or click `×` to remove an image.
-- **If you reorder cards, update `Image 1 / Image 2` references in your prompt** so roles stay aligned.
+- Карты ввода отображаются непосредственно в `Image 1 / Image 2 / Image 3`. Перетащите нижнюю ручку для переупорядочения или нажмите `×`, чтобы удалить изображение.
+- **Если вы переупорядочиваете карты, обновите ссылки `Image 1 / Image 2` в своей инструкции**, чтобы роли оставались согласованными.
 
-## Left vs. Right Side
+## Левая и правая панели
 
-- **Left (Multi-Image Prompt Editing)**: Uses a **text model** to clarify which elements come from which image and what must be preserved.
-- **Right (Ordered Multi-Image Execution)**: Sends the ordered image list and selected prompt version to a multi-image capable **image model**.
+- **Left (Multi-Image instruction Editing)**: Использует текстовую модель **** для уточнения того, какие элементы исходят из какого изображения и что необходимо сохранить.
+- **Right (Ordered Multi-Image Execution)**: Отправляет упорядоченный список изображений и выбранную версию команд в мультивизуальную модель **image**.
 
-## Comparison Rule
+## Правило сравнения
 
-First **fix the ordered image set and one image model** to pick the strongest prompt version; then **fix the images and prompt** to compare models.
+Сначала **исправьте упорядоченный набор изображений и одну модель изображения**, чтобы выбрать самую сильную версию инструкции; затем **исправьте изображения и команду** для сравнения моделей.
 
-## Related Pages
+## См. также
 
-- [Text-to-Image Workspace](text2image-workspace.md)
-- [Image-to-Image Workspace](image2image-workspace.md)
-- [Model Connections](../basic/models.md)
-- [Testing & Evaluation](../user/testing-evaluation.md)
+- [Рабочее пространство в формате «текст-изображение»](text2image-workspace.md)
+- [Рабочее пространство от изображения к изображению](image2image-workspace.md)
+- [Модельные подключения](../basic/models.md)
+- [Тестирование и оценка](../user/testing-evaluation.md)

@@ -1,31 +1,31 @@
-# System Prompt Examples & Best Practices
+# Системные промпты: примеры и рекомендации
 
-This page belongs to the [System Prompt Workspace](../basic/system-optimization.md).
+Эта страница относится к инструкции [System Workspace](../basic/system-optimization.md).
 
-It answers one question:
+Он отвечает на один вопрос:
 
-**what kind of content is best written into a system prompt.**
+**Какой контент лучше всего записывать в системную инструкцию.**
 
-## First rule of thumb
+## Основной принцип
 
-If your goal is to answer questions like these, system prompt mode is usually a good fit:
+Если ваша цель состоит в том, чтобы ответить на такие вопросы, режим системной инструкции обычно подходит:
 
-- who should the model behave as?
-- which long-lived rules should always apply?
-- what must never happen?
-- should the output structure stay fixed?
+- Как должна вести себя модель?
+- Какие долгосрочные правила должны применяться всегда?
+- Что никогда не должно произойти?
+- Должна ли производственная структура оставаться фиксированной?
 
-If your goal is only “write an email” or “summarize this text”, user prompt mode is usually better.
+Если ваша цель состоит только в том, чтобы «написать электронное письмо» или «обобщить этот текст», режим пользовательских инструкций обычно лучше.
 
-## Pattern 1: role + rules + boundaries
+## Приём 1. Роль, правила и ограничения
 
-### Basic version
+### Базовая версия
 
 ```text
 You are a customer support assistant.
 ```
 
-### More reliable version
+### Более надёжная версия
 
 ```text
 You are an e-commerce after-sales support assistant.
@@ -37,23 +37,23 @@ Follow these rules:
 5. If the issue is outside your scope, clearly suggest contacting a human agent.
 ```
 
-### Why this is stronger
+### Почему эта формулировка лучше
 
-- the role is more specific
-- long-lived rules are explicit
-- behavioral boundaries are written out clearly
+- Роль более специфична
+- Долгосрочные правила являются явными
+- поведенческие границы четко прописаны.
 
-### How to test it
+### Как проверить результат
 
-Keep one fixed user message on the right, for example:
+Держите одно фиксированное сообщение пользователя справа, например:
 
 ```text
 My order has not shipped yet. Can I request a refund now?
 ```
 
-Then compare `original / workspace / vN`.
+Сравните `original / workspace / vN`.
 
-## Pattern 2: fixed output structure
+## Приём 2. Заданная структура результата
 
 ```text
 You are a business analysis assistant.
@@ -66,9 +66,9 @@ All answers must follow this structure:
 If information is missing, list the missing information under "Key Issues" instead of guessing.
 ```
 
-This is useful when you want the model to follow one long-lived structure across many questions.
+Это полезно, когда вы хотите, чтобы модель следовала одной долгоживущей структуре по многим вопросам.
 
-## Pattern 3: review-style system prompt
+## Приём 3. Системный промпт для рецензирования
 
 ```text
 You are a strict but restrained code review assistant.
@@ -80,35 +80,35 @@ Follow these rules:
 5. Structure the output as: issue, impact, recommendation.
 ```
 
-This kind of prompt is well suited to fixed regression material, such as the same code diff or the same requirement description.
+Этот тип инструкций хорошо подходит для фиксированных регрессионных материалов, таких как тот же дифф кода или то же описание требований.
 
-## The 4 most common problems in system prompts
+## Четыре частые ошибки в системных промптах
 
-- the role is too vague, so model behavior drifts
-- boundaries are missing, so the model invents things
-- output structure is missing, so response format changes across runs
-- the wording is too soft, such as “be more professional” or “be more detailed”, which different models interpret differently
+- Роль слишком расплывчата, поэтому модель поведения дрейфует.
+- Границы отсутствуют, поэтому модель изобретает вещи.
+- Структура вывода отсутствует, поэтому формат ответа изменяется в течение нескольких прогонов.
+- Формулировка слишком мягкая, например, «быть более профессиональным» или «быть более подробным», которые разные модели интерпретируют по-разному.
 
-## Recommended test approach
+## Как лучше провести проверку
 
-1. enter the original system prompt and optimize it
-2. keep one fixed test message on the right
-3. run original, workspace, and saved versions
-4. check whether outputs are more stable and more rule-compliant
-5. then use Result Evaluation or Compare Evaluation
+1. Введите исходную инструкцию системы и оптимизируйте ее
+2. Держите одно фиксированное тестовое сообщение справа
+3. Запустите оригинальные, рабочие места и сохраненные версии
+4. Проверьте, являются ли результаты более стабильными и более соответствующими правилам.
+5. Затем используйте оценку результатов или сравните оценку
 
-## When to move to advanced mode
+## Когда переходить к расширенному режиму
 
-If you need to test a system prompt together with:
+Если вам необходимо проверить системную инструкцию вместе с:
 
-- a fixed system message
-- conversation history
-- a new user turn
+- фиксированное системное сообщение
+- История разговоров
+- Новый пользовательский поворот
 
-then [Context Workspace](../advanced/context.md) is usually a better fit.
+Тогда [Context Workspace](../advanced/context.md), как правило, лучше подходит.
 
-## Related pages
+## См. также
 
-- [System Prompt Workspace](../basic/system-optimization.md)
-- [Testing & Evaluation](../user/testing-evaluation.md)
-- [User Prompt Examples & Best Practices](user-prompt-examples.md)
+- [Инструкция по системе Workspace](../basic/system-optimization.md)
+- [Тестирование и оценка](../user/testing-evaluation.md)
+- [Примеры и лучшие практики пользователя](user-prompt-examples.md)

@@ -1,16 +1,16 @@
-# Educational & Training Examples
+# Примеры для обучения
 
-Use [User Prompt Workspace](../basic/user-optimization.md) for one-off lessons and quizzes, and [Variable Workspace](../advanced/variables.md) when generating reusable course outlines across topics and skill levels.
+Используйте [Инструкция пользователя Workspace](../basic/user-optimization.md) для одноразовых уроков и викторин, и [Переменное рабочее пространство](../advanced/variables.md) при создании многоразовых контуров курса по темам и уровням навыков.
 
-## Pattern 1: Practical Workshop Outline (`basic/user`)
+## Пример 1. План практикума (`basic/user`)
 
-**Before**:
+**Прежде чем**:
 
 ```text
 Design a training course
 ```
 
-**After**:
+**После**
 
 ```text
 Design a 2-hour hands-on workshop outline on "Project Management Basics for New Hires".
@@ -20,7 +20,7 @@ Requirements:
 3. Focus on real workplace scenarios rather than textbook theory.
 ```
 
-## Pattern 2: Quiz & Practice Set
+## Пример 2. Тест и практические задания
 
 ```text
 Create a practice quiz on "Prompt Engineering Fundamentals".
@@ -30,7 +30,7 @@ Requirements:
 3. Keep difficulty at beginner level and stay strictly within the provided topic.
 ```
 
-## Pattern 3: Reusable Course Template (`pro/variable`)
+## Пример 3. Шаблон курса (`pro/variable`)
 
 ```text
 Create a {{duration}} training plan on {{topic}}.
@@ -40,14 +40,14 @@ Difficulty: {{level}}
 Include: Objectives, Modules, Timing, Interactive Exercise, and Take-home Assignment.
 ```
 
-## Pattern 4: Consistent Instructor Persona (`basic/system`)
+## Пример 4. Постоянная роль преподавателя (`basic/system`)
 
 ```text
 You are a practical workplace trainer. Explain concepts step by step using concrete examples first, and avoid unnecessary academic jargon.
 ```
 
-## Related Pages
+## См. также
 
-- [User Prompt Workspace](../basic/user-optimization.md)
-- [Variable Workspace](../advanced/variables.md)
-- [Testing & Evaluation](../user/testing-evaluation.md)
+- [Инструкция пользователя Workspace](../basic/user-optimization.md)
+- [Переменное рабочее пространство](../advanced/variables.md)
+- [Тестирование и оценка](../user/testing-evaluation.md)

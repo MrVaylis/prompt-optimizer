@@ -1,91 +1,91 @@
-# Context Mode Guide
+# Руководство по контекстному режиму
 
-This document explains how to use **Context Mode** in Prompt Optimizer: what it is, when to use it, and common pitfalls.
+В этом документе объясняется, как использовать **Context Mode** в Prompt Optimizer: что это такое, когда его использовать, и общие подводные камни.
 
-In the UI, Context Mode is the top-level **Function Mode: Context**. It provides two sub-modes:
+В UI Context Mode - это режим верхнего уровня **Function Mode: Context**.
 
-- **Multi-message**: message-level optimization in a conversation (multi-turn)
-- **Variable**: single user prompt optimization with variables & tools
+- **Многосообщение**: оптимизация уровня сообщений в разговоре (многоповоротный)
+- **Переменная**: оптимизация инструкций для одного пользователя с помощью переменных и инструментов
 
-## 1. What problem does Context Mode solve?
+## 1.Какую проблему решает контекстный режим?
 
-When “single prompt optimization” feels unstable, it often lacks real context: prior constraints, examples, available tools, or variable values.
+Когда «оптимизация одной инструкции» кажется нестабильной, ей часто не хватает реального контекста: предыдущих ограничений, примеров, доступных инструментов или переменных значений.
 
-Context Mode helps by sending your configured **messages / variables / tools** together as the optimization context, so the output better matches the real execution environment.
+Контекстный режим помогает, отправляя сконфигурированные **сообщения / переменные / инструменты** вместе в качестве контекста оптимизации, поэтому вывод лучше соответствует реальной среде выполнения.
 
-## 2. Choose the right sub-mode: Multi-message vs Variable
+## 2. Выберите правильный подрежим: Мульти-сообщение против Переменного
 
-Use this table as a quick decision:
+Используйте эту таблицу в качестве быстрого решения:
 
-| Your goal | Recommended sub-mode |
+| Ваша цель | Рекомендуемый подрежим |
 | --- | --- |
-| You are doing role-play or multi-turn chat, and want to optimize one specific system/user message while keeping style consistent with the conversation | Multi-message |
-| You have one user prompt, but many reusable parameters (name/date/spec/output format) and want to manage them via {{var}} for reuse & testing | Variable |
-| You want to configure tools (Function Calling) and verify tool behavior during testing | Variable |
+| Вы делаете ролевую игру или многоповоротный чат, и хотите оптимизировать одно конкретное сообщение system/user, сохраняя стиль в соответствии с разговором. | Многосообщение |
+| У вас есть одна пользовательская инструкция, но много многоразовых параметров (формат name/date/spec/output) и вы хотите управлять ими через {{var}} для повторного использования и тестирования. | переменный |
+| Вы хотите настроить инструменты (Function Calling) и проверить поведение инструментов во время тестирования. | переменный |
 
-Both sub-modes support the test area (multi-column comparison) on the right.
+Оба подрежима поддерживают область тестирования (сравнение нескольких столбцов) справа.
 
-## 3. Multi-message quick start
+## 3. Быстрый старт с несколькими сообщениями
 
-Best for: optimizing a **single** system/user message inside a conversation (not generating a reply).
+Оптимизация сообщения **single** system/user внутри разговора (не генерирование ответа).
 
-### Step 0: Enter Multi-message
+### Шаг 0: Введите мультисообщение
 
-1. Select **Function Mode: Context**
-2. Select sub-mode **Multi-message**
+1. Выберите **Функциональный режим: Контекст**
+2. Выберите подрежим **Многосообщение**
 
-### Step 1: Build the conversation context
+### Шаг 1: Создайте контекст разговора
 
-Add/edit conversation messages on the left:
+Add/edit Разговорные сообщения слева:
 
-- system/user/assistant/tool can all exist as context
-- but the usual optimization targets are system or user messages
+- system/user/assistant/tool может существовать как контекст.
+- обычными целями оптимизации являются системные или пользовательские сообщения;
 
-### Step 2: Select the message to optimize
+### Шаг 2: Выберите сообщение для оптимизации
 
-You must select a system/user message; otherwise the Optimize button is disabled.
+Вы должны выбрать сообщение system/user; в противном случае кнопка Оптимизация отключена.
 
-### Step 3: Pick model & template
+### Шаг 3: Выберите модель и шаблон
 
-Start with the built-in recommended template:
+Начните со встроенного рекомендуемого шаблона:
 
-- **General Message Optimization (Recommended)**
+- **Оптимизация общего сообщения (рекомендуется)**
 
-This template enforces a few critical rules:
+Этот шаблон обеспечивает соблюдение нескольких критических правил:
 
-- Optimization is NOT replying
-- Keep the original role (system stays system, user stays user)
-- Preserve all `{{var}}` placeholders as-is
+- Оптимизация NOT ответ
+- Сохранить исходную роль (система остается системой, пользователь остается пользователем)
+- Сохраняйте все заполнители `{{var}}` как есть
 
-### Step 4: Understand V0/V1
+### Шаг 4: Понять V0/V1
 
-Multi-message optimization uses a per-message version chain:
+Оптимизация мультисообщений использует цепочку версий для каждого сообщения:
 
-- **V0**: original content (for rollback)
-- **V1**: optimized content (usually applied back to the conversation by default)
+- **V0**: оригинальный контент (для отката)
+- **V1**: оптимизированный контент (обычно применяется к разговору по умолчанию)
 
-If the optimization gets worse, switch versions (e.g. back to V0) instead of manual copy/paste rollback.
+Если оптимизация ухудшается, переключайте версии (например, обратно на V0) вместо ручного отката copy/paste.
 
-### Step 5: Validate with the test area
+### Шаг 5: Валидация с испытательной зоной
 
-Treat testing as acceptance:
+Относитесь к тестированию как к приемке:
 
-1. Fill variable values (if your messages contain `{{var}}`)
-2. Run tests (use multi-column variants to compare)
-3. Check format, tone, constraints, and tool behavior
+1. Заполните переменные значения (если ваши сообщения содержат `{{var}}`)
+2. Запуск тестов (использовать многоколонные варианты для сравнения)
+3. Проверьте формат, тон, ограничения и поведение инструмента
 
-## 4. Variable quick start
+## 4. Переменный быстрый старт
 
-Best for: optimizing **one user prompt** with reusable variables and optional tools.
+Оптимизация **одной пользовательской инструкции** с многоразовыми переменными и дополнительными инструментами.
 
-### Step 0: Enter Variable mode
+### Шаг 0: Введите переменный режим
 
-1. Select **Function Mode: Context**
-2. Select sub-mode **Variable**
+1. Выберите **Функциональный режим: Контекст**
+2. Выберите подрежим **Переменная**
 
-### Step 1: Write prompts with {{var}}
+### Шаг 1: Напишите инструкции с {{var}}
 
-Example:
+Пример:
 
 ```text
 Create a plan for {{product_name}}.
@@ -93,34 +93,34 @@ Output format: {{output_format}}.
 Constraints: budget {{budget}}, deadline {{deadline}}.
 ```
 
-Tip: typing `{{}}` often triggers variable auto-completion.
+Совет: ввод `{{}}` часто запускает переменное автозаполнение.
 
-### Step 2: Provide variable values
+### Шаг 2: Предоставьте переменные значения
 
-If you still see `{{var}}` in preview/test outputs, that variable has no value. Set it first, then re-run preview or test.
+Если вы все еще видите `{{var}}` в выводах preview/test, эта переменная не имеет значения. Сначала установите ее, затем повторите предварительный просмотр или тест.
 
-### Step 3 (Optional): Configure tools (Function Calling)
+### Шаг 3 (необязательно): Настройка инструментов (Функциональный вызов)
 
-If your prompt is meant to run with tools:
+Если ваша инструкция предназначена для работы с инструментами:
 
-1. Define tools in Tool Manager (name/description/parameters)
-2. Validate tool calling behavior in the test area
+1. Определение инструментов в менеджере инструментов (name/description/parameters)
+2. Валидировать инструмент, вызывающий поведение в тестовой зоне
 
-### Step 4: Optimize with a suitable template
+### Шаг 4: Оптимизируйте с помощью подходящего шаблона
 
-Variable-mode templates usually focus on rewriting the user prompt to be clear, executable, and verifiable, while preserving all `{{var}}` placeholders.
+Шаблоны с переменным режимом обычно фокусируются на переписывании инструкции пользователя, чтобы она была понятной, исполняемой и проверяемой, сохраняя при этом все заполнители `{{var}}`.
 
-Recommended starting template:
+Рекомендуемый стартовый шаблон:
 
-- **Contextual User Prompt Basic Refinement**
+- **Контекстная инструкция пользователя Базовое уточнение**
 
-## 5. Common pitfalls
+## 5. Общие подводные камни
 
-- “It replies instead of optimizing”: check your template instructions; the recommended multi-message template is explicitly *optimization-only*.
-- “Optimize button disabled”: in Multi-message mode, you likely didn't select a target message or didn't choose model/template.
-- “The message content changed after optimize”: expected behavior; use version switching to revert to V0.
-- “I still see {{var}} in preview/output”: that variable has no value yet. Set the variable value, then re-run preview/test.
+- «Он отвечает вместо оптимизации»: проверьте инструкции шаблона; рекомендуемый шаблон с несколькими сообщениями явно *только для оптимизации*.
+- «Оптимизация кнопки отключена»: в режиме Multi-message вы, скорее всего, не выбрали целевое сообщение или не выбрали model/template.
+- «Содержимое сообщения изменилось после оптимизации»: ожидаемое поведение; используйте переключение версии для возврата к V0.
+- "Я все еще вижу {{var}} в предварительном просмотре/выходе": эта переменная еще не имеет значения. Установите переменное значение, затем повторите preview/test.
 
 ---
 
-If you are preparing a reply for Issue #240, you can link this doc (`docs/user/context-mode_en.md`) and quote the decision table in Section 2. That usually helps users pick the correct sub-mode quickly.
+Если вы готовите ответ на вопрос #240, вы можете связать этот документ (`docs/user/context-mode_en.md`) и процитировать таблицу решений в разделе 2.

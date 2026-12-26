@@ -1,16 +1,16 @@
-# Connection Issues
+# Проблемы подключения
 
-Start in **Model Connections** and click **Test Connection** for the model you are trying to use. Then match the error to the next check.
+Начните с **Model Connections** и нажмите **Test Connection** для модели, которую вы пытаетесь использовать.
 
-| What you see | Check first |
+| Что ты видишь | Сначала проверьте |
 | --- | --- |
-| `401`, invalid key, authentication failed | The key belongs to the selected provider, has no extra spaces, and the account can use its API |
-| `404`, model not found | The model is available to your account and the API URL matches the provider |
-| Quota or balance error | Your provider's usage limits and billing status |
-| CORS or Network Error in a browser | Whether the provider allows direct browser calls; try the [desktop app](../deployment/desktop.md) for a local or private service |
-| HTTPS site calling a local HTTP URL fails | Browser security may block that combination; use the desktop app for local models |
-| Test Connection works, but Optimize fails | Check the model selected on the left and the detailed error from that later request |
+| `401`Недействительный ключ, аутентификация провалилась | Ключ принадлежит выбранному провайдеру, не имеет дополнительных пробелов, а аккаунт может использовать его API. |
+| `404`Модель не найдена | Модель доступна для вашей учетной записи, и API URL соответствует поставщику. |
+| Ошибка квоты или баланса | Ограничения использования вашего провайдера и статус выставления счетов |
+| CORS или сетевая ошибка в браузере | Позволяет ли провайдер прямые звонки в браузер; попробуйте приложение [для рабочего стола](../deployment/desktop.md) для локального или частного сервиса |
+| HTTPS сайт, вызывающий локальный HTTP URL, выходит из строя | Безопасность браузера может блокировать эту комбинацию; используйте настольное приложение для локальных моделей. |
+| Тестовое соединение работает, но оптимизация не работает | Проверьте модель, выбранную слева, и подробную ошибку из этого последующего запроса. |
 
-For Ollama, start the local service and choose the built-in **Ollama** provider. Its usual URL is `http://localhost:11434/v1`; choose a model that is actually installed. For LM Studio or another compatible local server, choose **OpenAI Compatible (Custom)** and enter its real URL and model ID.
+Для Ollama запустите локальный сервис и выберите встроенного **Ollama** провайдера. Его обычный URL - `http://localhost:11434/v1`; выберите модель, которая фактически установлена. Для LM Studio или другого совместимого локального сервера выберите **OpenAI Compatible (Custom)** и введите его реальный URL и модель ID.
 
-See [Model Connections](../basic/models.md) for setup. If the model connects but a button is unavailable, use [Troubleshooting](troubleshooting.md).
+См. [Модельные подключения](../basic/models.md) для настройки. Если модель подключается, но кнопка недоступна, используйте [Устранение неполадок](troubleshooting.md).

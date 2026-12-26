@@ -1,47 +1,47 @@
-# System Prompt Workspace
+# Рабочая область системных промптов
 
-Route: `/#/basic/system`
+Маршрут: `/#/basic/system`
 
-Best for defining **assistant roles, standing rules, formatting contracts, and safety boundaries**. For a single task prompt, use [User Prompt Workspace](user-optimization.md).
+Лучше всего для определения **вспомогательных ролей, постоянных правил, форматирования контрактов и границ безопасности**. Для одной инструкции по задаче используйте [Инструкция пользователя Рабочее пространство](user-optimization.md).
 
-**4-step workflow**:
+**4-ступенчатый рабочий процесс**:
 
-1. Enter your system prompt on the left (connect one text model in [Model Connections](models.md#first-text-model) first).
-2. Click **Optimize** to tighten structure and constraints, or **Analyze** to spot gaps.
-3. Enter a realistic user message in the right-side **Test Text** box.
-4. Click **Test All** to see which version follows your rules most reliably, then evaluate and refine.
+1. Введите системную инструкцию слева (вначале подключите одну текстовую модель в [Model Connections](models.md#first-text-model)).
+2. Нажмите **Optimize**, чтобы ужесточить структуру и ограничения, или **Analyze**, чтобы обнаружить пробелы.
+3. Введите реалистичное сообщение пользователя в поле **Test Text**.
+4. Нажмите **Проверить все**, чтобы увидеть, какая версия соответствует вашим правилам наиболее надежно, а затем оценить и уточнить.
 
 <!-- more -->
 
-## Left vs. Right Side
+## Левая и правая панели
 
-- **Left (System Prompt Editing)**: Refines role clarity, constraints, and edge-case rules. **Analyze** evaluates only the system prompt itself and does not read right-side test text.
-- **Right (Testing with User Input)**: Runs each system prompt version together with your **Test Text**. Because system prompts govern how user inputs are handled, test text is required to run.
+- **Left (Редактирование системной инструкции)**: Уточняет четкость ролей, ограничения и правила краевого регистра. **Анализ** оценивает только саму системную инструкцию и не читает текст теста правой стороны.
+- **Правильно (тестирование с помощью ввода пользователя)**: запускает каждую версию системной инструкции вместе с вашим **Test Text**. Поскольку системные инструкции определяют, как обрабатываются пользовательские вводы, требуется запустить тестовый текст.
 
-## Minimal Example
+## Простой пример
 
-**System prompt**:
+**Инструкция по системе**:
 
 ```text
 You are an e-commerce support assistant. Always verify the order status before answering refund questions, and never invent store policies.
 ```
 
-**Right-side test text**:
+**Правый тестовый текст**:
 
 ```text
 My order hasn't shipped after 3 days. Can I get a refund right now?
 ```
 
-Compare Original vs. Workspace on the same test text—or swap in trickier user questions—to verify your rules hold up.
+Сравните Original vs. Workspace с одним и тем же тестовым текстом или поменяйтесь более сложными вопросами пользователей, чтобы убедиться, что ваши правила соблюдены.
 
-## FAQ
+## Частые вопросы
 
-- **Why is Test Text required here?** System prompts rarely run alone; pairing them with a sample user input proves whether the rules actually work.
-- **Need multi-turn history?** Switch to [Context Workspace](../advanced/context.md).
+- **Зачем нужен тестовый текст?** Инструкции системы редко выполняются в одиночку; спаривание их с образцом ввода пользователя доказывает, действительно ли работают правила.
+- **Нужна многооборотная история?** Переключитесь на [Context Workspace](../advanced/context.md).
 
-## Related Pages
+## См. также
 
-- [User Prompt Workspace](user-optimization.md)
-- [Testing & Evaluation](../user/testing-evaluation.md)
-- [Template Management](templates.md)
-- [System Prompt Examples](../examples/system-prompt-examples.md)
+- [Инструкция пользователя Workspace](user-optimization.md)
+- [Тестирование и оценка](../user/testing-evaluation.md)
+- [Управление шаблонами](templates.md)
+- [Примеры команд системы](../examples/system-prompt-examples.md)

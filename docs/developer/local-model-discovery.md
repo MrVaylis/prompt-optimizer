@@ -1,399 +1,399 @@
-# Local service discovery shortcuts
+# Короткие пути обнаружения локальных сервисов
 
-Opening the text model manager probes known local services once. The list stays
-empty until a new reachable service or browser AI capability is identified. A compact
-**Discovered: Ollama Magpie CLIProxyAPI LiteLLM llama.cpp Chrome AI** row shows each service's
-icon and name. Loading, missing services,
-blocked requests and already configured addresses add no UI. Reopening the manager
-or returning to the text tab starts a new bounded probe.
+Открывая текстовую модель, менеджер проверяет известные местные службы один раз.
+пустой до тех пор, пока не будет определена новая доступная услуга или возможность браузера AI.
+**Обнаружено: Ollama Magpie CLIProxyAPI LiteLLM llama.cpp Chrome AI** строка показывает каждую услугу
+Иконка и имя. Загрузка, пропажа услуг,
+Заблокированные запросы и уже настроенные адреса не добавляют UI.
+или возврат на вкладку текста запускает новый ограниченный зонд.
 
-Existing connection addresses are excluded regardless of model ID, provider or
-enabled state. `localhost`, `127.0.0.1` and `::1` are equivalent; trailing slashes
-and the standard `/v1` API suffix are normalized. Different ports, protocols and
-other URL paths remain distinct. Results update when the saved connection list
-changes, including when a connection is added or removed.
+Существующие адреса подключения исключаются независимо от модели ID, провайдера или
+состояние включено. `localhost`, `127.0.0.1` и `::1` эквивалентны; следящие срезы
+и стандартный суффикс `/v1` API нормализован. Различные порты, протоколы и
+Другие пути URL остаются различными.Обновление результатов при сохранении списка соединений
+изменения, в том числе при добавлении или удалении соединения.
 
-Clicking a service opens the existing new-provider/model editor, prefilled with
-the connection address. All five enabled HTTP services leave API key and model selection
-empty. The user explicitly fetches models with the existing refresh button;
-services with authentication require the user's own key. In the web app, Magpie requires a key
-before refresh; other services can be queried without one and a 401 prompts for
-a key. Entering a key itself sends no request. No key is read, generated or saved
-by discovery, and opening the editor never requests any service's catalog.
-Saving uses the normal
-model manager persistence flow. Cancelling adds nothing. The persisted address
-list is checked again before preparing a draft, and saving removes the suggestion.
-No separate provider entity or automatic model import is introduced.
+Нажав на услугу, открывается существующий редактор new-provider/model, предварительно заполненный
+Все пять включенных служб HTTP оставляют API ключ и выбор модели
+пользователь явно извлекает модели с существующей кнопкой обновления;
+Службы аутентификации требуют собственный ключ пользователя.В веб-приложении Magpie требуется ключ
+перед обновлением; другие службы могут быть запрошены без одной и инструкции 401 для
+Ключ. Ввод ключа сам по себе не посылает запрос. Ключ не читается, не генерируется и не сохраняется
+Открытие и открытие редактора никогда не запрашивает каталог какой-либо услуги.
+Экономия использует нормальное
+Поток настойчивости управляющего моделью. Отмена ничего не добавляет. Постоянный адрес
+Перечень проверяется еще раз перед подготовкой черновика, а сохранение снимает предложение.
+Отдельного субъекта-поставщика или автоматического импорта модели не вводится.
 
-## Magpie provider and connection help verification (2026-10-29)
+## Провайдер Magpie и поддержка подключения (2026-10-29)
 
-- Core registry/discovery/catalog regression: 103 checks passed; core build passed.
-- UI regression: 144 checks passed across provider help, provider selection,
-  mobile editor, discovery, refresh and address normalization. UI typecheck passed.
-- Isolated headless web verification at `http://127.0.0.1:18262` used the actual
-  running Magpie for discovery and an intentionally invalid-key rejection.
-  Neither opening its draft nor switching/copying help commands fetched models.
-  Windows, macOS and Linux command selection and clipboard contents passed.
-- Positive catalog and chat responses were intercepted only inside that browser
-  context, with a fixture key. This verified manual Magpie selection, Bearer
-  forwarding, model selection, testing, saving, retained provider help on editing,
-  and `localhost`/`127.0.0.1` deduplication. It is not a real authorized inference test.
-- At 390px viewport width, expanded help wraps without horizontal overflow.
-  Ollama's empty key, enabled explicit refresh and collapsed CORS guidance passed.
-  No native UI was operated, no gateway key was created/read, and no Ollama runtime
-  connection was claimed. macOS/Linux commands were displayed/copied, not executed.
+- Регрессия ядра registry/discovery/catalog: 103 пройденных проверки; пройдено построение ядра.
+- UI регрессия: 144 проверки, пройденные через помощь провайдера, выбор провайдера;
+  Мобильный редактор, обнаружение, обновление и нормализация адреса. UI Typecheck прошел.
+- Изолированная веб-проверка без головы при `http://127.0.0.1:18262` использовала фактический
+  Запуск Magpie для обнаружения и преднамеренного недействительного ключа.
+  Ни вскрытие его черновика, ни switching/copying не помогают командам извлекать модели.
+  Windows, macOS и Linux прошел набор команд и содержимое буфера обмена.
+- Положительный каталог и ответы в чате были перехвачены только внутри этого браузера.
+  Контекст, с ключом крепления. Это проверенное руководство по выбору Magpie, Bearer
+  пересылка, выбор модели, тестирование, сохранение, удержание помощи поставщика при редактировании,
+  и `localhost`/`127.0.0.1` дедупликация. Это не настоящий авторизованный тест на вывод.
+- При ширине обзорного порта 390px расширенные вспомогательные обертки без горизонтального переполнения.
+  Ollama пустой ключ, включено явное обновление и сжатое руководство CORS пройдено.
+  Ни один нативный UI не работал, ни один ключ шлюза не был created/read, и ни один Ollama время выполнения
+  Заявлялось соединение. macOS/Linux команды были displayed/copied, не выполнялись.
 
-## Discovery transports
+## Транспорт Discovery
 
-- Ollama: default `localhost:11434`, recognize the exact `GET /` text
-  `Ollama is running`. Explicit model refresh reads `/api/tags`.
-- Magpie: default `127.0.0.1:3425`, recognize either a successful `/api/hello`
-  response with `name: "magpie"`, or its branded HTTP 401 JSON response from
-  `corsGuard`: `error.type` must be `authentication_error` and `error.message`
-  must carry the Magpie web/extension gateway-key prefix and Gateway-page
-  guidance. A bare 401, generic authentication error, HTML, or 403 is insufficient.
-  No authorization header or `/v1/models` request is sent during discovery.
-  This is a service fingerprint, not cryptographic identity: changes to Magpie's
-  error format may require an update; unknown responses produce no suggestion.
-- LM Studio: paused at the user's request on 2026-10-30. No automatic probes,
-  including custom-port probes, discovery shortcut or dedicated connection help.
-  Its known kind remains solely for compatibility with persisted metadata.
-- CC Switch: paused at the user's request on 2026-10-30. No automatic probes,
-  including custom-port probes, discovery shortcut or dedicated connection help.
-- CLIProxyAPI: default `127.0.0.1:8317`, identify the public `GET /` JSON with
-  `message: "CLI Proxy API Server"` and an endpoints array containing both
-  `POST /v1/chat/completions` and `GET /v1/models`. No management API is accessed;
-  generic JSON, HTML, and unauthenticated 401/403 responses do not establish identity.
-  Explicit model refresh uses `/v1/models` and the user's client API key when
-  authentication is enabled. The field distinguishes client keys from management
-  keys. New drafts use OpenAI-compatible Chat Completions. The terminal icon is
-  an original pictogram rather than an official logo.
-- LiteLLM: default `127.0.0.1:4000`, require the public `/health/liveliness`
-  JSON string `"I'm alive!"` together with the root Swagger document's exact
-  `LiteLLM API - Swagger UI` title and `SwaggerUIBundle` marker. Never use
-  `/health`, which may invoke upstream models. Disabled, moved or custom-branded
-  documentation cannot establish this fingerprint and remains a manual connection.
-- llama.cpp (`llama-server`): probe both `127.0.0.1:9931` (current default) and
-  `127.0.0.1:8080` (legacy default); distinct instances can both appear. An explicit
-  port override replaces both defaults. Require the public `/health` schema and
-  either `Server: llama.cpp`, the strict `/props` structure, or the public UI
-  manifest's llama name and exact description. Browser CORS normally hides the
-  Server header, so props/manifest are necessary fallbacks. Protected props do
-  not require entering a key during discovery: the default UI manifest is public.
-  Protected servers with UI disabled/older UI and no exposed identity cannot be
-  reliably identified in a browser and stay manual. A generic healthy response,
-  401, or the port alone is insufficient. Discovery never reads `/v1/models`.
-- LiteLLM and llama.cpp drafts use OpenAI-compatible Chat Completions. Explicit
-  refresh reads `/v1/models`; an optional user-entered key is sent only then.
-  Their icons are original pictograms. These probes identify running services;
-  they do not prove that a model is loaded or upstream inference is available.
-- Desktop: the main process makes direct requests. For Magpie it reads only the
-  port from `$XDG_CONFIG_HOME/magpie/settings.json` or
-  `~/.config/magpie/settings.json`. Missing or invalid settings fall back to 3425.
-- Web: browser requests are subject to CORS and local network permissions. An
-  inaccessible service produces no suggestion. Ollama can allow the website
-  through `OLLAMA_ORIGINS`. LM Studio/CC Switch must also allow the website's origin;
-  a successful desktop probe does not establish browser access. On mobile, localhost
-  refers to the phone. No backend proxy is used to inspect the web server's localhost.
+- Ollama: по умолчанию `localhost:11434`, распознайте точный текст `GET /`
+  `Ollama is running` Явное обновление модели читается `/api/tags`.
+- Magpie: по умолчанию `127.0.0.1:3425`, распознайте либо успешный `/api/hello`
+  ответ с `name: "magpie"` или его фирменный HTTP 401 JSON ответ с
+  `corsGuard`: `error.type` должен быть `authentication_error` и `error.message`
+  должен иметь префикс ключа шлюза Magpie web/extension и страницу шлюза
+  Голая ошибка 401, общая ошибка аутентификации HTML или 403 является недостаточной.
+  Заголовок авторизации или запрос `/v1/models` не отправляется во время обнаружения.
+  Это служебный отпечаток пальца, а не криптографическая идентификация: изменения в Magpie's
+  Формат ошибки может потребовать обновления; неизвестные ответы не дают никаких предложений.
+- LM Студия: остановлена по требованию пользователя на 2026-10-30. Никаких автоматических зондов,
+  В том числе пользовательские портовые зонды, ярлык обнаружения или специальная помощь в подключении.
+  Его известный вид остается исключительно для совместимости с сохраняющимися метаданными.
+- CC Переключатель: остановлен по запросу пользователя на 2026-10-30. Никаких автоматических зондов,
+  В том числе пользовательские портовые зонды, ярлык обнаружения или специальная помощь в подключении.
+- CLIProxyAPI: по умолчанию `127.0.0.1:8317`, идентифицируйте общественность `GET /` JSON с
+  `message: "CLI Proxy API Server"` и массив конечных точек, содержащий оба
+  `POST /v1/chat/completions` и `GET /v1/models`.Управление API недоступно;
+  Общие ответы JSON, HTML и неаутентифицированные ответы 401/403 не устанавливают личность.
+  Явное обновление модели использует `/v1/models` и ключ клиента пользователя API, когда
+  Включена аутентификация. Поле отличает ключи клиента от управления
+  ключи. Новые черновики используют OpenAI-совместимые Chat Completions.
+  оригинальная пиктограмма, а не официальный логотип.
+- LiteLLM: по умолчанию `127.0.0.1:4000`, требуется публика `/health/liveliness`
+  JSON строка `"I'm alive!"` вместе с точным корнем документа Swagger
+  `LiteLLM API - Swagger UI` заголовок и `SwaggerUIBundle` маркер
+  `/health`, которые могут вызывать восходящие модели. отключены, перемещены или фирменные
+  Документация не может установить этот отпечаток пальца и остается ручным соединением.
+- llama.cpp (`llama-server`): зонд `127.0.0.1:9931` (текущий по умолчанию) и
+  `127.0.0.1:8080` (устаревший дефолт); могут появляться разные экземпляры.
+  Переопределение порта заменяет оба дефолта. Требуйте общедоступную схему `/health` и
+  либо `Server: llama.cpp`, строгая структура `/props`, либо публика UI
+  Имя и точное описание манифеста. Браузер CORS обычно скрывает
+  Заголовок сервера, поэтому props/manifest являются необходимыми запасными частями.
+  Не требуется вводить ключ во время обнаружения: манифест по умолчанию UI является общедоступным.
+  Защищенные серверы с UI disabled/older UI и без раскрытой идентификации не могут быть
+  надежно идентифицируется в браузере и остается ручным.
+  401, или одного только порта недостаточно. Discovery никогда не читает `/v1/models`.
+- LiteLLM и llama.cpp черновики используют OpenAI-совместимые Chat Completions.
+  Обновление считывает `/v1/models`; необязательный введенный пользователем ключ отправляется только тогда.
+  Их значки - оригинальные пиктограммы. Эти зонды идентифицируют работающие службы;
+  Они не доказывают, что модель загружена или доступен вывод вверх по течению.
+- Настольный компьютер: основной процесс делает прямые запросы. Для Magpie он читает только
+  порта `$XDG_CONFIG_HOME/magpie/settings.json` или
+  `~/.config/magpie/settings.json`Отсутствующие или недействительные настройки возвращаются к 3425.
+- Веб: запросы браузера подчиняются CORS и разрешениям локальной сети.
+  Недоступная услуга не дает никаких предложений. Ollama может разрешить веб-сайт
+  `OLLAMA_ORIGINS`. LM Studio/CC Переключатель также должен разрешать происхождение веб-сайта;
+  Успешный десктопный зонд не устанавливает доступ к браузеру. На мобильном, localhost
+  Никакой бэкэнд-прокси не используется для проверки локального хоста веб-сервера.
 
-There is no port-range or LAN scan, background polling or inference request.
-Each HTTP service has a three-second deadline. Redirects are rejected and browser
-cookies omitted. Closing the manager or changing tabs aborts browser requests
-and ignores late results; desktop probes complete within their deadline.
+Нет сканирования портового диапазона или LAN, опроса фона или запроса вывода.
+Каждая услуга HTTP имеет трехсекундный срок. перенаправления отклоняются и браузер
+Закрытие менеджера или изменение вкладок прерывает запросы браузера
+и игнорирует поздние результаты; настольные зонды завершаются в срок.
 
-Ollama uses its existing adapter with no API key. Magpie has its own `magpie`
-provider metadata and reuses the OpenAI adapter transport with a user-entered gateway key;
-its ordinary local application identifier is not a valid browser credential.
-Magpie web drafts require a nonblank key before
-model refresh, connection testing or saving. Entering a key alone sends no request.
-The native desktop transport can still use unauthenticated loopback access.
-Both providers expose collapsed provider-specific help beneath API Key, including
-manual addition and editing. Magpie help defaults to the detected OS with Windows,
-macOS and Linux choices and copies a key-creation command; the app never executes it.
-Windows uses the default `%LOCALAPPDATA%/Programs/Magpie/magpie-cli.exe` path,
-while macOS/Linux use `magpie` on PATH. Custom installs must adjust the path.
-The text distinguishes a new key from retrieval of an existing key and explains
-that local browser access needs a gateway key and an allowed origin, not LAN sharing.
-Ollama help explains optional local credentials and `OLLAMA_ORIGINS` plus restart
-for additional page origins. Existing generic OpenAI-compatible configurations
-are not automatically reclassified; select Magpie to use its dedicated help.
-LM Studio uses the OpenAI-compatible adapter. CC Switch uses OpenAI-compatible
-Responses or Anthropic according to the discovered routing. No placeholder key
-is put into the editor or saved configuration. For unauthenticated loopback
-Anthropic proxies, the SDK explicitly omits authentication headers. Remote
-Anthropic connections retain their normal authentication requirement.
-Explicit catalog refresh preserves the provider's authentication header convention
-(`x-api-key` for Anthropic, Bearer for OpenAI-compatible services). Model IDs are
-preserved verbatim. Brand SVGs are bundled locally; their source
-and license notices are in `packages/ui/src/components/icons/THIRD_PARTY_NOTICES.txt`.
+Ollama Использует существующий адаптер без API У Магпи есть свой ключ. `magpie`
+метаданные провайдера и повторное использование адаптерного транспорта OpenAI с введенным пользователем шлюзовым ключом;
+его обычный идентификатор локального приложения не является действительным идентификатором браузера.
+Веб-проекты Magpie требуют незамысловатого ключа
+Обновление модели, тестирование соединения или сохранение. Ввод ключа сам по себе не отправляет запрос.
+Нативный настольный транспорт по-прежнему может использовать неаутентифицированный доступ к обратной связи.
+У обоих провайдеров под полем API Key открывается справка с пояснениями для выбранного сервиса:
+Добавление и редактирование вручную. Magpie помогает по умолчанию обнаруживать OS с Windows,
+macOS и Linux выбирает и копирует команду создания ключа; приложение никогда не выполняет ее.
+Windows использует путь по умолчанию `%LOCALAPPDATA%/Programs/Magpie/magpie-cli.exe`,
+в то время как macOS/Linux использовать `magpie` на PATH. Пользовательские установки должны регулировать путь.
+Текст отличает новый ключ от извлечения существующего ключа и объясняет:
+Для доступа к локальному браузеру требуется ключ шлюза и разрешенное происхождение, а не обмен LAN.
+Ollama поможет объяснить дополнительные локальные учетные данные и `OLLAMA_ORIGINS` плюс перезапуск
+Существующие общие OpenAI-совместимые конфигурации
+не реклассифицируются автоматически; выберите Magpie, чтобы использовать его специальную помощь.
+LM Студия использует OpenAI-совместимый адаптер. CC Коммутатор использует OpenAI-совместимый
+Ответы или Anthropic по обнаруженной маршрутизации.
+вставляется в редактор или сохраняется конфигурация для неаутентифицированного обратного цикла
+Anthropic proxies, SDK явно опускает заголовки аутентификации.
+Соединения Anthropic сохраняют свои обычные требования к аутентификации.
+Явное обновление каталога сохраняет конвенцию заголовка аутентификации провайдера
+(`x-api-key` для Anthropic, Bearer для OpenAI-совместимых сервисов). Модель IDs
+Бренд SVGs упакован локально; их источник
+Лицензионные уведомления находятся в `packages/ui/src/components/icons/THIRD_PARTY_NOTICES.txt`.
 
-## Chrome built-in AI
+## Chrome встроенный AI
 
-The same row checks `LanguageModel.availability()` in the current renderer/browser,
-independently of HTTP discovery. Available, downloadable and downloading states
-produce a shortcut, with short download status labels for the latter two. Missing
-or unavailable APIs produce no UI. Discovery never calls `create()` or downloads a
-model. Electron does not inherit capabilities from a separately installed Chrome.
+Та же строка проверяет `LanguageModel.availability()` в текущем renderer/browser,
+независимо от обнаружения HTTP. доступные, загружаемые и загружаемые состояния
+создать ярлык со статусом загрузки для последних двух.
+или недоступный APIs не производит UI. Discovery никогда не вызывает `create()` или не загружает
+Electron не наследует возможности отдельно установленного Chrome.
 
-The untouched disabled built-in configuration is hidden from the model list and
-reused when the shortcut is clicked. It is enabled in the draft only when already
-available; the existing editor handles explicit download/preparation. Nothing is
-persisted on click/cancel. Saving updates the same built-in ID and removes the hint.
-Any configured Chrome connection, including an explicitly disabled one, suppresses
-the hint. Existing enabled connections remain intact. Startup no longer silently
-auto-enables the default placeholder.
+Нетронутая встроенная конфигурация скрыта от модельного списка.
+Повторное использование при нажатии ярлыка. Он включается в черновик только тогда, когда уже
+Доступно; существующий редактор обрабатывает явное download/preparation.
+Сохранились на click/cancel. Сохранение обновлений на том же встроенном ID и удаляется подсказка.
+Любое сконфигурированное соединение Chrome, включая явно отключенное, подавляет
+Существующие включенные соединения остаются нетронутыми. Стартап больше не молчит
+автоматически включает заполнитель по умолчанию.
 
-## Validation
+## валидация
 
-- Core tests cover catalog validation, service identity, port validation,
-  authorization failures, timeouts, cancellation and duplicate catalog entries.
-- Desktop tests cover configuration lookup, invalid settings, loopback HTTP
-  responses and redirect rejection. The repository IPC check covers registration.
-- UI tests cover invisible initial/failure states, service icons, address-only
-  deduplication, browser/desktop dispatch, cancellation and late results, draft
-  prefill, explicit save, cancel and preservation of existing saved configurations.
+- Основные тесты охватывают валидацию каталога, идентификацию обслуживания, валидацию порта,
+  сбои авторизации, тайм-ауты, отмена и дублирование записей в каталоге.
+- Настольные тесты охватывают поиск конфигурации, недействительные настройки, обратную связь HTTP
+  Ответы и отказ от перенаправления.Репозиторий IPC проверяет регистрацию.
+- Тесты UI охватывают невидимые состояния initial/failure, значки обслуживания, только адрес
+  дедупликация, отправка browser/desktop, аннулирование и поздние результаты, проект
+  предварительное заполнение, явное сохранение, отмена и сохранение существующих сохраненных конфигураций.
 
-- Expanded browser acceptance used four isolated loopback HTTP fixtures and a
-  test-only Chrome capability shim. All five icons appeared together; LM Studio
-  prefilled its editor and cancelling added nothing; saving CC Switch with a
-  `localhost` alias and trailing slash removed its `127.0.0.1` suggestion; saving
-  Chrome reused one built-in connection and removed its shortcut. Unit tests also
-  cover download-required states and explicitly disabled Chrome configurations.
-  This is not packaged Electron acceptance, real Chrome model download or inference.
+- Расширенное принятие браузера использовало четыре изолированных фиксатора обратной связи HTTP и
+  только для тестирования Chrome возможности shim. Все пять значков появились вместе; LM Studio
+  предварительно заполнил свой редактор и ничего не добавил; сохраняя CC Переключатель
+  `localhost` псевдоним и следящий слэш удалили его предложение `127.0.0.1`; сохранение
+  Chrome повторно использовал одно встроенное соединение и удалил его ярлык.
+  охватывать состояния, требуемые для загрузки, и явно отключать конфигурации Chrome.
+  Это не упакованное принятие Electron, реальное загрузка модели Chrome или вывод.
 
-References: [Ollama FAQ](https://docs.ollama.com/faq),
-[Ollama root handler](https://github.com/ollama/ollama/blob/main/server/routes.go),
-[Magpie integration](https://usemagpie.ai/docs/integrate),
-[Magpie CORS guard](https://github.com/yetone/magpie/blob/main/internal/gateway/cors.go),
-[Magpie gateway keys](https://usemagpie.ai/docs/remote),
-[LM Studio native API](https://lmstudio.ai/docs/developer/rest/list),
-[LM Studio SDK identity probe](https://github.com/lmstudio-ai/lmstudio-js/blob/main/packages/lms-client/src/LMStudioClient.ts),
-[LM Studio legacy API](https://lmstudio.ai/docs/developer/rest/endpoints),
-[CC Switch proxy handlers](https://github.com/farion1231/cc-switch/blob/main/src-tauri/src/proxy/handlers.rs),
-[CLIProxyAPI root and authenticated routes](https://github.com/router-for-me/CLIProxyAPI/blob/main/internal/api/server_routes.go),
-[CLIProxyAPI port and client-key configuration](https://github.com/router-for-me/CLIProxyAPI/blob/main/config.example.yaml),
-[LiteLLM public liveness contract](https://docs.litellm.ai/docs/proxy/health),
-[LiteLLM Swagger title and routing](https://github.com/BerriAI/litellm/blob/main/litellm/proxy/proxy_server.py),
-[llama.cpp HTTP headers and public routes](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/server-http.cpp),
-[llama.cpp props schema](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/server-context.cpp),
-[llama.cpp public UI manifest](https://github.com/ggml-org/llama.cpp/blob/master/tools/ui/src/lib/constants/pwa.constants.ts),
-[Chrome built-in AI](https://developer.chrome.com/docs/ai/get-started).
+Ссылки: [Ollama FAQ](https://docs.ollama.com/faq),
+[Ollama обработчик корней](https://github.com/ollama/ollama/blob/main/server/routes.go),
+[Интеграция Magpie](https://usemagpie.ai/docs/integrate),
+[Magpie CORS guard](https://github.com/yetone/magpie/blob/main/internal/gateway/cors.go)
+[Ключи шлюза Magpie](https://usemagpie.ai/docs/remote),
+[LM Родная студия API](https://lmstudio.ai/docs/developer/rest/list)
+[LM Студия SDK идентификационный зонд](https://github.com/lmstudio-ai/lmstudio-js/blob/main/packages/lms-client/src/LMStudioClient.ts),
+[LM Наследие студии API](https://lmstudio.ai/docs/developer/rest/endpoints)
+[CC Переключатели прокси-серверов](https://github.com/farion1231/cc-switch/blob/main/src-tauri/src/proxy/handlers.rs),
+[CLIProxyAPI корневые и аутентифицированные маршруты](https://github.com/router-for-me/CLIProxyAPI/blob/main/internal/api/server_routes.go),
+[CLIProxyAPI конфигурация порта и ключа клиента](https://github.com/router-for-me/CLIProxyAPI/blob/main/config.example.yaml),
+[LiteLLM Общественный договор на проживание](https://docs.litellm.ai/docs/proxy/health),
+[LiteLLM Заголовок сваггера и маршрутизация](https://github.com/BerriAI/litellm/blob/main/litellm/proxy/proxy_server.py),
+[llama.cpp HTTP заголовки и общественные маршруты](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/server-http.cpp),
+[llama.cpp поддерживает схему](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/server-context.cpp),
+[llama.cpp public UI manifest](https://github.com/ggml-org/llama.cpp/blob/master/tools/ui/src/lib/constants/pwa.constants.ts)
+[Chrome встроенный AI](https://developer.chrome.com/docs/ai/get-started).
 
-## Actual local-service web verification (2026-10-29)
+## Фактическая веб-проверка локальных услуг (2026-10-29)
 
-The unmocked worktree web app was served at `http://127.0.0.1:18262` and tested
-in an isolated browser tab. No fixture services, capability shims, proxy or CORS
-bypass were enabled. Magpie was running at `127.0.0.1:3425`; direct read-only
-requests returned its identity and 10 real models. Ollama 11434, LM Studio 1234
-and CC Switch 15721 were not listening at the time of the check.
+Веб-приложение Worktree было представлено на `http://127.0.0.1:18262` и протестировано.
+в изолированной вкладке браузера. Никаких фиксирующих услуг, функций, прокси или CORS
+Магпи работал на `127.0.0.1:3425`; только для чтения
+Запросы вернули его идентичность и 10 реальных моделей. Ollama 11434, LM Studio 1234
+и CC Коммутатор 15721 не прослушивался во время проверки.
 
-The initial web check, before the CORS and discovery changes, did **not** pass for Magpie:
+Первоначальная веб-проверка перед CORS И перемены, и перемены, **не** Прохождение для Magpie:
 
-- Discovery: `/api/hello` returned HTTP 200 without `Access-Control-Allow-Origin`.
-  The browser reported `MissingAllowOriginHeader`, and no discovery chip appeared.
-- Connection: manually configured the same Magpie URL/application identifier and
-  the listed `deepseek/deepseek-flash` model in an unsaved draft, then clicked the
-  application's Test Connection button. The browser reported
-  `PreflightMissingAllowOriginHeader`; the UI showed `Connection test failed:
-  Connection error`. The direct OPTIONS check returned 404 without CORS headers.
-  This does not establish an upstream-model failure or successful inference.
-- The current browser showed no Chrome AI discovery chip; no Chrome download or
-  inference was attempted. Real Chrome Prompt API capability remains unverified.
+- Обнаружение: `/api/hello` возвращается HTTP 200 без `Access-Control-Allow-Origin`.
+  Браузер сообщил `MissingAllowOriginHeader`, и чип обнаружения не появился.
+- Подключение: вручную сконфигурирован тот же идентификатор Magpie URL/application и
+  Перечисленная модель `deepseek/deepseek-flash` в несохранённом черновике, затем щелкнула
+  Кнопка Test Connection приложения. Об этом сообщает браузер
+  `PreflightMissingAllowOriginHeader`; UI показал 'Испытание на соединение не удалось:
+  Прямая проверка OPTIONS возвращала 404 без заголовков CORS.
+  Это не приводит к провалу восходящей модели или успешному выводу.
+- Текущий браузер не показал чип обнаружения Chrome AI; нет загрузки Chrome или
+  Была предпринята попытка вывода. Реальная способность Chrome инструкции API остается непроверенной.
 
-The user stopped desktop UI testing; there is no completed desktop UI acceptance
-claim from this run. No service/browser security settings were changed during that initial check.
-Screenshot: `.codex-run/live-web-cors.jpg` (local ignored acceptance evidence).
+Пользователь остановил тестирование рабочего стола UI; нет завершенного принятия рабочего стола UI
+Во время этой первоначальной проверки не были изменены настройки безопасности service/browser.
+Скриншот: `.codex-run/live-web-cors.jpg` (местное игнорированное свидетельство о принятии).
 
-### Keyless discovery revision
+### Обновление Keyless discovery
 
-At the user's request, Magpie's origin allowlist now includes both `localhost`
-and `127.0.0.1` for web ports 18181 and 18262, preserving its existing entries.
-All four origins returned CORS preflight 204. The actual keyless `/api/hello`
-returned the branded 401 JSON response used by discovery.
+По запросу пользователя в список разрешений происхождения Magpie теперь включены оба `localhost`
+и `127.0.0.1` для веб-портов 18181 и 18262, сохраняющих свои существующие записи.
+Все четыре родословных вернулись CORS предполетный рейс 204, фактически без ключа `/api/hello`
+вернули фирменный ответ 401 JSON, используемый открытием.
 
-The revised web app was tested against the real running Magpie in isolated
-headless Chromium after the in-app browser tab failed to load. Browser CORS
-enforcement stayed enabled; no simulated service, proxy, response interception
-or Chrome capability shim was used. The discovery shortcut appeared from one
-unauthenticated `/api/hello` request, with no model-list request. Opening it
-left the key and model empty and disabled model refresh until a key was entered.
+Пересмотренное веб-приложение было протестировано против реального запуска Magpie в изоляции.
+безголовый Chromium после неудавшейся загрузки вкладки браузера в приложении. Браузер CORS
+обеспечение правоприменения остается включенным; нет симулированной службы, прокси-сервера, перехвата ответов
+или Chrome была использована возможность шима. Ярлык открытия появился из одного
+неаутентифицированный запрос `/api/hello`, без запроса списка моделей.
+оставил ключ и модель пустой и отключил обновление модели до тех пор, пока ключ не был введен.
 
-The complete real-service web flow passed:
+Полный веб-поток реального сервиса прошел:
 
-- Cancelling the empty draft added no connection and kept the shortcut available.
-- An invalid user-entered key produced a real `/v1/models` 401; no model was invented.
-- A temporary gateway key, restricted to `deepseek/deepseek-flash`, was entered
-  through the same API-key field. Clicking refresh returned the real model list
-  with HTTP 200. Entering the key itself triggered no request.
-- The editor's Test Connection sent `/v1/chat/completions` to the actual Magpie,
-  received HTTP 200, and displayed success.
-- Saving as `http://localhost:3425/v1/` removed the discovery shortcut for
-  `http://127.0.0.1:3425/v1`; the saved connection remained deduplicated after reload.
-- The isolated browser was closed and the temporary key removed. The gateway-key
-  IDs matched the original set afterwards; no existing keys were changed.
+- Отмена пустого проекта не добавила никакого соединения и сохранила ярлык доступным.
+- Недействительный введенный пользователем ключ произвел реальный `/v1/models` 401; модель не была изобретена.
+- Был введен временный ключ шлюза, ограниченный `deepseek/deepseek-flash`.
+  через то же поле API-key. Clicking refresh вернул реальный список моделей
+  с HTTP 200. Ввод самого ключа не вызвал запроса.
+- Редактор Test Connection отправил `/v1/chat/completions` самому Magpie.
+  Получил HTTP 200 и показал успех.
+- Экономия как `http://localhost:3425/v1/` удалила ярлык открытия для
+  `http://127.0.0.1:3425/v1`; сохраненное соединение оставалось дублированным после перезагрузки.
+- Изолированный браузер был закрыт, а временный ключ удален.
+  IDs соответствует исходному набору; никакие существующие ключи не были изменены.
 
-Evidence: `.codex-run/discovery-key-live-results.json`,
-`.codex-run/discovery-key-found.png`, `.codex-run/discovery-key-empty.png`, and
-`.codex-run/discovery-key-connected.png` (ignored local acceptance artifacts).
-Targeted validation: 34 core and 119 UI tests passed, core/UI type checks passed,
-changed UI source lint passed, and locale structures remained aligned.
-No desktop UI, Chrome model download or other local service inference was tested
-in this revision.
+Доказательства: `.codex-run/discovery-key-live-results.json`,
+`.codex-run/discovery-key-found.png`, `.codex-run/discovery-key-empty.png` и
+`.codex-run/discovery-key-connected.png` (недооцененные местные артефакты приемки).
+Целевая валидация: пройдено 34 основных и 119 тестов UI, пройдены проверки типа core/UI,
+Изменился UI исходный оттенок пройден, а локальные структуры остались выровненными.
+Не тестировался десктоп UI, Chrome загрузка модели или другой локальный вывод службы.
+в этом пересмотре.
 
-### Unified deferred catalogs (2026-10-29)
+### Единые отложенные каталоги (2026-10-29)
 
-Ollama, LM Studio and CC Switch now follow the same deferred-catalog workflow.
-Identity probes do not request model lists. Opening/cancelling the editor and
-entering a key send no catalog request. Explicit refresh retains native model
-filtering and CC Switch protocol selection, without static fallback models.
-Cancelled requests and results for changed addresses/keys/headers are ignored.
+Ollama, LM Studio и CC Switch теперь следуют тому же рабочему процессу с отложенным каталогом.
+Идентификационные зонды не запрашивают списки моделей. Opening/cancelling
+Ввод ключа не отправляет запрос каталога. Явное обновление сохраняет нативную модель
+фильтрация и выбор протокола коммутации CC без статических моделей резервного копирования.
+Отмененные запросы и результаты для измененного addresses/keys/headers игнорируются.
 
-Validation of this revision:
+Валидация этого пересмотра:
 
-- 66 core and 123 UI unit tests passed, covering identity, native catalogs,
-  user-provided headers/keys, auth failures, cancellation, empty drafts, protocol
-  selection, saving and address normalization. Core/UI type checks passed.
-- Isolated headless web protocol fixtures passed for Ollama, LM Studio with auth,
-  CC Switch Responses with auth, and CC Switch Anthropic without auth. All used
-  explicit catalog refresh and alias-based deduplication after saving. The
-  Anthropic fixture also verified a web connection request without fabricated
-  authentication headers. These fixtures are not real-service acceptance.
-- The actual running Magpie was tested again without response interception:
-  keyless identity, invalid-key 401, scoped model catalog 200, actual chat
-  completion 200, and deduplication through save/reload all passed. The temporary
-  scoped test key was revoked and the original key-ID list verified unchanged.
-- Ollama 11434, LM Studio 1234 and CC Switch 15721 were not listening locally;
-  real connections to those services were not claimed. No desktop UI was used.
+- 66 основных и 123 UI единичных тестов, охватывающих идентификационные данные, нативные каталоги;
+  Пользовательские headers/keys, сбои аута, отмена, пустые черновики, протокол
+  Выбор, сохранение и адресная нормализация. Core/UI Пройдены проверки типа.
+- Изолированные безголовые фиксаторы веб-протокола, переданные для Ollama, LM Studio с uth,
+  CC Коммутационные ответы с auth и CC Коммутатор Anthropic без auth.
+  явное обновление каталога и дедупликация на основе псевдонимов после сохранения.
+  Anthropic устройство также проверило запрос на подключение к Интернету без сфабрикованного
+  Заголовки аутентификации. Эти приспособления не принимаются в реальном сервисе.
+- Фактический запуск Magpie был протестирован снова без перехвата ответа:
+  Идентификация без ключа, недействительный ключ 401, расширенный каталог моделей 200, фактический чат
+  завершение 200, и дедупликация через save/reload все прошло.
+  Тестовый ключ был отозван, а первоначальный список ключей ID подтвержден без изменений.
+- Ollama 11434, LM Studio 1234 и CC Switch 15721 не слушали локально;
+  Реальных подключений к этим сервисам не было заявлено. Никакого рабочего стола UI не использовалось.
 
-Ignored local evidence: `.codex-run/discovery-unified-web-results.json` and
-`.codex-run/discovery-key-live-results.json`. The ordinary worktree preview is
-`http://127.0.0.1:18262`; fixture routes exist only inside the test browser.
+Игнорирование местных доказательств: `.codex-run/discovery-unified-web-results.json` и
+`.codex-run/discovery-key-live-results.json`.Обычный предварительный просмотр рабочего дерева
+`http://127.0.0.1:18262`; фиксирующие маршруты существуют только внутри тестового браузера.
 
-### CLIProxyAPI addition (2026-10-29)
+### Добавление CLIProxyAPI (2026-10-29)
 
-Added to the shared browser/main-process discovery registry with a bounded probe
-of port 8317 and public-root identity validation. The existing deferred-catalog,
-empty-draft and loopback-address deduplication rules apply unchanged.
+Добавлено в общий реестр обнаружения browser/main-process с ограниченным зондом
+порта 8317 и государственной идентификации. Существующий отложенный каталог
+Правила дедупликации с пустым рисунком и обратным адресом применяются без изменений.
 
-An isolated headless browser tested the actual running CLIProxyAPI on port 8317:
-public-root discovery succeeded with browser CORS enforcement, opening/cancelling
-sent no catalog request, and explicit unauthenticated catalog retrieval returned
-401 with the expected client-key prompt. No existing key was read or generated,
-no management API or configuration was changed, and authenticated real-service
-model retrieval/inference was not attempted without a user-provided key.
+Изолированный безголовый браузер протестировал фактическую работу CLIProxyAPI на порту 8317:
+Открытие публичного корня увенчалось успехом с применением браузера CORS, opening/cancelling
+не отправлял запрос каталога, а явное неаутентифицированное извлечение каталога вернулось;
+401 с ожидаемой инструкцией клиент-ключ. Существующий ключ не был прочитан или сгенерирован,
+не было изменено ни управление API, ни конфигурация, аутентификация реального сервиса;
+Модель retrieval/inference не использовалась без ключа, предоставленного пользователем.
 
-A separate browser protocol fixture verified key entry alone sends no request,
-explicit refresh loads the catalog, Chat Completions connection testing succeeds,
-and saving a localhost alias hides the 127.0.0.1 suggestion across reloads.
-This positive authenticated flow is simulated, not actual upstream inference.
-The targeted 62 core and 119 UI tests passed. Core build/declaration generation
-passed. Evidence: `.codex-run/cliproxyapi-web-results.json` and
-`.codex-run/cliproxyapi-live.png` (ignored local artifacts). No desktop UI testing.
+Отдельная фиксация протокола браузера, проверенная только входом ключа, не отправляет запрос.
+явное обновление загружает каталог, тестирование соединения Chat Completions успешно,
+и сохранение псевдонима localhost скрывает предложение 127.0.0.1 при перезагрузке.
+Этот положительный аутентифицированный поток моделируется, а не фактический вывод вверх по течению.
+Целевые 62 ядра и 119 UI Пройдены тесты. build/declaration поколение
+Доказательства: `.codex-run/cliproxyapi-web-results.json` и
+`.codex-run/cliproxyapi-live.png` (игнорированные локальные артефакты). Тестирование рабочего стола UI отсутствует.
 
-### LiteLLM and llama.cpp addition (2026-10-29)
+### LiteLLM и добавление llama.cpp (2026-10-29)
 
-Added LiteLLM 4000 and llama.cpp 9931/8080 to the shared registry. No actual
-LiteLLM or llama.cpp service was listening on those ports before validation.
-An isolated headless Chromium session exercised three temporary HTTP protocol
-fixtures with ordinary browser CORS enforcement and no response interception:
-LiteLLM with authentication, llama.cpp without authentication on 9931, and
-llama.cpp with authentication on 8080. The Server header was deliberately not
-CORS-exposed, proving props and the public manifest fallback work in the browser.
+Добавлено LiteLLM 4000 и llama.cpp 9931/8080 в общий реестр.
+Служба LiteLLM или llama.cpp прослушивала эти порты перед валидацией.
+Изолированный сеанс без головы Chromium выполнял три временных протокола HTTP
+фиксации с обычным браузером CORS правоприменение и отсутствие перехвата ответа:
+LiteLLM с аутентификацией, llama.cpp без аутентификации на 9931, и
+llama.cpp с аутентификацией на 8080. Заголовок сервера намеренно не был
+CORS-экспонированный, доказывающий реквизит и публичный манифест резервной работы в браузере.
 
-All three passed identity-only discovery, empty draft/cancel, explicit model
-refresh, optional-key or 401/key flows, simulated Chat Completions connection,
-and localhost/127.0.0.1 deduplication after saving and reloading. The distinct
-llama.cpp instances remained independently addable. The actual running
-CLIProxyAPI still appeared after reload. Fixtures were closed after testing.
-This does not establish real LiteLLM upstream inference or llama.cpp inference.
-No desktop UI or service configuration was changed.
+Все три пройденных идентификационных открытия, пустые draft/cancel, явная модель
+обновления, опционального ключа или потоков 401/key, имитируемое соединение Chat Completions;
+и localhost/127.0.0.1 дедупликация после сохранения и перезагрузки.
+Примеры llama.cpp оставались независимо добавляемыми.
+CLIProxyAPI все еще появлялся после перезагрузки. Изделия закрывались после тестирования.
+Это не устанавливает реального вывода LiteLLM выше по потоку или вывода llama.cpp.
+Не было изменено ни конфигурация рабочего стола UI, ни конфигурация сервиса.
 
-The 79 core and 121 UI targeted tests, core build/declarations and UI typecheck
-passed. Local ignored evidence: `.codex-run/lite-llama-web-results.json` and
-`.codex-run/lite-llama-web.png`. Docker Model Runner was explained only; it is
-not part of the discovery registry in this revision.
+79 ядер и 121 UI целевые тесты, ядро build/declarations и UI проверка типа
+Местные игнорированные доказательства: `.codex-run/lite-llama-web-results.json`
+`.codex-run/lite-llama-web.png`. Docker Модель Бегуна объясняется только; это
+не является частью реестра обнаружения в этом пересмотре.
 
-### Connection help review (2026-10-29)
+### Связь с помощью обзора (2026-10-29)
 
-Added collapsed connection help for LM Studio, CC Switch, CLIProxyAPI, LiteLLM
-and llama.cpp, alongside the existing Magpie and Ollama help. Each explains
-service startup, the appropriate client credential, model prerequisites and
-browser access constraints, with an official documentation link. All copy is
-available in Simplified Chinese, Traditional Chinese and English. Chrome's
-outdated three-language claim was removed; its text now distinguishes the
-app's English session defaults from version-dependent browser capabilities,
-and explains that the desktop app cannot borrow an installed Chrome's AI.
+Добавлена опрокидывающаяся поддержка соединения для LM Studio, CC Switch, CLIProxyAPI, LiteLLM
+и llama.cpp, наряду с существующими Magpie и Ollama помощь.
+запуск сервиса, соответствующие учетные данные клиента, модельные предпосылки и
+Ограничения доступа к браузеру, с официальной ссылкой на документацию.
+Доступен на упрощенном китайском, традиционном китайском и английском языках. Chrome
+Устаревшее трехъязыковое требование было удалено; его текст теперь отличает
+Английская сессия приложения по умолчанию из возможностей браузера, зависящих от версии,
+и объясняет, что настольное приложение не может заимствовать установленный Chrome AI.
 
-Discovered connections using shared protocol providers retain an optional
-`connectionConfig.localServiceKind` solely for help on subsequent edits. It is
-not inferred from names or ports, does not alter requests, and is cleared on
-provider changes. Existing generic connections without this marker continue
-to show generic help rather than guessing their service identity.
+Обнаруженные соединения с использованием общих провайдеров протоколов сохраняют опцию
+`connectionConfig.localServiceKind` исключительно для помощи в последующих правках.
+не выводится из имен или портов, не изменяет запросы и очищается
+Существующие общие соединения без этого маркера продолжаются
+Чтобы показать универсальную помощь, а не угадывать их служебную личность.
 
-The 120 targeted UI tests and UI typecheck passed. Tests cover persistence and
-reopening of the help identity, provider changes, invalid identities, and the
-existing address deduplication rules. Headless web checks used the actual
-running CLIProxyAPI for discovery/help and intercepted identity fixtures for
-the other four services. All five passed three-language rendering, collapsed
-initial state, documentation links and 390px layout checks. Opening help sent
-no model-catalog or inference requests. This verifies guidance display, not
-authenticated inference or those four services' actual CORS configuration.
-Evidence: `.codex-run/other-provider-help-web-results.json` and the matching
-`*-help-mobile.png` files (ignored). No native UI or service settings changed.
+Пройдено 120 целевых тестов UI и UI проверки типа.
+повторное открытие идентичности помощи, изменений поставщика, недействительных идентичностей и
+Существующие правила дедупликации адресов. Безголовые веб-проверки использовали фактические
+запускать CLIProxyAPI для discovery/help и перехватывать опознавательные знаки для
+Все пятеро прошли трехязычный рендеринг, рухнули
+начальное состояние, ссылки на документацию и проверки макета 390px.
+не требует ни каталога моделей, ни выводов. Это проверяет отображение руководства, а не
+аутентифицированный вывод или фактическая конфигурация этих четырех служб CORS.
+Доказательства: `.codex-run/other-provider-help-web-results.json` и сопоставление
+`*-help-mobile.png` файлы (игнорированы). Никаких нативных UI или настроек службы не изменено.
 
-### Real-service acceptance and quiet LM Studio attempt (2026-10-30)
+### Приемка в реальном сервисе и тихая попытка студий LM (2026-10-30)
 
-Real headless web acceptance passed for Magpie, CLIProxyAPI, LiteLLM, Ollama
-and llama.cpp. Each exercised identity-only discovery, explicit catalog retrieval,
-real inference, saving a connection with the alternate localhost/127.0.0.1 alias,
-and deduplication after reload. Catalog sizes were 10, 22, 1, 1 and 1 respectively.
-LiteLLM used real Magpie inference upstream. Ollama and llama.cpp used the actual
-SmolLM2-135M-Instruct GGUF on CPU; this establishes connectivity, not model quality
-or GPU performance. Ollama was also retested without an OLLAMA_ORIGINS override.
-The temporary Magpie key was revoked and existing key IDs were verified unchanged;
-private test credential copies were cleared. Evidence:
-`.codex-run/real-local-web-results.json` and matching screenshots (ignored).
+Реальное безголовое веб-принятие для Magpie, CLIProxyAPI, LiteLLM, Ollama
+и llama.cpp. Каждое осуществленное обнаружение только личности, явный поиск каталога,
+реальный вывод, сохраняющий связь с альтернативным псевдонимом localhost/127.0.0.1,
+Размеры каталогов составляли 10, 22, 1, 1 и 1 соответственно.
+LiteLLM используется реальный вывод Magpie вверх по течению. Ollama и llama.cpp используется фактический
+SmolLM2-135M-инструкция GGUF на CPU; это устанавливает связь, а не качество модели
+GPU производительность. Ollama также был перепроверен без переопределения OLLAMA_ORIGINS.
+Временный ключ Magpie был отозван, а существующий ключ IDs был проверен без изменений.
+Частные тестовые копии были расчищены.
+`.codex-run/real-local-web-results.json` и соответствующие скриншоты (игнорированы).
 
-Actual llama.cpp testing exposed an SDK constructor failure for empty credentials.
-Optional-key providers now use an internal SDK sentinel that is stripped from
-outgoing Authorization headers. The real-SDK authentication regression cases and
-existing OpenAI adapter tests passed (30 tests), as did core typecheck.
+Фактический тест llama.cpp выявил сбой конструктора SDK для пустых учетных данных.
+Поставщики опциональных ключей теперь используют внутренний датчик SDK, который удаляется из системы.
+Исходящие заголовки авторизации. Регрессионные случаи аутентификации real-SDK и
+Пройдены существующие тесты адаптера OpenAI (30 тестов), как и проверка ядра.
 
-LM Studio llmster 0.0.27-1 was installed and the test GGUF imported. Following a
-user report of disruptive windows, a bounded retry used a separate invisible
-Windows desktop and a kill-on-close process job, capped at 20% CPU and 1.5 GiB
-committed memory. The API started with CORS enabled and its native model catalog
-returned the imported model's actual key. Loading it with GPU off then failed in
-the previously installed CUDA runtime with Windows' "The paging file is too small
-for this operation to complete" error. This happened inside the resource-limited
-test; it does not establish the cause outside those limits. The attempt was
-stopped without relaxing limits or changing system paging settings. All job
-processes exited and ports 1234/18262 were verified closed. LM Studio web discovery,
-connection testing and real inference remain incomplete. Evidence:
-`.codex-run/services/lm-quiet-status.json` and `lm-quiet.log` (ignored).
+LM Студия llmster 0.0.27-1 была установлена и тест GGUF импортирован.
+пользовательский отчет о разрушительных окнах, ограниченная повторная запись использовала отдельное невидимое
+Windows рабочий стол и работа по закрытию процесса, ограниченная 20% CPU и 1.5 GiB
+API начинается с включенного CORS и его родного каталога моделей
+вернула фактический ключ импортируемой модели. Загрузка его GPU выключилась, а затем не удалась
+CUDA время выполнения с Windows" файл подкачки слишком мал
+чтобы эта операция была завершена ошибка. Это произошло внутри ограниченного ресурса.
+Это испытание, оно не устанавливает причину вне этих пределов.
+остановились без ослабления ограничений или изменения настроек системы подкачки.
+Вышли процессы и порты 1234/18262 были проверены закрытыми. LM Открытие веб-студии
+Тестирование соединения и реальный вывод остаются неполными.
+`.codex-run/services/lm-quiet-status.json` и `lm-quiet.log` (игнорировано).
 
-CC Switch is skipped at the user's request. The user reports Chrome built-in AI
-works in their real browser; the earlier isolated headless `unavailable` result
-does not contradict that and is not a machine-wide capability verdict.
+CC Переключатель пропускается по запросу пользователя. Пользователь сообщает Chrome встроенный AI
+работает в своем реальном браузере; ранее изолированный результат без головы `unavailable`
+Это не противоречит этому и не является вердиктом о возможностях всей машины.
 
-LM Studio discovery and its dedicated help were subsequently paused at the user's
-request. Both default and custom-port discovery omit it; UI results from older
-desktop bridges also hide it. Historical metadata/catalog compatibility remains.
-The 53 core discovery and 30 UI discovery/help tests passed, along with core and
-UI typechecks. No model services were started for these checks. CC Switch was
-subsequently paused as well, including probes, shortcut and three-language help.
-The enabled shortcuts now comprise only the five real-service-tested HTTP
-services and Chrome AI, which the user verified in their real browser.
+LM Открытие студии и ее помощь были впоследствии приостановлены у пользователя.
+Обнаружение как по умолчанию, так и на заказ порта опускает его; UI результаты от более старых
+Мосты рабочего стола также скрывают это. Историческая совместимость metadata/catalog остается.
+53 открытия ядра и 30 тестов UI discovery/help прошли вместе с ядром и ядром.
+UI Typechecks. No model services was started for these checks. CC Switch was
+Впоследствии также приостановился, включая зонды, ярлык и помощь на трех языках.
+Включенные ярлыки теперь включают только пять проверенных на реальном сервисе HTTP
+сервисы и Chrome AI, которые пользователь верифицировал в своем реальном браузере.
 
-### Pre-commit review (2026-10-30)
+### Предварительный обзор (2026-10-30 годы)
 
-Review fixed late catalog responses after the editor closes: closing the editor,
-leaving the model manager or unmounting it now cancels the local request and
-prevents stale options and notifications. The desktop bridge regression test was
-also updated for the paused services. The final targeted suite passed 301 tests:
-142 core adapter/discovery/catalog tests, 156 UI tests and 3 desktop bridge tests
-(no native application launched). Core CJS/ESM/declaration builds, UI typecheck,
-desktop JavaScript syntax checks and the existing web preview smoke test passed.
-The web model manager loaded without page errors and neither paused shortcut
-appeared. No model service was started for this review; local installation,
-credential and test-log artifacts remain ignored and are excluded from Git.
+Рецензия фиксирует поздние ответы каталога после закрытия редактора: закрытие редактора;
+оставив модель менеджера или отмонтировав его, теперь отменяется местный запрос и
+Предотвращает устаревшие опции и уведомления. Тест на регрессию настольного моста
+Окончательный целевой набор прошел 301 тест:
+142 теста ядра adapter/discovery/catalog, 156 тестов UI и 3 теста настольных мостов
+(не запущено нативное приложение). Core CJS/ESM/declaration builds, UI typecheck,
+Проверка синтаксиса рабочего стола JavaScript и существующий веб-тест предварительного просмотра прошли.
+Менеджер веб-модели загружался без ошибок страницы и ни один из них не приостанавливал ярлык
+Для этого обзора не было начато никакого модельного обслуживания; местная установка
+Артефакты учетных данных и протоколов испытаний остаются без внимания и исключаются из Git.

@@ -1,82 +1,82 @@
-# Model Connections
+# Подключения моделей
 
-Open **Model Connections** in the top toolbar to configure models for rewriting, testing, and generation. Start with **one text model**.
+Откройте **Подключения моделей** на верхней панели. Здесь настраивают модели для переработки промптов, проверки результатов и генерации. Для начала достаточно **одной текстовой модели**.
 
-| Tab | Purpose |
+| Вкладка | Назначение |
 | --- | --- |
-| **Text Models** | Prompt rewriting, text testing, and evaluation (required to start) |
-| **Image Models** | Generating images in Text-to-Image, Image-to-Image, and Multi-Image workspaces |
-| **Video Models** | Generating videos in the Video workspace |
-| **Function Defaults** | Default models for helper actions (Smart Variable Fill, Replicate, Style Learning) |
+| **Текстовые модели** | Правка промптов, проверка ответов и оценка. Для начала нужна хотя бы одна такая модель. |
+| **Модели изображений** | Генерация по тексту, исходному изображению или нескольким референсам. |
+| **Видеомодели** | Генерация видео в рабочей области видео. |
+| **Модели функций** | Модели по умолчанию для автозаполнения переменных, воссоздания изображения и изучения стиля. |
 
-**3-step setup**: Open **Text Models** → click **Add** (or use **Local Discovery / Subscription Connect**) → run **Test Connection** and save.
+**Три шага:** откройте **Текстовые модели** → нажмите **Добавить** (либо выберите обнаружение локальных сервисов или доступное для вашей платформы подключение подписки) → **Проверить подключение**, затем сохраните его.
 
 <!-- more -->
 
-## Before you start {#before-you-start}
+## Перед началом {#before-you-start}
 
-- **Online API providers**: Create an **API Key** in your provider's console (use the console shortcut next to the API Key field when available). Chat subscriptions and API billing are usually managed separately.
-- **Subscription & local models**: You can also connect a **ChatGPT Subscription**, enable **Chrome Built-in AI**, or auto-discover local services such as **Ollama, Magpie, CLIProxyAPI, LiteLLM, and llama.cpp**.
-- Never expose real API keys in screenshots or shared backups.
+- **Облачный API:** создайте **API-ключ (API Key)** в кабинете провайдера. Если рядом с полем API Key есть ссылка в кабинет, можно воспользоваться ей. Подписка на чат и оплата API обычно учитываются отдельно.
+- **Подписки и локальные модели:** в поддерживаемых версиях доступны подключение подписки ChatGPT, встроенный ИИ Chrome и обнаружение локальных сервисов **Ollama, Magpie, CLIProxyAPI, LiteLLM и llama.cpp**.
+- Не показывайте рабочие API-ключи на снимках экрана и не включайте их в резервные копии, которыми делитесь.
 
-## Connect your first text model {#first-text-model}
+## Подключите первую текстовую модель {#first-text-model}
 
-Using **DeepSeek** as an example (substitute any provider your account supports):
+Ниже — пример с **DeepSeek**. Выберите любого провайдера, к которому у вас есть доступ.
 
-1. Click **Model Connections** at the top, stay on **Text Models**, and click **Add**.
-2. Fill in the form with **Enabled** checked:
+1. Вверху нажмите **Подключения моделей**, откройте **Текстовые модели**, затем **Добавить**.
+2. Заполните форму и оставьте переключатель **Включено** активным:
 
-![Text model setup form with DeepSeek selected](../assets/images/product/2026-11/model-form.jpg)
+![Форма подключения текстовой модели с выбранным провайдером DeepSeek](../assets/images/product/2026-11/model-form.jpg)
 
-| Field | What to enter |
+| Поле | Что указать |
 | --- | --- |
-| Display Name | Any recognizable label, e.g. "My Text Model" |
-| Provider | Pick an official provider or **OpenAI Compatible (Custom)** |
-| API Key | The key created in your provider's console |
-| API URL | Keep the default for official providers; enter your endpoint for custom ones |
-| Select Model | Pick a model your account can call |
-| Advanced Parameters | Leave defaults for your first run |
+| Отображаемое имя | Любое понятное название, например «Моя текстовая модель». |
+| Провайдер | Встроенный провайдер или пользовательское подключение, совместимое с OpenAI. |
+| API-ключ (API Key) | Ключ из кабинета провайдера. |
+| Адрес API (API URL) | Для встроенного провайдера оставьте предложенный адрес; для пользовательского укажите свой. |
+| Выбор модели | Модель, доступная вашей учётной записи. |
+| Дополнительные параметры | Для первой проверки оставьте значения по умолчанию. |
 
-3. Click **Test Connection**, wait for confirmation, and click **Create**.
-4. Return to the workspace, pick it under **Optimization Model**, and follow [Quick Start](../user/quick-start.md#enter-prompt).
+3. Нажмите **Проверить подключение**. После подтверждения нажмите **Создать**.
+4. Вернитесь в рабочую область, выберите подключение в поле **Модель оптимизации** и продолжите по [краткому руководству](../user/quick-start.md#enter-prompt).
 
-## What the fields mean {#fields}
+## Значения полей {#fields}
 
-- **Display Name**: Local label only; does not change the remote model ID.
-- **Provider**: Selects the API adapter and default endpoint.
-- **API Key / API URL**: Stored locally in your current browser, desktop app, or extension.
-- **Select Model**: Default model for this connection. You can still switch models or tweak per-run parameters directly inside workspace dropdowns—see [Model Selection & Parameters](model-parameters.md).
+- **Отображаемое имя:** локальная подпись. Она не меняет идентификатор модели на стороне провайдера.
+- **Провайдер:** определяет адаптер API и адрес сервера по умолчанию.
+- **API-ключ и адрес (API Key / API URL):** хранятся локально в текущем браузере, настольном приложении или расширении.
+- **Выбор модели:** модель по умолчанию для подключения. Выбор и параметры отдельного запуска можно изменить в рабочей области; см. [параметры моделей](model-parameters.md).
 
-## How many models do you need? {#model-types}
+## Сколько моделей нужно подключить? {#model-types}
 
-| Goal | Minimum setup |
+| Цель | Минимальная конфигурация |
 | --- | --- |
-| Rewrite and test text prompts | 1 text model (shared for optimization and testing) |
-| Compare models or settings | Pick other models under the same connection, or add another provider |
-| Image prompt optimization + generation | 1 text model + 1 image model |
-| Video prompt optimization + generation | 1 text model + 1 video model |
-| Reference image replicate / style learning | Assign a vision-capable model under **Function Defaults** |
+| Улучшать текстовые промпты и проверять ответы | 1 текстовая модель для обеих операций. |
+| Сравнивать модели или настройки | Выберите другие модели того же подключения или добавьте ещё одного провайдера. |
+| Улучшать промпты и генерировать изображения | 1 текстовая модель и 1 модель изображений. |
+| Улучшать промпты и генерировать видео | 1 текстовая модель и 1 видеомодель. |
+| Воссоздавать изображение или изучать стиль референса | В **Моделях функций** выберите модель, которая умеет анализировать изображения. |
 
-## Other connection types {#other-providers}
+## Другие способы подключения {#other-providers}
 
-### Local models & auto-discovery {#local-model}
+### Локальные модели и автообнаружение {#local-model}
 
-- **Auto-discovery**: Use local discovery to detect running **Ollama** (`http://localhost:11434/v1`), **Magpie**, **CLIProxyAPI**, **LiteLLM**, or **llama.cpp** instances in one click.
-- **Custom OpenAI-compatible endpoints**: For LM Studio or other gateways, choose **OpenAI Compatible (Custom)** and enter the URL and model ID.
-- For local or LAN HTTP endpoints, use the [Desktop App](../deployment/desktop.md) (with built-in **Network / Proxy Settings** if needed) to avoid browser CORS blocks.
+- **Автообнаружение** находит запущенные экземпляры **Ollama** (`http://localhost:11434/v1`), **Magpie**, **CLIProxyAPI**, **LiteLLM** и **llama.cpp**.
+- **Собственный OpenAI-совместимый API:** для LM Studio и других шлюзов укажите тип пользовательского OpenAI-совместимого подключения, адрес и идентификатор модели.
+- Для локальных и сетевых HTTP-сервисов используйте [настольное приложение](../deployment/desktop.md): на него не распространяются ограничения браузера CORS, а при необходимости можно настроить сеть или прокси.
 
-### Subscriptions & Chrome Built-in AI
+### Подписки и встроенные модели Chrome
 
-- You can connect a **ChatGPT Subscription** or enable **Chrome Built-in AI** (on supported browsers) directly from Model Connections without managing an API key.
+- В зависимости от платформы в **Подключениях моделей** доступны подписка ChatGPT для настольного приложения или встроенный ИИ совместимого браузера Chrome. Для этих способов отдельный API-ключ не нужен.
 
-## Common setup problems {#setup-problems}
+## Частые проблемы настройки {#setup-problems}
 
-| Symptom | First check |
+| Признак | Что проверить в первую очередь |
 | --- | --- |
-| Model missing from dropdown | Confirm it was created, enabled, and added under the right tab (Text / Image / Video) |
-| `401` / auth failure | Verify the API key matches the provider, has no stray spaces, and has quota |
-| `404` / model not found | Check model access in your account and verify the API URL |
-| Browser network error or CORS | See [Connection Issues](../help/connection-issues.md) or use the Desktop app for local services |
-| Test passes, but runs fail | Check runtime quota, context limit, or desktop proxy settings |
+| Модели нет в списке | Подключение создано, включено и находится на нужной вкладке: текст, изображение или видео. |
+| Ошибка авторизации `401` | Ключ относится к выбранному провайдеру, не содержит лишних пробелов и имеет доступную квоту. |
+| Модель не найдена, `404` | Учётная запись имеет доступ к модели; адрес API указан правильно. |
+| Ошибка сети в браузере или CORS | См. [проблемы подключения](../help/connection-issues.md); для локальных сервисов используйте настольное приложение. |
+| Подключение проверено, но запрос не проходит | Проверьте квоту, лимит контекста и настройки прокси настольного приложения. |
 
-Model configs stay local to your device. Use [Data Management](data.md) to back up before switching devices.
+Конфигурации моделей хранятся на устройстве. Перед переходом на другое устройство сохраните резервную копию через [управление данными](data.md).

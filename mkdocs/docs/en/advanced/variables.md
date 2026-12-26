@@ -1,34 +1,34 @@
-# Variable Workspace
+# Рабочая область переменных
 
-Route: `/#/pro/variable`
+Маршрут: `/#/pro/variable`
 
-Turn prompts with a fixed structure and changing inputs into reusable `{{variable}}` templates, then test them repeatedly with different values on the right.
+Поверните инструкции с фиксированной структурой и изменяя входные данные в многоразовые шаблоны `{{variable}}`, а затем проверьте их повторно с разными значениями справа.
 
-**4-step workflow**:
+**4-ступенчатый рабочий процесс**:
 
-1. Write a prompt with `{{variables}}` on the left (or highlight text to extract a variable, or click **AI Extract Variables**).
-2. Click **Optimize** to refine the template structure and constraints.
-3. Fill shared variable values on the right (or click **Smart Fill** to generate realistic test data automatically).
-4. Click **Test All** to compare Original / Workspace / `vN` under identical inputs.
+1. Напишите инструкцию с `{{variables}}` слева (или выделите текст, чтобы извлечь переменную, или нажмите **AI Извлеките переменные**).
+2. Нажмите **Optimize**, чтобы уточнить структуру шаблона и ограничения.
+3. Заполните общие переменные значения справа (или нажмите **Smart Fill**, чтобы автоматически генерировать реалистичные тестовые данные).
+4. Нажмите **Проверить все**, чтобы сравнить исходное / рабочее пространство / `vN` под идентичными входами.
 
 <!-- more -->
 
-## Left vs. Right Side
+## Левая и правая панели
 
-- **Left (Template Editing)**: Improves prompt structure, variable placement, and rules. **Analyze** checks the template itself without reading right-side test values.
-- **Right (Live Variable Runs)**: Substitutes your shared variable values into each selected prompt version and runs real model outputs.
+- **Left (Template Editing)**: Улучшает структуру команд, размещение переменных и правила. **Анализ** проверяет сам шаблон без чтения значений теста правой стороны.
+- **Right (Live Variable Runs)**: Заменяет общие переменные значения в каждой выбранной версии инструкции и запускает реальные результаты модели.
 
-## Variable Scopes
+## Области видимости переменных
 
-| Scope | Where it applies | Common use |
+| Сфера применения | Где это применимо | Общее использование |
 | --- | --- | --- |
-| **Global Variables** | Shared across workspaces | Brand voice, glossaries, reusable snippets |
-| **Context Variables** | Current conversation context only | Local parameters in Context Workspace |
-| **Temporary Variables** | Active workspace / test panel | Quick test runs (**overrides global variables of the same name**) |
+| **Глобальные переменные** | Совместное использование рабочих пространств | Брендовый голос, глоссарии, многоразовые фрагменты |
+| **Контекстные переменные** | Современный контекст разговора | Локальные параметры в контекстном рабочем пространстве |
+| **Временные переменные** | Активное рабочее пространство / испытательная панель | Быстрые тестовые запуски (**перекрывает глобальные переменные с тем же названием**) |
 
-Protected system variables cannot be overwritten by user variables.
+Защищенные системные переменные не могут быть перезаписаны пользовательскими переменными.
 
-## Minimal Example
+## Простой пример
 
 **Template**:
 
@@ -36,13 +36,13 @@ Protected system variables cannot be overwritten by user variables.
 Act as a {{style}} copywriter and write a 40-word product blurb for {{product}}.
 ```
 
-**Right-side values**: `style=concise & technical`, `product=noise-canceling earbuds`.
+**Правые значения**: `style=concise & technical`, `product=noise-canceling earbuds`.
 
-Need realistic test sets quickly? See [Smart Variable Fill](../auxiliary/smart-fill.md).
+Нужны реалистичные наборы тестов быстро? См. [Smart Variable Fill](../auxiliary/smart-fill.md).
 
-## Related Pages
+## См. также
 
 - [Smart Variable Fill](../auxiliary/smart-fill.md)
 - [Context Workspace](context.md)
-- [Testing & Evaluation](../user/testing-evaluation.md)
-- [Data Management](../basic/data.md)
+- [Тестирование и оценка](../user/testing-evaluation.md)
+- [Управление данными](../basic/data.md)

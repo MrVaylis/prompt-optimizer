@@ -1,98 +1,98 @@
-# Prompt Optimizer - Privacy Policy
+# Prompt Optimizer: политика конфиденциальности
 
-*Last Updated: February 1, 2025*
+*Последнее обновление: 1 февраля 2025 года.*
 
-## Introduction
+## Введение
 
-Thank you for using the "Prompt Optimizer" Chrome extension (hereinafter referred to as "this extension"). This privacy policy explains how we collect, use, store, and protect your information. We highly value your privacy and are committed to protecting your personal data.
+Спасибо, что используете расширение Prompt Optimizer для Chrome (далее — «расширение»). В этом документе мы объясняем, как собираем, используем, храним и защищаем информацию. Мы уважаем вашу конфиденциальность и обязуемся защищать ваши персональные данные.
 
-**Important Note: This extension is a pure client-side application with no backend server. All data storage and management is performed locally in your browser. However, please note that the prompt optimization feature requires calling third-party AI service provider APIs.**
+**Расширение полностью работает на стороне клиента и не использует собственный сервер. Данные хранятся и обрабатываются локально в браузере. Для оптимизации промпта расширение обращается к API стороннего провайдера ИИ.**
 
-## Information We Collect
+## Какие данные мы собираем
 
-### Information We Do NOT Collect
+### Какие данные мы не собираем
 
-This extension does not collect, store, or transmit the following information:
-- Your personal identification information
-- Your browsing history
-- Content of websites you visit
-- Your location data
-- Your device information
-- Your prompt content or usage habits
+Расширение не собирает, не хранит и не передаёт в нашу систему:
+- сведения, позволяющие установить вашу личность;
+- историю посещений;
+- содержимое посещаемых сайтов;
+- данные о местоположении;
+- сведения об устройстве;
+- тексты ваших промптов и информацию о том, как вы пользуетесь расширением.
 
-As a pure client-side application, we do not operate any servers to collect or store your information.
+У нас нет серверов для сбора или хранения этих сведений: приложение работает на стороне клиента.
 
-### Information Stored Locally
+### Какие данные хранятся локально
 
-This extension only stores the following information on your local device:
-- API keys you provide (stored encrypted)
-- Your extension settings and preferences
-- Prompt optimization history (only when you enable the history feature)
+На вашем устройстве расширение хранит только:
+- предоставленные вами API-ключи (в зашифрованном виде);
+- настройки и предпочтения;
+- историю оптимизации промптов, если вы включили эту функцию.
 
-This information is stored entirely on your local device and is not transmitted to any of our servers. All data operations are processed within your browser, and we cannot access this information.
+Эти сведения остаются на устройстве и не передаются на наши серверы. Все операции с ними выполняются в браузере; у нас нет к ним доступа.
 
-## Data Transmission
+## Передача данных
 
-When you use this extension to optimize prompts, your prompt content is sent directly from your browser to the API of the AI service provider you have configured (such as OpenAI, Google Gemini, or DeepSeek). These transmissions:
+При оптимизации текст промпта отправляется из браузера непосредственно в API настроенного вами провайдера ИИ, например OpenAI, Google Gemini или DeepSeek. Такие запросы:
 
-1. Are authenticated using the API key you provide
-2. Are transmitted over HTTPS encrypted connections
-3. Are subject to the privacy policies and terms of the respective API service providers
-4. Do not pass through our servers or any intermediate servers
-5. Are initiated and processed entirely within your browser
+1. Авторизуются с помощью предоставленного вами API-ключа.
+2. Передаются по зашифрованному соединению HTTPS.
+3. Подпадают под политику конфиденциальности и условия соответствующего провайдера API.
+4. Не проходят через наши серверы или другие промежуточные серверы.
+5. Инициируются и обрабатываются самим расширением в браузере.
 
-**Important Notes:**
-- We have no servers to intercept, store, or process your API requests
-- All API requests are sent directly from your browser to the respective AI service provider, and responses are returned directly to your browser
-- Although this extension is a pure client-side application, the prompt optimization feature does require sending your prompt content to third-party AI service providers (such as OpenAI, Google, etc.)
-- These third-party service providers will process your data according to their respective privacy policies
+**Обратите внимание:**
+- У нас нет серверов для перехвата, хранения или обработки ваших API-запросов.
+- Браузер отправляет запрос провайдеру напрямую и получает ответ непосредственно от него.
+- Хотя расширение работает локально, для оптимизации промпта необходимо передать его текст стороннему провайдеру ИИ, например OpenAI или Google.
+- Сторонние провайдеры обрабатывают данные в соответствии со своими политиками конфиденциальности.
 
-## Third-Party Services
+## Сторонние сервисы
 
-This extension may use the following third-party services:
-- **OpenAI API**: When you choose to use OpenAI models
-- **Google Gemini API**: When you choose to use Gemini models
-- **DeepSeek API**: When you choose to use DeepSeek models
-- **Other Custom APIs**: When you configure custom API endpoints
+Расширение может обращаться к следующим сервисам:
+- **OpenAI API** — если вы выбрали модель OpenAI;
+- **Google Gemini API** — если вы выбрали модель Gemini;
+- **DeepSeek API** — если вы выбрали модель DeepSeek;
+- **другие API** — если вы указали собственный адрес для запросов.
 
-Please note that these third-party services have their own privacy policies and data handling practices. We recommend reviewing the privacy policies of these services to understand how they handle your data. Since this extension is a pure client-side application, your browser communicates directly with these services without going through any intermediate servers.
+У этих сервисов свои политики конфиденциальности и правила обработки данных. Рекомендуем ознакомиться с ними. Браузер соединяется с выбранным сервисом напрямую, без промежуточных серверов.
 
-## Data Security
+## Защита данных
 
-We take the following measures to protect your data:
-- Pure client-side architecture with no proprietary servers collecting data
-- All API keys are encrypted using browser secure storage mechanisms
-- All data transmissions are made directly over HTTPS encrypted connections
-- No personal data is stored on any external servers
-- All data management and storage is performed in your local browser
+Для защиты данных приняты следующие меры:
+- Расширение работает на стороне клиента, без собственных серверов для сбора данных.
+- API-ключи шифруются средствами защищённого хранилища браузера.
+- Данные передаются напрямую по зашифрованному соединению HTTPS.
+- Расширение не сохраняет персональные данные на внешних серверах.
+- Хранение данных и управление ими выполняются локально в браузере.
 
-## Clear Statement on Data Processing
+## Как обрабатываются данные
 
-To avoid any misunderstanding, we hereby clearly explain the data processing flow:
+Чтобы не возникало разночтений, ниже описан весь процесс:
 
-1. **Local Data Storage and Management**: All settings, configurations, and history are stored in your local browser
-2. **Prompt Optimization Process**:
-   - When you request prompt optimization, your prompt content is sent directly from your browser to the AI service provider you selected (such as OpenAI)
-   - These AI service providers process your prompt and return optimization results
-   - The entire process does not go through our servers
-   - Your prompt content and optimization results are subject to the privacy policies of the respective AI service providers
+1. **Локальное хранение и управление:** настройки, конфигурации и история хранятся в вашем браузере.
+2. **Оптимизация промпта:**
+   - При оптимизации браузер отправляет текст промпта напрямую выбранному вами провайдеру ИИ, например OpenAI.
+   - Провайдер обрабатывает запрос и возвращает результат.
+   - Наши серверы в этом не участвуют.
+   - На текст промпта и результат оптимизации распространяется политика конфиденциальности выбранного провайдера.
 
-## Children's Privacy
+## Конфиденциальность детей
 
-This extension is not intended for children under 13 years of age, and we do not knowingly collect personal information from children under 13. As a pure client-side application, this extension does not collect personal information from any users.
+Расширение не предназначено для детей младше 13 лет. Мы не собираем заведомо персональные данные детей младше 13 лет. Поскольку приложение полностью работает на стороне клиента, оно не собирает персональные данные пользователей любого возраста.
 
-## Policy Changes
+## Изменение политики
 
-We may update this privacy policy from time to time. When we make significant changes, we will notify you through extension updates and post the updated privacy policy on this page.
+Мы можем периодически обновлять политику конфиденциальности. О существенных изменениях мы уведомим через обновления расширения и опубликуем актуальную версию на этой странице.
 
-## Contact Us
+## Контакты
 
-If you have any questions or suggestions about this privacy policy, please contact us through:
+Вопросы и предложения по политике конфиденциальности можно направить сюда:
 - GitHub Issues: https://github.com/linshenkx/prompt-optimizer/issues
 
-## Consent
+## Согласие
 
-By installing and using this extension, you confirm that you have read and agree to the terms of this privacy policy. You also confirm that you understand this extension is a pure client-side application that operates without proprietary server involvement, all data storage and management is performed in your local browser, but the prompt optimization feature requires sending your prompt content to third-party AI service providers.
+Устанавливая и используя расширение, вы подтверждаете, что ознакомились с этой политикой и согласны с её условиями. Вы также подтверждаете, что понимаете: расширение работает в браузере без собственного сервера; настройки и история хранятся локально, но для оптимизации текст промпта отправляется сторонним провайдерам ИИ.
 
 ---
 

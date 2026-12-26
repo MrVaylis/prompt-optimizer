@@ -1,42 +1,42 @@
-# Prompt Garden
+# Библиотека промптов
 
-[Prompt Garden](https://garden.always200.com) is an optional library of curated prompts, examples, and reference media that you can bring directly into Prompt Optimizer using an **import code**.
+[instruction Garden](https://garden.always200.com) - это дополнительная библиотека кураторских инструкций, примеров и справочных носителей, которые можно вводить непосредственно в Prompt Optimizer с помощью кода **import**.
 
-**Two entry points in the app**:
+**Две точки входа в приложение**:
 
-- **Inspiration button** (top-right of the workspace prompt header): browse ideas or paste an import code directly into the current workspace.
-- **Favorites → Import → Prompt Garden** (top toolbar): paste an import code to either **Use Directly** or **Save to Favorites**.
+- **Кнопка вдохновения** (вверху справа от заголовка инструкции рабочего пространства): просмотрите идеи или вставьте код импорта непосредственно в текущее рабочее пространство.
+- **Любимые → Импорт → инструкция Garden** (верхняя панель инструментов): вставьте код импорта либо **Использовать напрямую**, либо **Сохранить для избранных**.
 
 <!-- more -->
 
-## Import Code Formats
+## Форматы кодов импорта
 
-| Format | Example | Behavior |
+| Формат | Пример | поведение |
 | --- | --- | --- |
-| Base code | `NB-001` | Imports the prompt with default variable values |
-| With example | `NB-001@ex-2` | Imports the prompt and fills variables/media from that specific example |
+| Базовый код | `NB-001` | Импорт инструкции с переменными значениями по умолчанию |
+| С примером | `NB-001@ex-2` | Импортирует инструкцию и заполняет variables/media из этого конкретного примера |
 
-## Use Directly vs. Save to Favorites
+## Использовать сразу или сохранить в избранное
 
-- **Use Directly**: Loads the prompt, variables, and media into the matching workspace for immediate testing. Existing content and test outputs in that workspace are cleared, while your model selections and layout stay intact.
-- **Save to Favorites**: Saves the prompt, variables, media assets, and source link to your favorites library. Re-importing the same code to favorites updates the existing entry automatically.
+- **Использовать напрямую**: Загружает инструкцию, переменные и носители в соответствующее рабочее пространство для немедленного тестирования. Существующий контент и результаты тестирования в этом рабочем пространстве очищаются, в то время как выбор модели и макет остаются нетронутыми.
+- **Сохранить для избранных**: Сохраняет инструкцию, переменные, медиа-активы и исходную ссылку на вашу любимую библиотеку. Переимпорт одного и того же кода в избранные автоматически обновляет существующую запись.
 
-## Automatic Workspace Matching
+## Автоматический выбор рабочей области
 
-| Prompt type | Target workspace |
+| Тип инструкции | Целевое рабочее пространство |
 | --- | --- |
-| User / System prompt | User Prompt / System Prompt Workspace |
-| Variable template | Variable Workspace |
-| Multi-message context | Context Workspace |
-| Text-to-image / Image-to-image | Text-to-Image / Image-to-Image Workspace |
+| Пользователь / Системная инструкция | Инструкция пользователя / System instruction Workspace |
+| Переменный шаблон | Рабочая область переменных |
+| Многосообщающий контекст | Рабочая область контекста |
+| Текст-изображение / Image-to-image | Text-to-Image / Image-to-Image Рабочее пространство |
 
-## Quick FAQ
+## Короткие ответы на частые вопросы
 
-- **Invalid import code**: Check for missing characters or typos in the `@example` suffix, and verify access to `garden.always200.com`.
-- **Is Prompt Garden required?**: No—it is purely optional. Writing prompts manually or importing local files works identically.
+- **Недействительный код импорта**: проверьте наличие недостающих символов или опечаток в суффиксе `@example` и проверьте доступ к `garden.always200.com`.
+- **Требуется ли инструкция Garden?**: Нет — это чисто необязательно. Написание инструкций вручную или импорт локальных файлов работает одинаково.
 
-## Related Pages
+## См. также
 
-- [Favorites & Import](favorites.md)
+- [Любимые и импортные](favorites.md)
 - [Smart Variable Fill](../auxiliary/smart-fill.md)
-- [Import from Prompt Library and Compare Models](../examples/image-prompt-garden-nb151.md)
+- [Импорт из библиотеки инструкций и сравнение моделей](../examples/image-prompt-garden-nb151.md)

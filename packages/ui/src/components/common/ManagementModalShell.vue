@@ -15,14 +15,19 @@
     @update:show="emit('update:show', $event)"
     @after-leave="emit('after-leave')"
   >
-    <template v-for="(_, name) in $slots" #[name]="slotProps">
+    <template #header-extra="slotProps">
+      <slot name="header-extra" v-bind="slotProps || {}" />
+      <span ref="closeLabelAnchor" hidden aria-hidden="true" />
+    </template>
+    <template v-for="name in forwardedSlots" #[name]="slotProps">
       <slot :name="name" v-bind="slotProps || {}" />
     </template>
   </AdaptiveModal>
 </template>
 
 <script setup lang="ts">
-import { computed, type CSSProperties } from 'vue'
+import { computed, ref, useSlots, watchPostEffect, type CSSProperties } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { CardProps } from 'naive-ui'
 import AdaptiveModal from './AdaptiveModal.vue'
 import { useWorkspaceLayout } from '../../composables/ui/useWorkspaceLayout'
@@ -68,6 +73,22 @@ const emit = defineEmits<{
 }>()
 
 const { isCompact } = useWorkspaceLayout()
+const { t } = useI18n()
+const slots = useSlots()
+const forwardedSlots = computed(() => Object.keys(slots).filter(name => name !== 'header-extra'))
+const closeLabelAnchor = ref<HTMLElement | null>(null)
+
+// Naive UI's BaseClose hardcodes aria-label="close" and exposes no label prop.
+// Localize the existing card control without replacing its keyboard behavior,
+// layout, or modal close handler.
+watchPostEffect(() => {
+  const name = t('common.close')
+  if (!props.show) return
+  closeLabelAnchor.value?.closest('.n-card-header')
+    ?.querySelector(':scope > .n-card-header__close')
+    ?.setAttribute('aria-label', name)
+})
+
 
 const resolvedAutoFocus = computed(() =>
   props.autoFocus !== undefined ? props.autoFocus : !isCompact.value,

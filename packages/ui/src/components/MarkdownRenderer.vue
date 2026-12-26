@@ -300,6 +300,12 @@ onBeforeUnmount(() => { resetCodeButtons(); disposed = true; generation++; clien
   white-space: pre-wrap;
 }
 
+.markdown-content .markdown-blank-gap {
+  display: block;
+  line-height: inherit;
+  margin: 0;
+}
+
 .markdown-content :is(ul, ol) {
   margin: var(--ui-space-2) 0;
   padding-left: 1.5em;

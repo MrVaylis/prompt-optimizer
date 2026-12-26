@@ -1,4 +1,4 @@
-import MarkdownIt, { type Env } from 'markdown-it'
+import MarkdownIt, { type Env, type Token } from 'markdown-it'
 import markdownItCjkFriendly from 'markdown-it-cjk-friendly'
 import hljs from 'highlight.js/lib/common'
 import { diffWords } from 'diff'
@@ -11,7 +11,7 @@ export type HtmlPreviewBlock = { id: number; html: string }
 export type MarkdownOutput = { kind: 'html'; html: string; nodes: number; previews?: HtmlPreviewBlock[] } | { kind: 'diff'; result: CompareResult; nodes: number } | { kind: 'source'; reason: string }
 const options = {
   // Generated HTML is an artifact, never host-page markup.
-  html: false, linkify: true, typographer: true,
+  html: false, linkify: true, typographer: false, breaks: true,
   highlight(source: string, language: string) {
     if (source.length > 20000 || !language || !hljs.getLanguage(language)) return ''
     try { return hljs.highlight(source, { language }).value } catch { return '' }
@@ -21,6 +21,60 @@ const options = {
 // ends in CJK punctuation and runs into the next word stays literal without this.
 const parser = new MarkdownIt(options).use(markdownItCjkFriendly)
 const previewParser = new MarkdownIt({ ...options, html: true }).use(markdownItCjkFriendly)
+
+// Emit one semantic line break without a second literal newline. Paragraphs
+// already use pre-wrap, while tight list items and table cells normally collapse
+// raw newline characters; both contexts should show exactly one visible break.
+for (const instance of [parser, previewParser]) {
+  const lineBreak = (_tokens: Token[], _index: number, renderOptions: typeof instance.options) =>
+    renderOptions.xhtmlOut ? '<br />' : '<br>'
+  instance.renderer.rules.softbreak = lineBreak
+  instance.renderer.rules.hardbreak = lineBreak
+}
+
+/** Preserve additional source blank lines between complete top-level Markdown
+ * blocks. Normal paragraph separation already represents one blank line. Never
+ * inject whitespace inside a list, a table, a fence or a standalone HTML artifact.
+ */
+function renderWithSourceGaps(instance: typeof parser, tokens: Token[], content: string, env: Env): string {
+  const lines = content.replace(/\r\n?/gu, '\n').split('\n')
+  // split() includes a terminal empty element for a final line ending, not an
+  // additional blank source line.
+  if (lines.at(-1) === '') lines.pop()
+  const blankBefore = (line: number) => {
+    let count = 0
+    for (let at = line - 1; at >= 0 && /^[ \t]*$/u.test(lines[at] ?? ''); at--) count++
+    return count
+  }
+  const spacer = (count: number) => count > 0
+    ? '<div class="markdown-blank-gap" aria-hidden="true">' + '<br>'.repeat(count) + '</div>\n'
+    : ''
+  let output = ''
+  let segment = 0
+  let lastBlock: Token | undefined
+  for (let index = 0; index < tokens.length; index++) {
+    const token = tokens[index]!
+    if (token.level !== 0 || !token.map || token.nesting < 0) continue
+    const extra = blankBefore(token.map[0]) - (lastBlock ? 1 : 0)
+    if (extra > 0) {
+      output += instance.renderer.render(tokens.slice(segment, index), instance.options, env)
+      output += spacer(extra)
+      segment = index
+    }
+    lastBlock = token
+  }
+  output += instance.renderer.render(tokens.slice(segment), instance.options, env)
+  if (lastBlock) {
+    // Whitespace within an unterminated fence, an indented code block or an
+    // HTML artifact is part of that block, not a trailing visual gap.
+    const trailing = blankBefore(lines.length)
+    const outside = ['fence', 'code_block', 'html_block'].includes(lastBlock.type)
+      ? Math.min(trailing, Math.max(0, lines.length - (lastBlock.map?.[1] ?? lines.length)))
+      : trailing
+    output += spacer(Math.max(0, outside - 1))
+  }
+  return output
+}
 type PreviewEnvironment = { previews: HtmlPreviewBlock[]; lines: string[] }
 function isPreviewEnvironment(env: Env | undefined): env is PreviewEnvironment {
   return !!env && Array.isArray(env.lines) && Array.isArray(env.previews)
@@ -79,11 +133,11 @@ export function prepareMarkdownOutput(content: string, previewHtml = false): Mar
     // Preserve whole documents and bare HTML fragments, including their head,
     // scripts and blank lines. Mixed Markdown continues through the token stream.
     html = candidate === content.trim() && (fullDocument || standaloneElement || tokens.every(token => token.type === 'html_block'))
-      ? previewSlot(content, env) : previewParser.renderer.render(tokens, previewParser.options, env)
+      ? previewSlot(content, env) : renderWithSourceGaps(previewParser, tokens, content, env)
     if (env.previews.length > MARKDOWN_PREVIEW_BUDGET) return { kind: 'source', reason: 'previews' }
     const outsideHtml = content.length - env.previews.reduce((sum, preview) => sum + preview.html.length, 0)
     if (outsideHtml > MARKDOWN_SOURCE_BUDGET) return { kind: 'source', reason: 'size' }
-  } else html = parser.render(content)
+  } else html = renderWithSourceGaps(parser, parser.parse(content, env), content, env)
   if (html.length > MARKDOWN_HTML_BUDGET) return { kind: 'source', reason: 'size' }
   const nodes = (html.match(/</g)?.length ?? 0) * 2
   return nodes > MARKDOWN_NODE_BUDGET ? { kind: 'source', reason: 'nodes' }

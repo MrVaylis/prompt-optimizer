@@ -76,11 +76,12 @@ import { EditorState, Compartment, Prec } from "@codemirror/state";
 import { history, historyKeymap, defaultKeymap, indentWithTab } from "@codemirror/commands";
 import { foldGutter, foldKeymap, indentOnInput, bracketMatching, defaultHighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { closeBrackets, completionKeymap, completionStatus } from "@codemirror/autocomplete";
-import { highlightSelectionMatches, searchKeymap } from "@codemirror/search";
+import { highlightSelectionMatches, searchKeymap, searchPanelOpen, closeSearchPanel, openSearchPanel } from "@codemirror/search";
 import { lintKeymap } from "@codemirror/lint";
 
 import { NPopover, NButton, useThemeVars } from "naive-ui";
 import { useI18n } from "vue-i18n";
+import { editorPhrases } from "../../i18n/editor-phrases";
 import { useToast } from "../../composables/ui/useToast";
 import { isSubmitShortcut } from "../../utils/keyboard-shortcuts";
 import { useVariableDetection } from "./useVariableDetection";
@@ -175,7 +176,7 @@ interface Emits {
 
 const emit = defineEmits<Emits>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const message = useToast();
 const themeVars = useThemeVars();
 const completionColorVars = computed(() => ({
@@ -236,6 +237,7 @@ const handleClear = () => {
 
 // 防止“外部 props 同步 -> CodeMirror dispatch -> updateListener emit -> 再同步”的回路
 const isSyncingFromModel = ref(false);
+const phrasesCompartment = new Compartment();
 
 // 创建 Compartment 用于动态更新扩展
 const autocompletionCompartment = new Compartment();
@@ -598,6 +600,7 @@ onMounted(() => {
         doc: props.modelValue,
         extensions: [
             highlightSpecialChars(),
+            phrasesCompartment.of(EditorState.phrases.of(editorPhrases(locale.value))),
             history(),
             foldGutter(),
             drawSelection(),
@@ -776,6 +779,14 @@ watch(
         }
     },
 );
+
+watch(locale, value => {
+    if (!editorView) return;
+    const wasOpen = searchPanelOpen(editorView.state);
+    if (wasOpen) closeSearchPanel(editorView);
+    editorView.dispatch({ effects: phrasesCompartment.reconfigure(EditorState.phrases.of(editorPhrases(value))) });
+    if (wasOpen) openSearchPanel(editorView);
+});
 
 // 监听变量列表与多语言变化,动态更新扩展
 watch(

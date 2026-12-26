@@ -1,3 +1,5 @@
+import { weightedAssessment } from '../../utils/version-assessment'
+import type { QualityReviewProgress } from '../../composables/prompt/professionalQualityReview'
 import { restoreTestVariantMetadata, type TestVariantResult } from '../../utils/output-document'
 /**
  * Basic-User Session Store
@@ -10,7 +12,7 @@ import { defineStore } from 'pinia'
 import { readSessionSnapshot, createSessionSnapshotWriter, runSessionWrite, type SessionWritePermit } from './sessionPersistence'
 import { ref } from 'vue'
 import { getPiniaServices } from '../../plugins/pinia'
-import { TEMPLATE_SELECTION_KEYS, type PromptAssetBinding, type PromptSessionOrigin } from '@prompt-optimizer/core'
+import { hashText, type VersionAssessment, TEMPLATE_SELECTION_KEYS, type PromptAssetBinding, type PromptSessionOrigin } from '@prompt-optimizer/core'
 import { coerceTestPanelVersionValue } from '../../utils/testPanelVersion'
 import { createSessionAssetBindingState } from './sessionAssetBinding'
 import {
@@ -82,6 +84,8 @@ export interface BasicUserSessionState {
   testVariantLastRunFingerprint: TestVariantLastRunFingerprint
 
   // 评估结果（分类型持久化，用于重启恢复）
+  draftAssessments?: VersionAssessment[]
+  qualityJournal?: { origin: string; chain: string; progress: QualityReviewProgress }
   evaluationResults: PersistedEvaluationResults
   compareSnapshotRoles: PersistedCompareSnapshotRoles<TestVariantId>
   compareSnapshotRoleSignatures: PersistedCompareSnapshotRoleSignatures<TestVariantId>
@@ -192,6 +196,8 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
   })
 
   // 评估结果
+  const draftAssessments = ref<VersionAssessment[]>([])
+  const qualityJournal = ref<BasicUserSessionState['qualityJournal']>()
   const evaluationResults = ref<PersistedEvaluationResults>(createDefaultEvaluationResults())
   const compareSnapshotRoles = ref<PersistedCompareSnapshotRoles<TestVariantId>>(
     createDefaultCompareSnapshotRoles<TestVariantId>()
@@ -321,6 +327,8 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
     testContent.value = defaultState.testContent
     testVariantResults.value = defaultState.testVariantResults
     testVariantLastRunFingerprint.value = defaultState.testVariantLastRunFingerprint
+    draftAssessments.value = []
+    qualityJournal.value = undefined
     evaluationResults.value = defaultState.evaluationResults
     compareSnapshotRoles.value = defaultState.compareSnapshotRoles
     compareSnapshotRoleSignatures.value = defaultState.compareSnapshotRoleSignatures
@@ -418,6 +426,8 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
     testVariants.value = defaultState.testVariants
     testVariantResults.value = defaultState.testVariantResults
     testVariantLastRunFingerprint.value = defaultState.testVariantLastRunFingerprint
+    draftAssessments.value = []
+    qualityJournal.value = undefined
     evaluationResults.value = defaultState.evaluationResults
     compareSnapshotRoles.value = defaultState.compareSnapshotRoles
     compareSnapshotRoleSignatures.value = defaultState.compareSnapshotRoleSignatures
@@ -458,6 +468,8 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
         testVariants: testVariants.value,
         testVariantResults: testVariantResults.value,
         testVariantLastRunFingerprint: testVariantLastRunFingerprint.value,
+        qualityJournal: qualityJournal.value,
+        draftAssessments: draftAssessments.value,
         evaluationResults: evaluationResults.value,
         compareSnapshotRoles: compareSnapshotRoles.value,
         compareSnapshotRoleSignatures: compareSnapshotRoleSignatures.value,
@@ -502,6 +514,29 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
           typeof saved === 'string'
             ? (JSON.parse(saved) as BasicUserSessionState)
             : (saved as BasicUserSessionState)
+        draftAssessments.value = (Array.isArray(parsed.draftAssessments) ? parsed.draftAssessments : []).filter(v =>
+          v?.versionId === 'draft:' + parsed.versionId && v.originHash === hashText(parsed.prompt) && v.contentHash === hashText(parsed.optimizedPrompt) &&
+          (v.result?.type === 'prompt-only' || v.result?.type === 'prompt-iterate')).slice(-2)
+        const journal = parsed.qualityJournal
+        if (journal?.progress && Array.isArray(journal.progress.steps)) {
+          const interrupted = ['evaluating', 'patching'].includes(journal.progress.status)
+          if (interrupted && journal.chain === parsed.chainId && journal.origin === hashText(parsed.prompt) &&
+              journal.progress.steps.at(-1)?.versionId === parsed.versionId && journal.progress.bestVersionId) {
+            try {
+              const chain = await $services.historyManager.getChain(parsed.chainId)
+              const current = chain.versions.find(v => v.id === parsed.versionId)
+              const best = chain.versions.find(v => v.id === journal.progress.bestVersionId)
+              if (best && current?.optimizedPrompt === parsed.optimizedPrompt && best.originalPrompt === parsed.prompt &&
+                  weightedAssessment(best)?.result.score.overall === journal.progress.bestScore) {
+                parsed.versionId = best.id; parsed.optimizedPrompt = best.optimizedPrompt; parsed.reasoning = ''
+              }
+            } catch { /* Missing/deleted history must not replace the user's draft. */ }
+          }
+          qualityJournal.value = { ...journal, progress: { ...journal.progress,
+            score: interrupted ? journal.progress.bestScore ?? null : journal.progress.score,
+            status: interrupted ? 'cancelled' : journal.progress.status,
+            steps: journal.progress.steps.map(row => row.status === 'pending' ? { ...row, status: 'cancelled' } : row) } }
+        } else qualityJournal.value = undefined
         prompt.value = parsed.prompt
         optimizedPrompt.value = parsed.optimizedPrompt
         reasoning.value = parsed.reasoning
@@ -641,6 +676,8 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
     testVariants,
     testVariantResults,
     testVariantLastRunFingerprint,
+    qualityJournal,
+    draftAssessments,
     evaluationResults,
     compareSnapshotRoles,
     compareSnapshotRoleSignatures,

@@ -242,6 +242,120 @@ test.describe('Basic User professional quality review with an isolated synthetic
     fixture.assertComplete()
   })
 
+  test('extended mode uses targeted diagnosis then a full rewrite, assessing each new exact snapshot', async ({ page }) => {
+    const original = 'Prepare a study checklist.'
+    const texts = ['List the reading.', 'List the reading in order.', 'List the ordered reading with completion criteria.']
+    const first = { ...JSON.parse(assessment([71,71,71,71,71], 100)), improvements: ['Clarify order'] }
+    const plan: Reply[] = [
+      { stage: 'optimize', evidence: original, response: texts[0] },
+      { stage: 'evaluate', evidence: texts[0], evaluationTarget: texts[0], response: JSON.stringify(first) },
+      { stage: 'optimize', evidence: 'Clarify order', response: texts[1] },
+      { stage: 'evaluate', evidence: texts[1], evaluationTarget: texts[1], response: assessment([83,83,83,83,83], 100) },
+      { stage: 'optimize', evidence: texts[1], response: texts[2] },
+      { stage: 'evaluate', evidence: texts[2], evaluationTarget: texts[2], response: assessment([93,93,93,93,93], 1) },
+    ]
+    const fixture = await installFixture(page, plan)
+    await prepare(page)
+    await selectTemplate(page, professional90)
+    await page.getByTestId('basic-user-extended-review').check()
+    await optimize(page, original)
+    await expect(page.getByTestId('basic-user-quality-review')).toContainText('Цель достигнута: 93/100', { timeout: 25000 })
+    await expectOutput(page, texts[2])
+    await expect(page.getByTestId('quality-score-timeline')).toContainText('Целевая доработка')
+    await expect(page.getByTestId('quality-score-timeline')).toContainText('Переработка по диагностике')
+    fixture.assertComplete()
+  })
+
+  test('restores the measured best after a regression through History → Use and reload without another call', async ({ page }) => {
+    const versions = ['First note.', 'Second note.', 'Third note.']
+    const original = 'Prepare a short field note.'
+    const plan: Reply[] = [{ stage: 'optimize', evidence: original, response: versions[0] }]
+    for (const [i, score] of [85, 88, 82].entries()) {
+      plan.push({ stage: 'evaluate', evidence: versions[i], evaluationTarget: versions[i],
+        response: assessment([score,score,score,score,score], 100, i < 2 ? [patch(versions[i], versions[i + 1])] : []) })
+    }
+    const fixture = await installFixture(page, plan)
+    await prepare(page)
+    await selectTemplate(page, professional90)
+    await optimize(page, original)
+    await expect(page.getByTestId('basic-user-quality-review')).toContainText('88/100 · цель 90 не достигнута')
+    await expectOutput(page, versions[1])
+    const timeline = page.getByTestId('quality-score-timeline')
+    await expect(timeline.locator('li')).toHaveCount(3)
+    await expect(timeline.locator('li').last()).toContainText('82/100')
+    await expect(timeline.locator('li').last()).toContainText('88')
+    const badge = getWorkspace(page, mode).getByTestId('score-badge-prompt-only').getByTestId('score-value')
+    await expect(badge).toHaveText('88')
+    await page.getByTestId('prompt-panel-version-tag-v3').click()
+    await expect(badge).toHaveText('82')
+    await page.getByTestId('header-modal-actions').getByRole('button', { name: /История/ }).click()
+    const card = page.locator('.history-record').filter({ hasText: versions[1] })
+    await expect(card.getByTestId('history-version-rating')).toContainText('Overall: 88/100')
+    await expect(card.getByTestId('history-version-rating')).toContainText('Лучшая')
+    await card.getByRole('button', { name: 'Использовать' }).click()
+    await expectOutput(page, versions[1])
+    await expect(badge).toHaveText('88')
+    await page.reload()
+    await expectOutput(page, versions[1])
+    await expect(badge).toHaveText('88')
+    await expect(timeline.locator('li')).toHaveCount(3)
+    await page.getByTestId('basic-user-output').locator('textarea:visible').fill('Edited draft')
+    await expect(badge).toHaveCount(0)
+    fixture.assertComplete()
+  })
+
+  test('reload during an unscored candidate restores the exact best version without restarting the provider', async ({ page }) => {
+    const original = 'Prepare a workshop description.', first = 'List activities.', next = 'List activities and deliverables.'
+    const delayed = deferred()
+    const fixture = await installFixture(page, [
+      { stage: 'optimize', evidence: original, response: first },
+      { stage: 'evaluate', evidence: first, response: assessment([87,87,87,87,87], 99, [patch(first,next)]) },
+      { stage: 'evaluate', evidence: next, response: assessment([99,99,99,99,99], 1), gate: delayed.promise },
+    ])
+    try {
+      await prepare(page); await selectTemplate(page, professional90); await optimize(page, original)
+      await expect.poll(() => fixture.requests.length).toBe(3)
+      await expect(page.getByTestId('quality-score-timeline').locator('li')).toHaveCount(2)
+      await page.reload()
+      const badge = getWorkspace(page, mode).getByTestId('score-badge-prompt-only').getByTestId('score-value')
+      await expect(badge).toHaveText('87')
+      await expectOutput(page, first)
+      await expect(page.getByTestId('basic-user-quality-review')).toContainText('87/100')
+      await expect(page.getByTestId('basic-user-cancel-review')).toHaveCount(0)
+      delayed.release()
+      fixture.assertComplete()
+    } finally { delayed.release() }
+  })
+
+  test('workspace copy passes the exact raw current Markdown to the browser in render, source and diff', async ({ page, context }) => {
+    const source = '\r\n# Selected version\r\n\r\n| key | value |\r\n| --- | --- |\r\n| A | B |\r\n\r\n~~~js\r\nx()\r\n~~~\r\n  '
+    await installFixture(page, [])
+    await prepare(page)
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.evaluate(raw => {
+      const session = (document.querySelector('#app') as any).__vue_app__.config.globalProperties.$pinia._s.get('basicUserSession')
+      session.updatePrompt('Different original text')
+      session.updateOptimizedResult({ optimizedPrompt: raw, reasoning: '', chainId: '', versionId: '' })
+      const write = navigator.clipboard.writeText.bind(navigator.clipboard)
+      Object.defineProperty(navigator.clipboard, 'writeText', { value: (text: string) => {
+        (window as any).__rawClipboard = text
+        return write(text)
+      } })
+    }, source)
+    const out = page.getByTestId('basic-user-output')
+    for (const label of ['Предпросмотр', 'Исходный текст', 'Сравнить']) {
+      const view = label === 'Предпросмотр' ? out.getByTestId('output-view-preview') : label === 'Исходный текст'
+        ? out.getByTestId('basic-user-output-view-source') : out.getByRole('button', { name: 'Сравнить', exact: true })
+      await view.click()
+      await page.evaluate(() => { (window as any).__rawClipboard = '' })
+      const copy = out.getByTestId('basic-user-output-copy-action')
+      await copy.focus()
+      await copy.press('Enter')
+      await expect.poll(() => page.evaluate(() => (window as any).__rawClipboard)).toBe(source)
+      await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(source)
+    }
+  })
+
   test('ordinary Professional with fresh default auto-analysis evaluates the exact new output only once', async ({ page }) => {
     const original = 'Опиши новый школьный плакат.'
     const output = 'Составь краткое описание школьного плаката.\n- Укажи тему и две детали.'

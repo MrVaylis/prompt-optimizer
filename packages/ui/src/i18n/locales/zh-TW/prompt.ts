@@ -1,5 +1,15 @@
 const messages = {
   "qualityReview": {
+    "unrated": "未評分",
+    "best": "最佳",
+    "modelScore": "模型原始分數",
+    "sort": "按總分排序",
+    "extended": "擴展 90+ 搜尋",
+    "extendedHint": "最多 {calls} 次模型操作，包括最佳化及評分。僅確認實測分數。",
+    "targetInstruction": "只套用指定改進，保留目標、Markdown、程式碼、佔位符和報告原文。僅回覆提示詞。",
+    "rewriteInstruction": "依診斷改寫但不執行任務，保留原意、Markdown、程式碼、佔位符和報告原文。僅回覆提示詞。",
+    "method": {"professional": "專業最佳化", "patch": "精確替換", "targeted": "定向改進", "rewrite": "診斷改寫"},
+    "step": {"pending": "評估中", "scored": "已評分", "failed": "評估失敗", "cancelled": "已中斷"},
     "optimizing": "正在最佳化提示詞…",
     "autoAnalyzing": "正在自動分析新文字…",
     "cancel": "取消",

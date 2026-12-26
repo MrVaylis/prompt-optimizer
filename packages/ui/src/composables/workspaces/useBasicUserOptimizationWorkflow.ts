@@ -27,12 +27,55 @@ export function useBasicUserOptimizationWorkflow({ logic, evaluation, services, 
   const toast = useToast()
   const preference = useAutoAnalyzePreference(services)
   const qualityBudget = ref(PROFESSIONAL_DEFAULT_EVALUATIONS)
+  const extended = ref(false)
   const optimizationReview = useBasicOptimizationReview({
     input: logic.prompt,
     output: logic.optimizedPrompt,
     version: logic.currentVersionId,
     templateId: logic.selectedTemplateId,
     qualityBudget,
+    extended,
+    prepare: async (text, method, current, sourceVersionId) => {
+      const currentVersion = logic.currentVersions.value.find(v => v.id === logic.currentVersionId.value)
+      if (currentVersion?.optimizedPrompt === text) return null
+      const history = services.value?.historyManager
+      const chainId = logic.currentChainId.value
+      if (!history || !chainId || !current()) throw new Error('Missing history chain')
+      const chain = await history.addIteration({ chainId, previousId: sourceVersionId || currentVersion?.id, originalPrompt: logic.prompt.value,
+        optimizedPrompt: text, modelKey: method === 'patch' ? '' : logic.selectedOptimizeModelKey.value,
+        templateId: method === 'patch' ? '' : (logic.selectedIterateTemplateId.value || ''),
+        iterationNote: t('qualityReview.method.' + method), metadata: { functionMode: 'basic', optimizationMode: 'user', qualityMethod: method, sourceVersionId } })
+      if (!current()) return null
+      return () => {
+        logic.currentVersions.value = chain.versions
+        logic.handleSwitchVersion(chain.currentRecord)
+        window.dispatchEvent(new CustomEvent('prompt-optimizer:history-refresh'))
+      }
+    },
+    selectBest: id => {
+      const version = logic.currentVersions.value.find(v => v.id === id)
+      if (version) logic.handleSwitchVersion(version)
+    },
+    revise: async (text, result, method, suggestion, signal) => {
+      const service = services.value?.promptService
+      if (!service || !logic.selectedIterateTemplateId.value) throw new Error('Iteration template unavailable')
+      let revised = '', complete = false
+      const request = t(method === 'targeted' ? 'qualityReview.targetInstruction' : 'qualityReview.rewriteInstruction') +
+        '\n' + [suggestion, ...(method === 'rewrite' ? result.improvements : [])].filter(Boolean).join('\n')
+      await service.iteratePromptStream(logic.prompt.value, text, request, logic.selectedOptimizeModelKey.value, {
+        signal, onToken: token => { if (!signal.aborted) revised += token },
+        onComplete: () => { complete = true }, onError: error => { throw error },
+      }, logic.selectedIterateTemplateId.value)
+      if (!signal.aborted && !complete) throw new Error('Incomplete revision stream')
+      return signal.aborted ? null : revised
+    },
+    applyRevision: (before, after) => {
+      if (logic.optimizedPrompt.value !== before) return false
+      promptPanelRef.value?.recordTextReplacement?.(before, after)
+      logic.optimizedPrompt.value = after
+      logic.optimizedReasoning.value = ''
+      return true
+    },
     optimize: logic.handleOptimize,
     cancelOptimize: logic.cancelOptimize,
     clearAnalysis: () => {
@@ -97,7 +140,7 @@ export function useBasicUserOptimizationWorkflow({ logic, evaluation, services, 
     logic.handleIterate(payload)
   }
   return {
-    qualityBudget, optimizationReview, optimizationReviewMessage, handleOptimizeSafely,
+    extended, qualityBudget, optimizationReview, optimizationReviewMessage, handleOptimizeSafely,
     handleSwitchVersionSafely, handleSwitchToV0Safely, handleIterate,
   }
 }

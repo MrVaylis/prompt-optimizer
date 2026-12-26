@@ -87,6 +87,49 @@ describe('Professional 90+ exact bounded review', () => {
     expect(apply).not.toHaveBeenCalled()
   })
 
+  it('journals every exact candidate and returns the best observed version on regression or failure', async () => {
+    const evaluate = vi.fn().mockResolvedValueOnce(response(85, [patch('A', 'B')]))
+      .mockResolvedValueOnce(response(72, [patch('B', 'C')])).mockRejectedValueOnce(new Error('unavailable'))
+    const updates: Array<number | null | undefined> = []
+    const result = await runProfessionalQualityReview({ initialText: 'A', evaluate, apply: () => true,
+      prepare: async text => 'id-' + text, isCurrent: () => true,
+      onProgress: p => { if (p.status === 'evaluating') updates.push(p.steps?.at(-1)?.score) } })
+    expect(updates).toEqual([null, null, null])
+    expect(result).toMatchObject({ status: 'failed', bestVersionId: 'id-A', score: 85,
+      steps: [{ score: 85 }, { previous: 85, score: 72, best: 85 }, { previous: 72, score: null, status: 'failed' }] })
+  })
+
+  it('tries targeted and full revisions without scoring no-ops, repeated candidates or damaged placeholders', async () => {
+    const evaluate = vi.fn(async (text: string) => text.includes('Final') ? response(92) : {
+      ...response(74), improvements: ['Clarify the result', 'Preserve the placeholder'] })
+    const revise = vi.fn(async (text: string, _r: EvaluationResponse, method: string, note: string) =>
+      method === 'rewrite' ? text.replace('Draft', 'Final') : note.startsWith('Preserve') ? text.replace('{{x}}', 'x') : text)
+    const result = await runProfessionalQualityReview({ initialText: 'Draft {{x}}', evaluate, revise,
+      maxEvaluations: 4, apply: () => true, applyRevision: () => true, isCurrent: () => true })
+    expect(evaluate.mock.calls.flat()).toEqual(['Draft {{x}}', 'Final {{x}}'])
+    expect(revise.mock.calls.map(c => c[2])).toEqual(['targeted', 'targeted', 'rewrite'])
+    expect(result).toMatchObject({ status: 'achieved', score: 92, calls: 6, maxCalls: 8 })
+  })
+
+  it('extended fallback branches from an earlier best candidate and preserves its real parent and score', async () => {
+    const evaluate = vi.fn(async (text: string) => text === 'A' ? { ...response(89,[patch('A','B')]), improvements:['Clarify'] } :
+      text === 'B' ? response(70) : response(80))
+    const result = await runProfessionalQualityReview({ initialText:'A', maxEvaluations:3, evaluate,
+      prepare: async (text, _m, source) => { if(text === 'C') expect(source).toBe('id-A'); return 'id-'+text },
+      revise: async () => 'C', apply:()=>true, applyRevision:()=>true, isCurrent:()=>true })
+    expect(result).toMatchObject({ status:'limit', bestVersionId:'id-A', score:89,
+      steps:[{score:89},{previous:89,score:70},{previous:89,score:80}] })
+  })
+
+  it('reserves an evaluation call before a targeted revision and enforces the combined budget', async () => {
+    const revise = vi.fn(async (text: string) => text + '!')
+    const evaluate = vi.fn(async () => ({ ...response(81), improvements: ['Clarify success'] }))
+    const result = await runProfessionalQualityReview({ initialText: 'A', maxEvaluations: 2, evaluate, revise,
+      apply: () => true, applyRevision: () => true, isCurrent: () => true })
+    expect(result).toMatchObject({ status: 'limit', evaluations: 2, calls: 4, maxCalls: 4 })
+    expect(result.steps?.map(s => s.method)).toEqual(['professional', 'targeted'])
+  })
+
   it('does not apply anything from a late completion after cancellation', async () => {
     let current = true
     let finish!: (value: EvaluationResponse) => void

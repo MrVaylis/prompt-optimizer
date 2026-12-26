@@ -55,7 +55,7 @@
                     >
                         <template #input-extra>
                             <QualityReviewBudget v-if="selectedTemplateIdModel === PROFESSIONAL_90_TEMPLATE_ID"
-                              v-model="qualityBudget" :disabled="optimizationReview.busy.value" />
+                              v-model="qualityBudget" v-model:extended="extended" :disabled="optimizationReview.busy.value" />
                         </template>
                         <!-- 模型选择 -->
 
@@ -109,11 +109,13 @@
                         </template>
                     </InputPanelUI>
                 </CollapsibleSourceCard>
-
+                <ParallelProfessional ref="parallelProfessionalRef" :origin="promptModel" :default-model="selectedOptimizeModelKeyModel" :options="modelSelection.textModelOptions.value"
+                  :blocked="unwrappedLogicProps.isOptimizing || unwrappedLogicProps.isIterating || optimizationReview.busy.value"
+                  @focus-model="modelSelection.refreshTextModels" @config="handleOpenModelManager" @apply="handleSwitchVersionSafely" />
                 </template>
                 <template #workspace>
-                <QualityReviewStatus v-if="optimizationReview.busy.value || optimizationReview.qualityProgress.value"
-                  :busy="optimizationReview.busy.value" :message="optimizationReviewMessage" @cancel="optimizationReview.cancel()" />
+                <QualityReviewStatus v-if="optimizationReview.busy.value || visibleReview"
+                  :busy="optimizationReview.busy.value" :message="visibleReviewMessage" :progress="visibleReview" @cancel="optimizationReview.cancel()" />
                 <!-- 优化工作区 -->
                 <TestSourceLinkedCard class="compact-result-card"
                     :style="{ flex: 1, minHeight: '200px', overflow: 'hidden' }"
@@ -124,6 +126,7 @@
                 >
                     <PromptPanelUI
                         :mobile-layout="isCompact"
+                        show-unrated :evaluation-type-override="evaluation.state['prompt-only'].result && !evaluation.state['prompt-iterate'].result ? 'prompt-only' : undefined"
                         :enable-evaluation="!isCompact && !optimizationReview.busy.value"
                         test-id="basic-user"
                         ref="promptPanelRef"
@@ -484,9 +487,6 @@ const {
 } = useWorkspacePresentation('user')
 
 /**
- * BasicUserWorkspace - Basic 模式 User 子模式工作区
- *
- * 职责：
  * - 直接使用 useBasicUserSession 作为状态源
  * - 使用 useBasicWorkspaceLogic 处理业务逻辑
  * - 使用 useWorkspaceModelSelection 管理模型选择
@@ -514,6 +514,9 @@ import { hasTestVariantOutput, quickModelSetupDismissed } from '../../composable
 import QuickModelSetupCard from '../common/QuickModelSetupCard.vue'
 import { useWorkspaceTemplateSelection } from '../../composables/workspaces/useWorkspaceTemplateSelection'
 import { useEvaluationHandler } from '../../composables/prompt/useEvaluationHandler'
+import ParallelProfessional from './ParallelProfessional.vue'
+import { useQualityJournal } from '../../composables/workspaces/useQualityJournal'
+import { versionAssessments } from '../../composables/workspaces/useVersionAssessments'
 import { useBasicUserOptimizationWorkflow } from '../../composables/workspaces/useBasicUserOptimizationWorkflow'
 import QualityReviewBudget from './QualityReviewBudget.vue'
 import QualityReviewStatus from './QualityReviewStatus.vue'
@@ -598,6 +601,7 @@ const logic = useBasicWorkspaceLogic({
 
 // 模型选择
 const modelSelection = useWorkspaceModelSelection(services, session)
+const parallelProfessionalRef = ref<{ isUpdateBusy: () => boolean } | null>(null)
 const inputPanelRef = ref<{ focusInput?: () => void } | null>(null)
 const showQuickModelSetup = computed(
     () =>
@@ -1238,7 +1242,10 @@ const compareDisabledReason = computed(() => {
   return ''
 })
 
+const versionRatings = versionAssessments({ id: toRef(session, 'versionId'), origin: logic.prompt,
+  text: logic.optimizedPrompt, versions: logic.currentVersions, services, drafts: toRef(session, 'draftAssessments'), persistDraft: session.saveSession })
 const evaluationHandler = useEvaluationHandler({
+  captureAssessment: versionRatings.capture,
   services,
   analysisOptimizedPrompt: computed(() => logic.optimizedPrompt.value || ''),
   resultTargets: resultEvaluationTargets,
@@ -1258,6 +1265,7 @@ const evaluationHandler = useEvaluationHandler({
 })
 
 // 提供评估上下文
+versionRatings.bind(evaluationHandler.evaluation)
 provideEvaluation(evaluationHandler.evaluation)
 
 // 评估状态
@@ -1353,11 +1361,11 @@ const ensureCompareEvaluationReady = (): boolean => {
 
 // ==================== 事件处理 ====================
 
-const { qualityBudget, optimizationReview, optimizationReviewMessage, handleOptimizeSafely,
+const { extended, qualityBudget, optimizationReview, optimizationReviewMessage, handleOptimizeSafely,
   handleSwitchVersionSafely, handleSwitchToV0Safely, handleIterate } = useBasicUserOptimizationWorkflow({
   logic, evaluation, services, isCompact, promptPanelRef, saveWorkspace: () => session.saveSession(),
 })
-// 评估
+const { visibleReview, visibleReviewMessage } = useQualityJournal(session, logic.prompt, optimizationReview, optimizationReviewMessage)
 const {
   handleEvaluateResult, handleResultEvaluateWithFeedbackEvent,
   handleEvaluate, handleEvaluateWithFeedback,
@@ -1454,13 +1462,14 @@ const handleClearContent = () => {
   handleClearEvaluation()
 }
 
-// 保存本地编辑
 const handleSaveLocalEdit = async (payload: { note?: string }) => {
+  const previous = session.versionId, text = logic.optimizedPrompt.value
   await logic.handleSaveLocalEdit({
-    optimizedPrompt: logic.optimizedPrompt.value || '',
+    optimizedPrompt: text,
     note: payload.note,
     source: 'manual',
   })
+  if (session.versionId !== previous) await versionRatings.promoteDraft(previous, text)
 }
 
 // 保存收藏（从顶层 App 注入）
@@ -1524,21 +1533,13 @@ onUnmounted(() => {
   }
 })
 
-const refreshTextModelsHandler = async () => {
-  await modelSelection.refreshTextModels()
-}
-
+const refreshTextModelsHandler = modelSelection.refreshTextModels
 const refreshTemplatesHandler = async () => {
   await templateSelection.refreshOptimizeTemplates()
   await templateSelection.refreshIterateTemplates()
-  await nextTick()
-  promptPanelRef.value?.refreshIterateTemplateSelect?.()
+  await refreshIterateSelectHandler()
 }
-
-const refreshIterateSelectHandler = async () => {
-  await nextTick()
-  promptPanelRef.value?.refreshIterateTemplateSelect?.()
-}
+const refreshIterateSelectHandler = async () => { await nextTick(); promptPanelRef.value?.refreshIterateTemplateSelect?.() }
 
 // chainId 变化时加载版本
 watch(() => session.chainId, async (newChainId) => {
@@ -1552,7 +1553,7 @@ watch(() => session.chainId, async (newChainId) => {
 })
 
 defineExpose({
-  isUpdateBusy: () => logic.isOptimizing.value || logic.isIterating.value || isAnyVariantRunning.value || evaluation.isAnyEvaluating.value || optimizationReview.busy.value,
+  isUpdateBusy: () => logic.isOptimizing.value || logic.isIterating.value || isAnyVariantRunning.value || evaluation.isAnyEvaluating.value || optimizationReview.busy.value || !!parallelProfessionalRef.value?.isUpdateBusy(),
   promptPanelRef,
   openIterateDialog: (initialContent?: string) => {
     promptPanelRef.value?.openIterateDialog?.(initialContent)

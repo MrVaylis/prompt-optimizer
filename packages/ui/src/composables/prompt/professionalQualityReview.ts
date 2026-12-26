@@ -10,7 +10,23 @@ export const normalizeQualityBudget = (value?: number): number =>
     ? Math.max(1, Math.min(PROFESSIONAL_MAX_EVALUATIONS, value))
     : PROFESSIONAL_DEFAULT_EVALUATIONS
 export type QualityReviewStatus = 'evaluating' | 'patching' | 'achieved' | 'exhausted' | 'limit' | 'cancelled' | 'failed'
+export type QualityMethod = 'professional' | 'patch' | 'targeted' | 'rewrite'
+export interface QualityStep {
+  index: number
+  method: QualityMethod
+  versionId?: string
+  previous: number | null
+  score: number | null
+  best: number | null
+  time: number
+  status: 'pending' | 'scored' | 'failed' | 'cancelled'
+}
 export interface QualityReviewProgress {
+  steps?: QualityStep[]
+  bestVersionId?: string
+  bestScore?: number | null
+  calls?: number
+  maxCalls?: number
   status: QualityReviewStatus
   score: number | null
   evaluations: number
@@ -22,6 +38,9 @@ interface QualityReviewOptions {
   initialText: string
   maxEvaluations?: number
   evaluate: (text: string) => Promise<EvaluationResponse | null>
+  prepare?: (text: string, method: QualityMethod, sourceVersionId?: string) => Promise<string | undefined>
+  revise?: (text: string, result: EvaluationResponse, method: 'targeted' | 'rewrite', suggestion: string) => Promise<string | null>
+  applyRevision?: (before: string, after: string) => boolean
   apply: (before: string, after: string, operation: PatchOperation) => boolean
   isCurrent: () => boolean
   onProgress?: (progress: QualityReviewProgress) => void
@@ -76,48 +95,98 @@ export async function runProfessionalQualityReview(options: QualityReviewOptions
   let applied = 0
   const seen = new Set([hashText(text)])
   const used = new Set<string>()
+  const steps: QualityStep[] = []
+  type Rated = { text: string; result: EvaluationResponse; id?: string }
+  const candidates: Rated[] = []
+  let best: Rated | undefined
+  let sourceVersionId: string | undefined, sourceScore: number | null = null
+  let method: QualityMethod = 'professional'
+  let calls = 1 // The initial Professional optimization is already complete.
+  const maxCalls = 1 + maxEvaluations + (options.revise ? maxEvaluations - 1 : 0)
   const publish = (status: QualityReviewStatus): QualityReviewProgress => {
-    const progress = { status, score, evaluations, maxEvaluations, applied }
+    const step = steps.at(-1)
+    if (step?.status === 'pending' && (status === 'cancelled' || status === 'failed')) step.status = status
+    const terminal = ['achieved', 'limit', 'exhausted', 'cancelled', 'failed'].includes(status)
+    const progress = { status, score: terminal ? best?.result.score.overall ?? null : score,
+      evaluations, maxEvaluations, applied, calls, maxCalls,
+      bestScore: best?.result.score.overall ?? null, bestVersionId: best?.id,
+      steps: steps.map(row => ({ ...row })) }
     onProgress?.(progress)
     return progress
   }
-
-  while (evaluations < maxEvaluations) {
+  while (evaluations < maxEvaluations && calls < maxCalls) {
     if (!isCurrent()) return publish('cancelled')
+    const step: QualityStep = { index: evaluations + 1, method, previous: sourceScore,
+      score: null, best: best?.result.score.overall ?? null, time: Date.now(), status: 'pending' }
+    steps.push(step)
+    score = null
+    try { if (options.prepare) step.versionId = await options.prepare(text, method, sourceVersionId) }
+    catch { return publish(isCurrent() ? 'failed' : 'cancelled') }
+    if (!isCurrent()) return publish('cancelled')
+    calls++
     evaluations++
     publish('evaluating')
     let result: EvaluationResponse | null
-    try {
-      result = await evaluate(text)
-    } catch {
-      return publish(isCurrent() ? 'failed' : 'cancelled')
-    }
+    try { result = await evaluate(text) }
+    catch { return publish(isCurrent() ? 'failed' : 'cancelled') }
     if (!isCurrent()) return publish('cancelled')
     const value = result?.score?.overall
-    if (result?.metadata?.overallSource !== 'weighted-dimensions'
-        || typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 100) {
-      // The current text has not been successfully scored.
-      score = null
-      return publish('failed')
-    }
+    if (!result || result.metadata?.overallSource !== 'weighted-dimensions' ||
+        typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 100) return publish('failed')
     score = value
-    if (score >= PROFESSIONAL_SCORE_TARGET) return publish('achieved')
-
-    const operationAndPatch = (result?.patchPlan || [])
-      .map(operation => ({ operation, patch: applicablePatch(text, operation, seen, used) }))
-      .find(candidate => candidate.patch !== null)
-    if (!operationAndPatch?.patch) return publish('exhausted')
-    if (evaluations >= maxEvaluations) return publish('limit')
-    if (!isCurrent()) return publish('cancelled')
-    publish('patching')
-    const { operation, patch } = operationAndPatch
-    if (!apply(text, patch.text, operation)) return publish(isCurrent() ? 'failed' : 'cancelled')
-    applied++
-    used.add(patch.key)
-    seen.add(patch.fingerprint)
-    text = patch.text
-    // Previous numerical rating is for the preceding version, not this text.
-    score = null
+    step.score = value
+    step.status = 'scored'
+    const candidate: Rated = { text, result, id: step.versionId }
+    candidates.push(candidate)
+    if (!best || value >= best.result.score.overall) best = candidate
+    step.best = best.result.score.overall
+    if (value >= PROFESSIONAL_SCORE_TARGET) return publish('achieved')
+    const bases = options.revise ? [...new Set([candidate, best, candidates[0]])] : [candidate]
+    let changed = false
+    for (const base of bases) {
+      for (const operation of base.result.patchPlan || []) {
+        const patch = applicablePatch(base.text, operation, seen, used)
+        if (!patch) continue
+        if (evaluations >= maxEvaluations || calls >= maxCalls) return publish('limit')
+        publish('patching')
+        if (!isCurrent()) return publish('cancelled')
+        // For a branch from an earlier snapshot do not replay its patch on the current text.
+        if (base === candidate ? !apply(text, patch.text, operation) : !options.applyRevision?.(text, patch.text))
+          return publish(isCurrent() ? 'failed' : 'cancelled')
+        sourceVersionId = base.id; sourceScore = base.result.score.overall
+        applied++; used.add(patch.key); seen.add(patch.fingerprint); text = patch.text; method = 'patch'; changed = true
+        break
+      }
+      if (changed) break
+    }
+    if (changed) continue
+    if (!options.revise) return publish('exhausted')
+    for (const base of [...new Set([best, candidate, candidates[0]])]) {
+      const tasks = [
+        ...base.result.improvements.filter(s => s.trim()).map(suggestion => ({ kind: 'targeted' as const, suggestion })),
+        { kind: 'rewrite' as const, suggestion: base.result.summary },
+      ]
+      for (const { kind, suggestion } of tasks) {
+        const key = hashText(JSON.stringify([hashText(base.text), kind, suggestion]))
+        if (used.has(key)) continue
+        if (evaluations >= maxEvaluations || calls + 2 > maxCalls) return publish('limit')
+        if (!isCurrent()) return publish('cancelled')
+        used.add(key); calls++; publish('patching')
+        let proposed: string | null
+        try { proposed = await options.revise(base.text, base.result, kind, suggestion) }
+        catch { return publish(isCurrent() ? 'failed' : 'cancelled') }
+        if (!isCurrent()) return publish('cancelled')
+        if (!proposed?.trim() || seen.has(hashText(proposed)) ||
+            !sameList(protectedContents(base.text), protectedContents(proposed)) ||
+            !sameList(placeholders(base.text), placeholders(proposed))) continue
+        if (!options.applyRevision?.(text, proposed)) return publish('failed')
+        sourceVersionId = base.id; sourceScore = base.result.score.overall
+        seen.add(hashText(proposed)); applied++; text = proposed; method = kind; changed = true
+        break
+      }
+      if (changed) break
+    }
+    if (!changed) return publish('exhausted')
   }
   return publish('limit')
 }

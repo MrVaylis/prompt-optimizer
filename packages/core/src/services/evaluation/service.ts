@@ -56,6 +56,7 @@ import {
 } from './errors';
 import { selectDesignScore } from './design-score';
 import { localizeEvaluationResponse } from './response-language';
+import { uniqueDiagnosticPatches } from '../../utils/patch-plan';
 import { extractCodeFences } from '../../utils/json-response';
 import { parseStructuredJson } from '../../utils/structured-llm';
 
@@ -3271,7 +3272,7 @@ export class EvaluationService implements IEvaluationService {
         : [];
 
     // 解析 patchPlan（最多3条）
-    const patchPlan = this.normalizePatchPlan(data.patchPlan || []).slice(0, 3);
+    const patchPlan = uniqueDiagnosticPatches(this.normalizePatchPlan(data.patchPlan || [])).slice(0, 3);
 
     const summary = typeof data.summary === 'string' ? data.summary : '';
 

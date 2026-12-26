@@ -244,7 +244,7 @@ export type {
   RawLLMTextOutput,
   ParseStructuredJsonOptions,
 } from './utils/structured-llm'
-export { applyPatchOperationsToText } from './utils/patch-plan'
+export { applyPatchOperationsToText, diagnosticPatchKey, uniqueDiagnosticPatches } from './utils/patch-plan'
 export * from './utils/prompt-variables'
 export { VARIABLE_VALIDATION, getVariableNameValidationError, isReservedVariableName } from './utils/variable-validation'
 export type { ReservedVariableName, VariableNameValidationError } from './utils/variable-validation'

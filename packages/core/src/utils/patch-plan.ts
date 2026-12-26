@@ -1,5 +1,23 @@
 import type { PatchOperation } from '../services/evaluation/types'
 
+/**
+ * The edit's identity is its exact source, effective one-based occurrence and
+ * exact replacement. The diagnostic explanation and operation label do not
+ * change the actual edit; omitted occurrence has the same meaning as 1.
+ */
+export const diagnosticPatchKey = (operation: PatchOperation): string =>
+  JSON.stringify([operation.oldText, operation.occurrence ?? 1, operation.newText ?? ''])
+
+export function uniqueDiagnosticPatches(operations: readonly PatchOperation[]): PatchOperation[] {
+  const seen = new Set<string>()
+  return operations.filter(operation => {
+    const key = diagnosticPatchKey(operation)
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
 export type ApplyPatchStatus = 'applied' | 'skipped' | 'conflict'
 
 export interface ApplyPatchReportItem {

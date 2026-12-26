@@ -442,6 +442,17 @@ describe('EvaluationService', () => {
     expect((await evaluationService.evaluate(createPromptOnlyRequest())).patchPlan).toEqual([good])
   })
 
+  it('deduplicates equivalent edits before the three-entry limit without discarding distinct occurrences or alternatives', async () => {
+    const first = { op: 'replace', oldText: 'A', newText: 'B', instruction: 'first' }
+    const second = { ...first, occurrence: 2, instruction: 'different location' }
+    const alternative = { ...first, newText: 'C', instruction: 'alternative' }
+    mockLLMService.sendMessage.mockResolvedValueOnce(JSON.stringify({
+      ...JSON.parse(mockEvaluationResult),
+      patchPlan: [first, {...first}, {...first, occurrence: 1}, {...first, instruction: 'duplicate'}, {...first}, second, alternative],
+    }))
+    expect((await evaluationService.evaluate(createPromptOnlyRequest())).patchPlan).toEqual([first, second, alternative])
+  })
+
   describe('evaluation response locale', () => {
     it.each([
       createPromptOnlyRequest(),

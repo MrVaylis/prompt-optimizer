@@ -6,6 +6,8 @@ export interface ApplyPatchReportItem {
   op: PatchOperation['op']
   status: ApplyPatchStatus
   reason?: string
+  /** Exact range in the input, present only for a successful change. */
+  range?: { from: number; to: number }
 }
 
 export interface ApplyPatchResult {
@@ -77,6 +79,14 @@ export function applyPatchOperationsToText(
     }
   }
 
+  if (!Number.isSafeInteger(occurrence) || occurrence < 1) {
+    return {
+      ok: false,
+      text: input,
+      report: { op, status: 'skipped', reason: 'Invalid occurrence' },
+    }
+  }
+
   const occurrenceCount = countOccurrences(input, oldText)
   if (occurrenceCount === 0) {
     return {
@@ -109,9 +119,17 @@ export function applyPatchOperationsToText(
 
   const text = input.slice(0, targetIndex) + (newText ?? '') + input.slice(targetIndex + oldText.length)
 
+  if (text === input) {
+    return {
+      ok: false,
+      text: input,
+      report: { op, status: 'skipped', reason: 'Patch does not change current text' },
+    }
+  }
+
   return {
     text,
     ok: true,
-    report: { op, status: 'applied' },
+    report: { op, status: 'applied', range: { from: targetIndex, to: targetIndex + oldText.length } },
   }
 }

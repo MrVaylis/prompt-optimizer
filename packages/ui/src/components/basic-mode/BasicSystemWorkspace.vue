@@ -458,6 +458,7 @@
 </template>
 
 <script setup lang="ts">
+import { providePatchVisibility } from '../../composables/prompt/usePatchVisibility'
 import CompareRoleSummary from '../evaluation/CompareRoleSummary.vue'
 import TestWorkspaceToolbar from '../TestWorkspaceToolbar.vue'
 import TestVariantConfig from '../TestVariantConfig.vue'
@@ -623,13 +624,15 @@ const selectedIterateTemplate = computed<Template | null>({
 
 // 组件引用（用于触发迭代对话框、刷新迭代下拉等）
 type PromptPanelExpose = {
-  recordTextReplacement?: (before: string, after: string) => void
+  recordTextReplacement?: (before: string, after: string, operations?: readonly PatchOperation[]) => void
+  isPatchApplied?: (operation: PatchOperation) => boolean
   openIterateDialog?: (initialContent?: string) => void
   runIterateWithInput?: (input: string) => boolean
   refreshIterateTemplateSelect?: () => void
   confirmDiscardChanges?: () => Promise<boolean>
 } | null
 const promptPanelRef = ref<PromptPanelExpose>(null)
+providePatchVisibility(operation => promptPanelRef.value?.isPatchApplied?.(operation) ?? false)
 
 // 提示词摘要（折叠态显示）
 const promptSummary = computed(() => {
@@ -1568,7 +1571,7 @@ const handleApplyPatch = (payload: { operation: PatchOperation }) => {
     toast.warning(t('toast.warning.patchApplyFailed'))
     return
   }
-  promptPanelRef.value?.recordTextReplacement?.(current, result.text)
+  promptPanelRef.value?.recordTextReplacement?.(current, result.text, [payload.operation])
   logic.optimizedPrompt.value = result.text
   toast.success(t('evaluation.diagnose.applyFix'))
 }

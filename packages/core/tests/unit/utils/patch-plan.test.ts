@@ -18,6 +18,7 @@ describe('patch-plan', () => {
       expect(result.ok).toBe(true)
       expect(result.text).toBe('Hello Universe')
       expect(result.report.status).toBe('applied')
+      expect(result.report.range).toEqual({ from: 6, to: 11 })
     })
 
     it('should apply insert operation (newText contains oldText + inserted content)', () => {
@@ -64,6 +65,25 @@ describe('patch-plan', () => {
 
       expect(result.ok).toBe(true)
       expect(result.text).toBe('foo bar FOO baz foo')
+      expect(result.report.range).toEqual({ from: 8, to: 11 })
+    })
+
+    it.each([0, -1, 0.5, 1.5, Infinity, NaN, 4])('rejects invalid or unavailable occurrence %s', occurrence => {
+      const result = applyPatchOperationsToText('foo foo foo', {
+        op: 'replace', oldText: 'foo', newText: 'bar', instruction: 'Replace occurrence', occurrence,
+      })
+      expect(result.ok).toBe(false)
+      expect(result.text).toBe('foo foo foo')
+      expect(result.report.range).toBeUndefined()
+    })
+
+    it('does not report a matching no-op as applied', () => {
+      const result = applyPatchOperationsToText('foo', {
+        op: 'replace', oldText: 'foo', newText: 'foo', instruction: 'No change',
+      })
+      expect(result.ok).toBe(false)
+      expect(result.report.range).toBeUndefined()
+      expect(result.text).toBe('foo')
     })
 
     it('should fail when oldText not found', () => {

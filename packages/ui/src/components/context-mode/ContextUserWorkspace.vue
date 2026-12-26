@@ -461,6 +461,7 @@
 </template>
 
 <script setup lang="ts">
+import { providePatchVisibility } from '../../composables/prompt/usePatchVisibility'
 import CompareRoleSummary from '../evaluation/CompareRoleSummary.vue'
 import TestWorkspaceToolbar from '../TestWorkspaceToolbar.vue'
 import TestVariantConfig from '../TestVariantConfig.vue'
@@ -1845,7 +1846,7 @@ const handleApplyLocalPatch = (payload: { operation: PatchOperation }) => {
         return
     }
 
-    promptPanelRef.value?.recordTextReplacement?.(current, result.text)
+    promptPanelRef.value?.recordTextReplacement?.(current, result.text, [payload.operation])
     contextUserOptimization.optimizedPrompt = result.text
     toast.success(t('evaluation.diagnose.applyFix'))
 }
@@ -1913,6 +1914,7 @@ const testAreaPanelRef = ref<TestAreaPanelInstance | null>(null);
 
 /** PromptPanel 组件引用,用于打开迭代弹窗 */
 const promptPanelRef = ref<InstanceType<typeof PromptPanelUI> | null>(null);
+providePatchVisibility(operation => promptPanelRef.value?.isPatchApplied?.(operation) ?? false)
 
 // ========================
 // 事件处理

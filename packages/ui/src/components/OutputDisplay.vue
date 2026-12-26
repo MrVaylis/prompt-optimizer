@@ -64,7 +64,7 @@ import { computed, ref, inject, watch, type Ref } from 'vue'
 import { EditorHistory } from '../utils/editor-history'
 import OutputDisplayCore from './OutputDisplayCore.vue';
 import OutputDisplayFullscreen from './OutputDisplayFullscreen.vue';
-import type { LLMTokenUsage } from '@prompt-optimizer/core';
+import type { LLMTokenUsage, PatchOperation } from '@prompt-optimizer/core';
 import type { AppServices } from '../types/services';
 import type { OutputRecord } from '../utils/output-document'
 
@@ -134,9 +134,10 @@ watch(() => [props.editScope, props.streaming, props.loading, props.mode] as con
   editHistory.reset(props.content || '')
 })
 watch(() => props.content, value => editHistory.sync(value || ''))
-const recordTextReplacement = (before: string, after: string) => {
-  editHistory.record(before, after, { isolated: true })
+const recordTextReplacement = (before: string, after: string, operations?: readonly PatchOperation[]) => {
+  editHistory.record(before, after, { isolated: true, patchOperations: operations })
 }
+const isPatchApplied = (operation: PatchOperation) => editHistory.isPatchApplied(operation)
 const isShowingFullscreen = ref(false);
 const fullscreenViewMode = ref<'render' | 'source' | 'diff'>('render')
 
@@ -197,6 +198,6 @@ const forceExitEditing = () => {
   }
 }
 
-defineExpose({ forceRefreshContent, forceExitEditing, recordTextReplacement });
+defineExpose({ forceRefreshContent, forceExitEditing, recordTextReplacement, isPatchApplied });
 
 </script>

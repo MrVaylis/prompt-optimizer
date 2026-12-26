@@ -580,6 +580,7 @@
 </template>
 
 <script setup lang="ts">
+import { providePatchVisibility } from '../../composables/prompt/usePatchVisibility'
 import OptimizationControls from '../OptimizationControls.vue'
 import TestWorkspaceToolbar from '../TestWorkspaceToolbar.vue'
 import TestVariantConfig from '../TestVariantConfig.vue'
@@ -1521,6 +1522,7 @@ const runAllVariants = useWorkspaceTestBatch({
 
 // PromptPanel 引用，用于在语言切换后刷新迭代模板选择
 const promptPanelRef = ref<InstanceType<typeof PromptPanelUI> | null>(null);
+providePatchVisibility(operation => promptPanelRef.value?.isPatchApplied?.(operation) ?? false)
 
 const handleApplyImprovement = evaluationHandler.createApplyImprovementHandler(promptPanelRef)
 
@@ -1532,7 +1534,7 @@ const handleApplyPatch = (payload: { operation: PatchOperation }) => {
         toast.warning(t('toast.warning.patchApplyFailed'))
         return
     }
-    promptPanelRef.value?.recordTextReplacement?.(current, result.text)
+    promptPanelRef.value?.recordTextReplacement?.(current, result.text, [payload.operation])
     optimizedPrompt.value = result.text
     toast.success(t('evaluation.diagnose.applyFix'))
 }

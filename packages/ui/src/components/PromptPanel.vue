@@ -926,10 +926,13 @@ const runIterateWithInput = (input: string) => {
     return started;
 };
 
-const recordTextReplacement = (before: string, after: string) => outputDisplayRef.value?.recordTextReplacement(before, after);
+const recordTextReplacement = (before: string, after: string, operations?: readonly PatchOperation[]) =>
+    outputDisplayRef.value?.recordTextReplacement(before, after, operations);
+const isPatchApplied = (operation: PatchOperation) => outputDisplayRef.value?.isPatchApplied?.(operation) ?? false;
 
 defineExpose({
     recordTextReplacement,
+    isPatchApplied,
     refreshIterateTemplateSelect,
     openIterateDialog,
     runIterateWithInput,

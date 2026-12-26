@@ -214,7 +214,8 @@ watch(
     const currentTemplate = props.modelValue
     // 只有在模板列表真正发生变化，且当前模板不在新列表中时才自动切换
     if (currentTemplate && !newTemplates.find(t => t.id === currentTemplate.id)) {
-      const firstTemplate = newTemplates.find(t => t.metadata.templateType === props.type) || null
+      const canonical = newTemplates.find(t => t.isBuiltin && Array.isArray(t.metadata.supersededSelectionIds) && t.metadata.supersededSelectionIds.includes(currentTemplate.id))
+      const firstTemplate = canonical || newTemplates.find(t => t.metadata.templateType === props.type) || null
       // 避免重复触发：只在实际发生变化时emit
       if (firstTemplate && firstTemplate.id !== currentTemplate?.id) {
         emit('update:modelValue', firstTemplate)

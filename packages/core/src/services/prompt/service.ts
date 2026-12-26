@@ -19,6 +19,7 @@ import {
   ServiceDependencyError,
 } from "./errors";
 import { TemplateProcessor, TemplateContext } from "../template/processor";
+import { protectPromptBlocks, restorePromptBlocks, protectedSourceInstructions, optimizationStreamHandlers, type ProtectedPrompt } from "./protected-source";
 
 /**
  * Default template IDs used by the system
@@ -138,7 +139,7 @@ export class PromptService implements IPromptService {
         throw new OptimizationError(request.targetPrompt, "Model not found");
       }
 
-      const messages = await this.resolveOptimizationMessages(request);
+      const { messages, protection } = await this.resolveOptimizationMessages(request);
 
       if (this.hasInputImages(request)) {
         const imageUnderstandingService = this.requireImageUnderstandingService();
@@ -150,12 +151,13 @@ export class PromptService implements IPromptService {
           images: request.inputImages,
         });
 
-        this.validateResponse(result.content, request.targetPrompt);
-        return result.content;
+        const content = protection ? restorePromptBlocks(result.content, protection) : result.content;
+        this.validateResponse(content, request.targetPrompt);
+        return content;
       }
 
-      const result = await this.llmService.sendMessage(messages, request.modelKey);
-
+      const rawResult = await this.llmService.sendMessage(messages, request.modelKey);
+      const result = protection ? restorePromptBlocks(rawResult, protection) : rawResult;
       this.validateResponse(result, request.targetPrompt);
       // 注意：历史记录保存由UI层的historyManager.createNewChain方法处理
       // 移除重复的saveOptimizationHistory调用以避免重复保存
@@ -542,67 +544,20 @@ export class PromptService implements IPromptService {
         throw new OptimizationError(request.targetPrompt, "Model not found");
       }
 
-      const messages = await this.resolveOptimizationMessages(request);
+      const { messages, protection } = await this.resolveOptimizationMessages(request);
+      const handlers = optimizationStreamHandlers(callbacks,
+        content => this.validateResponse(content, request.targetPrompt), protection);
 
       if (this.hasInputImages(request)) {
         const imageUnderstandingService = this.requireImageUnderstandingService();
         const { systemPrompt, userPrompt } = this.splitMultimodalMessages(messages);
-
-        await imageUnderstandingService.understandStream(
-          {
-            modelConfig,
-            systemPrompt,
-            userPrompt,
-            images: request.inputImages,
-          },
-          {
-            signal: callbacks.signal,
-            onToken: callbacks.onToken,
-            onReasoningToken: callbacks.onReasoningToken,
-            onComplete: async (response) => {
-              try {
-                if (response) {
-                  this.validateResponse(response.content, request.targetPrompt);
-                }
-                return callbacks.onComplete(response);
-              } catch (error) {
-                callbacks.onError(
-                  error instanceof Error ? error : new Error(String(error)),
-                );
-              }
-            },
-            onError: callbacks.onError,
-          },
-        );
+        await imageUnderstandingService.understandStream({
+          modelConfig, systemPrompt, userPrompt, images: request.inputImages,
+        }, handlers);
         return;
       }
 
-      // 使用新的结构化流式响应
-      await this.llmService.sendMessageStream(messages, request.modelKey, {
-        signal: callbacks.signal,
-        onToken: callbacks.onToken,
-        onReasoningToken: callbacks.onReasoningToken, // 支持推理内容流
-        onComplete: async (response) => {
-          try {
-            if (response) {
-              // 验证主要内容
-              this.validateResponse(response.content, request.targetPrompt);
-
-              // 注意：历史记录保存由UI层的historyManager.createNewChain方法处理
-              // 移除重复的saveOptimizationHistory调用以避免重复保存
-            }
-
-            // 调用原始完成回调，传递结构化响应
-            return callbacks.onComplete(response);
-          } catch (error) {
-            // 如果验证失败，调用错误回调
-            callbacks.onError(
-              error instanceof Error ? error : new Error(String(error)),
-            );
-          }
-        },
-        onError: callbacks.onError,
-      });
+      await this.llmService.sendMessageStream(messages, request.modelKey, handlers);
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
@@ -919,7 +874,7 @@ export class PromptService implements IPromptService {
     );
   }
 
-  private async resolveOptimizationMessages(request: OptimizationRequest): Promise<Message[]> {
+  private async resolveOptimizationMessages(request: OptimizationRequest): Promise<{ messages: Message[]; protection?: ProtectedPrompt }> {
     const template = await this.templateManager.getTemplate(
       request.templateId ||
         (await this.getDefaultTemplateId(
@@ -934,8 +889,10 @@ export class PromptService implements IPromptService {
       );
     }
 
+    const protection = template.isBuiltin && template.metadata?.templateType === "userOptimize" && request.optimizationMode === "user"
+      ? protectPromptBlocks(request.targetPrompt) : undefined;
     const baseContext: TemplateContext = {
-      originalPrompt: request.targetPrompt,
+      originalPrompt: protection?.text ?? request.targetPrompt,
       optimizationMode: request.optimizationMode,
       contextMode: request.contextMode,
       renderPhase: "optimize",
@@ -969,7 +926,13 @@ export class PromptService implements IPromptService {
       );
     }
 
-    return TemplateProcessor.processTemplate(template, context);
+    const messages = TemplateProcessor.processTemplate(template, context);
+    if (protection) {
+      const user = [...messages].reverse().find(message => message.role === "user");
+      if (!user) throw new OptimizationError(request.targetPrompt, "Template has no user message");
+      user.content += protectedSourceInstructions(protection, template.metadata.language === "zh");
+    }
+    return { messages, protection };
   }
 
   private splitMultimodalMessages(messages: Message[]): {

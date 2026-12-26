@@ -27,6 +27,7 @@ export function useWorkspaceTemplatePicker(
       const id = selectedId.value
       const localizedId = id.endsWith('-en') ? id.slice(0, -3) : id + '-en'
       selected.value = templates.find(template => template.id === id)
+        ?? templates.find(template => template.isBuiltin && Array.isArray(template.metadata.supersededSelectionIds) && template.metadata.supersededSelectionIds.includes(id))
         ?? (matchLocalizedBuiltin && id ? templates.find(template => template.isBuiltin && template.id === localizedId) : undefined)
         ?? templates[0] ?? null
       if (selected.value && selected.value.id !== id) selectedId.value = selected.value.id

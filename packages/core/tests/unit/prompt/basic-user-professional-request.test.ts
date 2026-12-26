@@ -103,6 +103,15 @@ describe('Basic User Professional streaming request', () => {
     expect(user.content).toMatch(/по-русски/i)
     const evidence = user.content.match(/\{\s*"originalPrompt"\s*:\s*"(?:\\.|[^"\\])*"\s*\}/u)
     expect(evidence).not.toBeNull()
-    expect(JSON.parse(evidence![0])).toEqual({ originalPrompt })
+    const masked = JSON.parse(evidence![0]).originalPrompt as string
+    const lines = user.content.split('\n')
+    const blocks = JSON.parse(lines[lines.length - 1]) as { marker: string; content: string }[]
+    expect(blocks).toHaveLength(1)
+    expect(blocks[0]!.content).toBe(originalPrompt.slice(originalPrompt.indexOf('## Отчёт')))
+    expect(masked).toContain('# Проверка формата')
+    expect(masked).toContain('- Сохрани "цитату" и {{name}}.')
+    expect(masked).toContain(blocks[0]!.marker)
+    expect(masked).not.toContain('## Отчёт')
+    expect(masked.replace(blocks[0]!.marker, blocks[0]!.content)).toBe(originalPrompt)
   })
 })

@@ -1,6 +1,7 @@
 import { ITemplateManager, Template, TemplateType, templateSchema } from './types';
 import { IStorageProvider } from '../storage/types';
 import { StaticLoader } from './static-loader';
+import { collapseLegacyBasicCopies } from './legacy-basic-copies';
 import { TemplateError, TemplateValidationError, TemplateStorageError } from './errors';
 import { BuiltinTemplateLanguage, ITemplateLanguageService } from './languageService';
 import { CORE_SERVICE_KEYS } from '../../constants/storage-keys';
@@ -280,9 +281,8 @@ export class TemplateManager implements ITemplateManager {
   async listTemplatesByType(type: TemplateType): Promise<Template[]> {
     try {
       const templates = await this.listTemplates();
-      return templates.filter(
-        template => template.metadata.templateType === type
-      );
+      const matching = templates.filter(template => template.metadata.templateType === type);
+      return type === 'userOptimize' ? collapseLegacyBasicCopies(matching) : matching;
     } catch (error) {
       console.error(`Failed to get ${type} template list:`, error);
       return [];

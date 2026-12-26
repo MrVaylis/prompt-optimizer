@@ -22,6 +22,30 @@ async function docker(...args) {
   return exec('docker', args, { timeout: 120_000, maxBuffer: 1024 * 1024 })
 }
 
+test('public runtime configuration stays readable with umask 077', { skip: process.platform === 'win32' }, async () => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'prompt-optimizer-config-'))
+  try {
+    const source = await fs.readFile(path.join(repository, 'docker/generate-config.sh'), 'utf8')
+    // Redirect only the fixed output path so the real generator can run without Docker or root.
+    const script = source.replace('CONFIG_FILE="/usr/share/nginx/html/config.js"', 'CONFIG_FILE="$1"')
+    assert.notEqual(script, source)
+    const config = path.join(temp, 'config.js')
+    const privateFile = path.join(temp, 'private')
+    for (const existing of [false, true]) {
+      if (existing) await fs.chmod(config, 0o600)
+      await exec('sh', ['-c', 'umask 077\n' + script + '\n: > "$2"', 'generate-config', config, privateFile], {
+        env: { PATH: process.env.PATH, VITE_PUBLIC_FIXTURE: 'fixture' },
+      })
+      assert.equal((await fs.stat(config)).mode & 0o777, 0o644)
+      assert.equal((await fs.stat(privateFile)).mode & 0o777, 0o600)
+      assert.match(await fs.readFile(config, 'utf8'), /VITE_PUBLIC_FIXTURE: "fixture"/)
+      await fs.unlink(privateFile)
+    }
+  } finally {
+    await fs.rm(temp, { recursive: true, force: true })
+  }
+})
+
 test('Docker serves a public PWA shell without caching configuration, APIs or authenticated responses', { timeout: 180_000 }, async (t) => {
   try {
     await exec('docker', ['version', '--format', '{{.Server.Version}}'], { timeout: 10_000 })

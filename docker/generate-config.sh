@@ -47,7 +47,7 @@ for var in $(env | grep '^VITE_[A-Za-z0-9_]*=' | cut -d= -f1 | sort); do
 done
 
 # 生成配置文件（运行时在浏览器环境可读）
-cat > "$CONFIG_FILE" << EOF
+cat > "$CONFIG_FILE" << EOF || exit 1
 // 此文件由容器启动时生成，用于在运行时向前端注入环境变量
 // 同时提供带前缀与不带前缀的两个副本，方便不同读取策略
 window.runtime_config = Object.assign({}, (window.runtime_config || {}), {
@@ -63,6 +63,8 @@ echo "========================================="
 
 # 验证文件是否成功生成
 if [ -f "$CONFIG_FILE" ]; then
+    # Public runtime config must be readable by the unprivileged Nginx worker.
+    chmod 0644 "$CONFIG_FILE" || exit 1
     echo "✅ 配置文件生成成功"
     echo "文件大小: $(wc -c < "$CONFIG_FILE") bytes"
 else

@@ -908,6 +908,8 @@ test('revises the edited draft in the same chain and compares saved versions aft
 })
 
 test('uses a managed custom revision on a pasted draft and keeps that draft as V1', async ({ page }) => {
+  const dbName = 'video-custom-revision-' + Date.now()
+  await page.addInitScript(name => { Object.assign(window, { __TEST_DB_NAME__: name }) }, dbName)
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.route('**/config.js', route => route.fulfill({ contentType: 'application/javascript',
     body: 'window.runtime_config={CUSTOM_API_KEY:"mock",CUSTOM_API_BASE_URL:"https://video-test.invalid/v1",CUSTOM_API_MODEL:"writer"};' }))
@@ -934,12 +936,40 @@ test('uses a managed custom revision on a pasted draft and keeps that draft as V
   await form.locator('form textarea').nth(0).fill('Edit the camera only.')
   await form.locator('form textarea').nth(1).fill('{{{lastOptimizedPrompt}}} / {{{iterateInput}}}{{#ratio}} / {{ratio}}{{/ratio}}')
   await form.getByRole('button', { name: /^(Add|添加|新增|Добавить)$/i }).click()
-  await manager.getByText('Camera edit', { exact: true }).click()
+  const cameraCard = manager.locator('.desktop-template-card').filter({ has: page.getByText('Camera edit', { exact: true }) })
+  await expect(cameraCard).toHaveCount(1)
+  await cameraCard.getByRole('button', { name: /^(Use|使用|選用|选用|Использовать)$/i }).click()
+  await expect(cameraCard).toHaveClass(/desktop-template-card--selected/)
+  // Selection is saved asynchronously. Read the actual committed fixture snapshot
+  // before reloading, not a component's optimistic selection or a timed pause.
+  const storedRevisionId = () => page.evaluate(name => new Promise<string | null>((resolve, reject) => {
+    const open = indexedDB.open(name)
+    open.onerror = () => reject(open.error)
+    open.onsuccess = () => {
+      const db = open.result
+      if (!db.objectStoreNames.contains('storage')) { db.close(); resolve(null); return }
+      const tx = db.transaction('storage', 'readonly')
+      const get = tx.objectStore('storage').get('pref:session/v1/video-create')
+      get.onsuccess = () => {
+        try {
+          const raw = get.result?.value
+          const session = typeof raw === 'string' ? JSON.parse(raw) : raw
+          resolve(typeof session?.selectedIterateTemplateId === 'string' ? session.selectedIterateTemplateId : null)
+        } catch (error) { reject(error) }
+      }
+      get.onerror = () => reject(get.error)
+      tx.oncomplete = () => db.close()
+    }
+  }), dbName)
+  await expect.poll(storedRevisionId).toMatch(/^user-template-/)
+  const savedRevisionId = await storedRevisionId()
+  expect(savedRevisionId).toMatch(/^user-template-/)
   await page.keyboard.press('Escape')
   await page.reload()
   await expect(editor).toHaveValue(draft)
   await page.getByTestId('prompt-panel-continue-optimize').click()
   await expect(page.getByTestId('prompt-panel-iterate-modal')).toContainText('Camera edit')
+  await expect.poll(storedRevisionId).toBe(savedRevisionId)
   await page.getByTestId('prompt-panel-iterate-input').locator('textarea').fill(feedback)
   await page.getByTestId('prompt-panel-iterate-submit').click()
   await showGeneratedSource(page, 2)

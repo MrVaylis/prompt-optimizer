@@ -1,142 +1,142 @@
 const messages = {
   "error": {
     "evaluation": {
-      "validation": "Evaluation validation error: {details}",
-      "model_not_found": "Evaluation model error: Model \"{context}\" does not exist or is not enabled",
-      "template_not_found": "Evaluation template error: Template \"{context}\" does not exist",
-      "parse": "Evaluation parse error: {details}",
-      "execution": "Evaluation execution error: {details}"
+      "validation": "Ошибка проверки оценки: {details}",
+      "model_not_found": "Ошибка модели оценки: модель «{context}» отсутствует или отключена",
+      "template_not_found": "Ошибка шаблона оценки: шаблон «{context}» не существует",
+      "parse": "Ошибка разбора оценки: {details}",
+      "execution": "Ошибка выполнения оценки: {details}"
     },
     "llm": {
-      "api": "API error: {details}",
-      "config": "Configuration error: {details}",
-      "validation": "Validation error: {details}",
-      "initialization": "Initialization error: {details}",
-      "api_key_required": "Optimization failed: API key cannot be empty",
-      "model_not_found": "Optimization failed: Model not found",
-      "template_invalid": "Optimization failed: Invalid prompt format",
-      "empty_input": "Optimization failed: Prompt cannot be empty",
-      "optimization_failed": "Optimization failed",
-      "iteration_failed": "Iteration failed",
-      "test_failed": "Test failed",
-      "model_key_required": "Optimization failed: Model key cannot be empty",
-      "input_too_long": "Optimization failed: Input content too long"
+      "api": "Ошибка API: {details}",
+      "config": "Ошибка конфигурации: {details}",
+      "validation": "Ошибка проверки: {details}",
+      "initialization": "Ошибка инициализации: {details}",
+      "api_key_required": "Ошибка оптимизации: ключ API не может быть пустым",
+      "model_not_found": "Ошибка оптимизации: модель не найдена",
+      "template_invalid": "Ошибка оптимизации: недопустимый формат промпта",
+      "empty_input": "Ошибка оптимизации: промпт не может быть пустым",
+      "optimization_failed": "Не удалось оптимизировать",
+      "iteration_failed": "Не удалось доработать",
+      "test_failed": "Тест не пройден",
+      "model_key_required": "Ошибка оптимизации: ключ модели не может быть пустым",
+      "input_too_long": "Ошибка оптимизации: входные данные слишком длинные"
     },
     "history": {
-      "not_found": "History record with ID \"{context}\" not found",
-      "chain": "History chain error: {details}",
-      "record_not_found": "Record not found: {details}",
-      "storage": "History storage error: {details}",
-      "validation": "Record validation error: {details}"
+      "not_found": "Запись истории с ID «{context}» не найдена",
+      "chain": "Ошибка цепочки истории: {details}",
+      "record_not_found": "Запись не найдена: {details}",
+      "storage": "Ошибка хранения истории: {details}",
+      "validation": "Ошибка проверки записи: {details}"
     },
     "compare": {
-      "validation": "Input validation error: {details}",
-      "calculation": "Compare calculation error: {details}"
+      "validation": "Ошибка проверки входных данных: {details}",
+      "calculation": "Ошибка расчёта сравнения: {details}"
     },
     "storage": {
-      "read": "Storage read error: {details}",
-      "write": "Storage write error: {details}",
-      "delete": "Storage delete error: {details}",
-      "clear": "Storage clear error: {details}",
-      "config": "Storage configuration error: {details}"
+      "read": "Ошибка чтения хранилища: {details}",
+      "write": "Ошибка записи в хранилище: {details}",
+      "delete": "Ошибка удаления из хранилища: {details}",
+      "clear": "Ошибка очистки хранилища: {details}",
+      "config": "Ошибка конфигурации хранилища: {details}"
     },
     "model": {
-      "validation": "Model validation error: {details}",
-      "config": "Model configuration error: {details}"
+      "validation": "Ошибка проверки модели: {details}",
+      "config": "Ошибка конфигурации модели: {details}"
     },
     "template": {
-      "load": "Template load error: {details}",
-      "not_found": "Template not found: {context}",
-      "validation": "Template validation error: {details}",
-      "cache": "Template cache error: {details}",
-      "storage": "Template storage error: {details}"
+      "load": "Ошибка загрузки шаблона: {details}",
+      "not_found": "Шаблон не найден: {context}",
+      "validation": "Ошибка проверки шаблона: {details}",
+      "cache": "Ошибка кэша шаблонов: {details}",
+      "storage": "Ошибка хранения шаблона: {details}"
     },
     "prompt": {
-      "optimization": "Optimization error: {details}",
-      "iteration": "Iteration error: {details}",
-      "test": "Test error: {details}",
-      "service_dependency": "Service dependency error: {details}"
+      "optimization": "Ошибка оптимизации: {details}",
+      "iteration": "Ошибка доработки: {details}",
+      "test": "Ошибка тестирования: {details}",
+      "service_dependency": "Ошибка зависимости сервиса: {details}"
     },
     "favorite": {
-      "not_found": "Favorite not found: {context}",
-      "already_exists": "Favorite already exists",
-      "category_not_found": "Category not found: {context}",
-      "validation": "Validation error: {details}",
-      "storage": "Storage error: {details}",
-      "tag": "Tag error: {details}",
-      "tag_already_exists": "Tag already exists: {context}",
-      "tag_not_found": "Tag not found: {context}",
-      "migration": "Migration error: {details}",
-      "import_export": "Import/export error: {details}"
+      "not_found": "Элемент избранного не найден: {context}",
+      "already_exists": "Элемент уже в избранном",
+      "category_not_found": "Категория не найдена: {context}",
+      "validation": "Ошибка проверки: {details}",
+      "storage": "Ошибка хранилища: {details}",
+      "tag": "Ошибка тега: {details}",
+      "tag_already_exists": "Тег уже существует: {context}",
+      "tag_not_found": "Тег не найден: {context}",
+      "migration": "Ошибка миграции: {details}",
+      "import_export": "Ошибка импорта или экспорта: {details}"
     },
     "image": {
-      "prompt_empty": "Prompt cannot be empty",
-      "config_id_empty": "Image model config ID cannot be empty",
-      "config_not_found": "Image model config not found: {configId}",
-      "config_not_enabled": "Image model config is not enabled: {configName}",
-      "config_already_exists": "Image model config already exists: {configId}",
-      "config_does_not_exist": "Image model config does not exist: {configId}",
-      "config_invalid": "Invalid image model config: {details}",
-      "api_key_required": "API key is required for {providerName}",
-      "model_id_required": "Model ID is required",
-      "config_provider_mismatch": "Image config provider mismatch: config={configProviderId}, adapter={adapterProviderId}",
-      "connection_config_missing_field": "Missing required connection field: {field}",
-      "connection_config_invalid_field_type": "Connection field {field} must be {expectedType}, got {actualType}",
-      "provider_not_found": "Image provider not found: {providerId}",
-      "dynamic_models_not_supported": "{providerName} does not support dynamic model fetching",
-      "unsupported_test_type": "Unsupported test type: {testType}",
-      "invalid_response_format": "Invalid API response format",
-      "base64_decoding_not_supported": "Base64 decoding is not supported in this environment",
-      "only_single_image_supported": "Only single image generation is supported",
-      "text2image_input_image_not_allowed": "Input image is not allowed for text-to-image",
-      "image2image_input_image_required": "Input image is required for image-to-image",
-      "input_image_b64_required": "Input image must be base64",
-      "input_image_url_not_supported": "Input image URL is not supported (base64 only)",
-      "input_image_invalid_format": "Invalid input image format",
-      "input_image_unsupported_mime": "Only PNG/JPEG is supported (current: {mimeType})",
-      "input_image_too_large": "Input image is too large (max {maxSizeMB}MB)",
-      "input_image_normalization_failed": "Image preparation failed: {details}",
-      "input_image_too_many": "Too many input images (max {maxCount}, got {actualCount})",
-      "model_not_support_text2image": "Model does not support text-to-image: {modelName}",
-      "model_not_support_image2image": "Model does not support image-to-image: {modelName}",
-      "model_only_supports_image2image_need_input": "Model only supports image-to-image. Please provide an input image: {modelName}",
-      "generation_failed": "Image generation failed: {details}"
+      "prompt_empty": "Промпт не может быть пустым",
+      "config_id_empty": "ID конфигурации графической модели не может быть пустым",
+      "config_not_found": "Конфигурация графической модели не найдена: {configId}",
+      "config_not_enabled": "Конфигурация графической модели отключена: {configName}",
+      "config_already_exists": "Конфигурация графической модели уже существует: {configId}",
+      "config_does_not_exist": "Конфигурация графической модели не существует: {configId}",
+      "config_invalid": "Недопустимая конфигурация графической модели: {details}",
+      "api_key_required": "Для {providerName} требуется ключ API",
+      "model_id_required": "Требуется ID модели",
+      "config_provider_mismatch": "Провайдеры графической модели не совпадают: конфигурация={configProviderId}, адаптер={adapterProviderId}",
+      "connection_config_missing_field": "Отсутствует обязательное поле подключения: {field}",
+      "connection_config_invalid_field_type": "Поле подключения {field} должно иметь тип {expectedType}, получен {actualType}",
+      "provider_not_found": "Провайдер графических моделей не найден: {providerId}",
+      "dynamic_models_not_supported": "{providerName} не поддерживает динамическую загрузку списка моделей",
+      "unsupported_test_type": "Неподдерживаемый тип теста: {testType}",
+      "invalid_response_format": "Недопустимый формат ответа API",
+      "base64_decoding_not_supported": "Декодирование Base64 в этой среде недоступно",
+      "only_single_image_supported": "Поддерживается генерация только одного изображения",
+      "text2image_input_image_not_allowed": "В режиме генерации по тексту исходное изображение недопустимо",
+      "image2image_input_image_required": "В режиме преобразования требуется исходное изображение",
+      "input_image_b64_required": "Исходное изображение должно быть в формате Base64",
+      "input_image_url_not_supported": "URL исходного изображения не поддерживается (только Base64)",
+      "input_image_invalid_format": "Недопустимый формат исходного изображения",
+      "input_image_unsupported_mime": "Поддерживаются только PNG и JPEG (текущий формат: {mimeType})",
+      "input_image_too_large": "Исходное изображение слишком большое (максимум {maxSizeMB} МБ)",
+      "input_image_normalization_failed": "Не удалось подготовить изображение: {details}",
+      "input_image_too_many": "Слишком много исходных изображений (максимум {maxCount}, получено {actualCount})",
+      "model_not_support_text2image": "Модель не поддерживает генерацию по тексту: {modelName}",
+      "model_not_support_image2image": "Модель не поддерживает преобразование изображений: {modelName}",
+      "model_only_supports_image2image_need_input": "Модель поддерживает только преобразование изображений. Укажите исходное изображение: {modelName}",
+      "generation_failed": "Не удалось сгенерировать изображение: {details}"
     },
     "context": {
-      "not_found": "Context not found: {context}",
-      "minimum_violation": "Cannot remove the last context",
-      "invalid_id": "Invalid context ID: {context}",
-      "import_format": "Invalid context import format: {details}",
-      "invalid_store": "Invalid context store: {details}",
-      "storage": "Context storage error: {details}",
-      "electron_api_unavailable": "Context service is not available in this environment"
+      "not_found": "Контекст не найден: {context}",
+      "minimum_violation": "Нельзя удалить последний контекст",
+      "invalid_id": "Недопустимый ID контекста: {context}",
+      "import_format": "Недопустимый формат импорта контекста: {details}",
+      "invalid_store": "Недопустимое хранилище контекста: {details}",
+      "storage": "Ошибка хранения контекста: {details}",
+      "electron_api_unavailable": "Сервис контекста недоступен в этой среде"
     },
     "variable_extraction": {
-      "validation": "Variable extraction validation error: {details}",
-      "model_not_found": "Variable extraction model not found: {context}",
-      "parse": "Variable extraction parse error: {details}",
-      "execution": "Variable extraction execution error: {details}"
+      "validation": "Ошибка проверки извлечения переменных: {details}",
+      "model_not_found": "Модель извлечения переменных не найдена: {context}",
+      "parse": "Ошибка разбора извлечённых переменных: {details}",
+      "execution": "Ошибка выполнения извлечения переменных: {details}"
     },
     "variable_value_generation": {
-      "validation": "Variable value generation validation error: {details}",
-      "model_not_found": "Variable value generation model not found: {context}",
-      "parse": "Variable value generation parse error: {details}",
-      "execution": "Variable value generation execution error: {details}"
+      "validation": "Ошибка проверки генерации значений переменных: {details}",
+      "model_not_found": "Модель генерации значений переменных не найдена: {context}",
+      "parse": "Ошибка разбора значений переменных: {details}",
+      "execution": "Ошибка выполнения генерации значений переменных: {details}"
     },
     "import_export": {
-      "export_failed": "Export failed: {details}",
-      "import_failed": "Import failed: {details}",
-      "validation": "Import/export validation error: {details}"
+      "export_failed": "Не удалось экспортировать: {details}",
+      "import_failed": "Не удалось импортировать: {details}",
+      "validation": "Ошибка проверки импорта или экспорта: {details}"
     },
     "data": {
-      "invalid_json": "Invalid JSON: {details}",
-      "invalid_format": "Invalid data format: {details}",
-      "import_partial_failed": "Import completed with {count} errors: {details}",
-      "export_failed": "Data export failed: {details}",
-      "electron_api_unavailable": "Data service is not available in this environment"
+      "invalid_json": "Недопустимый JSON: {details}",
+      "invalid_format": "Недопустимый формат данных: {details}",
+      "import_partial_failed": "Импорт завершён. Ошибок: {count}. {details}",
+      "export_failed": "Не удалось экспортировать данные: {details}",
+      "electron_api_unavailable": "Сервис данных недоступен в этой среде"
     },
     "core": {
-      "ipc_serialization_failed": "IPC serialization failed: {details}"
+      "ipc_serialization_failed": "Ошибка сериализации IPC: {details}"
     }
   }
 } as const;

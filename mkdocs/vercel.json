@@ -1,4 +1,11 @@
 {
   "buildCommand": "python -m mkdocs build --clean -f mkdocs.yml",
-  "outputDirectory": "site"
+  "outputDirectory": "site",
+  "redirects": [
+    {
+      "source": "/en/:path*",
+      "destination": "/:path*",
+      "permanent": true
+    }
+  ]
 }

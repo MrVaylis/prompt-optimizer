@@ -1,11 +1,15 @@
 # 快速开发配置 - 精简但保留基本 i18n 支持
-site_name: Prompt Optimizer Docs (Dev)
-site_url: https://docs.always200.com
-site_description: Prompt Optimizer 文档（开发模式）
+site_name: Документация Prompt Optimizer (разработка)
+site_description: Руководство по настройке, использованию и развёртыванию Prompt Optimizer
 site_author: linshenkx
 
 # 源与产物目录
+not_in_nav: |
+  en/**
+
 docs_dir: docs
+hooks:
+  - site_sources.py
 site_dir: site
 
 # 主题：Material（精简配置）
@@ -34,14 +38,13 @@ plugins:
   - search:
       lang:
         - zh
-        - en
+        - ru
   - i18n:
       docs_structure: folder
       languages:
         - locale: zh
           name: 简体中文
           build: true
-          default: true
           nav:
             - 首页: index.md
             - 用户指南:
@@ -90,51 +93,52 @@ plugins:
                     - 创意写作: examples/creative-writing.md
                     - 商务沟通: examples/business-communication.md
                     - 教学培训: examples/educational-training.md
-        - locale: en
-          name: English
+        - locale: ru
+          default: true
+          name: Русский
           build: true
           nav:
-            - Home: index.md
-            - User Guide:
-                - Model Selection & Parameters: basic/model-parameters.md
-                - Quick Start: user/quick-start.md
-                - Basic Features:
-                    - System Prompt Workspace: basic/system-optimization.md
-                    - User Prompt Workspace: basic/user-optimization.md
-                    - Model Connections: basic/models.md
-                    - History Management: basic/history.md
-                    - Template Management: basic/templates.md
-                    - Favorites & Import: basic/favorites.md
-                    - Prompt Library: basic/prompt-garden.md
-                    - Data Management: basic/data.md
-                - Advanced Features:
-                    - Variable Management: advanced/variables.md
-                    - Tool Calling: advanced/tools.md
-                    - Context Management: advanced/context.md
-                    - Video Workspace: video/video-workspace.md
-                    - Arena: advanced/arena.md
-                - Auxiliary Features:
-                    - Smart Variable Fill: auxiliary/smart-fill.md
-                    - Text-to-Image Replicate: auxiliary/replicate.md
-                    - Style Learning: auxiliary/style-learn.md
-            - Deployment:
-                - Web Deployment: deployment/web.md
-                - Desktop App: deployment/desktop.md
-                - Chrome Extension: deployment/extension.md
-                - Docker Deployment:
-                    - Basic Deployment: deployment/docker-basic.md
-                    - Advanced Configuration: deployment/docker-advanced.md
-                    - Troubleshooting: deployment/docker-troubleshooting.md
-                - MCP Server: user/mcp-server.md
-            - Help & Support:
-                - Common Questions: help/common-questions.md
-                - Connection Issues: help/connection-issues.md
-                - Troubleshooting: help/troubleshooting.md
-                - Technical Support: help/support.md
-            - Use Cases:
-                - Creative Writing: examples/creative-writing.md
-                - Business Communication: examples/business-communication.md
-                - Educational Training: examples/educational-training.md
+            - Главная: index.md
+            - Руководство пользователя:
+                - Выбор и параметры модели: basic/model-parameters.md
+                - Быстрый старт: user/quick-start.md
+                - Основные возможности:
+                    - Системный промпт: basic/system-optimization.md
+                    - Пользовательский промпт: basic/user-optimization.md
+                    - Подключения моделей: basic/models.md
+                    - История: basic/history.md
+                    - Управление шаблонами: basic/templates.md
+                    - Избранное и импорт: basic/favorites.md
+                    - Библиотека промптов: basic/prompt-garden.md
+                    - Управление данными: basic/data.md
+                - Расширенные возможности:
+                    - Переменные: advanced/variables.md
+                    - Вызов инструментов: advanced/tools.md
+                    - Контекст: advanced/context.md
+                    - Видео: video/video-workspace.md
+                    - Арена: advanced/arena.md
+                - Дополнительные возможности:
+                    - Автозаполнение переменных: auxiliary/smart-fill.md
+                    - Воссоздание изображения по описанию: auxiliary/replicate.md
+                    - Изучение стиля: auxiliary/style-learn.md
+            - Развёртывание:
+                - Веб-версия: deployment/web.md
+                - Настольное приложение: deployment/desktop.md
+                - Расширение Chrome: deployment/extension.md
+                - Развёртывание в Docker:
+                    - Базовое развёртывание: deployment/docker-basic.md
+                    - Расширенная настройка: deployment/docker-advanced.md
+                    - Устранение неполадок: deployment/docker-troubleshooting.md
+                - Сервер MCP: user/mcp-server.md
+            - Справка и поддержка:
+                - Частые вопросы: help/common-questions.md
+                - Проблемы подключения: help/connection-issues.md
+                - Устранение неполадок: help/troubleshooting.md
+                - Техническая поддержка: help/support.md
+            - Примеры использования:
+                - Художественные тексты: examples/creative-writing.md
+                - Деловая переписка: examples/business-communication.md
+                - Обучение: examples/educational-training.md
 
 # Markdown 扩展
 markdown_extensions:
@@ -155,11 +159,11 @@ extra_css:
 extra:
   alternate:
     - name: 简体中文
-      link: / 
+      link: /
       lang: zh
-    - name: English  
-      link: /en/
-      lang: en
+    - name: Русский
+      link: /docs/
+      lang: ru
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/linshenkx/prompt-optimizer

@@ -10,6 +10,22 @@ const exec = promisify(execFile)
 const repository = path.resolve(import.meta.dirname, '..')
 const source = 'packages/ui/src/docs/site-docs.ts'
 const control = 'package.json'
+const published = [
+  'mkdocs/mkdocs.yml',
+  'mkdocs/site_sources.py',
+  'mkdocs/requirements.lock',
+  'mkdocs/overrides/404.html',
+  'mkdocs/overrides/main.html',
+  'mkdocs/overrides/partials/alternate.html',
+  'mkdocs/overrides/partials/header.html',
+  'mkdocs/overrides/partials/toc.html',
+  'mkdocs/docs/assets/images/logo.png',
+  'mkdocs/docs/assets/stylesheets/brand-home.css',
+  'mkdocs/docs/en/assets/images/product/2026-11/model-manager.jpg',
+  'mkdocs/docs/zh/assets/images/logo.png',
+  'mkdocs/docs/zh/assets/images/product/2026-11/model-manager.jpg',
+  'mkdocs/docs/zh/assets/stylesheets/brand-home.css'
+]
 const locales = ['en', 'zh']
 const excluded = [
   '.env',
@@ -21,7 +37,9 @@ const excluded = [
   'node_modules/dependency.js',
   'packages/ui/node_modules/dependency.js',
   'docs/architecture/example.md',
-  'mkdocs/mkdocs.yml',
+  'mkdocs/local-settings.yml',
+  'mkdocs/overrides/private.html',
+  'mkdocs/docs/private/notes.md',
   'mkdocs/docs/assets/images/diagram.png',
   ...locales.flatMap(locale => [
     `mkdocs/docs/${locale}/assets/images/diagram.png`,
@@ -50,7 +68,7 @@ async function verifyIncluded(output, expected) {
   }
 }
 
-test('Docker build context includes in-app help without shipping docs assets or local files', { timeout: 120_000 }, async t => {
+test('Docker context includes published help and site assets but excludes private and untracked inputs', { timeout: 120_000 }, async t => {
   try {
     await exec('docker', ['version', '--format', '{{.Server.Version}}'], { timeout: 10_000 })
   } catch (error) {
@@ -66,6 +84,7 @@ test('Docker build context includes in-app help without shipping docs assets or 
   const sourceContents = await fs.readFile(path.join(repository, source))
   const controlContents = await fs.readFile(path.join(repository, control))
   const fixtures = new Map([[source, sourceContents], [control, controlContents]])
+  for (const relative of published) fixtures.set(relative, await fs.readFile(path.join(repository, relative)))
   for (const [relative, contents] of fixtures) await writeFixture(context, relative, contents)
   for (const relative of ['.dockerignore', 'Dockerfile.dockerignore']) {
     try {

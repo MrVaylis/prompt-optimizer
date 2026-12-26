@@ -25,13 +25,13 @@
     </ul>
   {% endif %}
 </nav>
-{% set is_en = page and page.url and page.url.startswith("en/") %}
-{% set sponsor_url = "https://worldpane.com/?utm_source=po_docs&utm_medium=docs&utm_campaign=prompt-optimizer" if is_en else "https://worldpane.com/zh/?utm_source=po_docs&utm_medium=docs&utm_campaign=prompt-optimizer" %}
-{% set sponsor_label = "Special Thanks" if is_en else "特别鸣谢 🐶" %}
-{% set sponsor_title = "Worldpane · AI Live Wallpaper" if is_en else "AI互动壁纸 · Worldpane" %}
-{% set sponsor_desc = "Interactive desktop wallpapers for Windows & macOS — play right on your desktop or build scenes from prompts. Dozens free." if is_en else "Windows / macOS 桌面互动壁纸：随手点桌面物品互动，也可接自有模型生成壁纸，内置几十套免费场景。" %}
-{% set sponsor_cta = "worldpane.com ↗" if is_en else "worldpane.com 在线试玩 ↗" %}
-{% set sponsor_close = "Hide sponsor card" if is_en else "关闭特别鸣谢卡片" %}
+{% set is_ru = config.theme.language == "ru" %}
+{% set sponsor_url = "https://worldpane.com/?utm_source=po_docs&utm_medium=docs&utm_campaign=prompt-optimizer" if is_ru else "https://worldpane.com/zh/?utm_source=po_docs&utm_medium=docs&utm_campaign=prompt-optimizer" %}
+{% set sponsor_label = "Благодарности" if is_ru else "特别鸣谢 🐶" %}
+{% set sponsor_title = "Worldpane · Живые обои с ИИ" if is_ru else "AI互动壁纸 · Worldpane" %}
+{% set sponsor_desc = "Интерактивные обои для Windows и macOS: играйте прямо на рабочем столе или создавайте сцены по описанию. Десятки сцен доступны бесплатно." if is_ru else "Windows / macOS 桌面互动壁纸：随手点桌面物品互动，也可接自有模型生成壁纸，内置几十套免费场景。" %}
+{% set sponsor_cta = "worldpane.com ↗" if is_ru else "worldpane.com 在线试玩 ↗" %}
+{% set sponsor_close = "Скрыть карточку спонсора" if is_ru else "关闭特别鸣谢卡片" %}
 <aside class="po-toc-sponsor" data-po-toc-sponsor hidden aria-label="{{ sponsor_label }}">
   <div class="po-toc-sponsor__head">
     <span class="po-toc-sponsor__label">{{ sponsor_label }}</span>

@@ -2,12 +2,12 @@
   Based on Material for MkDocs `partials/header.html`
 -#}
 {% set class = "md-header" %}
-{% set is_en = page and page.url and page.url.startswith("en/") %}
-{% set site_title = "Prompt Optimizer Docs" if is_en else config.site_name %}
-{% set website_label = "Website" if is_en else "官网" %}
-{% set garden_label = "Prompt Library" if is_en else "提示词库" %}
-{% set product_label = "Optimizer" if is_en else "优化器" %}
-{% set sites_label = "Related sites" if is_en else "相关站点" %}
+{% set is_ru = config.theme.language == "ru" %}
+{% set site_title = "Документация Prompt Optimizer" if is_ru else config.site_name %}
+{% set website_label = "Сайт" if is_ru else "官网" %}
+{% set garden_label = "Библиотека промптов" if is_ru else "提示词库" %}
+{% set product_label = "Оптимизатор" if is_ru else "优化器" %}
+{% set sites_label = "Другие сайты" if is_ru else "相关站点" %}
 {% set site_links = [
   (config.extra.website_url, website_label, "material/home-modern", "subtle"),
   (config.extra.product_url, product_label, "material/rocket-launch-outline", "primary"),
@@ -41,7 +41,7 @@
         <div class="md-header__topic">
           <span class="md-ellipsis">
             <span class="po-header-title-full">{{ site_title }}</span>
-            <span class="po-header-title-short">{{ "Docs" if is_en else "文档" }}</span>
+            <span class="po-header-title-short">{{ "Справка" if is_ru else "文档" }}</span>
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">

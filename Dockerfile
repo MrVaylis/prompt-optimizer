@@ -4,11 +4,19 @@ ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 RUN npm install -g corepack@latest && corepack enable
 
+# Static help is built separately; the Python toolchain is not part of the runtime image.
+FROM python:3.12-slim AS docs-build
+WORKDIR /docs
+COPY mkdocs/requirements.lock .
+RUN pip install --only-binary=:all: --require-hashes --no-cache-dir -r requirements.lock
+COPY mkdocs/ .
+RUN --network=none python -m mkdocs build --strict --clean --site-dir /site
+
 FROM base AS build
 COPY . /app
 WORKDIR /app
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
-RUN pnpm run build
+RUN VITE_DOCS_BASE_URL=/docs pnpm run build
 RUN pnpm --filter @prompt-optimizer/mcp-server build:docker
 
 FROM node:${NODE_VERSION}-alpine
@@ -23,6 +31,7 @@ COPY docker/nginx.conf /etc/nginx/http.d/default.conf
 
 # 复制Web应用
 COPY --from=build /app/packages/web/dist /usr/share/nginx/html
+COPY --from=docs-build /site /usr/share/nginx/html/docs
 
 # 复制MCP服务器
 COPY --from=build /app/packages/mcp-server/dist/docker /app/mcp-server/dist

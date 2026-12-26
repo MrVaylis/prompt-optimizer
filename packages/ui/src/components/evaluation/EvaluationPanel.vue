@@ -6,7 +6,7 @@
     :on-update:show="handleUpdateShow"
     data-testid="evaluation-panel-drawer"
   >
-    <NDrawerContent :title="panelTitle" closable>
+    <NDrawerContent ref="drawerContent" :title="panelTitle" closable>
       <!-- 加载状态 -->
       <template v-if="isEvaluating">
         <div class="evaluation-loading">
@@ -429,7 +429,7 @@
 
 <script setup lang="ts">
 import { translateCompareLabel } from './compare-ui'
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, watchPostEffect } from 'vue'
 import OutputSourceView from '../OutputSourceView.vue'
 import { getOutputDocument, type OutputRecord } from '../../utils/output-document'
 import { useI18n } from 'vue-i18n'
@@ -521,6 +521,16 @@ const emit = defineEmits<{
 }>()
 
 const { t, te } = useI18n()
+const drawerContent = ref<InstanceType<typeof NDrawerContent> | null>(null)
+// The upstream BaseClose has a hardcoded English label and no label prop.
+watchPostEffect(() => {
+  const name = t('common.close')
+  if (!props.show) return
+  const root = drawerContent.value?.$el as HTMLElement | undefined
+  root?.querySelector(':scope > .n-drawer-header > .n-drawer-header__close')
+    ?.setAttribute('aria-label', name)
+})
+
 const {
   tooltipThemeOverrides,
   tooltipOverlayStyle,

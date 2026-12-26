@@ -43,6 +43,12 @@ describe('resolveTooltipDensity', () => {
 })
 
 describe('useTooltipTheme', () => {
+  it('uses the same secondary theme text color on the actual popover overlay', () => {
+    const { tooltipThemeOverrides, tooltipOverlayStyle } = useTooltipTheme({ density: 'rich' })
+    expect(tooltipThemeOverrides.value.textColor).toBe('#4b5563')
+    expect(tooltipOverlayStyle.value.color).toBe(tooltipThemeOverrides.value.textColor)
+  })
+
   it('returns lighter content styles for compact hints', () => {
     const { tooltipThemeOverrides, tooltipContentStyle } = useTooltipTheme({ density: 'compact' })
 

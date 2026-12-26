@@ -82,6 +82,7 @@ export function useTooltipTheme(options: UseTooltipThemeOptions = {}) {
   });
 
   const tooltipOverlayStyle = computed<CSSProperties>(() => ({
+    color: themeVars.value.textColor2,
     maxWidth: options.maxWidth ?? 'calc(100vw - 32px)',
     maxHeight: options.maxHeight ?? 'calc(100vh - 32px)'
   }));

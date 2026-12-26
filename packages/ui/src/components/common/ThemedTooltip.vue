@@ -9,7 +9,7 @@
     :flip="flip"
     :keep-alive-on-hover="keepAliveOnHover"
     :theme-overrides="tooltipThemeOverrides"
-    :overlay-style="mergedOverlayStyle"
+    :style="mergedOverlayStyle"
     :content-style="mergedContentStyle"
   >
     <template #trigger>

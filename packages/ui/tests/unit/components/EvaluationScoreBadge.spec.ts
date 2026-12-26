@@ -84,6 +84,21 @@ describe('EvaluationScoreBadge popover focus interaction', () => {
     vi.useRealTimers()
   })
 
+  it('opens the detail with an enabled keyboard/click target while loading or showing unavailable analysis', async () => {
+    const wrapper = mount(EvaluationScoreBadge, { props: { loading: true, type: 'prompt-only' } })
+    const button = wrapper.get('[data-testid="score-badge-prompt-only"]')
+    expect(button.attributes('disabled')).toBeUndefined()
+    expect(button.attributes('aria-busy')).toBe('true')
+    expect(wrapper.find('[data-testid="score-loading"]').exists()).toBe(true)
+    await button.trigger('click')
+    expect(wrapper.emitted('show-detail')).toHaveLength(1)
+    await wrapper.setProps({ loading: false, detailOnly: true })
+    await button.trigger('click')
+    expect(wrapper.emitted('show-detail')).toHaveLength(2)
+    expect(wrapper.find('[data-testid="score-loading"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   it('clicking the score badge should open detail directly when a result exists', async () => {
     const wrapper = mount(EvaluationScoreBadge, {
       props: {

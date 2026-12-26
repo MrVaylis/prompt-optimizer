@@ -130,6 +130,28 @@ describe('useEvaluation model selection', () => {
     expect(evaluation.state['prompt-only'].streamContent).toBe('new text')
   })
 
+  it('preserves the open prompt drawer when invalidating its contents and ignores a callback after direct interruption', async () => {
+    let finish!: () => void, callbacks: any
+    const response = vi.fn((_request, handlers) => new Promise<void>(resolve => { callbacks = handlers; finish = resolve }))
+    const e = useEvaluation(createServices(response), { evaluationModelKey: ref('eval-model'), functionMode: ref('basic'), subMode: ref('user') })
+    const request = e.evaluatePromptOnly({ target: { workspacePrompt: 'one' } })
+    await flushPromises()
+    expect(e.isPanelVisible.value).toBe(true)
+    e.clearResult('prompt-only', undefined, true)
+    expect(e.isPanelVisible.value).toBe(true)
+    expect(e.state.activeDetail?.type).toBe('prompt-only')
+    callbacks.onComplete({ summary: 'stale' }); finish(); await request
+    expect(e.state['prompt-only'].result).toBeNull()
+
+    const next = e.evaluatePromptOnly({ target: { workspacePrompt: 'two' } })
+    await flushPromises()
+    const { getOutputDocument } = await import('../../../src/utils/output-document')
+    getOutputDocument(e.state['prompt-only'].outputRecord)?.interrupt()
+    expect(e.state['prompt-only'].isEvaluating).toBe(false)
+    callbacks.onComplete({ summary: 'obsolete' }); finish(); await next
+    expect(e.state['prompt-only'].result).toBeNull()
+  })
+
   it('does not dispatch an evaluation cleared while resolving the model', async () => {
     let resolveModel!: (key: string) => void
     const evaluateStream = vi.fn()

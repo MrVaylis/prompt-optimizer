@@ -89,6 +89,11 @@ export const test = base.extend<{ context: BrowserContext; page: Page }>({
       if (type !== 'error' && type !== 'warning') return
 
       const text = msg.text()
+      // Only a declared synthetic non-retryable provider failure may emit these
+      // expected console errors. Never ignore page exceptions or other URLs.
+      const syntheticFailure = testInfo.annotations.some(a => a.type === 'expected-synthetic-optimizer-error')
+      if (syntheticFailure && (text.includes('PO_SYNTHETIC_OPTIMIZE_FAILURE') ||
+        (msg.location().url === 'https://model-fixture.invalid/v1/chat/completions' && /400 \(Bad Request\)/.test(text)))) return
       if (shouldIgnoreConsoleMessage(text)) return
       problems.push(formatConsoleMessage(msg))
     }

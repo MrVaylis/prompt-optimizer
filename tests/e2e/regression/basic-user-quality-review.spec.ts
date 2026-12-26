@@ -14,7 +14,7 @@ const dimensions = ['goalClarity', 'instructionCompleteness', 'structuralExecuta
 const syntheticUsage = { prompt_tokens: 40, completion_tokens: 30, total_tokens: 70 }
 
 type Patch = { op: 'replace'; oldText: string; newText: string; instruction: string }
-type Reply = { stage: 'optimize' | 'evaluate'; evidence: string; response: string; evaluationTarget?: string; protectedReference?: { marker: string; content: string }; gate?: Promise<void> }
+type Reply = { stage: 'optimize' | 'evaluate'; evidence: string; response: string; evaluationTarget?: string; protectedReference?: { marker: string; content: string }; gate?: Promise<void>; fail?: boolean }
 
 const patch = (oldText: string, newText: string): Patch => ({ op: 'replace', oldText, newText, instruction: 'Точечная правка тестового промпта' })
 const assessment = (values: [number, number, number, number, number], overall: number, patchPlan: Patch[] = []) => JSON.stringify({
@@ -131,6 +131,11 @@ async function installFixture(page: Page, plan: Reply[]) {
     ids.set(request, index)
     if (reply.gate) await reply.gate
     try {
+      if (reply.fail) {
+        await route.fulfill({ status: 400, headers: cors, contentType: 'application/json',
+          body: JSON.stringify({ error: { message: 'PO_SYNTHETIC_OPTIMIZE_FAILURE', type: 'invalid_request_error' } }) })
+        return
+      }
       await route.fulfill({
         headers: cors,
         contentType: json.stream ? 'text/event-stream; charset=utf-8' : 'application/json',
@@ -175,12 +180,15 @@ async function optimize(page: Page, text: string) {
 
 async function expectOutput(page: Page, value: string) {
   const output = page.getByTestId('basic-user-output')
-  await output.getByTestId('basic-user-output-view-source').click()
-  await expect(output.locator('textarea:visible')).toHaveValue(value.replace(/\r\n?/g, '\n'), { timeout: 15000 })
+  // Wait for the terminal committed workspace text before selecting an editor
+  // view; mounting a newly completed version intentionally resets its view.
   await expect.poll(() => page.evaluate(() => {
     const app = (document.querySelector('#app') as any).__vue_app__
-    return app.config.globalProperties.$pinia._s.get('basicUserSession').optimizedPrompt
+    return app?.config?.globalProperties?.$pinia?._s.get('basicUserSession')?.optimizedPrompt ?? null
   })).toBe(value)
+  await expect(page.getByTestId('basic-user-cancel-review')).toHaveCount(0)
+  await output.getByTestId('basic-user-output-view-source').click()
+  await expect(output.locator('textarea:visible')).toHaveValue(value.replace(/\r\n?/g, '\n'), { timeout: 15000 })
 }
 
 async function chooseBudget(page: Page, count: number) {
@@ -354,6 +362,105 @@ test.describe('Basic User professional quality review with an isolated synthetic
       await expect.poll(() => page.evaluate(() => (window as any).__rawClipboard)).toBe(source)
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(source)
     }
+  })
+
+  test('ordinary Basic User exposes a clickable loading indicator and keeps the remaining diagnosis open after sequential replacements', async ({ page }) => {
+    const original = 'Prepare a study checklist.', optimized = 'List reading. Include notes.', patched = 'List ordered reading. Include notes.', final = 'List ordered reading. Include examples.'
+    const delayed = deferred()
+    const fixture = await installFixture(page, [
+      { stage: 'optimize', evidence: original, response: optimized },
+      { stage: 'evaluate', evidence: optimized, evaluationTarget: optimized, gate: delayed.promise,
+        response: assessment([82,82,82,82,82], 99, [patch('List reading.', 'List ordered reading.'), patch('Include notes.', 'Include examples.')]) },
+      { stage: 'evaluate', evidence: final, evaluationTarget: final, response: assessment([93,93,93,93,93], 1) },
+    ])
+    try {
+      await prepare(page); await selectTemplate(page, professional); await optimize(page, original)
+      await expect.poll(() => fixture.requests).toEqual(['optimize', 'evaluate'])
+      const badge = getWorkspace(page, mode).getByTestId('score-badge-prompt-only')
+      const drawer = page.getByTestId('evaluation-panel-drawer')
+      await expect(badge.getByTestId('score-loading')).toBeVisible()
+      await expect(badge).toBeEnabled(); await expect(badge).toHaveAttribute('aria-busy', 'true')
+      await badge.click()
+      await expect(drawer.locator('.evaluation-loading')).toBeVisible()
+      await expect(drawer.locator('.score-value')).toHaveCount(0)
+      delayed.release()
+      await expect(drawer.locator('.score-value')).toHaveText('82')
+      await expect(drawer.getByTestId('diagnostic-patch-item')).toHaveCount(2)
+      await drawer.locator('.patch-apply-btn').first().click()
+      await expect(drawer).toBeVisible()
+      await expect(drawer.getByTestId('previous-diagnosis-notice')).toBeVisible()
+      await expect(drawer.locator('.score-value')).toHaveCount(0)
+      await expect(drawer.getByTestId('diagnostic-patch-item')).toHaveCount(1)
+      await expect(drawer.getByTestId('diagnostic-patch-item')).toContainText('Include notes.')
+      await page.keyboard.press('Escape')
+      await expect(drawer).not.toBeVisible()
+      await expectOutput(page, patched)
+      await badge.click()
+      await expect(drawer.getByTestId('diagnostic-patch-item')).toHaveCount(1)
+      await drawer.locator('.patch-apply-btn').click()
+      await expect(drawer).toBeVisible()
+      await expect(drawer.getByTestId('diagnostic-patch-item')).toHaveCount(0)
+      await expect(drawer.locator('.score-value')).toHaveCount(0)
+      expect(fixture.requests).toEqual(['optimize','evaluate'])
+      await drawer.getByTestId('evaluation-panel-re-evaluate').click()
+      await expect(drawer.locator('.score-value')).toHaveText('93')
+      await page.keyboard.press('Escape')
+      await expectOutput(page, final)
+      fixture.assertComplete()
+    } finally { delayed.release() }
+  })
+
+  test('cancelled ordinary optimization does not start an evaluation even if its delayed response arrives', async ({ page }) => {
+    const original = 'Prepare another workshop.', delayed = deferred()
+    const fixture = await installFixture(page, [{ stage: 'optimize', evidence: original, response: 'Never use this result.', gate: delayed.promise }])
+    try {
+      await prepare(page); await selectTemplate(page, professional); await optimize(page, original)
+      await expect.poll(() => fixture.requests).toEqual(['optimize'])
+      await page.getByTestId('basic-user-cancel-review').click()
+      await expect.poll(() => fixture.aborted).toContain(0)
+      delayed.release()
+      await expect(page.getByTestId('basic-user-cancel-review')).toHaveCount(0)
+      await expect(page.getByTestId('score-badge-prompt-only')).toHaveCount(0)
+      fixture.assertComplete()
+    } finally { delayed.release() }
+  })
+
+  test('an ordinary optimization error does not start an evaluation', async ({ page }, testInfo) => {
+    testInfo.annotations.push({ type: 'expected-synthetic-optimizer-error' })
+    const original = 'Prepare a short reading plan.'
+    const fixture = await installFixture(page, [{ stage: 'optimize', evidence: original, response: '', fail: true }])
+    await prepare(page); await selectTemplate(page, professional); await optimize(page, original)
+    await expect.poll(() => fixture.requests).toEqual(['optimize'])
+    await expect(page.getByText(/PO_SYNTHETIC_OPTIMIZE_FAILURE/).last()).toBeVisible()
+    await expect(page.getByTestId('basic-user-optimize-button')).toBeEnabled()
+    await expect(page.getByTestId('score-badge-prompt-only')).toHaveCount(0)
+    fixture.assertComplete()
+  })
+
+  test('ordinary Basic System also opens the exact automatic analysis during loading', async ({ page }) => {
+    const original = 'You are a reading tutor.', result = 'Guide the reader through two examples.'
+    const delayed = deferred()
+    const fixture = await installFixture(page, [
+      { stage: 'optimize', evidence: original, response: result },
+      { stage: 'evaluate', evidence: result, evaluationTarget: result, gate: delayed.promise, response: assessment([91,91,91,91,91], 1) },
+    ])
+    try {
+      await page.setViewportSize({ width: 1440, height: 1000 }); await page.goto('/#/basic/system')
+      const system = getWorkspace(page, 'basic-system')
+      await expect(system).toBeVisible()
+      await addTextConnectionFixture(page)
+      await selectModelConfiguration(page, page.getByTestId('basic-system-model-select'), /Test connection/)
+      await fillOriginalPrompt(page, 'basic-system', original)
+      await clickOptimizeButton(page, 'basic-system')
+      const badge = system.getByTestId('score-badge-prompt-only')
+      await expect(badge.getByTestId('score-loading')).toBeVisible()
+      await badge.click()
+      const drawer = page.getByTestId('evaluation-panel-drawer')
+      await expect(drawer.locator('.evaluation-loading')).toBeVisible()
+      delayed.release()
+      await expect(drawer.locator('.score-value')).toHaveText('91')
+      fixture.assertComplete()
+    } finally { delayed.release() }
   })
 
   test('ordinary Professional with fresh default auto-analysis evaluates the exact new output only once', async ({ page }) => {

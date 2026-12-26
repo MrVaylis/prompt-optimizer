@@ -105,6 +105,9 @@ describe('Basic optimization with exact output review', () => {
     f.optimize.mockResolvedValueOnce(null)
     await f.review.run()
     expect(f.evaluate).not.toHaveBeenCalled()
+    f.optimize.mockImplementationOnce(async () => { f.output.value = 'incomplete token'; throw new Error('test failure') })
+    await f.review.run()
+    expect(f.evaluate).not.toHaveBeenCalled()
     let finish!: (text: string) => void
     f.optimize.mockImplementationOnce(() => new Promise(resolve => { finish = resolve }))
     const pending = f.review.run()

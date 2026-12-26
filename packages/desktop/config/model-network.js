@@ -52,7 +52,8 @@ class ModelNetworkDispatcher extends EventEmitter {
     }
     if (!this.proxies.has(proxyUrl)) {
       const Agent = proxyUrl.startsWith('socks5:') ? this.Socks5ProxyAgent : this.ProxyAgent;
-      this.proxies.set(proxyUrl, new Agent(proxyUrl));
+      // Undici 8 forwards plain HTTP by default; preserve the model transport's CONNECT contract.
+      this.proxies.set(proxyUrl, new Agent(proxyUrl.startsWith('socks5:') ? proxyUrl : { uri: proxyUrl, proxyTunnel: true }));
     }
     return { dispatcher: this.proxies.get(proxyUrl), mode: `${this.settings.mode}-proxy` };
   }
@@ -64,7 +65,10 @@ class ModelNetworkDispatcher extends EventEmitter {
     this.selectRoute(url).then(({ dispatcher, mode }) => {
       context.routes.set(`${url.host}:${mode}`, { host: url.host, mode });
       dispatcher.dispatch(options, handler);
-    }).catch(error => handler.onError(error));
+    }).catch(error => {
+      if (typeof handler.onResponseError === 'function') handler.onResponseError(null, error);
+      else handler.onError(error);
+    });
     return true;
   }
 

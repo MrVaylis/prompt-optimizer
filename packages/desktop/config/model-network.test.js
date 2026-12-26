@@ -134,3 +134,20 @@ test('model activity is released after errors and empty tests report no network 
   assert.equal(dispatcher.activeRequests, 0);
   assert.deepEqual(dispatcher.lastConnection.routes, []);
 });
+
+test('a route lookup failure reaches the Undici handler before dispatch starts', { timeout: 2000 }, async t => {
+  const expected = new Error('test route unavailable');
+  const dispatcher = new ModelNetworkDispatcher({
+    settings: { mode: 'system', proxyUrl: '', bypassRules: [] },
+    fallbackDispatcher: new Agent(), Agent, ProxyAgent, Socks5ProxyAgent,
+    resolveProxy: async () => { throw expected; },
+  });
+  t.after(() => dispatcher.close());
+  const received = await dispatcher.run(() => new Promise(resolve => {
+    dispatcher.dispatch({ origin: 'https://model.example', path: '/models' }, {
+      onResponseError(controller, error) { resolve({ controller, error }); },
+    });
+  }));
+  assert.equal(received.controller, null);
+  assert.equal(received.error, expected);
+});

@@ -75,13 +75,14 @@ describe('Basic User Professional streaming request', () => {
       onComplete,
       onToken,
       onError,
-    })).rejects.toThrow()
+    })).resolves.toBeUndefined()
+    expect(stop.signal.aborted).toBe(true)
 
     expect(modelLookup).toHaveBeenCalledWith(modelKey)
     expect(transport).toHaveBeenCalledTimes(1)
     expect(onToken).not.toHaveBeenCalled()
     expect(onComplete).not.toHaveBeenCalled()
-    expect(onError).toHaveBeenCalled()
+    expect(onError).not.toHaveBeenCalled()
     const [url, init] = transport.mock.calls[0]
     expect(String(url)).toBe('https://deepseek-test.invalid/chat/completions')
     expect(init?.method).toBe('POST')

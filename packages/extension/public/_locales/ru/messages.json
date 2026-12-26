@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "Prompt Optimizer — оптимизатор промптов"
+  },
+  "extDesc": {
+    "message": "Открытый редактор промптов: оптимизация, сравнение моделей на арене и локальный предпросмотр HTML и SVG."
+  },
+  "extShortName": {
+    "message": "Prompt Optimizer"
+  }
+}

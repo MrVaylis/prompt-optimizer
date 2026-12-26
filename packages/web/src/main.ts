@@ -33,7 +33,7 @@ if (typeof document !== 'undefined') {
   const syncDocumentTitle = () => {
     document.title = i18n.global.t('common.appName')
     const currentLocale = String(i18n.global.locale.value || '')
-    const htmlLang = currentLocale.startsWith('zh') ? 'zh' : 'en'
+    const htmlLang = currentLocale === 'zh-CN' || currentLocale === 'zh-TW' ? currentLocale : 'ru-RU'
     document.documentElement.setAttribute('lang', htmlLang)
   }
 

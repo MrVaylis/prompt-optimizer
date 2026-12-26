@@ -1,17 +1,17 @@
-const en = {
-  install: 'Install app', installTitle: 'Keep your workspace on your home screen', later: 'Not now', close: 'Close',
-  update: 'Update available', apply: 'Save and update', applying: 'Saving…',
-  offline: 'Offline · Local editing is available',
-  offlineUnavailable: 'Offline · Some pages need a connection to open',
-  iosTitle: 'Add to Home Screen',
-  iosBody: 'In Safari, open Share, choose Add to Home Screen, then tap Add. Open the app from its new home-screen icon.',
-  busy: 'Finish the current operation, then update.',
-  'save-failed': 'Your workspace could not be saved. Keep this page open and try again.',
-  'other-tabs': 'Close the other windows of this app before updating. Their work has not been interrupted.',
-  unavailable: 'No update is waiting. You can continue working.',
-  failed: 'The update could not be applied. Your current page is unchanged; try again later.',
+const ruRU = {
+  install: 'Установить приложение', installTitle: 'Добавьте рабочую область на главный экран', later: 'Не сейчас', close: 'Закрыть',
+  update: 'Доступно обновление', apply: 'Сохранить и обновить', applying: 'Сохранение…',
+  offline: 'Нет сети · Локальное редактирование доступно',
+  offlineUnavailable: 'Нет сети · Для открытия некоторых страниц нужно подключение',
+  iosTitle: 'Добавить на экран «Домой»',
+  iosBody: 'В Safari откройте меню «Поделиться», выберите «На экран “Домой”» и нажмите «Добавить». Затем открывайте приложение с нового значка на экране.',
+  busy: 'Завершите текущую операцию, затем обновите приложение.',
+  'save-failed': 'Не удалось сохранить рабочую область. Оставьте страницу открытой и попробуйте ещё раз.',
+  'other-tabs': 'Перед обновлением закройте другие окна приложения. Их работа не прерывалась.',
+  unavailable: 'Нет ожидающих обновлений. Можно продолжать работу.',
+  failed: 'Не удалось установить обновление. Текущая страница не изменена. Попробуйте позже.',
 }
-type PwaMessages = typeof en
+type PwaMessages = typeof ruRU
 const zhCN: PwaMessages = {
   install: '安装应用', installTitle: '从手机桌面打开工作区', later: '稍后', close: '关闭',
   update: '有新版本', apply: '保存并更新', applying: '正在保存…',
@@ -41,5 +41,5 @@ const zhTW: PwaMessages = {
 
 export function pwaMessages(locale: string): PwaMessages {
   if (locale === 'zh-TW' || locale === 'zh-Hant') return zhTW
-  return locale.startsWith('zh') ? zhCN : en
+  return locale.startsWith('zh') ? zhCN : ruRU
 }

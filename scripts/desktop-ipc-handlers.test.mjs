@@ -4,6 +4,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import vm from 'node:vm'
 import { EventEmitter } from 'node:events'
+import release from './release-channel.js'
+import update from '../packages/desktop/config/update-config.js'
 
 const readText = (relativePath) =>
   fs.readFileSync(path.join(process.cwd(), relativePath), 'utf8')
@@ -377,36 +379,30 @@ test('updater release navigation is constructed and opened in the main process',
   assert.doesNotMatch(handler, /shell\.openExternal\(version\)/)
 })
 
-test('manual release workflow normalizes tags used by release-page navigation', () => {
-  const workflow = readText('.github/workflows/release.yml')
-  assert.match(workflow, /RELEASE_VERSION: \$\{\{ inputs\.version \|\| github\.ref_name \}\}/)
-  assert.match(workflow, /run: node scripts\/release-channel\.js/)
-  assert.match(workflow, /gh release create "\$VERSION"/)
-  assert.match(workflow, /--verify-tag/)
+test('manual release channel and desktop release navigation agree on canonical tags', () => {
+  const repository = { owner: 'Example', repo: 'app' }
+  for (const input of ['2.12.0', 'v2.12.0', '2.12.0-beta.3', 'v2.12.0-beta.3']) {
+    const { tag } = release.releaseChannel(input)
+    assert.equal(update.buildReleaseUrl(input, repository), 'https://github.com/Example/app/releases/tag/' + tag)
+  }
+  assert.throws(() => release.releaseChannel('2.12.0/not-a-tag'))
+  assert.throws(() => update.buildReleaseUrl('2.12.0/not-a-tag', repository))
 })
 
-test('desktop release jobs keep repository metadata and updater publish config aligned', () => {
-  const workflow = readText('.github/workflows/release.yml')
-  const jobBlock = (jobName, nextJobName) => {
-    const start = workflow.indexOf(`  ${jobName}:`)
-    const end = workflow.indexOf(`  ${nextJobName}:`, start)
-    assert.notEqual(start, -1, `${jobName} job must exist`)
-    assert.notEqual(end, -1, `${nextJobName} job must follow ${jobName}`)
-    return workflow.slice(start, end)
-  }
-
-  const windowsJob = jobBlock('build-windows', 'build-macos')
-  const macosJob = jobBlock('build-macos', 'build-linux')
-  const linuxJob = jobBlock('build-linux', 'build-extension')
-
-  assert.match(windowsJob, /\$pkgJson\.repository\.url\s*=\s*\$repoUrl/)
-  assert.match(windowsJob, /\$pkgJson\.build\.publish\.owner\s*=\s*\$repoOwner/)
-  assert.match(windowsJob, /\$pkgJson\.build\.publish\.repo\s*=\s*\$repoName/)
-
-  for (const [name, job] of [['build-macos', macosJob], ['build-linux', linuxJob]]) {
-    assert.match(job, /\.repository\.url\s*=\s*\$repo_url/, `${name} must update repository.url`)
-    assert.match(job, /\.build\.publish\.owner\s*=\s*\$repo_owner/, `${name} must update publish owner`)
-    assert.match(job, /\.build\.publish\.repo\s*=\s*\$repo_name/, `${name} must update publish repo`)
+test('all desktop targets ship an updater source aligned with packaged repository metadata', () => {
+  const pkg = JSON.parse(readText('packages/desktop/package.json'))
+  const fromMetadata = update.getRepositoryInfo({ environment: {}, packageMetadata: { repository: pkg.repository } })
+  const { packagedRepositorySlug, repositorySlug, shouldOverrideFeed } = update.resolveUpdateRepositoryConfig({
+    environment: {}, packageMetadata: pkg,
+  })
+  assert.notEqual(fromMetadata.owner, 'unknown')
+  assert.deepEqual(update.getPublishRepositoryInfo(pkg), fromMetadata)
+  assert.equal(packagedRepositorySlug, fromMetadata.owner + '/' + fromMetadata.repo)
+  assert.equal(repositorySlug, packagedRepositorySlug)
+  assert.equal(shouldOverrideFeed, false)
+  for (const platform of ['win', 'mac', 'linux']) {
+    assert.ok(pkg.build[platform].target.length)
+    assert.equal(pkg.build[platform].publish, undefined, 'Platform must use the same packaged feed')
   }
 })
 

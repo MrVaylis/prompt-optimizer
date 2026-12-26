@@ -92,12 +92,23 @@ test('core gate includes deterministic storage, IPC, saved model and compare reg
   }
 })
 
-test('local and CI storage gates check the built Core entrypoint boundary', () => {
+test('full local gate checks built Core entrypoints, SQLite, MCP runtimes and packaging', () => {
   const { scripts } = readJson('package.json')
-  const workflow = fs.readFileSync('.github/workflows/test.yml', 'utf8')
   const entrypointTest = 'scripts/check-core-entrypoints.test.mjs'
   assert.ok(scripts['test:storage'].split(/\s+/).includes(entrypointTest))
-  assert.ok(workflow.split(/\s+/).includes(entrypointTest))
+  assert.match(scripts['test:gate:full'], /\btest:storage\b/)
+  const command = scripts['test:storage'].split(/\s+/)
+  for (const spec of ['sqlite-storage', 'sqlite-migration', 'sqlite-business-regression']) {
+    assert.ok(command.includes('scripts/' + spec + '.test.mjs'))
+  }
+  assert.match(scripts['test:gate:full'], /\btest:gate:mcp:packed\b/)
+  const mcp = scripts['test:gate:mcp'].split(' && ')
+  assert.deepEqual(mcp, ['pnpm -F @prompt-optimizer/core test:asset-reader',
+    ...['build', 'test:desktop-readonly', 'test:desktop-stdio', 'test:desktop-business', 'test:browser', 'build:docker']
+      .map(task => 'pnpm -F @prompt-optimizer/mcp-server ' + task),
+    'node --test packages/mcp-server/tests/docker-http.acceptance.mjs'])
+  assert.match(scripts['test:gate:mcp:packed'], /test-packed-mcp\.sh$/)
+  assert.ok(fs.existsSync('scripts/test-packed-mcp.sh'))
 })
 
 test('daily browser gate includes model-free workspace regressions without dropping existing suites', () => {
@@ -124,9 +135,10 @@ test('daily browser gate includes model-free workspace regressions without dropp
     assert.ok(fs.existsSync(spec), `Workspace regression does not exist: ${spec}`)
   }
 
-  const workflow = fs.readFileSync('.github/workflows/test.yml', 'utf8')
-  assert.match(workflow, /run:\s*pnpm test:gate\s*$/m)
-  assert.match(workflow, /run:\s*pnpm test:gate:e2e\s*$/m)
+  const full = scripts['test:gate:full'].split(/\s+/)
+  for (const suite of ['test:gate', 'test:storage', 'test:gate:mcp', 'test:gate:mcp:packed', 'test:gate:e2e']) {
+    assert.ok(full.includes(suite), 'Missing full acceptance suite: ' + suite)
+  }
 })
 
 test('core package exposes a dedicated typecheck script', () => {

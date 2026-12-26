@@ -3,16 +3,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync, spawnSync } from 'node:child_process';
-import yaml from 'js-yaml';
+import { execFileSync } from 'node:child_process';
+import preflight from './release-preflight.js';
 import policyModule from './release-channel.js';
 import syncModule from './sync-versions.js';
 
 const { releaseChannel, validateVersions, validateSource, assertForwardStable, assertReleaseState, readRemoteReleases } = policyModule;
 const { syncVersions } = syncModule;
 const read = file => fs.readFileSync(file, 'utf8');
-const release = yaml.load(read('.github/workflows/release.yml'));
-const docker = yaml.load(read('.github/workflows/docker.yml'));
+const { verifyAssets, verifyImages, verifyRelease } = preflight;
 
 test('remote history projects metadata before capture and keeps later-page publication guards', () => {
   const releases = readRemoteReleases({ GITHUB_REPOSITORY: 'owner/repo' }, process.cwd(), (bin, args, options) => {
@@ -146,101 +145,133 @@ test('real Git tags must resolve to the exact tested source; missing tags and mo
   assert.throws(() => validateSource(dir, '2.12.0-beta.1'));
 });
 
-test('Docker publication is reusable only, after every platform artifact succeeds', () => {
-  assert.deepEqual(Object.keys(docker.on), ['workflow_call']);
-  assert.equal(release.jobs['publish-docker'].uses, './.github/workflows/docker.yml');
-  assert.deepEqual(release.jobs['publish-docker'].needs, ['prepare-release','build-windows','build-macos','build-linux','build-extension']);
-  assert.deepEqual(release.jobs['publish-release'].needs, ['prepare-release', 'publish-docker']);
-  assert.deepEqual(release.jobs.test.needs, ['validate-release-notes']);
-  assert.equal(release.concurrency['cancel-in-progress'], false);
-});
-
-test('all platform builds and Docker consume the validated source SHA', () => {
-  for (const name of ['build-windows','build-macos','build-linux','build-extension']) {
-    const checkout = release.jobs[name].steps.find(s => s.uses?.startsWith('actions/checkout@'));
-    assert.equal(checkout.with.ref, '${{ needs.prepare-release.outputs.source_sha }}');
-  }
-  assert.equal(release.jobs['publish-docker'].with.source_sha, '${{ needs.prepare-release.outputs.source_sha }}');
-  assert.equal(docker.jobs.build.steps[0].with.ref, '${{ inputs.source_sha }}');
-  const validator = docker.jobs.build.steps.find(s => s.id === 'version');
-  assert.equal(validator.env.RELEASE_SHA, '${{ inputs.source_sha }}');
-  assert.equal(validator.run, 'node scripts/release-channel.js');
-});
-
-test('both registries receive version tags and the same verified digest before stable promotion', () => {
-  const steps = docker.jobs.build.steps;
-  const build = steps.find(s => s.id === 'image');
-  assert.equal(build.with.platforms, 'linux/amd64,linux/arm64');
-  assert.equal(build.with.tags.trim().split('\n').length, 2);
-  assert.doesNotMatch(build.with.tags, /latest|beta$/m);
-  assert.match(build.with.labels, /org.opencontainers.image.revision/);
-  const verify = steps.find(s => s.name?.startsWith('Verify both'));
-  const promote = steps.find(s => s.name === 'Promote stable images only');
-  assert.ok(steps.indexOf(verify) < steps.indexOf(promote));
-  assert.match(verify.run, /test "\$actual" = "\$DIGEST"/);
-  assert.equal(promote.if, "steps.version.outputs.is_prerelease == 'false'");
-  assert.match(promote.run, /"\$image@\$DIGEST"/);
-});
-
-test('actual workflow verification shell stops on a mismatched registry digest', t => {
-  const { dir } = fixture(t);
-  const bash = process.platform === 'win32' ? 'C:/Program Files/Git/bin/bash.exe' : '/bin/bash';
-  const verify = docker.jobs.build.steps.find(s => s.name?.startsWith('Verify both')).run;
-  const promote = docker.jobs.build.steps.find(s => s.name === 'Promote stable images only').run;
-  const harness = `set -euo pipefail
-docker() {
-  printf '%s\\n' "$*" >> "$COMMAND_LOG"
-  if [ "$1 $2 $3" = 'buildx imagetools inspect' ] && [ "\u0024{5:-}" = '--format' ]; then
-    if [ "$MISMATCH" = true ] && [[ "$4" == *registry-two* ]]; then echo sha256:wrong; else echo "$DIGEST"; fi
-  fi
-}
-${verify}
-${promote}
-`;
-  for (const mismatch of ['false', 'true']) {
-    const log = path.join(dir, `docker-${mismatch}.log`).replaceAll('\\', '/');
-    const result = spawnSync(bash, ['--noprofile', '--norc', '-c', harness], {
-      encoding: 'utf8', timeout: 10000,
-      env: { ...process.env, DOCKERHUB_IMAGE: 'registry-one/app', ALIYUN_IMAGE: 'registry-two/app',
-        VERSION: '2.12.0', DIGEST: 'sha256:matching', MISMATCH: mismatch, COMMAND_LOG: log,
-        GITHUB_STEP_SUMMARY: path.join(dir, 'summary').replaceAll('\\', '/') },
-    });
-    assert.equal(result.status, mismatch === 'true' ? 1 : 0, result.stderr);
-    const calls = read(log);
-    if (mismatch === 'true') assert.doesNotMatch(calls, /imagetools create/);
-    else assert.equal(calls.match(/imagetools create/g).length, 2);
-  }
-});
-
-test('published releases are immutable and preview metadata is never latest', () => {
-  const prepare = release.jobs['prepare-release'].steps;
-  const draft = prepare.find(s => s.name === '创建或更新 Draft Release');
-  assert.match(draft.run, /if \[ "\$is_draft" != "true" \]; then[\s\S]*exit 1/);
-  assert.match(draft.run, /--verify-tag/);
-  const publish = release.jobs['publish-release'].steps.find(s => s.name === '发布 Draft Release').run;
-  assert.match(publish, /--prerelease="\$IS_PRERELEASE"/);
-  assert.match(publish, /--latest=.*IS_PRERELEASE.*false.*true/);
-  assert.ok(prepare.some(s => s.run === 'node scripts/release-channel.js --check-state'));
-  for (const steps of [docker.jobs.build.steps, release.jobs['publish-release'].steps]) {
-    const guard = steps.find(s => s.run === 'node scripts/release-channel.js --check-state');
-    assert.equal(guard.env.REQUIRE_DRAFT, 'true');
-    const mutation = steps.findIndex(s => s.uses?.startsWith('docker/login-action@') || s.name === '发布 Draft Release');
-    assert.ok(steps.indexOf(guard) < mutation);
-  }
-  const defaults = read('packages/desktop/config/constants.js');
-  assert.match(defaults, /allowPrerelease: false/);
-});
-
-test('both sides of the reusable Docker workflow can see the unpublished draft', () => {
-  // A read-only GITHUB_TOKEN omits draft releases from the API. The callee
-  // cannot elevate permissions beyond the caller, so both must grant write.
-  assert.equal(release.jobs['publish-docker'].permissions.contents, 'write');
-  assert.equal(docker.jobs.build.permissions.contents, 'write');
-});
-
 test('daily repository gate runs release policy and release notes tests', () => {
   const gate = JSON.parse(read('package.json')).scripts['test:repo'];
   for (const file of ['scripts/release-channel.test.mjs','scripts/release-notes.test.mjs']) {
     assert.ok(gate.split(/\s+/).includes(file));
   }
+});
+
+const digest = 'sha256:' + 'b'.repeat(64);
+const mirrors = ['registry.example/one/app', 'mirror.example/two/app'];
+function artifacts(dir, policy) {
+  const base = 'PromptOptimizer-' + policy.version + '-';
+  const names = ['x64', 'arm64'].flatMap(a => ['exe', 'zip', 'exe.blockmap'].map(e => base + 'win-' + a + '.' + e));
+  names.push(base + 'mac-x64.dmg', base + 'mac-x64.zip', base + 'mac-x64.zip.blockmap',
+    base + 'linux-x86_64.AppImage', 'latest-linux.yml', 'PromptOptimizer-chrome-extension-' + policy.tag + '.zip');
+  names.forEach(name => fs.writeFileSync(path.join(dir, name), 'artifact'));
+  fs.writeFileSync(path.join(dir, 'latest.yml'), JSON.stringify({ version: policy.version,
+    files: ['x64','arm64'].map(a => ({ url: base + 'win-' + a + '.exe' })) }));
+  return names;
+}
+
+function registryReader(calls, { mismatched, arches = ['amd64','arm64'] } = {}) {
+  return (bin, args) => {
+    calls.push([bin, ...args]);
+    assert.equal(bin, 'docker');
+    assert.deepEqual(args.slice(0, 3), ['buildx', 'imagetools', 'inspect']);
+    if (args[4] === '--format') {
+      assert.equal(args[5], '{{.Manifest.Digest}}');
+      return args[3].startsWith(mismatched + ':') ? 'sha256:' + 'c'.repeat(64) : digest;
+    }
+    assert.equal(args[4], '--raw');
+    assert.ok(args[3].endsWith('@' + digest));
+    return JSON.stringify({ manifests: arches.map(architecture => ({ platform: { os: 'linux', architecture } })) });
+  };
+}
+
+test('manual Docker preflight requires every platform and extension artifact for the requested version', t => {
+  const { dir } = fixture(t);
+  const policy = releaseChannel('2.12.0-beta.1');
+  const files = artifacts(dir, policy);
+  assert.doesNotThrow(() => verifyAssets(dir, policy));
+  for (const [needle, reason] of [['-win-arm64.exe.blockmap', 'Windows'], ['-mac-x64.dmg', 'macOS'],
+    ['-linux-x86_64.AppImage', 'Linux'], ['extension-', 'extension']]) {
+    const file = path.join(dir, files.find(n => n.includes(needle)));
+    fs.writeFileSync(file, '');
+    assert.throws(() => verifyAssets(dir, policy), /Missing release asset/, reason);
+    fs.writeFileSync(file, 'artifact');
+  }
+  assert.throws(() => verifyAssets(dir, releaseChannel('2.12.0')), /Missing release asset/);
+  const meta = path.join(dir, 'latest.yml');
+  const missingArch = JSON.parse(read(meta));
+  missingArch.files.pop();
+  fs.writeFileSync(meta, JSON.stringify(missingArch));
+  assert.throws(() => verifyAssets(dir, policy), /both installers/);
+});
+
+test('release preflight fails before touching registries if inputs are not the tested and tagged source', t => {
+  const { dir, git } = fixture(t);
+  syncVersions(dir);
+  const actor = ['-c', 'user.name=Release Test', '-c', 'user.email=release@example.invalid'];
+  git(['init', '-q']); git(['add', '.']); git([...actor, 'commit', '-qm', 'fixture']);
+  const policy = releaseChannel('2.12.0-beta.1');
+  git(['tag', policy.tag]);
+  artifacts(dir, policy);
+  let queries = 0;
+  const calls = [];
+  const options = { cwd: dir, dir, digest, images: mirrors, env: { RELEASE_VERSION: policy.tag,
+    GITHUB_REPOSITORY: 'owner/repo', RELEASE_SHA: git(['rev-parse', 'HEAD']) },
+    run(bin, args) {
+      if (bin === 'gh') {
+        queries++;
+        return JSON.stringify({ tag_name: policy.tag, draft: true, prerelease: true });
+      }
+      return registryReader(calls)(bin, args);
+    } };
+  for (const sha of ['', '0'.repeat(40)]) {
+    assert.throws(() => verifyRelease({ ...options, env: { ...options.env, RELEASE_SHA: sha } }), /revision|commit must match/);
+    assert.equal(queries, 0); assert.equal(calls.length, 0);
+  }
+  assert.deepEqual(verifyRelease(options), [policy.version]);
+  assert.equal(queries, 1);
+  assert.equal(calls.length, mirrors.length * 2);
+});
+
+test('both registry version tags must resolve to one digest containing both Linux platforms', () => {
+  const policy = releaseChannel('2.12.0');
+  const calls = [];
+  verifyImages(policy, digest, mirrors, registryReader(calls));
+  for (const name of mirrors) {
+    assert.ok(calls.some(args => args.includes(name + ':' + policy.version)));
+    assert.ok(calls.some(args => args.includes(name + '@' + digest)));
+  }
+  assert.throws(() => verifyImages(policy, digest, mirrors, registryReader([], { arches: ['amd64'] })), /arm64/);
+  assert.throws(() => verifyImages(policy, digest, [mirrors[0], mirrors[0]], registryReader([])), /distinct/);
+});
+
+test('a mismatched registry digest fails closed without mutation or latest-tag promotion', () => {
+  const calls = [];
+  assert.throws(() => verifyImages(releaseChannel('2.12.0'), digest, mirrors,
+    registryReader(calls, { mismatched: mirrors[1] })), /Registry digest mismatch/);
+  assert.equal(calls.length, 3);
+  assert.ok(calls.every(args => args[3] === 'inspect'));
+  assert.ok(calls.every(args => !args.some(arg => arg.endsWith(':latest'))));
+});
+
+test('published releases remain immutable and preview metadata is never latest', () => {
+  for (const [version, preview] of [['2.12.0', false], ['2.12.0-beta.1', true]]) {
+    const p = releaseChannel(version);
+    const draft = { tag_name: p.tag, draft: true, prerelease: preview };
+    assert.doesNotThrow(() => assertReleaseState(p, [draft], true));
+    assert.throws(() => assertReleaseState(p, [{ ...draft, draft: false }], true), /overwrite/);
+    assert.throws(() => assertReleaseState(p, [{ ...draft, prerelease: !preview }], true), /mismatch/);
+    assert.equal(p.imageTags.includes('latest'), !preview);
+  }
+  assert.match(read('packages/desktop/config/constants.js'), /allowPrerelease: false/);
+});
+
+test('a missing or inaccessible remote draft blocks validation rather than silently promoting', () => {
+  const policy = releaseChannel('2.12.0');
+  const env = { GITHUB_REPOSITORY: 'owner/repo' };
+  const existing = { tag_name: policy.tag, draft: true, prerelease: false };
+  for (const state of [[], [existing]]) {
+    const rows = readRemoteReleases(env, '.', (_bin, args) => {
+      assert.ok(args.includes('repos/owner/repo/releases'));
+      return state.map(row => JSON.stringify(row)).join('\n');
+    });
+    if (state.length) assert.doesNotThrow(() => assertReleaseState(policy, rows, true));
+    else assert.throws(() => assertReleaseState(policy, rows, true), /existing draft/);
+  }
+  assert.throws(() => readRemoteReleases(env, '.', () => { throw Error('Forbidden'); }), /Forbidden/);
 });

@@ -13,7 +13,7 @@ const autoPreference = 'app:settings:ui:auto-analyze-optimized-prompt'
 const dimensions = ['goalClarity', 'instructionCompleteness', 'structuralExecutability', 'ambiguityControl', 'robustness'] as const
 const syntheticUsage = { prompt_tokens: 40, completion_tokens: 30, total_tokens: 70 }
 
-type Patch = { op: 'replace'; oldText: string; newText: string; instruction: string }
+type Patch = { op: 'replace'; oldText: string; newText: string; instruction: string; occurrence?: number }
 type Reply = { stage: 'optimize' | 'evaluate'; evidence: string; response: string; evaluationTarget?: string; protectedReference?: { marker: string; content: string }; gate?: Promise<void>; fail?: boolean }
 
 const patch = (oldText: string, newText: string): Patch => ({ op: 'replace', oldText, newText, instruction: 'Точечная правка тестового промпта' })
@@ -362,6 +362,83 @@ test.describe('Basic User professional quality review with an isolated synthetic
       await expect.poll(() => page.evaluate(() => (window as any).__rawClipboard)).toBe(source)
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(source)
     }
+  })
+
+  test('deduplicates five identical diagnostics before counting distinct choices and preserves exact occurrences after sequential fixes', async ({ page }) => {
+    const original = 'Prepare a study checklist.', optimized = 'Red. Red. Notes.'
+    const first = { ...patch('Red.', 'Blue.'), occurrence: 1, instruction: 'Первое совпадение' }
+    const repeated = { ...patch('Red.', 'Green.'), occurrence: 2, instruction: 'Второе совпадение' }
+    const final = { ...patch('Notes.', 'Examples.'), instruction: 'Пример' }
+    const fixture = await installFixture(page, [
+      { stage: 'optimize', evidence: original, response: optimized },
+      { stage: 'evaluate', evidence: optimized, evaluationTarget: optimized,
+        response: assessment([82,82,82,82,82], 99, [first, repeated, {...repeated}, {...repeated}, {...repeated}, {...repeated}, final]) },
+    ])
+    await prepare(page); await selectTemplate(page, professional); await optimize(page, original)
+    const badge = getWorkspace(page, mode).getByTestId('score-badge-prompt-only')
+    await expect(badge.getByTestId('score-value')).toHaveText('82')
+    await expect(page.getByTestId('basic-user-cancel-review')).toHaveCount(0)
+    await badge.click()
+    const drawer = page.getByTestId('evaluation-panel-drawer')
+    const rows = drawer.getByTestId('diagnostic-patch-item')
+    await expect(rows).toHaveCount(3)
+    const row = (label: string) => rows.filter({ hasText: label })
+    await expect(row('Второе совпадение')).toHaveCount(1)
+    await expect(row('Второе совпадение')).toContainText('Вхождение №2')
+    await row('Первое совпадение').locator('.patch-apply-btn').click()
+    await expect(drawer.getByTestId('previous-diagnosis-notice')).toBeVisible()
+    await expect(drawer.locator('.score-value')).toHaveCount(0)
+    await expect(rows).toHaveCount(2)
+    await expect(row('Первое совпадение')).toHaveCount(0)
+    await expect(row('Второе совпадение')).toHaveCount(1)
+    await expect(row('Второе совпадение')).toContainText('Вхождение №1')
+    await row('Второе совпадение').locator('.patch-apply-btn').click()
+    await expect(rows).toHaveCount(1)
+    await expect(row('Второе совпадение')).toHaveCount(0)
+    await row('Пример').locator('.patch-apply-btn').click()
+    await expect(rows).toHaveCount(0)
+    await expect(drawer).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expectOutput(page, 'Blue. Green. Examples.')
+    fixture.assertComplete()
+  })
+
+  test('legacy diagnostic data with five duplicate rows does not multiply the sidebar after a local patch', async ({ page }) => {
+    const fixture = await installFixture(page, [])
+    await prepare(page)
+    await page.evaluate(() => {
+      const app = (document.querySelector('#app') as any).__vue_app__
+      const session = app.config.globalProperties.$pinia._s.get('basicUserSession')
+      session.updatePrompt('Synthetic origin')
+      session.updateOptimizedResult({ optimizedPrompt: 'Begin. Red. Notes.', reasoning: '', chainId: '', versionId: '' })
+      const root = document.querySelector('[data-testid="workspace"]') as any
+      let provides = root.__vueParentComponent.provides, evaluation: any
+      while (provides && !evaluation) {
+        evaluation = Object.getOwnPropertySymbols(provides).map(key => provides[key]).find(value => value?.state?.['prompt-only'] && value.showDetail)
+        provides = Object.getPrototypeOf(provides)
+      }
+      const repeat = { op:'replace', oldText:'Red.', newText:'Green.', instruction:'Одинаковая диагностика' }
+      evaluation.state['prompt-only'].result = {
+        type:'prompt-only', score:{ overall:80, dimensions:[] }, summary:'Synthetic legacy record', improvements:[],
+        patchPlan:[{ op:'replace', oldText:'Begin.', newText:'Start.', instruction:'Первая правка' },
+          repeat, {...repeat}, {...repeat}, {...repeat}, {...repeat}, { op:'replace', oldText:'Notes.', newText:'Examples.', instruction:'Последняя правка' }],
+      }
+      evaluation.showDetail('prompt-only')
+    })
+    const drawer = page.getByTestId('evaluation-panel-drawer')
+    const rows = drawer.getByTestId('diagnostic-patch-item')
+    await rows.filter({ hasText: 'Первая правка' }).locator('.patch-apply-btn').click()
+    await expect(drawer.getByTestId('previous-diagnosis-notice')).toBeVisible()
+    await expect(rows).toHaveCount(2)
+    await expect(rows.filter({ hasText:'Одинаковая диагностика' })).toHaveCount(1)
+    await rows.filter({ hasText:'Одинаковая диагностика' }).locator('.patch-apply-btn').click()
+    await expect(rows).toHaveCount(1)
+    await rows.filter({ hasText:'Последняя правка' }).locator('.patch-apply-btn').click()
+    await expect(rows).toHaveCount(0)
+    await expect(drawer.locator('.score-value')).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await expectOutput(page, 'Start. Green. Examples.')
+    fixture.assertComplete()
   })
 
   test('ordinary Basic User exposes a clickable loading indicator and keeps the remaining diagnosis open after sequential replacements', async ({ page }) => {

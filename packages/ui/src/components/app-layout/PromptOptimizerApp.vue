@@ -77,21 +77,10 @@
                             {{ t('common.retry') }}
                         </NButton>
                     </NAlert>
-                    <!-- 🔧 路由架构：使用 RouterView 自动渲染对应的工作区容器 -->
-                    <!-- - /basic/system → BasicSystemWorkspace -->
-                    <!-- - /basic/user → BasicUserWorkspace -->
-                    <!-- - /pro/multi → ContextSystemWorkspace -->
-                    <!-- - /pro/variable → ContextUserWorkspace -->
-                    <!-- - /image/text2image → ImageText2ImageWorkspace -->
-                    <!-- - /image/image2image → ImageImage2ImageWorkspace -->
-                    <ApiActivityJournal v-if="services.apiActivity" :journal="services.apiActivity" />
-                    <RouterView v-slot="{ Component, route: viewRoute }">
-                        <component
-                            :is="Component"
-                            :key="viewRoute.fullPath"
-                            :ref="(instance: unknown) => setWorkspaceRef(instance, viewRoute.name)"
-                        />
-                    </RouterView>
+                    <AppWorkspaceOutlet
+                        :journal="services.apiActivity"
+                        :set-workspace-ref="setWorkspaceRef"
+                    />
                 </template>
             </MainLayoutUI>
             <BrowserBridgePanel v-if="services.browserBridge" :host="services.browserBridge" :product-version="appVersion" />
@@ -254,8 +243,7 @@ import {
     onBeforeUnmount,
     nextTick,
 } from "vue";
-import { RouterView } from "vue-router";
-import ApiActivityJournal from "../common/ApiActivityJournal.vue";
+import AppWorkspaceOutlet from "./AppWorkspaceOutlet.vue";
 import { setLucideProps } from '@lucide/vue';
 import { createProductResourceHandler, startDesktopResourceWorker } from '../../utils/desktop-resource-worker';
 import { initDesktopWindowChrome } from '../../utils/desktop-window-chrome';

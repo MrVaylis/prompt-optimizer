@@ -1,0 +1,123 @@
+import { test, expect, type Page } from '@playwright/test'
+import { fillOriginalPrompt } from '../helpers/optimize'
+import { selectModelConfiguration } from '../helpers/model-selector'
+
+const ids = ['A','B','C','D'] as const
+const original = 'Составь задание для наблюдения за звёздами.'
+const output = (id: string) => 'Составь краткое учебное задание. Вариант ' + id + '.'
+const keys = ['goalClarity','instructionCompleteness','structuralExecutability','ambiguityControl','robustness']
+const origin = 'https://parallel-fixture.invalid'
+const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS' }
+function deferred() { let release!: () => void; const wait = new Promise<void>(r => { release = r }); return { wait, release } }
+
+async function setup(page: Page) {
+  const calls: string[] = [], unexpected: string[] = []
+  const hold = deferred()
+  // The only network allowed is the local test application; all other hosts are intercepted.
+  await page.route('**/*', async route => {
+    const req = route.request(), url = new URL(req.url())
+    if (url.origin === 'http://localhost:' + (process.env.E2E_PORT || '15555')) return route.continue()
+    if (['localhost','127.0.0.1'].includes(url.hostname) && req.method() === 'GET') {
+      return route.fulfill({ contentType: 'application/json', headers: cors, body: '{}' })
+    }
+    if (url.origin !== origin) {
+      unexpected.push(req.method() + ' ' + url.origin); return route.abort('blockedbyclient')
+    }
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
+    const model = 'fixture-model'
+    if (req.method() === 'GET' && url.pathname.endsWith('/models')) return route.fulfill({ headers: cors,
+      json: { object: 'list', data: [{ id: model, object: 'model', owned_by: 'fixture' }] } })
+    if (!url.pathname.endsWith('/chat/completions') || req.method() !== 'POST') {
+      unexpected.push(req.method() + ' ' + url.pathname); return route.abort()
+    }
+    const body = req.postDataJSON()
+    const user = body.messages.filter((m: {role:string}) => m.role === 'user').at(-1).content as string
+    const id = url.pathname.split('/')[1]
+    const evalTarget = user.match(/^\s*"workspacePrompt":\s*("(?:\\.|[^"\\])*")\s*,?$/mu)?.[1]
+    let response: string
+    if (evalTarget) {
+      const col = ids.find(c => JSON.parse(evalTarget) === output(c))
+      if (id !== 'A' || !col || !body.stream) unexpected.push('Wrong evaluation target, judge or streaming mode')
+      calls.push('eval:' + col)
+      const n = [68,91,80,74][ids.indexOf(col!)]
+      response = JSON.stringify({ score: { overall: 1, dimensions: keys.map(key => ({ key, label: key, score: n })) },
+        summary: 'Synthetic evaluation', improvements: [], patchPlan: [] })
+    } else {
+      if (!user.includes(original) || !body.messages.some((m: {role:string}) => m.role === 'system') || !body.stream) {
+        unexpected.push('Not a streaming optimization against the original')
+      }
+      calls.push('opt:' + id)
+      await hold.wait
+      response = output(id)
+    }
+    const chunk = { id: 'fx', object: 'chat.completion.chunk', created: 1, model }
+    const parts = [{ ...chunk, choices: [{ index: 0, delta: { role: 'assistant', content: response }, finish_reason: null }] },
+      { ...chunk, choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] }]
+    await route.fulfill({ contentType: 'text/event-stream', headers: cors,
+      body: parts.map(item => 'data: ' + JSON.stringify(item) + '\n\n').join('') + 'data: [DONE]\n\n' })
+  })
+  await page.goto('/#/basic/user')
+  await expect(page.getByTestId('parallel-professional-open')).toBeVisible({ timeout: 30000 })
+  await page.evaluate(async ({ ids, origin }) => {
+    const { modelManager } = (document.querySelector('[data-testid="workspace"]') as any).__vueParentComponent.provides.services.value
+    for (const id of ids) await modelManager.addModel('parallel-' + id, { id: 'parallel-' + id, name: 'Parallel ' + id, enabled: true,
+      providerId: 'openai', modelId: 'fixture-model', connectionConfig: { baseURL: origin + '/' + id + '/v1', apiKey: 'fixture-no-network' } })
+  }, { ids, origin })
+  await selectModelConfiguration(page, page.getByTestId('basic-user-model-select'), /Parallel A/)
+  await fillOriginalPrompt(page, 'basic-user', original)
+  await page.getByTestId('parallel-professional-open').click()
+  for (const id of ids.slice(1)) await selectModelConfiguration(page, page.getByTestId('parallel-model-' + id), new RegExp('Parallel ' + id))
+  await expect(page.getByTestId('parallel-professional-judge')).toContainText('Parallel A')
+  expect(calls).toEqual([])
+  return { calls, unexpected, hold }
+}
+
+test('Parallel Professional: gated independent requests, exact weighted winner, durable siblings and no paid action on reload', async ({ page }) => {
+  test.setTimeout(80000)
+  const { calls, unexpected, hold } = await setup(page)
+  try {
+    await page.getByTestId('parallel-professional-run').click()
+    await expect.poll(() => [...calls].sort()).toEqual(ids.map(id => 'opt:' + id))
+  } finally { hold.release() }
+  const best = page.getByTestId('parallel-professional-best')
+  await expect(best).toContainText('B · 91/100')
+  await expect(best).toBeEnabled()
+  for (const id of ids) await expect(page.getByTestId('parallel-text-' + id)).toHaveText(output(id))
+  expect([...calls].sort()).toEqual(['eval:A','eval:B','eval:C','eval:D','opt:A','opt:B','opt:C','opt:D'])
+  await best.click()
+  await expect.poll(() => page.evaluate(() => (document.querySelector('#app') as any).__vue_app__.config.globalProperties.$pinia._s.get('basicUserSession').optimizedPrompt)).toBe(output('B'))
+  const history = await page.evaluate(async () => {
+    const { historyManager } = (document.querySelector('[data-testid="workspace"]') as any).__vueParentComponent.provides.services.value
+    const [chain] = await historyManager.getAllChains()
+    return chain.versions.map((r: any) => ({ col: r.metadata.parallelProfessional.column, id: r.id, previousId: r.previousId,
+      overall: r.metadata.assessments['prompt-only'].result.score.overall, origin: r.originalPrompt }))
+  })
+  expect(history.map((r: any) => r.col)).toEqual(ids)
+  expect(history.slice(1).every((r: any) => r.previousId === history[0].id)).toBe(true)
+  expect(history.map((r: any) => r.overall)).toEqual([68,91,80,74])
+  expect(history.every((r: any) => r.origin === original)).toBe(true)
+  await page.reload()
+  // Session autosave and the separate panel preferences have independent lifecycles.
+  await fillOriginalPrompt(page, 'basic-user', original)
+  await page.getByTestId('parallel-professional-open').click()
+  await expect(best).toContainText('B · 91/100')
+  await expect(page.getByTestId('parallel-model-C')).toContainText('Parallel C')
+  expect(calls).toHaveLength(8); expect(unexpected).toEqual([])
+})
+
+test('Parallel Professional: individual and batch cancellation discard late replies without evaluations', async ({ page }) => {
+  test.setTimeout(80000)
+  const { calls, unexpected, hold } = await setup(page)
+  try {
+    await page.getByTestId('parallel-professional-run').click()
+    await expect.poll(() => calls.length).toBe(4)
+    await page.getByTestId('parallel-cancel-B').click()
+    await expect(page.getByTestId('parallel-status-B')).toContainText('Отменено')
+    await expect(page.getByTestId('parallel-status-A')).toContainText('Оптимизация')
+    await page.getByTestId('parallel-professional-cancel').click()
+  } finally { hold.release() }
+  for (const id of ids) await expect(page.getByTestId('parallel-status-' + id)).toContainText('Отменено')
+  await expect(page.getByTestId('parallel-professional-run')).toBeEnabled()
+  await expect(page.getByTestId('parallel-professional-best')).toHaveCount(0)
+  expect(calls).toHaveLength(4); expect(unexpected).toEqual([])
+})

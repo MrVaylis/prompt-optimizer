@@ -381,6 +381,7 @@ export function useAppInitializer(): {
           getRecords: () => historyManagerInstance.getRecords(),
           getRecord: (id) => historyManagerInstance.getRecord(id),
           addRecord: (record) => historyManagerInstance.addRecord(record),
+          saveAssessment: (id, text, entry) => historyManagerInstance.saveAssessment(id, text, entry),
           deleteRecord: (id) => historyManagerInstance.deleteRecord(id),
           clearHistory: () => historyManagerInstance.clearHistory(),
           getIterationChain: (id) => historyManagerInstance.getIterationChain(id),

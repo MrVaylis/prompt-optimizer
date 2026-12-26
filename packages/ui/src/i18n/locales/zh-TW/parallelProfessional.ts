@@ -1,0 +1,33 @@
+export default {
+  "parallelProfessional": {
+    "title": "平行專業最佳化",
+    "launch": "比較 4 個最佳化方案",
+    "run": "執行 A–D",
+    "notice": "四個變體基於相同原文和一般專業最佳化範本。每批最多 4 次最佳化及 4 次評估。雲端模型可能逐次收費，實際費用取決於費率、用量和服務端重試。",
+    "judge": "統一評估模型",
+    "model": "模型與參數",
+    "candidate": "方案",
+    "appliedModel": "結果模型",
+    "close": "關閉",
+    "stop": "取消",
+    "stopAll": "取消執行中的工作",
+    "apply": "套用最佳方案",
+    "best": "最佳",
+    "waiting": "準備就緒",
+    "optimizing": "最佳化中…",
+    "evaluating": "評估中…",
+    "scored": "已評估",
+    "unscored": "無有效加權評分",
+    "optError": "最佳化未完成",
+    "evalError": "評估未完成",
+    "cancelled": "已取消",
+    "stale": "原文已變更，無法將結果套用於其他文字。",
+    "noSave": "無法讀取或儲存全部歷史或設定。",
+    "missing": "請輸入原文，選擇四個模型和評估模型。",
+    "details": "評估詳情",
+    "score": "加權總分",
+    "progress": "已處理",
+    "saving": "儲存中…",
+    "judgeUsed": "結果評估模型"
+  }
+} as const

@@ -1,3 +1,4 @@
+import parallelProfessional from './parallelProfessional'
 import apiActivity from './apiActivity'
 import arena from './arena'
 import browserBridge from './browserBridge'
@@ -14,6 +15,7 @@ import errors from './errors'
 import video from './video'
 
 const messages = {
+  ...parallelProfessional,
   ...apiActivity,
   ...browserBridge,
   ...arena,

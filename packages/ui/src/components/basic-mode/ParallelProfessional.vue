@@ -1,0 +1,152 @@
+<template>
+  <div class="parallel-launch">
+    <NButton size="small" secondary data-testid="parallel-professional-open" @click="open">{{ t('parallelProfessional.launch') }}</NButton>
+  </div>
+  <NModal v-model:show="visible" preset="card" :title="t('parallelProfessional.title')" :mask-closable="!busy" :closable="!busy"
+    :close-on-esc="!busy" class="parallel-modal" style="width: min(96vw, 1500px)"
+    data-testid="parallel-professional-panel">
+    <p>{{ t('parallelProfessional.notice') }}</p>
+    <div class="parallel-actions">
+      <div class="parallel-judge">
+        <span>{{ t('parallelProfessional.judge') }}</span>
+        <TextModelSelector parameters :options="options" :model-value="judge" :aria-label="t('parallelProfessional.judge')"
+          data-testid="parallel-professional-judge" :disabled="busy || loading" @focus="emit('focus-model')"
+          @config="emit('config')" @update:model-value="updateJudge" />
+      </div>
+      <NButton type="primary" data-testid="parallel-professional-run" :disabled="!canRun" @click="start">{{ t('parallelProfessional.run') }}</NButton>
+      <NButton v-if="busy && !saving" data-testid="parallel-professional-cancel" @click="active?.cancel()">{{ t('parallelProfessional.stopAll') }}</NButton>
+      <NButton v-if="best" secondary data-testid="parallel-professional-best" :disabled="busy || blocked || stale || !best.recordId" @click="applyBest">
+        {{ t('parallelProfessional.apply') }}: {{ best.id }} · {{ weighted(best.result) }}/100
+      </NButton>
+    </div>
+    <p v-if="!configured" role="status">{{ t('parallelProfessional.missing') }}</p>
+    <p v-if="warning" role="alert">{{ t('parallelProfessional.noSave') }}</p>
+    <p v-if="stale" role="status">{{ t('parallelProfessional.stale') }}</p>
+    <p v-if="last" aria-live="polite">{{ t('parallelProfessional.progress') }}: {{ processed }}/4 · {{ t('parallelProfessional.judgeUsed') }}: {{ label(last.judge) }} <span v-if="saving">· {{ t('parallelProfessional.saving') }}</span></p>
+    <div class="parallel-grid">
+      <section v-for="(id, i) of COLUMNS" :key="id" class="parallel-column" :data-testid="'parallel-column-' + id">
+        <h3>{{ t('parallelProfessional.candidate') }} {{ id }} <small v-if="!busy && best?.id === id">· {{ t('parallelProfessional.best') }}</small></h3>
+        <TextModelSelector parameters :model-value="models[i]" :options="options" :aria-label="t('parallelProfessional.model') + ' ' + id" :disabled="busy || loading"
+          :data-testid="'parallel-model-' + id" @focus="emit('focus-model')" @config="emit('config')" @update:model-value="setModel(i, $event)" />
+        <p role="status" :data-testid="'parallel-status-' + id">{{ last ? t('parallelProfessional.' + last.rows[i].stage) : t('parallelProfessional.waiting') }}</p>
+        <template v-if="last">
+          <small>{{ t('parallelProfessional.appliedModel') }}: {{ label(last.rows[i].model) }}</small>
+          <NButton v-if="busy && running(last.rows[i])" size="tiny" :data-testid="'parallel-cancel-' + id" @click="active?.cancel(id)">{{ t('parallelProfessional.stop') }}</NButton>
+          <pre v-if="last.rows[i].text" :data-testid="'parallel-text-' + id">{{ last.rows[i].text }}</pre>
+          <strong v-if="weighted(last.rows[i].result) !== null">{{ t('parallelProfessional.score') }}: {{ weighted(last.rows[i].result) }}/100</strong>
+          <details v-if="last.rows[i].result"><summary>{{ t('parallelProfessional.details') }}</summary>
+            <p>{{ last.rows[i].result?.summary }}</p>
+            <ul><li v-for="d in last.rows[i].result?.score.dimensions" :key="d.key">{{ d.label }}: {{ d.score }}</li></ul>
+            <ul><li v-for="(s,n) in last.rows[i].result?.improvements" :key="n">{{ s }}</li></ul>
+          </details>
+        </template>
+      </section>
+    </div>
+  </NModal>
+</template>
+
+<script setup lang="ts">
+import { computed, inject, onBeforeUnmount, ref, shallowRef, triggerRef, watch, type Ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { NButton, NModal } from 'naive-ui'
+import type { PromptRecord } from '@prompt-optimizer/core'
+import type { AppServices } from '../../types/services'
+import type { ModelSelectOption } from '../../types/select-options'
+import TextModelSelector from '../TextModelSelector.vue'
+import { findTextModelSelection } from '../../utils/text-model-selection'
+import { COLUMNS, PREF, archiveRun, bestRow, createRun, executeRun, parallelPorts, receipt, replayRun, weighted,
+  type Candidate, type Run } from '../../composables/prompt/parallelProfessional'
+const props = defineProps<{ origin: string; defaultModel: string; options: ModelSelectOption[]; blocked: boolean }>()
+const emit = defineEmits<{ apply: [record: PromptRecord]; 'focus-model': []; config: [] }>()
+const services = inject<Ref<AppServices | null>>('services', ref(null))
+const { t, locale } = useI18n()
+const visible = ref(false), loading = ref(false), busy = ref(false), saving = ref(false), warning = ref(false)
+const models = ref<string[]>([]), judge = ref('')
+const last = shallowRef<Run>()
+let active: ReturnType<typeof executeRun> | undefined
+let generation = 0, disposed = false
+const running = (row: Candidate) => row.stage === 'optimizing' || row.stage === 'evaluating'
+const processed = computed(() => last.value?.rows.filter(v => !running(v)).length ?? 0)
+const configured = computed(() => !!props.origin.trim() && !!judge.value && models.value.length === 4 && models.value.every(Boolean))
+const canRun = computed(() => configured.value && !props.blocked && !busy.value && !loading.value && !!services.value?.evaluationService && !!services.value.historyManager.saveAssessment)
+const stale = computed(() => !!last.value && last.value.origin !== props.origin)
+const best = computed(() => bestRow(last.value?.rows || []))
+const label = (key: string) => {
+  const match = findTextModelSelection(props.options, key)
+  return match ? match.primary + ' / ' + (match.raw?.modelMeta?.name || match.raw?.modelMeta?.id || '') : key
+}
+async function open() {
+  visible.value = true
+  if (busy.value || loading.value || !services.value) return
+  const prefix = ++generation
+  const origin = props.origin
+  loading.value = true; warning.value = false
+  try {
+    const { preferenceService, historyManager } = services.value
+    const saved = await preferenceService.get<{ models: string[]; judge: string } | null>(PREF + ':models', null)
+    if (disposed || generation !== prefix) return
+    models.value = COLUMNS.map((_, i) => (typeof saved?.models?.[i] === 'string' && saved.models[i]) || props.defaultModel)
+    judge.value = (typeof saved?.judge === 'string' && saved.judge) || props.defaultModel
+    const pointer = await preferenceService.get<ReturnType<typeof receipt> | null>(PREF + ':last', null)
+    const previous = pointer && await replayRun(pointer, historyManager, origin)
+    if (!disposed && prefix === generation && origin === props.origin && previous) last.value = previous
+  } catch { if (!disposed && prefix === generation) warning.value = true }
+  finally { if (!disposed && prefix === generation) loading.value = false }
+}
+let configWrite = Promise.resolve()
+function remember() {
+  const target = services.value?.preferenceService
+  if (!target) return
+  const data = { models: [...models.value], judge: judge.value }
+  configWrite = configWrite.then(() => target.set(PREF + ':models', data)).catch(() => { warning.value = true })
+}
+function updateJudge(key: string) { judge.value = key; remember() }
+function setModel(i: number, key: string) { models.value[i] = key; remember() }
+
+async function start() {
+  if (!canRun.value || !services.value) return
+  const svc = services.value, token = ++generation
+  const run = createRun(props.origin, [...models.value], judge.value, locale.value)
+  busy.value = true; warning.value = false; last.value = run
+  const now = () => !disposed && token === generation
+  try {
+    remember()
+    const worker = executeRun(run, parallelPorts(svc), () => { if (now()) triggerRef(last) })
+    active = worker
+    await worker.done
+    // A canceled column can have a fully generated candidate, but never a pending/fake score.
+    // Other columns' terminal results remain independently usable.
+    saving.value = true
+    if (!await archiveRun(run, svc.historyManager)) warning.value = true
+    if (now()) {
+      await svc.preferenceService.set(PREF + ':last', receipt(run))
+      window.dispatchEvent(new CustomEvent('prompt-optimizer:history-refresh'))
+    }
+  } catch { if (now()) warning.value = true }
+  finally { if (now()) { busy.value = false; saving.value = false; active = undefined; triggerRef(last) } }
+}
+async function applyBest() {
+  const row = best.value, run = last.value
+  if (!row?.recordId || !run || stale.value || busy.value || props.blocked) return
+  try {
+    const record = await services.value?.historyManager.getRecord(row.recordId)
+    if (disposed || last.value !== run || stale.value || busy.value || props.blocked) return
+    if (record?.originalPrompt !== run.origin || record.optimizedPrompt !== row.text ||
+        record.metadata?.parallelProfessional?.runId !== run.id ||
+        record.metadata.assessments?.['prompt-only']?.runId !== run.id) throw new Error('Stale record')
+    emit('apply', record); visible.value = false
+  } catch { warning.value = true }
+}
+watch(() => props.origin, () => active?.cancel(), { flush: 'sync' })
+onBeforeUnmount(() => { disposed = true; generation++; active?.cancel() })
+</script>
+<style scoped>
+.parallel-launch { display: flex; padding-inline: .5rem; }
+.parallel-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.parallel-judge { min-width: 13rem; }
+.parallel-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 15rem),1fr)); gap: .75rem; margin-top: 1rem; }
+.parallel-column { min-width: 0; overflow-wrap: anywhere; border: 1px solid var(--ui-border, #8885); border-radius: .6rem; padding: .75rem; }
+.parallel-column h3 { margin: 0 0 .5rem; }
+.parallel-column pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; max-height: 45vh; overflow-y: auto; }
+.parallel-column summary { cursor: pointer; }
+</style>

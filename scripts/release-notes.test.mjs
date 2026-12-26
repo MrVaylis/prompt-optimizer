@@ -413,3 +413,21 @@ test('buildCommitDraft uses the adjacent older tag for historical tagged version
   assert.equal(draft.length, 2);
   assert.match(draft[1], /^- feat: add second change \([0-9a-f]+\)$/);
 });
+
+test('Russian release notes use the historical path but retain full validation', () => {
+  const template = buildReleaseNotesTemplate({ version: '2.8.0', locale: 'ru' });
+  assert.match(template, /^## Кратко$/m);
+  const completed = template.replace(/^- TODO: .*$/gm, '- Изменена справка.');
+  const validate = body => releaseNotes.validateReleaseNotesContent(body, '2.8.0', 'en');
+  assert.deepEqual(validate(completed), []);
+  assert.ok(validate(template).some(error => error.includes('TODO')));
+  assert.ok(validate(completed.replace('## Кратко', '## Summary')).length);
+  assert.ok(validate(completed.replace('## Кратко\n- Изменена справка.', '## Кратко')).some(error => error.includes('non-empty')));
+  assert.ok(validate(completed.replace('## Исправления', '## Другое')).some(error => error.includes('missing required heading')));
+  assert.ok(validate(completed.replace('### Настольное приложение', '### TEMP').replace('### Расширение', '### Настольное приложение').replace('### TEMP', '### Расширение')).some(error => error.includes('must appear after')));
+  assert.ok(validate(completed.replace('## Кратко', '## TMP').replace('## Главное', '## Кратко').replace('## TMP', '## Главное')).some(error => error.includes('out of order')));
+  const root = createTempRepo();
+  writeFile(root, 'releases/v2.8.0.en.md', completed);
+  writeFile(root, 'releases/v2.8.0.zh-CN.md', buildValidChineseReleaseNotes('2.8.0'));
+  assert.match(renderGitHubReleaseBody({cwd: root, version: '2.8.0', repository: 'example/project'}), /^## Русский$/m);
+});

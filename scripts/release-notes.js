@@ -19,6 +19,17 @@ const LOCALE_CONFIG = {
     productSectionHeading: '## Product Updates',
     productSubsections: ['### Desktop', '### Web', '### Extension', '### Core/Infra'],
   },
+  ru: {
+    // Older release links use the .en.md suffix. Keep their published URLs stable.
+    fileSuffix: 'en',
+    summaryHeading: '## Кратко',
+    headings: [
+      '## Кратко', '## Главное', '## Изменения продукта', '## Исправления',
+      '## Несовместимые изменения и обновление', '## Разработчикам',
+    ],
+    productSectionHeading: '## Изменения продукта',
+    productSubsections: ['### Настольное приложение', '### Веб-версия', '### Расширение', '### Ядро и инфраструктура'],
+  },
   'zh-CN': {
     fileSuffix: 'zh-CN',
     summaryHeading: '## 概括',
@@ -164,6 +175,7 @@ function isNoChangeProductSubsection(body) {
 
   return (
     /\bno\b.*\b(extension|desktop)[-\s]specific\b.*\b(user[-\s]facing\s+)?changes?\b/.test(normalized) ||
+    /^(?:в (?:настольном приложении|расширении) (?:в этом выпуске )?изменений нет|изменений (?:для|в) (?:настольного приложения|настольном приложении|расширения|расширении) нет)[.!]?$/.test(normalized) ||
     /本次.*没有.*(扩展端|桌面端).*变化/.test(normalized)
   );
 }
@@ -187,9 +199,15 @@ function validateHeadingOrder(block, headings, label) {
   return errors;
 }
 
+function releaseLocale(content, locale) {
+  // Treat a document as one complete schema. Do not mix-and-match translated and historical headings.
+  return locale === 'en' && LOCALE_CONFIG.ru.headings.some((heading) => getHeadingIndex(content, heading) >= 0)
+    ? 'ru' : locale;
+}
+
 function validateProductSubsectionOrder(content, locale) {
   const config = getLocaleConfig(locale);
-  const label = locale === 'en' ? 'English' : '中文';
+  const label = locale === 'ru' ? 'Русский' : locale === 'en' ? 'English' : '中文';
   const nextHeading = config.headings[config.headings.indexOf(config.productSectionHeading) + 1] ?? null;
   const productSection = findSection(content, config.productSectionHeading, nextHeading);
 
@@ -234,6 +252,7 @@ function findPlaceholderMatches(content) {
 }
 
 function validateReleaseNotesContent(content, version, locale, options = {}) {
+  locale = releaseLocale(stripHtmlComments(content), locale);
   const config = getLocaleConfig(locale);
   const requireSummary = options.requireSummary !== false;
   const errors = [];
@@ -244,7 +263,7 @@ function validateReleaseNotesContent(content, version, locale, options = {}) {
     errors.push(`Release notes title must be "${expectedTitle}" in ${locale}.`);
   }
 
-  errors.push(...validateHeadingOrder(normalizedContent, config.headings, locale === 'en' ? 'English' : '中文'));
+  errors.push(...validateHeadingOrder(normalizedContent, config.headings, locale === 'ru' ? 'Русский' : locale === 'en' ? 'English' : '中文'));
   errors.push(...validateProductSubsectionOrder(normalizedContent, locale));
 
   if (requireSummary) {
@@ -314,11 +333,11 @@ function validateChangelogEntry(changelogContent, version, options = {}) {
     );
   }
 
-  if (!/^- EN:/m.test(matchedEntryBlock)) {
+  if (!/^- (?:EN|RU):/m.test(matchedEntryBlock)) {
     errors.push(
       requireTopEntry
-        ? 'CHANGELOG.md top entry must include an English summary line prefixed with "- EN:".'
-        : `CHANGELOG.md entry for version ${normalizedVersion} must include an English summary line prefixed with "- EN:".`
+        ? 'CHANGELOG.md top entry must include a summary line prefixed with "- RU:" (or historical "- EN:").'
+        : `CHANGELOG.md entry for version ${normalizedVersion} must include a summary line prefixed with "- RU:" (or historical "- EN:").`
     );
   }
 
@@ -433,6 +452,20 @@ function buildReleaseNotesTemplate({ version, locale, commitDraft = [] }) {
       ? commitDraft.join('\n')
       : '- No commit draft available. You can still write the notes manually.';
 
+  if (locale === 'ru') {
+    return [
+      `# Prompt Optimizer ${getTagVersion(normalizedVersion)}`, '',
+      '## Кратко', '- TODO: Кратко опишите основные изменения.', '',
+      '## Главное', '- TODO: Что изменилось для пользователей?', '',
+      '## Изменения продукта',
+      ...config.productSubsections.flatMap((heading) => [heading, '- TODO: Укажите изменения или удалите пустой подраздел.']),
+      '', '## Исправления', '- TODO: Какие ошибки исправлены?', '',
+      '## Несовместимые изменения и обновление', '- TODO: Что нужно сделать при обновлении? Если ничего, укажите это.', '',
+      '## Разработчикам', '- TODO: Какие изменения важны разработчикам и администраторам?', '',
+      '<!-- Удалите все TODO перед проверкой.', draftingLines, '-->', '',
+    ].join('\n');
+  }
+
   if (locale === 'en') {
     return `# Prompt Optimizer ${getTagVersion(normalizedVersion)}
 
@@ -517,7 +550,7 @@ function createReleaseNotesFiles({ cwd = process.cwd(), version, commitDraft = [
   fs.mkdirSync(path.dirname(filePaths.en), { recursive: true });
   fs.writeFileSync(
     filePaths.en,
-    buildReleaseNotesTemplate({ version: normalizedVersion, locale: 'en', commitDraft }),
+    buildReleaseNotesTemplate({ version: normalizedVersion, locale: 'ru', commitDraft }),
     'utf8'
   );
   fs.writeFileSync(
@@ -571,16 +604,18 @@ function renderGitHubReleaseBody({ cwd = process.cwd(), version, repository }) {
   const chineseContent = fs.readFileSync(chinesePath, 'utf8').replace(/\r\n/g, '\n').trim();
   const englishGuideUrl = buildTagScopedFileUrl(repository, tag, 'mkdocs/docs/en/deployment/desktop.md');
   const chineseGuideUrl = buildTagScopedFileUrl(repository, tag, 'mkdocs/docs/zh/deployment/desktop.md');
+  const russian = releaseLocale(englishContent, 'en') === 'ru';
+  const primaryName = russian ? 'Русский' : 'English';
   const englishBody = prepareReleaseNotesForGitHubBody(englishContent, normalizedVersion, cwd);
   const chineseBody = prepareReleaseNotesForGitHubBody(chineseContent, normalizedVersion, cwd);
 
   return [
-    '## English',
+    `## ${primaryName}`,
     '',
     englishBody,
     '',
-    `Installation guide: [English](${englishGuideUrl}) | [中文](${chineseGuideUrl})`,
-    `[Source release notes (EN)](${buildTagScopedFileUrl(repository, tag, getReleaseNotesRelativePath(normalizedVersion, 'en', cwd))})`,
+    `${russian ? 'Установка' : 'Installation guide'}: [${primaryName}](${englishGuideUrl}) | [中文](${chineseGuideUrl})`,
+    `[${russian ? 'Исходный текст выпуска (RU)' : 'Source release notes (EN)'}](${buildTagScopedFileUrl(repository, tag, getReleaseNotesRelativePath(normalizedVersion, 'en', cwd))})`,
     '',
     '---',
     '',
@@ -588,7 +623,7 @@ function renderGitHubReleaseBody({ cwd = process.cwd(), version, repository }) {
     '',
     chineseBody,
     '',
-    `安装文档：[English](${englishGuideUrl}) | [中文](${chineseGuideUrl})`,
+    `安装文档：[${primaryName}](${englishGuideUrl}) | [中文](${chineseGuideUrl})`,
     `[仓库版本说明（中文）](${buildTagScopedFileUrl(repository, tag, getReleaseNotesRelativePath(normalizedVersion, 'zh-CN', cwd))})`,
     '',
     '---',

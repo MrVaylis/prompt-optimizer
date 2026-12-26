@@ -5,7 +5,7 @@
   </NButton>
   <NModal :show="show" preset="card" :title="pending ? t('browserBridge.title') : t('browserBridge.connection')"
     :style="{ width: 'min(440px, calc(100vw - 32px))' }" data-testid="browser-bridge-panel" @update:show="dismiss">
-    <NSpace vertical :size="16">
+    <div class="browser-bridge-content">
       <strong class="browser-bridge-origin">{{ origin }}</strong>
       <template v-if="scope && !failure">
         <p>{{ t(scopeDescriptions[scope]) }}</p>
@@ -20,7 +20,7 @@
       <NAlert v-if="failure" type="error" :show-icon="false" data-testid="browser-bridge-error">
         {{ t('browserBridge.failure') }} ({{ failure }})
       </NAlert>
-      <NSpace justify="end">
+      <div class="browser-bridge-actions">
         <template v-if="pending || state === 'connecting'">
           <NButton data-testid="browser-bridge-cancel" @click="dismiss">{{ t('common.cancel') }}</NButton>
           <NButton type="primary" :loading="state === 'connecting'" data-testid="browser-bridge-authorize" @click="authorize">
@@ -28,14 +28,14 @@
           </NButton>
         </template>
         <NButton v-else @click="dismiss">{{ t('common.close') }}</NButton>
-      </NSpace>
-    </NSpace>
+      </div>
+    </div>
   </NModal>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
-import { NAlert, NButton, NInput, NModal, NSpace } from 'naive-ui'
+import { NAlert, NButton, NInput, NModal } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
 import type { BrowserBridgeHost } from '@prompt-optimizer/core'
 import { takeBrowserAuthorization, type PageAuthorization } from '../../browser-bridge/authorization-link'
@@ -107,6 +107,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .browser-bridge-entry { position: fixed; bottom: 16px; left: 16px; z-index: 30; }
+.browser-bridge-content { display: flex; flex-direction: column; gap: 16px; }
+.browser-bridge-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 12px; }
 .browser-bridge-origin { overflow-wrap: anywhere; }
 .browser-bridge-label { margin-top: 8px; }
 summary { cursor: pointer; }

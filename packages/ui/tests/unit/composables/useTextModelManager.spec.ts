@@ -4,6 +4,7 @@ import { mount } from '@vue/test-utils'
 import {
   TextAdapterRegistry,
   ModelManager,
+  LLMService,
   MemoryStorageProvider,
   ElectronModelManagerProxy,
   type TextModelConfig
@@ -273,6 +274,47 @@ describe('useTextModelManager', () => {
     expect(manager.form.value.connectionConfig.baseURL).toBe('https://gateway.example.com/v1')
     expect(manager.form.value.paramOverrides).toEqual({ temperature: 0.2 })
     expect(manager.canSaveForm.value).toBe(true)
+  })
+
+  it.each(['gemini', 'openai', 'anthropic'])('creates a direct %s connection and routes saved-model requests through its adapter', async (providerId) => {
+    const registry = new TextAdapterRegistry()
+    const backend = new ModelManager(new MemoryStorageProvider(), registry)
+    const llmService = new LLMService(backend, registry)
+    const adapter = registry.getAdapter(providerId)
+    const send = vi.spyOn(adapter, 'sendMessage').mockResolvedValue({ content: 'fixture response' })
+    const Harness = defineComponent({
+      setup: () => ({ manager: useTextModelManager() }),
+      template: '<div />',
+    })
+    const wrapper = mount(Harness, { global: { provide: { services: shallowRef({
+      modelManager: backend, textAdapterRegistry: registry, llmService,
+    }) } } })
+    try {
+      const manager = (wrapper.vm as any).manager as ReturnType<typeof useTextModelManager>
+      await manager.prepareForCreate(providerId)
+      expect(manager.form.value.providerId).toBe(providerId)
+      expect(manager.form.value.connectionConfig.baseURL).toBe(adapter.getProvider().defaultBaseURL)
+      expect(manager.form.value.connectionConfig.apiKey).toBeFalsy()
+      manager.form.value.connectionConfig.apiKey = 'fixture-project-api-key'
+      if (providerId === 'openai') manager.form.value.connectionConfig.requestStyle = 'responses'
+      await nextTick()
+      const id = await manager.saveForm()
+      expect(id).toBeTruthy()
+      expect(await backend.getModel(id!)).toMatchObject({
+        providerId,
+        modelId: manager.form.value.modelId,
+        connectionConfig: expect.objectContaining({ baseURL: adapter.getProvider().defaultBaseURL }),
+      })
+      const messages = [{ role: 'user' as const, content: 'Synthetic request' }]
+      expect(await llmService.sendMessage(messages, id!)).toBe('fixture response')
+      expect(send).toHaveBeenCalledWith(messages, expect.objectContaining({
+        providerMeta: expect.objectContaining({ id: providerId }),
+        connectionConfig: expect.objectContaining({ apiKey: 'fixture-project-api-key' }),
+      }))
+    } finally {
+      send.mockRestore()
+      wrapper.unmount()
+    }
   })
 
   it('sets skipStoredLookup=true when testing a brand-new draft so colliding built-in keys are bypassed', async () => {

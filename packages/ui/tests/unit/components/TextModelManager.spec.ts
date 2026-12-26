@@ -123,3 +123,81 @@ it('offers the shared edit and test actions once for the authorized subscription
     expect(wrapper.getComponent({ name: 'TextModelEditModal' }).props('show')).toBe(true)
   } finally { wrapper.unmount(); vi.unstubAllGlobals() }
 })
+
+describe('official API onboarding', () => {
+  const providers = [
+    { id: 'gemini', defaultBaseURL: 'https://generativelanguage.googleapis.com' },
+    { id: 'openai', defaultBaseURL: 'https://api.openai.com/v1' },
+    { id: 'anthropic', defaultBaseURL: 'https://api.anthropic.com' },
+  ]
+  function setupModels(models: any[] = []) {
+    const form = ref({ providerId: '', connectionConfig: {} })
+    manager.current = {
+      models: ref(models), providers: ref(providers), form, testingConnections: ref({}),
+      cancelLocalModelRequest: vi.fn(), loadProviders: vi.fn(), loadModels: vi.fn(),
+      prepareForCreate: vi.fn(async (providerId: string) => {
+        form.value = { providerId, connectionConfig: {} }
+      }),
+      prepareForEdit: vi.fn(async (id: string) => {
+        const model = models.find(row => row.id === id)
+        form.value = { providerId: model.providerId, connectionConfig: { ...model.connectionConfig } }
+      }),
+    }
+    return mount(TextModelManager, { props: { active: true }, global: { stubs: {
+      TextModelList: true, TextModelEditModal: true, LocalServiceDiscovery: true,
+    } } })
+  }
+
+  it.each(['gemini', 'openai', 'anthropic'])('opens %s in the existing editor without testing or signing in', async (providerId) => {
+    const wrapper = setupModels()
+    await flushPromises()
+    expect(wrapper.text()).toContain('ChatGPT and Codex plan sign-in is unavailable in this web deployment')
+    expect(wrapper.find('[data-testid="official-provider-desktop-subscription"]').exists()).toBe(false)
+    await wrapper.get(`[data-testid="official-provider-open-${providerId}"]`).trigger('click')
+    await flushPromises()
+    expect(manager.current.prepareForCreate).toHaveBeenCalledWith(providerId)
+    expect(manager.current.form.value.providerId).toBe(providerId)
+    expect(manager.current.form.value.connectionConfig.requestStyle).toBe(providerId === 'openai' ? 'responses' : undefined)
+    expect(wrapper.findComponent({ name: 'TextModelEditModal' }).props('show')).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('distinguishes official, disabled, custom gateway and subscription configurations', async () => {
+    const wrapper = setupModels([
+      { id: 'openai-official', providerId: 'openai', enabled: true, modelId: 'available-model',
+        connectionConfig: { apiKey: 'fixture-only-openai', baseURL: 'https://api.openai.com/v1/', requestStyle: 'chat_completions' } },
+      { id: 'claude-disabled', providerId: 'anthropic', enabled: false, modelId: 'available-model',
+        connectionConfig: { apiKey: 'fixture-only-anthropic' } },
+      { id: 'gemini-proxy', providerId: 'gemini', enabled: true, modelId: 'available-model',
+        connectionConfig: { apiKey: 'fixture-only-proxy', baseURL: 'https://example.invalid' } },
+      { id: 'gemini-empty', providerId: 'gemini', enabled: true, modelId: 'available-model',
+        connectionConfig: { apiKey: '    ' } },
+      { id: 'subscription', providerId: 'chatgpt-subscription', enabled: true, modelId: 'available-model',
+        connectionConfig: { subscriptionRef: 'fixture' } },
+    ])
+    await flushPromises()
+    expect(wrapper.get('[data-testid="official-provider-status-openai"]').text()).toContain('Configured · not verified')
+    expect(wrapper.get('[data-testid="official-provider-status-anthropic"]').text()).toContain('Configured · disabled')
+    expect(wrapper.get('[data-testid="official-provider-status-gemini"]').text()).toContain('Setup required')
+    expect(wrapper.text()).not.toContain('fixture-only-')
+    await wrapper.get('[data-testid="official-provider-open-openai"]').trigger('click')
+    await flushPromises()
+    expect(manager.current.prepareForEdit).toHaveBeenCalledWith('openai-official', true)
+    expect(manager.current.prepareForCreate).not.toHaveBeenCalled()
+    expect(manager.current.form.value.connectionConfig.requestStyle).toBe('chat_completions')
+    wrapper.unmount()
+  })
+
+  it('does not open a late official API draft after closing the manager', async () => {
+    const wrapper = setupModels()
+    const pending = Promise.withResolvers<void>()
+    manager.current.prepareForCreate.mockReturnValue(pending.promise)
+    await flushPromises()
+    await wrapper.get('[data-testid="official-provider-open-openai"]').trigger('click')
+    await wrapper.setProps({ active: false })
+    pending.resolve()
+    await flushPromises()
+    expect(wrapper.getComponent({ name: 'TextModelEditModal' }).props('show')).toBe(false)
+    wrapper.unmount()
+  })
+})

@@ -11,7 +11,7 @@ import {
 import { UI_SETTINGS_KEYS } from "@prompt-optimizer/core";
 import type { AppServices } from "../types/services";
 
-import { DEFAULT_LOCALE, sanitizeSupportedLocale } from '../i18n/locale'
+import { DEFAULT_LOCALE, sanitizeSupportedLocale, type SupportedLocale } from '../i18n/locale'
 export { DEFAULT_LOCALE, SUPPORTED_LOCALES, resolveDefaultLocale, sanitizeSupportedLocale, type SupportedLocale } from '../i18n/locale'
 
 // 服务引用
@@ -23,7 +23,10 @@ export function setI18nServices(services: AppServices) {
 }
 
 // 创建i18n实例
-const i18n = createI18n({
+type MessageSchema<T> = T extends string ? string : { [Key in keyof T]: MessageSchema<T[Key]> }
+type LocaleSchema = MessageSchema<typeof ruRU>
+
+const i18n = createI18n<{ message: LocaleSchema }, SupportedLocale, false>({
   legacy: false,
   locale: DEFAULT_LOCALE,
   fallbackLocale: {

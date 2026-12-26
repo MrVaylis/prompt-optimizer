@@ -163,30 +163,42 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
   /**
    * 1. 优化提示词
    */
-  const handleOptimize = async () => {
-    if (!prompt.value?.trim() || isOptimizing.value) return
+  let activeOptimize: { id: symbol; stream: ReturnType<typeof outputChannel.begin> } | undefined
+  const cancelOptimize = () => {
+    const active = activeOptimize
+    if (!active) return
+    activeOptimize = undefined
+    active.stream.document.interrupt()
+    active.stream.finish(true)
+    isOptimizing.value = false
+  }
+
+  // An input edit invalidates the run even if a transport ignores cancellation.
+  watch(prompt, cancelOptimize, { flush: 'sync' })
+
+  const handleOptimize = async (): Promise<string | null> => {
+    if (!prompt.value?.trim() || isOptimizing.value || isIterating.value) return null
 
     const promptService = services.value?.promptService
     if (!promptService) {
       toast.error(t('toast.error.serviceInit'))
-      return
+      return null
     }
 
     const templateId = selectedTemplateId.value
     const modelKey = selectedOptimizeModelKey.value
+    const originalPrompt = prompt.value
 
     if (!templateId) {
       toast.error(t('toast.error.noOptimizeTemplate'))
-      return
+      return null
     }
     if (!modelKey) {
       toast.error(t('toast.error.noOptimizeModel'))
-      return
+      return null
     }
 
     isOptimizing.value = true
-
-    // 新优化会重置当前历史链，但保留 session 的来源资产坐标，供新历史链回溯收藏来源。
     sessionStore.updateOptimizedResult({
       optimizedPrompt: '',
       reasoning: '',
@@ -195,99 +207,103 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
     })
 
     const stream = outputChannel.begin()
+    const id = Symbol('basic-optimization')
+    activeOptimize = { id, stream }
+    const current = () => activeOptimize?.id === id && !stream.signal.aborted
+      && stream.document.isCurrent && prompt.value === originalPrompt
+    let completedText: string | null = null
     try {
       const request: OptimizationRequest = {
         optimizationMode,
-        targetPrompt: prompt.value,
+        targetPrompt: originalPrompt,
         templateId,
-        modelKey
+        modelKey,
       }
 
       await promptService.optimizePromptStream(request, {
         signal: stream.signal,
-        onToken: stream.onToken,
-        onReasoningToken: stream.onReasoningToken,
+        onToken: token => { if (current()) stream.onToken(token) },
+        onReasoningToken: token => { if (current()) stream.onReasoningToken(token) },
         onComplete: async () => {
-          if (stream.signal.aborted || !stream.document.isCurrent) return
+          if (!current() || completedText !== null) return
           stream.finish()
+          const text = optimizedPrompt.value
+          const reasoning = optimizedReasoning.value
+          if (!text.trim()) return
+          completedText = text
+          const stillCurrent = () => current() && optimizedPrompt.value === text
           const historyManager = services.value?.historyManager
           if (historyManager) {
             try {
               const recordData = {
                 id: uuidv4(),
-                originalPrompt: prompt.value,
-                optimizedPrompt: optimizedPrompt.value,
+                originalPrompt,
+                optimizedPrompt: text,
                 type: promptRecordType,
                 modelKey,
                 templateId,
                 timestamp: Date.now(),
                 metadata: withHistorySourceBindingMetadata({
                   optimizationMode,
-                  functionMode: 'basic'
-                }, sessionStore)
+                  functionMode: 'basic',
+                }, sessionStore),
               }
-
               const chain = await historyManager.createNewChain(recordData)
-              if (!stream.document.isCurrent) return
+              if (!stillCurrent()) return
               currentChainId.value = chain.chainId
               currentVersions.value = chain.versions
               currentVersionId.value = chain.currentRecord.id
-
               sessionStore.updateOptimizedResult({
-                optimizedPrompt: optimizedPrompt.value,
-                reasoning: optimizedReasoning.value,
+                optimizedPrompt: text,
+                reasoning,
                 chainId: chain.chainId,
-                versionId: chain.currentRecord.id
+                versionId: chain.currentRecord.id,
               })
               await saveSessionSnapshot('optimization commit')
-              if (!stream.document.isCurrent) return
-
+              if (!stillCurrent()) return
               onOptimizeComplete?.(chain)
               toast.success(t('toast.success.optimizeSuccess'))
             } catch (error) {
+              if (!stillCurrent()) return
               console.error('[useBasicWorkspaceLogic] Failed to create the history record:', error)
               currentVersions.value = []
               currentChainId.value = ''
               currentVersionId.value = ''
-              // 清理绑定，避免残留旧 chainId/versionId
               sessionStore.updateOptimizedResult({
-                optimizedPrompt: optimizedPrompt.value,
-                reasoning: optimizedReasoning.value,
-                chainId: '',
-                versionId: ''
+                optimizedPrompt: text, reasoning, chainId: '', versionId: '',
               })
               toast.warning(t('toast.warning.optimizeCompleteButHistoryFailed'))
             }
-          } else {
+          } else if (stillCurrent()) {
             currentVersions.value = []
             currentChainId.value = ''
             currentVersionId.value = ''
-            // 无历史服务：确保 session 不残留旧 chainId/versionId
             sessionStore.updateOptimizedResult({
-              optimizedPrompt: optimizedPrompt.value,
-              reasoning: optimizedReasoning.value,
-              chainId: '',
-              versionId: ''
+              optimizedPrompt: text, reasoning, chainId: '', versionId: '',
             })
             toast.success(t('toast.success.optimizeCompleteNoHistory'))
           }
         },
         onError: (error: Error) => {
-            stream.finish(true)
+          if (!current()) return
+          stream.finish(true)
           throw error
         }
       })
+      return current() && completedText !== null && optimizedPrompt.value === completedText
+        ? completedText : null
     } catch (error) {
+      if (!current()) return null
       const fallback = t('toast.error.optimizeFailed')
       const detail = getI18nErrorMessage(error, fallback)
-      if (detail === fallback) {
-        toast.error(fallback)
-      } else {
-        toast.error(`${fallback}: ${detail}`)
-      }
+      toast.error(detail === fallback ? fallback : `${fallback}: ${detail}`)
+      return null
     } finally {
       stream.finish(true)
-      isOptimizing.value = false
+      if (activeOptimize?.id === id) {
+        activeOptimize = undefined
+        isOptimizing.value = false
+      }
     }
   }
 
@@ -629,6 +645,7 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
   }
 
   const clearContent = () => {
+    cancelOptimize()
     sessionStore.clearContent()
     currentChainId.value = ''
     currentVersions.value = []
@@ -668,6 +685,7 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
 
     // 业务逻辑
     handleOptimize,
+    cancelOptimize,
     handleIterate,
     handleSaveLocalEdit,
     handleSwitchVersion,

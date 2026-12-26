@@ -76,6 +76,7 @@ mkdocs/docs/**/assets/**
 !mkdocs/overrides/404.html
 !mkdocs/overrides/main.html
 !mkdocs/overrides/partials/alternate.html
+!mkdocs/overrides/partials/copyright.html
 !mkdocs/overrides/partials/header.html
 !mkdocs/overrides/partials/toc.html
 !mkdocs/docs/assets/images/demo/cat-maid-roleplay.png

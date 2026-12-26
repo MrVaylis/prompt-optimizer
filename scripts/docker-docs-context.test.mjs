@@ -17,6 +17,7 @@ const published = [
   'mkdocs/overrides/404.html',
   'mkdocs/overrides/main.html',
   'mkdocs/overrides/partials/alternate.html',
+  'mkdocs/overrides/partials/copyright.html',
   'mkdocs/overrides/partials/header.html',
   'mkdocs/overrides/partials/toc.html',
   'mkdocs/docs/assets/images/logo.png',

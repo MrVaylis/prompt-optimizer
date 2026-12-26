@@ -474,6 +474,10 @@ export interface EvaluationResponse {
     model?: string;
     timestamp?: number;
     duration?: number;
+    /** How the text prompt-design evaluation selected its final score. */
+    overallSource?: 'weighted-dimensions' | 'model-reported' | 'dimension-mean' | 'text-fallback';
+    /** Original numeric model rating, when replaced by weighted dimensions. */
+    modelOverall?: number;
     compareMode?: 'generic' | 'structured';
     snapshotRoles?: Record<string, StructuredCompareRole>;
     compareStopSignals?: CompareStopSignals;

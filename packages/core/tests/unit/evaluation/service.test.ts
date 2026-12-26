@@ -425,6 +425,90 @@ describe('EvaluationService', () => {
     })
   })
 
+  describe('prompt design scoring', () => {
+    const strongCore = {
+      goalClarity: 100, instructionCompleteness: 100, structuralExecutability: 100,
+      ambiguityControl: 0, robustness: 0,
+    }
+    const rows = Object.entries(strongCore).map(([key, score]) => ({ key, score }))
+
+    it.each([createPromptOnlyRequest(), createPromptIterateRequest({ mode: { functionMode: 'pro', subMode: 'system' } })])(
+      'weights $type dimensions independently of model overall, labels and order',
+      async (request) => {
+        mockLLMService.sendMessage.mockResolvedValueOnce(JSON.stringify({
+          score: { overall: 23, dimensions: [...rows].reverse() },
+        }))
+        const result = await evaluationService.evaluate(request)
+        expect(result.score.overall).toBe(75)
+        expect(result.metadata).toMatchObject({ overallSource: 'weighted-dimensions', modelOverall: 23 })
+        expect(result.score.dimensions.map(d => d.score)).toEqual([...rows].reverse().map(d => d.score))
+      }
+    )
+
+    it('uses the same weighted score on the streaming entry point', async () => {
+      const onComplete = vi.fn()
+      const onError = vi.fn()
+      mockLLMService.sendMessageStream.mockImplementation(
+        async (_messages: unknown, _model: unknown, handlers: { onToken: (s: string) => void; onComplete: () => void }) => {
+          handlers.onToken(JSON.stringify({ score: { overall: 23, dimensions: strongCore } }))
+          handlers.onComplete()
+        }
+      )
+      await evaluationService.evaluateStream(createPromptOnlyRequest(), { onToken: vi.fn(), onComplete, onError })
+      expect(onError).not.toHaveBeenCalled()
+      expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({
+        score: expect.objectContaining({ overall: 75 }),
+        metadata: expect.objectContaining({ overallSource: 'weighted-dimensions', modelOverall: 23 }),
+      }))
+    })
+
+    it.each([
+      [0, 0, 0], [100, 100, 100], [0, 100, 25], [0, 2, 1],
+    ])('rounds and preserves endpoints for primary=%i, secondary=%i', async (primary, secondary, expected) => {
+      const dimensions = { goalClarity: primary, instructionCompleteness: primary,
+        structuralExecutability: primary, ambiguityControl: secondary, robustness: secondary }
+      mockLLMService.sendMessage.mockResolvedValueOnce(JSON.stringify({ score: { dimensions } }))
+      const result = await evaluationService.evaluate(createPromptOnlyRequest())
+      expect(result.score.overall).toBe(expected)
+      expect(result.metadata?.overallSource).toBe('weighted-dimensions')
+      expect(result.metadata?.modelOverall).toBeUndefined()
+    })
+
+    it.each([
+      { description: 'missing', dimensions: rows.slice(0, -1) },
+      { description: 'duplicate', dimensions: [...rows.slice(0, -1), rows[0]] },
+      { description: 'conflicting key alias', dimensions: [{ ...rows[0], name: 'other' }, ...rows.slice(1)] },
+      { description: 'conflicting score alias', dimensions: { ...strongCore, robustness: { score: 0, value: 100 } } },
+      { description: 'unknown', dimensions: [...rows.slice(0, -1), { key: 'other', score: 50 }] },
+      { description: 'extra invalid entry', dimensions: [...rows, null] },
+      { description: 'clamped score', dimensions: { ...strongCore, robustness: 101 } },
+      { description: 'partially numeric string', dimensions: { ...strongCore, robustness: '80 points' } },
+    ])('keeps the existing model fallback for $description', async ({ dimensions }) => {
+      mockLLMService.sendMessage.mockResolvedValueOnce(JSON.stringify({ score: { overall: 23, dimensions } }))
+      const result = await evaluationService.evaluate(createPromptOnlyRequest())
+      expect(result.score.overall).toBe(23)
+      expect(result.metadata?.overallSource).toBe('model-reported')
+    })
+
+    it('uses the existing arithmetic fallback for an incomplete rubric without overall', async () => {
+      mockLLMService.sendMessage.mockResolvedValueOnce(JSON.stringify({ score: { dimensions: rows.slice(0, 4) } }))
+      const result = await evaluationService.evaluate(createPromptOnlyRequest())
+      expect(result.score.overall).toBe(75)
+      expect(result.metadata?.overallSource).toBe('dimension-mean')
+    })
+
+    it.each([
+      createResultRequest(), createCompareRequest(),
+      createPromptOnlyRequest({ mode: { functionMode: 'video', subMode: 'create' } }),
+      createPromptOnlyRequest({ mode: { functionMode: 'image', subMode: 'text2image' } }),
+    ])('leaves non-text-design $type / $mode.functionMode scores untouched', async (request) => {
+      mockLLMService.sendMessage.mockResolvedValueOnce(JSON.stringify({ score: { overall: 23, dimensions: strongCore } }))
+      const result = await evaluationService.evaluate(request)
+      expect(result.score.overall).toBe(23)
+      expect(result.metadata?.overallSource).toBeUndefined()
+    })
+  })
+
   describe('parse robustness', () => {
     const baseRequest = createPromptOnlyRequest()
 
@@ -494,6 +578,7 @@ describe('EvaluationService', () => {
 
       const res = await evaluationService.evaluate(baseRequest)
       expect(res.score.overall).toBe(85)
+      expect(res.metadata?.overallSource).toBe('text-fallback')
     })
 
     it.each([

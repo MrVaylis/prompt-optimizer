@@ -54,6 +54,7 @@ import {
   EvaluationExecutionError,
   EvaluationParseError,
 } from './errors';
+import { weightedDesignOverall } from './design-score';
 import { extractCodeFences } from '../../utils/json-response';
 import { parseStructuredJson } from '../../utils/structured-llm';
 
@@ -302,7 +303,7 @@ export class EvaluationService implements IEvaluationService {
         );
         const content = await this.executeMultimodalEvaluation(request, messages, modelConfig);
         responseMetadata.duration = Date.now() - startTime;
-        return this.parseEvaluationResult(content, request.type, responseMetadata);
+        return this.parseEvaluationResult(content, request, responseMetadata);
       }
 
       const result = await this.llmService.sendMessage(messages, request.evaluationModelKey);
@@ -317,7 +318,7 @@ export class EvaluationService implements IEvaluationService {
         normalizedCompare
       );
 
-      return this.parseEvaluationResult(result, request.type, responseMetadata);
+      return this.parseEvaluationResult(result, request, responseMetadata);
     } catch (error) {
       throw new EvaluationExecutionError(
         this.formatExecutionErrorMessage(error),
@@ -384,7 +385,7 @@ export class EvaluationService implements IEvaluationService {
         callbacks.onToken(content);
         const response = this.parseEvaluationResult(
           content,
-          request.type,
+          request,
           this.buildResponseMetadata(
             request,
             {
@@ -414,7 +415,7 @@ export class EvaluationService implements IEvaluationService {
         try {
           const response = this.parseEvaluationResult(
             fullContent,
-            request.type,
+            request,
             this.buildResponseMetadata(
               request,
               {
@@ -2199,7 +2200,7 @@ export class EvaluationService implements IEvaluationService {
         normalizedCompare
       );
 
-      return this.parseEvaluationResult(synthesisResult, request.type, responseMetadata);
+      return this.parseEvaluationResult(synthesisResult, request, responseMetadata);
     } catch (error) {
       throw new EvaluationExecutionError(
         this.formatExecutionErrorMessage(error),
@@ -2250,7 +2251,7 @@ export class EvaluationService implements IEvaluationService {
             const duration = Date.now() - startTime;
             const response = this.parseEvaluationResult(
               fullContent,
-              request.type,
+              request,
               this.buildResponseMetadata(
                 request,
                 {
@@ -2899,9 +2900,12 @@ export class EvaluationService implements IEvaluationService {
    */
   private parseEvaluationResult(
     content: string,
-    type: EvaluationType,
+    request: Pick<EvaluationRequest, 'type' | 'mode'>,
     metadata?: EvaluationResponse['metadata']
   ): EvaluationResponse {
+    const { type, mode } = request;
+    const isTextDesign = (type === 'prompt-only' || type === 'prompt-iterate') &&
+      (mode.functionMode === 'basic' || mode.functionMode === 'pro');
     const findEvaluationPayload = (value: unknown): unknown | null => {
       // 允许模型返回 "{ evaluation: {...} }" / "{ data: {...} }" 之类包装结构。
       // 为避免性能问题，这里做广度优先、有限步数的遍历。
@@ -2958,7 +2962,7 @@ export class EvaluationService implements IEvaluationService {
           if (!payload) {
             throw new Error('Evaluation payload not found');
           }
-          return this.normalizeEvaluationResponse(payload as any, type, metadata);
+          return this.normalizeEvaluationResponse(payload as any, type, isTextDesign, metadata);
         },
         onRepairWarn: (e) => {
           console.warn(
@@ -2974,6 +2978,7 @@ export class EvaluationService implements IEvaluationService {
     // 降级解析
     const textResult = this.parseTextEvaluation(content, type, metadata);
     if (textResult) {
+      if (isTextDesign) textResult.metadata = { ...textResult.metadata, overallSource: 'text-fallback' };
       console.warn('[EvaluationService] Using text fallback parsing');
       return textResult;
     }
@@ -3112,6 +3117,7 @@ export class EvaluationService implements IEvaluationService {
   private normalizeEvaluationResponse(
     data: any,
     type: EvaluationType,
+    isTextDesign: boolean,
     metadata?: EvaluationResponse['metadata']
   ): EvaluationResponse {
     if (!data || typeof data !== 'object') {
@@ -3220,6 +3226,18 @@ export class EvaluationService implements IEvaluationService {
       }
     }
 
+    const weighted = isTextDesign ? weightedDesignOverall(scoreRaw?.dimensions) : undefined;
+    const scoringMetadata: NonNullable<EvaluationResponse['metadata']> = {};
+    if (isTextDesign) {
+      scoringMetadata.overallSource = weighted !== undefined
+        ? 'weighted-dimensions'
+        : overall !== null ? 'model-reported' : 'dimension-mean';
+      if (weighted !== undefined && Number.isFinite(scoreRaw?.overall)) {
+        scoringMetadata.modelOverall = scoreRaw.overall;
+      }
+    }
+    if (weighted !== undefined) overall = weighted;
+
     // 如果 overall 缺失，但维度存在，则按平均分计算。
     if (overall === null && dimensions.length > 0) {
       const avg = Math.round(
@@ -3276,6 +3294,7 @@ export class EvaluationService implements IEvaluationService {
       ...(parsedCompareMode ? { compareMode: parsedCompareMode } : {}),
       ...(parsedCompareStopSignals ? { compareStopSignals: parsedCompareStopSignals } : {}),
       ...metadata,
+      ...scoringMetadata,
       ...(parsedCompareJudgements ? { compareJudgements: parsedCompareJudgements } : {}),
     };
     const derivedCompareStopSignals = this.deriveCompareStopSignalsFromJudgements(

@@ -407,6 +407,19 @@ const messages = {
       "rewriteButton": "根据本次评估改写",
       "rewriteSkipHint": "当前建议先保持不变，除非你已经确认还有明确且可复用的改进空间。",
       "rewriteMinorHint": "当前更适合小范围修正，而不是继续大幅重写。",
+      "rewriteReasons": {
+        "notCompare": "当前不是对比评估结果，应按评估证据正常执行改写。",
+        "missingSnapshot": "缺少当前工作区提示词快照，无法安全判断是否保持不变。",
+        "stop": "对比评估已经建议停止优化，最保守的动作就是保持当前工作区提示词不变。",
+        "flat": "当前版本与基线持平且参考差距已闭合，继续改写更可能引入噪音而不是实际收益。",
+        "awaitEvidence": "保持当前提示词不变，等待进一步证据确认泛化问题。",
+        "nearDone": "主要收益已经基本到位，只适合做最小、保守、保持契约的微调。",
+        "minorGeneralization": "如需修改，应轻量修补有助于泛化的措辞，而不是全面改写。",
+        "headroom": "仍存在明确改进空间或未解决风险，继续实质性改写仍有必要。",
+        "regression": "先修复相对基线的回退，再处理表层优化。",
+        "unsupported": "当前改动未得到参考结果的支持，应主动修复不受支持的偏移。",
+        "instability": "重复执行的证据显示行为不稳定，应优先修复决策稳定性，而不是表面格式。"
+      },
       "compactSignals": {
         "targetVsBaseline": "上一版",
         "targetVsReferenceGap": "标杆差距",

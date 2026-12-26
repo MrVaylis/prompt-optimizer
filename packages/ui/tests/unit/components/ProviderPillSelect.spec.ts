@@ -32,6 +32,12 @@ describe('ProviderPillSelect', () => {
     expect(wrapper.find('[role="radiogroup"]').attributes('aria-label')).toBe('Provider')
   })
 
+  it('uses the active UI language for the default overflow hint', () => {
+    const wrapper = mountComponent({ value: 'openai', options })
+    expect(wrapper.findAll('.provider-pill-select > button').some(button => button.attributes('title') === 'Ещё')).toBe(true)
+    wrapper.unmount()
+  })
+
   it('orders common providers first, groups niche providers, and keeps custom last', async () => {
     const wrapper = mountComponent({
       value: 'openai-compatible',

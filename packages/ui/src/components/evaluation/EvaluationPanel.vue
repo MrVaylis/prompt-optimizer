@@ -1,7 +1,7 @@
 <template>
   <NDrawer
     :show="show"
-    :width="420"
+    width="min(840px, 100vw)"
     placement="right"
     :on-update:show="handleUpdateShow"
     data-testid="evaluation-panel-drawer"
@@ -368,60 +368,11 @@
 
       <!-- 底部操作栏 -->
       <template #footer>
-        <NSpace justify="space-between" class="evaluation-actions">
-          <NButton v-if="result" @click="handleClear" quaternary>
-            {{ t('common.clear') }}
-          </NButton>
-          <NSpace>
-            <NTooltip
-              v-if="canShowRewriteAction"
-              trigger="hover"
-              :disabled="!rewriteHintMessage"
-              :theme-overrides="tooltipThemeOverrides"
-              :overlay-style="tooltipOverlayStyle"
-              :content-style="tooltipContentStyle"
-            >
-              <template #trigger>
-                <NButton
-                  :type="rewriteButtonIsSoft ? 'default' : 'primary'"
-                  :quaternary="rewriteButtonIsSoft"
-                  :disabled="isRewriteDisabled"
-                  data-testid="evaluation-panel-rewrite-from-evaluation"
-                  @click="handleRewriteFromEvaluation"
-                >
-                  {{ rewriteButtonLabel }}
-                </NButton>
-              </template>
-              <span>{{ rewriteHintMessage }}</span>
-            </NTooltip>
-            <NTooltip
-              v-if="currentType"
-              trigger="hover"
-              :disabled="!evaluationDisableMessage"
-              :theme-overrides="tooltipThemeOverrides"
-              :overlay-style="tooltipOverlayStyle"
-              :content-style="tooltipContentStyle"
-            >
-              <template #trigger>
-                <span class="evaluation-panel-action-trigger">
-                  <NButton
-                    type="primary"
-                    :disabled="isActionDisabled"
-                    :loading="isEvaluating"
-                    data-testid="evaluation-panel-re-evaluate"
-                    @click="handleReEvaluateClick"
-                  >
-                    {{ t('evaluation.reEvaluate') }}
-                  </NButton>
-                </span>
-              </template>
-              <span>{{ evaluationDisableMessage }}</span>
-            </NTooltip>
-            <NButton @click="handleClose">
-              {{ t('common.close') }}
-            </NButton>
-          </NSpace>
-        </NSpace>
+        <EvaluationPanelFooter :clearable="!!result" :show-rewrite="canShowRewriteAction"
+          :rewrite-soft="rewriteButtonIsSoft" :rewrite-disabled="isRewriteDisabled" :rewrite-hint="rewriteHintMessage"
+          :rewrite-label="rewriteButtonLabel" :can-evaluate="!!currentType" :evaluate-disabled="isActionDisabled"
+          :evaluating="isEvaluating" :evaluation-disable-message="evaluationDisableMessage"
+          @clear="handleClear" @rewrite="handleRewriteFromEvaluation" @evaluate="handleReEvaluateClick" @close="handleClose" />
       </template>
     </NDrawerContent>
   </NDrawer>
@@ -429,6 +380,8 @@
 
 <script setup lang="ts">
 import { translateCompareLabel } from './compare-ui'
+import { localizeRewriteReason } from './rewrite-hints'
+import EvaluationPanelFooter from './EvaluationPanelFooter.vue'
 import { computed, ref, watch, watchPostEffect } from 'vue'
 import OutputSourceView from '../OutputSourceView.vue'
 import { getOutputDocument, type OutputRecord } from '../../utils/output-document'
@@ -564,7 +517,7 @@ const rewriteButtonIsSoft = computed(() =>
   props.rewriteRecommendation === 'skip'
 )
 const rewriteHintMessage = computed(() => {
-  const reasons = collectUniqueCompareNotes(props.rewriteReasons || [], 2)
+  const reasons = collectUniqueCompareNotes((props.rewriteReasons || []).map(reason => localizeRewriteReason(t, reason)), 2)
   if (reasons.length) {
     return reasons.join(' ')
   }
@@ -1209,10 +1162,6 @@ watch(() => props.show, (visible) => {
 .overall-score {
   display: grid;
   gap: var(--ui-space-1);
-}
-
-.evaluation-panel-action-trigger {
-  display: inline-flex;
 }
 
 .score-value {

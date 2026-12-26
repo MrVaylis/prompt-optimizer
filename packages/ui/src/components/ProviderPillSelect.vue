@@ -76,6 +76,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import MagpieBrandIcon from './icons/MagpieBrandIcon.vue'
 
 interface ProviderOption {
@@ -202,7 +203,8 @@ const isOverflowSelected = computed(() =>
   overflowOptions.value.some(option => option.value === props.value)
 )
 
-const moreLabel = computed(() => props.moreLabel || '更多')
+const { t } = useI18n()
+const moreLabel = computed(() => props.moreLabel || t('modelManager.provider.more'))
 
 const moreButtonText = computed(() => {
   const selected = overflowOptions.value.find(option => option.value === props.value)

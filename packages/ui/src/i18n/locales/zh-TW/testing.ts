@@ -407,6 +407,19 @@ const messages = {
       "rewriteButton": "根據本次評估改寫",
       "rewriteSkipHint": "目前建議先保持不變，除非你已經確認還有明確且可複用的改進空間。",
       "rewriteMinorHint": "目前更適合小範圍修正，而不是繼續大幅重寫。",
+      "rewriteReasons": {
+        "notCompare": "目前不是對比評估結果，應按評估證據正常執行改寫。",
+        "missingSnapshot": "缺少目前工作區提示詞快照，無法安全判斷是否保持不變。",
+        "stop": "對比評估已建議停止最佳化，最保守的做法就是保留目前工作區提示詞。",
+        "flat": "目前版本與基準持平，且參考差距已消除，繼續改寫更可能引入雜訊而非實際收益。",
+        "awaitEvidence": "保持目前提示詞不變，等待進一步證據確認泛化問題。",
+        "nearDone": "主要收益已基本到位，只適合做最小、保守、維持契約的微調。",
+        "minorGeneralization": "如需修改，應輕量修補有助於泛化的措辭，而非全面改寫。",
+        "headroom": "仍有明確改進空間或未解決的風險，因此仍有必要進行實質性改寫。",
+        "regression": "先修復相對基準的退步，再處理表層最佳化。",
+        "unsupported": "目前改動未獲參考結果支持，應主動修復不受支持的偏移。",
+        "instability": "重複執行顯示行為不穩定，應優先修復決策穩定性，而非表面格式。"
+      },
       "compactSignals": {
         "targetVsBaseline": "上一版",
         "targetVsReferenceGap": "標竿差距",

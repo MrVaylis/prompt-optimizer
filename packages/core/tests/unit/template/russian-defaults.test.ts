@@ -1,0 +1,39 @@
+import { createHash } from 'node:crypto'
+import { describe, expect, it } from 'vitest'
+import { UI_SETTINGS_KEYS } from '../../../src/constants/storage-keys'
+import { PreferenceService } from '../../../src/services/preference/service'
+import { MemoryStorageProvider } from '../../../src/services/storage/memoryStorageProvider'
+import { TemplateLanguageService } from '../../../src/services/template/languageService'
+import { TemplateManager } from '../../../src/services/template/manager'
+
+const types = new Set([
+  'userOptimize', 'optimize', 'iterate', 'conversationMessageOptimize',
+  'contextUserOptimize', 'contextIterate', 'text2imageOptimize', 'image2imageOptimize',
+  'imageIterate', 'videoOptimize', 'videoIterate',
+])
+
+describe('default optimization catalog', () => {
+  it.each(['fresh', 'saved English'])('serves the approved 32 definitions to a %s profile', async (profile) => {
+    const storage = new MemoryStorageProvider()
+    const prefs = new PreferenceService(storage)
+    if (profile === 'saved English') await prefs.set(UI_SETTINGS_KEYS.BUILTIN_TEMPLATE_LANGUAGE, 'en-US')
+    const language = new TemplateLanguageService(prefs)
+    await language.initialize()
+    const manager = new TemplateManager(storage, language)
+    const original = await manager.getTemplate('user-prompt-professional')
+    const copy = { ...original, id: 'my-professional', name: 'My Copy (RU)', content: 'Мой текст', isBuiltin: false }
+    await manager.saveTemplate(copy)
+
+    const all = await manager.listTemplates()
+    const defaults = all.filter(t => t.isBuiltin && types.has(t.metadata.templateType))
+      .map(t => ({ id: t.id, name: t.name, description: t.metadata.description, content: t.content }))
+      .sort((a, b) => a.id < b.id ? -1 : 1)
+    expect(defaults).toHaveLength(32)
+    expect(defaults.filter(t => typeof t.content === 'string')).toHaveLength(5)
+    expect(defaults.every(t => !t.name.endsWith('(RU)'))).toBe(true)
+    // Includes every message role, placeholder, description and whitespace character.
+    expect(createHash('sha256').update(JSON.stringify(defaults)).digest('hex'))
+      .toBe('6ab0bc562aa391b4b9df0c9d3ef70104db10a478ca2d836b032316dbb69cb66c')
+    expect(await manager.getTemplate(copy.id)).toMatchObject({ name: copy.name, content: copy.content, isBuiltin: false })
+  })
+})

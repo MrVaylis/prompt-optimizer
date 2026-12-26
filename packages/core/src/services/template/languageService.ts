@@ -51,15 +51,8 @@ export class TemplateLanguageService implements ITemplateLanguageService {
       if (savedLanguage && await this.isValidLanguage(savedLanguage)) {
         this.currentLanguage = savedLanguage as BuiltinTemplateLanguage;
       } else {
-        let detectedLanguage: BuiltinTemplateLanguage = this.DEFAULT_LANGUAGE;
-
-        // Auto-detect only in browser-like environments where `navigator` is available.
-        if (typeof navigator !== 'undefined' && navigator.language) {
-          const isChineseBrowser = navigator.language.startsWith('zh');
-          detectedLanguage = isChineseBrowser ? 'zh-CN' : 'en-US';
-        }
-
-        this.currentLanguage = detectedLanguage;
+        // A new profile uses the default prompt catalog, independently of the UI locale.
+        this.currentLanguage = this.DEFAULT_LANGUAGE;
         await this.preferenceService.set(UI_SETTINGS_KEYS.BUILTIN_TEMPLATE_LANGUAGE, this.currentLanguage);
       }
       

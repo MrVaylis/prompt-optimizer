@@ -54,9 +54,9 @@ describe('general-optimize guardrails', () => {
         lang: 'en-US',
         expectedSubstrings: [
           '{{variable_name}}',
-          'explicit constraints',
-          'do not assume a single arbitrary approach',
-          'repeating the same constraint verbatim',
+          'явные ограничения',
+          'Не навязывай произвольный способ исполнения',
+          'Не дублируй одно ограничение дословно',
         ],
       },
     ]

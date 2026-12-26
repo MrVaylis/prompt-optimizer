@@ -109,8 +109,8 @@ describe('TemplateLanguageService', () => {
     });
   });
 
-  describe('browser language detection', () => {
-    it('should detect Chinese browser language', async () => {
+  describe('fresh-profile catalog selection', () => {
+    it('should keep the default prompt catalog on a Chinese browser', async () => {
       // Mock navigator.language
       Object.defineProperty(navigator, 'language', {
         value: 'zh-CN',
@@ -122,7 +122,7 @@ describe('TemplateLanguageService', () => {
       const newService = new TemplateLanguageService(newPreferenceService);
       await newService.initialize();
 
-      expect(await newService.getCurrentLanguage()).toBe('zh-CN');
+      expect(await newService.getCurrentLanguage()).toBe('en-US');
     });
 
     it('should detect English browser language', async () => {

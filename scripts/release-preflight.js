@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { load: parseYaml } = require('js-yaml');
+const { validateReleaseArtifacts } = require('./release-notes');
 const { validateSource, readRemoteReleases, assertReleaseState } = require('./release-channel');
 
 function verifyAssets(dir, policy) {
@@ -45,9 +46,11 @@ function verifyImages(policy, digest, images, run = execFileSync) {
   }
 }
 
-function verifyRelease({ cwd, env, dir, digest, images, run = execFileSync }) {
+function verifyRelease({ cwd, env, dir, digest, images, run = execFileSync, readNotes = validateReleaseArtifacts }) {
   if (!/^[\da-f]{40}$|^[\da-f]{64}$/.test(env.RELEASE_SHA || '')) throw Error('Expected the tested Git revision');
   const policy = validateSource(cwd, env.RELEASE_VERSION, env.RELEASE_SHA);
+  const notes = readNotes({ cwd, version: policy.version });
+  if (!notes.ok) throw Error('Release notes validation failed: ' + notes.errors.join('; '));
   verifyAssets(dir, policy);
   assertReleaseState(policy, readRemoteReleases(env, cwd, run), true);
   verifyImages(policy, digest, images, run);

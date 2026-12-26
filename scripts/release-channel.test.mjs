@@ -223,7 +223,12 @@ test('release preflight fails before touching registries if inputs are not the t
     assert.throws(() => verifyRelease({ ...options, env: { ...options.env, RELEASE_SHA: sha } }), /revision|commit must match/);
     assert.equal(queries, 0); assert.equal(calls.length, 0);
   }
-  assert.deepEqual(verifyRelease(options), [policy.version]);
+  assert.throws(() => verifyRelease(options), /Release notes validation failed/);
+  assert.equal(queries, 0); assert.equal(calls.length, 0);
+  assert.deepEqual(verifyRelease({ ...options, readNotes(input) {
+    assert.deepEqual(input, { cwd: dir, version: policy.version });
+    return { ok: true, errors: [] };
+  } }), [policy.version]);
   assert.equal(queries, 1);
   assert.equal(calls.length, mirrors.length * 2);
 });

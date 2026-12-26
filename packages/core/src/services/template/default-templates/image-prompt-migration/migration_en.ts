@@ -45,7 +45,7 @@ Core principles:
 18. It is acceptable to preserve surprising combinations and narrative tension from the reference image as long as they do not violate the current prompt's explicit requirements. Results such as "a high-school girl inside a Journey to the West illustration template" are allowed if they remain coherent.
 19. Style words, quality words, and domain jargon are allowed when they genuinely help the final image, but they must not replace the explicit content from the current prompt or collapse the result into an abstract style summary.
 20. The prompt object structure may be designed freely, but it must stay concrete, visual, directly usable for image generation, and easy to edit later.
-21. Default to Chinese keys, Chinese field values, and Chinese variable names unless the current prompt is clearly written in English.
+21. Preserve existing field names and variable identifiers exactly. Write descriptive field values and defaults in Russian by default, unless the user explicitly requires another output language. Use readable machine-compatible identifiers for any new keys and variables.
 22. Variableization must be completed in this same visual call. Do not return a prompt without its matching defaults.
 23. Variables should primarily expose the inserted or replaced content, not the whole reference scaffold. Prioritize: subject or role slot > quantity > dominant color or key appearance > clothing/prop/short text explicitly requested by the current prompt. Do not prioritize turning the preserved scene template into variables.
 24. Usually return only 1 to 3 variables. Go up to 5 only when the current prompt itself clearly provides multiple replaceable core slots.

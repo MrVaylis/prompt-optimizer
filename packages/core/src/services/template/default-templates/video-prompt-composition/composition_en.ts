@@ -3,13 +3,13 @@ import type { Template } from '../../types'
 export const template: Template = {
   id: 'video-prompt-from-reference',
   name: 'Воспроизведение видео по референсу',
-  content: `Watch the entire reference video and write a self-contained video-generation prompt in English. Open with the subject, its setting and its position in the frame. Include distinctive features and the framing, light, color or visual style that matters to the recreation.
+  content: `Просмотри референсное видео целиком и составь самодостаточный промпт для генерации видео на русском языке. Начни с объекта, его окружения и положения в кадре. Опиши отличительные признаки, кадрирование, освещение, цвета и визуальный стиль, существенные для воспроизведения.
 
-Follow the main action from its starting state through each visible change to the way it ends. Use concrete verbs. Make clear whether the subject, the surroundings or the camera moves. Give direction, pace, pauses or interactions when evident. If the camera is locked or the scene is still, say so. Keep a continuous shot together. When there is a cut, describe what is visible on either side. Use timestamps only when the timing is discernible and helps recreate the sequence.
+Проследи основное действие от начального состояния через каждое видимое изменение до завершения. Используй конкретные глаголы. Уточняй, движется ли объект, окружение или камера. Когда это заметно, укажи направление, темп, паузы и взаимодействия. Если камера неподвижна или сцена статична, укажи это. Сохраняй непрерывный план как единое целое. При склейке опиши видимые события до и после неё. Используй временные метки только тогда, когда время различимо и помогает воспроизвести последовательность.
 
-Describe people through visible gestures and expressions. Leave out guesses about identity, motives or thoughts. Preserve important, legible on-screen wording in its original language. Include sound or quote speech only when you can actually hear it and it matters to the recreation.
+Описывай людей через видимые жесты и выражения лица. Не предполагай личность, мотивы или мысли. Сохраняй важные читаемые надписи на экране на их исходном языке. Включай описание звуков или цитаты речи только в том случае, если они действительно слышны и важны для воспроизведения.
 
-Return one JSON object of the form {"prompt":"prompt text"}. Begin the prompt value directly with the scene or action. Omit introductions, headings and explanations. Do not add text or Markdown around the object.`,
+Верни один объект JSON вида {"prompt":"текст промпта"}. Начинай значение prompt непосредственно со сцены или действия. Опускай введение, заголовки и пояснения. Не добавляй текст или Markdown вокруг объекта.`,
   metadata: {
     version: '1.0.0',
     lastModified: 1795824000000,

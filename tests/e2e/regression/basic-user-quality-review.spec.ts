@@ -14,7 +14,7 @@ const dimensions = ['goalClarity', 'instructionCompleteness', 'structuralExecuta
 const syntheticUsage = { prompt_tokens: 40, completion_tokens: 30, total_tokens: 70 }
 
 type Patch = { op: 'replace'; oldText: string; newText: string; instruction: string }
-type Reply = { stage: 'optimize' | 'evaluate'; evidence: string; response: string; protectedReference?: { marker: string; content: string }; gate?: Promise<void> }
+type Reply = { stage: 'optimize' | 'evaluate'; evidence: string; response: string; evaluationTarget?: string; protectedReference?: { marker: string; content: string }; gate?: Promise<void> }
 
 const patch = (oldText: string, newText: string): Patch => ({ op: 'replace', oldText, newText, instruction: 'Точечная правка тестового промпта' })
 const assessment = (values: [number, number, number, number, number], overall: number, patchPlan: Patch[] = []) => JSON.stringify({
@@ -109,6 +109,13 @@ async function installFixture(page: Page, plan: Reply[]) {
       problems.push('Invalid request model, streaming mode or message roles at index ' + index)
     }
     if (!includes(reply.evidence)) problems.push('Incorrect ' + reply.stage + ' evidence at index ' + index)
+    if (reply.evaluationTarget !== undefined) {
+      const user = (json.messages || []).filter(message => message.role === 'user').at(-1)?.content || ''
+      const target = user.match(/^\s*"workspacePrompt":\s*("(?:\\.|[^"\\])*")\s*,?$/mu)?.[1]
+      if (!target || JSON.parse(target) !== reply.evaluationTarget) {
+        problems.push('Evaluation workspacePrompt was not the exact new optimized output at index ' + index)
+      }
+    }
     if (reply.protectedReference) {
       const user = (json.messages || []).filter(message => message.role === 'user').at(-1)?.content || ''
       const reference = JSON.stringify([reply.protectedReference])
@@ -232,6 +239,34 @@ test.describe('Basic User professional quality review with an isolated synthetic
     await expect(page.getByTestId('basic-user-quality-review')).toContainText('80/100 · лимит 3 оценок исчерпан', { timeout: 25000 })
     await expectOutput(page, final)
     await expect(page.getByTestId('basic-user-cancel-review')).toHaveCount(0)
+    fixture.assertComplete()
+  })
+
+  test('ordinary Professional with fresh default auto-analysis evaluates the exact new output only once', async ({ page }) => {
+    const original = 'Опиши новый школьный плакат.'
+    const output = 'Составь краткое описание школьного плаката.\n- Укажи тему и две детали.'
+    const fixture = await installFixture(page, [
+      { stage: 'optimize', evidence: original, response: output },
+      { stage: 'evaluate', evidence: output, evaluationTarget: output, response: assessment([90, 88, 84, 80, 82], 5) },
+    ])
+    await prepare(page)
+    await page.getByTestId('header-tools-menu-trigger').click()
+    await expect(page.getByTestId('auto-analyze-setting')).toHaveAttribute('aria-checked', 'true')
+    await page.getByTestId('header-tools-menu-trigger').click()
+    await selectTemplate(page, professional)
+    // Seed a prior result, so evaluating either the original or stale optimized
+    // version instead of the completed rewrite would fail the wire assertion.
+    await page.evaluate(() => {
+      const session = (document.querySelector('#app') as any).__vue_app__.config.globalProperties.$pinia._s.get('basicUserSession')
+      session.updatePrompt('Опиши старый учебный макет.')
+      session.updateOptimizedResult({ optimizedPrompt: 'Предыдущий результат обработки.', reasoning: '', chainId: '', versionId: '' })
+    })
+    await optimize(page, original)
+    const badge = getWorkspace(page, mode).getByTestId('score-badge-prompt-only')
+    await expect(badge.getByTestId('score-value')).toHaveText('86', { timeout: 25000 })
+    await expect(badge).not.toHaveClass(/evaluation-score-badge-btn--stale/)
+    await expect(page.getByTestId('basic-user-quality-review')).toHaveCount(0)
+    await expectOutput(page, output)
     fixture.assertComplete()
   })
 

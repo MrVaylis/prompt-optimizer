@@ -44,7 +44,7 @@ beforeEach(() => {
 afterEach(() => { mounted.splice(0).forEach(wrapper => wrapper.unmount()); vi.restoreAllMocks() })
 
 describe('TemplateManager mobile flow', () => {
-  it('shows the same three canonical Basic User templates on mobile and desktop without losing custom copies', async () => {
+  it('shows the same four canonical Basic User templates on mobile and desktop without losing custom copies', async () => {
     const storage = new MemoryStorageProvider()
     const language = new TemplateLanguageService(new PreferenceService(storage))
     await language.initialize()
@@ -68,17 +68,19 @@ describe('TemplateManager mobile flow', () => {
     await backend.saveTemplate({ ...original, metadata: { ...original.metadata }, id: 'personal-basic', name: 'Мой шаблон', content: edited })
     const all = await backend.listTemplates()
     const { wrapper, manager } = await mountTemplates(all, 'userOptimize')
-    expect(wrapper.findAll('.mobile-template-open')).toHaveLength(4)
+    expect(wrapper.findAll('.mobile-template-open')).toHaveLength(5)
     expect(wrapper.text()).toContain('Мой шаблон')
+    expect(wrapper.text()).toContain('Профессиональная 90+ бальная оптимизация')
     expect(wrapper.text()).not.toContain('(RU)')
     compact.value = false
     await nextTick()
-    expect(wrapper.findAll('.desktop-template-card')).toHaveLength(4)
+    expect(wrapper.findAll('.desktop-template-card')).toHaveLength(5)
     expect(wrapper.text()).toContain('Мой шаблон')
+    expect(wrapper.text()).toContain('Профессиональная 90+ бальная оптимизация')
     expect(wrapper.text()).not.toContain('(RU)')
     expect(manager.deleteTemplate).not.toHaveBeenCalled()
     expect(await backend.getTemplate(original.id)).toEqual(original)
-    expect(await backend.listTemplatesByType('userOptimize')).toHaveLength(4)
+    expect(await backend.listTemplatesByType('userOptimize')).toHaveLength(5)
   })
 
   it('opens the body without selecting and applies only the explicit use action', async () => {

@@ -14,7 +14,7 @@ const types = new Set([
 ])
 
 describe('default optimization catalog', () => {
-  it.each(['fresh', 'saved English'])('serves the approved 32 definitions to a %s profile', async (profile) => {
+  it.each(['fresh', 'saved English'])('serves the approved 32 definitions and one bounded quality template to a %s profile', async (profile) => {
     const storage = new MemoryStorageProvider()
     const prefs = new PreferenceService(storage)
     if (profile === 'saved English') await prefs.set(UI_SETTINGS_KEYS.BUILTIN_TEMPLATE_LANGUAGE, 'en-US')
@@ -37,7 +37,11 @@ describe('default optimization catalog', () => {
     const defaults = selected
       .map(t => ({ id: t.id, name: t.name, description: t.metadata.description, content: t.content }))
       .sort((a, b) => a.id < b.id ? -1 : 1)
-    expect(defaults).toHaveLength(32)
+    expect(defaults).toHaveLength(33)
+    const quality = defaults.find(t => t.id === 'user-prompt-professional-90')
+    expect(quality?.name).toBe('Профессиональная 90+ бальная оптимизация')
+    expect(quality?.content).toEqual(original.content)
+    const existing = defaults.filter(t => t.id !== 'user-prompt-professional-90')
     expect(defaults.filter(t => typeof t.content === 'string')).toHaveLength(5)
     expect(defaults.every(t => !t.name.endsWith('(RU)'))).toBe(true)
     const basic = defaults.filter(t => ['user-prompt-basic','user-prompt-professional','user-prompt-planning'].includes(t.id))
@@ -48,9 +52,9 @@ describe('default optimization catalog', () => {
     }
     expect(defaults.filter(t => !/\p{Script=Cyrillic}/u.test(t.name)).map(t => t.name)).toEqual(['Seedance 2.0'])
     expect(defaults.every(t => /\p{Script=Cyrillic}/u.test(t.description || ''))).toBe(true)
-    expect(createHash('sha256').update(JSON.stringify(defaults.filter(t => !['user-prompt-basic','user-prompt-professional','user-prompt-planning'].includes(t.id)).map(({ id, content }) => ({ id, content })))).digest('hex')).toBe('6fc43fd2e59f005e7c4d76b06f538d19e8e71fd85b8598af49a133c523a66496')
+    expect(createHash('sha256').update(JSON.stringify(existing.filter(t => !['user-prompt-basic','user-prompt-professional','user-prompt-planning'].includes(t.id)).map(({ id, content }) => ({ id, content })))).digest('hex')).toBe('6fc43fd2e59f005e7c4d76b06f538d19e8e71fd85b8598af49a133c523a66496')
     // Includes every message role, placeholder, description and whitespace character.
-    expect(createHash('sha256').update(JSON.stringify(defaults)).digest('hex'))
+    expect(createHash('sha256').update(JSON.stringify(existing)).digest('hex'))
       .toBe('3e0ed02a1d3c99ffd45bfe9716b38a00a046b8507a9ab5e669a8937bf7471b43')
     expect(await manager.getTemplate(copy.id)).toMatchObject({ name: copy.name, content: copy.content, isBuiltin: false })
   })

@@ -32,6 +32,9 @@ export * from './services/template/errors'
 export { ElectronTemplateManagerProxy } from './services/template/electron-proxy'
 export { ElectronTemplateLanguageServiceProxy } from './services/template/electron-language-proxy'
 export { ALL_TEMPLATES } from './services/template/default-templates'
+export { PROFESSIONAL_90_TEMPLATE_ID } from './services/template/default-templates/user-optimize/user-prompt-professional-90'
+export { protectPromptBlocks } from './services/prompt/protected-source'
+export { hashText } from './utils/portable-crypto'
 
 // 导出历史记录相关
 export { HistoryManager, createHistoryManager } from './services/history/manager'

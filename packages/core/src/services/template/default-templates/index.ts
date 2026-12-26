@@ -40,6 +40,7 @@ import { template as soul_iterate_en } from './iterate/soul-iterate_en';
 
 import { user_prompt_professional } from './user-optimize/user-prompt-professional';
 import { user_prompt_professional_en } from './user-optimize/user-prompt-professional_en';
+import { user_prompt_professional_90, user_prompt_professional_90_en } from './user-optimize/user-prompt-professional-90';
 import { user_prompt_basic } from './user-optimize/user-prompt-basic';
 import { user_prompt_basic_en } from './user-optimize/user-prompt-basic_en';
 import { user_prompt_planning } from './user-optimize/user-prompt-planning';
@@ -205,6 +206,8 @@ export const ALL_TEMPLATES = {
   context_user_prompt_planning_ctx_en,
   user_prompt_professional,
   user_prompt_professional_en,
+  user_prompt_professional_90,
+  user_prompt_professional_90_en,
   iterate,
   iterate_en,
   soul_iterate,

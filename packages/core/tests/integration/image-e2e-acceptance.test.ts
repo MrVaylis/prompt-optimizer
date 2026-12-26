@@ -76,6 +76,7 @@ const stubRegistry: IImageAdapterRegistry = {
 vi.mock('../../src/services/image-model/defaults', () => {
   return {
     getDefaultImageModels: () => ({}),
+    getBuiltinImageConfigIds: () => [],
     defaultImageModels: {}
   }
 })
@@ -179,6 +180,9 @@ describe('Acceptance - Image Service E2E', () => {
       model: stubModel
     }
     await imageModelManager.addConfig(config)
+    const saved = await imageModelManager.getConfig(config.id)
+    expect(saved).toMatchObject({ id: config.id, enabled: true, modelId: stubModel.id })
+    expect(saved?.activationState?.userConfigured).not.toBe(true)
 
     const request: ImageRequest = {
       prompt: 'A scenic mountain with lake',

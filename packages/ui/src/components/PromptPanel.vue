@@ -301,7 +301,7 @@ import { NButton, NText, NInput, NFlex, NSpace, NIcon, NSelect } from "naive-ui"
 import { useConfirmDialog } from '../composables/ui/useConfirmDialog';
 import { useToast } from '../composables/ui/useToast';
 import { useEvaluationContextOptional } from '../composables/prompt/useEvaluationContext';
-import { evaluationTargetFingerprint } from '../composables/prompt/useEvaluation';
+import { usePromptEvaluationFreshness } from '../composables/prompt/usePromptEvaluationFreshness';
 import { useProContextOptional } from '../composables/prompt/useProContext';
 import TemplateSelect from "./TemplateSelect.vue";
 import Modal from "./Modal.vue";
@@ -495,38 +495,12 @@ const evaluationResult = computed(() => {
         : evaluation.state['prompt-only'].result;
 });
 
-const promptOnlyEvaluationFingerprint = ref("");
-const promptIterateEvaluationFingerprint = ref("");
-
-const buildEvaluationFingerprint = (
-    type: "prompt-only" | "prompt-iterate",
-): string => {
-    const prompt = (props.optimizedPrompt || "").trim();
-    if (type === "prompt-iterate") {
-        return JSON.stringify([prompt, currentIterationNote.value.trim()]);
-    }
-    return prompt;
-};
-
-const isEvaluationStale = computed(() => {
-    if (!hasEvaluationResult.value) return false;
-
-    const completedTarget = evaluation?.state[evaluationType.value].targetFingerprint;
-    if (completedTarget) {
-        const requirement = evaluationType.value === 'prompt-iterate'
-            ? currentIterationNote.value.trim()
-            : undefined;
-        return completedTarget !== evaluationTargetFingerprint(props.optimizedPrompt || '', requirement);
-    }
-
-    // Legacy persisted evaluations lack request-target metadata.
-    const storedFingerprint =
-        evaluationType.value === "prompt-iterate"
-            ? promptIterateEvaluationFingerprint.value
-            : promptOnlyEvaluationFingerprint.value;
-
-    if (!storedFingerprint) return false;
-    return storedFingerprint !== buildEvaluationFingerprint(evaluationType.value);
+const { isEvaluationStale, recordLegacyEvaluation } = usePromptEvaluationFreshness({
+    prompt: () => props.optimizedPrompt || "",
+    iterationNote: () => currentIterationNote.value,
+    type: () => evaluationType.value,
+    hasResult: () => hasEvaluationResult.value,
+    completedTarget: type => evaluation?.state[type].targetFingerprint,
 });
 
 const evaluationStaleMessage = computed(() =>
@@ -712,8 +686,7 @@ const executeEvaluate = async (userFeedback?: string, preferredType?: Evaluation
         });
 
         if (evaluation.state["prompt-iterate"].result) {
-            promptIterateEvaluationFingerprint.value =
-                buildEvaluationFingerprint("prompt-iterate");
+            recordLegacyEvaluation("prompt-iterate");
         }
     } else {
         // 无迭代需求时使用 prompt-only 评估
@@ -723,8 +696,7 @@ const executeEvaluate = async (userFeedback?: string, preferredType?: Evaluation
         });
 
         if (evaluation.state["prompt-only"].result) {
-            promptOnlyEvaluationFingerprint.value =
-                buildEvaluationFingerprint("prompt-only");
+            recordLegacyEvaluation("prompt-only");
         }
     }
 };

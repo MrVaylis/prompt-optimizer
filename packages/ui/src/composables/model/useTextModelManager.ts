@@ -657,12 +657,14 @@ export function useTextModelManager() {
     }
   }
 
-  const prepareForCreate = async () => {
+  const prepareForCreate = async (providerId?: string) => {
     resetFormState()
     await ensureProvidersLoaded()
     formReady.value = false
 
-    const firstProvider = providerOptions.value[0]
+    const firstProvider = providerId
+      ? providerOptions.value.find(option => option.value === providerId)
+      : providerOptions.value[0]
     if (firstProvider) {
       setProvider(firstProvider.value, {
         autoSelectFirstModel: true,

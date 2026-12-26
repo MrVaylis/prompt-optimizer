@@ -67,6 +67,18 @@ const messages = {
     },
   },
   "modelManager": {
+    officialProviders: {
+      title: 'AI 平台连接',
+      description: '使用自己的项目密钥设置官方文本 API。这些是模型连接，不是命令行代理会话。请勿粘贴密码或订阅令牌。',
+      gemini: { name: 'Antigravity · Gemini API', description: '使用 Google AI Studio 的 Gemini API 密钥。Gemini API 的配额和计费独立于 Antigravity；此处不支持 Cloud ADC 和原生命令行会话。' },
+      openai: { name: 'Codex · OpenAI API', description: '使用 OpenAI Platform 项目 API 密钥并选择可用模型；API 使用费与 ChatGPT 和 Codex 订阅分开计算。' },
+      anthropic: { name: 'Claude Code · Anthropic API', description: '使用 Anthropic Console API 密钥；API 使用费与 Claude 订阅分开计算。' },
+      desktopPlan: '符合资格时，可通过现有桌面授权流程单独使用 ChatGPT 方案。',
+      webPlan: '此网页部署不支持 ChatGPT 和 Codex 订阅登录。',
+      status: { configured: '已配置 · 未验证', disabled: '已配置 · 已禁用', unconfigured: '需要配置', unavailable: '提供商不可用' },
+      configure: '配置模型',
+      add: '添加 API 模型',
+    },
     localProviderHelp: {
       serviceTitle: '{name} 连接说明',
       services: {

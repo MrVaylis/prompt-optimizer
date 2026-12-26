@@ -67,6 +67,18 @@ const messages = {
     },
   },
   "modelManager": {
+    officialProviders: {
+      title: 'AI platform connections',
+      description: 'Set up an official text API using your own project key. These are model connections, not CLI agent sessions. Never paste passwords or subscription tokens.',
+      gemini: { name: 'Antigravity · Gemini API', description: 'Use a Gemini API key from Google AI Studio. Gemini API quota and billing are separate from Antigravity; Cloud ADC and native CLI sessions are not supported here.' },
+      openai: { name: 'Codex · OpenAI API', description: 'Use an OpenAI Platform project API key. Select an available model; API usage is billed separately from ChatGPT and Codex plans.' },
+      anthropic: { name: 'Claude Code · Anthropic API', description: 'Use an Anthropic Console API key. API usage is billed separately from Claude subscriptions.' },
+      desktopPlan: 'ChatGPT plan usage is available separately through the existing desktop authorization flow, subject to eligibility.',
+      webPlan: 'ChatGPT and Codex plan sign-in is unavailable in this web deployment.',
+      status: { configured: 'Configured · not verified', disabled: 'Configured · disabled', unconfigured: 'Setup required', unavailable: 'Provider unavailable' },
+      configure: 'Configure model',
+      add: 'Add API model',
+    },
     localProviderHelp: {
       serviceTitle: '{name} connection help',
       services: {

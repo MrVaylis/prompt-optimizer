@@ -2,8 +2,12 @@
   <div class="text-model-manager">
     <ChatGPTSubscriptionConnection ref="subscription" :active="active" :has-connection="!!subscriptionModel" @updated="refreshSubscriptionModels"
       @availability="onSubscriptionAvailability" />
+    <OfficialProviderConnections v-if="active && modelsReady"
+      :models="manager.models.value" :providers="manager.providers?.value ?? []"
+      :disabled="preparingLocalService || preparingOfficialProvider || showEditModal"
+      :desktop-subscription="!!desktopSubscription" @open="handleOfficialProvider" @subscription="openSubscription" />
     <LocalServiceDiscovery :active="active && modelsReady" :models="manager.models.value"
-      :disabled="preparingLocalService || showEditModal" @select="handleLocalService" />
+      :disabled="preparingLocalService || preparingOfficialProvider || showEditModal" @select="handleLocalService" />
     <TextModelList
       :models="visibleModels"
       :subscription-email="subscription?.account?.state.email"
@@ -36,6 +40,7 @@ import { onMounted, onBeforeUnmount, provide, ref, h, watch, computed } from 'vu
 import { useI18n } from 'vue-i18n'
 import { CHATGPT_SUBSCRIPTION_PROVIDER, isRunningInElectron } from '@prompt-optimizer/core'
 import LocalServiceDiscovery from './LocalServiceDiscovery.vue'
+import OfficialProviderConnections from './OfficialProviderConnections.vue'
 import ChatGPTSubscriptionConnection from './ChatGPTSubscriptionConnection.vue'
 import ChatGPTSubscriptionAccount from './ChatGPTSubscriptionAccount.vue'
 import { isChromeBuiltInPlaceholder, type DiscoveredLocalService } from '../utils/local-model-discovery'
@@ -57,6 +62,7 @@ const manager = useTextModelManager()
 provide('textModelManager', manager)
 const subscription = ref<InstanceType<typeof ChatGPTSubscriptionConnection>>()
 const hasSubscription = ref(false)
+const desktopSubscription = window.electronAPI?.chatgptSubscription
 function onSubscriptionAvailability(connected: boolean) {
   hasSubscription.value = connected
   emit('subscriptionAvailability', connected)
@@ -73,6 +79,7 @@ const visibleModels = computed(() => manager.models.value.filter(model => !isChr
 const showEditModal = ref(false)
 const modelsReady = ref(false)
 const preparingLocalService = ref(false)
+const preparingOfficialProvider = ref(false)
 let localDraftGeneration = 0
 watch(() => props.active, active => {
   if (!active) {
@@ -85,7 +92,7 @@ onBeforeUnmount(() => {
   manager.cancelLocalModelRequest()
 })
 const handleLocalService = async (service: DiscoveredLocalService) => {
-  if (preparingLocalService.value || showEditModal.value || !props.active) return
+  if (preparingLocalService.value || preparingOfficialProvider.value || showEditModal.value || !props.active) return
   preparingLocalService.value = true
   const current = ++localDraftGeneration
   try {
@@ -97,6 +104,28 @@ const handleLocalService = async (service: DiscoveredLocalService) => {
     if (current === localDraftGeneration && props.active) toast.error(t('modelManager.loadFailed'))
   } finally {
     preparingLocalService.value = false
+  }
+}
+async function handleOfficialProvider(providerId: string, modelId?: string) {
+  if (preparingOfficialProvider.value || preparingLocalService.value || showEditModal.value || !props.active) return
+  preparingOfficialProvider.value = true
+  const current = ++localDraftGeneration
+  try {
+    if (modelId) {
+      await manager.prepareForEdit(modelId, true)
+    } else {
+      await manager.prepareForCreate(providerId)
+    }
+    if (current !== localDraftGeneration || !props.active) return
+    if (manager.form.value.providerId !== providerId) throw new Error('Provider unavailable')
+    // New Codex shortcuts use the existing Responses adapter; never change a saved connection.
+    if (!modelId && providerId === 'openai') manager.form.value.connectionConfig.requestStyle = 'responses'
+    editingModelId.value = modelId ?? null
+    showEditModal.value = true
+  } catch {
+    if (current === localDraftGeneration && props.active) toast.error(t('modelManager.loadFailed'))
+  } finally {
+    preparingOfficialProvider.value = false
   }
 }
 const editingModelId = ref<string | null>(null)

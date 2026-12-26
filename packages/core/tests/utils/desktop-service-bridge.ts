@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { createRequire } from 'node:module'
 import { runInNewContext } from 'node:vm'
 import { deserialize, serialize } from 'node:v8'
 import { createVideoService } from '../../src/services/video/service'
@@ -16,16 +17,22 @@ export function createDesktopServiceBridge(services: Record<string, unknown>, ev
   const serializerStart = source.search(/function safeSerialize\(|const safeSerialize =/)
   const setupStart = source.indexOf('function setupIPC() {')
   const setupEnd = source.indexOf('// This method is called when Electron has finished initialization.')
-  if (serializerStart < 0 || setupStart < 0 || setupEnd < 0) {
+  const localeStart = source.indexOf('function getCurrentUiLocale() {')
+  const localeEnd = source.indexOf('function updateChannelName(')
+  const nativeLocale = createRequire(import.meta.url)(resolve(process.cwd(), '../desktop/config/ui-locale.js'))
+  if (serializerStart < 0 || setupStart < 0 || setupEnd < 0 || localeStart < 0 || localeEnd <= localeStart) {
     throw new Error('Desktop service handler sections could not be located')
   }
   const errorResponse = (error: unknown) => ({ success: false, error })
   runInNewContext([
     source.slice(serializerStart, source.indexOf('let mainWindow;')),
+    source.slice(localeStart, localeEnd),
     source.slice(setupStart, setupEnd),
     'setupIPC();',
   ].join('\n'), {
     preferenceService: undefined,
+    ...nativeLocale,
+    uiLocale: null,
     createVideoService,
     URL,
     ...services,

@@ -148,11 +148,11 @@ describe('provider adapters', () => {
     const { video } = createDesktopServiceBridge(services, { sender, senderFrame: mainFrame }) as DownloadBridge
     const url = 'https://cdn.example.test/video.mp4?signature=a%2Fb%2B%3D'
     await video.downloadResult(url)
-    await expect(video.downloadResult('file:///local.mp4')).rejects.toMatchObject({ message: 'Could not start video download' })
+    await expect(video.downloadResult('file:///local.mp4')).rejects.toMatchObject({ message: 'Не удалось запустить загрузку видео' })
     await expect(video.downloadResult('https://name:secret@cdn.example.test/video.mp4'))
-      .rejects.toMatchObject({ message: 'Could not start video download' })
+      .rejects.toMatchObject({ message: 'Не удалось запустить загрузку видео' })
     const child = createDesktopServiceBridge(services, { sender, senderFrame: {} }) as DownloadBridge
-    await expect(child.video.downloadResult(url)).rejects.toMatchObject({ message: 'Could not start video download' })
+    await expect(child.video.downloadResult(url)).rejects.toMatchObject({ message: 'Не удалось запустить загрузку видео' })
     expect(downloadURL.mock.calls).toEqual([[url]])
   })
 

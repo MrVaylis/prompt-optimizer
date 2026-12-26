@@ -7,6 +7,7 @@ declare module 'vue-i18n' {
   export interface DefineLocaleMessage extends MessageSchema {}
   export function useI18n(): {
     t: (key: string, ...args: unknown[]) => string;
+    te: (key: string, locale?: string) => boolean;
     locale: import('vue').Ref<string>;
   }
 } 

@@ -581,7 +581,7 @@
 
 <script setup lang="ts">
 import { useWorkspaceCompletedAnalysis } from '../../composables/prompt/useCompletedOptimizationAnalysis'
-import { useStreamedImagePromptOptimization } from '../../composables/image/useStreamedImagePromptOptimization'
+import { buildSingleImageOptimizationRequest, useStreamedImagePromptOptimization } from '../../composables/image/useStreamedImagePromptOptimization'
 import { providePatchVisibility } from '../../composables/prompt/usePatchVisibility'
 import OptimizationControls from '../OptimizationControls.vue'
 import TestWorkspaceToolbar from '../TestWorkspaceToolbar.vue'
@@ -1887,10 +1887,9 @@ const completedAnalysis = useWorkspaceCompletedAnalysis(
 
 const optimizeCompletedPrompt = useStreamedImagePromptOptimization({
     service: () => promptService.value!,
-    request: () => ({
-        optimizationMode: 'user',
+    request: () => buildSingleImageOptimizationRequest({
         targetPrompt: originalPrompt.value, templateId: selectedTemplate.value!.id, modelKey: selectedTextModelKey.value,
-        inputImages: [{ b64: inputImageB64.value!, mimeType: inputImageMime.value || 'image/png' }],
+        b64: inputImageB64.value!, mimeType: inputImageMime.value,
     }),
     source: () => [originalPrompt.value, selectedTextModelKey.value, selectedTemplate.value?.id, inputImageB64.value, inputImageMime.value],
     prompt: { get value() { return session.optimizedPrompt }, set value(text) { session.optimizedPrompt = text } },

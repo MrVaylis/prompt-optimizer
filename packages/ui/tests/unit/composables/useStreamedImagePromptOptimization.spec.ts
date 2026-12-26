@@ -1,7 +1,7 @@
 import { effectScope, ref } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { IPromptService } from '@prompt-optimizer/core'
-import { useStreamedImagePromptOptimization } from '../../../src/composables/image/useStreamedImagePromptOptimization'
+import type { IPromptService, OptimizationRequest } from '@prompt-optimizer/core'
+import { buildSingleImageOptimizationRequest, useStreamedImagePromptOptimization } from '../../../src/composables/image/useStreamedImagePromptOptimization'
 import { createImageOptimizationTimeouts } from '../../../src/composables/image/imageOptimizationTimeouts'
 
 vi.mock('vue-i18n', async importOriginal => ({ ...await importOriginal<typeof import('vue-i18n')>(), useI18n: () => ({ t: (key: string) => key }) }))
@@ -14,7 +14,7 @@ afterEach(() => {
 })
 
 type Callback = Parameters<IPromptService['optimizePromptStream']>[1]
-function setup(run: (callbacks: Callback) => Promise<void>) {
+function setup(run: (callbacks: Callback) => Promise<void>, request?: () => OptimizationRequest) {
   const input = ref('source text'), model = ref('synthetic-model')
   const prompt = ref('previous'), reasoning = ref('previous reasoning'), version = ref('old'), optimizing = ref(false)
   const service = { optimizePromptStream: vi.fn(async (_request, callbacks: Callback) => run(callbacks)) } as unknown as IPromptService
@@ -27,7 +27,7 @@ function setup(run: (callbacks: Callback) => Promise<void>) {
   scopes.push(scope)
   const optimize = scope.run(() => useStreamedImagePromptOptimization({
     service: () => service,
-    request: () => ({ optimizationMode: 'user', targetPrompt: input.value, templateId: 'template', modelKey: model.value }),
+    request: request ?? (() => ({ optimizationMode: 'user', targetPrompt: input.value, templateId: 'template', modelKey: model.value })),
     source: () => [input.value, model.value], prompt, reasoning, version, optimizing, persist,
   }))!
   return { optimize, input, model, prompt, version, persist, optimizing, service, scope }
@@ -46,6 +46,20 @@ describe('streamed image optimization completion', () => {
     expect(s.persist).toHaveBeenCalledTimes(1)
     expect(s.version.value).toBe('new')
     expect(s.optimizing.value).toBe(false)
+  })
+  it.each(['image/jpeg', ''])('dispatches the exact single-image request and MIME fallback (%s)', async (mimeType) => {
+    const s = setup(async callbacks => {
+      callbacks.onToken('optimized image prompt')
+      await callbacks.onComplete()
+    }, () => buildSingleImageOptimizationRequest({
+      targetPrompt: 'red apple', templateId: 'image-template', modelKey: 'image-model',
+      b64: 'aW1hZ2U=', mimeType,
+    }))
+    expect(await s.optimize()).toBe('optimized image prompt')
+    expect(s.service.optimizePromptStream).toHaveBeenCalledExactlyOnceWith({
+      optimizationMode: 'user', targetPrompt: 'red apple', templateId: 'image-template', modelKey: 'image-model',
+      inputImages: [{ b64: 'aW1hZ2U=', mimeType: mimeType || 'image/png' }],
+    }, expect.objectContaining({ signal: expect.any(AbortSignal) }))
   })
   it('ignores a stale response if source changes and is later restored', async () => {
     const s = setup(async callbacks => {

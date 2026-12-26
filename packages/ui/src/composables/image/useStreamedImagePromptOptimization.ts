@@ -16,6 +16,22 @@ interface Options {
   persist: (mayApply: () => boolean) => Promise<boolean>
 }
 
+export function buildSingleImageOptimizationRequest(input: {
+  targetPrompt: string
+  templateId: string
+  modelKey: string
+  b64: string
+  mimeType: string
+}): OptimizationRequest {
+  return {
+    optimizationMode: 'user',
+    targetPrompt: input.targetPrompt,
+    templateId: input.templateId,
+    modelKey: input.modelKey,
+    inputImages: [{ b64: input.b64, mimeType: input.mimeType || 'image/png' }],
+  }
+}
+
 /** Only an actual, current stream completion can be returned for automatic analysis. */
 export function useStreamedImagePromptOptimization(options: Options) {
   const { t } = useI18n()

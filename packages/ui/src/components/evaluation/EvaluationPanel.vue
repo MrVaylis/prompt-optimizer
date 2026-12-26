@@ -258,12 +258,12 @@
 
             <!-- 精准修复（patchPlan） -->
             <NCard
-              v-if="result.patchPlan && result.patchPlan.length > 0"
+              v-if="pendingPatches.length > 0"
               :title="t('evaluation.diagnose.title')"
               size="small"
             >
               <NList>
-                <NListItem v-for="(op, opIndex) in result.patchPlan" :key="opIndex">
+                <NListItem v-for="{ operation: op, index } in pendingPatches" :key="index" data-testid="diagnostic-patch-item">
                   <div class="patch-item">
                     <div class="patch-header">
                       <NTag :type="getOperationType(op.op)" size="tiny">
@@ -387,6 +387,7 @@ import OutputSourceView from '../OutputSourceView.vue'
 import { getOutputDocument, type OutputRecord } from '../../utils/output-document'
 import { useI18n } from 'vue-i18n'
 import { evaluationDimensionLabel } from '../../utils/evaluation-dimension-label'
+import { usePendingDiagnosticPatches } from '../../composables/prompt/usePatchVisibility'
 import {
   NDrawer,
   NDrawerContent,
@@ -474,6 +475,7 @@ const emit = defineEmits<{
 }>()
 
 const { t, te } = useI18n()
+const pendingPatches = usePendingDiagnosticPatches(() => props.result?.patchPlan)
 const drawerContent = ref<InstanceType<typeof NDrawerContent> | null>(null)
 // The upstream BaseClose has a hardcoded English label and no label prop.
 watchPostEffect(() => {
@@ -1091,6 +1093,7 @@ const getOperationLabel = (op: string): string => {
 }
 
 const handleApplyPatchLocal = (operation: PatchOperation) => {
+  if (!pendingPatches.value.some(item => item.operation === operation)) return
   emit('apply-local-patch', { operation })
 }
 

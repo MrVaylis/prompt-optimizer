@@ -80,7 +80,7 @@
 
         <!-- 精准修复（诊断分析） -->
         <NCard
-          v-if="result.patchPlan && result.patchPlan.length > 0"
+          v-if="pendingPatches.length > 0"
           embedded
           size="small"
           :bordered="false"
@@ -95,7 +95,7 @@
             </NSpace>
           </template>
           <NList :show-divider="false" class="compact-list">
-            <NListItem v-for="(op, idx) in result.patchPlan" :key="idx" class="compact-list-item">
+            <NListItem v-for="{ operation: op, index } in pendingPatches" :key="index" class="compact-list-item" data-testid="diagnostic-patch-item">
               <NSpace vertical :size="8" class="full-width">
                 <NText class="patch-instruction">{{ op.instruction }}</NText>
                 <div class="patch-diff-inline">
@@ -245,6 +245,7 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { evaluationDimensionLabel } from '../../utils/evaluation-dimension-label'
+import { usePendingDiagnosticPatches } from '../../composables/prompt/usePatchVisibility'
 import { NAlert, NButton, NCard, NDivider, NEmpty, NIcon, NList, NListItem, NProgress, NSpace, NSpin, NTag, NText } from 'naive-ui'
 import type { EvaluationResponse, EvaluationType, PatchOperation } from '@prompt-optimizer/core'
 import { Lightbulb as Bulb, Wrench as Tool } from '@lucide/vue'
@@ -272,6 +273,7 @@ const emit = defineEmits<{
 }>()
 
 const { t, te } = useI18n()
+const pendingPatches = usePendingDiagnosticPatches(() => props.result?.patchPlan)
 const feedbackDraft = ref('')
 
 watch(
@@ -334,6 +336,7 @@ const handleApplyImprovement = (improvement: string) => {
 
 // 处理应用单个补丁
 const handleApplyPatch = (operation: PatchOperation) => {
+  if (!pendingPatches.value.some(item => item.operation === operation)) return
   emit('apply-patch', { operation })
 }
 </script>

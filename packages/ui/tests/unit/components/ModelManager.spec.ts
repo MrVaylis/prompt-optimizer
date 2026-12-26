@@ -38,17 +38,7 @@ const mockServices = {
   }
 }
 
-// Minimal i18n/toast mocks
-vi.mock('vue-i18n', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('vue-i18n')>()
-  return {
-    ...actual,
-    useI18n: () => ({
-      t: (key: string) => key,
-    }),
-  }
-})
-
+// Use the runtime locale installed by tests/setup.ts.
 vi.mock('../../../src/composables/useToast', () => ({
   useToast: () => ({
     success: vi.fn(),
@@ -169,19 +159,24 @@ describe('ModelManager', () => {
 
   it('renders model category labels and switches to image models', async () => {
     const wrapper = mountComponent()
-    const tabs = wrapper.findAll('.n-tabs-tab').filter(tab => tab.text())
+    const tabs = wrapper.get('[data-testid="model-manager-tabs"]').findAll('.n-tabs-tab[data-name]')
+    const labels = ['Текст', 'Изображение', 'Видео', 'Модели по функциям']
 
-    expect(tabs.map(tab => tab.text())).toEqual([
-      'modelManager.textModels',
-      'modelManager.imageModels',
-      'modelManager.videoConnections',
-      'modelManager.functionModels'
-    ])
+    expect(tabs.map(tab => tab.text())).toEqual(labels)
+    expect(tabs.map(tab => tab.attributes('aria-label'))).toEqual(labels)
+    expect(tabs.map(tab => tab.attributes('data-name'))).toEqual(['text', 'image', 'video', 'function'])
 
-    await tabs[1].trigger('click')
+    const textPanel = wrapper.get('.stub-text-manager').element as HTMLElement
+    const imagePanel = wrapper.get('.stub-image-manager').element as HTMLElement
+    expect(textPanel.style.display).not.toBe('none')
+    expect(imagePanel.style.display).toBe('none')
+
+    await wrapper.get('.n-tabs-tab[data-name="image"]').trigger('click')
     await nextTick()
 
-    expect(wrapper.find('.stub-image-manager').attributes('style')).not.toContain('display: none')
-    expect(wrapper.find('.stub-text-manager').attributes('style')).toContain('display: none')
+    expect(wrapper.get('.n-tabs-tab[data-name="image"]').classes()).toContain('n-tabs-tab--active')
+    expect((wrapper.get('.stub-image-manager').element as HTMLElement).style.display).not.toBe('none')
+    expect((wrapper.get('.stub-text-manager').element as HTMLElement).style.display).toBe('none')
+    wrapper.unmount()
   })
 })

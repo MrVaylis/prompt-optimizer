@@ -81,9 +81,10 @@
             v-for="tab in modelTabs"
             :key="tab.name"
             :name="tab.name"
-            :tab="t(isCompact && tab.compactLabel ? tab.compactLabel : tab.label)"
             :tab-props="{ 'aria-label': t(tab.label) }"
-          />
+          >
+            <template #tab>{{ t(isCompact && tab.compactLabel ? tab.compactLabel : tab.label) }}</template>
+          </NTabPane>
         </NTabs>
 
         <div class="model-manager-panel">

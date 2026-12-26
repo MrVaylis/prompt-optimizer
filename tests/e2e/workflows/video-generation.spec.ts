@@ -348,11 +348,23 @@ test('compares videos with independent native playback and seeking, and keeps th
   await expect.poll(() => playerA.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.1)
   await expect(playerB).toHaveJSProperty('paused', true)
   await expect(playerB).toHaveJSProperty('currentTime', 1)
+  // Chromium sets paused before the decoder emits pause. Wait for the event,
+  // then seek from a known position instead of a transient decoded timestamp.
+  await playerA.evaluate((v: HTMLVideoElement) => {
+    v.addEventListener('pause', () => { v.dataset.pauseSettled = 'true' }, { once: true })
+  })
   await playerA.press('Space')
-  await expect(playerA).toHaveJSProperty('paused', true)
+  await expect(playerA).toHaveAttribute('data-pause-settled', 'true')
+  await playerA.evaluate((v: HTMLVideoElement) => { v.currentTime = 1 })
+  await expect.poll(() => playerA.evaluate((v: HTMLVideoElement) => v.paused && !v.seeking ? v.currentTime : null)).toBe(1)
   const beforeSeek = await playerA.evaluate((v: HTMLVideoElement) => v.currentTime)
+  await playerA.evaluate((v: HTMLVideoElement) => {
+    v.addEventListener('seeked', () => { v.dataset.keySeekSettled = 'true' }, { once: true })
+  })
   await playerA.press('ArrowRight')
-  await expect.poll(() => playerA.evaluate((v: HTMLVideoElement) => v.seeking ? 0 : v.currentTime)).toBeGreaterThan(beforeSeek)
+  await expect(playerA).toHaveAttribute('data-key-seek-settled', 'true')
+  await expect.poll(() => playerA.evaluate((v: HTMLVideoElement) => v.paused && !v.seeking ? v.currentTime : 0)).toBeGreaterThan(beforeSeek)
+  await expect(playerB).toHaveJSProperty('paused', true)
   await expect(playerB).toHaveJSProperty('currentTime', 1)
   await page.screenshot({ path: info.outputPath('video-comparison.png') })
   await expect(page.locator('[data-testid^="video-record-"]')).toHaveCount(0)

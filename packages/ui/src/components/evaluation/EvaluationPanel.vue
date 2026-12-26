@@ -241,7 +241,7 @@
               <NSpace vertical :size="12">
                 <div v-for="dim in result.score.dimensions" :key="dim.key" class="dimension-item" :class="getDimensionScoreClass(dim.score)">
                   <div class="dimension-header">
-                    <NText>{{ dim.label }}</NText>
+                    <NText>{{ evaluationDimensionLabel(dim, t, te) }}</NText>
                     <NText class="dimension-score">{{ dim.score }}</NText>
                   </div>
                   <NProgress
@@ -433,6 +433,7 @@ import { computed, ref, watch } from 'vue'
 import OutputSourceView from '../OutputSourceView.vue'
 import { getOutputDocument, type OutputRecord } from '../../utils/output-document'
 import { useI18n } from 'vue-i18n'
+import { evaluationDimensionLabel } from '../../utils/evaluation-dimension-label'
 import {
   NDrawer,
   NDrawerContent,
@@ -519,7 +520,7 @@ const emit = defineEmits<{
   }): void
 }>()
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const {
   tooltipThemeOverrides,
   tooltipOverlayStyle,

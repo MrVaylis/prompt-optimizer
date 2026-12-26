@@ -64,7 +64,7 @@
           <NList :show-divider="false" class="compact-list">
             <NListItem v-for="dim in result.score.dimensions" :key="dim.key" class="compact-list-item">
               <div class="dimension-row">
-                <NText depth="2" class="dimension-label">{{ dim.label }}</NText>
+                <NText depth="2" class="dimension-label">{{ evaluationDimensionLabel(dim, t, te) }}</NText>
                 <NProgress
                   :percentage="dim.score"
                   :status="getDimensionStatus(dim.score)"
@@ -244,6 +244,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { evaluationDimensionLabel } from '../../utils/evaluation-dimension-label'
 import { NAlert, NButton, NCard, NDivider, NEmpty, NIcon, NList, NListItem, NProgress, NSpace, NSpin, NTag, NText } from 'naive-ui'
 import type { EvaluationResponse, EvaluationType, PatchOperation } from '@prompt-optimizer/core'
 import { Lightbulb as Bulb, Wrench as Tool } from '@lucide/vue'
@@ -270,7 +271,7 @@ const emit = defineEmits<{
   (e: 'apply-patch', payload: { operation: PatchOperation }): void
 }>()
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const feedbackDraft = ref('')
 
 watch(

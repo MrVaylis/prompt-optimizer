@@ -131,7 +131,9 @@ parent.postMessage({type:'prompt-optimizer:render-html',html:'<h1>FORGED</h1>'},
 test('opens an interactive fullscreen preview in the same tab', async ({ extensionPage: page }) => {
   await seed(page, counter('fullscreen-counter'))
   const pages = page.context().pages().length
-  await output(page).getByRole('button', { name: /^(Expand|展开|展開)$/ }).click()
+  const expand = output(page).getByTestId('output-expand')
+  await expect(expand).toHaveAccessibleName(/^(Развернуть|Expand|展开|展開)$/)
+  await expand.click()
   const fullscreen = page.getByTestId('output-fullscreen')
   const host = fullscreen.getByTestId('html-preview-frame')
   const button = host.contentFrame().frameLocator('iframe').locator('#fullscreen-counter')

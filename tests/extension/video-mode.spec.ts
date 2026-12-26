@@ -14,7 +14,7 @@ test('offers video prompt editing in the extension without a paid submission act
     await expect(page.getByTestId('video-workspace')).toBeVisible()
     await page.getByTestId('video-output').locator('textarea').fill('A slow pan along the water.')
     await expect(page.getByTestId('video-optimize-button')).toBeVisible()
-    await expect(page.getByTestId('video-test')).toContainText(/web or desktop|网页或桌面版|網頁或桌面版/i)
+    await expect(page.getByTestId('video-test')).toContainText(/веб-версию или настольное приложение|web or desktop|网页或桌面版|網頁或桌面版/i)
     await expect(page.getByTestId('video-run-all')).toHaveCount(0)
     await expect(page.getByTestId('video-run-b')).toHaveCount(0)
   } finally { await context.close() }

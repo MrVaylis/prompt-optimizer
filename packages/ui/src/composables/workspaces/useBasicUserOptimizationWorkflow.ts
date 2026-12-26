@@ -1,5 +1,6 @@
 import { computed, ref, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useToast } from '../ui/useToast'
 import type { EvaluationResponse, PatchOperation } from '@prompt-optimizer/core'
 import type { AppServices } from '../../types/services'
 import type { UseEvaluationReturn } from '../prompt/useEvaluation'
@@ -23,6 +24,7 @@ interface Options {
 
 export function useBasicUserOptimizationWorkflow({ logic, evaluation, services, isCompact, promptPanelRef, saveWorkspace }: Options) {
   const { t } = useI18n()
+  const toast = useToast()
   const preference = useAutoAnalyzePreference(services)
   const qualityBudget = ref(PROFESSIONAL_DEFAULT_EVALUATIONS)
   const optimizationReview = useBasicOptimizationReview({
@@ -48,13 +50,21 @@ export function useBasicUserOptimizationWorkflow({ logic, evaluation, services, 
       return result
     },
     applyPatch: (before, after, operation) => {
-      if (logic.optimizedPrompt.value !== before) return false
-      promptPanelRef.value?.recordTextReplacement?.(before, after, [operation])
+      const panel = promptPanelRef.value
+      if (logic.optimizedPrompt.value !== before || !panel?.recordTextReplacement) return false
+      panel.recordTextReplacement(before, after, [operation])
       logic.optimizedPrompt.value = after
       logic.optimizedReasoning.value = ''
       return logic.optimizedPrompt.value === after
     },
-    saveWorkspace,
+    saveWorkspace: async () => {
+      // A local persistence warning must not invalidate an actual evaluation score.
+      try {
+        if (await saveWorkspace() === false) toast.warning(t('toast.warning.saveHistoryFailed'))
+      } catch {
+        toast.warning(t('toast.warning.saveHistoryFailed'))
+      }
+    },
   })
   const optimizationReviewMessage = computed(() => {
     const progress = optimizationReview.qualityProgress.value

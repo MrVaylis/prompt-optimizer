@@ -109,7 +109,10 @@
                 <h3>{{ t('promptOptimizer.originalPrompt') }}</h3>
                 <p class="history-prompt">{{ selectedChain.rootRecord.originalPrompt }}</p>
               </section>
-              <article v-for="record in selectedChain.versions.slice().reverse()" :key="record.id" class="history-record">
+              <label v-if="selectedChain.rootRecord.type === 'userOptimize'">
+                <input type="checkbox" v-model="sortRatings" /> {{ t('qualityReview.sort') }}
+              </label>
+              <article v-for="record in rankedVersions" :key="record.id" class="history-record">
                 <header class="history-record-header">
                   <span class="history-version">{{ t('common.version', { version: record.version }) }}</span>
                   <NTag v-if="record.type === 'iterate'" size="small" type="warning" :bordered="false">
@@ -124,6 +127,7 @@
                     @click="reuse(record, selectedChain)"
                   >{{ t('common.use') }}</NButton>
                 </header>
+                <VersionRating v-if="selectedChain.rootRecord.type === 'userOptimize'" :record="record" :best="record.id === selectedBestId" />
                 <div class="history-record-content">
                   <template v-if="record.iterationNote">
                     <h3>{{ t('history.iterationNote') }}</h3>
@@ -159,7 +163,8 @@
           <span>{{ mobileRecord.modelName || mobileRecord.modelKey }}</span>
           <time>{{ formatDate(mobileRecord.timestamp) }}</time>
         </div>
-        <SourceAssetBadge v-if="getChainSource(mobileChain)" :source="getChainSource(mobileChain)!" />
+        <VersionRating v-if="mobileChain.rootRecord.type === 'userOptimize'" :record="mobileRecord" :best="mobileRecord.id === mobileBestId" />
+        <SourceAssetBadge v-if="getChainSource(mobileChain)"  :source="getChainSource(mobileChain)!" />
         <details class="mobile-history-original">
           <summary>{{ t('promptOptimizer.originalPrompt') }}</summary>
           <OutputPlainText :content="mobileChain.rootRecord.originalPrompt" />
@@ -182,6 +187,8 @@
 
 <script setup lang="ts">
 import { Search, History, Ellipsis } from '@lucide/vue'
+import VersionRating from './basic-mode/VersionRating.vue'
+import { bestAssessedVersion, weightedAssessment } from '../utils/version-assessment'
 import OutputPlainText from './OutputPlainText.vue'
 import NModal from "./common/AdaptiveModal.vue"
 import ManagementModalShell from "./common/ManagementModalShell.vue"
@@ -208,6 +215,7 @@ const props = defineProps({
   }
 })
 
+const sortRatings = ref(false)
 const { t } = useI18n()
 const { isCompact } = useWorkspaceLayout()
 
@@ -306,6 +314,14 @@ const filteredHistory = computed(() => {
 const selectedChain = computed(() =>
   filteredHistory.value.find(chain => chain.chainId === selectedChainId.value) ?? filteredHistory.value[0]
 )
+const selectedBestId = computed(() => bestAssessedVersion(selectedChain.value?.versions ?? [])?.id)
+const mobileBestId = computed(() => bestAssessedVersion(mobileChain.value?.versions ?? [])?.id)
+const rankedVersions = computed(() => {
+  const versions = [...(selectedChain.value?.versions ?? [])].reverse()
+  if (!sortRatings.value) return versions
+  return versions.map(record => ({ record, score: weightedAssessment(record)?.result.score.overall ?? -1 }))
+    .sort((a,b) => b.score - a.score).map(v => v.record)
+})
 watch(selectedChain, chain => { selectedChainId.value = chain?.chainId ?? null }, { immediate: true })
 
 const handleClear = async () => {

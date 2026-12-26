@@ -199,7 +199,7 @@ describe('Prompt-iterate template behavior', () => {
       evaluationModelKey: modelKey,
       mode: { functionMode: 'basic', subMode: 'system' },
       target: {
-        workspacePrompt: '# Profile\n...\n\n# Workflow\n...\n\n# Output\n默认只输出标题+正文',
+        workspacePrompt: '\r\n  # Profile\n...\n\n# Workflow\n...\n\n# Output\n默认只输出标题+正文  \r\n',
         referencePrompt: '旧版本（参考）',
       },
       iterateRequirement: '需要简化最终输出结构，但不要误删提示词的章节骨架。',
@@ -213,6 +213,7 @@ describe('Prompt-iterate template behavior', () => {
     const result = await service.evaluate(request)
 
     const promptText = llm.lastMessages.map((m) => m.content).join('\n\n')
+    expect(promptText).toContain(JSON.stringify(request.target.workspacePrompt))
     expect(promptText).toContain('## 当前工作区系统提示词')
     expect(promptText).toContain('### 分析证据（JSON）')
     expect(promptText).toContain('"iterateRequirement":')

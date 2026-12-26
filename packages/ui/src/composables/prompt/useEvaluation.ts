@@ -82,7 +82,13 @@ export interface TypedEvaluationState {
 /**
  * 评估 Composable 选项
  */
+export interface AssessmentScope {
+  origin: string
+  versionId: string
+  save: (text: string, entry: import('@prompt-optimizer/core').VersionAssessment) => Promise<void>
+}
 export interface UseEvaluationOptions {
+  captureAssessment?: () => AssessmentScope
   evaluationModelKey?: Ref<string> | ComputedRef<string>
   resolveEvaluationModelKey?: (type: EvaluationType) => string | Promise<string>
   language?: Ref<string> | ComputedRef<string>
@@ -288,7 +294,7 @@ export function useEvaluation(
     if (options.language?.value) {
       return options.language.value
     }
-    return locale.value.startsWith('en') ? 'en' : 'zh'
+    return locale.value.startsWith('ru') ? 'ru' : locale.value.startsWith('en') ? 'en' : 'zh'
   }
 
   const getModeConfig = (): EvaluationModeConfig => ({
@@ -296,6 +302,7 @@ export function useEvaluation(
     subMode: options.subMode.value as EvaluationSubMode,
   })
 
+  const captureAssessment = options.captureAssessment
   const activeRequests = new WeakMap<SingleEvaluationState, symbol>()
 
   const executeEvaluation = async (
@@ -312,6 +319,10 @@ export function useEvaluation(
     const targetState = getTargetState(type, options.variantId)
     if (!targetState) return
 
+    const scope = (type === 'prompt-only' || type === 'prompt-iterate') ? captureAssessment?.() : undefined
+    const started = Date.now()
+    const runId = scope ? globalThis.crypto.randomUUID() : ''
+    let persistence: Promise<void> | undefined
     const requestId = Symbol('evaluation')
     getOutputDocument(targetState.outputRecord)?.interrupt()
     activeRequests.set(targetState, requestId)
@@ -335,6 +346,11 @@ export function useEvaluation(
 
     try {
       const evaluationModelKey = await getModelKey(type)
+      const modelConfig = scope ? await services.value?.modelManager?.getModel?.(evaluationModelKey) : undefined
+      // Only a digest of effective parameters enters the journal. Never include connectionConfig or credentials.
+      const configHash = scope ? hashText(JSON.stringify([evaluationModelKey, modelConfig?.providerId,
+        modelConfig?.modelId, modelConfig?.modelMeta?.id, modelConfig?.modelMeta?.defaultParameterValues,
+        modelConfig?.paramOverrides, locale.value, request.mode, request.variables, request.focus])) : ''
       if (!isCurrentRequest()) return
       await evaluationService.evaluateStream({
         ...request,
@@ -355,6 +371,13 @@ export function useEvaluation(
               request.type === 'prompt-iterate' ? request.iterateRequirement : undefined,
             )
           }
+          if (scope && (request.type === 'prompt-only' || request.type === 'prompt-iterate')) {
+            const text = request.target.workspacePrompt
+            const entry = { versionId: scope.versionId, contentHash: hashText(text), originHash: hashText(scope.origin),
+              runId, evaluatedAt: started, modelKey: evaluationModelKey, configHash,
+              targetFingerprint: targetState.targetFingerprint!, result }
+            persistence = scope.save(text, entry).catch(() => { toast.warning(t('toast.warning.saveHistoryFailed')) })
+          }
           targetState.result = result
           targetState.isEvaluating = false
           if (activeRequests.get(targetState) === requestId) options.onResult?.(result)
@@ -374,6 +397,7 @@ export function useEvaluation(
     } finally {
       stream.finish(true)
       if (activeRequests.get(targetState) === requestId) targetState.streamContent = outputRecord.result
+      await persistence
     }
   }
 

@@ -1,3 +1,19 @@
+import type { EvaluationResponse } from '../evaluation/types';
+
+export type PromptAssessmentKind = 'prompt-only' | 'prompt-iterate';
+/** Immutable provenance of a completed, user-visible assessment (never provider headers or traces). */
+export interface VersionAssessment {
+  versionId: string;
+  contentHash: string;
+  originHash: string;
+  runId: string;
+  evaluatedAt: number;
+  modelKey: string;
+  configHash: string;
+  targetFingerprint: string;
+  result: EvaluationResponse;
+}
+
 import type { OptimizationMode } from '../prompt/types';
 
 /**
@@ -53,6 +69,7 @@ export interface PromptRecord {
   iterationNote?: string;
   /** 元数据 */
   metadata?: {
+    assessments?: Partial<Record<PromptAssessmentKind, VersionAssessment>>;
     optimizationMode?: OptimizationMode;  // 优化模式
     messageId?: string;                   // 被优化消息的 ID
     messageRole?: string;                 // 消息角色
@@ -86,6 +103,7 @@ import { IImportExportable } from '../../interfaces/import-export';
 export interface IHistoryManager extends IImportExportable {
   /** 添加记录 */
   addRecord(record: PromptRecord): Promise<void>;
+  saveAssessment?(id: string, exactText: string, entry: VersionAssessment): Promise<boolean>;
   /** 获取所有记录 */
   getRecords(): Promise<PromptRecord[]>;
   /** 获取指定记录 */

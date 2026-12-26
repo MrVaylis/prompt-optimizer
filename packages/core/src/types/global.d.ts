@@ -64,6 +64,7 @@ interface Window {
     history: {
       getHistory: () => Promise<any[]>;
       addRecord: (record: any) => Promise<any>;
+      saveAssessment: (id: string, text: string, entry: import('../services/history/types').VersionAssessment) => Promise<boolean>;
       deleteRecord: (id: string) => Promise<void>;
       clearHistory: () => Promise<void>;
       getIterationChain: (recordId: string) => Promise<any[]>;

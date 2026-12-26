@@ -571,7 +571,9 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
   /**
    * 5. 加载版本列表
    */
+  let loadGeneration = 0
   const loadVersions = async () => {
+    const generation = ++loadGeneration
     const historyManager = services.value?.historyManager
     if (!historyManager) {
       currentVersions.value = []
@@ -590,10 +592,12 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
 
     try {
       const chain = await historyManager.getChain(chainId)
+      if (generation !== loadGeneration || sessionStore.chainId !== chainId) return
       currentVersions.value = chain.versions
       currentChainId.value = chain.chainId
       currentVersionId.value = sessionStore.versionId || chain.currentRecord.id
     } catch (error) {
+      if (generation !== loadGeneration || sessionStore.chainId !== chainId) return
       console.error('[useBasicWorkspaceLogic] Failed to load versions:', error)
       currentVersions.value = []
       currentChainId.value = ''

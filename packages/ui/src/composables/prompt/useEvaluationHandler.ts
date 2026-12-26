@@ -41,6 +41,7 @@ export interface ResultEvaluationTarget {
 }
 
 export interface UseEvaluationHandlerOptions {
+  captureAssessment?: UseEvaluationOptions['captureAssessment']
   services: Ref<AppServices | null>
   /** 左侧分析专用：当前工作区提示词 */
   analysisOptimizedPrompt: Ref<string> | ComputedRef<string>
@@ -293,6 +294,7 @@ export function useEvaluationHandler(
     resolveEvaluationModelKey,
     functionMode,
     subMode,
+    captureAssessment: options.captureAssessment,
   })
 
   if (persistedResults) {
@@ -300,8 +302,10 @@ export function useEvaluationHandler(
       evaluation.getResultState(variantId).result = result ?? null
     })
     evaluation.state.compare.result = persistedResults.value.compare ?? null
-    evaluation.state['prompt-only'].result = persistedResults.value['prompt-only'] ?? null
-    evaluation.state['prompt-iterate'].result = persistedResults.value['prompt-iterate'] ?? null
+    if (!options.captureAssessment) {
+      evaluation.state['prompt-only'].result = persistedResults.value['prompt-only'] ?? null
+      evaluation.state['prompt-iterate'].result = persistedResults.value['prompt-iterate'] ?? null
+    }
 
     watch(
       () => Object.fromEntries(

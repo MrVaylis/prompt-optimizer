@@ -1941,6 +1941,11 @@ function setupIPC() {
     }
   });
 
+  ipcMain.handle('history-saveAssessment', async (_event, id, text, entry) => {
+    try { return createSuccessResponse(await historyManager.saveAssessment(id, text, safeSerialize(entry))); }
+    catch (error) { return createErrorResponse(error); }
+  });
+
   ipcMain.handle('history-addIteration', async (event, params) => {
     try {
       // 清理Vue响应式对象，防止IPC序列化错误

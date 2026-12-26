@@ -20,6 +20,10 @@ export class ElectronHistoryManagerProxy implements IHistoryManager {
     return this.electronAPI.history.addRecord(safeRecord);
   }
 
+  async saveAssessment(id: string, exactText: string, entry: import('./types').VersionAssessment): Promise<boolean> {
+    return this.electronAPI.history.saveAssessment(id, exactText, safeSerializeForIPC(entry));
+  }
+
   async getRecords(): Promise<PromptRecord[]> {
     return this.electronAPI.history.getHistory();
   }

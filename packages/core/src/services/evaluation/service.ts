@@ -1777,18 +1777,18 @@ export class EvaluationService implements IEvaluationService {
     referencePrompt?: string;
     designContext?: EvaluationContentBlock;
   }): TemplateContext {
-    const workspacePrompt = target?.workspacePrompt?.trim() || '';
-    const referencePrompt = target?.referencePrompt?.trim() || '';
+    const workspacePrompt = target?.workspacePrompt || '';
+    const referencePrompt = target?.referencePrompt || '';
     const designContext = this.normalizeContentBlock(target?.designContext);
 
     return {
       workspacePrompt,
-      hasWorkspacePrompt: !!workspacePrompt,
+      hasWorkspacePrompt: !!workspacePrompt.trim(),
       currentWorkspacePrompt: workspacePrompt,
       referencePrompt,
-      hasReferencePrompt: !!referencePrompt,
+      hasReferencePrompt: !!referencePrompt.trim(),
       originalPrompt: referencePrompt,
-      hasOriginalPrompt: !!referencePrompt,
+      hasOriginalPrompt: !!referencePrompt.trim(),
       hasDesignContext: !!designContext,
       designContextKind: designContext?.kind || '',
       designContextLabel: designContext?.label || '',

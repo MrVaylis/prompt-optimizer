@@ -4,7 +4,7 @@ import { IStorageProvider } from '../../../src/services/storage/types';
 import { PromptRecord, PromptRecordChain, PromptRecordType } from '../../../src/services/history/types';
 import { RecordValidationError, StorageError } from '../../../src/services/history/errors';
 import { v4 as uuidv4 } from 'uuid';
-import { createHistoryManager, MemoryStorageProvider } from '../../../src';
+import { createHistoryManager, MemoryStorageProvider, hashText, type VersionAssessment } from '../../../src';
 import * as ModelManagerModule from '../../../src/services/model/manager';
 
 vi.mock('uuid', () => ({
@@ -67,6 +67,22 @@ describe('HistoryManager', () => {
   afterEach(() => {
     vi.clearAllMocks();
   });
+
+  it('only writes receipts for the exact version, origin, type and content; late receipts cannot overwrite', async () => {
+    const v = mockPromptRecord('v1', 'chain', 1)
+    await historyManager.addRecord(v)
+    const entry = { versionId: v.id, contentHash: hashText(v.optimizedPrompt), originHash: hashText(v.originalPrompt),
+      evaluatedAt: 200, modelKey: 'model', configHash: 'cfg', runId: 'run', targetFingerprint: 'target',
+      result: { type: 'prompt-only', score: { overall: 91, dimensions: [] }, improvements: [], summary: '', patchPlan: [] }
+    } satisfies VersionAssessment
+    const save = historyManager.saveAssessment!.bind(historyManager)
+    expect(await save(v.id, v.optimizedPrompt + ' ', entry)).toBe(false)
+    expect(await save(v.id, v.optimizedPrompt, { ...entry, originHash: 'other' })).toBe(false)
+    expect(await save(v.id, v.optimizedPrompt, { ...entry, versionId: 'v0' })).toBe(false)
+    expect(await save(v.id, v.optimizedPrompt, entry)).toBe(true)
+    expect(await save(v.id, v.optimizedPrompt, { ...entry, evaluatedAt: 10 })).toBe(false)
+    expect((await historyManager.getRecord(v.id)).metadata?.assessments?.['prompt-only']).toEqual(entry)
+  })
 
   describe('addRecord', () => {
     it('should add a valid record and save to storage', async () => {

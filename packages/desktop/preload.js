@@ -698,6 +698,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
       return result.data;
     },
 
+    saveAssessment: async (id, text, entry) => {
+      const result = await ipcRenderer.invoke('history-saveAssessment', id, text, entry);
+      if (!result.success) throw createIpcError(result.error);
+      return result.data;
+    },
+
     addIteration: async (params) => {
       const result = await ipcRenderer.invoke('history-addIteration', params);
       if (!result.success) {

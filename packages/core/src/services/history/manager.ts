@@ -1,4 +1,5 @@
-import { IHistoryManager, PromptRecord, PromptRecordChain } from './types';
+import { hashText } from '../../utils/portable-crypto';
+import { IHistoryManager, PromptRecord, PromptRecordChain, type VersionAssessment } from './types';
 import { IStorageProvider } from '../storage/types';
 import { StorageAdapter } from '../storage/adapter';
 import { RecordNotFoundError, RecordValidationError, HistoryStorageError, HistoryError } from './errors';
@@ -283,6 +284,21 @@ export class HistoryManager implements IHistoryManager {
    * @param params Parameters for the iteration
    * @returns The updated chain
    */
+  async saveAssessment(id: string, exactText: string, entry: VersionAssessment): Promise<boolean> {
+    const kind = entry.result.type;
+    if ((kind !== 'prompt-only' && kind !== 'prompt-iterate') || entry.versionId !== id ||
+        hashText(exactText) !== entry.contentHash) return false;
+    let saved = false;
+    await this.storage.updateData<PromptRecord[]>(this.storageKey, records => (records || []).map(record => {
+      if (record.id !== id || record.optimizedPrompt !== exactText || hashText(record.originalPrompt) !== entry.originHash) return record;
+      const previous = record.metadata?.assessments?.[kind];
+      if (previous && previous.evaluatedAt > entry.evaluatedAt) return record;
+      saved = true;
+      return { ...record, metadata: { ...record.metadata, assessments: { ...record.metadata?.assessments, [kind]: entry } } };
+    }));
+    return saved;
+  }
+
   async addIteration(params: {
     chainId: string;
     previousId?: string;

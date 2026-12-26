@@ -25,7 +25,7 @@ vi.mock('../../../src/components/arena-mode/useArenaModels', () => ({
 }))
 vi.mock('vue-i18n', async importOriginal => ({
   ...await importOriginal<typeof import('vue-i18n')>(),
-  useI18n: () => ({ t: (key: string) => key }),
+  useI18n: () => ({ t: (key: string) => key, locale: ref('ru-RU') }),
 }))
 
 const Button = defineComponent({

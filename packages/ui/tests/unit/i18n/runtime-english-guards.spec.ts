@@ -235,15 +235,18 @@ describe('ui runtime locale guards', () => {
     expect(variableImporterSource).not.toMatch(/已选择文件：/)
   })
 
-  it('keeps compare-ui suggestion fallbacks english-first', () => {
+  it('uses the Russian catalog for compare-ui suggestion fallbacks', () => {
     const source = readUiSource('src/components/evaluation/compare-ui.ts')
-
-    expect(source).toContain(
-      'This is the only workspace column, so it is suggested as the optimization target.'
+    expect(source).toContain("import ruRU from '../../i18n/locales/ru-RU'")
+    expect(source).toContain('evaluation.compareConfig.suggestionReasons.target.uniqueWorkspace')
+    expect(source).toContain('evaluation.compareConfig.suggestionReasons.replica.previousMatchesWorkspace')
+    expect(ruRU.evaluation.compareConfig.suggestionReasons.target.uniqueWorkspace).toBe(
+      'Это единственный столбец рабочей области, поэтому он предложен как цель оптимизации.'
     )
-    expect(source).toContain(
-      'It matches the current workspace content, so it is suggested as a retest.'
+    expect(ruRU.evaluation.compareConfig.suggestionReasons.replica.previousMatchesWorkspace).toBe(
+      'Содержимое совпадает с текущей рабочей версией. Столбец предложен для повторной проверки.'
     )
+    expect(source).not.toContain('This is the only workspace column')
     expect(source).not.toMatch(/这是当前唯一的工作区，所以建议作为优化目标。/)
     expect(source).not.toMatch(/它和工作区当前内容相同，所以建议按复测处理。/)
   })

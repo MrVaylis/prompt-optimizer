@@ -1,4 +1,10 @@
 const messages = {
+  "autoAnalyze": {
+    "title": "优化后自动评估",
+    "description": "成功优化后自动评估新提示词。这会额外调用一次模型。",
+    "unavailable": "无法确认自动评估设置，不会发出自动请求。",
+    "updateFailed": "无法保存自动评估设置，请重试。"
+  },
   "common": {
     "loading": "加载中...",
     "save": "保存",

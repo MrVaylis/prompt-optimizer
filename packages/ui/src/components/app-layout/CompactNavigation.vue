@@ -25,6 +25,7 @@
     <div class="compact-menu-preferences">
       <div class="compact-menu-preference"><span class="compact-menu-preference-label">{{ t('workspace.theme') }}</span><ThemeToggleUI /></div>
       <div class="compact-menu-preference"><span class="compact-menu-preference-label">{{ t('workspace.language') }}</span><LanguageSwitchDropdown /></div>
+      <AutoAnalyzeSetting />
     </div>
     <details class="compact-menu-help">
       <summary>{{ t('workspace.helpAbout') }}</summary>
@@ -61,6 +62,7 @@ import { releaseCompactOverlayHistory } from '../../composables/ui/useCompactMod
 import AdaptiveModal from '../common/AdaptiveModal.vue'
 import ThemeToggleUI from '../ThemeToggleUI.vue'
 import LanguageSwitchDropdown from '../LanguageSwitchDropdown.vue'
+import AutoAnalyzeSetting from '../common/AutoAnalyzeSetting.vue'
 import UpdaterIcon from '../UpdaterIcon.vue'
 
 const props = defineProps<{ workspacePath: string; appVersion: string; backupReminderDue?: boolean }>()

@@ -1,4 +1,10 @@
 const messages = {
+  "autoAnalyze": {
+    "title": "最佳化後自動評估",
+    "description": "成功最佳化後自動評估新提示詞。這會額外呼叫一次模型。",
+    "unavailable": "無法確認自動評估設定，不會發出自動請求。",
+    "updateFailed": "無法儲存自動評估設定，請重試。"
+  },
   "common": {
     "loading": "載入中...",
     "save": "儲存",

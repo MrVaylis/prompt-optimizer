@@ -110,6 +110,7 @@
                         data-testid="header-tools-data-dot"
                     />
                 </NButton>
+                <AutoAnalyzeSetting />
             </div>
         </NPopover>
     </div>
@@ -179,6 +180,7 @@ import { ref } from 'vue'
 import ActionButtonUI from '../ActionButton.vue'
 import ThemeToggleUI from '../ThemeToggleUI.vue'
 import LanguageSwitchDropdown from '../LanguageSwitchDropdown.vue'
+import AutoAnalyzeSetting from '../common/AutoAnalyzeSetting.vue'
 import UpdaterIcon from '../UpdaterIcon.vue'
 import { NBadge, NButton, NPopover, NTag } from 'naive-ui'
 

@@ -54,15 +54,8 @@
                         @configModel="handleOpenModelManager"
                     >
                         <template #input-extra>
-                            <div v-if="selectedTemplateIdModel === PROFESSIONAL_90_TEMPLATE_ID" class="quality-budget">
-                                <NText :depth="2">{{ t('qualityReview.budget') }}</NText>
-                                <NSelect v-model:value="qualityBudget" size="small"
-                                         :options="qualityBudgetOptions"
-                                         :disabled="optimizationReview.busy.value"
-                                         :aria-label="t('qualityReview.budget')"
-                                         data-testid="basic-user-quality-budget" />
-                                <NText :depth="3">{{ t('qualityReview.budgetHint', { patches: qualityBudget - 1 }) }}</NText>
-                            </div>
+                            <QualityReviewBudget v-if="selectedTemplateIdModel === PROFESSIONAL_90_TEMPLATE_ID"
+                              v-model="qualityBudget" :disabled="optimizationReview.busy.value" />
                         </template>
                         <!-- 模型选择 -->
 
@@ -119,14 +112,8 @@
 
                 </template>
                 <template #workspace>
-                <div v-if="optimizationReview.busy.value || optimizationReview.qualityProgress.value"
-                     class="basic-quality-review" data-testid="basic-user-quality-review" role="status">
-                    <NText :depth="2">{{ optimizationReviewMessage }}</NText>
-                    <NButton v-if="optimizationReview.busy.value" size="small" secondary
-                             data-testid="basic-user-cancel-review" @click="optimizationReview.cancel()">
-                        {{ t('qualityReview.cancel') }}
-                    </NButton>
-                </div>
+                <QualityReviewStatus v-if="optimizationReview.busy.value || optimizationReview.qualityProgress.value"
+                  :busy="optimizationReview.busy.value" :message="optimizationReviewMessage" @cancel="optimizationReview.cancel()" />
                 <!-- 优化工作区 -->
                 <TestSourceLinkedCard class="compact-result-card"
                     :style="{ flex: 1, minHeight: '200px', overflow: 'hidden' }"
@@ -527,14 +514,14 @@ import { hasTestVariantOutput, quickModelSetupDismissed } from '../../composable
 import QuickModelSetupCard from '../common/QuickModelSetupCard.vue'
 import { useWorkspaceTemplateSelection } from '../../composables/workspaces/useWorkspaceTemplateSelection'
 import { useEvaluationHandler } from '../../composables/prompt/useEvaluationHandler'
-import { useAutoAnalyzePreference } from '../../composables/prompt/useAutoAnalyzePreference'
-import { useBasicOptimizationReview } from '../../composables/prompt/useBasicOptimizationReview'
-import { PROFESSIONAL_DEFAULT_EVALUATIONS, PROFESSIONAL_MAX_EVALUATIONS } from '../../composables/prompt/professionalQualityReview'
+import { useBasicUserOptimizationWorkflow } from '../../composables/workspaces/useBasicUserOptimizationWorkflow'
+import QualityReviewBudget from './QualityReviewBudget.vue'
+import QualityReviewStatus from './QualityReviewStatus.vue'
 import { providePatchVisibility } from '../../composables/prompt/usePatchVisibility'
 import { useCompareRoleConfig, useTestSourceAreaFeedback, useTestVariantSourceFeedback } from '../../composables/prompt'
 import { buildCompareEvaluationPayload } from '../../composables/prompt/compareEvaluation'
 import { provideEvaluation } from '../../composables/prompt/useEvaluationContext'
-import { NButton, NCard, NIcon, NSelect, NText } from 'naive-ui'
+import { NButton, NCard, NIcon, NText } from 'naive-ui'
 import InputPanelUI from '../InputPanel.vue'
 import PromptPanelUI from '../PromptPanel.vue'
 import WorkspaceUtilityMenu from '../common/WorkspaceUtilityMenu.vue'
@@ -570,7 +557,6 @@ import {
   resolveTestPanelVersionSelection,
 } from '../../utils/testPanelVersion'
 import type { AppServices } from '../../types/services'
-import type { IteratePayload } from '../../types/workspace'
 import { applyPatchOperationsToText, PROFESSIONAL_90_TEMPLATE_ID, type PatchOperation, type Template } from '@prompt-optimizer/core'
 import type { PersistedCompareSnapshotRoles } from '../../types/evaluation'
 import { useWorkspaceTestBatch } from '../../composables/workspaces/useWorkspaceTestBatch'
@@ -1110,7 +1096,7 @@ const handleAnalyze = async () => {
 
     isInputPanelCollapsed.value = true
     await nextTick()
-    await handleAnalyzeEvaluate()
+    await handleEvaluateInternal('prompt-only')
   } finally {
     analyzing.value = false
   }
@@ -1367,76 +1353,10 @@ const ensureCompareEvaluationReady = (): boolean => {
 
 // ==================== 事件处理 ====================
 
-const autoAnalyzePreference = useAutoAnalyzePreference(services)
-const qualityBudget = ref(PROFESSIONAL_DEFAULT_EVALUATIONS)
-const qualityBudgetOptions = [3, PROFESSIONAL_DEFAULT_EVALUATIONS, PROFESSIONAL_MAX_EVALUATIONS].map(
-  value => ({ value, label: String(value) }),
-)
-
-const optimizationReview = useBasicOptimizationReview({
-  input: logic.prompt,
-  output: logic.optimizedPrompt,
-  version: logic.currentVersionId,
-  templateId: logic.selectedTemplateId,
-  qualityBudget,
-  optimize: logic.handleOptimize,
-  cancelOptimize: logic.cancelOptimize,
-  clearAnalysis: () => {
-    evaluation.clearResult('prompt-only')
-    evaluation.clearResult('prompt-iterate')
-  },
-  preference: autoAnalyzePreference,
-  evaluate: async (text, original) => {
-    let result: import('@prompt-optimizer/core').EvaluationResponse | null = null
-    await evaluation.evaluatePromptOnly({
-      target: { workspacePrompt: text, ...(original === text ? {} : { referencePrompt: original }) },
-      openPanel: false,
-      onResult: completed => { result = completed },
-    })
-    return result
-  },
-  applyPatch: (before, after, operation) => {
-    if (logic.optimizedPrompt.value !== before) return false
-    promptPanelRef.value?.recordTextReplacement?.(before, after, [operation])
-    logic.optimizedPrompt.value = after
-    logic.optimizedReasoning.value = ''
-    return logic.optimizedPrompt.value === after
-  },
-  saveWorkspace: () => session.saveSession(),
+const { qualityBudget, optimizationReview, optimizationReviewMessage, handleOptimizeSafely,
+  handleSwitchVersionSafely, handleSwitchToV0Safely, handleIterate } = useBasicUserOptimizationWorkflow({
+  logic, evaluation, services, isCompact, promptPanelRef, saveWorkspace: () => session.saveSession(),
 })
-const optimizationReviewMessage = computed(() => {
-  const progress = optimizationReview.qualityProgress.value
-  if (!progress) {
-    return optimizationReview.phase.value === 'optimizing'
-      ? t('qualityReview.optimizing') : t('qualityReview.autoAnalyzing')
-  }
-  return t(`qualityReview.status.${progress.status}`, {
-    score: progress.score ?? '—',
-    evaluations: progress.evaluations,
-    max: progress.maxEvaluations,
-    applied: progress.applied,
-  })
-})
-
-const handleOptimizeSafely = async () => {
-  if (optimizationReview.busy.value) return
-  if (isCompact.value && promptPanelRef.value?.confirmDiscardChanges && !(await promptPanelRef.value.confirmDiscardChanges())) return
-  await optimizationReview.run()
-}
-const handleSwitchVersionSafely = (version: Parameters<typeof logic.handleSwitchVersion>[0]) => {
-  optimizationReview.cancel()
-  logic.handleSwitchVersion(version)
-}
-const handleSwitchToV0Safely = (version: Parameters<typeof logic.handleSwitchToV0>[0]) => {
-  optimizationReview.cancel()
-  logic.handleSwitchToV0(version)
-}
-// 迭代优化
-const handleIterate = (payload: IteratePayload) => {
-  optimizationReview.cancel()
-  logic.handleIterate(payload)
-}
-
 // 评估
 const {
   handleEvaluateResult, handleResultEvaluateWithFeedbackEvent,
@@ -1458,11 +1378,6 @@ const {
     }
   },
 })
-
-// 分析评估（prompt-only）
-const handleAnalyzeEvaluate = async () => {
-  await handleEvaluateInternal('prompt-only')
-}
 
 // 显示详情
 const showResultDetail = (variantId: string) => {
@@ -1646,19 +1561,6 @@ defineExpose({
 </script>
 
 <style scoped>
-.basic-quality-review {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-width: 0;
-  padding: 6px 10px;
-}
-.basic-quality-review > :first-child { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
-.quality-budget { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
-.quality-budget > .n-select { width: 76px; }
-
 .basic-user-workspace {
     width: 100%;
     height: 100%;

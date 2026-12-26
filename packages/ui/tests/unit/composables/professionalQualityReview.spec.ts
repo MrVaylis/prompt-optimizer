@@ -68,6 +68,15 @@ describe('Professional 90+ exact bounded review', () => {
     expect(evaluate).toHaveBeenCalledTimes(PROFESSIONAL_MAX_EVALUATIONS)
   })
 
+  it('reports real exhaustion at the budget boundary without applying an unevaluated final patch', async () => {
+    const evaluate = vi.fn().mockResolvedValueOnce(response(70, [patch('A', 'B')])).mockResolvedValueOnce(response(85))
+    const apply = vi.fn(() => true)
+    expect(await runProfessionalQualityReview({ initialText: 'A', maxEvaluations: 2, evaluate, apply, isCurrent: () => true }))
+      .toMatchObject({ status: 'exhausted', evaluations: 2, applied: 1, score: 85 })
+    expect(evaluate).toHaveBeenCalledTimes(2)
+    expect(apply).toHaveBeenCalledOnce()
+  })
+
   it('does not certify a reported or fallback 95 when the five-dimension weighted score is unavailable', async () => {
     const evaluate = vi.fn(async () => ({
       ...response(95, [patch('A', 'B')]), metadata: { overallSource: 'model-reported' as const },

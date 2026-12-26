@@ -102,12 +102,12 @@ export async function runProfessionalQualityReview(options: QualityReviewOptions
     }
     score = value
     if (score >= PROFESSIONAL_SCORE_TARGET) return publish('achieved')
-    if (evaluations >= maxEvaluations) return publish('limit')
 
     const operationAndPatch = (result?.patchPlan || [])
       .map(operation => ({ operation, patch: applicablePatch(text, operation, seen, used) }))
       .find(candidate => candidate.patch !== null)
     if (!operationAndPatch?.patch) return publish('exhausted')
+    if (evaluations >= maxEvaluations) return publish('limit')
     if (!isCurrent()) return publish('cancelled')
     publish('patching')
     const { operation, patch } = operationAndPatch

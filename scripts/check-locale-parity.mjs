@@ -4,7 +4,7 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import vm from 'node:vm'
 
-import ts from 'typescript'
+import ts from '@typescript/typescript6'
 
 import { toComparableFileUrl } from './direct-execution.mjs'
 

@@ -5,17 +5,27 @@ import {
   getSiteDocMarkdown,
   getSiteDocUrl,
   normalizeDocHelpLocale,
+  resolveDocumentationSite,
+  getDocLocalePrefix,
   parseSiteDocMarkdown,
   type DocHelpTopic,
 } from '../../../src/docs/site-docs'
 
 describe('site-docs helper', () => {
-  it('normalizes locales to zh or en', () => {
+  it('normalizes locales to zh or ru', () => {
     expect(normalizeDocHelpLocale('zh-CN')).toBe('zh')
     expect(normalizeDocHelpLocale('zh-TW')).toBe('zh')
     expect(normalizeDocHelpLocale('ru-RU')).toBe('ru')
     expect(normalizeDocHelpLocale('en-US')).toBe('ru')
     expect(normalizeDocHelpLocale('')).toBe('ru')
+  })
+
+  it('routes bundled docs under the deployment origin, without inventing local docs for Desktop or Extension', () => {
+    expect(resolveDocumentationSite('/docs', 'https://example.test')).toEqual({ baseUrl: 'https://example.test/docs', bundled: true })
+    expect(getDocLocalePrefix('ru', true)).toBe('/')
+    expect(getDocLocalePrefix('zh', true)).toBe('/zh/')
+    expect(resolveDocumentationSite('/docs', 'chrome-extension://example')).toEqual({ baseUrl: 'https://docs.always200.com', bundled: false })
+    expect(resolveDocumentationSite('/docs', 'http://localhost:1234', true)).toEqual({ baseUrl: 'https://docs.always200.com', bundled: false })
   })
 
   it('builds locale-aware docs URLs from shared DOCS_BASE_URL', () => {

@@ -152,7 +152,7 @@
                 <NButton quaternary block class="about-link-button" @click="handleOpenDocs">
                     <span class="about-link-copy">
                         <span class="about-link-label">{{ $t('about.documentation') }}</span>
-                        <span class="about-link-value">{{ $t('about.documentationLabel') }}</span>
+                        <span class="about-link-value">{{ DOCS_URL_LABEL }}</span>
                     </span>
                     <UiArrowUpRight class="about-link-icon" aria-hidden="true" />
                 </NButton>
@@ -171,6 +171,7 @@
 </template>
 
 <script setup lang="ts">
+import { DOCS_URL_LABEL } from '../../docs/site-docs'
 import { ArrowUpRight as UiArrowUpRight, Braces, ChevronDown, Database, FileText, History, Info as UiInfo, LayoutGrid, SlidersHorizontal, Star } from '@lucide/vue'
 import GitHubIcon from '../icons/GitHubIcon.vue'
 import { ref } from 'vue'

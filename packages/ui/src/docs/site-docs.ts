@@ -51,7 +51,31 @@ const rawEnvDocsOrigin =
     ? String(import.meta.env.VITE_DOCS_BASE_URL).trim()
     : ''
 
-export const DOCS_BASE_URL = (rawEnvDocsOrigin || 'https://docs.always200.com').replace(/\/+$/, '')
+const UPSTREAM_DOCS_URL = 'https://docs.always200.com'
+
+export function resolveDocumentationSite(configured: string, browserOrigin?: string, electron = false) {
+  const relativePath = configured.startsWith('/') && !configured.startsWith('//')
+  // Only the HTTP(S) web distribution serves the embedded MkDocs tree.
+  if (relativePath && !electron && browserOrigin && /^https?:\/\//i.test(browserOrigin)) {
+    const url = new URL(configured, browserOrigin)
+    return { baseUrl: url.href.replace(/\/+$/, ''), bundled: true }
+  }
+  if (/^https?:\/\//i.test(configured)) {
+    return { baseUrl: configured.replace(/\/+$/, ''), bundled: false }
+  }
+  return { baseUrl: UPSTREAM_DOCS_URL, bundled: false }
+}
+
+const documentationSite = resolveDocumentationSite(
+  rawEnvDocsOrigin,
+  typeof window === 'undefined' ? undefined : window.location.origin,
+  typeof window !== 'undefined' && Boolean(window.electronAPI),
+)
+export const DOCS_BASE_URL = documentationSite.baseUrl
+export const DOCS_URL_LABEL = documentationSite.bundled
+  ? new URL(DOCS_BASE_URL).pathname.replace(/\/+$/, '') + '/'
+  : new URL(DOCS_BASE_URL).host
+
 
 interface SiteDocEntry {
   docPath: string
@@ -150,13 +174,20 @@ export const normalizeDocHelpLocale = (rawLocale?: string): DocHelpLocale => {
   return normalized.startsWith('zh') ? 'zh' : 'ru'
 }
 
-const getLocalePrefix = (locale: DocHelpLocale): string => (locale === 'ru' ? '/en/' : '/')
+export function getDocLocalePrefix(locale: DocHelpLocale, bundled = documentationSite.bundled): string {
+  // The fork's web image publishes Russian docs at the root and Chinese under /zh/.
+  // The original external site retains its own historic /en/ structure.
+  return bundled ? (locale === 'ru' ? '/' : '/zh/') : (locale === 'ru' ? '/en/' : '/')
+}
+export const getDocumentationHomeUrl = (rawLocale?: string): string =>
+  DOCS_BASE_URL + getDocLocalePrefix(normalizeDocHelpLocale(rawLocale))
+
 
 const resolveRelativeDocHref = (href: string, currentDocPath: string, locale: DocHelpLocale): string => {
   if (/^(?:https?:|mailto:|#)/i.test(href)) return href
 
   const [rawTarget, hash = ''] = href.split('#')
-  const baseUrl = new URL(currentDocPath, `${DOCS_BASE_URL}${getLocalePrefix(locale)}`)
+  const baseUrl = new URL(currentDocPath, `${DOCS_BASE_URL}${getDocLocalePrefix(locale)}`)
   const resolved = new URL(rawTarget, baseUrl)
 
   if (resolved.pathname.endsWith('.md')) {
@@ -280,7 +311,7 @@ export const getSiteDocUrl = (topic: DocHelpTopic, rawLocale?: string): string =
   const locale = normalizeDocHelpLocale(rawLocale)
   const entry = SITE_DOCS[topic]
   const pagePath = entry.docPath.replace(/(?:\/index)?\.md$/i, '/')
-  return `${DOCS_BASE_URL}${getLocalePrefix(locale)}${pagePath}`
+  return `${DOCS_BASE_URL}${getDocLocalePrefix(locale)}${pagePath}`
 }
 
 export const getSiteDoc = (topic: DocHelpTopic, rawLocale?: string): ParsedSiteDoc => {

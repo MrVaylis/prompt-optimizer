@@ -17,6 +17,8 @@ test('desktop package.json wires custom NSIS installer hooks and avoids shell pr
     'nsis/installer.nsh',
     'build.nsis.include must point to nsis/installer.nsh',
   );
+  assert.equal(desktopPkg.build?.nsis?.language, '1049');
+  assert.deepEqual(desktopPkg.build?.nsis?.installerLanguages, ['ru_RU']);
   assert.equal(fs.existsSync(installerNshPath), true, 'nsis/installer.nsh must exist');
   assert.equal(fs.existsSync(overrideUninstallNshPath), true, 'nsis/overrideUninstallOldVersion.nsh must exist');
 

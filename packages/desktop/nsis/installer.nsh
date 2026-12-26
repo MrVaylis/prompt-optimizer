@@ -549,8 +549,8 @@ Var poPrefixMachine
 
   !macro _PO_HANDLE_UNINSTALL_RESULT_BODY
     ${if} $R0 != 0
-      MessageBox MB_OK|MB_ICONEXCLAMATION "$(uninstallFailed) (code $R0)$\r$\n$poOldInstallDir" /SD IDOK
-      DetailPrint `Uninstall was not successful. Uninstaller error code: $R0.`
+      MessageBox MB_OK|MB_ICONEXCLAMATION "$(uninstallFailed) (код $R0)$\r$\n$poOldInstallDir" /SD IDOK
+      DetailPrint `Не удалось удалить приложение. Код ошибки удаления: $R0.`
       SetErrorLevel 2
       Quit
     ${endIf}
@@ -600,7 +600,7 @@ Var poPrefixMachine
       Pop $poBusyFilePath
 
       ${if} $poBusyFilePath != 0
-        DetailPrint "File is busy, aborting: $poBusyFilePath"
+        DetailPrint "Файл занят, операция прервана: $poBusyFilePath"
 
         # Only the staged child reports beside its executable, in a file
         # already created in the parent installer's private temporary directory.

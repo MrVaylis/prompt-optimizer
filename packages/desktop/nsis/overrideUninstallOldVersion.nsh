@@ -100,9 +100,9 @@
         FileClose $poDiagHandle
       ${endIf}
       ${if} $poDiagBusyFile != ""
-        StrCpy $poDiagMessage "$(uninstallFailed) (code $R0)$\r$\n$\r$\n$poDiagBusyFile"
+        StrCpy $poDiagMessage "$(uninstallFailed) (код $R0)$\r$\n$\r$\n$poDiagBusyFile"
       ${else}
-        StrCpy $poDiagMessage "$(uninstallFailed) (code $R0)$\r$\n$\r$\n$poOldInstallDir"
+        StrCpy $poDiagMessage "$(uninstallFailed) (код $R0)$\r$\n$\r$\n$poOldInstallDir"
       ${endIf}
       MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$poDiagMessage" /SD IDCANCEL IDRETRY _po_uov_attempt_${_PO_UOV_ID}
       SetErrorLevel 2

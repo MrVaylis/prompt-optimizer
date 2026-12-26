@@ -12,8 +12,7 @@
         - 减少 web/extension 应用的重复代码
     -->
     <NConfigProvider
-        :locale="naiveLocales.locale"
-        :date-locale="naiveLocales.dateLocale"
+        v-bind="naiveLocales"
         :theme="naiveTheme"
         :theme-overrides="themeOverrides"
         :style="isCompact ? { '--compact-accent': themeOverrides.common?.primaryColor } : undefined"
@@ -272,13 +271,13 @@ import {
 import { createExternalDataLoadingGate } from '../../utils/external-data-loading'
 import { openExternalUrl } from '../../utils/open-external-url'
 import { getDocumentationHomeUrl } from '../../docs/site-docs'
+import { resolveNaiveLocales } from '../../i18n/naive-locales'
 import { registerOptionalIntegrations } from '../../integrations/registerOptionalIntegrations';
 import { useI18n } from "vue-i18n";
 import {
     NAlert,
     NButton,
     NConfigProvider,
-    ruRU, dateRuRU, zhCN, dateZhCN, zhTW, dateZhTW,
     NGlobalStyle,
     NResult,
     NSpin,
@@ -386,11 +385,7 @@ import { type IPromptService, type PromptAssetBinding, type PromptSessionOrigin,
 // 1. 基础 composables
 const hljsInstance = hljs;
 const i18n = useI18n();
-const naiveLocales = computed(() => {
-    if (i18n.locale.value === "zh-CN") return { locale: zhCN, dateLocale: dateZhCN };
-    if (i18n.locale.value === "zh-TW") return { locale: zhTW, dateLocale: dateZhTW };
-    return { locale: ruRU, dateLocale: dateRuRU };
-});
+const naiveLocales = computed(() => resolveNaiveLocales(i18n.locale.value));
  
 const t = i18n.t;  // 在模板中使用
 const toast = useToast();
@@ -1906,9 +1901,7 @@ const openOfficialWebsite = async () => {
     await openExternalUrl("https://always200.com");
 };
 
-const openDocumentationSite = async () => {
-    await openExternalUrl(getDocumentationHomeUrl(String(i18n.locale.value)));
-};
+const openDocumentationSite = () => openExternalUrl(getDocumentationHomeUrl(String(i18n.locale.value)));
 
 // 打开GitHub仓库
 const openGithubRepo = async () => {

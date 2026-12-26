@@ -16,6 +16,7 @@ import type { ModelManager } from '../model/manager';
 import { resolveTextModelMetadata } from '../model/metadata-resolver';
 import { validateTextModelConfig as validateTextModelDraftConfig } from '../model/validation';
 import { APIError, ModelConfigError, RequestConfigError } from './errors';
+import { isExpectedStreamAbort } from './stream-abort';
 import { isRunningInElectron } from '../../utils/environment';
 import { CHATGPT_SUBSCRIPTION_PROVIDER } from './adapters/chatgpt-subscription-adapter';
 import { ElectronLLMProxy } from './electron-proxy';
@@ -162,6 +163,7 @@ export class LLMService implements ILLMService {
       await adapter.sendMessageStream(messages, runtimeConfig, callbacks);
 
     } catch (error) {
+      if (isExpectedStreamAbort(error, callbacks.signal)) return;
       console.error('Stream request failed:', error);
       callbacks.onError(error instanceof Error ? error : new Error(String(error)));
       throw error;

@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { APIUserAbortError } from 'openai/core/error';
 import { OpenAIAdapter } from '../../../src/services/llm/adapters/openai-adapter';
 import { OpenAICompatibleAdapter } from '../../../src/services/llm/adapters/openai-compatible-adapter';
 import type { TextModelConfig, Message } from '../../../src/services/llm/types';
@@ -617,6 +618,38 @@ describe('OpenAIAdapter', () => {
   });
 
   describe('sendMessageStream', () => {
+    it.each([
+      { description: 'SDK abort with cancelled signal', cancel: true, error: new APIUserAbortError(), expectedAbort: true },
+      { description: 'platform abort with cancelled signal', cancel: true, error: new DOMException('aborted', 'AbortError'), expectedAbort: true },
+      { description: 'unrelated error racing caller cancellation', cancel: true, error: new Error('Request was aborted.'), expectedAbort: false },
+      { description: 'SDK abort without caller cancellation', cancel: false, error: new APIUserAbortError(), expectedAbort: false },
+    ])('handles $description without a false completion', async ({ cancel, error, expectedAbort }) => {
+      const controller = new AbortController();
+      mockOpenAIInstance.chat.completions.create.mockImplementationOnce(async () => {
+        if (cancel) controller.abort();
+        throw error;
+      });
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const callbacks = { signal: controller.signal, onToken: vi.fn(), onComplete: vi.fn(), onError: vi.fn() };
+      try {
+        const pending = adapter.sendMessageStream(mockMessages, mockConfig, callbacks);
+        if (expectedAbort) {
+          await pending;
+          expect(consoleError).not.toHaveBeenCalled();
+          expect(callbacks.onError).not.toHaveBeenCalled();
+        } else {
+          await expect(pending).rejects.toBe(error);
+          expect(consoleError).toHaveBeenCalledWith('[OpenAIAdapter] Stream error:', error);
+          expect(callbacks.onError).toHaveBeenCalledWith(error);
+        }
+        expect(callbacks.onComplete).not.toHaveBeenCalled();
+        expect(callbacks.onToken).not.toHaveBeenCalled();
+        expect(mockOpenAIInstance.chat.completions.create).toHaveBeenCalledOnce();
+      } finally {
+        consoleError.mockRestore();
+      }
+    });
+
     it('should trigger callbacks correctly', async () => {
       const mockStream = {
         [Symbol.asyncIterator]: async function* () {

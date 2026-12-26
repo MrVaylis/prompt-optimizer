@@ -1,6 +1,7 @@
 import OpenAI from 'openai'
 import { AbstractTextProviderAdapter } from './abstract-adapter'
 import { APIError } from '../errors'
+import { isExpectedStreamAbort } from '../stream-abort'
 import { normalizeChatCompletionUsage, normalizeResponsesUsage } from '../usage'
 import { normalizeCustomRequestHeaders } from '../../../utils/custom-request-headers'
 import type {
@@ -1542,6 +1543,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
 
       await callbacks.onComplete(response)
     } catch (error) {
+      if (isExpectedStreamAbort(error, callbacks.signal)) return
       console.error('[OpenAIAdapter] Stream error:', error)
       callbacks.onError(error instanceof Error ? error : new Error(String(error)))
       throw error // 保留原始错误堆栈

@@ -19,20 +19,20 @@
     "logs:clean": "node -e \"const fs=require('fs');const path=require('path');const os=require('os');const logDir=path.join(os.homedir(),'AppData','Roaming','PromptOptimizer','logs');if(fs.existsSync(logDir)){fs.rmSync(logDir,{recursive:true});console.log('日志已清理');}else{console.log('日志目录不存在');}\""
   },
   "devDependencies": {
-    "cross-env": "^10.1.0",
-    "electron": "^44.9.3",
-    "electron-builder": "^26.16.1"
+    "cross-env": "10.1.0",
+    "electron": "46.0.0-beta.7",
+    "electron-builder": "26.18.0"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1129.0",
+    "@aws-sdk/client-s3": "3.1197.0",
     "@prompt-optimizer/core": "workspace:*",
-    "dotenv": "^17.3.1",
-    "electron-log": "^5.4.3",
-    "electron-updater": "6.8.9",
-    "jose": "6.2.12",
+    "dotenv": "18.0.10",
+    "electron-log": "5.4.4",
+    "electron-updater": "6.8.11",
+    "jose": "6.3.1",
     "proper-lockfile": "4.1.2",
-    "undici": "^7.30.1",
-    "webdav": "^5.10.0"
+    "undici": "8.14.1",
+    "webdav": "5.12.1"
   },
   "build": {
     "appId": "com.promptoptimizer.desktop",

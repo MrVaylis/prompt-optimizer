@@ -110,4 +110,3 @@ describe('preserve attached reports and Markdown source blocks', () => {
     expect(callbacks.onComplete).toHaveBeenCalledExactlyOnceWith({ content: 'обычный токен' })
   })
 })
-

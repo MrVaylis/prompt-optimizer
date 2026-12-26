@@ -38,7 +38,7 @@ export async function fillOriginalPrompt(page: Page, mode: OptimizeWorkspaceMode
  * Opt out explicitly in that isolated test profile rather than rewriting provider recordings. */
 export async function setFixtureAutoAnalyze(page: Page, enabled: boolean) {
   await page.evaluate(async value => {
-    const root = document.querySelector('[data-testid="workspace"]') as any
+    const root = document.querySelector('[data-testid="workspace"], [data-testid="video-workspace"], [data-testid="arena-workspace"]') as any
     const service = root?.__vueParentComponent?.provides?.services?.value?.preferenceService
     if (!service) throw new Error('Isolated workspace preference service is unavailable')
     await service.set('app:settings:ui:auto-analyze-optimized-prompt', value ? 'true' : 'false')

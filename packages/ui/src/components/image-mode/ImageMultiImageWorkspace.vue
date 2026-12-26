@@ -483,6 +483,9 @@
 </template>
 
 <script setup lang="ts">
+import { useWorkspaceCompletedAnalysis } from '../../composables/prompt/useCompletedOptimizationAnalysis'
+import { sameOptimizationSource, watchOptimizationGuard } from '../../composables/prompt/useOptimizationSnapshot'
+import { createImageOptimizationTimeouts, type ImageOptimizationAbortKind as OptimizationAbortKind } from '../../composables/image/imageOptimizationTimeouts'
 import { providePatchVisibility } from '../../composables/prompt/usePatchVisibility'
 import OptimizationControls from '../OptimizationControls.vue'
 import TestWorkspaceToolbar from '../TestWorkspaceToolbar.vue'
@@ -611,7 +614,6 @@ const MULTIIMAGE_MAX_REQUEST_BYTES = 20 * 1024 * 1024
 const MULTIIMAGE_MAX_DIMENSION = 2048
 const OPTIMIZATION_FIRST_TOKEN_TIMEOUT_MS = 90_000
 const OPTIMIZATION_TOTAL_TIMEOUT_MS = 180_000
-type OptimizationAbortKind = 'cancelled' | 'first-token-timeout' | 'total-timeout' | 'unmounted'
 let optimizationController: AbortController | null = null
 let optimizationAbortKind: OptimizationAbortKind | null = null
 const isAnalyzing = ref(false)
@@ -1270,8 +1272,8 @@ const createRecordId = () => {
   return maybeCrypto?.randomUUID ? maybeCrypto.randomUUID() : `multiimage-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
 }
 
-const createHistoryRecord = async () => {
-  if (!selectedTemplate.value || !historyManager.value) return
+const createHistoryRecord = async (mayApply: () => boolean = () => true) => {
+  if (!selectedTemplate.value || !historyManager.value) return mayApply()
 
   const chain = await historyManager.value.createNewChain({
     id: createRecordId(),
@@ -1290,34 +1292,41 @@ const createHistoryRecord = async () => {
     }, session),
   })
 
+  if (!mayApply()) return false
   currentChainId.value = chain.chainId
   await applyCommittedChain(chain, {
     optimizedPrompt: optimizedPrompt.value,
     reasoning: optimizedReasoning.value,
   }, 'optimization commit')
+  return currentVersionId.value === chain.currentRecord.id
 }
 
+const completedAnalysis = useWorkspaceCompletedAnalysis(services, evaluationHandler, () => optimizedPrompt.value,
+    () => [originalPrompt.value, currentVersionId.value, selectedTextModelKey.value, selectedTemplateId.value, ...session.inputImages.flatMap(image => [image.id, image.b64, image.mimeType])])
 const optimizePrompt = async () => {
-  if (optimizing.value || !promptService.value || !selectedTemplate.value) return
+  if (optimizing.value || isIterating.value || isAnalyzing.value || !originalPrompt.value.trim() || !selectedTextModelKey.value || !promptService.value || !selectedTemplate.value) return
 
+  const ticket = completedAnalysis.begin()
   const controller = new AbortController()
   optimizationController = controller
   optimizing.value = true
   optimizationAbortKind = null
-
+  let completed: string | null = null
+  const sourceValues = () => [originalPrompt.value, selectedTextModelKey.value, selectedTemplate.value?.id,
+    ...session.inputImages.flatMap(image => [image.id, image.b64, image.mimeType])]
+  const guard = watchOptimizationGuard(sameOptimizationSource(sourceValues), () => {
+    optimizationAbortKind = 'cancelled'
+    controller.abort()
+  })
+  const currentSource = guard.isCurrent
   try {
     const inputImages = [...session.inputImages]
-    const currentFiles = inputImages.map((image, index) => imageInputRefToFile(image, index))
-    const preparedPayloads = await prepareImageInputRefs(currentFiles, {
+    const preparedPayloads = await prepareImageInputRefs(inputImages.map(imageInputRefToFile), {
       maxDimension: MULTIIMAGE_MAX_DIMENSION,
       maxTotalBytes: MULTIIMAGE_MAX_BINARY_BYTES,
     }, false)
     controller.signal.throwIfAborted()
-    const currentImages = session.inputImages
-    if (!preparedPayloads || currentImages.length !== inputImages.length || inputImages.some((image, index) => {
-      const current = currentImages[index]
-      return image.id !== current.id || image.b64 !== current.b64 || image.mimeType !== current.mimeType
-    })) return
+    if (!preparedPayloads || !currentSource()) return
     const imagesChanged = preparedPayloads.some((image, index) =>
       image.b64 !== inputImages[index].b64 || image.mimeType !== inputImages[index].mimeType,
     )
@@ -1327,25 +1336,23 @@ const optimizePrompt = async () => {
       }))
     }
 
-    const abortWithKind = (kind: OptimizationAbortKind) => {
-      if (controller.signal.aborted) return
-      optimizationAbortKind = kind
-      controller.abort(new DOMException(kind, 'AbortError'))
-    }
-    const firstTokenTimer = setTimeout(
-      () => abortWithKind('first-token-timeout'),
-      OPTIMIZATION_FIRST_TOKEN_TIMEOUT_MS,
-    )
-    const totalTimer = setTimeout(
-      () => abortWithKind('total-timeout'),
-      OPTIMIZATION_TOTAL_TIMEOUT_MS,
-    )
+    const timers = createImageOptimizationTimeouts(controller, OPTIMIZATION_FIRST_TOKEN_TIMEOUT_MS, OPTIMIZATION_TOTAL_TIMEOUT_MS,
+      kind => { optimizationAbortKind = kind })
     let content = ''
+    let displayedOutput = optimizedPrompt.value
+    const startingVersion = currentVersionId.value
+    let completionReceived = false
+    let completionMayApply = false
     let reasoning = ''
     const appendOutput = (text: string, thought = '') => {
       if (controller.signal.aborted || (!text && !thought)) return
-      if (!content && !reasoning) clearTimeout(firstTokenTimer)
+      if (optimizedPrompt.value !== displayedOutput || currentVersionId.value !== startingVersion) {
+        timers.abort('cancelled')
+        return
+      }
+      if (!content && !reasoning) timers.received()
       content += text
+      displayedOutput = content
       reasoning += thought
       session.updateOptimizedResult({
         optimizedPrompt: content, reasoning, chainId: session.chainId, versionId: session.versionId,
@@ -1363,21 +1370,23 @@ const optimizePrompt = async () => {
     try {
       await promptService.value.optimizePromptStream(request, {
         signal: controller.signal,
-        onToken: (token) => appendOutput(token),
-        onReasoningToken: (token) => appendOutput('', token),
+        onToken: (token) => { if (!completionReceived) appendOutput(token) },
+        onReasoningToken: (token) => { if (!completionReceived) appendOutput('', token) },
         onComplete: async (response) => {
-          if (controller.signal.aborted) return
+          if (controller.signal.aborted || completionReceived) return
+          completionReceived = true
           if (response) appendOutput(content ? '' : response.content, reasoning ? '' : response.reasoning)
-          if (!content) return
-          clearTimeout(totalTimer)
+          if (controller.signal.aborted || !content.trim() || optimizedPrompt.value !== content || currentVersionId.value !== startingVersion) return
+          timers.complete()
           try {
-            await createHistoryRecord()
+            completionMayApply = await createHistoryRecord(() => !controller.signal.aborted && currentSource() && optimizedPrompt.value === content && currentVersionId.value === startingVersion)
             if (typeof window !== 'undefined') {
               window.dispatchEvent(new CustomEvent('prompt-optimizer:history-refresh'))
             }
           } catch (error) {
             console.error('[ImageMultiImageWorkspace] Failed to persist optimization history:', error)
             toast.warning(t('toast.warning.saveHistoryFailed'))
+            completionMayApply = !controller.signal.aborted && currentSource() && optimizedPrompt.value === content && currentVersionId.value === startingVersion
           }
         },
         onError: (error: Error) => {
@@ -1385,8 +1394,7 @@ const optimizePrompt = async () => {
         },
       })
     } finally {
-      clearTimeout(firstTokenTimer)
-      clearTimeout(totalTimer)
+      timers.dispose()
     }
 
     controller.signal.throwIfAborted()
@@ -1395,6 +1403,7 @@ const optimizePrompt = async () => {
       return
     }
     await session.saveSession()
+    if (completionReceived && completionMayApply && currentSource() && !controller.signal.aborted && optimizedPrompt.value === content) completed = content
     toast.success(t('toast.success.optimizeSuccess'))
   } catch (error) {
     console.error('[ImageMultiImageWorkspace] optimize failed:', error)
@@ -1408,10 +1417,12 @@ const optimizePrompt = async () => {
       toast.error(getI18nErrorMessage(error, t('toast.error.optimizeFailed')))
     }
   } finally {
+    guard.stop()
     optimizationController = null
     optimizationAbortKind = null
     optimizing.value = false
   }
+  if (!controller.signal.aborted && currentSource()) void completedAnalysis.complete(ticket, completed)
 }
 
 const cancelOptimization = () => {

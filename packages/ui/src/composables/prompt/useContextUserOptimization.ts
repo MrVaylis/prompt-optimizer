@@ -1,3 +1,4 @@
+import { watchOptimizationGuard } from './useOptimizationSnapshot'
 import { createOutputChannel, type OutputRecord } from '../../utils/output-document'
 import { ref, nextTick, computed, reactive, watch, type Ref } from 'vue'
 import { useToast } from '../ui/useToast'
@@ -55,7 +56,7 @@ export interface UseContextUserOptimization {
   currentVersionId: string
 
   // 方法
-  optimize: () => Promise<void>
+  optimize: () => Promise<string | null>
   iterate: (payload: { originalPrompt: string, optimizedPrompt: string, iterateInput: string }) => Promise<void>
   switchVersion: (version: PromptChain['versions'][number]) => Promise<void>
   switchToV0: (version: PromptChain['versions'][number]) => Promise<void>  // 🆕 V0 切换
@@ -144,18 +145,25 @@ export function useContextUserOptimization(
     currentVersionId: boundCurrentVersionId,
 
     // 方法
-    optimize: async () => {
-      if (!state.prompt.trim() || state.isOptimizing) return
+    optimize: async (): Promise<string | null> => {
+      if (!state.prompt.trim() || state.isOptimizing || state.isIterating) return null
 
       if (!selectedTemplate.value) {
         toast.error(t('toast.error.noOptimizeTemplate'))
-        return
+        return null
       }
 
       if (!selectedOptimizeModel.value) {
         toast.error(t('toast.error.noOptimizeModel'))
-        return
+        return null
       }
+
+      const originalPrompt = state.prompt
+      const modelKey = selectedOptimizeModel.value
+      const templateId = selectedTemplate.value.id
+      let expectedVersion = state.currentVersionId
+      const promptSnapshotIsCurrent = () => state.prompt === originalPrompt &&
+        selectedOptimizeModel.value === modelKey && selectedTemplate.value?.id === templateId && state.currentVersionId === expectedVersion
 
       // 在开始优化前立即清空状态
       state.isOptimizing = true
@@ -166,13 +174,17 @@ export function useContextUserOptimization(
       await nextTick()
 
       const stream = outputChannel.begin()
+      const guard = watchOptimizationGuard(promptSnapshotIsCurrent, () => stream.document.interrupt())
+      let completed: string | null = null
+      const current = () => guard.isCurrent() && !stream.signal.aborted && stream.document.isCurrent
       try {
+        if (!current()) return null
         // 构建优化请求
         const request: OptimizationRequest = {
           optimizationMode: 'user',  // ContextUser 固定为 user 模式
-          targetPrompt: state.prompt,
-          templateId: selectedTemplate.value.id,
-          modelKey: selectedOptimizeModel.value
+          targetPrompt: originalPrompt,
+          templateId,
+          modelKey
         }
 
         // 使用流式优化 API
@@ -180,22 +192,23 @@ export function useContextUserOptimization(
           request,
           {
           signal: stream.signal,
-            onToken: stream.onToken,
-            onReasoningToken: stream.onReasoningToken,
+            onToken: token => { if (current()) stream.onToken(token) },
+            onReasoningToken: token => { if (current()) stream.onReasoningToken(token) },
             onComplete: async () => {
-              if (stream.signal.aborted || !stream.document.isCurrent) return
+              if (!current() || completed !== null) return
               stream.finish()
-              if (!selectedTemplate.value) return
+              if (!state.optimizedPrompt.trim()) return
+              completed = state.optimizedPrompt
 
               try {
                 // 创建历史记录
                 const recordData = {
                   id: uuidv4(),
-                  originalPrompt: state.prompt,
-                  optimizedPrompt: state.optimizedPrompt,
+                  originalPrompt,
+                  optimizedPrompt: completed,
                   type: 'contextUserOptimize' as const,  // ContextUser 专用类型
-                  modelKey: selectedOptimizeModel.value,
-                  templateId: selectedTemplate.value.id,
+                  modelKey,
+                  templateId,
                   timestamp: Date.now(),
                   metadata: withHistorySourceBindingMetadata({
                     optimizationMode: 'user' as const,
@@ -204,38 +217,41 @@ export function useContextUserOptimization(
                 }
 
                 const newRecord = await historyManager.value!.createNewChain(recordData)
-                if (!stream.document.isCurrent) return
+                if (!current() || state.optimizedPrompt !== completed) return
 
                 state.currentChainId = newRecord.chainId
                 state.currentVersions = newRecord.versions
-                state.currentVersionId = newRecord.currentRecord.id
+                expectedVersion = newRecord.currentRecord.id
+                state.currentVersionId = expectedVersion
                 await saveSessionSnapshot('optimization commit')
-                if (!stream.document.isCurrent) return
+                if (!current() || state.optimizedPrompt !== completed) return
 
                 toast.success(t('toast.success.optimizeSuccess'))
               } catch (error: unknown) {
                 console.error('Failed to create history record:', error)
                 toast.warning(t('toast.warning.saveHistoryFailed'))
-              } finally {
-                state.isOptimizing = false
               }
             },
             onError: (error: Error) => {
+            completed = null
             stream.finish(true)
-              if (stream.signal.aborted || !stream.document.isCurrent) return
+              if (!current()) return
               console.error(t('toast.error.optimizeProcessFailed'), error)
               toast.error(getI18nErrorMessage(error, t('toast.error.optimizeFailed')))
-              state.isOptimizing = false
             }
           }
         )
       } catch (error: unknown) {
+        completed = null
+        if (!current()) return null
         console.error(t('toast.error.optimizeFailed'), error)
         toast.error(getI18nErrorMessage(error, t('toast.error.optimizeFailed')))
       } finally {
-      stream.finish(true)
+        guard.stop()
+        stream.finish(true)
         state.isOptimizing = false
       }
+      return current() && state.optimizedPrompt === completed ? completed : null
     },
 
     // 迭代优化

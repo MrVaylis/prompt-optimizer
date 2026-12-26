@@ -461,6 +461,7 @@
 </template>
 
 <script setup lang="ts">
+import { useWorkspaceCompletedAnalysis } from '../../composables/prompt/useCompletedOptimizationAnalysis'
 import { providePatchVisibility } from '../../composables/prompt/usePatchVisibility'
 import CompareRoleSummary from '../evaluation/CompareRoleSummary.vue'
 import TestWorkspaceToolbar from '../TestWorkspaceToolbar.vue'
@@ -1976,9 +1977,17 @@ const handleClearTemporaryVariables = () => {
 /**
  * 🆕 处理优化事件
  */
-const handleOptimize = () => {
-    if (isAnalyzing.value) return;
-    contextUserOptimization.optimize();
+const completedAnalysis = useWorkspaceCompletedAnalysis(
+    servicesRef, evaluationHandler, () => contextUserOptimization.optimizedPrompt,
+    () => [contextUserOptimization.prompt, contextUserOptimization.currentVersionId, selectedOptimizeModelKeyModel.value, selectedTemplateIdModel.value, effectiveEvaluationModelKey.value, JSON.stringify(analysisProContext.value)],
+)
+
+const handleOptimize = async () => {
+    if (isAnalyzing.value || contextUserOptimization.isOptimizing || contextUserOptimization.isIterating) return;
+    const ticket = contextUserOptimization.prompt.trim() && selectedOptimizeModelKeyModel.value && selectedTemplateIdModel.value && servicesRef.value?.promptService
+        ? completedAnalysis.begin() : undefined;
+    const completed = await contextUserOptimization.optimize();
+    if (ticket !== undefined) void completedAnalysis.complete(ticket, completed);
 };
 
 /**

@@ -124,6 +124,7 @@
 </template>
 <script setup lang="ts">
 import { computed, inject, onMounted, onUnmounted, ref, watch, type Ref } from 'vue'
+import { useCompletedOptimizationAnalysis } from '../../composables/prompt/useCompletedOptimizationAnalysis'
 import { NButton, NRadioButton, NRadioGroup, NText } from 'naive-ui'
 import { ArrowLeftRight, ChevronUp } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
@@ -346,6 +347,30 @@ const selectOriginal = (root: PromptRecord) => {
 
 type Revision = { originalPrompt: string; optimizedPrompt: string; iterateInput: string }
 
+let evaluationIdentity: symbol | null = null
+let autoEvaluationController: AbortController | null = null
+let autoEvaluationState: typeof state.value | null = null
+const evaluationTargetValues = () => {
+  const s = state.value
+  return [s, s.originalPrompt, s.currentVersionId, s.selectedTextModelKey, s.selectedTemplateId,
+    s.capabilityMode, JSON.stringify(session.activeImages)]
+}
+const completedAnalysis = useCompletedOptimizationAnalysis({
+  services: servicesRef,
+  prompt: () => state.value.optimizedPrompt,
+  dependencies: evaluationTargetValues,
+  isBusy: () => evaluating.value,
+  clearPrevious: () => { state.value.evaluation = null; showEvaluation.value = false },
+  reviewIdentity: () => evaluationIdentity,
+  cancelReview: () => {
+    autoEvaluationController?.abort()
+    autoEvaluationController = null
+    if (autoEvaluationState) autoEvaluationState.evaluation = null
+    autoEvaluationState = null
+  },
+  review: () => evaluate(false),
+})
+
 const writePrompt = async (revision?: Revision) => {
   const services = getPiniaServices()
   if (!services || imageInputBusy.value) return
@@ -361,6 +386,9 @@ const writePrompt = async (revision?: Revision) => {
     title: t('video.replace'), content: t('video.replaceHint'), positiveText: t('imageWorkspace.input.optimizePrompt'), negativeText: t('common.cancel'),
   })) return
   if (imageInputBusy.value || s !== state.value) return
+  const ticket = !revision ? completedAnalysis.begin() : undefined
+  let completed: string | null = null
+  let completedVersion: string | undefined
   if (revision) session.iterating = true
   else session.optimizing = true
 
@@ -420,18 +448,23 @@ const writePrompt = async (revision?: Revision) => {
     }
 
     const unchanged = s === state.value && s.optimizedPrompt === previous && s.originalPrompt.trim() === brief &&
-      s.currentVersionId === versionId && s.capabilityMode === capabilityMode && JSON.stringify(session.activeImages) === JSON.stringify(refs) &&
+      s.currentVersionId === versionId && s.selectedTextModelKey === modelKey && s.capabilityMode === capabilityMode && JSON.stringify(session.activeImages) === JSON.stringify(refs) &&
       (revision ? s.selectedIterateTemplateId : s.selectedTemplateId) === templateId
     window.dispatchEvent(new Event('prompt-optimizer:history-refresh'))
     if (!unchanged) { toast.info(t('video.historyOnly')); return }
     selectVersion(record)
     imageListOnly.value = usedImageListOnly
     if (!await session.saveSession()) throw new Error('video.error.save')
+    if (!revision && s === state.value && s.optimizedPrompt === prompt && s.currentVersionId === record.id && s.originalPrompt.trim() === brief && s.selectedTextModelKey === modelKey && s.selectedTemplateId === templateId && s.capabilityMode === capabilityMode && JSON.stringify(session.activeImages) === JSON.stringify(refs)) {
+      completed = prompt
+      completedVersion = record.id
+    }
     if (isCompact.value && mobileRegion.value === 'optimize') {
       inputCollapsed.value = true
       await showOptimizationSection('workspace')
     }
-  } catch (error) { report(error) } finally { session.optimizing = false; session.iterating = false }
+  } catch (error) { report(error); completed = null } finally { session.optimizing = false; session.iterating = false }
+  if (ticket !== undefined && s === state.value && s.currentVersionId === completedVersion) void completedAnalysis.complete(ticket, completed)
 }
 const saveLocalEdit = async ({ note }: { note?: string }) => {
   const history = getPiniaServices()?.historyManager
@@ -452,17 +485,48 @@ const saveLocalEdit = async ({ note }: { note?: string }) => {
 }
 const favorite = () => saveFavorite?.({ content: state.value.optimizedPrompt, originalContent: state.value.originalPrompt,
   prefill: { functionMode: 'video' } })
-const evaluate = async () => {
+const evaluate = async (openPanel = true) => {
   const service = getPiniaServices()?.evaluationService
   if (!service || evaluating.value) return
+  const identity = Symbol('video-evaluation')
+  evaluationIdentity = identity
   evaluating.value = true
   const s = state.value, prompt = s.optimizedPrompt
+  const targetSnapshot = evaluationTargetValues()
+  const current = () => state.value === s && s.optimizedPrompt === prompt &&
+    evaluationIdentity === identity && evaluationTargetValues().every((value, i) => value === targetSnapshot[i])
+  const request = { type: 'prompt-only' as const, mode: { functionMode: 'video' as const, subMode: 'create' as const },
+    target: { workspacePrompt: prompt, referencePrompt: s.originalPrompt },
+    evaluationModelKey: s.selectedTextModelKey, responseLocale: locale.value }
+  const controller = openPanel ? null : new AbortController()
+  if (controller) {
+    autoEvaluationState = s
+    autoEvaluationController = controller
+  } else {
+    autoEvaluationState = null
+  }
   try {
-    const result = await service.evaluate({ type: 'prompt-only', mode: { functionMode: 'video', subMode: 'create' },
-      target: { workspacePrompt: prompt, referencePrompt: s.originalPrompt }, evaluationModelKey: s.selectedTextModelKey, responseLocale: locale.value })
-    s.evaluation = { prompt, text: [`${result.score.overall}/100 · ${result.summary}`, ...result.improvements].join('\n') }
-    showEvaluation.value = !!currentEvaluation.value
-  } catch (e) { report(e) } finally { evaluating.value = false }
+    const apply = (result: { score: { overall: number }; summary: string; improvements: string[] }) => {
+      if (!current() || controller?.signal.aborted) return
+      s.evaluation = { prompt, text: [String(result.score.overall) + '/100 · ' + result.summary, ...result.improvements].join('\n') }
+      if (openPanel) showEvaluation.value = !!currentEvaluation.value
+    }
+    if (!controller) {
+      apply(await service.evaluate(request))
+    } else {
+      await service.evaluateStream(request, {
+        signal: controller.signal,
+        onToken: () => {},
+        onComplete: apply,
+        onError: error => { throw error },
+      })
+    }
+  } catch (e) {
+    if (!controller?.signal.aborted && current()) report(e)
+  } finally {
+    if (evaluationIdentity === identity) evaluating.value = false
+    if (autoEvaluationController === controller) autoEvaluationController = null
+  }
 }
 defineExpose({ isUpdateBusy: () => workspaceBusy.value })
 </script>

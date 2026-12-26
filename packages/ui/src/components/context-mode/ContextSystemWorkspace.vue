@@ -442,6 +442,7 @@
 </template>
 
 <script setup lang="ts">
+import { useWorkspaceCompletedAnalysis } from '../../composables/prompt/useCompletedOptimizationAnalysis'
 import { providePatchVisibility } from '../../composables/prompt/usePatchVisibility'
 import OptimizationControls from '../OptimizationControls.vue'
 import CompareRoleSummary from '../evaluation/CompareRoleSummary.vue'
@@ -1856,8 +1857,14 @@ const handleIterate = (payload: IteratePayload) => {
 
 // 处理优化点击事件
 // 注意：优化按钮在没有选中消息时会被禁用，所以此函数调用时必定处于消息优化模式
-const handleOptimizeClick = () => {
-    conversationOptimization.optimizeMessage()
+const completedAnalysis = useWorkspaceCompletedAnalysis(servicesRef, evaluationHandler, () => displayAdapter.displayedOptimizedPrompt.value,
+    () => [selectedMessageId.value, conversationOptimization.currentRecordId.value, selectedOptimizeModelKeyModel.value, selectedTemplateIdModel.value, props.evaluationModelKey, ...conversationMessages.value.flatMap(msg => [msg.id, msg.role, msg.content])])
+const handleOptimizeClick = async () => {
+    if (conversationOptimization.isOptimizing.value || props.isIterating) return
+    const ticket = selectedMessageId.value && selectedOptimizeModelKeyModel.value && selectedTemplateIdModel.value && servicesRef.value?.promptService
+        ? completedAnalysis.begin() : undefined
+    const completed = await conversationOptimization.optimizeMessage()
+    if (ticket !== undefined) void completedAnalysis.complete(ticket, completed)
 }
 
 // 🆕 ConversationTestPanel 引用

@@ -580,6 +580,8 @@
 </template>
 
 <script setup lang="ts">
+import { useWorkspaceCompletedAnalysis } from '../../composables/prompt/useCompletedOptimizationAnalysis'
+import { useStreamedImagePromptOptimization } from '../../composables/image/useStreamedImagePromptOptimization'
 import { providePatchVisibility } from '../../composables/prompt/usePatchVisibility'
 import OptimizationControls from '../OptimizationControls.vue'
 import TestWorkspaceToolbar from '../TestWorkspaceToolbar.vue'
@@ -1839,8 +1841,8 @@ const refreshImageModels = async () => {
 }
 
 // 创建历史记录（并同步 chain/version 到 session store）
-const createHistoryRecord = async () => {
-    if (!selectedTemplate.value || !historyManager.value) return
+const createHistoryRecord = async (mayApply: () => boolean = () => true) => {
+    if (!selectedTemplate.value || !historyManager.value) return mayApply()
 
     try {
         const recordData = {
@@ -1861,6 +1863,7 @@ const createHistoryRecord = async () => {
         }
 
         const newRecord = await historyManager.value.createNewChain(recordData)
+        if (!mayApply()) return false
         currentChainId.value = newRecord.chainId
         await applyCommittedChain(newRecord, {
             optimizedPrompt: optimizedPrompt.value,
@@ -1868,15 +1871,36 @@ const createHistoryRecord = async () => {
         }, 'optimization commit')
 
         window.dispatchEvent(new CustomEvent('prompt-optimizer:history-refresh'))
+        return currentVersionId.value === newRecord.currentRecord.id
     } catch (e) {
         console.error('[ImageImage2ImageWorkspace] Failed to create history record:', e)
         toast.warning(t('toast.error.optimizeCompleteButHistoryFailed'))
+        return mayApply()
     }
 }
 
 // 优化提示词（流式写入 store.state）
+const completedAnalysis = useWorkspaceCompletedAnalysis(
+    services, evaluationHandler, () => optimizedPrompt.value,
+    () => [originalPrompt.value, currentVersionId.value, selectedTextModelKey.value, selectedTemplateId.value, inputImageB64.value, inputImageMime.value],
+)
+
+const optimizeCompletedPrompt = useStreamedImagePromptOptimization({
+    service: () => promptService.value!,
+    request: () => ({
+        optimizationMode: 'user',
+        targetPrompt: originalPrompt.value, templateId: selectedTemplate.value!.id, modelKey: selectedTextModelKey.value,
+        inputImages: [{ b64: inputImageB64.value!, mimeType: inputImageMime.value || 'image/png' }],
+    }),
+    source: () => [originalPrompt.value, selectedTextModelKey.value, selectedTemplate.value?.id, inputImageB64.value, inputImageMime.value],
+    prompt: { get value() { return session.optimizedPrompt }, set value(text) { session.optimizedPrompt = text } },
+    reasoning: { get value() { return session.reasoning }, set value(text) { session.reasoning = text } },
+    version: currentVersionId,
+    optimizing: isOptimizing, persist: createHistoryRecord,
+})
+
 const handleOptimizePrompt = async () => {
-    if (!originalPrompt.value.trim() || isOptimizing.value) return
+    if (!originalPrompt.value.trim() || isOptimizing.value || isIterating.value || isAnalyzing.value) return
     if (!inputImageB64.value) {
         toast.error(t('imageWorkspace.generation.inputImageRequired'))
         return
@@ -1894,46 +1918,9 @@ const handleOptimizePrompt = async () => {
         return
     }
 
-    isOptimizing.value = true
-    session.optimizedPrompt = ''
-    session.reasoning = ''
-
-    await nextTick()
-
-    try {
-        const request: OptimizationRequest = {
-            optimizationMode: 'user',
-            targetPrompt: originalPrompt.value,
-            templateId: selectedTemplate.value.id,
-            modelKey: selectedTextModelKey.value,
-            inputImages: [
-                {
-                    b64: inputImageB64.value,
-                    mimeType: inputImageMime.value || 'image/png',
-                },
-            ],
-        }
-
-        await promptService.value.optimizePromptStream(request, {
-            onToken: token => {
-                session.optimizedPrompt += token
-            },
-            onReasoningToken: token => {
-                session.reasoning += token
-            },
-            onComplete: async () => {
-                await createHistoryRecord()
-                 toast.success(t('toast.success.optimizeSuccess'))
-            },
-            onError: (error: Error) => {
-                throw error
-            },
-        })
-    } catch (error) {
-        toast.error(getI18nErrorMessage(error, t('toast.error.optimizeFailed')))
-    } finally {
-        isOptimizing.value = false
-    }
+    const ticket = completedAnalysis.begin()
+    const completed = await optimizeCompletedPrompt()
+    void completedAnalysis.complete(ticket, completed)
 }
 
 // 迭代优化（流式写入 store.state）

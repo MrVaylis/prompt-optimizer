@@ -458,6 +458,7 @@
 </template>
 
 <script setup lang="ts">
+import { useWorkspaceCompletedAnalysis } from '../../composables/prompt/useCompletedOptimizationAnalysis'
 import { providePatchVisibility } from '../../composables/prompt/usePatchVisibility'
 import CompareRoleSummary from '../evaluation/CompareRoleSummary.vue'
 import TestWorkspaceToolbar from '../TestWorkspaceToolbar.vue'
@@ -1377,15 +1378,12 @@ const evaluationHandler = useEvaluationHandler({
   })
 })
 
-// 提供评估上下文
 provideEvaluation(evaluationHandler.evaluation)
 
-// 评估状态
 const { evaluation, handleEvaluate: handleEvaluateInternal } = evaluationHandler
 const panelProps = evaluationHandler.panelProps
 const getResultEvaluationProps = (variantId: string) => evaluationHandler.getResultEvaluationProps(variantId)
 
-// 对比评估状态
 const isEvaluatingCompare = evaluationHandler.compareEvaluation.isEvaluatingCompare
 const compareScore = computed(() => evaluationHandler.compareEvaluation.compareScore.value ?? 0)
 const hasCompareEvaluation = evaluationHandler.compareEvaluation.hasCompareResult
@@ -1508,17 +1506,20 @@ const handleCompareRoleConfigConfirm = async (
 
 // ==================== 事件处理 ====================
 
+const completedAnalysis = useWorkspaceCompletedAnalysis(services, evaluationHandler, () => logic.optimizedPrompt.value,
+  () => [logic.prompt.value, logic.currentVersionId.value, logic.selectedOptimizeModelKey.value, logic.selectedTemplateId.value, optimizedTestModelKeyModel.value, originalTestModelKeyModel.value, logic.selectedTestModelKey.value])
 const handleOptimizeSafely = async () => {
   if (isCompact.value && promptPanelRef.value?.confirmDiscardChanges && !(await promptPanelRef.value.confirmDiscardChanges())) return
-  const pending = logic.handleOptimize()
-  await pending
+  if (logic.isOptimizing.value || logic.isIterating.value || analyzing.value) return
+  const ticket = logic.prompt.value.trim() && logic.selectedOptimizeModelKey.value && logic.selectedTemplateId.value && services.value?.promptService
+    ? completedAnalysis.begin() : undefined
+  const completed = await logic.handleOptimize()
+  if (ticket !== undefined) void completedAnalysis.complete(ticket, completed)
 }
-// 迭代优化
 const handleIterate = (payload: IteratePayload) => {
   logic.handleIterate(payload)
 }
 
-// 评估
 const {
   handleEvaluateResult, handleResultEvaluateWithFeedbackEvent,
   handleEvaluate, handleEvaluateWithFeedback,

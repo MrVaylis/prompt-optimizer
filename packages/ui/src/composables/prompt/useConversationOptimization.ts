@@ -1,3 +1,4 @@
+import { buildOptimizedConversationSnapshot, watchOptimizationGuard } from './useOptimizationSnapshot'
 import { createOutputChannel } from '../../utils/output-document'
 import { ref, computed, nextTick, watch, type Ref, type ComputedRef } from 'vue'
 import { useToast } from '../ui/useToast'
@@ -35,7 +36,7 @@ export interface UseConversationOptimization {
 
   // 方法
   selectMessage: (message: ConversationMessage) => Promise<void>
-  optimizeMessage: () => Promise<void>
+  optimizeMessage: () => Promise<string | null>
   iterateMessage: (payload: { originalPrompt: string, optimizedPrompt: string, iterateInput: string }) => Promise<void>
   switchVersion: (version: PromptRecordChain['versions'][number]) => Promise<void>
   switchToV0: (version: PromptRecordChain['versions'][number]) => Promise<void>  // 🆕 V0 切换
@@ -409,7 +410,8 @@ export function useConversationOptimization(
   /**
    * 优化选中的消息 (总是新建优化链)
    */
-  const optimizeMessage = async () => {
+  const optimizeMessage = async (): Promise<string | null> => {
+    if (isOptimizing.value) return null
     // 查找当前选中的消息
     const message = conversationMessages.value.find(m => m.id === selectedMessageId.value)
     if (!message || !selectedTemplate.value || !selectedOptimizeModel.value) {
@@ -420,13 +422,27 @@ export function useConversationOptimization(
       } else if (!selectedOptimizeModel.value) {
         toast.error(t('toast.error.noOptimizeModel'))
       }
-      return
+      return null
     }
 
     if (!promptService.value) {
       toast.error(t('toast.error.promptServiceUnavailable'))
-      return
+      return null
     }
+
+    const inputMessageId = selectedMessageId.value
+    const modelKey = selectedOptimizeModel.value
+    const templateId = selectedTemplate.value.id
+    const originalContentSnapshot = message.content || ''
+    const inputMessages = conversationMessages.value.map(msg => ({ ...msg, ...(msg.id === inputMessageId ? { originalContent: originalContentSnapshot } : {}) }))
+    let expectedTargetContent = originalContentSnapshot
+    let expectedRecordId = ''
+    const inputIsCurrent = () => selectedMessageId.value === inputMessageId &&
+      selectedOptimizeModel.value === modelKey && selectedTemplate.value?.id === templateId && currentRecordId.value === expectedRecordId &&
+      conversationMessages.value.length === inputMessages.length &&
+      conversationMessages.value.every((msg, i) => msg.id === inputMessages[i].id &&
+        msg.role === inputMessages[i].role &&
+        msg.content === (msg.id === inputMessageId ? expectedTargetContent : inputMessages[i].content))
 
     // 强制重置状态，开始新的优化链
     isOptimizing.value = true
@@ -438,17 +454,20 @@ export function useConversationOptimization(
 
     await nextTick()
 
-    const originalContentSnapshot = message.content || ''
     message.originalContent = originalContentSnapshot
 
     const stream = outputChannel.begin()
+    const guard = watchOptimizationGuard(inputIsCurrent, () => stream.document.interrupt())
+    let completed: string | null = null
+    const current = () => guard.isCurrent() && !stream.signal.aborted && stream.document.isCurrent
     try {
+      if (!current()) return null
       // 构建消息优化请求，使用专门的 MessageOptimizationRequest 接口
       const request: MessageOptimizationRequest = {
-        selectedMessageId: selectedMessageId.value,
-        messages: conversationMessages.value,
-        modelKey: selectedOptimizeModel.value,
-        templateId: selectedTemplate.value.id, // 使用用户选择的模板
+        selectedMessageId: inputMessageId,
+        messages: inputMessages,
+        modelKey,
+        templateId, // 使用用户选择的模板
         variables: {}, // 自定义变量（暂时为空）
       }
 
@@ -457,11 +476,13 @@ export function useConversationOptimization(
         request,
         {
           signal: stream.signal,
-          onToken: stream.onToken,
-          onReasoningToken: stream.onReasoningToken,
+          onToken: token => { if (current()) stream.onToken(token) },
+          onReasoningToken: token => { if (current()) stream.onReasoningToken(token) },
           onComplete: async () => {
-            if (stream.signal.aborted || !stream.document.isCurrent) return
+            if (!current() || completed !== null) return
             stream.finish()
+            if (!optimizedPrompt.value.trim()) return
+            completed = optimizedPrompt.value
             try {
               // 判断是首次优化还是后续优化
               if (!historyManager.value) {
@@ -469,49 +490,23 @@ export function useConversationOptimization(
               }
 
               // 🔧 先应用优化结果到会话，确保快照保存的是最新状态
-              applyToConversation(message.id || '', optimizedPrompt.value)
+              expectedTargetContent = completed
+              applyToConversation(inputMessageId, completed)
+              if (!current()) return
 
               // 首次优化：创建新工作链
               // 🆕 为每条消息记录其优化链和版本号
-              const conversationSnapshot = await Promise.all(
-                  conversationMessages.value.map(async (msg) => {
-                    // 🔧 Codex 修复：直接使用 messageId 作为 key
-                    const msgChainId = msg.id ? messageChainMap.value.get(msg.id) : undefined
-                    let appliedVersion = 0
-
-                    // 🔧 修复：首次优化时，当前消息没有 chainId，但已经应用了 v1
-                    if (msg.id === message.id) {
-                      // 当前正在优化的消息，首次优化必然是 V1
-                      appliedVersion = 1
-                    } else if (msgChainId && msg.id) {
-                      // 其他已优化过的消息，使用辅助函数检测版本
-                      appliedVersion = await getMessageAppliedVersion(
-                        msg.id,
-                        msgChainId,
-                        msg.content,
-                        msg.originalContent
-                      )
-                    }
-
-                    return {
-                      id: msg.id || '',
-                      role: msg.role,
-                      // 🔧 确保使用最新的优化内容
-                      content: (msg.id === message.id) ? optimizedPrompt.value : msg.content,
-                      originalContent: msg.originalContent,
-                      chainId: msgChainId,           // 🆕 记录优化链 ID
-                      appliedVersion: appliedVersion // 🆕 记录应用的版本号
-                    }
-                  })
+              const conversationSnapshot = await buildOptimizedConversationSnapshot(
+                conversationMessages.value, inputMessageId, completed, messageChainMap.value, getMessageAppliedVersion,
               )
 
               const recordData = {
                   id: uuidv4(),
                   originalPrompt: originalContentSnapshot,
-                  optimizedPrompt: optimizedPrompt.value,
+                  optimizedPrompt: completed,
                   type: 'conversationMessageOptimize' as const,
-                  modelKey: selectedOptimizeModel.value,
-                  templateId: selectedTemplate.value!.id,
+                  modelKey,
+                  templateId,
                   timestamp: Date.now(),
                   metadata: withHistorySourceBindingMetadata({
                     messageId: message.id,
@@ -523,10 +518,11 @@ export function useConversationOptimization(
               }
 
               const newChain = await historyManager.value.createNewChain(recordData)
-              if (!stream.document.isCurrent) return
+              if (!current() || optimizedPrompt.value !== completed) return
               currentChainId.value = newChain.chainId
               currentVersions.value = newChain.versions
-              currentRecordId.value = newChain.currentRecord.id
+              expectedRecordId = newChain.currentRecord.id
+              currentRecordId.value = expectedRecordId
 
               // 🔧 Codex 修复：建立消息 ID 到工作链 ID 的映射（直接使用 messageId）
               if (message.id) {
@@ -536,7 +532,7 @@ export function useConversationOptimization(
               }
 
               await saveSessionSnapshot('optimization commit')
-              if (!stream.document.isCurrent) return
+              if (!current() || optimizedPrompt.value !== completed) return
 
               // 触发全局历史记录刷新事件
               if (typeof window !== 'undefined') {
@@ -549,23 +545,29 @@ export function useConversationOptimization(
               console.error('[ConversationOptimization] Failed to save history:', error)
               toast.warning(t('toast.warning.saveHistoryFailed'))
               // 优化结果仍然可用，但未保存历史
-            } finally {
-              isOptimizing.value = false
             }
           },
           onError: (error: Error) => {
+            completed = null
             stream.finish(true)
+            if (!current()) return
             console.error('[ConversationOptimization] Optimization failed:', error)
             toast.error(getI18nErrorMessage(error, t('toast.error.optimizeFailed')))
-            isOptimizing.value = false
           }
         }
       )
     } catch (error) {
+      completed = null
+      if (!current()) return null
       console.error('[ConversationOptimization] Optimization failed:', error)
       toast.error(getI18nErrorMessage(error, t('toast.error.optimizeFailed')))
       isOptimizing.value = false
+    } finally {
+      guard.stop()
+      stream.finish(true)
+      isOptimizing.value = false
     }
+    return current() && optimizedPrompt.value === completed ? completed : null
   }
 
   /**

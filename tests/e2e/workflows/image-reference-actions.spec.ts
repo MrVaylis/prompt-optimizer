@@ -64,7 +64,7 @@ test('previews a reference, keeps it across model changes, and applies only conf
   await page.getByRole('dialog').filter({ has: selector }).getByRole('button', { name: 'close', exact: true }).click()
   await expect(page.getByTestId('model-manager-dialog')).toBeHidden()
   await expect(dialog).toBeVisible()
-  await expect(page.getByTestId('image-reference-change-model')).toHaveAccessibleName('Configure Model')
+  await expect(page.getByTestId('image-reference-change-model')).toHaveAccessibleName('Настроить модель')
   await expect(submit).toBeDisabled()
 
   const transfer = await page.evaluateHandle(async () => {

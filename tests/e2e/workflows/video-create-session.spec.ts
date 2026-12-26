@@ -200,7 +200,7 @@ test('mixes providers, splits and merges parameters, and preserves input modes a
 
   await page.getByTestId('video-run-all').first().click()
   const dialog = page.getByRole('alertdialog').or(page.getByRole('dialog')).last()
-  await expect(dialog).toContainText(/¥[\d.]+ \+ \$[\d.]+/)
+  await expect(dialog).toContainText(/¥\d+(?:[.,]\d+)? \+ \$\d+(?:[.,]\d+)?/)
   await dialog.getByRole('button', { name: /Confirm and generate|确认并生成|確認並產生|Подтвердить и сгенерировать/i }).click()
   await expect.poll(() => requests.filter(request => request.method === 'POST').length).toBe(2)
   const [arkTask, h3Task] = requests.filter(request => request.method === 'POST')

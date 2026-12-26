@@ -43,6 +43,17 @@ describe('IPC stream lifecycle', () => {
     expect(complete).toBe(true)
   })
 
+  it('does not pass the renderer-only activity callback across IPC or invent an adapter event', async () => {
+    const onProviderDispatch = vi.fn()
+    for (const signal of [undefined, new AbortController().signal]) {
+      await runIpcStream({ signal, onProviderDispatch, onToken() {}, onComplete() {}, onError() {} }, async handlers => {
+        expect('onProviderDispatch' in handlers).toBe(false)
+        await handlers.onComplete()
+      })
+    }
+    expect(onProviderDispatch).not.toHaveBeenCalled()
+  })
+
   it('does not start an already cancelled request', async () => {
     const controller = new AbortController(), start = vi.fn()
     controller.abort(new Error('cancelled'))

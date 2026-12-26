@@ -156,6 +156,7 @@ export class LLMService implements ILLMService {
       const runtimeConfig = this.prepareRuntimeConfig(chosen?.modelId ? resolveRuntimeTextModel(modelConfig, chosen, this.registry) : modelConfig);
 
       // 使用 Adapter 发送流式消息
+      try { callbacks.onProviderDispatch?.(); } catch { /* Observation must not affect the request. */ }
       await adapter.sendMessageStream(messages, runtimeConfig, callbacks);
 
     } catch (error) {
@@ -191,6 +192,7 @@ export class LLMService implements ILLMService {
       const runtimeConfig = this.prepareRuntimeConfig(modelConfig);
 
       // 使用 Adapter 发送带工具的流式消息
+      try { callbacks.onProviderDispatch?.(); } catch { /* Observation must not affect the request. */ }
       await adapter.sendMessageStreamWithTools(messages, runtimeConfig, tools, callbacks);
 
     } catch (error) {

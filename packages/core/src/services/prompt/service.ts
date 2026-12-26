@@ -652,6 +652,7 @@ export class PromptService implements IPromptService {
       // 使用流式发送
       await this.llmService.sendMessageStream(messages, request.modelKey, {
         signal: callbacks.signal,
+        onProviderDispatch: callbacks.onProviderDispatch,
         onToken: callbacks.onToken,
         onReasoningToken: callbacks.onReasoningToken,
         onComplete: async (response) => {
@@ -775,6 +776,7 @@ export class PromptService implements IPromptService {
       // 使用新的结构化流式响应
       await this.llmService.sendMessageStream(messages, modelKey, {
         signal: handlers.signal,
+        onProviderDispatch: handlers.onProviderDispatch,
         onToken: handlers.onToken,
         onReasoningToken: handlers.onReasoningToken, // 支持推理内容流
         onComplete: async (response) => {

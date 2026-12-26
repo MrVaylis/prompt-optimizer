@@ -495,6 +495,8 @@ export interface EvaluationResponse {
  */
 export interface EvaluationStreamHandlers {
   signal?: AbortSignal;
+  /** Observes actual adapter dispatch; no provider data is passed. */
+  onProviderDispatch?: () => void;
   /** 接收到内容 token */
   onToken: (token: string) => void;
   /** 接收到分数更新（可选） */

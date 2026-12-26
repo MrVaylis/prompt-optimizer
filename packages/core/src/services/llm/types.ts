@@ -188,6 +188,8 @@ export interface TextRequestEvidence {
 export interface StreamHandlers {
   /** Cancels the active provider request, including while awaiting the next chunk. */
   signal?: AbortSignal;
+  /** Observes actual adapter dispatch only, without any request or response data. */
+  onProviderDispatch?: () => void;
   /** Desktop transport handshake. Not serialized as part of a model request. */
   onStart?: (streamId: string) => void;
   // 主要内容流（必需，向后兼容）

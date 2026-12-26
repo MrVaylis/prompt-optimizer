@@ -6,8 +6,9 @@ export function runIpcStream(
   start: (handlers: StreamHandlers) => Promise<void>,
   cancel?: (id: string) => Promise<unknown>,
 ): Promise<void> {
-  const { signal, ...handlers } = callbacks
-  if (!signal) return start(callbacks)
+  const { signal, onProviderDispatch: _rendererOnly, ...handlers } = callbacks
+  // The actual adapter is in the main process; no synthetic provider event is emitted.
+  if (!signal) return start(handlers)
   if (signal.aborted) return Promise.reject(signal.reason)
   let id: string | undefined
   let settled = false

@@ -34,6 +34,7 @@ export class ImageUnderstandingService implements IImageUnderstandingService {
     const adapter = this.registry.getAdapter(providerId)
     const runtimeRequest = await this.prepareRuntimeRequest(request)
 
+    try { callbacks.onProviderDispatch?.() } catch { /* Observation must not affect the request. */ }
     await adapter.sendImageUnderstandingStream(runtimeRequest, request.modelConfig, callbacks)
   }
 

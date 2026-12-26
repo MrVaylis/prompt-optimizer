@@ -411,6 +411,7 @@ export class EvaluationService implements IEvaluationService {
     let fullContent = '';
     const streamHandlers: StreamHandlers = {
       signal: callbacks.signal,
+      onProviderDispatch: callbacks.onProviderDispatch,
       onToken: (token) => {
         fullContent += token;
         callbacks.onToken(token);
@@ -2247,7 +2248,8 @@ export class EvaluationService implements IEvaluationService {
       let fullContent = '';
       await this.llmService.sendMessageStream(localizeEvaluationResponse(synthesisMessages, request.responseLocale), request.evaluationModelKey, {
         signal: callbacks.signal,
-      onToken: (token) => {
+        onProviderDispatch: callbacks.onProviderDispatch,
+        onToken: (token) => {
           fullContent += token;
           callbacks.onToken(token);
         },

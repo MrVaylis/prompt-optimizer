@@ -192,6 +192,7 @@ export function optimizationStreamHandlers(
   let buffered = ''
   return {
     signal: callbacks.signal,
+    onProviderDispatch: callbacks.onProviderDispatch,
     onToken: protection ? token => { buffered += token } : callbacks.onToken,
     onReasoningToken: callbacks.onReasoningToken,
     onComplete: async response => {

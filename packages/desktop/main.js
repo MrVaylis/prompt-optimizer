@@ -154,10 +154,20 @@ let uiLocale = null;
 let currentWindowThemeSync = null;
 let nativeThemeSyncBound = false;
 
-const { DEFAULT_UI_LOCALE, normalizeUiLocale } = require('./config/ui-locale');
+const { DEFAULT_UI_LOCALE, normalizeUiLocale, localizedNativeText } = require('./config/ui-locale');
 
 function getCurrentUiLocale() {
   return normalizeUiLocale(uiLocale) || DEFAULT_UI_LOCALE;
+}
+
+function desktopText(russian, simplifiedChinese, traditionalChinese) {
+  return localizedNativeText(getCurrentUiLocale(), russian, simplifiedChinese, traditionalChinese);
+}
+
+function updateChannelName(versionType) {
+  return versionType === 'stable'
+    ? desktopText('стабильный', '正式版', '正式版')
+    : desktopText('предварительный', '预览版', '預覽版');
 }
 
 function refreshNativeAppMenu() {
@@ -856,22 +866,22 @@ function createStructuredErrorResponse(error) {
 // 创建详细的错误响应，确保100%信息保真
 function createDetailedErrorResponse(error) {
   const timestamp = new Date().toISOString();
-  let detailedMessage = `[${timestamp}] Error Details:\n\n`;
+  let detailedMessage = `[${timestamp}] ${desktopText("Сведения об ошибке:", "错误详情：", "錯誤詳情：")}\n\n`;
 
   // 详细序列化错误信息
   if (error instanceof Error) {
-    detailedMessage += `Message: ${error.message}\n`;
+    detailedMessage += `${desktopText("Сообщение:", "消息：", "訊息：")} ${error.message}\n`;
 
     if (error.name && error.name !== 'Error') {
-      detailedMessage += `Type: ${error.name}\n`;
+      detailedMessage += `${desktopText("Тип:", "类型：", "類型：")} ${error.name}\n`;
     }
 
     if (error.code) {
-      detailedMessage += `Code: ${error.code}\n`;
+      detailedMessage += `${desktopText("Код:", "代码：", "代碼：")} ${error.code}\n`;
     }
 
     if (error.statusCode) {
-      detailedMessage += `HTTP Status: ${error.statusCode}\n`;
+      detailedMessage += `${desktopText("Статус HTTP:", "HTTP 状态：", "HTTP 狀態：")} ${error.statusCode}\n`;
     }
 
     if (error.url) {
@@ -879,7 +889,7 @@ function createDetailedErrorResponse(error) {
     }
 
     if (error.stack) {
-      detailedMessage += `\nStack Trace:\n${error.stack}\n`;
+      detailedMessage += `\n${desktopText("Трассировка стека:", "调用栈：", "呼叫堆疊：")}\n${error.stack}\n`;
     }
 
     // 捕获其他可能的属性
@@ -889,28 +899,28 @@ function createDetailedErrorResponse(error) {
         try {
           otherProps[key] = error[key];
         } catch (e) {
-          otherProps[key] = `[Cannot serialize: ${e.message}]`;
+          otherProps[key] = `[${desktopText("Не удалось сериализовать:", "无法序列化：", "無法序列化：")} ${e.message}]`;
         }
       }
     }
 
     if (Object.keys(otherProps).length > 0) {
-      detailedMessage += `\nAdditional Properties:\n${JSON.stringify(otherProps, null, 2)}\n`;
+      detailedMessage += `\n${desktopText("Дополнительные свойства:", "其他属性：", "其他屬性：")}\n${JSON.stringify(otherProps, null, 2)}\n`;
     }
   } else {
     // 非 Error 对象的处理
-    detailedMessage += `Value: ${String(error)}\n`;
-    detailedMessage += `Type: ${typeof error}\n`;
+    detailedMessage += `${desktopText("Значение:", "值：", "值：")} ${String(error)}\n`;
+    detailedMessage += `${desktopText("Тип:", "类型：", "類型：")} ${typeof error}\n`;
   }
 
   // 兜底：完整的 JSON 序列化
   try {
     const jsonError = JSON.stringify(error, Object.getOwnPropertyNames(error), 2);
     if (jsonError && jsonError !== '{}' && jsonError !== 'null') {
-      detailedMessage += `\nComplete Object Dump:\n${jsonError}`;
+      detailedMessage += `\n${desktopText("Полное представление объекта:", "完整对象转储：", "完整物件傾印：")}\n${jsonError}`;
     }
   } catch (jsonError) {
-    detailedMessage += `\nJSON Serialization Failed: ${jsonError.message}`;
+    detailedMessage += `\n${desktopText("Ошибка сериализации JSON:", "JSON 序列化失败：", "JSON 序列化失敗：")} ${jsonError.message}`;
   }
 
   // 同时在控制台输出详细信息
@@ -921,11 +931,11 @@ function createDetailedErrorResponse(error) {
 
 function formatFavoriteError(error) {
   if (!error || typeof error !== 'object') {
-    return { message: String(error || 'Unknown error'), code: 'UNKNOWN_ERROR' };
+    return { message: String(error || desktopText("Неизвестная ошибка", "未知错误", "未知錯誤")), code: 'UNKNOWN_ERROR' };
   }
 
   const formatted = {
-    message: error.message || 'Unknown error',
+    message: error.message || desktopText("Неизвестная ошибка", "未知错误", "未知錯誤"),
     code: error.code || 'UNKNOWN_ERROR',
     name: error.name || 'Error'
   };
@@ -1483,7 +1493,7 @@ function setupIPC() {
       event.sender.downloadURL(url);
       return createSuccessResponse(null);
     } catch {
-      return createErrorResponse(new Error('Could not start video download'));
+      return createErrorResponse(new Error(desktopText("Не удалось запустить загрузку видео", "无法开始下载视频", "無法開始下載影片")));
     }
   });
   const isPrivateReferenceHost = (hostname) => {
@@ -2478,7 +2488,7 @@ function setupIPC() {
       const frame = event.senderFrame;
       if (event.sender !== mainWindow?.webContents || !frame || frame !== event.sender.mainFrame
           || frame.url.split(/[?#]/, 1)[0] !== entry) {
-        throw new Error('Runtime configuration requires the desktop app window');
+        throw new Error(desktopText("Для настройки среды нужно открытое окно настольного приложения", "运行配置需要桌面应用窗口", "執行設定需要桌面應用程式視窗"));
       }
       // 自动透传所有 VITE_* 变量并附加无前缀副本
       const viteEnv = Object.fromEntries(
@@ -2509,7 +2519,7 @@ function setupIPC() {
       // 安全性检查：仅允许 http/https 协议
       const urlObj = new URL(url);
       if (!['http:', 'https:'].includes(urlObj.protocol)) {
-        throw new Error(`Unsupported protocol: ${urlObj.protocol}`);
+        throw new Error(desktopText(`Неподдерживаемый протокол: ${urlObj.protocol}`, `不支持的协议：${urlObj.protocol}`, `不支援的通訊協定：${urlObj.protocol}`));
       }
       await shell.openExternal(url);
       return createSuccessResponse(true);
@@ -2820,7 +2830,7 @@ async function setupUpdateHandlers() {
           releaseDate: info.releaseDate || null,
           releaseNotes: null,
           releaseUrl: null,
-          error: 'Failed to process update information'
+          error: desktopText("Не удалось обработать сведения об обновлении", "无法处理更新信息", "無法處理更新資訊")
         });
       }
     }
@@ -2897,7 +2907,7 @@ async function setupUpdateHandlers() {
       // 发送更详细的信息给前端，包含安装提示
       mainWindow.webContents.send(IPC_EVENTS.UPDATE_DOWNLOADED, {
         ...info,
-        message: 'Update downloaded successfully. Click "Install and Restart" to complete the installation.',
+        message: desktopText("Обновление загружено. Нажмите «Установить и перезапустить», чтобы завершить установку.", "更新下载完成。点击“安装并重启”以完成安装。", "更新下載完成。點擊「安裝並重新啟動」以完成安裝。"),
         needsRestart: true,
         canInstallNow: true,
         installAction: 'Click the install button to restart and apply the update'
@@ -2911,7 +2921,7 @@ async function setupUpdateHandlers() {
     if (isCheckingForUpdate) {
       console.log('[Updater] Update check already in progress, ignoring request');
       return createSuccessResponse({
-        message: 'Update check already in progress',
+        message: desktopText("Проверка обновлений уже выполняется", "正在检查更新", "正在檢查更新"),
         inProgress: true
       });
     }
@@ -2932,7 +2942,7 @@ async function setupUpdateHandlers() {
         // 可选：通知用户偏好设置不可用
         if (mainWindow && !mainWindow.isDestroyed()) {
           mainWindow.webContents.send('preference-service-warning', {
-            message: 'Settings temporarily unavailable, using default configuration',
+            message: desktopText("Настройки временно недоступны. Используется стандартная конфигурация.", "设置暂时不可用，正在使用默认配置。", "設定暫時無法使用，正在使用預設設定。"),
             timestamp: new Date().toISOString()
           });
         }
@@ -2973,7 +2983,7 @@ async function setupUpdateHandlers() {
         hasUpdate: false,
         remoteVersion: null,
         remoteReleaseUrl: null,
-        message: 'Update check completed'
+        message: desktopText("Проверка обновлений завершена", "更新检查完成", "更新檢查完成")
       };
 
       if (result && result.updateInfo) {
@@ -3041,7 +3051,7 @@ async function setupUpdateHandlers() {
         updateDelivery,
         stable: null,
         prerelease: null,
-        message: 'Update check already in progress',
+        message: desktopText("Проверка обновлений уже выполняется", "正在检查更新", "正在檢查更新"),
         inProgress: true
       });
     }
@@ -3065,7 +3075,7 @@ async function setupUpdateHandlers() {
             hasUpdate: false,
             remoteVersion: null,
             remoteReleaseUrl: null,
-            message: `No ${versionType} update available`,
+            message: desktopText(`Нет обновлений канала «${updateChannelName(versionType)}».`, `暂无${updateChannelName(versionType)}更新。`, `暫無${updateChannelName(versionType)}更新。`),
             versionType,
             noVersionFound: true
           };
@@ -3082,7 +3092,7 @@ async function setupUpdateHandlers() {
               hasUpdate: false,
               remoteVersion: null,
               remoteReleaseUrl: null,
-              message: 'No newer prerelease available (latest release is stable)',
+              message: desktopText("Нет более новой предварительной версии: последний выпуск стабильный.", "没有更新的预览版（最新版本为正式版）。", "沒有更新的預覽版（最新版本為正式版）。"),
               versionType,
               noVersionFound: true,
               latestStableVersion: remoteVersion
@@ -3119,8 +3129,8 @@ async function setupUpdateHandlers() {
           remoteVersion,
           remoteReleaseUrl,
           message: hasUpdate ?
-            `New ${versionType} version ${remoteVersion} is available` :
-            `You are already using the latest ${versionType} version`,
+            desktopText(`Доступна версия ${remoteVersion} (канал «${updateChannelName(versionType)}»).`, `有新的${updateChannelName(versionType)} ${remoteVersion}。`, `有新的${updateChannelName(versionType)} ${remoteVersion}。`) :
+            desktopText(`Уже установлена последняя версия канала «${updateChannelName(versionType)}».`, `当前已为最新${updateChannelName(versionType)}。`, `目前已為最新${updateChannelName(versionType)}。`),
           versionType,
           releaseDate: updateInfo.releaseDate,
           releaseNotes: updateInfo.releaseNotes
@@ -3140,7 +3150,7 @@ async function setupUpdateHandlers() {
           hasUpdate: false,
           remoteVersion: null,
           remoteReleaseUrl: null,
-          message: `Stable version check failed: ${error.message}`,
+          message: desktopText(`Не удалось проверить стабильную версию: ${error.message}`, `正式版检查失败：${error.message}`, `正式版檢查失敗：${error.message}`),
           versionType: 'stable',
           error: error.message
         };
@@ -3162,7 +3172,7 @@ async function setupUpdateHandlers() {
           hasUpdate: false,
           remoteVersion: null,
           remoteReleaseUrl: null,
-          message: `Prerelease version check failed: ${error.message}`,
+          message: desktopText(`Не удалось проверить предварительную версию: ${error.message}`, `预览版检查失败：${error.message}`, `預覽版檢查失敗：${error.message}`),
           versionType: 'prerelease',
           error: error.message
         };
@@ -3204,7 +3214,7 @@ async function setupUpdateHandlers() {
         : updateDelivery.fallbackReleaseUrl;
 
       if (!releaseUrl) {
-        const error = new Error('Release page URL is unavailable');
+        const error = new Error(desktopText("Адрес страницы выпуска недоступен", "发布页面地址不可用", "發行頁面網址無法使用"));
         error.code = 'UPDATER_RELEASE_URL_UNAVAILABLE';
         throw error;
       }
@@ -3220,7 +3230,7 @@ async function setupUpdateHandlers() {
   ipcMain.handle(IPC_EVENTS.UPDATE_START_DOWNLOAD, async () => {
     if (isManualReleaseDelivery(updateDelivery)) {
       return createErrorResponse(
-        createManualUpdateRequiredError('start-download', updateDelivery)
+        createManualUpdateRequiredError('start-download', updateDelivery, {}, getCurrentUiLocale())
       );
     }
 
@@ -3228,7 +3238,7 @@ async function setupUpdateHandlers() {
     if (isDownloadingUpdate) {
       console.log('[Updater] Download already in progress, ignoring request');
       return createSuccessResponse({
-        message: 'Download already in progress',
+        message: desktopText("Загрузка уже выполняется", "正在下载", "正在下載"),
         inProgress: true
       });
     }
@@ -3251,7 +3261,7 @@ async function setupUpdateHandlers() {
   ipcMain.handle(IPC_EVENTS.UPDATE_INSTALL, async () => {
     if (isManualReleaseDelivery(updateDelivery)) {
       return createErrorResponse(
-        createManualUpdateRequiredError('install', updateDelivery)
+        createManualUpdateRequiredError('install', updateDelivery, {}, getCurrentUiLocale())
       );
     }
 
@@ -3259,7 +3269,7 @@ async function setupUpdateHandlers() {
     if (isInstallingUpdate) {
       console.log('[Updater] Install already in progress, ignoring request');
       return createSuccessResponse({
-        message: 'Install already in progress',
+        message: desktopText("Установка уже выполняется", "正在安装", "正在安裝"),
         inProgress: true
       });
     }
@@ -3288,7 +3298,7 @@ async function setupUpdateHandlers() {
       
       // 这行代码通常不会执行到，因为 quitAndInstall() 会立即退出应用
       return createSuccessResponse({
-        message: 'Installation started, application will restart'
+        message: desktopText("Установка началась. Приложение перезапустится.", "已开始安装，应用将重启。", "已開始安裝，應用程式將重新啟動。")
       });
     } catch (error) {
       isUpdaterQuitting = false;
@@ -3327,7 +3337,7 @@ async function setupUpdateHandlers() {
     try {
       // 验证版本号格式
       if (!validateVersion(version)) {
-        throw new Error(`Invalid version format: ${version}`);
+        throw new Error(desktopText(`Недопустимый формат версии: ${version}`, `版本格式无效：${version}`, `版本格式無效：${version}`));
       }
 
       // 如果没有指定类型，根据版本号自动判断
@@ -3358,7 +3368,7 @@ async function setupUpdateHandlers() {
     try {
       // 验证版本类型
       if (!['stable', 'prerelease'].includes(versionType)) {
-        throw new Error(`Invalid version type: ${versionType}`);
+        throw new Error(desktopText(`Недопустимый канал обновления: ${versionType}`, `版本类型无效：${versionType}`, `版本類型無效：${versionType}`));
       }
 
       console.log('[Updater] Unignoring version type:', versionType);
@@ -3385,7 +3395,7 @@ async function setupUpdateHandlers() {
       return createErrorResponse(
         createManualUpdateRequiredError('download-specific-version', updateDelivery, {
           versionType,
-        })
+        }, getCurrentUiLocale())
       );
     }
 
@@ -3394,7 +3404,7 @@ async function setupUpdateHandlers() {
 
       // 验证版本类型
       if (!['stable', 'prerelease'].includes(versionType)) {
-        throw new Error(`Invalid version type: ${versionType}`);
+        throw new Error(desktopText(`Недопустимый канал обновления: ${versionType}`, `版本类型无效：${versionType}`, `版本類型無效：${versionType}`));
       }
 
       // 防止并发下载 - 立即设置状态锁
@@ -3439,7 +3449,7 @@ async function setupUpdateHandlers() {
           isDownloadingUpdate = false; // 重置状态
           return createSuccessResponse({
             hasUpdate: false,
-            message: `No ${versionType} update available`,
+            message: desktopText(`Нет обновлений канала «${updateChannelName(versionType)}».`, `暂无${updateChannelName(versionType)}更新。`, `暫無${updateChannelName(versionType)}更新。`),
             versionType,
             version: null,
             reason: 'no-update'
@@ -3453,7 +3463,7 @@ async function setupUpdateHandlers() {
           isDownloadingUpdate = false; // 重置状态
           return createSuccessResponse({
             hasUpdate: false,
-            message: `Version ${checkResult.updateInfo.version} is ignored`,
+            message: desktopText(`Версия ${checkResult.updateInfo.version} пропущена.`, `已忽略版本 ${checkResult.updateInfo.version}。`, `已忽略版本 ${checkResult.updateInfo.version}。`),
             versionType,
             version: checkResult.updateInfo.version,
             reason: 'ignored'
@@ -3475,7 +3485,7 @@ async function setupUpdateHandlers() {
             // 发送错误事件到前端
             if (mainWindow && !mainWindow.isDestroyed()) {
               mainWindow.webContents.send(IPC_EVENTS.UPDATE_ERROR, {
-                message: downloadError.message || 'Download failed',
+                message: downloadError.message || desktopText("Не удалось загрузить обновление", "下载更新失败", "下載更新失敗"),
                 error: downloadError,
                 timestamp: new Date().toISOString()
               });
@@ -3501,7 +3511,7 @@ async function setupUpdateHandlers() {
           hasUpdate: true,
           updateInfo: checkResult.updateInfo,
           versionType,
-          message: `Started downloading ${versionType} version ${checkResult.updateInfo.version}`
+          message: desktopText(`Началась загрузка версии ${checkResult.updateInfo.version} (канал «${updateChannelName(versionType)}»).`, `开始下载${updateChannelName(versionType)} ${checkResult.updateInfo.version}。`, `開始下載${updateChannelName(versionType)} ${checkResult.updateInfo.version}。`)
         });
 
       } finally {

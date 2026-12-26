@@ -70,6 +70,8 @@ test('manual-required error carries a structured code and delivery policy', () =
   });
 
   assert.equal(error.code, 'UPDATER_MANUAL_DOWNLOAD_REQUIRED');
+  assert.match(error.message, /автообновление недоступно/);
+  assert.match(createManualUpdateRequiredError('install', policy, {}, 'zh-TW').message, /手動更新/);
   assert.deepEqual(error.params, {
     operation: 'download-specific-version',
     versionType: 'stable',

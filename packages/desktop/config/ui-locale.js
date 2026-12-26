@@ -15,4 +15,12 @@ function normalizeUiLocale(locale) {
   return null;
 }
 
-module.exports = { DEFAULT_UI_LOCALE, normalizeUiLocale };
+function localizedNativeText(locale, russian, simplifiedChinese, traditionalChinese) {
+  switch (normalizeUiLocale(locale)) {
+    case 'zh-CN': return simplifiedChinese;
+    case 'zh-TW': return traditionalChinese;
+    default: return russian;
+  }
+}
+
+module.exports = { DEFAULT_UI_LOCALE, normalizeUiLocale, localizedNativeText };

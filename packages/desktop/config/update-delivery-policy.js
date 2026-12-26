@@ -1,3 +1,4 @@
+const { localizedNativeText } = require('./ui-locale');
 const { getRepositoryInfo } = require('./update-config');
 
 const UPDATE_DELIVERY_MODES = Object.freeze({
@@ -41,8 +42,12 @@ const getUpdateDeliveryPolicy = ({
 const isManualReleaseDelivery = (policy) =>
   policy?.mode === UPDATE_DELIVERY_MODES.MANUAL_RELEASE;
 
-const createManualUpdateRequiredError = (operation, policy, details = {}) => {
-  const error = new Error('In-app updates are unavailable for this build. Use the release page to update manually.');
+const createManualUpdateRequiredError = (operation, policy, details = {}, locale) => {
+  const error = new Error(localizedNativeText(locale,
+    'В этой сборке автообновление недоступно. Для обновления вручную откройте страницу выпуска.',
+    '此版本不支持应用内更新。请前往发布页面手动更新。',
+    '此版本不支援應用程式內更新。請前往發行頁面手動更新。',
+  ));
   error.code = 'UPDATER_MANUAL_DOWNLOAD_REQUIRED';
   error.params = {
     operation,

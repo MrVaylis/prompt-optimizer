@@ -110,9 +110,9 @@ test('createGlobalDispatcherFromProxyDecision should wrap proxy mode but keep DI
   }
 
   class FakeProxyAgent extends FakeAgent {
-    constructor(uri) {
+    constructor(options) {
       super();
-      this.uri = uri;
+      this.options = options;
     }
   }
 
@@ -130,5 +130,6 @@ test('createGlobalDispatcherFromProxyDecision should wrap proxy mode but keep DI
   assert.equal(direct.mappedProxyUrl, 'DIRECT');
   assert.equal(direct.dispatcher instanceof FakeAgent, true);
   assert.equal(proxied.mappedProxyUrl, 'http://127.0.0.1:7890');
+  assert.deepEqual(proxied.dispatcher.proxiedDispatcher.options, { uri: proxied.mappedProxyUrl, proxyTunnel: true });
   assert.equal(proxied.dispatcher instanceof LocalBypassDispatcher, true);
 });

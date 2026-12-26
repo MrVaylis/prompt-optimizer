@@ -190,7 +190,7 @@ function createGlobalDispatcherFromProxyDecision({ Agent, ProxyAgent, proxyDecis
   return {
     dispatcher: new LocalBypassDispatcher({
       directDispatcher,
-      proxiedDispatcher: new ProxyAgent(mappedProxyUrl)
+      proxiedDispatcher: new ProxyAgent({ uri: mappedProxyUrl, proxyTunnel: true })
     }),
     mappedProxyUrl
   };

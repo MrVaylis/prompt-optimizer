@@ -45,7 +45,7 @@
                         :button-text="t('promptOptimizer.optimize')"
                         :loading-text="t('common.loading')"
                         :loading="unwrappedLogicProps.isOptimizing"
-                        :disabled="unwrappedLogicProps.isOptimizing"
+                        :disabled="unwrappedLogicProps.isOptimizing || optimizationReview.busy.value"
                         :show-preview="false"
                         :show-analyze-button="!isCompact"
                         :analyze-loading="analyzing"
@@ -53,6 +53,17 @@
                         @analyze="handleAnalyze"
                         @configModel="handleOpenModelManager"
                     >
+                        <template #input-extra>
+                            <div v-if="selectedTemplateIdModel === PROFESSIONAL_90_TEMPLATE_ID" class="quality-budget">
+                                <NText :depth="2">{{ t('qualityReview.budget') }}</NText>
+                                <NSelect v-model:value="qualityBudget" size="small"
+                                         :options="qualityBudgetOptions"
+                                         :disabled="optimizationReview.busy.value"
+                                         :aria-label="t('qualityReview.budget')"
+                                         data-testid="basic-user-quality-budget" />
+                                <NText :depth="3">{{ t('qualityReview.budgetHint', { patches: qualityBudget - 1 }) }}</NText>
+                            </div>
+                        </template>
                         <!-- 模型选择 -->
 
 
@@ -63,7 +74,7 @@
                                 :options="modelSelection.textModelOptions"
                                 :placeholder="t('model.select.placeholder')"
                                 size="medium"
-                                :disabled="unwrappedLogicProps.isOptimizing"
+                                :disabled="unwrappedLogicProps.isOptimizing || optimizationReview.busy.value"
                                 @focus="modelSelection.refreshTextModels"
                                 @config="handleOpenModelManager"
                             />
@@ -79,7 +90,7 @@
                                 :getValue="OptionAccessors.getValue"
                                 :placeholder="t('template.select')"
                                 size="medium"
-                                :disabled="unwrappedLogicProps.isOptimizing"
+                                :disabled="unwrappedLogicProps.isOptimizing || optimizationReview.busy.value"
                                 filterable
                                 :show-config-action="true"
                                 :show-empty-config-c-t-a="true"
@@ -108,6 +119,14 @@
 
                 </template>
                 <template #workspace>
+                <div v-if="optimizationReview.busy.value || optimizationReview.qualityProgress.value"
+                     class="basic-quality-review" data-testid="basic-user-quality-review" role="status">
+                    <NText :depth="2">{{ optimizationReviewMessage }}</NText>
+                    <NButton v-if="optimizationReview.busy.value" size="small" secondary
+                             data-testid="basic-user-cancel-review" @click="optimizationReview.cancel()">
+                        {{ t('qualityReview.cancel') }}
+                    </NButton>
+                </div>
                 <!-- 优化工作区 -->
                 <TestSourceLinkedCard class="compact-result-card"
                     :style="{ flex: 1, minHeight: '200px', overflow: 'hidden' }"
@@ -118,7 +137,7 @@
                 >
                     <PromptPanelUI
                         :mobile-layout="isCompact"
-                        :enable-evaluation="!isCompact"
+                        :enable-evaluation="!isCompact && !optimizationReview.busy.value"
                         test-id="basic-user"
                         ref="promptPanelRef"
                         v-model:optimized-prompt="optimizedPromptModel"
@@ -138,8 +157,8 @@
                         :show-preview="false"
                         @iterate="handleIterate"
                         @openTemplateManager="handleOpenTemplateManager"
-                        @switchVersion="logic.handleSwitchVersion"
-                        @switchToV0="logic.handleSwitchToV0"
+                        @switchVersion="handleSwitchVersionSafely"
+                        @switchToV0="handleSwitchToV0Safely"
                         @save-favorite="handleSaveFavorite"
                         @apply-improvement="handleApplyImprovement"
                         @apply-patch="handleApplyPatch"
@@ -437,7 +456,7 @@
             :stale-message="activeEvaluationStaleMessage"
             :disable-evaluate="activeEvaluationDisableEvaluate"
             :disable-evaluate-reason="activeEvaluationDisableReason"
-            :can-rewrite-from-evaluation="true"
+            :can-rewrite-from-evaluation="!optimizationReview.busy.value"
             @re-evaluate="handleReEvaluateActive"
             @evaluate-with-feedback="handleEvaluateActiveWithFeedback"
             @apply-local-patch="handleApplyPatch"
@@ -508,10 +527,14 @@ import { hasTestVariantOutput, quickModelSetupDismissed } from '../../composable
 import QuickModelSetupCard from '../common/QuickModelSetupCard.vue'
 import { useWorkspaceTemplateSelection } from '../../composables/workspaces/useWorkspaceTemplateSelection'
 import { useEvaluationHandler } from '../../composables/prompt/useEvaluationHandler'
+import { useAutoAnalyzePreference } from '../../composables/prompt/useAutoAnalyzePreference'
+import { useBasicOptimizationReview } from '../../composables/prompt/useBasicOptimizationReview'
+import { PROFESSIONAL_DEFAULT_EVALUATIONS, PROFESSIONAL_MAX_EVALUATIONS } from '../../composables/prompt/professionalQualityReview'
+import { providePatchVisibility } from '../../composables/prompt/usePatchVisibility'
 import { useCompareRoleConfig, useTestSourceAreaFeedback, useTestVariantSourceFeedback } from '../../composables/prompt'
 import { buildCompareEvaluationPayload } from '../../composables/prompt/compareEvaluation'
 import { provideEvaluation } from '../../composables/prompt/useEvaluationContext'
-import { NButton, NCard, NIcon, NText } from 'naive-ui'
+import { NButton, NCard, NIcon, NSelect, NText } from 'naive-ui'
 import InputPanelUI from '../InputPanel.vue'
 import PromptPanelUI from '../PromptPanel.vue'
 import WorkspaceUtilityMenu from '../common/WorkspaceUtilityMenu.vue'
@@ -548,7 +571,7 @@ import {
 } from '../../utils/testPanelVersion'
 import type { AppServices } from '../../types/services'
 import type { IteratePayload } from '../../types/workspace'
-import { applyPatchOperationsToText, type PatchOperation, type Template } from '@prompt-optimizer/core'
+import { applyPatchOperationsToText, PROFESSIONAL_90_TEMPLATE_ID, type PatchOperation, type Template } from '@prompt-optimizer/core'
 import type { PersistedCompareSnapshotRoles } from '../../types/evaluation'
 import { useWorkspaceTestBatch } from '../../composables/workspaces/useWorkspaceTestBatch'
 
@@ -1054,13 +1077,15 @@ const runAllVariants = useWorkspaceTestBatch({
 
 // 组件引用（用于触发迭代对话框、刷新迭代下拉等）
 type PromptPanelExpose = {
-  recordTextReplacement?: (before: string, after: string) => void
+  recordTextReplacement?: (before: string, after: string, operations?: readonly PatchOperation[]) => void
+  isPatchApplied?: (operation: PatchOperation) => boolean
   openIterateDialog?: (initialContent?: string) => void
   runIterateWithInput?: (input: string) => boolean
   refreshIterateTemplateSelect?: () => void
   confirmDiscardChanges?: () => Promise<boolean>
 } | null
 const promptPanelRef = ref<PromptPanelExpose>(null)
+providePatchVisibility(operation => promptPanelRef.value?.isPatchApplied?.(operation) ?? false)
 
 // 提示词摘要（折叠态显示）
 const promptSummary = computed(() => {
@@ -1072,7 +1097,7 @@ const promptSummary = computed(() => {
 // 分析评估（prompt-only）：收起输入区后触发评估
 const handleAnalyze = async () => {
   if (!logic.prompt.value?.trim()) return
-  if (logic.isOptimizing.value) return
+  if (logic.isOptimizing.value || optimizationReview.busy.value) return
   if (analyzing.value) return
 
   analyzing.value = true
@@ -1289,6 +1314,7 @@ const activeEvaluationStaleMessage = computed(() => {
   return t('evaluation.stale.default')
 })
 const activeEvaluationDisableEvaluate = computed(() => {
+  if (optimizationReview.busy.value) return true
   if (panelProps.value.currentType === 'compare') {
     return !canEvaluateCompare.value
   }
@@ -1300,6 +1326,7 @@ const activeEvaluationDisableEvaluate = computed(() => {
   return false
 })
 const activeEvaluationDisableReason = computed(() => {
+  if (optimizationReview.busy.value) return t('qualityReview.autoAnalyzing')
   if (panelProps.value.currentType === 'compare') {
     return compareDisabledReason.value
   }
@@ -1340,13 +1367,73 @@ const ensureCompareEvaluationReady = (): boolean => {
 
 // ==================== 事件处理 ====================
 
+const autoAnalyzePreference = useAutoAnalyzePreference(services)
+const qualityBudget = ref(PROFESSIONAL_DEFAULT_EVALUATIONS)
+const qualityBudgetOptions = [3, PROFESSIONAL_DEFAULT_EVALUATIONS, PROFESSIONAL_MAX_EVALUATIONS].map(
+  value => ({ value, label: String(value) }),
+)
+
+const optimizationReview = useBasicOptimizationReview({
+  input: logic.prompt,
+  output: logic.optimizedPrompt,
+  version: logic.currentVersionId,
+  templateId: logic.selectedTemplateId,
+  qualityBudget,
+  optimize: logic.handleOptimize,
+  cancelOptimize: logic.cancelOptimize,
+  clearAnalysis: () => {
+    evaluation.clearResult('prompt-only')
+    evaluation.clearResult('prompt-iterate')
+  },
+  preference: autoAnalyzePreference,
+  evaluate: async (text, original) => {
+    let result: import('@prompt-optimizer/core').EvaluationResponse | null = null
+    await evaluation.evaluatePromptOnly({
+      target: { workspacePrompt: text, ...(original === text ? {} : { referencePrompt: original }) },
+      openPanel: false,
+      onResult: completed => { result = completed },
+    })
+    return result
+  },
+  applyPatch: (before, after, operation) => {
+    if (logic.optimizedPrompt.value !== before) return false
+    promptPanelRef.value?.recordTextReplacement?.(before, after, [operation])
+    logic.optimizedPrompt.value = after
+    logic.optimizedReasoning.value = ''
+    return logic.optimizedPrompt.value === after
+  },
+  saveWorkspace: () => session.saveSession(),
+})
+const optimizationReviewMessage = computed(() => {
+  const progress = optimizationReview.qualityProgress.value
+  if (!progress) {
+    return optimizationReview.phase.value === 'optimizing'
+      ? t('qualityReview.optimizing') : t('qualityReview.autoAnalyzing')
+  }
+  return t(`qualityReview.status.${progress.status}`, {
+    score: progress.score ?? '—',
+    evaluations: progress.evaluations,
+    max: progress.maxEvaluations,
+    applied: progress.applied,
+  })
+})
+
 const handleOptimizeSafely = async () => {
+  if (optimizationReview.busy.value) return
   if (isCompact.value && promptPanelRef.value?.confirmDiscardChanges && !(await promptPanelRef.value.confirmDiscardChanges())) return
-  const pending = logic.handleOptimize()
-  await pending
+  await optimizationReview.run()
+}
+const handleSwitchVersionSafely = (version: Parameters<typeof logic.handleSwitchVersion>[0]) => {
+  optimizationReview.cancel()
+  logic.handleSwitchVersion(version)
+}
+const handleSwitchToV0Safely = (version: Parameters<typeof logic.handleSwitchToV0>[0]) => {
+  optimizationReview.cancel()
+  logic.handleSwitchToV0(version)
 }
 // 迭代优化
 const handleIterate = (payload: IteratePayload) => {
+  optimizationReview.cancel()
   logic.handleIterate(payload)
 }
 
@@ -1422,14 +1509,14 @@ const handleRewriteFromEvaluation = evaluationHandler.createRewriteFromEvaluatio
 
 // 应用补丁
 const handleApplyPatch = (payload: { operation: PatchOperation }) => {
-  if (!payload.operation) return
+  if (optimizationReview.busy.value || !payload.operation) return
   const current = logic.optimizedPrompt.value || ''
   const result = applyPatchOperationsToText(current, payload.operation)
   if (!result.ok) {
     toast.warning(t('toast.warning.patchApplyFailed'))
     return
   }
-  promptPanelRef.value?.recordTextReplacement?.(current, result.text)
+  promptPanelRef.value?.recordTextReplacement?.(current, result.text, [payload.operation])
   logic.optimizedPrompt.value = result.text
   toast.success(t('evaluation.diagnose.applyFix'))
 }
@@ -1445,6 +1532,7 @@ const handleClearEvaluation = () => {
 }
 
 const handleClearContent = () => {
+  optimizationReview.cancel()
   for (const id of ALL_VARIANT_IDS) variantFailed[id] = false
   resetMobileView()
   logic.clearContent()
@@ -1513,6 +1601,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  optimizationReview.cancel()
   if (typeof window !== 'undefined') {
     window.removeEventListener('basic-workspace-refresh-text-models', refreshTextModelsHandler)
     window.removeEventListener('basic-workspace-refresh-templates', refreshTemplatesHandler)
@@ -1548,7 +1637,7 @@ watch(() => session.chainId, async (newChainId) => {
 })
 
 defineExpose({
-  isUpdateBusy: () => logic.isOptimizing.value || logic.isIterating.value || isAnyVariantRunning.value || evaluation.isAnyEvaluating.value,
+  isUpdateBusy: () => logic.isOptimizing.value || logic.isIterating.value || isAnyVariantRunning.value || evaluation.isAnyEvaluating.value || optimizationReview.busy.value,
   promptPanelRef,
   openIterateDialog: (initialContent?: string) => {
     promptPanelRef.value?.openIterateDialog?.(initialContent)
@@ -1557,6 +1646,19 @@ defineExpose({
 </script>
 
 <style scoped>
+.basic-quality-review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 10px;
+}
+.basic-quality-review > :first-child { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.quality-budget { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.quality-budget > .n-select { width: 76px; }
+
 .basic-user-workspace {
     width: 100%;
     height: 100%;

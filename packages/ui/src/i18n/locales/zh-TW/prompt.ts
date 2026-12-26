@@ -1,4 +1,20 @@
 const messages = {
+  "qualityReview": {
+    "optimizing": "正在最佳化提示詞…",
+    "autoAnalyzing": "正在自動分析新文字…",
+    "cancel": "取消",
+    "budget": "評估次數上限",
+    "budgetHint": "最多 {patches} 次精確修正；不保證分數。",
+    "status": {
+      "evaluating": "評估 {evaluations}/{max} · 已修正 {applied} 次。",
+      "patching": "得分 {score}；正在套用一次精確修正（已完成 {applied} 次）。",
+      "achieved": "目標達成：{score}/100 · 評估 {evaluations}/{max} 次，修正 {applied} 次。",
+      "exhausted": "{score}/100 · 未達到 90 分：沒有新的相容精確修正。",
+      "limit": "{score}/100 · 已達到 {max} 次評估上限；可繼續一般分析並手動修正。",
+      "cancelled": "已取消最佳化；最近的修改保留在工作區，可以復原。",
+      "failed": "循環已停止：沒有取得有效的五維評估或最佳化結果。尚未確認達到 90 分。"
+    }
+  },
   "promptOptimizer": {
     "title": "提示詞優化器",
     "inputPlaceholder": "請輸入需要優化的prompt...",

@@ -13,6 +13,8 @@ const groups = {
     'tests/e2e/regression/settings-and-variable-extraction.spec.ts',
     'tests/e2e/regression/html-preview.spec.ts',
     'tests/e2e/regression/editor-replacement-history.spec.ts',
+    'tests/e2e/regression/markdown-evaluation-layout.spec.ts',
+    'tests/e2e/regression/basic-user-quality-review.spec.ts',
     'tests/e2e/session-persistence/workspace-source-preview.spec.ts',
     'tests/e2e/session-persistence/workspace-split-bindings.spec.ts',
     'tests/e2e/session-persistence/workspace-autosave.spec.ts',

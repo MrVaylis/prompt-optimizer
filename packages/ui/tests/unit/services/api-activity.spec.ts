@@ -212,6 +212,17 @@ describe('API activity journal', () => {
     assertNoSecrets(activity.journal.getRuns())
   })
 
+  it('does not invoke a service for an already cancelled request', async () => {
+    const activity = createApiActivityJournal()
+    const delegate = vi.fn(async () => {})
+    const prompt = activity.observePromptService({ optimizePromptStream: delegate } as unknown as IPromptService)
+    const controller = new AbortController()
+    controller.abort()
+    await prompt.optimizePromptStream(promptRequest, { ...callbacks(), signal: controller.signal })
+    expect(delegate).not.toHaveBeenCalled()
+    expect(activity.journal.getRuns()[0]?.events.map(event => event.phase)).toEqual(['started', 'cancelled'])
+  })
+
   it('does not infer transport dispatch or successful completion from a service promise and caps recent records', async () => {
     const activity = createApiActivityJournal()
     const prompt = activity.observePromptService({

@@ -198,7 +198,11 @@ export function createApiActivityJournal() {
     const aborted = () => run.finish('cancelled')
     const signal = callbacks.signal
     signal?.addEventListener('abort', aborted, { once: true })
-    if (signal?.aborted) aborted()
+    if (signal?.aborted) {
+      aborted()
+      signal.removeEventListener('abort', aborted)
+      return
+    }
     // Existing result/reasoning/tool callbacks retain their ordinary behavior. The journal
     // sees only the fact that a visible progress callback fired, never any of its arguments.
     let firstProgress = true

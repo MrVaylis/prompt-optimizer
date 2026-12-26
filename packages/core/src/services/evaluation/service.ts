@@ -337,6 +337,7 @@ export class EvaluationService implements IEvaluationService {
     request: EvaluationRequest,
     callbacks: EvaluationStreamHandlers
   ): Promise<void> {
+    if (callbacks.signal?.aborted) return;
     try {
       this.validateRequest(request);
     } catch (error) {
@@ -346,6 +347,7 @@ export class EvaluationService implements IEvaluationService {
 
     try {
       const modelConfig = await this.validateModel(request.evaluationModelKey);
+      if (callbacks.signal?.aborted) return;
       await this.evaluateStreamInternal(request, callbacks, modelConfig);
     } catch (error) {
       callbacks.onError(this.toError(error));
@@ -378,6 +380,7 @@ export class EvaluationService implements IEvaluationService {
       return;
     }
 
+    if (callbacks.signal?.aborted) return;
     const context = this.buildTemplateContext(request, normalizedCompare);
     const messages = localizeEvaluationResponse(
       TemplateProcessor.processTemplate(template, context), request.responseLocale

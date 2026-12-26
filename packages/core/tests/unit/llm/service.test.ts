@@ -106,6 +106,28 @@ describe('LLMService', () => {
     });
   });
 
+  it('does not dispatch a stream after cancellation during model resolution', async () => {
+    const controller = new AbortController();
+    const config = createMockModelConfig();
+    let finish!: (model: TextModelConfig) => void;
+    const getModel = vi.spyOn(modelManager, 'getModel').mockImplementationOnce(
+      () => new Promise(resolve => { finish = resolve; })
+    );
+    const provider = vi.spyOn(registry.getAdapter('openai'), 'sendMessageStream');
+    const onProviderDispatch = vi.fn();
+    const pending = service.sendMessageStream(mockMessages, config.id, {
+      signal: controller.signal, onProviderDispatch, onToken: vi.fn(), onComplete: vi.fn(), onError: vi.fn(),
+    });
+    controller.abort();
+    finish(config);
+    await pending;
+    expect(getModel).toHaveBeenCalledOnce();
+    expect(provider).not.toHaveBeenCalled();
+    expect(onProviderDispatch).not.toHaveBeenCalled();
+    provider.mockRestore();
+    getModel.mockRestore();
+  });
+
   describe('testConnection', () => {
     it('should allow connection test when model is disabled', async () => {
       const mockConfig = createMockModelConfig();

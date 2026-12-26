@@ -135,6 +135,7 @@ export class LLMService implements ILLMService {
     selection?: RuntimeModelSelection
   ): Promise<void> {
     try {
+      if (callbacks.signal?.aborted) return;
       this.validateMessages(messages);
 
       const snapshot = selection?.configSnapshot;
@@ -156,6 +157,7 @@ export class LLMService implements ILLMService {
       const runtimeConfig = this.prepareRuntimeConfig(chosen?.modelId ? resolveRuntimeTextModel(modelConfig, chosen, this.registry) : modelConfig);
 
       // 使用 Adapter 发送流式消息
+      if (callbacks.signal?.aborted) return;
       try { callbacks.onProviderDispatch?.(); } catch { /* Observation must not affect the request. */ }
       await adapter.sendMessageStream(messages, runtimeConfig, callbacks);
 
@@ -177,6 +179,7 @@ export class LLMService implements ILLMService {
     callbacks: StreamHandlers
   ): Promise<void> {
     try {
+      if (callbacks.signal?.aborted) return;
       this.validateMessages(messages);
 
       const modelConfig = await this.modelManager.getModel(provider);
@@ -192,6 +195,7 @@ export class LLMService implements ILLMService {
       const runtimeConfig = this.prepareRuntimeConfig(modelConfig);
 
       // 使用 Adapter 发送带工具的流式消息
+      if (callbacks.signal?.aborted) return;
       try { callbacks.onProviderDispatch?.(); } catch { /* Observation must not affect the request. */ }
       await adapter.sendMessageStreamWithTools(messages, runtimeConfig, tools, callbacks);
 

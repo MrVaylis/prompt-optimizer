@@ -28,12 +28,14 @@ export class ImageUnderstandingService implements IImageUnderstandingService {
     request: ImageUnderstandingExecutionRequest,
     callbacks: StreamHandlers
   ) {
+    if (callbacks.signal?.aborted) return
     this.validateRequest(request)
 
     const providerId = request.modelConfig.providerMeta.id
     const adapter = this.registry.getAdapter(providerId)
     const runtimeRequest = await this.prepareRuntimeRequest(request)
 
+    if (callbacks.signal?.aborted) return
     try { callbacks.onProviderDispatch?.() } catch { /* Observation must not affect the request. */ }
     await adapter.sendImageUnderstandingStream(runtimeRequest, request.modelConfig, callbacks)
   }

@@ -156,10 +156,12 @@ describe('variable import through the real modal hierarchy', () => {
       ;(wrapper.vm as any).showImportModal()
       await flushPromises()
       const surface = new DOMWrapper(document.body).get('.mobile-variable-importer')
+      expect(surface.get('.n-tabs-tab[data-name="file"]').text()).toBe('Из файла')
+      expect(surface.get('.n-tabs-tab[data-name="text"]').text()).toBe('Из текста')
       await surface.get('.n-tabs-tab[data-name="text"]').trigger('click')
       await flushPromises()
       await surface.get('textarea').setValue('name,value\nimported_project,phone value')
-      const submit = surface.findAll('button').find(button => button.text() === 'Import')!
+      const submit = surface.findAll('button').find(button => button.text() === "Импорт")!
       expect(submit).toBeDefined()
       await submit.trigger('click')
       await flushPromises()

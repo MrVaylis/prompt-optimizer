@@ -17,6 +17,7 @@
     <!-- 导入方式选择 -->
     <NTabs v-model:value="activeMethod" type="segment">
       <NTabPane name="file" :tab="t('variables.importer.fromFile')">
+        <template #tab>{{ t('variables.importer.fromFile') }}</template>
         <NSpace vertical>
           <NUpload
             :file-list="[]"
@@ -61,6 +62,7 @@
         </NSpace>
       </NTabPane>
       <NTabPane name="text" :tab="t('variables.importer.fromText')">
+        <template #tab>{{ t('variables.importer.fromText') }}</template>
         <NSpace vertical>
           <NFormItem :label="t('variables.importer.textFormat')" label-placement="top">
             <NRadioGroup v-model:value="textFormat">

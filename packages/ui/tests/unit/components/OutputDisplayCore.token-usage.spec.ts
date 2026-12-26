@@ -136,7 +136,7 @@ describe('OutputDisplayCore token usage footer', () => {
 
     const footer = wrapper.find('[data-testid="test-output-a-token-usage"]')
     expect(footer.exists()).toBe(true)
-    expect(footer.find('.output-token-usage-pill').text()).toBe('1,250 tokens')
+    expect(footer.find('.output-token-usage-pill').text()).toBe("Токенов: 1,250")
 
     const tooltip = footer.findComponent(ThemedTooltipStub)
     expect(tooltip.exists()).toBe(true)
@@ -148,10 +148,10 @@ describe('OutputDisplayCore token usage footer', () => {
       value: row.find('.output-token-usage-value').text(),
     }))
     expect(rows).toEqual([
-      { label: 'Input', value: '1,200' },
-      { label: 'Cached', value: '300' },
-      { label: 'Output', value: '50' },
-      { label: 'Total', value: '1,250' },
+      { label: "Ввод", value: '1,200' },
+      { label: "В кэше", value: '300' },
+      { label: "Вывод", value: '50' },
+      { label: "Всего", value: '1,250' },
     ])
   })
 
@@ -167,10 +167,10 @@ describe('OutputDisplayCore token usage footer', () => {
 
     const footer = wrapper.find('[data-testid="output-token-usage"]')
     expect(footer.exists()).toBe(true)
-    expect(footer.find('.output-token-usage-pill').text()).toBe('168 tokens')
+    expect(footer.find('.output-token-usage-pill').text()).toBe("Токенов: 168")
 
     const labels = footer.findAll('.output-token-usage-label').map((node) => node.text())
-    expect(labels).toEqual(['Input', 'Output'])
+    expect(labels).toEqual(["Ввод", "Вывод"])
   })
 
   it('falls back to a single available field when total cannot be derived', () => {
@@ -183,7 +183,7 @@ describe('OutputDisplayCore token usage footer', () => {
       },
     })
 
-    expect(wrapper.get('[data-testid="output-token-usage"] .output-token-usage-pill').text()).toBe('Input: 42')
+    expect(wrapper.get('[data-testid="output-token-usage"] .output-token-usage-pill').text()).toBe("Ввод: 42")
   })
 
   it('stays hidden when usage is missing, invalid, streaming, loading, or failed/cancelled', () => {
@@ -256,7 +256,7 @@ describe('OutputDisplayCore token usage footer', () => {
       },
     })
 
-    expect(wrapper.get('[data-testid="output-token-usage"] .output-token-usage-pill').text()).toBe('40 tokens')
+    expect(wrapper.get('[data-testid="output-token-usage"] .output-token-usage-pill').text()).toBe("Токенов: 40")
   })
 
   it('binds token usage to the corresponding result and clears absent counts', async () => {
@@ -306,7 +306,7 @@ describe('OutputDisplayCore token usage footer', () => {
     })
     await flushPromises()
 
-    expect(wrapper.get('[data-testid="col-a-token-usage"] .output-token-usage-pill').text()).toBe('32 tokens')
+    expect(wrapper.get('[data-testid="col-a-token-usage"] .output-token-usage-pill').text()).toBe("Токенов: 32")
     expect(wrapper.find('[data-testid="col-b-token-usage"]').exists()).toBe(false)
     expect(JSON.parse(JSON.stringify(recordA)).tokenUsage.totalTokens).toBe(32)
 

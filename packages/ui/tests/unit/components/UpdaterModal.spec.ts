@@ -176,7 +176,7 @@ describe('UpdaterModal update delivery actions', () => {
     const wrapper = mountUpdaterModal()
 
     const guidance = wrapper.get('[data-testid="macos-manual-update-guidance"]')
-    expect(guidance.text()).toContain('macOS currently requires a manual update')
+    expect(guidance.text()).toContain("Для macOS сейчас требуется ручное обновление")
 
     await wrapper.get('[data-testid="stable-update-primary-action"]').trigger('click')
     await flushPromises()
@@ -232,7 +232,7 @@ describe('UpdaterModal update delivery actions', () => {
     await wrapper.get('[data-testid="stable-update-primary-action"]').trigger('click')
     await flushPromises()
 
-    expect(wrapper.text()).toContain('A manual update is currently required')
+    expect(wrapper.text()).toContain("Сейчас необходимо ручное обновление")
     expect(updater.openVersionReleaseUrl).toHaveBeenCalledWith('stable')
     expect(updater.downloadStableVersion).not.toHaveBeenCalled()
   })

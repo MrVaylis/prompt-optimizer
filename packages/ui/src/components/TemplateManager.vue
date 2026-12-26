@@ -1358,8 +1358,8 @@ const filteredTemplates = computed(() => {
 
 // 获取当前语言的语法指南内容
 const syntaxGuideMarkdown = computed(() => {
-  const lang = i18n.global.locale.value as keyof typeof syntaxGuideContent
-  return syntaxGuideContent[lang] || syntaxGuideContent['ru-RU']
+  const guides = syntaxGuideContent as Record<string, string>
+  return guides[String(i18n.global.locale.value)] || guides['ru-RU'] || guides['en-US']
 })
 
 // 处理内置模板语言变化（仅刷新列表，不隐式修改选择）

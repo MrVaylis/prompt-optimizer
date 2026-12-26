@@ -56,7 +56,7 @@ async function clickButton(text: string) {
 }
 
 async function openAction(name: string, action: string) {
-  await clickButton('Expand All')
+  await clickButton("Развернуть все")
   const button = wrapper.findAll('button').find(button => button.attributes('aria-label')?.endsWith(`: ${name}`))
   expect(button).toBeDefined()
   await button!.trigger('mouseenter')
@@ -100,42 +100,42 @@ async function expectRootRoundTrip(id: string) {
 
 describe('category parent selection', () => {
   it('moves an edited child to the root when the real selector is cleared', async () => {
-    await openAction('Child', 'Edit')
+    await openAction('Child', "Изменить")
     await clearParent()
-    await clickButton('Save')
+    await clickButton("Сохранить")
     await expectRootRoundTrip(childId)
   })
 
   it('adds a root category after clearing the preselected parent', async () => {
-    await openAction('Parent', 'Add Subcategory')
-    await wrapper.get('input[placeholder="Enter category name"]').setValue('New root')
+    await openAction('Parent', "Добавить подкатегорию")
+    await wrapper.get("input[placeholder=\"Введите название категории\"]").setValue('New root')
     await clearParent()
-    await clickButton('Save')
+    await clickButton("Сохранить")
     const added = (await manager.getCategories()).find(category => category.name === 'New root')
     expect(added).toBeDefined()
     await expectRootRoundTrip(added!.id)
   })
 
   it('adds an untouched root category', async () => {
-    await clickButton('Add Root Category')
-    await wrapper.get('input[placeholder="Enter category name"]').setValue('Untouched root')
-    await clickButton('Save')
+    await clickButton("Добавить корневую категорию")
+    await wrapper.get("input[placeholder=\"Введите название категории\"]").setValue('Untouched root')
+    await clickButton("Сохранить")
     const added = (await manager.getCategories()).find(category => category.name === 'Untouched root')
     expect(added).toBeDefined()
     await expectRootRoundTrip(added!.id)
   })
 
   it('preserves an unchanged valid parent when saving', async () => {
-    await openAction('Child', 'Edit')
-    await clickButton('Save')
+    await openAction('Child', "Изменить")
+    await clickButton("Сохранить")
     expect((await manager.getCategories()).find(category => category.id === childId)?.parentId).toBe(parentId)
     expect(wrapper.emitted('category-updated')).toHaveLength(1)
   })
 
   it('keeps the selected parent when adding a subcategory', async () => {
-    await openAction('Parent', 'Add Subcategory')
-    await wrapper.get('input[placeholder="Enter category name"]').setValue('New child')
-    await clickButton('Save')
+    await openAction('Parent', "Добавить подкатегорию")
+    await wrapper.get("input[placeholder=\"Введите название категории\"]").setValue('New child')
+    await clickButton("Сохранить")
     const added = (await manager.getCategories()).find(category => category.name === 'New child')
     expect(added).toMatchObject({ parentId })
     const roots = wrapper.getComponent(NTree).props('data')!
@@ -144,11 +144,11 @@ describe('category parent selection', () => {
 
   it('validates the required category name before saving', async () => {
     const before = await manager.getCategories()
-    await clickButton('Add Root Category')
-    await clickButton('Save')
+    await clickButton("Добавить корневую категорию")
+    await clickButton("Сохранить")
     expect(await manager.getCategories()).toEqual(before)
     expect(wrapper.emitted('category-updated')).toBeUndefined()
-    expect(wrapper.text()).toContain('Please enter category name')
+    expect(wrapper.text()).toContain("Введите название категории")
   })
 
   it('still rejects an imported null parent instead of weakening core validation', async () => {
@@ -159,9 +159,9 @@ describe('category parent selection', () => {
   })
 
   it('does not persist clearing a parent when editing is cancelled', async () => {
-    await openAction('Child', 'Edit')
+    await openAction('Child', "Изменить")
     await clearParent()
-    await clickButton('Cancel')
+    await clickButton("Отмена")
     expect((await manager.getCategories()).find(category => category.id === childId)?.parentId).toBe(parentId)
     expect(wrapper.emitted('category-updated')).toBeUndefined()
   })

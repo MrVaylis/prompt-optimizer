@@ -36,7 +36,7 @@ describe('HistoryDrawer mobile flow', () => {
     await wrapper.get('.mobile-history-open').trigger('click')
     expect(wrapper.emitted('reuse')).toBeUndefined()
     expect(wrapper.get('.mobile-history-body').text()).toBe('poetry latest answer')
-    expect(wrapper.get('.mobile-history-restore').text()).toContain('Variable')
+    expect(wrapper.get('.mobile-history-restore').text()).toContain("Переменная")
 
     await wrapper.get('.test-modal .test-modal select').setValue('poetry-v1')
     expect(wrapper.get('.mobile-history-body').text()).toBe('poetry first answer')
@@ -101,7 +101,7 @@ describe('HistoryDrawer mobile flow', () => {
     const history = chain('desktop')
     const wrapper = mountHistory([history])
     expect(wrapper.find('[data-testid="mobile-history-list"]').exists()).toBe(false)
-    const use = wrapper.findAll('button').find(button => button.text() === 'Use')!
+    const use = wrapper.findAll('button').find(button => button.text() === "Использовать")!
     await use.trigger('click')
     expect(wrapper.emitted('reuse')?.[0]?.[0]).toMatchObject({ chainId: 'desktop', record: history.currentRecord })
     wrapper.unmount()

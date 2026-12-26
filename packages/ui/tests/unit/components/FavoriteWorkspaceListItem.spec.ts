@@ -174,16 +174,16 @@ describe('FavoriteWorkspaceListItem', () => {
 
     await flushPromises()
 
-    expect(wrapper.text()).toContain('1 vars')
-    expect(wrapper.text()).toContain('1 examples')
+    expect(wrapper.text()).toContain("Переменных: 1")
+    expect(wrapper.text()).toContain("Примеров: 1")
   })
 
   it('keeps quick actions from selecting the card', async () => {
     const wrapper = mountComponent()
 
     await flushPromises()
-    await wrapper.find('[title="Use now"]').trigger('click')
-    await wrapper.find('[title="Copy content"]').trigger('click')
+    await wrapper.find("[title=\"Использовать\"]").trigger('click')
+    await wrapper.find("[title=\"Скопировать содержимое\"]").trigger('click')
     await wrapper.trigger('keydown', { key: 'Enter' })
 
     expect(wrapper.emitted('use')).toHaveLength(1)

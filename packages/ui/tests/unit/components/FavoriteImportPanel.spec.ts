@@ -145,9 +145,9 @@ describe('FavoriteImportPanel', () => {
   it('describes HTML and PNG shares as part of the same file upload entry', () => {
     const wrapper = mountPanel({}, false)
 
-    expect(wrapper.text()).toContain('Same upload entry supports')
-    expect(wrapper.text()).toContain('share .html/.htm')
-    expect(wrapper.text()).toContain('original .png')
+    expect(wrapper.text()).toContain("Поддерживаемые форматы:")
+    expect(wrapper.text()).toContain("файлы обмена .html/.htm")
+    expect(wrapper.text()).toContain("исходные .png")
   })
 
   it('keeps a pasted draft and overwrite choice across compact layouts and submits only on explicit import', async () => {
@@ -192,7 +192,7 @@ describe('FavoriteImportPanel', () => {
     expect(favoriteManager.importFavorites).toHaveBeenCalledWith(payload, {
       mergeStrategy: 'skip',
     })
-    expect(toastMock.success).toHaveBeenCalledWith(expect.stringContaining('Import completed'))
+    expect(toastMock.success).toHaveBeenCalledWith(expect.stringContaining("Импорт завершён"))
     expect(wrapper.emitted('imported')).toHaveLength(1)
   })
 

@@ -83,7 +83,7 @@ describe('VariableImporter CSV', () => {
   it('refuses a file with an unclosed quote instead of dropping the rows after it', async () => {
     const { imported, error } = await importText('name,value\nfirst,"no end\nsecond,kept')
     expect(imported).toBeUndefined()
-    expect(error).toBe('File parse failed')
+    expect(error).toBe("Не удалось разобрать файл")
   })
 
   it.each(['foo bar', '1st', '{{tone}}', '__proto__'])('refuses the invalid name %s', async (name) => {

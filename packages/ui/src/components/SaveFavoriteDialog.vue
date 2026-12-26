@@ -11,7 +11,7 @@
     <FavoritePanelShell surface="dialog" mode="save-target">
       <template #toolbar>
         <NSpace vertical :size="10">
-          <NButtonGroup size="small">
+          <NButtonGroup key="save-mode" size="small">
             <NButton
               size="small"
               :type="targetMode === 'create' ? 'primary' : 'default'"
@@ -30,6 +30,7 @@
             </NButton>
           </NButtonGroup>
           <NSelect
+            key="favorite-target"
             v-if="targetMode === 'update'"
             v-model:value="selectedFavoriteId"
             :options="favoriteOptions"
@@ -38,6 +39,7 @@
             filterable
           />
           <NAlert
+            key="missing-target"
             v-if="targetMode === 'update' && !selectedFavorite"
             type="warning"
             :show-icon="false"

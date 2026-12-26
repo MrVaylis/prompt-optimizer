@@ -711,8 +711,8 @@ describe('FavoriteManager', () => {
     setViewportWidth(1400)
     const { wrapper } = await mountComponent([])
 
-    expect(wrapper.text()).toContain('No favorites yet')
-    expect(wrapper.text()).not.toContain('Optimize')
+    expect(wrapper.text()).toContain("В избранном пока ничего нет")
+    expect(wrapper.text()).not.toContain("Оптимизировать")
     expect(wrapper.find('[data-testid="favorites-manager-import"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="favorites-manager-add"]').exists()).toBe(true)
   })

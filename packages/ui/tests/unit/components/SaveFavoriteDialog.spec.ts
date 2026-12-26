@@ -184,7 +184,7 @@ describe('SaveFavoriteDialog', () => {
     expect(wrapper.find('.n-select').exists()).toBe(false)
     expect(editor(wrapper).attributes('data-mode')).toBe('save')
 
-    await buttonByText(wrapper, 'Update existing').trigger('click')
+    await buttonByText(wrapper, "Обновить существующую").trigger('click')
     await flushPromises()
 
     expect(wrapper.find('.n-alert').exists()).toBe(true)
@@ -207,7 +207,7 @@ describe('SaveFavoriteDialog', () => {
       },
     })
 
-    await buttonByText(wrapper, 'Create new').trigger('click')
+    await buttonByText(wrapper, "Создать новую").trigger('click')
     await flushPromises()
 
     expect(wrapper.find('.n-select').exists()).toBe(false)

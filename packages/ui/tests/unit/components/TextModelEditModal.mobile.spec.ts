@@ -336,7 +336,7 @@ describe('text model editor real modal header', () => {
       expect(card?.classList.contains('text-model-editor--compact')).toBe(true)
       const back = card?.querySelector<HTMLButtonElement>('.n-card-header .mobile-text-model-heading button')
       expect(back).not.toBeNull()
-      expect(back?.getAttribute('aria-label')).toBe('Close')
+      expect(back?.getAttribute('aria-label')).toBe("Закрыть")
       expect(card?.querySelector('.n-card-header .n-base-close')).toBeNull()
       expect(card?.querySelector('.mobile-text-model-heading')?.textContent).toContain('Existing model')
       compact.value = false

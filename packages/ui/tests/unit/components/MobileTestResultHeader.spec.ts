@@ -19,7 +19,7 @@ describe('mobile comparison result header', () => {
       const preview = wrapper.getComponent(TestSourcePreview)
       expect(preview.props('show')).toBe(true)
       expect(preview.props('content')).toBe(variant.promptContent)
-      expect(preview.props('title')).toContain('B · Prompt used for this answer')
+      expect(preview.props('title')).toContain("B · Промпт, по которому получен ответ")
       expect(preview.props('editable')).toBe(false)
       preview.vm.$emit('update:show', false)
       await wrapper.vm.$nextTick()
@@ -38,7 +38,7 @@ describe('mobile comparison result header', () => {
       expect(wrapper.get('[data-testid="mobile-result-run-b"]').attributes('disabled')).toBeDefined()
       await wrapper.setProps({ variant: { ...variant, promptContent: '', hasPromptSnapshot: false } })
       expect(wrapper.get('.mobile-result-prompt').attributes('disabled')).toBeDefined()
-      expect(wrapper.getComponent(TestSourcePreview).props('title')).toContain('Current prompt reference')
+      expect(wrapper.getComponent(TestSourcePreview).props('title')).toContain("Текущий источник промпта")
     } finally { wrapper.unmount() }
   })
 })

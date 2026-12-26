@@ -135,12 +135,12 @@ describe('shared model selection surface', () => {
     expect(wrapper.find('.text-model-selector__kind').exists()).toBe(false)
     await wrapper.setProps({ showModelTypes: true })
     expect(wrapper.find('.text-model-selector__kind').exists()).toBe(false)
-    expect(wrapper.find('button').attributes('aria-label')).toContain('Image generation')
+    expect(wrapper.find('button').attributes('aria-label')).toContain("Генерация изображений")
     await wrapper.find('button').trigger('click')
     await flushPromises()
-    expect(Array.from(document.querySelectorAll('.text-model-menu__kind')).map(element => element.textContent)).toEqual(['Text generation', 'Image generation'])
+    expect(Array.from(document.querySelectorAll('.text-model-menu__kind')).map(element => element.textContent)).toEqual(["Генерация текста", "Генерация изображений"])
     const search = document.querySelector('.text-model-menu input') as HTMLInputElement
-    search.value = 'Text generation'
+    search.value = "Генерация текста"
     search.dispatchEvent(new Event('input', { bubbles: true }))
     await flushPromises()
     expect(document.querySelectorAll('[data-config-id]')).toHaveLength(1)
@@ -148,7 +148,7 @@ describe('shared model selection surface', () => {
     expect(wrapper.emitted('update:modelValue')).toEqual([['text-model']])
     expect(wrapper.emitted('config')).toBeUndefined()
     await wrapper.setProps({ modelValue: 'text-model' })
-    expect(wrapper.find('button').attributes('aria-label')).toContain('Text generation')
+    expect(wrapper.find('button').attributes('aria-label')).toContain("Генерация текста")
   })
 
   it('keeps image selection local, retains the supplied capability filter, and opens the exact shared configuration separately', async () => {

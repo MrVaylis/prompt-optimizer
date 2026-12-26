@@ -355,7 +355,7 @@ describe('TemporaryVariablesPanel', () => {
 
     expect(dialogWarningSpy).toHaveBeenCalledTimes(1)
     const opts = dialogWarningSpy.mock.calls[0]?.[0]
-    expect(String(opts?.content)).toContain('temporary variables')
+    expect(String(opts?.content)).toContain("временные переменные")
     expect(String(opts?.content)).toContain('1') // includes count
     expect(fixture.handleClearAllVariables).not.toHaveBeenCalled()
 
@@ -381,8 +381,8 @@ describe('TemporaryVariablesPanel', () => {
       },
     })
 
-    expect(wrapper.text()).toContain('No variables detected')
-    expect(wrapper.text()).not.toContain('0 temporary variables')
+    expect(wrapper.text()).toContain("Переменные не найдены")
+    expect(wrapper.text()).not.toContain("Временных переменных: 0")
   })
 
   it('行内“更多”选择删除会调用 handleDeleteVariable', async () => {
@@ -415,7 +415,7 @@ describe('TemporaryVariablesPanel', () => {
     })
 
     expect(wrapper.find('[data-testid="ncard"]').exists()).toBe(false)
-    expect(wrapper.text()).not.toContain('No variables detected')
+    expect(wrapper.text()).not.toContain("Переменные не найдены")
     await wrapper.get('.compact-empty-variables button').trigger('click')
     expect(fixture.manager.showAddVariableDialog.value).toBe(true)
 
@@ -435,7 +435,7 @@ describe('TemporaryVariablesPanel', () => {
 
     // Desktop keeps the original direct action, with no duplicate menu item.
     expect(wrapper.find('button[data-key="generate-values"]').exists()).toBe(false)
-    const desktopGenerate = wrapper.findAll('button').find(button => button.text() === 'Smart Fill Variable Values')
+    const desktopGenerate = wrapper.findAll('button').find(button => button.text() === "Заполнить переменные с помощью ИИ")
     expect(desktopGenerate).toBeTruthy()
     await desktopGenerate!.trigger('click')
     expect(wrapper.emitted('generate-values')).toHaveLength(1)

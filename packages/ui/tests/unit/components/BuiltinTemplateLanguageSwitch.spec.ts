@@ -14,6 +14,7 @@ afterEach(() => vi.restoreAllMocks())
 
 async function setup() {
   const preferenceService = new PreferenceService(new MemoryStorageProvider())
+  await preferenceService.set(UI_SETTINGS_KEYS.BUILTIN_TEMPLATE_LANGUAGE, 'zh-CN')
   const change = vi.fn(async (language: string) => {
     await preferenceService.set(UI_SETTINGS_KEYS.BUILTIN_TEMPLATE_LANGUAGE, language)
   })

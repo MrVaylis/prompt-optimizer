@@ -98,7 +98,7 @@ describe('FunctionModelManager default evaluation model', () => {
     expect(manager.resolveEvaluationModelKey('test-model')).toBe('gemini')
     const evaluationSelect = wrapper.findAllComponents(TextModelSelector)[0]
     expect(evaluationSelect.props('modelValue')).toBe('')
-    expect(evaluationSelect.text()).toContain('Default: use global optimization model')
+    expect(evaluationSelect.text()).toContain("По умолчанию: общая модель оптимизации")
     wrapper.unmount()
 
     resetFunctionModelManagerSingleton()

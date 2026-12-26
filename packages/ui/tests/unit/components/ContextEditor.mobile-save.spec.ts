@@ -47,7 +47,7 @@ async function mountEditor(compact = true) {
 }
 
 function save(editor: Awaited<ReturnType<typeof mountEditor>>) {
-  const button = editor.findAll('button').find(item => /保存|Save|common.save/.test(item.text()))
+  const button = editor.findAll('button').find(item => /保存|Сохранить|Save|common.save/.test(item.text()))
   expect(button).toBeDefined()
   return button!.trigger('click')
 }

@@ -80,7 +80,7 @@ describe('TemplateManager mobile flow', () => {
     await nextTick()
     expect((wrapper.get('.mobile-template-message textarea').element as HTMLTextAreaElement).value).toBe('Unsaved mobile copy')
     confirm.mockResolvedValueOnce(false)
-    const cancel = () => wrapper.findAll('.template-editor-modal footer button').find(button => button.text() === 'Cancel')!
+    const cancel = () => wrapper.findAll('.template-editor-modal footer button').find(button => button.text() === "Отмена")!
     await cancel().trigger('click')
     await flushPromises()
     expect(wrapper.find('[data-testid="mobile-template-editor"]').exists()).toBe(true)
@@ -96,7 +96,7 @@ describe('TemplateManager mobile flow', () => {
     await wrapper.get('.mobile-template-message textarea').setValue('Retained on failure')
     let rejectSave!: (error: Error) => void
     manager.saveTemplate.mockImplementationOnce(() => new Promise((_resolve, reject) => { rejectSave = reject }))
-    const save = wrapper.findAll('.template-editor-modal footer button').find(button => button.text() === 'Add')!
+    const save = wrapper.findAll('.template-editor-modal footer button').find(button => button.text() === "Добавить")!
     await save.trigger('click')
     await save.trigger('click')
     expect(manager.saveTemplate).toHaveBeenCalledTimes(1)
@@ -116,7 +116,7 @@ describe('TemplateManager mobile flow', () => {
     await wrapper.get('.mobile-template-message textarea').setValue('Keep this draft')
     let resolveConfirmation!: (confirmed: boolean) => void
     confirm.mockImplementationOnce(() => new Promise<boolean>(resolve => { resolveConfirmation = resolve }))
-    const cancel = () => wrapper.findAll('.template-editor-modal footer button').find(button => button.text() === 'Cancel')!
+    const cancel = () => wrapper.findAll('.template-editor-modal footer button').find(button => button.text() === "Отмена")!
     await cancel().trigger('click')
     await cancel().trigger('click')
     await cancel().trigger('click')
@@ -136,7 +136,7 @@ describe('TemplateManager mobile flow', () => {
     await wrapper.get('.mobile-template-message textarea').setValue('Old draft')
     let resolveConfirmation!: (confirmed: boolean) => void
     confirm.mockImplementationOnce(() => new Promise<boolean>(resolve => { resolveConfirmation = resolve }))
-    const cancel = () => wrapper.findAll('.template-editor-modal footer button').find(button => button.text() === 'Cancel')!
+    const cancel = () => wrapper.findAll('.template-editor-modal footer button').find(button => button.text() === "Отмена")!
     await cancel().trigger('click')
 
     // Model a new edit session arriving while the old asynchronous dialog settles.
@@ -147,7 +147,7 @@ describe('TemplateManager mobile flow', () => {
     resolveConfirmation(true)
     await flushPromises()
     expect((wrapper.get('.mobile-template-message textarea').element as HTMLTextAreaElement).value).toBe('New draft must survive')
-    expect(wrapper.findAll('input').some(input => (input.element as HTMLInputElement).value === 'Second template - Copy')).toBe(true)
+    expect(wrapper.findAll('input').some(input => (input.element as HTMLInputElement).value === "Second template (копия)")).toBe(true)
     await cancel().trigger('click')
     await flushPromises()
     expect(confirm).toHaveBeenCalledTimes(2)

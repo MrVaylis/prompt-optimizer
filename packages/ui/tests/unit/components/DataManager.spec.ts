@@ -332,7 +332,7 @@ describe('DataManager storage breakdown', () => {
     expect(state.remoteListState).toBe('idle')
     expect(wrapper.find('[data-testid="remote-list-status"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="manage-cloud-connection"]').exists()).toBe(false)
-    expect(wrapper.get('[data-testid="connect-cloud-account"]').text()).toBe('Authorize connection')
+    expect(wrapper.get('[data-testid="connect-cloud-account"]').text()).toBe("Авторизовать подключение")
     expect(wrapper.find('[data-testid="remote-backup-create"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="remote-backup-refresh"]').exists()).toBe(false)
     state.remoteSettings.provider = {
@@ -355,12 +355,12 @@ describe('DataManager storage breakdown', () => {
     expect(wrapper.get('[data-testid="remote-list-status"]').text()).toContain('offline')
     expect(wrapper.get('[data-testid="remote-backup-refresh"]').attributes('disabled')).toBeUndefined()
     expect(wrapper.get('[data-testid="remote-list-status"]').text()).not.toContain(
-      'No remote backups',
+      "Облачных копий нет",
     )
     await state.refreshRemoteBackups()
     await flushPromises()
     expect(state.remoteListState).toBe('success')
-    expect(wrapper.get('[data-testid="remote-list-status"]').text()).toContain('No remote backups')
+    expect(wrapper.get('[data-testid="remote-list-status"]').text()).toContain("Облачных копий нет")
     wrapper.unmount()
   })
 
@@ -372,7 +372,7 @@ describe('DataManager storage breakdown', () => {
     const wrapper = mountComponent()
     await flushPromises()
     expect(wrapper.get('[data-testid="remote-list-status"]').text()).toContain(
-      'Backups were found, but their metadata could not be read.',
+      "Копии найдены, но прочитать их метаданные не удалось.",
     )
     wrapper.unmount()
   })
@@ -815,29 +815,35 @@ describe('DataManager storage breakdown', () => {
 
     const modal = wrapper.find('.n-modal')
     const text = wrapper.text()
-    expect(modal.attributes('style')).toContain('width: calc(100vw - 32px);')
-    expect(modal.attributes('style')).toContain('max-width: 960px;')
-    expect(modal.attributes('style')).toContain('max-height: 90vh;')
+    // Compare CSSOM-normalized properties rather than serialized shorthand order.
+    const expectedStyle = document.createElement('div').style
+    expectedStyle.width = 'calc(100vw - 32px)'
+    expectedStyle.maxWidth = '960px'
+    expectedStyle.maxHeight = '90vh'
+    const actualStyle = (modal.element as HTMLElement).style
+    expect(actualStyle.width).toBe(expectedStyle.width)
+    expect(actualStyle.maxWidth).toBe(expectedStyle.maxWidth)
+    expect(actualStyle.maxHeight).toBe(expectedStyle.maxHeight)
     expect(wrapper.findAll('.storage-stat-card')).toHaveLength(4)
     expect(wrapper.get('[data-testid="device-storage-total"]').attributes('aria-label')).toContain(
-      'used',
+      "Занято",
     )
-    expect(text).toContain('Authorize connection')
-    expect(text).not.toContain('Detect')
-    expect(text).toContain('App Main Data (Estimated)')
-    expect(text).toContain('Session/Result Image Cache')
-    expect(text).toContain('Favorite Images')
-    expect(text).toContain('saved workspace drafts and test results')
-    expect(text).not.toContain('current workspace sessions are not included')
-    expect(text).toContain('2 images')
-    expect(text).toContain('1 images')
+    expect(text).toContain("Авторизовать подключение")
+    expect(text).not.toContain("Определить")
+    expect(text).toContain("Основные данные приложения (приблизительно)")
+    expect(text).toContain("Кеш изображений сеансов и результатов")
+    expect(text).toContain("Изображения в избранном")
+    expect(text).toContain('сохранённые черновики и результаты проверок')
+    expect(text).not.toContain('текущие сеансы рабочего пространства не включаются')
+    expect(text).toContain('Изображений: 2')
+    expect(text).toContain('Изображений: 1')
     expect(text).not.toContain('上下文集合')
     expect(text).not.toContain('导出上下文集合')
     expect(text).not.toContain('导入上下文集合')
-    expect(text).not.toContain('Backup Data')
-    expect(text).not.toContain('Data directory')
-    expect(text).not.toContain('Backup folder')
-    expect(text).not.toContain('Scheduled backup')
+    expect(text).not.toContain("Данные резервных копий")
+    expect(text).not.toContain("Каталог данных")
+    expect(text).not.toContain("Папка резервных копий")
+    expect(text).not.toContain("Резервное копирование по расписанию")
   })
 
   it('shows desktop backup and storage directory actions in electron', async () => {
@@ -864,12 +870,12 @@ describe('DataManager storage breakdown', () => {
     await flushPromises()
 
     const text = wrapper.text()
-    expect(text).toContain('Backup Data')
-    expect(text).not.toContain('Google Drive is not supported on Desktop yet')
-    expect(text).not.toContain('Authorize connection')
+    expect(text).toContain("Данные резервных копий")
+    expect(text).not.toContain("Настольное приложение пока не поддерживает Google Диск")
+    expect(text).not.toContain("Авторизовать подключение")
     expect(text).toContain('C:/PromptOptimizer/data')
-    expect(text).toContain('Open directory')
-    expect(text).toContain('Refresh')
+    expect(text).toContain("Открыть каталог")
+    expect(text).toContain("Обновить")
   })
 
   it('shows local usage immediately and keeps all three areas together without extra reads', async () => {
@@ -878,7 +884,7 @@ describe('DataManager storage breakdown', () => {
     await flushPromises()
     const state = (wrapper.vm as any).$?.setupState.controller
     expect(wrapper.get('[data-testid="device-storage-total"]').attributes('aria-label')).toContain(
-      'used',
+      "Занято",
     )
     expect(wrapper.get('[data-testid="local-files-panel"]').isVisible()).toBe(true)
     expect(wrapper.get('[data-testid="cloud-backups-panel"]').isVisible()).toBe(true)
@@ -920,18 +926,18 @@ describe('DataManager storage breakdown', () => {
     await wrapper.get('[data-testid="connect-cloud-account"]').trigger('click')
     await flushPromises()
 
-    expect(wrapper.get('[data-testid="manage-cloud-connection"]').text()).toBe('Connection settings')
+    expect(wrapper.get('[data-testid="manage-cloud-connection"]').text()).toBe("Настройки подключения")
     expect(wrapper.get('[data-testid="remote-backup-create"]').isVisible()).toBe(true)
     expect(wrapper.get('[data-testid="remote-backup-refresh"]').isVisible()).toBe(true)
     await wrapper.get('[data-testid="manage-cloud-connection"]').trigger('click')
     expect(wrapper.get('[data-testid="data-storage-panel"]').isVisible()).toBe(true)
-    expect(wrapper.get('[data-testid="remote-google-authorize"]').text()).toBe('Authorized')
+    expect(wrapper.get('[data-testid="remote-google-authorize"]').text()).toBe("Доступ предоставлен")
     expect(remoteSnapshotMocks.listRemoteSnapshotBackups).toHaveBeenCalledTimes(1)
     wrapper.unmount()
     const reloaded = mountComponent()
     await flushPromises()
     await reloaded.get('[data-testid="manage-cloud-connection"]').trigger('click')
-    expect(reloaded.get('[data-testid="remote-google-authorize"]').text()).toBe('Authorized')
+    expect(reloaded.get('[data-testid="remote-google-authorize"]').text()).toBe("Доступ предоставлен")
     expect(remoteSnapshotMocks.listRemoteSnapshotBackups).toHaveBeenCalledTimes(2)
     expect((window as any).google.accounts.oauth2.initTokenClient).toHaveBeenCalledTimes(1)
     reloaded.unmount()
@@ -954,10 +960,10 @@ describe('DataManager storage breakdown', () => {
     localStorage.setItem(key, expired)
     await state.refreshRemoteBackups()
     expect(state.remoteListState).toBe('error')
-    expect(state.remoteListPlaceholder).not.toBe('No remote backups')
+    expect(state.remoteListPlaceholder).not.toBe("Облачных копий нет")
     await flushPromises()
-    expect(wrapper.get('[data-testid="remote-list-status"]').text()).toContain('Reauthorize')
-    expect(wrapper.get('[data-testid="connect-cloud-account"]').text()).toBe('Reauthorize')
+    expect(wrapper.get('[data-testid="remote-list-status"]').text()).toContain('Авторизуйтесь заново')
+    expect(wrapper.get('[data-testid="connect-cloud-account"]').text()).toBe("Авторизоваться заново")
     expect(wrapper.find('[data-testid="remote-backup-create"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="remote-backup-refresh"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="remote-maintenance"]').exists()).toBe(false)
@@ -1016,11 +1022,11 @@ describe('DataManager storage breakdown', () => {
     const panel = wrapper.get('[data-testid="data-storage-panel"]')
     expect(panel.isVisible()).toBe(true)
     expect(wrapper.get('[data-testid="manage-cloud-connection"]').text()).toBe(
-      'Connection settings',
+      "Настройки подключения",
     )
-    expect(panel.text()).not.toContain('Google Drive is recommended for Web')
+    expect(panel.text()).not.toContain("Для веб-версии рекомендуем Google Диск")
     expect(panel.findAll('input')).toHaveLength(4)
-    expect(panel.text()).not.toContain('Use path-style S3 URLs')
+    expect(panel.text()).not.toContain("Использовать URL S3 с именем бакета в пути")
     expect(wrapper.find('[data-testid="remote-backup-create"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="remote-backup-refresh"]').exists()).toBe(false)
     expect(panel.find('[data-testid="remote-maintenance"]').exists()).toBe(false)
@@ -1033,7 +1039,7 @@ describe('DataManager storage breakdown', () => {
     await flushPromises()
     const state = (wrapper.vm as any).$?.setupState.controller
     expect(wrapper.get('[data-testid="manage-cloud-connection"]').text()).toBe(
-      'Connection settings',
+      "Настройки подключения",
     )
     state.openConnectionSettings()
     await flushPromises()
@@ -1165,7 +1171,7 @@ describe('DataManager storage breakdown', () => {
 
       const refreshButton = wrapper
         .findAll('button')
-        .find((button) => button.text().includes('Refresh Remote Backup List'))
+        .find((button) => button.text().includes("Обновить список облачных копий"))
       expect(refreshButton).toBeTruthy()
       await refreshButton!.trigger('click')
       await flushPromises()
@@ -1173,7 +1179,7 @@ describe('DataManager storage breakdown', () => {
       // The mocked list is the sole connection check; no synthetic write/delete probe.
       expect(fetchMock).not.toHaveBeenCalled()
       expect(remoteSnapshotMocks.listRemoteSnapshotBackups).toHaveBeenCalledTimes(2)
-      expect(wrapper.text()).toContain('This backup provider is connected')
+      expect(wrapper.text()).toContain("Хранилище подключено")
     } finally {
       globalThis.fetch = originalFetch
     }
@@ -1259,7 +1265,7 @@ describe('DataManager storage breakdown', () => {
 
     const restoreButton = wrapper
       .findAll('button')
-      .find((button) => button.text().includes('Confirm restore'))
+      .find((button) => button.text().includes("Подтвердить восстановление"))
     expect(restoreButton).toBeTruthy()
     await restoreButton!.trigger('click')
     await flushPromises()
@@ -1329,12 +1335,12 @@ describe('DataManager storage breakdown', () => {
 
     const restoreButton = wrapper
       .findAll('button')
-      .find((button) => button.text().includes('Confirm restore'))
+      .find((button) => button.text().includes("Подтвердить восстановление"))
     expect(restoreButton).toBeTruthy()
     await restoreButton!.trigger('click')
     await flushPromises()
 
-    expect(wrapper.text()).toContain('missing image resources')
+    expect(wrapper.text()).toContain('При создании копии не удалось найти изображения: 2')
     expect(remoteSnapshotMocks.restoreRemoteSnapshotBackup).toHaveBeenCalledWith(
       expect.objectContaining({
         snapshotId: 'snap-partial',
@@ -1402,10 +1408,10 @@ describe('DataManager storage breakdown', () => {
     }
 
     const buttons = [
-      remoteActionButton('Create cloud backup'),
-      remoteActionButton('Refresh Remote Backup List'),
-      remoteActionButton('Clean Unreferenced Images'),
-      remoteActionButton('Confirm restore'),
+      remoteActionButton("Создать облачную копию"),
+      remoteActionButton("Обновить список облачных копий"),
+      remoteActionButton("Удалить неиспользуемые изображения"),
+      remoteActionButton("Подтвердить восстановление"),
     ]
     expect(buttons.every((button) => (button.element as HTMLButtonElement).disabled)).toBe(false)
 
@@ -1626,7 +1632,7 @@ describe('DataManager storage breakdown', () => {
     const wrapper = mountComponent(services)
     await flushPromises()
     expect(wrapper.get('[data-testid="device-storage-total"]').text()).toBe(
-      'Storage usage unavailable',
+      "Не удалось определить занятый объём",
     )
     services.imageStorageService.getStorageStats.mockResolvedValue({
       count: 1,
@@ -1637,7 +1643,7 @@ describe('DataManager storage breakdown', () => {
     await wrapper.get('[data-testid="storage-refresh"]').trigger('click')
     await flushPromises()
     expect(wrapper.get('[data-testid="device-storage-total"]').text()).toBe('2 KB')
-    expect(wrapper.text()).toContain('Some items could not be read')
+    expect(wrapper.text()).toContain("Часть данных не удалось прочитать")
     wrapper.unmount()
   })
   it('browses a record without starting restore and lets explicit restore be cancelled', async () => {

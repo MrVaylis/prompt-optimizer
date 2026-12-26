@@ -33,17 +33,17 @@ describe('provider connection help', () => {
       await wrapper.get('button').trigger('click')
       expect(copyText).toHaveBeenLastCalledWith(expected)
     }
-    expect(wrapper.text()).toContain('creates a new gateway key')
-    expect(wrapper.text()).toContain('does not require enabling LAN sharing')
+    expect(wrapper.text()).toContain("создаёт новый ключ шлюза")
+    expect(wrapper.text()).toContain("доступ из локальной сети не требуется")
     wrapper.unmount()
   })
 
   it('explains Ollama key and origin configuration without a key-creation command', () => {
     const wrapper = render('ollama')
     expect(wrapper.get('details').attributes('open')).toBeUndefined()
-    expect(wrapper.text()).toContain('leave it blank')
+    expect(wrapper.text()).toContain("оставьте поле пустым")
     expect(wrapper.text()).toContain('OLLAMA_ORIGINS')
-    expect(wrapper.text()).toContain('restart Ollama')
+    expect(wrapper.text()).toContain("перезапустите Ollama")
     expect(wrapper.find('pre').exists()).toBe(false)
     expect(wrapper.get('a').attributes('href')).toContain('docs.ollama.com/faq')
     wrapper.unmount()

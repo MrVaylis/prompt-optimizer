@@ -240,19 +240,19 @@ async function clearWorkspaceContent(page: Page, mode: ClearableWorkspaceMode) {
   await page.getByTestId(`${mode}-workspace-utility-menu`).click()
 
   const clearOption = page.locator('.n-dropdown-option').filter({
-    hasText: /清理内容|Clear Content|清理內容/i,
+    hasText: /清理内容|Clear Content|清理內容|Очистить содержимое/i,
   })
   await expect(clearOption).toBeVisible({ timeout: 10000 })
   await clearOption.click()
 
   const dialog = page.locator('.n-dialog').filter({
-    hasText: /清理内容|Clear Content|清理內容/i,
+    hasText: /清理内容|Clear Content|清理內容|Очистить содержимое/i,
   }).last()
   await expect(dialog).toBeVisible({ timeout: 10000 })
-  await expect(dialog).toContainText(/提示词、派生结果、测试结果、临时变量|prompts, derived results, test (results|outputs), temporary variables/i)
-  await expect(dialog).toContainText(/模型、模板、布局选择|model, template, (and )?layout selections/i)
+  await expect(dialog).toContainText(/提示词、派生结果、测试结果、临时变量|prompts, derived results, test (results|outputs), temporary variables|промпты, производные результаты, результаты тестов, временные переменные/i)
+  await expect(dialog).toContainText(/模型、模板、布局选择|model, template, (and )?layout selections|выбранные модели, шаблоны и настройки компоновки/i)
 
-  await dialog.getByRole('button', { name: /确认|Confirm|確定/i }).click()
+  await dialog.getByRole('button', { name: /确认|Confirm|確定|Подтвердить/i }).click()
   await expect(dialog).toBeHidden({ timeout: 10000 })
 }
 

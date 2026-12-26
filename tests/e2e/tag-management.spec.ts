@@ -32,7 +32,7 @@ test.describe('标签管理完整流程', () => {
     }
 
     // 3. 尝试点击所有关闭按钮
-    const closeButtons = page.locator('[aria-label="close"], .n-base-close, button:has-text("关闭"), button:has-text("关闭")');
+    const closeButtons = page.locator('[aria-label="close"], .n-base-close, button:has-text("关闭"), button:has-text("Закрыть")');
     const buttonCount = await closeButtons.count();
     for (let i = 0; i < Math.min(buttonCount, 3); i++) { // 最多尝试关闭3个对话框
       try {
@@ -55,12 +55,12 @@ test.describe('标签管理完整流程', () => {
     await waitForModalClose(page);
 
     // 1. 打开收藏管理器
-    const favoriteButton = page.getByRole('button', { name: /收藏|favorite/i }).first();
+    const favoriteButton = page.getByRole('button', { name: /收藏|favorite|избранное/i }).first();
     await expect(favoriteButton).toBeVisible();
     await favoriteButton.click();
     await page.waitForTimeout(500);
 
-    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites/i }).first();
+    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites|Избранное/i }).first();
     await expect(managerDialog).toBeVisible();
 
     // 2. 打开更多菜单
@@ -78,7 +78,7 @@ test.describe('标签管理完整流程', () => {
     // 4. 返回标签管理器对话框
     const tagDialog = page
       .locator('[role="dialog"]')
-      .filter({ hasText: /标签管理|Tag Manager|Tag Management/i })
+      .filter({ hasText: /标签管理|Tag Manager|Tag Management|Управление тегами/i })
       .last();
     await expect(tagDialog).toBeVisible();
     return tagDialog;
@@ -89,19 +89,19 @@ test.describe('标签管理完整流程', () => {
     await page.waitForSelector('.n-modal-mask', { state: 'hidden', timeout: 2000 }).catch(() => {});
 
     // 先创建一个带标签的收藏
-    const favoriteButton = page.getByRole('button', { name: /收藏|favorite/i }).first();
+    const favoriteButton = page.getByRole('button', { name: /收藏|favorite|избранное/i }).first();
     await expect(favoriteButton).toBeVisible();
     await favoriteButton.click();
-    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites/i }).first();
+    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites|Избранное/i }).first();
     await expect(managerDialog).toBeVisible();
 
     // 创建收藏并添加标签
-    const addButton = managerDialog.getByRole('button', { name: /添加|创建|新建|add|create/i }).first();
+    const addButton = managerDialog.getByRole('button', { name: /添加|创建|新建|add|create|добавить|создать/i }).first();
     await addButton.click();
     await page.waitForTimeout(500);
 
     const createDialog = page.locator('[role="dialog"]').last();
-    const titleInput = createDialog.getByPlaceholder(/标题|title/i);
+    const titleInput = createDialog.getByPlaceholder(/标题|title|название/i);
     if (await titleInput.count() > 0) {
       await titleInput.fill('标签重命名测试收藏');
 
@@ -111,7 +111,7 @@ test.describe('标签管理完整流程', () => {
       }
 
       // 添加标签
-      const tagInput = createDialog.getByPlaceholder(/标签|tag/i);
+      const tagInput = createDialog.getByPlaceholder(/标签|tag|тег/i);
       if (await tagInput.count() > 0) {
         await tagInput.fill('旧标签名');
         await tagInput.press('Enter');
@@ -119,7 +119,7 @@ test.describe('标签管理完整流程', () => {
       }
 
       // 保存收藏
-      const saveButton = createDialog.getByRole('button', { name: /保存|save|确定|ok/i });
+      const saveButton = createDialog.getByRole('button', { name: /保存|save|确定|ok|сохранить|подтвердить/i });
       if (await saveButton.count() > 0) {
         await saveButton.click();
         await page.waitForTimeout(1000);
@@ -141,7 +141,7 @@ test.describe('标签管理完整流程', () => {
     }
 
     // 查找重命名按钮（可能是编辑按钮或重命名按钮）
-    const renameButton = tagRow.locator('button').filter({ hasText: /重命名|编辑|rename|edit/i }).first();
+    const renameButton = tagRow.locator('button').filter({ hasText: /重命名|编辑|rename|edit|переименовать|изменить|редактировать/i }).first();
     if (await renameButton.count() > 0) {
       await renameButton.click();
       await page.waitForTimeout(300);
@@ -154,7 +154,7 @@ test.describe('标签管理完整流程', () => {
         await newNameInput.fill('新标签名');
 
         // 确认重命名
-        const confirmButton = renameDialog.getByRole('button', { name: /确定|确认|ok|confirm/i });
+        const confirmButton = renameDialog.getByRole('button', { name: /确定|确认|ok|confirm|подтвердить/i });
         if (await confirmButton.count() > 0) {
           await confirmButton.click();
           await page.waitForTimeout(500);
@@ -177,7 +177,7 @@ test.describe('标签管理完整流程', () => {
     }
 
     // 先添加一个新标签（如果有添加功能）
-    const addTagButton = tagDialog.getByRole('button', { name: /添加|新建|add|create/i });
+    const addTagButton = tagDialog.getByRole('button', { name: /添加|新建|add|create|добавить|создать/i });
     if (await addTagButton.count() > 0) {
       await addTagButton.click();
       await page.waitForTimeout(300);
@@ -187,7 +187,7 @@ test.describe('标签管理完整流程', () => {
       if (await tagNameInput.count() > 0) {
         await tagNameInput.fill('待删除标签');
 
-        const confirmButton = addDialog.getByRole('button', { name: /确定|ok/i });
+        const confirmButton = addDialog.getByRole('button', { name: /确定|ok|подтвердить/i });
         if (await confirmButton.count() > 0) {
           await confirmButton.click();
           await page.waitForTimeout(500);
@@ -199,13 +199,13 @@ test.describe('标签管理完整流程', () => {
     const tagRow = tagDialog.locator('tr').filter({ hasText: '待删除标签' });
     if (await tagRow.count() > 0) {
       // 查找删除按钮
-      const deleteButton = tagRow.locator('button').filter({ hasText: /删除|delete/i }).first();
+      const deleteButton = tagRow.locator('button').filter({ hasText: /删除|delete|удалить/i }).first();
       if (await deleteButton.count() > 0) {
         await deleteButton.click();
         await page.waitForTimeout(300);
 
         // 确认删除
-        const confirmButton = page.getByRole('button', { name: /确定|确认|ok|confirm/i }).last();
+        const confirmButton = page.getByRole('button', { name: /确定|确认|ok|confirm|подтвердить/i }).last();
         if (await confirmButton.count() > 0) {
           await confirmButton.click();
           await page.waitForTimeout(500);
@@ -235,7 +235,7 @@ test.describe('标签管理完整流程', () => {
     const tagDialog = await openTagManager(page);
 
     // 查找搜索框
-    const searchInput = tagDialog.getByPlaceholder(/搜索|search|过滤|filter/i);
+    const searchInput = tagDialog.getByPlaceholder(/搜索|search|过滤|filter|поиск|фильтр/i);
     if (await searchInput.count() > 0) {
       // 输入搜索关键词
       await searchInput.fill('测试');

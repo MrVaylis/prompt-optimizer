@@ -19,7 +19,7 @@ test.describe('Model configuration smoke', () => {
 
     const connectionName = page.getByTestId('text-model-name')
     await expect(connectionName).toBeVisible()
-    await page.getByRole('button', { name: /^(取消|Cancel)$/i }).click()
+    await page.getByRole('button', { name: /^(取消|Cancel|Отмена)$/i }).click()
     await expect(connectionName).toBeHidden()
 
     const tabs = page.getByTestId('model-manager-tabs')

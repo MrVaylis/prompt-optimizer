@@ -119,7 +119,7 @@ async function importFavoriteShareFile(
   await expect(importPanel).toBeVisible({ timeout: 10000 })
   await importPanel.locator('input[type="file"]').first().setInputFiles(filePath)
   await expect(importPanel).toContainText(filePath.split(/[\\/]/).pop() || '')
-  await importPanel.getByRole('button', { name: /导入|Import/i }).click()
+  await importPanel.getByRole('button', { name: /导入|Import|Импортировать|Импорт/i }).click()
   await waitForFavoriteSaved(page)
 }
 

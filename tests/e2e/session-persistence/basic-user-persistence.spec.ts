@@ -19,7 +19,7 @@ test.describe('Basic User - Session Persistence', () => {
     await page.waitForTimeout(2000) // 等待数据加载
 
     // 2. 找到优化模型下拉框并记录初始值
-    const modelLabel = page.getByText(/优化模型|Optimization Model/i).first()
+    const modelLabel = page.getByText(/优化模型|Optimization Model|Модель оптимизации/i).first()
     await expect(modelLabel).toBeVisible({ timeout: 15000 })
 
     const container = modelLabel.locator('xpath=ancestor::*[.//div[contains(@class,"n-base-selection")]][1]')
@@ -89,7 +89,7 @@ test.describe('Basic User - Session Persistence', () => {
     await page.waitForTimeout(2000)
 
     // 2. 找到模板下拉框并记录初始值
-    const templateLabel = page.getByText(/优化模板|優化範本|优化提示词模板|Optimization Template/i).first()
+    const templateLabel = page.getByText(/优化模板|優化範本|优化提示词模板|Optimization Template|Шаблон оптимизации/i).first()
     await expect(templateLabel).toBeVisible({ timeout: 15000 })
 
     const container = templateLabel.locator('xpath=ancestor::*[.//div[contains(@class,"n-base-selection")]][1]')

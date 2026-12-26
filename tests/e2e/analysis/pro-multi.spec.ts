@@ -46,7 +46,7 @@ async function triggerPromptPanelAnalyze(page: Page): Promise<void> {
 }
 
 async function expectPromptAnalysisStarted(page: Page): Promise<void> {
-  const dialog = page.getByRole('dialog', { name: '提示词质量分析' })
+  const dialog = page.getByRole('dialog', { name: 'Анализ качества промпта' })
   const badge = page.locator('[data-testid="score-badge-prompt-only"], [data-testid="score-badge-prompt-iterate"]').first()
 
   try {

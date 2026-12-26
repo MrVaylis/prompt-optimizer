@@ -21,7 +21,7 @@ async function openData(page: Page) {
   }
   await expect(page.getByTestId('device-storage-total')).toHaveAttribute(
     'aria-label',
-    /已用约|About/,
+    /已用约|About|Занято около/,
   )
   await expect(page.getByTestId('device-storage-total')).toBeInViewport()
 }
@@ -68,7 +68,7 @@ test('downloads a local backup and restores its favorite and image only after co
   const download = await downloadPromise
   const file = testInfo.outputPath('local.po-backup.zip')
   await download.saveAs(file)
-  await expect(page.getByTestId('local-backup-result')).toContainText(/下载|download/)
+  await expect(page.getByTestId('local-backup-result')).toContainText(/下载|download|скачать/i)
 
   const targetContext = await browser.newContext({ baseURL })
   try {
@@ -190,7 +190,7 @@ test('shows device usage first and retains drafts on narrow screens and after re
   await page.locator('.theme-toggle').click()
   await page
     .locator('.n-dropdown-option')
-    .filter({ hasText: /^(Dark|夜间)$/ })
+    .filter({ hasText: /^(Dark|夜间|Тёмная)$/ })
     .click()
   await openData(page)
   await page.screenshot({ path: testInfo.outputPath('desktop-dark.png') })
@@ -232,9 +232,9 @@ test('creates and browses a cloud backup in place, restoring only after the expl
     await openData(page)
     await expect(page.getByTestId('data-storage-panel')).toBeVisible()
     await page.getByTestId('data-storage-panel').locator('input').first().fill(dav.endpoint)
-    await page.getByRole('button', { name: /保存并连接|Save and Connect/ }).click()
+    await page.getByRole('button', { name: /保存并连接|Save and Connect|Сохранить и подключиться/ }).click()
     await expect(page.getByTestId('remote-list-status')).toContainText(
-      /暂无远程备份|No remote backups/,
+      /暂无远程备份|No remote backups|Облачных копий нет/,
     )
     expect(dav.requests.every((request) => request.method === 'PROPFIND')).toBe(true)
     await expect(page.getByTestId('data-storage-panel')).toBeHidden()

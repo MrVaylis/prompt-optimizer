@@ -12,18 +12,18 @@ test.describe('标签自动完成功能', () => {
 
   test('标签自动完成建议能够正常显示', async ({ page }) => {
     // 1. 打开收藏管理器
-    const favoriteButton = page.getByRole('button', { name: /收藏|favorite/i });
+    const favoriteButton = page.getByRole('button', { name: /收藏|favorite|избранное/i });
     if (await favoriteButton.count() === 0) {
       test.skip();
       return;
     }
     await favoriteButton.first().click();
 
-    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites/i }).first();
+    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites|Избранное/i }).first();
     await expect(managerDialog).toBeVisible();
 
     // 2. 点击添加收藏按钮
-    const addButton = managerDialog.getByRole('button', { name: /添加|创建|新建|add|create/i }).first();
+    const addButton = managerDialog.getByRole('button', { name: /添加|创建|新建|add|create|добавить|создать/i }).first();
     await addButton.click();
     await page.waitForTimeout(500);
 
@@ -32,7 +32,7 @@ test.describe('标签自动完成功能', () => {
     await expect(editDialog).toBeVisible();
 
     // 4. 查找标签输入框
-    const tagInput = editDialog.getByPlaceholder(/标签|tag/i);
+    const tagInput = editDialog.getByPlaceholder(/标签|tag|тег/i);
 
     if (await tagInput.count() > 0) {
       // 5. 输入部分标签文本
@@ -60,18 +60,18 @@ test.describe('标签自动完成功能', () => {
 
   test('可以通过手动输入添加标签', async ({ page }) => {
     // 1. 打开收藏管理器
-    const favoriteButton = page.getByRole('button', { name: /收藏|favorite/i });
+    const favoriteButton = page.getByRole('button', { name: /收藏|favorite|избранное/i });
     if (await favoriteButton.count() === 0) {
       test.skip();
       return;
     }
     await favoriteButton.first().click();
 
-    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites/i }).first();
+    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites|Избранное/i }).first();
     await expect(managerDialog).toBeVisible();
 
     // 2. 点击添加收藏按钮
-    const addButton = managerDialog.getByRole('button', { name: /添加|创建|新建|add|create/i }).first();
+    const addButton = managerDialog.getByRole('button', { name: /添加|创建|新建|add|create|добавить|создать/i }).first();
     await addButton.click();
     await page.waitForTimeout(500);
 
@@ -79,7 +79,7 @@ test.describe('标签自动完成功能', () => {
     const editDialog = page.locator('[role="dialog"]').last();
 
     // 4. 查找标签输入框
-    const tagInput = editDialog.getByPlaceholder(/标签|tag/i);
+    const tagInput = editDialog.getByPlaceholder(/标签|tag|тег/i);
 
     if (await tagInput.count() > 0) {
       // 5. 输入标签文本
@@ -105,18 +105,18 @@ test.describe('标签自动完成功能', () => {
 
   test('可以删除已添加的标签', async ({ page }) => {
     // 1. 打开收藏管理器
-    const favoriteButton = page.getByRole('button', { name: /收藏|favorite/i });
+    const favoriteButton = page.getByRole('button', { name: /收藏|favorite|избранное/i });
     if (await favoriteButton.count() === 0) {
       test.skip();
       return;
     }
     await favoriteButton.first().click();
 
-    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites/i }).first();
+    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites|Избранное/i }).first();
     await expect(managerDialog).toBeVisible();
 
     // 2. 点击添加收藏按钮
-    const addButton = managerDialog.getByRole('button', { name: /添加|创建|新建|add|create/i }).first();
+    const addButton = managerDialog.getByRole('button', { name: /添加|创建|新建|add|create|добавить|создать/i }).first();
     await addButton.click();
     await page.waitForTimeout(500);
 
@@ -124,7 +124,7 @@ test.describe('标签自动完成功能', () => {
     const editDialog = page.locator('[role="dialog"]').last();
 
     // 4. 查找标签输入框并添加标签
-    const tagInput = editDialog.getByPlaceholder(/标签|tag/i);
+    const tagInput = editDialog.getByPlaceholder(/标签|tag|тег/i);
 
     if (await tagInput.count() > 0) {
       // 5. 添加一个标签
@@ -155,18 +155,18 @@ test.describe('标签自动完成功能', () => {
 
   test('标签输入框支持多个标签添加', async ({ page }) => {
     // 1. 打开收藏管理器
-    const favoriteButton = page.getByRole('button', { name: /收藏|favorite/i });
+    const favoriteButton = page.getByRole('button', { name: /收藏|favorite|избранное/i });
     if (await favoriteButton.count() === 0) {
       test.skip();
       return;
     }
     await favoriteButton.first().click();
 
-    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites/i }).first();
+    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites|Избранное/i }).first();
     await expect(managerDialog).toBeVisible();
 
     // 2. 点击添加收藏按钮
-    const addButton = managerDialog.getByRole('button', { name: /添加|创建|新建|add|create/i }).first();
+    const addButton = managerDialog.getByRole('button', { name: /添加|创建|新建|add|create|добавить|создать/i }).first();
     await addButton.click();
     await page.waitForTimeout(500);
 
@@ -174,7 +174,7 @@ test.describe('标签自动完成功能', () => {
     const editDialog = page.locator('[role="dialog"]').last();
 
     // 4. 查找标签输入框
-    const tagInput = editDialog.getByPlaceholder(/标签|tag/i);
+    const tagInput = editDialog.getByPlaceholder(/标签|tag|тег/i);
 
     if (await tagInput.count() > 0) {
       // 5. 连续添加多个标签
@@ -210,22 +210,22 @@ test.describe('标签自动完成建议', () => {
     // 注意：这个测试需要数据库中已经有一些标签
     // 如果是全新安装，可能不会有建议
 
-    const favoriteButton = page.getByRole('button', { name: /收藏|favorite/i });
+    const favoriteButton = page.getByRole('button', { name: /收藏|favorite|избранное/i });
     if (await favoriteButton.count() === 0) {
       test.skip();
       return;
     }
     await favoriteButton.first().click();
 
-    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites/i }).first();
+    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites|Избранное/i }).first();
     await expect(managerDialog).toBeVisible();
 
-    const addButton = managerDialog.getByRole('button', { name: /添加|创建|新建|add|create/i }).first();
+    const addButton = managerDialog.getByRole('button', { name: /添加|创建|新建|add|create|добавить|создать/i }).first();
     await addButton.click();
     await page.waitForTimeout(500);
 
     const editDialog = page.locator('[role="dialog"]').last();
-    const tagInput = editDialog.getByPlaceholder(/标签|tag/i);
+    const tagInput = editDialog.getByPlaceholder(/标签|tag|тег/i);
 
     if (await tagInput.count() > 0) {
       // 先添加一个标签到系统中

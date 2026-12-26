@@ -33,7 +33,7 @@ test.describe('Pro Variable - Session Persistence', () => {
   test('切换优化模型后刷新页面，选择应该保留', async ({ page }) => {
     await gotoMode(page, '/#/pro/variable')
 
-    const select = await getSelectByLabel(page, /优化模型|Optimization Model/i)
+    const select = await getSelectByLabel(page, /优化模型|Optimization Model|Модель оптимизации/i)
     await select.click()
 
     const optionLocator = page.locator('.n-base-select-option')
@@ -54,7 +54,7 @@ test.describe('Pro Variable - Session Persistence', () => {
     await page.waitForLoadState('networkidle')
     await page.waitForTimeout(1500)
 
-    const selectAfter = await getSelectByLabel(page, /优化模型|Optimization Model/i)
+    const selectAfter = await getSelectByLabel(page, /优化模型|Optimization Model|Модель оптимизации/i)
     await expect
       .poll(async () => normalizeText(await selectAfter.textContent()), { timeout: 20000 })
       .toBe(target)
@@ -63,7 +63,7 @@ test.describe('Pro Variable - Session Persistence', () => {
   test('切换模板后刷新页面，选择应该保留', async ({ page }) => {
     await gotoMode(page, '/#/pro/variable')
 
-    const select = await getSelectByLabel(page, /优化模板|優化範本|优化提示词模板|Optimization Template/i)
+    const select = await getSelectByLabel(page, /优化模板|優化範本|优化提示词模板|Optimization Template|Шаблон оптимизации/i)
     await select.click()
 
     const optionLocator = page.locator('.n-base-select-option')
@@ -84,7 +84,7 @@ test.describe('Pro Variable - Session Persistence', () => {
     await page.waitForLoadState('networkidle')
     await page.waitForTimeout(1500)
 
-    const selectAfter = await getSelectByLabel(page, /优化模板|優化範本|优化提示词模板|Optimization Template/i)
+    const selectAfter = await getSelectByLabel(page, /优化模板|優化範本|优化提示词模板|Optimization Template|Шаблон оптимизации/i)
     await expect
       .poll(async () => normalizeText(await selectAfter.textContent()), { timeout: 20000 })
       .toBe(target)

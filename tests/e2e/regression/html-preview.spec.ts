@@ -129,7 +129,7 @@ test('runs HTML, CSS, scripts, canvas and external data with parent/storage isol
   })
   await seedOutput(page, `Here is the page:\n\n\`\`\`html\n${html}\n\`\`\``)
   const output = page.locator('.variant-result-card .output-display-core').first()
-  await expect(output.getByTestId('output-view-preview')).toHaveText(/^(Preview|预览|預覽)$/)
+  await expect(output.getByTestId('output-view-preview')).toHaveText(/^(Preview|预览|預覽|Предпросмотр)$/)
   await expect(output.getByTestId('output-view-html')).toHaveCount(0)
   await expect(page.getByTestId('html-preview-frame')).toHaveCount(1)
   await expect(output.locator('.markdown-content > p').first()).toHaveText('Here is the page:')
@@ -167,7 +167,7 @@ test('runs HTML, CSS, scripts, canvas and external data with parent/storage isol
 test('moves the preview into fullscreen and destroys it when output changes', async ({ page }) => {
   await seedOutput(page, html)
   const output = page.locator('.variant-result-card .output-display-core').first()
-  await output.getByRole('button', { name: /^(Expand|展开|展開)$/ }).click()
+  await output.getByRole('button', { name: /^(Expand|展开|展開|Развернуть|Развернуть весь текст)$/ }).click()
   const fullscreen = page.getByTestId('output-fullscreen')
   await expect(fullscreen.getByTestId('html-preview-frame')).toBeVisible()
   await expect(output.getByTestId('html-preview-frame')).toHaveCount(0)
@@ -190,7 +190,7 @@ test('uses the same preview entry in the mobile view menu', async ({ page }) => 
   await page.getByTestId('workspace-region-test').click()
   const output = page.locator('.variant-result-card .output-display-core').first()
   await output.getByTestId('output-view-menu').click()
-  await page.locator('.n-dropdown-option').filter({ hasText: /^(Preview|预览|預覽)$/ }).click()
+  await page.locator('.n-dropdown-option').filter({ hasText: /^(Preview|预览|預覽|Предпросмотр)$/ }).click()
   const preview = output.frameLocator('[data-testid="html-preview-frame"]').frameLocator('iframe')
   await expect(preview.locator('h1')).toBeVisible()
   await preview.locator('#counter').click()
@@ -199,7 +199,7 @@ test('uses the same preview entry in the mobile view menu', async ({ page }) => 
   expect(box?.width).toBeLessThanOrEqual(360)
   expect(box?.height).toBeGreaterThan(250)
   const outputBox = (await output.boundingBox())!
-  const expandBox = (await output.getByRole('button', { name: /^(Expand|展开|展開)$/ }).boundingBox())!
+  const expandBox = (await output.getByRole('button', { name: /^(Expand|展开|展開|Развернуть|Развернуть весь текст)$/ }).boundingBox())!
   expect(expandBox.x + expandBox.width).toBeLessThanOrEqual(outputBox.x + outputBox.width + 1)
   await expect(output.locator('.html-preview-toolbar')).toHaveCount(0)
   await page.screenshot({ path: test.info().outputPath('html-preview-mobile.png'), fullPage: true })

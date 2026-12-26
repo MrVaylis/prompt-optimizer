@@ -3,11 +3,11 @@ import { startBackupWebDav } from './helpers/backup-webdav'
 
 test.use({ actionTimeout: 15_000, navigationTimeout: 30_000 })
 const tokenPrefix = 'prompt-optimizer:google-drive-token:'
-const empty = /暂无远程备份|No remote backups/
+const empty = /暂无远程备份|No remote backups|Облачных копий нет/
 
 async function openData(page: Page, openSettings = true) {
   await page
-    .getByRole('button', { name: /数据管理|Data Manager/ })
+    .getByRole('button', { name: /数据管理|Data Manager|Управление данными/ })
     .first()
     .click()
   if (openSettings) {
@@ -105,7 +105,7 @@ test('mock Google authorization survives reload and another tab; failures never 
     await refreshList(page)
     await expect(page.getByTestId('remote-settings-status')).not.toHaveText(empty)
     await expect(page.getByTestId('remote-settings-status')).toContainText(
-      /失败|Failed|重新授权|Reauthorize/,
+      /失败|Failed|重新授权|Reauthorize|Не удалось|Авторизоваться заново/,
     )
     if (status === 403)
       await expect(page.getByTestId('remote-settings-status')).toContainText('quota-details-test')
@@ -175,7 +175,7 @@ test('WebDAV connects and refreshes a missing backup directory without creating 
     await openData(page)
     await expect(page.getByTestId('remote-settings-status')).toHaveText(empty)
     expect(dav.requests.map((request) => request.method)).toEqual(['PROPFIND', 'PROPFIND'])
-    await page.getByRole('button', { name: /保存并连接|Save and Connect/ }).click()
+    await page.getByRole('button', { name: /保存并连接|Save and Connect|Сохранить и подключиться/ }).click()
     await expect(page.getByTestId('data-storage-panel')).toBeHidden()
     await expect(page.getByTestId('remote-list-status')).toHaveText(empty)
     await refreshList(page)

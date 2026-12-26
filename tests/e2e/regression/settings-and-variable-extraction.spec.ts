@@ -31,7 +31,7 @@ for (const compact of [true, false]) {
       await page.evaluate(async () => {
         const store = (document.querySelector('#app') as any).__vue_app__.config.globalProperties.$pinia._s.get('globalSettings')
         store.updateThemeId('light')
-        store.updatePreferredLanguage('en-US')
+        store.updatePreferredLanguage('ru-RU')
         store.updateBuiltinTemplateLanguage('en-US')
         await store.saveGlobalSettings()
       })
@@ -63,10 +63,10 @@ for (const compact of [true, false]) {
       await expect.poll(() => page.evaluate(() => {
         const store = (document.querySelector('#app') as any)?.__vue_app__?.config.globalProperties.$pinia?._s.get('globalSettings')
         return store && [store.state.selectedThemeId, store.state.preferredLanguage, store.state.builtinTemplateLanguage]
-      })).toEqual(['light', 'en-US', 'en-US'])
+      })).toEqual(['light', 'ru-RU', 'en-US'])
       // Check the rendered language too: restoring only the Pinia snapshot
       // misses bootstrap consumers that still read the compatibility key.
-      await expect(page.getByTestId('basic-user-optimize-button')).toHaveText('Optimize')
+      await expect(page.getByTestId('basic-user-optimize-button')).toHaveText('Оптимизировать')
       const buttonBounds = await page.getByTestId('basic-user-optimize-button').evaluate(button => {
         const outer = button.getBoundingClientRect()
         const range = document.createRange()
@@ -104,14 +104,14 @@ for (const compact of [true, false]) {
           ] }
         }
       })
-      const extract = page.getByRole('button', { name: /Auto Extract Variables|自动提取变量/ })
+      const extract = page.getByRole('button', { name: /Auto Extract Variables|自动提取变量|Извлечь переменные автоматически/ })
       await extract.click()
-      const dialog = page.getByRole('dialog').filter({ hasText: /Auto Extraction Results|自动提取结果/ })
+      const dialog = page.getByRole('dialog').filter({ hasText: /Auto Extraction Results|自动提取结果|Результаты автоматического извлечения/ })
       await expect(dialog).toBeVisible()
       const box = await dialog.boundingBox()
       expect(box!.x).toBeGreaterThanOrEqual(0)
       expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width + 1)
-      await dialog.getByRole('button', { name: /^(Cancel|取消)$/ }).click()
+      await dialog.getByRole('button', { name: /^(Cancel|取消|Отмена)$/ }).click()
       await expect(dialog).toBeHidden()
       await extract.click()
       await expect(dialog).toBeVisible()
@@ -120,7 +120,7 @@ for (const compact of [true, false]) {
       await duration.uncheck()
       await expect(duration).not.toBeChecked()
       await page.screenshot({ path: testInfo.outputPath('extraction-selection.png'), animations: 'disabled' })
-      await dialog.getByRole('button', { name: /Batch Create|批量创建/ }).click()
+      await dialog.getByRole('button', { name: /Batch Create|批量创建|Создать выбранные/ }).click()
       await expect(dialog).toBeHidden()
       const state = await page.evaluate(() => {
         const session = (document.querySelector('#app') as any).__vue_app__.config.globalProperties.$pinia._s.get('proVariableSession')

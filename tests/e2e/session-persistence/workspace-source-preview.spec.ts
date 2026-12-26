@@ -102,7 +102,7 @@ for (const [mode, route, storeId] of workspaces) {
     // Image modes already fold the original when restoring an optimized result.
     // Fold the other modes so editing A must expand the original input.
     const originalSection = workspace.locator('.optimize-original-scroll')
-    const collapse = originalSection.getByRole('button', { name: /^(Collapse|收起)$/i })
+    const collapse = originalSection.getByRole('button', { name: /^(Collapse|收起|Свернуть)$/i })
     if (await collapse.isVisible()) await collapse.click()
     const originalInput = mode === 'pro-multi'
       ? page.getByTestId('pro-multi-message-card-0')
@@ -112,7 +112,7 @@ for (const [mode, route, storeId] of workspaces) {
     let modal = await openSource(page, 'A')
     await expectReadableThroughLastLine(modal, 'ORIGINAL')
     if (mode === 'pro-multi') await expect(modal).toContainText('Keep this surrounding user message.')
-    await modal.getByRole('button', { name: /Go to edit|前往编辑/i }).click()
+    await modal.getByRole('button', { name: /Go to edit|前往编辑|Перейти в редактор/i }).click()
     await expect(modal).toBeHidden()
     await expect(originalInput).toBeVisible()
     await expectSectionAtTop(workspace, 'original')
@@ -120,7 +120,7 @@ for (const [mode, route, storeId] of workspaces) {
     modal = await openSource(page, 'B')
     await expectReadableThroughLastLine(modal, 'WORKSPACE')
     if (mode === 'pro-multi') await expect(modal).toContainText('Keep this surrounding user message.')
-    await modal.getByRole('button', { name: /Go to edit|前往编辑/i }).click()
+    await modal.getByRole('button', { name: /Go to edit|前往编辑|Перейти в редактор/i }).click()
     await expect(modal).toBeHidden()
     await expectSectionAtTop(workspace, 'workspace')
 
@@ -129,11 +129,11 @@ for (const [mode, route, storeId] of workspaces) {
     const toggle = page.getByTestId('test-config-toggle')
     if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click()
     await page.getByTestId(`${mode}-test-original-version-select`).click()
-    await page.locator('.n-base-select-option:visible').filter({ hasText: /Previous|上一版/i }).click()
+    await page.locator('.n-base-select-option:visible').filter({ hasText: /Previous|上一版|Предыдущая версия/i }).click()
     modal = await openSource(page, 'A')
     await expectReadableThroughLastLine(modal, 'ORIGINAL')
-    await expect(modal.getByRole('button', { name: /Go to edit|前往编辑/i })).toHaveCount(0)
-    await modal.locator('.n-card__footer').getByRole('button', { name: /^(Close|关闭)$/i }).click()
+    await expect(modal.getByRole('button', { name: /Go to edit|前往编辑|Перейти в редактор/i })).toHaveCount(0)
+    await modal.locator('.n-card__footer').getByRole('button', { name: /^(Close|关闭|Закрыть)$/i }).click()
 
     await page.setViewportSize({ width: 1440, height: 900 })
     await expect(workspace.locator('.split-divider')).toBeVisible()
@@ -143,15 +143,15 @@ for (const [mode, route, storeId] of workspaces) {
     await expect(preview).toBeVisible()
     await expect(preview).toContainText('Workspace source opening line.')
     await expect(page.getByTestId('test-source-preview')).toBeHidden()
-    await preview.getByRole('button', { name: /View full prompt|查看全文/i }).click()
+    await preview.getByRole('button', { name: /View full prompt|查看全文|Показать промпт целиком/i }).click()
     modal = page.getByTestId('test-source-preview')
     await expectReadableThroughLastLine(modal, 'WORKSPACE')
-    await modal.locator('.n-card__footer').getByRole('button', { name: /^(Close|关闭)$/i }).click()
+    await modal.locator('.n-card__footer').getByRole('button', { name: /^(Close|关闭|Закрыть)$/i }).click()
 
     // Clicking the same source name opens selection rather than a preview.
     await sourceSelects.first().click()
     await expect(preview).toBeHidden()
-    await page.locator('.n-base-select-option:visible').filter({ hasText: /^(Original|原始提示词)/i }).click()
+    await page.locator('.n-base-select-option:visible').filter({ hasText: /^(Original|原始提示词|Исходный промпт|Оригинал)/i }).click()
     await sourceSelects.first().hover()
     await expect(preview).toBeVisible()
     await expect(preview).toContainText('Original source opening line.')
@@ -168,7 +168,7 @@ for (const [mode, route, storeId] of workspaces) {
       } else store.updatePrompt('Short original prompt.')
     }, storeId)
     await expect(preview).toContainText('Short original prompt.')
-    await expect(preview.getByRole('button', { name: /View full prompt|查看全文/i })).toHaveCount(0)
+    await expect(preview.getByRole('button', { name: /View full prompt|查看全文|Показать промпт целиком/i })).toHaveCount(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   })
 }
@@ -193,7 +193,7 @@ test('quick source selection cannot reopen a hover preview over the full prompt 
   const toggle = page.getByTestId('test-config-toggle')
   if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click()
   await page.getByTestId('basic-system-test-original-version-select').click()
-  const option = page.locator('.n-base-select-option:visible').filter({ hasText: /Previous|上一版/i })
+  const option = page.locator('.n-base-select-option:visible').filter({ hasText: /Previous|上一版|Предыдущая версия/i })
   await expect(option).toBeVisible()
   const box = (await option.boundingBox())!
   const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
@@ -201,7 +201,7 @@ test('quick source selection cannot reopen a hover preview over the full prompt 
   // Check the actual hit target; waiting for animation stability can mask the race.
   const hit = await page.evaluate(({ x, y }) =>
     document.elementFromPoint(x, y)?.closest('.n-base-select-option')?.textContent, point)
-  expect(hit).toMatch(/Previous|上一版/i)
+  expect(hit).toMatch(/Previous|上一版|Предыдущая версия/i)
   await page.mouse.click(point.x, point.y)
 
   // The panel is already open. Going straight to A keeps the pending hover alive.
@@ -211,6 +211,6 @@ test('quick source selection cannot reopen a hover preview over the full prompt 
   // Let the 400ms callback expire while the user reads the full prompt.
   await page.waitForTimeout(600)
   await expect(page.getByTestId('test-source-hover-preview')).toBeHidden()
-  await modal.locator('.n-card__footer').getByRole('button', { name: /^(Close|关闭)$/i }).click()
+  await modal.locator('.n-card__footer').getByRole('button', { name: /^(Close|关闭|Закрыть)$/i }).click()
   await expect(modal).toBeHidden()
 })

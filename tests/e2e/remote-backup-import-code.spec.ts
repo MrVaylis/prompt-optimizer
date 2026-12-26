@@ -16,7 +16,7 @@ async function openDataManager(page: Page) {
     await page.getByTestId('compact-menu-data').click()
   } else {
     await page
-      .getByRole('button', { name: /数据管理|Data Manager/, exact: false })
+      .getByRole('button', { name: /数据管理|Data Manager|Управление данными/, exact: false })
       .first()
       .click()
   }

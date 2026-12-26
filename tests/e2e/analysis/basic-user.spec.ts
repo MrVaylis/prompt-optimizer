@@ -45,7 +45,7 @@ import {
 
 const MODE = 'basic-user' as const
 const STALE_COMPARE_MESSAGE =
-  /测试或工作区已变更，建议重新对比。|The test setup or workspace has changed\. Re-run the comparison if needed\./i
+  /测试或工作区已变更，建议重新对比。|The test setup or workspace has changed\. Re-run the comparison if needed\.|Настройки проверки или рабочая область изменились\. При необходимости повторите сравнение\./i
 
 test.describe('Basic User - 提示词分析', () => {
   test('分析提示词并显示评估结果', async ({ page }) => {

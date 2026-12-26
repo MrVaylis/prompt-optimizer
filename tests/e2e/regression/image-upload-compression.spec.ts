@@ -7,7 +7,7 @@ test.describe('image upload compression', () => {
     await page.goto('/#/image/image2image')
     await expect(page.locator('.loading-container')).toHaveCount(0, { timeout: 15_000 })
 
-    await expect(page.getByText(/Supports PNG\/JPEG up to 50MB/)).toBeVisible()
+    await expect(page.getByText(/Поддерживаются PNG и JPEG до 50 МБ/)).toBeVisible()
 
     const fixture = readFileSync(resolve(
       process.cwd(),
@@ -27,7 +27,7 @@ test.describe('image upload compression', () => {
         buffer: oversizedImage,
       })
 
-    await expect(page.getByText(/Image prepared for model compatibility:/)).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByText(/Изображение подготовлено для совместимости с моделью:/)).toBeVisible({ timeout: 30_000 })
     await expect(page.getByTestId('image-image2image-input-preview')).toBeVisible({ timeout: 30_000 })
 
     const storedImage = await page.evaluate(() => {
@@ -67,8 +67,8 @@ test.describe('image upload compression', () => {
         buffer: Buffer.from(highResolutionPng, 'base64'),
       })
 
-    await expect(page.getByText('Confirm image processing')).toBeVisible()
-    await page.getByRole('button', { name: 'Cancel' }).click()
+    await expect(page.getByText('Подтвердите обработку изображений')).toBeVisible()
+    await page.getByRole('button', { name: 'Отмена' }).click()
     await expect(page.getByTestId('image-image2image-input-preview')).toHaveCount(0)
 
     const storedBase64Length = await page.evaluate(() => {
@@ -102,8 +102,8 @@ test.describe('image upload compression', () => {
         buffer: Buffer.from(highResolutionPng, 'base64'),
       })
 
-    await expect(page.getByText('Confirm image processing')).toBeVisible()
-    await page.getByRole('button', { name: 'Process and continue' }).click()
+    await expect(page.getByText('Подтвердите обработку изображений')).toBeVisible()
+    await page.getByRole('button', { name: 'Обработать и продолжить' }).click()
     await expect(page.getByTestId('image-image2image-input-preview')).toBeVisible({ timeout: 30_000 })
 
     const storedImage = await page.evaluate(() => {

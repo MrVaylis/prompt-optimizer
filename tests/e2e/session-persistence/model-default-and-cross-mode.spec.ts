@@ -8,8 +8,8 @@ type ModeCase = {
   workspaceMode: string
 }
 
-const LABEL_OPTIMIZATION_MODEL = /优化模型|Optimization Model/i
-const LABEL_TEXT_MODEL = /Text Model|文本模型/i
+const LABEL_OPTIMIZATION_MODEL = /优化模型|Optimization Model|Модель оптимизации/i
+const LABEL_TEXT_MODEL = /Text Model|文本模型|Текстовая модель/i
 
 const MODE_CASES: ModeCase[] = [
   {

@@ -22,7 +22,7 @@ async function addTemporaryVariable(
   name: string,
   value: string,
 ): Promise<void> {
-  await page.getByRole('button', { name: /Add Variable|添加变量/ }).click()
+  await page.getByRole('button', { name: /Add Variable|添加变量|Добавить переменную/ }).click()
 
   const dialog = page.locator('.n-dialog:visible').last()
   await expect(dialog).toBeVisible({ timeout: 15000 })
@@ -30,7 +30,7 @@ async function addTemporaryVariable(
   const textboxes = dialog.getByRole('textbox')
   await textboxes.nth(0).fill(name)
   await textboxes.nth(1).fill(value)
-  await dialog.getByRole('button', { name: /Confirm|确定/ }).click()
+  await dialog.getByRole('button', { name: /Confirm|确定|Подтвердить/ }).click()
 
   await expect(dialog).toBeHidden({ timeout: 15000 })
 }

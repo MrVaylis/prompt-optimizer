@@ -209,18 +209,18 @@ test.describe('收藏管理基础功能', () => {
   test('能够打开收藏管理器', async ({ page }) => {
     // 查找并点击收藏管理按钮
     // 根据实际UI调整选择器
-    const favoriteButton = page.getByRole('button', { name: /收藏|favorite/i });
+    const favoriteButton = page.getByRole('button', { name: /收藏|favorite|избранное/i });
 
     if (await favoriteButton.count() > 0) {
       await favoriteButton.first().click();
 
       // 等待收藏管理器对话框出现
-      const dialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|favorite/i });
+      const dialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|favorite|избранное/i });
       await expect(dialog).toBeVisible({ timeout: 5000 });
 
       // 验证对话框标题
       const dialogTitle = dialog.locator('h1, h2, .n-card-header__main');
-      await expect(dialogTitle).toContainText(/收藏|Favorites/i);
+      await expect(dialogTitle).toContainText(/收藏|Favorites|Избранное/i);
     } else {
       // 如果没有找到收藏按钮,跳过测试
       test.skip();
@@ -229,7 +229,7 @@ test.describe('收藏管理基础功能', () => {
 
   test('收藏管理器包含必要的UI元素', async ({ page }) => {
     // 尝试打开收藏管理器
-    const favoriteButton = page.getByRole('button', { name: /收藏|favorite/i });
+    const favoriteButton = page.getByRole('button', { name: /收藏|favorite|избранное/i });
 
     if (await favoriteButton.count() === 0) {
       test.skip();
@@ -239,17 +239,17 @@ test.describe('收藏管理基础功能', () => {
     await favoriteButton.first().click();
 
     // 等待对话框出现
-    const dialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|favorite/i });
+    const dialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|favorite|избранное/i });
     await expect(dialog).toBeVisible();
 
     // 验证搜索输入框
-    const searchInput = dialog.getByPlaceholder(/搜索|search/i);
+    const searchInput = dialog.getByPlaceholder(/搜索|search|поиск/i);
     if (await searchInput.count() > 0) {
       await expect(searchInput.first()).toBeVisible();
     }
 
     // 验证"添加"或"创建"按钮
-    const addButton = dialog.getByRole('button', { name: /添加|创建|新建|add|create/i });
+    const addButton = dialog.getByRole('button', { name: /添加|创建|新建|add|create|добавить|создать/i });
     if (await addButton.count() > 0) {
       await expect(addButton.first()).toBeVisible();
     }
@@ -257,7 +257,7 @@ test.describe('收藏管理基础功能', () => {
 
   test('能够创建新收藏(基础验证)', async ({ page }) => {
     // 打开收藏管理器
-    const favoriteButton = page.getByRole('button', { name: /收藏|favorite/i });
+    const favoriteButton = page.getByRole('button', { name: /收藏|favorite|избранное/i });
 
     if (await favoriteButton.count() === 0) {
       test.skip();
@@ -266,11 +266,11 @@ test.describe('收藏管理基础功能', () => {
 
     await favoriteButton.first().click();
 
-    const dialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|favorite/i });
+    const dialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|favorite|избранное/i });
     await expect(dialog).toBeVisible();
 
     // 点击添加按钮
-    const addButton = dialog.getByRole('button', { name: /添加|创建|新建|add|create/i });
+    const addButton = dialog.getByRole('button', { name: /添加|创建|新建|add|create|добавить|создать/i });
 
     if (await addButton.count() === 0) {
       test.skip();
@@ -302,21 +302,21 @@ test.describe('收藏完整 CRUD 流程', () => {
 
   test('完整的创建、编辑、删除收藏流程', async ({ page }) => {
     // 1. 打开收藏管理器
-    const favoriteButton = page.getByRole('button', { name: /收藏|favorite/i });
+    const favoriteButton = page.getByRole('button', { name: /收藏|favorite|избранное/i });
     if (await favoriteButton.count() === 0) {
       test.skip();
       return;
     }
     await favoriteButton.first().click();
 
-    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites/i }).first();
+    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites|Избранное/i }).first();
     await expect(managerDialog).toBeVisible();
 
     // 等待对话框完全加载
     await page.waitForTimeout(500);
 
     // 2. 点击添加收藏按钮
-    const addButton = managerDialog.getByRole('button', { name: /添加|创建|新建|add|create/i }).first();
+    const addButton = managerDialog.getByRole('button', { name: /添加|创建|新建|add|create|добавить|создать/i }).first();
     await addButton.click();
     await page.waitForTimeout(500);
 
@@ -324,7 +324,7 @@ test.describe('收藏完整 CRUD 流程', () => {
     const createDialog = page.locator('[role="dialog"]').last();
 
     // 填写标题
-    const titleInput = createDialog.getByPlaceholder(/标题|title/i);
+    const titleInput = createDialog.getByPlaceholder(/标题|title|название/i);
     if (await titleInput.count() > 0) {
       await titleInput.fill('E2E 测试收藏');
     }
@@ -336,7 +336,7 @@ test.describe('收藏完整 CRUD 流程', () => {
     }
 
     // 4. 保存收藏
-    const saveButton = createDialog.getByRole('button', { name: /保存|save|确定|ok/i });
+    const saveButton = createDialog.getByRole('button', { name: /保存|save|确定|ok|сохранить|подтвердить/i });
     if (await saveButton.count() > 0) {
       await saveButton.click();
 
@@ -344,7 +344,7 @@ test.describe('收藏完整 CRUD 流程', () => {
       await page.waitForTimeout(1000);
 
       // 5. 验证收藏已创建 - 搜索刚创建的收藏
-      const searchInput = managerDialog.getByPlaceholder(/搜索|search/i);
+      const searchInput = managerDialog.getByPlaceholder(/搜索|search|поиск/i);
       if (await searchInput.count() > 0) {
         await searchInput.fill('E2E 测试收藏');
         await page.waitForTimeout(500);
@@ -356,14 +356,14 @@ test.describe('收藏完整 CRUD 流程', () => {
 
           // 6. 删除收藏 - 查找删除按钮
           const card = favoriteCard.locator('..').locator('..').first();
-          const deleteButton = card.getByRole('button', { name: /删除|delete/i });
+          const deleteButton = card.getByRole('button', { name: /删除|delete|удалить/i });
 
           if (await deleteButton.count() > 0) {
             await deleteButton.click();
             await page.waitForTimeout(300);
 
             // 确认删除
-            const confirmButton = page.getByRole('button', { name: /确定|确认|yes|ok/i });
+            const confirmButton = page.getByRole('button', { name: /确定|确认|yes|ok|подтвердить|да/i });
             if (await confirmButton.count() > 0) {
               await confirmButton.click();
               await page.waitForTimeout(500);
@@ -393,18 +393,18 @@ test.describe('搜索和过滤功能', () => {
   });
 
   test('搜索功能能够正常工作', async ({ page }) => {
-    const favoriteButton = page.getByRole('button', { name: /收藏|favorite/i });
+    const favoriteButton = page.getByRole('button', { name: /收藏|favorite|избранное/i });
     if (await favoriteButton.count() === 0) {
       test.skip();
       return;
     }
     await favoriteButton.first().click();
 
-    const dialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites/i }).first();
+    const dialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites|Избранное/i }).first();
     await expect(dialog).toBeVisible();
 
     // 测试搜索功能
-    const searchInput = dialog.getByPlaceholder(/搜索|search/i);
+    const searchInput = dialog.getByPlaceholder(/搜索|search|поиск/i);
     if (await searchInput.count() > 0) {
       // 输入搜索关键词
       await searchInput.fill('测试');
@@ -425,14 +425,14 @@ test.describe('搜索和过滤功能', () => {
   });
 
   test('分类过滤能够正常工作', async ({ page }) => {
-    const favoriteButton = page.getByRole('button', { name: /收藏|favorite/i });
+    const favoriteButton = page.getByRole('button', { name: /收藏|favorite|избранное/i });
     if (await favoriteButton.count() === 0) {
       test.skip();
       return;
     }
     await favoriteButton.first().click();
 
-    const dialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites/i }).first();
+    const dialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites|Избранное/i }).first();
     await expect(dialog).toBeVisible();
 
     // 查找分类选择器
@@ -467,14 +467,14 @@ test.describe('标签管理功能', () => {
   });
 
   test('能够打开标签管理器', async ({ page }) => {
-    const favoriteButton = page.getByRole('button', { name: /收藏|favorite/i });
+    const favoriteButton = page.getByRole('button', { name: /收藏|favorite|избранное/i });
     if (await favoriteButton.count() === 0) {
       test.skip();
       return;
     }
     await favoriteButton.first().click();
 
-    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites/i }).first();
+    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites|Избранное/i }).first();
     await expect(managerDialog).toBeVisible();
 
     // 打开更多操作下拉菜单（NDropdown 的菜单渲染在 portal 中，不在 dialog DOM 内）
@@ -484,13 +484,13 @@ test.describe('标签管理功能', () => {
     await moreButton.click();
 
     // 下拉项文案是“管理标签”(zh) / “Manage Tags”(en)
-    const dropdownMenu = page.locator('.n-dropdown-menu').filter({ hasText: /管理标签|Manage Tags/i }).first();
+    const dropdownMenu = page.locator('.n-dropdown-menu').filter({ hasText: /管理标签|Manage Tags|Управление тегами/i }).first();
     await expect(dropdownMenu).toBeVisible({ timeout: 3000 });
 
-    await dropdownMenu.getByText(/管理标签|Manage Tags/i).first().click();
+    await dropdownMenu.getByText(/管理标签|Manage Tags|Управление тегами/i).first().click();
 
     // 验证标签管理器对话框出现（标题是“标签管理”/“Tag Manager”）
-    const tagDialog = page.locator('[role="dialog"]').filter({ hasText: /标签管理|Tag Manager/i }).last();
+    const tagDialog = page.locator('[role="dialog"]').filter({ hasText: /标签管理|Tag Manager|Управление тегами/i }).last();
     await expect(tagDialog).toBeVisible({ timeout: 5000 });
   });
 });
@@ -507,14 +507,14 @@ test.describe('分类管理功能', () => {
   });
 
   test('能够打开分类管理器', async ({ page }) => {
-    const favoriteButton = page.getByRole('button', { name: /收藏|favorite/i });
+    const favoriteButton = page.getByRole('button', { name: /收藏|favorite|избранное/i });
     if (await favoriteButton.count() === 0) {
       test.skip();
       return;
     }
     await favoriteButton.first().click();
 
-    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites/i }).first();
+    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites|Избранное/i }).first();
     await expect(managerDialog).toBeVisible();
 
     // 打开更多操作下拉菜单（NDropdown 的菜单渲染在 portal 中，不在 dialog DOM 内）
@@ -523,13 +523,13 @@ test.describe('分类管理功能', () => {
     await moreButton.click();
 
     // 下拉项文案是“管理分类”(zh) / “Manage Categories”(en)
-    const dropdownMenu = page.locator('.n-dropdown-menu').filter({ hasText: /管理分类|Manage Categories/i }).first();
+    const dropdownMenu = page.locator('.n-dropdown-menu').filter({ hasText: /管理分类|Manage Categories|Управление категориями/i }).first();
     await expect(dropdownMenu).toBeVisible({ timeout: 3000 });
 
-    await dropdownMenu.getByText(/管理分类|Manage Categories/i).first().click();
+    await dropdownMenu.getByText(/管理分类|Manage Categories|Управление категориями/i).first().click();
 
     // 验证分类管理器对话框出现（标题是“分类管理”/“Category Manager”）
-    const categoryDialog = page.locator('[role="dialog"]').filter({ hasText: /分类管理|Category Manager/i }).last();
+    const categoryDialog = page.locator('[role="dialog"]').filter({ hasText: /分类管理|Category Manager|Управление категориями/i }).last();
     await expect(categoryDialog).toBeVisible({ timeout: 5000 });
   });
 });
@@ -544,14 +544,14 @@ test.describe('导入导出功能', () => {
   });
 
   test('导出按钮能够正常工作', async ({ page }) => {
-    const favoriteButton = page.getByRole('button', { name: /收藏|favorite/i });
+    const favoriteButton = page.getByRole('button', { name: /收藏|favorite|избранное/i });
     if (await favoriteButton.count() === 0) {
       test.skip();
       return;
     }
     await favoriteButton.first().click();
 
-    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites/i }).first();
+    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites|Избранное/i }).first();
     await expect(managerDialog).toBeVisible();
 
     // 查找更多操作菜单
@@ -564,7 +564,7 @@ test.describe('导入导出功能', () => {
       await page.waitForTimeout(300);
 
       // 查找导出选项
-      const exportOption = page.locator('text=/导出|Export/i');
+      const exportOption = page.locator('text=/导出|Export|Экспорт/i');
       if (await exportOption.count() > 0) {
         // 设置下载监听
         const downloadPromise = page.waitForEvent('download', { timeout: 5000 }).catch(() => null);
@@ -662,7 +662,7 @@ test.describe('收藏夹图片、变量和示例流程', () => {
     await openFavoritesPage(page);
     await selectFavoriteByTitle(page, secondFavorite.title);
     await page.getByTestId('favorite-detail-delete').click();
-    await page.getByRole('button', { name: /^(Confirm|确认|確認|确定|確定)$/i }).click();
+    await page.getByRole('button', { name: /^(Confirm|确认|確認|确定|確定|Подтвердить)$/i }).click();
     await expect(page.getByTestId('favorite-workspace-list-item').filter({ hasText: secondFavorite.title })).toHaveCount(0, {
       timeout: 10000,
     });

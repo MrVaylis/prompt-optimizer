@@ -32,7 +32,7 @@ test.describe('分类管理完整流程', () => {
     }
 
     // 3. 尝试点击所有关闭按钮
-    const closeButtons = page.locator('[aria-label="close"], .n-base-close, button:has-text("关闭"), button:has-text("关闭")');
+    const closeButtons = page.locator('[aria-label="close"], .n-base-close, button:has-text("关闭"), button:has-text("Закрыть")');
     const buttonCount = await closeButtons.count();
     for (let i = 0; i < Math.min(buttonCount, 3); i++) { // 最多尝试关闭3个对话框
       try {
@@ -55,12 +55,12 @@ test.describe('分类管理完整流程', () => {
     await waitForModalClose(page);
 
     // 1. 打开收藏管理器
-    const favoriteButton = page.getByRole('button', { name: /收藏|favorite/i }).first();
+    const favoriteButton = page.getByRole('button', { name: /收藏|favorite|избранное/i }).first();
     await expect(favoriteButton).toBeVisible();
     await favoriteButton.click();
     await page.waitForTimeout(500);
 
-    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites/i }).first();
+    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites|Избранное/i }).first();
     await expect(managerDialog).toBeVisible();
 
     // 2. 打开更多菜单
@@ -78,7 +78,7 @@ test.describe('分类管理完整流程', () => {
     // 4. 返回分类管理器对话框
     const categoryDialog = page
       .locator('[role="dialog"]')
-      .filter({ hasText: /分类管理|Category Manager|Category Management/i })
+      .filter({ hasText: /分类管理|Category Manager|Category Management|Управление категориями/i })
       .last();
     await expect(categoryDialog).toBeVisible();
     return categoryDialog;
@@ -88,7 +88,7 @@ test.describe('分类管理完整流程', () => {
     const categoryDialog = await openCategoryManager(page);
 
     // 查找添加分类按钮
-    const addButton = categoryDialog.getByRole('button', { name: /添加|新建|创建|add|create/i }).first();
+    const addButton = categoryDialog.getByRole('button', { name: /添加|新建|创建|add|create|добавить|создать/i }).first();
     await expect(addButton).toBeVisible();
 
     await addButton.click();
@@ -104,7 +104,7 @@ test.describe('分类管理完整流程', () => {
 
       // 填写描述（如果有）
       const descInput = createDialog.locator('textarea, input').filter({
-        hasText: /描述|description/i
+        hasText: /描述|description|описание/i
       }).or(createDialog.locator('textarea')).first();
 
       if (await descInput.count() > 0) {
@@ -130,7 +130,7 @@ test.describe('分类管理完整流程', () => {
       }
 
       // 确认创建
-      const confirmButton = createDialog.getByRole('button', { name: /确定|确认|保存|ok|save/i });
+      const confirmButton = createDialog.getByRole('button', { name: /确定|确认|保存|ok|save|подтвердить|сохранить/i });
       if (await confirmButton.count() > 0) {
         await confirmButton.click();
         await page.waitForTimeout(500);
@@ -151,7 +151,7 @@ test.describe('分类管理完整流程', () => {
     const categoryDialog = await openCategoryManager(page);
 
     // 先创建一个分类
-    const addButton = categoryDialog.getByRole('button', { name: /添加|新建|创建|add|create/i });
+    const addButton = categoryDialog.getByRole('button', { name: /添加|新建|创建|add|create|добавить|создать/i });
     if (await addButton.count() > 0) {
       await addButton.click();
       await page.waitForTimeout(300);
@@ -162,7 +162,7 @@ test.describe('分类管理完整流程', () => {
       if (await nameInput.count() > 0) {
         await nameInput.fill('待编辑分类');
 
-        const confirmButton = createDialog.getByRole('button', { name: /确定|确认|保存|ok|save/i });
+        const confirmButton = createDialog.getByRole('button', { name: /确定|确认|保存|ok|save|подтвердить|сохранить/i });
         if (await confirmButton.count() > 0) {
           await confirmButton.click();
           await page.waitForTimeout(500);
@@ -182,7 +182,7 @@ test.describe('分类管理完整流程', () => {
 
     // 查找编辑按钮
     const editButton = categoryRow.locator('button').filter({
-      hasText: /编辑|edit/i
+      hasText: /编辑|edit|изменить|редактировать/i
     }).first();
 
     if (await editButton.count() > 0) {
@@ -198,7 +198,7 @@ test.describe('分类管理完整流程', () => {
         await nameInput.fill('已编辑分类');
 
         // 确认编辑
-        const confirmButton = editDialog.getByRole('button', { name: /确定|确认|保存|ok|save/i });
+        const confirmButton = editDialog.getByRole('button', { name: /确定|确认|保存|ok|save|подтвердить|сохранить/i });
         if (await confirmButton.count() > 0) {
           await confirmButton.click();
           await page.waitForTimeout(500);
@@ -223,7 +223,7 @@ test.describe('分类管理完整流程', () => {
     const categoriesToCreate = ['排序测试A', '排序测试B'];
 
     for (const categoryName of categoriesToCreate) {
-      const addButton = categoryDialog.getByRole('button', { name: /添加|新建|创建|add|create/i });
+      const addButton = categoryDialog.getByRole('button', { name: /添加|新建|创建|add|create|добавить|создать/i });
       if (await addButton.count() > 0) {
         await addButton.click();
         await page.waitForTimeout(300);
@@ -234,7 +234,7 @@ test.describe('分类管理完整流程', () => {
         if (await nameInput.count() > 0) {
           await nameInput.fill(categoryName);
 
-          const confirmButton = createDialog.getByRole('button', { name: /确定|确认|保存|ok|save/i });
+          const confirmButton = createDialog.getByRole('button', { name: /确定|确认|保存|ok|save|подтвердить|сохранить/i });
           if (await confirmButton.count() > 0) {
             await confirmButton.click();
             await page.waitForTimeout(500);
@@ -251,7 +251,7 @@ test.describe('分类管理完整流程', () => {
     if (await categoryRow.count() > 0) {
       // 查找上移按钮
       const moveUpButton = categoryRow.locator('button').filter({
-        hasText: /上移|move up|↑/i
+        hasText: /上移|move up|переместить вверх|↑/i
       }).or(categoryRow.locator('button[aria-label*="up"]')).first();
 
       if (await moveUpButton.count() > 0) {
@@ -273,7 +273,7 @@ test.describe('分类管理完整流程', () => {
     const categoryDialog = await openCategoryManager(page);
 
     // 创建一个空分类用于删除
-    const addButton = categoryDialog.getByRole('button', { name: /添加|新建|创建|add|create/i });
+    const addButton = categoryDialog.getByRole('button', { name: /添加|新建|创建|add|create|добавить|создать/i });
     if (await addButton.count() > 0) {
       await addButton.click();
       await page.waitForTimeout(300);
@@ -284,7 +284,7 @@ test.describe('分类管理完整流程', () => {
       if (await nameInput.count() > 0) {
         await nameInput.fill('待删除分类');
 
-        const confirmButton = createDialog.getByRole('button', { name: /确定|确认|保存|ok|save/i });
+        const confirmButton = createDialog.getByRole('button', { name: /确定|确认|保存|ok|save|подтвердить|сохранить/i });
         if (await confirmButton.count() > 0) {
           await confirmButton.click();
           await page.waitForTimeout(500);
@@ -300,7 +300,7 @@ test.describe('分类管理完整流程', () => {
     if (await categoryRow.count() > 0) {
       // 查找删除按钮
       const deleteButton = categoryRow.locator('button').filter({
-        hasText: /删除|delete/i
+        hasText: /删除|delete|удалить/i
       }).first();
 
       if (await deleteButton.count() > 0) {
@@ -308,7 +308,7 @@ test.describe('分类管理完整流程', () => {
         await page.waitForTimeout(300);
 
         // 确认删除
-        const confirmButton = page.getByRole('button', { name: /确定|确认|ok|confirm/i }).last();
+        const confirmButton = page.getByRole('button', { name: /确定|确认|ok|confirm|подтвердить/i }).last();
         if (await confirmButton.count() > 0) {
           await confirmButton.click();
           await page.waitForTimeout(500);
@@ -331,9 +331,9 @@ test.describe('分类管理完整流程', () => {
     const categoryDialog = await openCategoryManager(page);
 
     // 获取收藏管理器引用（openCategoryManager已经打开了）
-    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites/i }).first();
+    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites|Избранное/i }).first();
 
-    const addCategoryButton = categoryDialog.getByRole('button', { name: /添加|新建|创建|add|create/i });
+    const addCategoryButton = categoryDialog.getByRole('button', { name: /添加|新建|创建|add|create|добавить|создать/i });
     if (await addCategoryButton.count() > 0) {
       await addCategoryButton.click();
       await page.waitForTimeout(300);
@@ -344,7 +344,7 @@ test.describe('分类管理完整流程', () => {
       if (await nameInput.count() > 0) {
         await nameInput.fill('有收藏的分类');
 
-        const confirmButton = createDialog.getByRole('button', { name: /确定|确认|保存|ok|save/i });
+        const confirmButton = createDialog.getByRole('button', { name: /确定|确认|保存|ok|save|подтвердить|сохранить/i });
         if (await confirmButton.count() > 0) {
           await confirmButton.click();
           await page.waitForTimeout(500);
@@ -360,12 +360,12 @@ test.describe('分类管理完整流程', () => {
     }
 
     // 3. 创建一个属于该分类的收藏
-    const addFavoriteButton = managerDialog.getByRole('button', { name: /添加|创建|新建|add|create/i }).first();
+    const addFavoriteButton = managerDialog.getByRole('button', { name: /添加|创建|新建|add|create|добавить|создать/i }).first();
     await addFavoriteButton.click();
     await page.waitForTimeout(500);
 
     const createFavDialog = page.locator('[role="dialog"]').last();
-    const titleInput = createFavDialog.getByPlaceholder(/标题|title/i);
+    const titleInput = createFavDialog.getByPlaceholder(/标题|title|название/i);
 
     if (await titleInput.count() > 0) {
       await titleInput.fill('属于分类的收藏');
@@ -392,7 +392,7 @@ test.describe('分类管理完整流程', () => {
       }
 
       // 保存收藏
-      const saveFavButton = createFavDialog.getByRole('button', { name: /保存|save|确定|ok/i });
+      const saveFavButton = createFavDialog.getByRole('button', { name: /保存|save|确定|ok|сохранить|подтвердить/i });
       if (await saveFavButton.count() > 0) {
         await saveFavButton.click();
         await page.waitForTimeout(1000);
@@ -411,7 +411,7 @@ test.describe('分类管理完整流程', () => {
 
     if (await categoryRow.count() > 0) {
       const deleteButton = categoryRow.locator('button').filter({
-        hasText: /删除|delete/i
+        hasText: /删除|delete|удалить/i
       }).first();
 
       if (await deleteButton.count() > 0) {
@@ -421,7 +421,7 @@ test.describe('分类管理完整流程', () => {
         // 应该显示警告或错误提示（不能删除有收藏的分类）
         // 检查是否有警告消息
         const warningMessage = page.locator('.n-message, .n-notification').filter({
-          hasText: /不能删除|cannot delete|存在收藏|has favorites/i
+          hasText: /不能删除|cannot delete|存在收藏|has favorites|нельзя удалить|используется в избранном/i
         });
 
         if (await warningMessage.count() > 0) {
@@ -458,7 +458,7 @@ test.describe('分类管理完整流程', () => {
     const categoryDialog = await openCategoryManager(page);
 
     // 查找搜索框
-    const searchInput = categoryDialog.getByPlaceholder(/搜索|search|过滤|filter/i);
+    const searchInput = categoryDialog.getByPlaceholder(/搜索|search|过滤|filter|поиск|фильтр/i);
     if (await searchInput.count() > 0) {
       // 输入搜索关键词
       await searchInput.fill('测试');

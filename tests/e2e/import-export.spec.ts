@@ -20,14 +20,14 @@ test.describe('导入导出完整流程', () => {
    * 辅助函数：打开收藏管理器
    */
   async function openFavoriteManager(page: any) {
-    const favoriteButton = page.getByRole('button', { name: /收藏|favorite/i });
+    const favoriteButton = page.getByRole('button', { name: /收藏|favorite|избранное/i });
     if (await favoriteButton.count() === 0) {
       return null;
     }
     await favoriteButton.first().click();
     await page.waitForTimeout(500);
 
-    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites/i }).first();
+    const managerDialog = page.locator('[role="dialog"]').filter({ hasText: /收藏|Favorites|Избранное/i }).first();
     if (await managerDialog.isVisible().catch(() => false)) {
       return managerDialog;
     }
@@ -42,7 +42,7 @@ test.describe('导入导出完整流程', () => {
     }
 
     // 查找导入按钮
-    const importButton = managerDialog.getByRole('button', { name: /导入|Import/i });
+    const importButton = managerDialog.getByRole('button', { name: /导入|Import|Импортировать|Импорт/i });
     if (await importButton.count() === 0) {
       test.skip();
       return;
@@ -95,14 +95,14 @@ test.describe('导入导出完整流程', () => {
       await jsonInput.fill(JSON.stringify(importData, null, 2));
 
       // 点击确认导入按钮
-      const confirmButton = importDialog.getByRole('button', { name: /确定|确认|导入|ok|import/i });
+      const confirmButton = importDialog.getByRole('button', { name: /确定|确认|导入|ok|import|подтвердить|импортировать|импорт/i });
       if (await confirmButton.count() > 0) {
         await confirmButton.click();
         await page.waitForTimeout(1500);
 
         // 验证导入成功消息
         const successMessage = page.locator('.n-message, .n-notification').filter({
-          hasText: /成功|success|导入/i
+          hasText: /成功|success|导入|успешно|импорт завершён/i
         });
 
         if (await successMessage.count() > 0) {
@@ -134,7 +134,7 @@ test.describe('导入导出完整流程', () => {
       return;
     }
 
-    const importButton = managerDialog.getByRole('button', { name: /导入|Import/i });
+    const importButton = managerDialog.getByRole('button', { name: /导入|Import|Импортировать|Импорт/i });
     if (await importButton.count() === 0) {
       test.skip();
       return;
@@ -150,14 +150,14 @@ test.describe('导入导出完整流程', () => {
       // 输入无效的JSON
       await jsonInput.fill('{ 这不是有效的JSON }');
 
-      const confirmButton = importDialog.getByRole('button', { name: /确定|确认|导入|ok|import/i });
+      const confirmButton = importDialog.getByRole('button', { name: /确定|确认|导入|ok|import|подтвердить|импортировать|импорт/i });
       if (await confirmButton.count() > 0) {
         await confirmButton.click();
         await page.waitForTimeout(500);
 
         // 应该显示错误消息
         const errorMessage = page.locator('.n-message, .n-notification').filter({
-          hasText: /错误|失败|error|invalid|格式/i
+          hasText: /错误|失败|error|invalid|格式|ошибка|не удалось|некорректный формат/i
         });
 
         if (await errorMessage.count() > 0) {
@@ -183,7 +183,7 @@ test.describe('导入导出完整流程', () => {
     // 记录导入前的收藏数量（如果有显示）
     const initialFavorites = await managerDialog.locator('.n-card, [class*="favorite"]').count();
 
-    const importButton = managerDialog.getByRole('button', { name: /导入|Import/i });
+    const importButton = managerDialog.getByRole('button', { name: /导入|Import|Импортировать|Импорт/i });
     if (await importButton.count() === 0) {
       test.skip();
       return;
@@ -213,7 +213,7 @@ test.describe('导入导出完整流程', () => {
     if (await jsonInput.count() > 0) {
       await jsonInput.fill(JSON.stringify(importData));
 
-      const confirmButton = importDialog.getByRole('button', { name: /确定|确认|导入|ok|import/i });
+      const confirmButton = importDialog.getByRole('button', { name: /确定|确认|导入|ok|import|подтвердить|импортировать|импорт/i });
       if (await confirmButton.count() > 0) {
         await confirmButton.click();
         await page.waitForTimeout(1500);
@@ -232,7 +232,7 @@ test.describe('导入导出完整流程', () => {
       return;
     }
 
-    const importButton = managerDialog.getByRole('button', { name: /导入|Import/i });
+    const importButton = managerDialog.getByRole('button', { name: /导入|Import|Импортировать|Импорт/i });
     if (await importButton.count() === 0) {
       test.skip();
       return;
@@ -270,7 +270,7 @@ test.describe('导入导出完整流程', () => {
     if (await jsonInput.count() > 0) {
       await jsonInput.fill(JSON.stringify(importData));
 
-      const confirmButton = importDialog.getByRole('button', { name: /确定|确认|导入|ok|import/i });
+      const confirmButton = importDialog.getByRole('button', { name: /确定|确认|导入|ok|import|подтвердить|импортировать|импорт/i });
       if (await confirmButton.count() > 0) {
         await confirmButton.click();
         await page.waitForTimeout(1500);
@@ -295,7 +295,7 @@ test.describe('导入导出完整流程', () => {
     }
 
     // 第一次导入
-    const importButton = managerDialog.getByRole('button', { name: /导入|Import/i });
+    const importButton = managerDialog.getByRole('button', { name: /导入|Import|Импортировать|Импорт/i });
     if (await importButton.count() === 0) {
       test.skip();
       return;
@@ -326,13 +326,13 @@ test.describe('导入导出完整流程', () => {
     if (await jsonInput.count() > 0) {
       await jsonInput.fill(JSON.stringify(importData));
 
-      const confirmButton = importDialog.getByRole('button', { name: /确定|确认|导入|ok|import/i });
+      const confirmButton = importDialog.getByRole('button', { name: /确定|确认|导入|ok|import|подтвердить|импортировать|импорт/i });
       if (await confirmButton.count() > 0) {
         await confirmButton.click();
         await page.waitForTimeout(1500);
 
         // 第二次导入相同ID的数据
-        const importButton2 = managerDialog.getByRole('button', { name: /导入|Import/i });
+        const importButton2 = managerDialog.getByRole('button', { name: /导入|Import|Импортировать|Импорт/i });
         if (await importButton2.count() > 0) {
           await importButton2.click();
           await page.waitForTimeout(500);
@@ -359,7 +359,7 @@ test.describe('导入导出完整流程', () => {
           if (await jsonInput2.count() > 0) {
             await jsonInput2.fill(JSON.stringify(importData2));
 
-            const confirmButton2 = importDialog2.getByRole('button', { name: /确定|确认|导入|ok|import/i });
+            const confirmButton2 = importDialog2.getByRole('button', { name: /确定|确认|导入|ok|import|подтвердить|импортировать|импорт/i });
             if (await confirmButton2.count() > 0) {
               await confirmButton2.click();
               await page.waitForTimeout(1500);
@@ -387,13 +387,13 @@ test.describe('导入导出完整流程', () => {
     }
 
     // 先创建一个收藏，确保有数据可导出
-    const addButton = managerDialog.getByRole('button', { name: /添加|创建|新建|add|create/i }).first();
+    const addButton = managerDialog.getByRole('button', { name: /添加|创建|新建|add|create|добавить|создать/i }).first();
     if (await addButton.count() > 0) {
       await addButton.click();
       await page.waitForTimeout(500);
 
       const createDialog = page.locator('[role="dialog"]').last();
-      const titleInput = createDialog.getByPlaceholder(/标题|title/i);
+      const titleInput = createDialog.getByPlaceholder(/标题|title|название/i);
 
       if (await titleInput.count() > 0) {
         await titleInput.fill('导出测试收藏');
@@ -403,7 +403,7 @@ test.describe('导入导出完整流程', () => {
           await contentInput.fill('用于测试导出功能');
         }
 
-        const saveButton = createDialog.getByRole('button', { name: /保存|save|确定|ok/i });
+        const saveButton = createDialog.getByRole('button', { name: /保存|save|确定|ok|сохранить|подтвердить/i });
         if (await saveButton.count() > 0) {
           await saveButton.click();
           await page.waitForTimeout(1000);
@@ -427,7 +427,7 @@ test.describe('导入导出完整流程', () => {
       await moreButton.click();
       await page.waitForTimeout(300);
 
-      const exportOption = page.locator('text=/导出|Export/i');
+      const exportOption = page.locator('text=/导出|Export|Экспорт/i');
       if (await exportOption.count() > 0) {
         // 监听下载事件
         const downloadPromise = page.waitForEvent('download', { timeout: 5000 }).catch(() => null);
@@ -473,7 +473,7 @@ test.describe('导入导出完整流程', () => {
     }
 
     // 导入数据
-    const importButton = managerDialog.getByRole('button', { name: /导入|Import/i });
+    const importButton = managerDialog.getByRole('button', { name: /导入|Import|Импортировать|Импорт/i });
     if (await importButton.count() === 0) {
       test.skip();
       return;
@@ -503,7 +503,7 @@ test.describe('导入导出完整流程', () => {
     if (await jsonInput.count() > 0) {
       await jsonInput.fill(JSON.stringify(importData));
 
-      const confirmButton = importDialog.getByRole('button', { name: /确定|确认|导入|ok|import/i });
+      const confirmButton = importDialog.getByRole('button', { name: /确定|确认|导入|ok|import|подтвердить|импортировать|импорт/i });
       if (await confirmButton.count() > 0) {
         await confirmButton.click();
         await page.waitForTimeout(1500);
@@ -513,7 +513,7 @@ test.describe('导入导出完整流程', () => {
         if (await favoriteCard.count() > 0) {
           // 查找编辑按钮
           const editButton = favoriteCard.locator('button').filter({
-            hasText: /编辑|edit/i
+            hasText: /编辑|edit|изменить|редактировать/i
           }).first();
 
           if (await editButton.count() > 0) {
@@ -522,13 +522,13 @@ test.describe('导入导出完整流程', () => {
 
             // 修改标题
             const editDialog = page.locator('[role="dialog"]').last();
-            const titleInput = editDialog.getByPlaceholder(/标题|title/i);
+            const titleInput = editDialog.getByPlaceholder(/标题|title|название/i);
 
             if (await titleInput.count() > 0) {
               await titleInput.clear();
               await titleInput.fill('编辑后的导入收藏');
 
-              const saveButton = editDialog.getByRole('button', { name: /保存|save|确定|ok/i });
+              const saveButton = editDialog.getByRole('button', { name: /保存|save|确定|ok|сохранить|подтвердить/i });
               if (await saveButton.count() > 0) {
                 await saveButton.click();
                 await page.waitForTimeout(1000);
@@ -554,7 +554,7 @@ test.describe('导入导出完整流程', () => {
     }
 
     // 导入数据
-    const importButton = managerDialog.getByRole('button', { name: /导入|Import/i });
+    const importButton = managerDialog.getByRole('button', { name: /导入|Import|Импортировать|Импорт/i });
     if (await importButton.count() === 0) {
       test.skip();
       return;
@@ -584,7 +584,7 @@ test.describe('导入导出完整流程', () => {
     if (await jsonInput.count() > 0) {
       await jsonInput.fill(JSON.stringify(importData));
 
-      const confirmButton = importDialog.getByRole('button', { name: /确定|确认|导入|ok|import/i });
+      const confirmButton = importDialog.getByRole('button', { name: /确定|确认|导入|ok|import|подтвердить|импортировать|импорт/i });
       if (await confirmButton.count() > 0) {
         await confirmButton.click();
         await page.waitForTimeout(1500);
@@ -593,7 +593,7 @@ test.describe('导入导出完整流程', () => {
         const favoriteCard = managerDialog.locator('text=可删除导入收藏').locator('..').locator('..');
         if (await favoriteCard.count() > 0) {
           const deleteButton = favoriteCard.locator('button').filter({
-            hasText: /删除|delete/i
+            hasText: /删除|delete|удалить/i
           }).first();
 
           if (await deleteButton.count() > 0) {
@@ -601,7 +601,7 @@ test.describe('导入导出完整流程', () => {
             await page.waitForTimeout(300);
 
             // 确认删除
-            const confirmDeleteButton = page.getByRole('button', { name: /确定|确认|ok|confirm/i }).last();
+            const confirmDeleteButton = page.getByRole('button', { name: /确定|确认|ok|confirm|подтвердить/i }).last();
             if (await confirmDeleteButton.count() > 0) {
               await confirmDeleteButton.click();
               await page.waitForTimeout(1000);

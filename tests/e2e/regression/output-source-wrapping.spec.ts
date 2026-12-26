@@ -68,7 +68,7 @@ for (const width of [1440, 390]) {
     const menu = output.getByTestId('output-view-menu')
     if (await menu.isVisible()) {
       await menu.click()
-      await page.locator('.n-dropdown-option').filter({ hasText: /^(Source|原文)$/ }).click()
+      await page.locator('.n-dropdown-option').filter({ hasText: /^(Source|原文|Исходный текст)$/ }).click()
     } else {
       await output.locator('[data-testid$="-view-source"]').click()
     }
@@ -83,7 +83,7 @@ for (const width of [1440, 390]) {
     if (await copy.isVisible()) await copy.click()
     else {
       await output.getByTestId('output-compact-actions').click()
-      await page.locator('.n-dropdown-option').filter({ hasText: /^(Copy only|仅复制|僅複製)$/ }).click()
+      await page.locator('.n-dropdown-option').filter({ hasText: /^(Copy only|仅复制|僅複製|Только скопировать)$/ }).click()
     }
     await expect.poll(() => page.evaluate(() => (window as any).__copiedOutput)).toBe(source)
   })

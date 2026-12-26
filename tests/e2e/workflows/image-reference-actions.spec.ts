@@ -98,7 +98,7 @@ test('previews a reference, keeps it across model changes, and applies only conf
 
   await fillOriginalPrompt(page, 'image-text2image', subject)
   await page.setViewportSize({ width: 390, height: 844 })
-  const toolsMenu = page.getByRole('button', { name: 'Prompt tools' }).filter({ visible: true })
+  const toolsMenu = page.getByRole('button', { name: 'Инструменты промпта' }).filter({ visible: true })
   await toolsMenu.click()
   await learn.click()
   await expect(dialog).toBeVisible()

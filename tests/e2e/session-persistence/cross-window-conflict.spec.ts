@@ -102,7 +102,7 @@ for (const viewport of [{ width: 360, height: 725 }, { width: 1440, height: 900 
       const remote = await savedSystem(other, dbName)
       expect(await saveThroughApp(page, 'sessionManager')).toBe(true)
       expect(await savedSystem(page, dbName)).toEqual(remote)
-      await expect(page.getByText(/另一个窗口已更新|Another window updated/)).toHaveCount(0)
+      await expect(page.getByText(/另一个窗口已更新|Another window updated|Рабочая область изменилась в другом окне/)).toHaveCount(0)
     } finally { await other.close() }
 
     // Closing the other window must not leave a sticky false conflict that
@@ -136,7 +136,7 @@ for (const viewport of [{ width: 360, height: 725 }, { width: 1440, height: 900 
 
       await editPrompt(other, 'Keep this unsaved draft')
       await checkpoint(other)
-      await expect(other.getByText(/另一个窗口已更新|Another window updated/).first()).toBeVisible()
+      await expect(other.getByText(/另一个窗口已更新|Another window updated|Рабочая область изменилась в другом окне/).first()).toBeVisible()
       expect(await savedPrompt(other, dbName)).toBe('Latest saved prompt')
 
       await other.goto('/#/basic/system')

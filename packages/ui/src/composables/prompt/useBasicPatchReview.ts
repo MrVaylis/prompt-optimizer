@@ -86,7 +86,16 @@ export function useBasicPatchReview(
   watch(
     snapshot,
     (scope) => {
-      if (carry.value && scope.some((part, i) => part !== carry.value!.scope[i])) carry.value = undefined
+      const previous = carry.value
+      if (!previous) return
+      if (scope[0] !== previous.scope[0] || scope[1] !== previous.scope[1]) {
+        carry.value = undefined
+      } else if (scope[2] !== previous.scope[2]) {
+        // Undo, redo or an independent text edit does not produce a new score.
+        // Old patch coordinates cannot safely follow arbitrary edits; keep only
+        // the previous assessment until a new analysis supplies fresh actions.
+        carry.value = { ...previous, scope, operations: [] }
+      }
     },
     { flush: 'sync' },
   )

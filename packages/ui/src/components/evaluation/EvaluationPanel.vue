@@ -18,6 +18,16 @@
           <NText v-if="previousAssessment" data-testid="previous-rating-loading">
             {{ t('qualityReview.previousRating') }}: {{ previousAssessment.score.overall }}
           </NText>
+          <ul
+            v-if="previousAssessment?.score.dimensions.length"
+            :aria-label="t('qualityReview.previousRating')"
+            class="previous-dimensions-loading"
+            data-testid="previous-dimensions-loading"
+          >
+            <li v-for="dim in previousAssessment.score.dimensions" :key="dim.key">
+              {{ evaluationDimensionLabel(dim, t, te) }}: {{ dim.score }}
+            </li>
+          </ul>
           <!-- 流式内容预览 -->
           <NButton
             v-if="outputRecord"
@@ -252,10 +262,15 @@
             </NCard>
 
             <!-- 四维度分数 -->
-            <NCard v-if="result" :title="t('evaluation.dimensions')" size="small">
+            <NCard
+              v-if="displayedAssessment?.score.dimensions.length"
+              :title="t('evaluation.dimensions')"
+              size="small"
+              :data-testid="previousAssessment ? 'previous-dimensions' : 'current-dimensions'"
+            >
               <NSpace vertical :size="12">
                 <div
-                  v-for="dim in result.score.dimensions"
+                  v-for="dim in displayedAssessment.score.dimensions"
                   :key="dim.key"
                   class="dimension-item"
                   :class="getDimensionScoreClass(dim.score)"
@@ -525,7 +540,8 @@ const previousDiagnosis = computed(() =>
 const previousAssessment = computed(() =>
   !props.readonlyTarget && !props.result && carried.value?.type === props.currentType ? carried.value?.result : undefined,
 )
-const displayedScore = computed(() => props.result?.score.overall ?? previousAssessment.value?.score.overall ?? null)
+const displayedAssessment = computed(() => props.result ?? previousAssessment.value)
+const displayedScore = computed(() => displayedAssessment.value?.score.overall ?? null)
 const pendingPatches = usePendingDiagnosticPatches(() => props.result?.patchPlan ?? previousDiagnosis.value)
 const drawerContent = ref<InstanceType<typeof NDrawerContent> | null>(null)
 // The upstream BaseClose has a hardcoded English label and no label prop.
@@ -1181,6 +1197,15 @@ watch(
   justify-content: center;
   padding: 40px var(--ui-space-5);
   gap: var(--ui-space-4);
+}
+
+.previous-dimensions-loading {
+  margin: 0;
+  padding-inline-start: var(--ui-space-4);
+  max-width: 100%;
+  color: var(--ui-text-2);
+  font-size: var(--ui-text-sm);
+  overflow-wrap: anywhere;
 }
 
 .loading-text {

@@ -53,7 +53,7 @@ describe('diagnostic replacements after an edit', () => {
     const text = ref('A A B')
     const origin = ref('origin')
     const result = {
-      score: { overall: 82, dimensions: [] },
+      score: { overall: 82, dimensions: [91, 83, 82, 79, 76].map((score, i) => ({ key: String(i), label: String(i), score })) },
       patchPlan: [first, second, { ...second }, { ...second }, { ...second }, third, patch('A', 'Z', 1)],
     }
     const state = reactive({
@@ -115,6 +115,12 @@ describe('diagnostic replacements after an edit', () => {
       expect(current.value?.operations).toEqual([])
       expect(current.value?.result.score.overall).toBe(82)
       expect(record).toHaveBeenCalledTimes(3)
+      expect(current.value?.result.score.dimensions).toEqual(result.score.dimensions)
+      text.value = 'X X B' // undo
+      expect(current.value?.result.score.dimensions).toEqual(result.score.dimensions)
+      expect(current.value?.operations).toEqual([])
+      text.value = 'X X Y' // redo
+      expect(current.value?.result.score.dimensions).toEqual(result.score.dimensions)
       state['prompt-only'].result = { ...result, score: { overall: 93, dimensions: [] } }
       expect(current.value).toBeUndefined()
       expect(state['prompt-only'].result.score.overall).toBe(93)

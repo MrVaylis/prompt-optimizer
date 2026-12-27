@@ -14,13 +14,17 @@ type Cell = { revision: number; value: unknown }
 type Sheet = { info: WorkspaceRow; snapshots: Record<string, Cell> }
 type Catalog = { sessions: WorkspaceRow[]; ttl: number }
 const modeKeys = Object.values(SESSION_STORAGE_KEYS)
-const sessionReceipts: Record<string,string> = {
-  'basic-user:parallel-professional:v1:models':'parallel-models',
-  'basic-user:parallel-professional:v1:last':'parallel-last',
-  'workspace:editor-checkpoints':'editor-history',
+const sessionReceipts: Record<string, string> = {
+  'basic-user:parallel-professional:v1:models': 'parallel-models',
+  'basic-user:parallel-professional:v1:last': 'parallel-last',
+  'workspace:editor-checkpoints': 'editor-history',
 }
-const modeFor = (key: string) => modeKeys.includes(key) ? key.slice('session/v1/'.length) :
-  Object.prototype.hasOwnProperty.call(sessionReceipts,key) ? sessionReceipts[key]! : null
+const modeFor = (key: string) =>
+  modeKeys.includes(key)
+    ? key.slice('session/v1/'.length)
+    : Object.prototype.hasOwnProperty.call(sessionReceipts, key)
+      ? sessionReceipts[key]!
+      : null
 const pointer = 'po:server-workspace'
 const seen = 'po:workspace-leader'
 export const serverWorkspaces = {

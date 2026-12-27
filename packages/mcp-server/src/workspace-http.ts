@@ -34,7 +34,12 @@ export function registerWorkspaceRoutes(app: Express, directory: string) {
       return
     }
     if (req.method === 'GET' && req.path === '/ready') {
-      try { store.ready(); res.json({ready:true}) } catch { res.status(503).json({ready:false}) }
+      try {
+        store.ready()
+        res.json({ ready: true })
+      } catch {
+        res.status(503).json({ ready: false })
+      }
       return
     }
     const existing = /\bpo_workspace=([a-f0-9]{64})(?:;|$)/.exec(req.get('cookie') ?? '')?.[1]

@@ -25,13 +25,23 @@
           @update:value="(v) => change(() => updateWorkspace(active, { ttl: v }))"
       /></label>
       <p v-if="current?.ttl" class="expiry" data-testid="workspace-expiry">
-        {{ t('sessions.expires', {date:new Date(current.updated+current.ttl*3_600_000).toLocaleString(locale)}) }}
+        {{
+          t('sessions.expires', {
+            date: new Date(current.updated + current.ttl * 3_600_000).toLocaleString(locale),
+          })
+        }}
       </p>
       <NButton size="small" :disabled="busy" @click="recover">{{ t('sessions.importLegacy') }}</NButton>
     </section>
     <section class="site-settings">
-      <div><span>{{ t('workspace.theme') }}</span><ThemeToggleUI /></div>
-      <div><span>{{ t('workspace.language') }}</span><LanguageSwitchDropdown /></div>
+      <div>
+        <span>{{ t('workspace.theme') }}</span
+        ><ThemeToggleUI />
+      </div>
+      <div>
+        <span>{{ t('workspace.language') }}</span
+        ><LanguageSwitchDropdown />
+      </div>
       <AutoAnalyzeSetting />
     </section>
   </AdaptiveModal>
@@ -55,7 +65,7 @@ defineProps<{ show: boolean }>()
 defineEmits<{ 'update:show': [boolean] }>()
 const { active, rows, defaultTtl, enabled } = serverWorkspaces
 const current = computed(() => rows.value.find((r) => r.id === active.value))
-const { t,locale } = useI18n(),
+const { t, locale } = useI18n(),
   toast = useToast(),
   busy = ref(false)
 const options = computed(() =>
@@ -83,9 +93,21 @@ function recover() {
 }
 </script>
 <style scoped>
-.site-settings{display:grid;gap:12px;padding:12px 8px}
-.site-settings > div{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.expiry{color:var(--ui-text-2);font-size:.875rem}
+.site-settings {
+  display: grid;
+  gap: 12px;
+  padding: 12px 8px;
+}
+.site-settings > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.expiry {
+  color: var(--ui-text-2);
+  font-size: 0.875rem;
+}
 .workspace-settings {
   display: grid;
   gap: 12px;

@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite'
 // tsup normalizes even node:-only builtins to bare imports; SQLite has no
 // bare "sqlite" alias. Resolve it through Node itself, never through npm.
-const SqliteDatabase=(process.getBuiltinModule('node:sqlite') as typeof import('node:sqlite')).DatabaseSync
+const SqliteDatabase = (process.getBuiltinModule('node:sqlite') as typeof import('node:sqlite')).DatabaseSync
 import { mkdirSync, chmodSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -16,7 +16,9 @@ const modes = new Set([
   'image-multiimage',
   'video-create',
   'arena',
-  'parallel-models', 'parallel-last', 'editor-history',
+  'parallel-models',
+  'parallel-last',
+  'editor-history',
 ])
 type Row = { id: string; number: number; name: string | null; ttl: number; updated: number; revision: number }
 export class SessionFault extends Error {
@@ -46,7 +48,9 @@ export class WorkspaceStore {
       CREATE INDEX IF NOT EXISTS session_expiry ON sessions(updated) WHERE ttl>0;
       CREATE TABLE IF NOT EXISTS snapshots (session TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE, mode TEXT NOT NULL, revision INTEGER NOT NULL, value TEXT, PRIMARY KEY(session,mode));`)
   }
-  ready() { this.db.prepare('SELECT seq FROM owners LIMIT 1').get() }
+  ready() {
+    this.db.prepare('SELECT seq FROM owners LIMIT 1').get()
+  }
   close() {
     this.db.close()
   }

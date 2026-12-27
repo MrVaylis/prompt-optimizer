@@ -32,7 +32,6 @@ function fixture() {
     },
     isWorkspaceBusy: () => state.busy,
     cancelAutosave: vi.fn(),
-    setLocale: vi.fn(),
     refreshHistory: vi.fn(async () => {}),
     refreshTextModels: vi.fn(async () => {}),
     dispatchTextModelRefreshEvents: vi.fn(),
@@ -82,11 +81,12 @@ describe('hosted workspace lifecycle', () => {
     const app = fixture()
     const settings = useGlobalSettings()
     settings.updateFunctionMode('image')
+    settings.updatePreferredLanguage('zh-TW')
     app.preference.get.mockImplementation(async (key, fallback) => {
       if (key === GLOBAL_SETTINGS_STORAGE_KEY) {
         return JSON.stringify({
           selectedThemeId: 'dark',
-          preferredLanguage: 'ru-RU',
+          preferredLanguage: 'zh-CN',
           builtinTemplateLanguage: 'ru-RU',
           functionMode: 'basic',
         })
@@ -99,11 +99,10 @@ describe('hosted workspace lifecycle', () => {
     await app.refreshShared()
     expect(settings.state).toMatchObject({
       selectedThemeId: 'dark',
-      preferredLanguage: 'ru-RU',
+      preferredLanguage: 'zh-TW',
       builtinTemplateLanguage: 'ru-RU',
       functionMode: 'image',
     })
-    expect(app.options.setLocale).toHaveBeenCalledWith('ru-RU')
     expect(app.options.refreshHistory).toHaveBeenCalledOnce()
     expect(app.options.refreshTextModels).toHaveBeenCalledOnce()
     expect(app.options.dispatchTextModelRefreshEvents).toHaveBeenCalledOnce()

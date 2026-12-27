@@ -45,6 +45,7 @@ import {
   PromptOptimizerApp,
   discardWorkspaceWrites,
   hostedWorkspace,
+  i18n,
   refreshWorkspaceList,
   router,
   serverWorkspaces,
@@ -77,6 +78,9 @@ const controller: WorkspaceController = {
   discard: discardWorkspaceWrites,
   refreshShared: () => {
     void workspace.value?.refreshShared().catch(() => {})
+  },
+  applyLocale: (locale) => {
+    i18n.global.locale.value = locale
   },
   async navigate(path) {
     if (router.currentRoute.value.fullPath !== path) await router.replace(path)

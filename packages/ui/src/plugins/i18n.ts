@@ -7,6 +7,7 @@ import ruRU from '../i18n/locales/ru-RU'
 import { getPreference, setPreference } from '../composables/storage/usePreferenceManager'
 import { UI_SETTINGS_KEYS } from '@prompt-optimizer/core'
 import type { AppServices } from '../types/services'
+import { hostedWorkspace } from '../stores/session/workspaceHost'
 
 import { DEFAULT_LOCALE, sanitizeSupportedLocale, type SupportedLocale } from '../i18n/locale'
 export {
@@ -44,6 +45,26 @@ const i18n = createI18n<{ message: LocaleSchema }, SupportedLocale, false>({
   },
 })
 
+let webSessionLocale = false
+
+/** Web tabs start in Russian; their editors share an in-memory language, not a saved draft setting. */
+export function enableWebSessionLocale() {
+  webSessionLocale = true
+  i18n.global.locale.value = hostedWorkspace()?.locale() ?? DEFAULT_LOCALE
+}
+
+export function selectWebSessionLocale(locale: SupportedLocale): boolean {
+  if (!webSessionLocale) return false
+  const view = hostedWorkspace()
+  if (view) {
+    view.selectLocale(locale)
+    i18n.global.locale.value = view.locale()
+  } else {
+    i18n.global.locale.value = locale
+  }
+  return true
+}
+
 function syncLocaleToElectronMain(locale: string) {
   if (typeof window === 'undefined') return
   const api = window.electronAPI
@@ -70,6 +91,12 @@ watch(
 
 // 初始化语言设置
 async function initializeLanguage() {
+  if (webSessionLocale) {
+    const view = hostedWorkspace()
+    if (view) i18n.global.locale.value = view.locale()
+    // Neither legacy language key can override the live tab or be reset by opening it.
+    return
+  }
   try {
     const browserLocale = DEFAULT_LOCALE
 

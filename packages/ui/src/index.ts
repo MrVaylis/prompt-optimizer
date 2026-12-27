@@ -26,7 +26,11 @@ export {
   installI18n,
   installI18nOnly,
   initializeI18nWithStorage,
+  enableWebSessionLocale,
   setI18nServices,
+  DEFAULT_LOCALE,
+  SUPPORTED_LOCALES,
+  type SupportedLocale,
   i18n,
 } from './plugins/i18n'
 

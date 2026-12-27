@@ -4,7 +4,11 @@ import type { WorkspaceController, WorkspaceView } from '@prompt-optimizer/ui'
 import { createWorkspaceHost } from '../../src/workspaceHost'
 
 const pointer = vi.hoisted(() => vi.fn())
-vi.mock('@prompt-optimizer/ui', () => ({ selectWorkspacePointer: pointer }))
+vi.mock('@prompt-optimizer/ui', () => ({
+  selectWorkspacePointer: pointer,
+  DEFAULT_LOCALE: 'ru-RU',
+  SUPPORTED_LOCALES: ['ru-RU', 'zh-CN', 'zh-TW'],
+}))
 
 const A = '00000000-0000-4000-8000-000000000001'
 const B = '00000000-0000-4000-8000-000000000002'
@@ -34,6 +38,7 @@ describe('workspace host lifecycle invariants', () => {
             discard: vi.fn(),
             navigate: vi.fn(),
             refreshShared: vi.fn(),
+            applyLocale: vi.fn(),
             path: () => '/basic/user',
           })
           a.register(controller(1))
@@ -60,4 +65,46 @@ describe('workspace host lifecycle invariants', () => {
           expect(pointer.mock.calls.at(-1)).toEqual([active])
         })
       }
+
+  it('shares only the active tab language, rejecting late changes from parked editors', async () => {
+    shell = createWorkspaceHost()
+    shell.primary.id = A
+    const host = window.__poWorkspaceHost!
+    const a = host.view(window)!
+    const controller = (): WorkspaceController => ({
+      checkpoint: async () => true,
+      prepareForUpdate: async () => 'ready',
+      discard: vi.fn(),
+      navigate: vi.fn(),
+      refreshShared: vi.fn(),
+      applyLocale: vi.fn(),
+      path: () => '/basic/user',
+    })
+    const aController = controller()
+    a.register(aController)
+    expect(a.locale()).toBe('ru-RU')
+    a.selectLocale('zh-CN')
+    const selection = a.select(B)
+    await nextTick()
+    const element = document.createElement('iframe')
+    document.body.append(element)
+    shell.bind(shell.frames[0]!, element)
+    const b = host.view(element.contentWindow!)!
+    expect(b.locale()).toBe('zh-CN')
+    const bController = controller()
+    b.register(bController)
+    await selection
+    expect(bController.applyLocale).toHaveBeenLastCalledWith('zh-CN')
+    b.selectLocale('zh-TW')
+    a.selectLocale('ru-RU')
+    expect(a.locale()).toBe('zh-TW')
+    expect(b.locale()).toBe('zh-TW')
+    expect(aController.applyLocale).toHaveBeenLastCalledWith('zh-TW')
+    await b.select(A)
+    a.selectLocale('ru-RU')
+    expect(bController.applyLocale).toHaveBeenLastCalledWith('ru-RU')
+    shell.destroy()
+    shell = createWorkspaceHost()
+    expect(window.__poWorkspaceHost!.view(window)!.locale()).toBe('ru-RU')
+  })
 })

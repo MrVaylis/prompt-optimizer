@@ -15,7 +15,6 @@ interface WorkspaceLifecycleOptions {
   >
   isWorkspaceBusy: () => boolean
   cancelAutosave: () => void
-  setLocale: (locale: string) => void
   refreshHistory: () => Promise<unknown>
   refreshTextModels: () => Promise<unknown>
   dispatchTextModelRefreshEvents: () => void
@@ -51,10 +50,7 @@ export function useWorkspaceLifecycle(options: WorkspaceLifecycleOptions) {
     if (saved) {
       const appearance = JSON.parse(saved) as Partial<GlobalSettingsSnapshot>
       if (appearance.selectedThemeId) sharedSettings.updateThemeId(appearance.selectedThemeId)
-      if (appearance.preferredLanguage) {
-        sharedSettings.updatePreferredLanguage(appearance.preferredLanguage)
-        options.setLocale(sharedSettings.state.preferredLanguage)
-      }
+      // The Web host owns the live UI locale. Legacy appearance snapshots must not select it.
       if (appearance.builtinTemplateLanguage) {
         sharedSettings.updateBuiltinTemplateLanguage(appearance.builtinTemplateLanguage)
       }

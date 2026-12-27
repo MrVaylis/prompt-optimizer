@@ -20,7 +20,7 @@ import { computed, inject, type Ref } from 'vue'
 
 import { useI18n } from 'vue-i18n'
 import { NButton, NDropdown, type DropdownOption } from 'naive-ui'
-import { i18n, type SupportedLocale } from '../plugins/i18n'
+import { i18n, selectWebSessionLocale, type SupportedLocale } from '../plugins/i18n'
 import { UI_SETTINGS_KEYS } from '@prompt-optimizer/core'
 import { useGlobalSettings } from '../stores/settings/useGlobalSettings'
 import { usePreferences } from '../composables/storage/usePreferenceManager'
@@ -78,6 +78,8 @@ const handleLanguageSelect = async (key: string) => {
   if (!isSupportedLocale(key)) return
   const selectedLanguage = availableLanguages.value.find((lang) => lang.key === key)
   if (!selectedLanguage) return
+
+  if (selectWebSessionLocale(selectedLanguage.locale)) return
 
   i18n.global.locale.value = selectedLanguage.locale
 

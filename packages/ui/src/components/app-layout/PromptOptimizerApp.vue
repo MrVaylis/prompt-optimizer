@@ -2165,9 +2165,6 @@ const { sessionCheckpoint, prepareSessionRestore, refreshShared } = useWorkspace
   sessionManager,
   isWorkspaceBusy,
   cancelAutosave: autosave.cancelPending,
-  setLocale: (locale) => {
-    i18n.locale.value = locale as typeof i18n.locale.value
-  },
   refreshHistory: promptHistory.initHistory,
   refreshTextModels,
   dispatchTextModelRefreshEvents,

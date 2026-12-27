@@ -1,3 +1,5 @@
+import type { SupportedLocale } from '../../i18n/locale'
+
 /** Browser-only coordination. Each mounted editor retains its original stores, request
  * transports and write queue. The host sees identifiers and lifecycle signals only. */
 export type SessionPreparation = 'ready' | 'busy' | 'save-failed'
@@ -7,12 +9,15 @@ export interface WorkspaceController {
   discard(): void
   navigate(path: string): Promise<void>
   refreshShared(): void
+  applyLocale(locale: SupportedLocale): void
   path(): string
 }
 export interface WorkspaceView {
   id(): string
   failed(): void
   register(controller: WorkspaceController): void
+  locale(): SupportedLocale
+  selectLocale(locale: SupportedLocale): void
   select(id: string): Promise<void>
   otherEditorsReady(): Promise<boolean>
   canClose(id: string): Promise<boolean>

@@ -1,6 +1,9 @@
 import { nextTick, ref, shallowReactive } from 'vue'
 import {
+  DEFAULT_LOCALE,
+  SUPPORTED_LOCALES,
   selectWorkspacePointer,
+  type SupportedLocale,
   type WorkspaceController,
   type WorkspaceHost,
   type WorkspaceView,
@@ -24,6 +27,7 @@ export function createWorkspaceHost() {
   const primaryClosed = ref(false)
   const frames = shallowReactive<Editor[]>([])
   let visits = 0
+  let locale: SupportedLocale = DEFAULT_LOCALE
   const closing = new Set<Editor>()
   let switching = false
   let pruning = false
@@ -94,6 +98,7 @@ export function createWorkspaceHost() {
         }
       }
       target.visited = ++visits
+      target.api?.applyLocale(locale)
       active.value = target.key
       selectWorkspacePointer(target.id)
       setRoute(target.api?.path() || target.path, true)
@@ -114,7 +119,14 @@ export function createWorkspaceHost() {
       failed: () => editor.failed?.(),
       register(controller) {
         editor.api = controller
+        controller.applyLocale(locale)
         editor.mounted?.()
+      },
+      locale: () => locale,
+      selectLocale(next) {
+        if (editor !== foreground() || !SUPPORTED_LOCALES.includes(next)) return
+        locale = next
+        for (const entry of all()) entry.api?.applyLocale(locale)
       },
       select: (id) => select(editor, id),
       async otherEditorsReady() {

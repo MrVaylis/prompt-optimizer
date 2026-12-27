@@ -840,3 +840,127 @@ test('an in-flight evaluation can finish after selecting a different empty sessi
     for (const unblock of pending.values()) unblock()
   }
 })
+
+/** Prepare only the synthetic legacy locale records in the isolated browser profile. */
+async function seedLegacyLocale(page: Page, keys: { preferred: string; snapshot: string }) {
+  await page.context().route(origin + '/__locale-fixture', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Locale fixture</title>' }),
+  )
+  await page.goto(origin + '/__locale-fixture')
+  await page.evaluate(async ({ preferred, snapshot }) => {
+    await new Promise<void>((resolve, reject) => {
+      // Dexie schema version 1 corresponds to native IndexedDB version 10.
+      const request = indexedDB.open('PromptOptimizerDB', 10)
+      request.onupgradeneeded = () => {
+        const table = request.result.createObjectStore('storage', { keyPath: 'key' })
+        table.createIndex('value', 'value')
+        table.createIndex('timestamp', 'timestamp')
+      }
+      request.onerror = () => reject(request.error)
+      request.onsuccess = () => {
+        const db = request.result
+        const transaction = db.transaction('storage', 'readwrite')
+        const table = transaction.objectStore('storage')
+        const timestamp = Date.now()
+        table.put({
+          key: 'pref:app:settings:ui:preferred-language',
+          value: JSON.stringify(preferred),
+          timestamp,
+        })
+        table.put({
+          key: 'pref:global-settings/v1',
+          value: JSON.stringify(JSON.stringify({ preferredLanguage: snapshot })),
+          timestamp,
+        })
+        transaction.oncomplete = () => {
+          db.close()
+          resolve()
+        }
+        transaction.onerror = () => reject(transaction.error)
+      }
+    })
+  }, keys)
+}
+
+async function readLegacyLocale(page: Page) {
+  return page.evaluate(async () => {
+    return new Promise<{ preferred: string; snapshot: string }>((resolve, reject) => {
+      const request = indexedDB.open('PromptOptimizerDB')
+      request.onerror = () => reject(request.error)
+      request.onsuccess = () => {
+        const db = request.result
+        const transaction = db.transaction('storage', 'readonly')
+        const table = transaction.objectStore('storage')
+        const preference = table.get('pref:app:settings:ui:preferred-language')
+        const snapshot = table.get('pref:global-settings/v1')
+        transaction.oncomplete = () => {
+          db.close()
+          resolve({
+            preferred: JSON.parse(preference.result.value),
+            snapshot: JSON.parse(JSON.parse(snapshot.result.value)).preferredLanguage,
+          })
+        }
+        transaction.onerror = () => reject(transaction.error)
+      }
+    })
+  })
+}
+
+test.describe('Russian default language across editor realms', () => {
+  test.use({ locale: 'zh-CN' })
+
+  for (const legacy of [
+    null,
+    { preferred: 'ru-RU', snapshot: 'zh-CN' },
+    { preferred: 'zh-CN', snapshot: 'zh-TW' },
+  ]) {
+    test(`new tab starts Russian and shares manual changes only within the tab (${legacy ? JSON.stringify(legacy) : 'fresh'})`, async ({
+      context,
+      page,
+    }) => {
+      await context.route((url) => url.origin !== origin, (route) => route.abort())
+      if (legacy) await seedLegacyLocale(page, legacy)
+      await page.goto(origin + '/#/basic/user')
+      expect(await page.evaluate(() => navigator.language)).toBe('zh-CN')
+      await expect(selected(page)).toHaveText('Сессия 1')
+      await expect(page.locator('html')).toHaveAttribute('lang', 'ru-RU')
+      await expect(page.locator('.language-toggle')).toHaveAttribute('title', /Русский/)
+      const stamp = await page.evaluate(() => performance.timeOrigin)
+      await strip(page).locator('.session-add').click()
+      await expect(page.locator(activeEditorFrame)).toHaveCount(1)
+      const b = page.frameLocator(activeEditorFrame)
+      await expect(selected(b)).toHaveText('Сессия 2')
+      await expect(b.locator('html')).toHaveAttribute('lang', 'ru-RU')
+      await expect(b.locator('.language-toggle')).toHaveAttribute('title', /Русский/)
+
+      // A manual selection updates both visible and parked editors synchronously.
+      await b.locator('.language-toggle').click()
+      await b.locator('.n-dropdown-option').filter({ hasText: '简体中文' }).click()
+      await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
+      await expect(b.locator('html')).toHaveAttribute('lang', 'zh-CN')
+      await strip(b).locator('.session-pill .label').first().click()
+      await expect(page.locator(activeEditorFrame)).toHaveCount(0)
+      await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
+      await page.locator('.language-toggle').click()
+      await page.locator('.n-dropdown-option').filter({ hasText: '繁體中文' }).click()
+      await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW')
+      await strip(page).locator('.session-pill .label').nth(1).click()
+      await expect(page.locator(activeEditorFrame)).toHaveCount(1)
+      await expect(page.frameLocator(activeEditorFrame).locator('html')).toHaveAttribute('lang', 'zh-TW')
+      expect(await page.evaluate(() => performance.timeOrigin)).toBe(stamp)
+
+      // Opening another top-level tab does not inherit or mutate this tab's language.
+      const other = await context.newPage()
+      await other.goto(origin + '/#/basic/user')
+      await expect(other.locator('.language-toggle')).toHaveAttribute('title', /Русский/)
+      await expect(other.locator('html')).toHaveAttribute('lang', 'ru-RU')
+      await expect(page.frameLocator(activeEditorFrame).locator('html')).toHaveAttribute('lang', 'zh-TW')
+      if (legacy) expect(await readLegacyLocale(other)).toEqual(legacy)
+      await other.close()
+      await page.reload()
+      await expect(selected(page)).toHaveText('Сессия 2')
+      await expect(page.locator('html')).toHaveAttribute('lang', 'ru-RU')
+      if (legacy) expect(await readLegacyLocale(page)).toEqual(legacy)
+    })
+  }
+})

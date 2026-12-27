@@ -136,7 +136,7 @@ describe('OutputDisplayCore token usage footer', () => {
 
     const footer = wrapper.find('[data-testid="test-output-a-token-usage"]')
     expect(footer.exists()).toBe(true)
-    expect(footer.find('.output-token-usage-pill').text()).toBe('Токенов: 1,250')
+    expect(footer.find('.output-token-usage-pill').text()).toBe(`Токенов: ${new Intl.NumberFormat().format(1250)}`)
 
     const tooltip = footer.findComponent(ThemedTooltipStub)
     expect(tooltip.exists()).toBe(true)
@@ -148,10 +148,10 @@ describe('OutputDisplayCore token usage footer', () => {
       value: row.find('.output-token-usage-value').text(),
     }))
     expect(rows).toEqual([
-      { label: 'Ввод', value: '1,200' },
+      { label: 'Ввод', value: new Intl.NumberFormat().format(1200) },
       { label: 'В кэше', value: '300' },
       { label: 'Вывод', value: '50' },
-      { label: 'Всего', value: '1,250' },
+      { label: 'Всего', value: new Intl.NumberFormat().format(1250) },
     ])
   })
 

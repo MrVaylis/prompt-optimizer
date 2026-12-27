@@ -37,7 +37,7 @@ describe('EvaluationService', () => {
     patchPlan: [
       {
         op: 'replace',
-        oldText: 'Old section',
+        oldText: 'Optimized prompt',
         newText: 'New section with better instructions',
         instruction: 'Clarify the expected output structure',
       },
@@ -429,13 +429,16 @@ describe('EvaluationService', () => {
         ],
       }),
     )
-    expect((await evaluationService.evaluate(createPromptOnlyRequest())).patchPlan).toEqual([good])
+    expect((await evaluationService.evaluate(createPromptOnlyRequest({ target: { workspacePrompt: 'A A' } }))).patchPlan).toEqual([good])
   })
 
-  it('deduplicates equivalent edits before the three-entry limit without discarding distinct occurrences or alternatives', async () => {
+  it('deduplicates equivalent edits before the five-entry limit without discarding distinct occurrences or alternatives', async () => {
     const first = { op: 'replace', oldText: 'A', newText: 'B', instruction: 'first' }
     const second = { ...first, occurrence: 2, instruction: 'different location' }
     const alternative = { ...first, newText: 'C', instruction: 'alternative' }
+    const third = { ...first, oldText: 'D', newText: 'E' }
+    const fourth = { ...first, oldText: 'F', newText: 'G' }
+    const extra = { ...first, oldText: 'H', newText: 'I' }
     mockLLMService.sendMessage.mockResolvedValueOnce(
       JSON.stringify({
         ...JSON.parse(mockEvaluationResult),
@@ -445,15 +448,23 @@ describe('EvaluationService', () => {
           { ...first, occurrence: 1 },
           { ...first, instruction: 'duplicate' },
           { ...first },
+          { ...first, oldText: 'unmatched' },
+          { ...first, newText: first.oldText },
+          { ...first, occurrence: 99 },
           second,
           alternative,
+          third,
+          fourth,
+          extra,
         ],
       }),
     )
-    expect((await evaluationService.evaluate(createPromptOnlyRequest())).patchPlan).toEqual([
+    expect((await evaluationService.evaluate(createPromptOnlyRequest({ target: { workspacePrompt: 'A A D F H' } }))).patchPlan).toEqual([
       first,
       second,
       alternative,
+      third,
+      fourth,
     ])
   })
 

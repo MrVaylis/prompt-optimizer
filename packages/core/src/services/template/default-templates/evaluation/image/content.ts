@@ -178,7 +178,7 @@ ${dimensionGuide}
 - Use these dimensions:
 ${dimensionKeyList}
 - improvements: 0-3 reusable design improvements.
-- patchPlan: 0-3 precise local edits against the current workspace ${subjectLabel}.
+- patchPlan: Aim for 3–5 distinct, genuinely useful and applicable precise local edits against the current workspace ${subjectLabel}. Never exceed 5; if fewer safe edits are justified, return only those (possibly none). Do not duplicate or propose no-op edits.
 - summary: one short sentence.
 
 ${jsonContract}
@@ -278,7 +278,7 @@ ${dimensionGuide}
 - Use these dimensions:
 ${dimensionKeyList}
 - improvements: 0-3 reusable design improvements.
-- patchPlan: 0-3 precise edits against the current workspace ${subjectLabel}; every edit must map to a real fragment, otherwise use a whole-sentence replace.
+- patchPlan: Aim for 3–5 distinct, genuinely useful and applicable precise edits against the current workspace ${subjectLabel}; every edit must map to a real fragment, otherwise use a whole-sentence replace. Never exceed 5; if fewer safe edits are justified, return only those (possibly none). Do not duplicate or propose no-op edits.
 - summary: one short sentence that makes the current stage clear.
 
 ${jsonContract}
@@ -352,7 +352,7 @@ ${dimensionGuide}
 - 评分维度固定为：
 ${dimensionKeyList}
 - improvements：0-3 条，可复用的设计改进建议。
-- patchPlan：0-3 条，只允许修改当前工作区${subjectLabel}。
+- patchPlan：优先提供 3–5 条不同、确有价值且可执行的精确修改，只允许修改当前工作区${subjectLabel}。最多 5 条；若合理的安全修改不足 3 条，按实际数量返回（可为空），不得重复或提出不改变文本的操作。
 - summary：一句短结论。
 
 ${jsonContract}
@@ -452,7 +452,7 @@ ${dimensionGuide}
 - 评分维度固定为：
 ${dimensionKeyList}
 - improvements：0-3 条，可复用的设计改进建议。
-- patchPlan：0-3 条，只允许修改当前工作区${subjectLabel}；每条都必须能映射到真实片段，若无法局部映射则整句 replace。
+- patchPlan：优先提供 3–5 条不同、确有价值且可执行的精确修改，只允许修改当前工作区${subjectLabel}；每条都必须能映射到真实片段，若无法局部映射则整句 replace。最多 5 条；若合理的安全修改不足 3 条，按实际数量返回（可为空），不得重复或提出不改变文本的操作。
 - summary：一句短结论，必须体现当前属于 original-input 还是 workspace。
 
 ${jsonContract}

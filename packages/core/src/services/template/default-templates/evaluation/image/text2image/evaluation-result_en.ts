@@ -27,7 +27,7 @@ Key judgment rules:
 5. The goal is to judge whether the current prompt helped realize the current intent, not to reverse-engineer one lucky result into a new "replicate this image" prompt.
 
 Rules for improvements and patchPlan:
-1. patchPlan may only target exact local edits against workspacePrompt.
+1. patchPlan may only target exact local edits against workspacePrompt. Aim for 3–5 distinct, justified and applicable edits when evidence allows, never more than 5. Return fewer or none rather than inventing, duplicating, or proposing no-op edits.
 2. Only provide patchPlan when all of the following are true:
    - originalIntent contains a concrete visual requirement;
    - that requirement is missing, too weak, or ambiguous in workspacePrompt;

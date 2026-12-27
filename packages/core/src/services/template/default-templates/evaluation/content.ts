@@ -83,7 +83,7 @@ ${textDesign ? '- Judge only ambiguities that would change the intended result a
   - ambiguityControl
   - robustness
 - improvements: 0-3 reusable design improvements.
-- patchPlan: 0-3 precise local edits against the current workspace ${subject.subjectLabel}.
+- patchPlan: Aim for 3–5 distinct, genuinely useful and applicable precise local edits against the current workspace ${subject.subjectLabel}. Never exceed 5; if fewer safe edits are justified, return only those (possibly none). Do not duplicate or propose no-op edits.
 - summary: one short sentence.
 
 ${jsonContract}
@@ -147,7 +147,7 @@ ${textDesign ? '- 只评价会改变预期结果的歧义和与任务有关的�
   - ambiguityControl
   - robustness
 - improvements：0-3 条，可复用的设计改进建议。
-- patchPlan：0-3 条，只允许修改当前工作区${subject.subjectLabel}。
+- patchPlan：优先提供 3–5 条不同、确有价值且可执行的精确修改，只允许修改当前工作区${subject.subjectLabel}。最多 5 条；若合理的安全修改不足 3 条，按实际数量返回（可为空），不得重复或提出不改变文本的操作。
 - summary：一句短结论。
 
 ${jsonContract}

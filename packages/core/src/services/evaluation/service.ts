@@ -57,7 +57,7 @@ import {
 } from './errors'
 import { selectDesignScore } from './design-score'
 import { localizeEvaluationResponse } from './response-language'
-import { uniqueDiagnosticPatches } from '../../utils/patch-plan'
+import { applyPatchOperationsToText, uniqueDiagnosticPatches } from '../../utils/patch-plan'
 import { extractCodeFences } from '../../utils/json-response'
 import { parseStructuredJson } from '../../utils/structured-llm'
 
@@ -2821,7 +2821,7 @@ export class EvaluationService implements IEvaluationService {
    */
   private parseEvaluationResult(
     content: string,
-    request: Pick<EvaluationRequest, 'type' | 'mode'>,
+    request: Pick<EvaluationRequest, 'type' | 'mode' | 'target'>,
     metadata?: EvaluationResponse['metadata'],
   ): EvaluationResponse {
     const { type, mode } = request
@@ -2884,7 +2884,7 @@ export class EvaluationService implements IEvaluationService {
           if (!payload) {
             throw new Error('Evaluation payload not found')
           }
-          return this.normalizeEvaluationResponse(payload as any, type, isTextDesign, metadata)
+          return this.normalizeEvaluationResponse(payload as any, type, isTextDesign, request.target.workspacePrompt, metadata)
         },
         onRepairWarn: (e) => {
           console.warn(
@@ -3040,6 +3040,7 @@ export class EvaluationService implements IEvaluationService {
     data: any,
     type: EvaluationType,
     isTextDesign: boolean,
+    workspacePrompt: string,
     metadata?: EvaluationResponse['metadata'],
   ): EvaluationResponse {
     if (!data || typeof data !== 'object') {
@@ -3182,8 +3183,12 @@ export class EvaluationService implements IEvaluationService {
         ? [data.improvements.trim()].slice(0, 3)
         : []
 
-    // 解析 patchPlan（最多3条）
-    const patchPlan = uniqueDiagnosticPatches(this.normalizePatchPlan(data.patchPlan || [])).slice(0, 3)
+    // A diagnostic is useful only if it can change an exact fragment of the
+    // current editable target. Reject duplicates, missing anchors and no-ops
+    // before counting toward the limit; never invent edits to fill it.
+    const patchPlan = uniqueDiagnosticPatches(this.normalizePatchPlan(data.patchPlan || []))
+      .filter((operation) => applyPatchOperationsToText(workspacePrompt, operation).ok)
+      .slice(0, 5)
 
     const summary = typeof data.summary === 'string' ? data.summary : ''
 

@@ -51,6 +51,7 @@ Rules for improvements and patchPlan:
 6. Do not invent provider-specific command syntax, model names, rendering engines, ControlNet, LoRA, image-to-image workflows, inpainting, upscalers, negative prompts, random seeds, style-reference images, node-based workflows, or other external toolchain dependencies that are not already present in the evidence.
 7. If stronger composition, spatial, style, or detail control is needed but no ecosystem is named in the evidence, express that need in plain prompt language instead of external-tool or platform-specific advice.
 8. Return valid JSON only.
+9. For patchPlan, aim for 3–5 distinct, justified and applicable edits only when the evidence supports them. Never exceed 5; return fewer or none rather than inventing, duplicating or proposing no-op edits.
 
 Scoring rules:
 1. overall and every dimension score must use a 0-100 integer scale.

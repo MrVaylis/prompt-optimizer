@@ -213,7 +213,10 @@ test('concurrent edits of an explicitly shared session are retained in two serve
   await expect.poll(() => value(b)).toContain('Вторая независимая версия')
 })
 
-async function delayedModel(context: import('@playwright/test').BrowserContext) {
+async function delayedModel(
+  context: import('@playwright/test').BrowserContext,
+  holdStage: 'optimize' | 'evaluate' = 'optimize',
+) {
   await context.route(
     (url) => url.origin !== origin,
     (route) => route.abort(),
@@ -249,7 +252,7 @@ async function delayedModel(context: import('@playwright/test').BrowserContext) 
     }
     const stage = user.includes('workspacePrompt') ? 'evaluate' : 'optimize'
     seen.push(letter + ':' + stage)
-    if (stage === 'optimize' && state.hold) await new Promise<void>((done) => pending.set(letter, done))
+    if (stage === holdStage && state.hold) await new Promise<void>((done) => pending.set(letter, done))
     const result =
       stage === 'optimize'
         ? 'План для ' + letter + ': проверь формат.'
@@ -808,4 +811,32 @@ test('theme and auto-analysis settings stay browser-wide between mounted editors
   await page.getByTestId('header-tools-menu-trigger').click()
   await page.getByTestId('header-settings').click()
   await expect(page.getByTestId('auto-analyze-setting')).toHaveAttribute('aria-checked', 'false')
+})
+
+test('an in-flight evaluation can finish after selecting a different empty session', async ({
+  context,
+  page,
+}) => {
+  const { pending, seen } = await delayedModel(context, 'evaluate')
+  await page.goto(origin + '/#/basic/user')
+  try {
+    await draft(page, 'План для A')
+    await page.getByTestId('basic-user-optimize-button').click()
+    await expect.poll(() => pending.has('A')).toBe(true)
+    const stamp = await page.evaluate(() => performance.timeOrigin)
+    await strip(page).locator('.session-add').click()
+    await expect.poll(async () => selected(await editor(page)).innerText()).toBe('Сессия 2')
+    const b = await editor(page)
+    pending.get('A')!()
+    await expect(page.getByTestId('score-badge-prompt-only').getByTestId('score-value')).toHaveText('94')
+    await expect(b.getByTestId('score-badge-prompt-only').getByTestId('score-value')).toHaveCount(0)
+    expect(await value(page)).toBe('')
+    await strip(b).getByRole('button', { name: 'Сессия 1', exact: true }).click()
+    await expect(selected(page)).toHaveText('Сессия 1')
+    await expect(page.getByTestId('score-badge-prompt-only').getByTestId('score-value')).toBeVisible()
+    expect(await page.evaluate(() => performance.timeOrigin)).toBe(stamp)
+    expect(seen).toEqual(['A:optimize', 'A:evaluate'])
+  } finally {
+    for (const unblock of pending.values()) unblock()
+  }
 })

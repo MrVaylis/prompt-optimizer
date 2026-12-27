@@ -62,9 +62,10 @@
         </NLayoutHeader>
 
         <NLayoutContent
+          class="workspace-layout-content"
           has-sider
           style="flex: 1; min-height: 0; overflow: hidden;"
-          :content-style="isCompact ? 'height: 100%; min-height: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden;' : 'height: 100%; max-height: 100%; min-height: 0; box-sizing: border-box; padding: 16px clamp(16px, 2vw, 32px) 20px; display: flex; flex-direction: column; align-items: stretch; overflow: hidden;'"
+          :content-style="isCompact ? 'height: 100%; min-height: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden;' : 'height: 100%; max-height: 100%; min-height: 0; box-sizing: border-box; padding: var(--workspace-top-padding, 16px) clamp(16px, 2vw, 32px) 20px; display: flex; flex-direction: column; align-items: stretch; overflow: hidden;'"
         >
           <div ref="contentRoot" class="main-content-wrapper">
             <slot name="main"></slot>
@@ -153,6 +154,11 @@ const openBrandWebsite = async () => {
 </script>
 
 <style>
+/* The layout gap above the session row is already 8px; keep it equal to the row bottom padding. */
+.workspace-layout-content:has(.main-content-wrapper > .session-wrap) {
+  --workspace-top-padding: 0px;
+}
+
 .main-content-wrapper {
   width: 100%;
   margin: 0;

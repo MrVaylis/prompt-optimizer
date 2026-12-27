@@ -206,7 +206,7 @@ onBeforeUnmount(() => {
   min-height: min-content;
   max-width: 100%;
   box-sizing: border-box;
-  padding: 4px 4px 8px;
+  padding: 0 4px 8px;
   /* MainLayout gives workspace children the remaining vertical space.
      This navigation instead occupies only its wrapped content height. */
   flex: 0 0 auto;

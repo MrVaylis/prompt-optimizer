@@ -183,9 +183,9 @@ onBeforeUnmount(() => {
 <style scoped>
 .session-wrap {
   display: flex;
-  /* Session numbering has a physical right-to-left order in every locale. */
+  /* Session numbering has a physical left-to-right order in every locale. */
   direction: ltr;
-  flex-flow: row-reverse wrap;
+  flex-flow: row wrap;
   justify-content: flex-start;
   align-items: center;
   align-content: flex-start;

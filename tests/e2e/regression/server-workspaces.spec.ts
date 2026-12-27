@@ -409,7 +409,7 @@ test('all nine modes retain a strip above the editor without horizontal session 
           wrap: getComputedStyle(el).flexWrap,
           direction: getComputedStyle(el).flexDirection,
         })),
-      ).toEqual({ wrap: 'wrap', direction: 'row-reverse' })
+      ).toEqual({ wrap: 'wrap', direction: 'row' })
       const row = await strip(page).boundingBox(),
         body = await workspace.boundingBox()
       expect(row!.y + row!.height).toBeLessThanOrEqual(body!.y + 2)
@@ -418,7 +418,7 @@ test('all nine modes retain a strip above the editor without horizontal session 
   }
 })
 
-test('numbered session pills occupy every row from the physical right edge in all workspace modes', async ({
+test('numbered session pills occupy every row from the physical left edge in all workspace modes', async ({
   page,
   context,
 }) => {
@@ -460,7 +460,7 @@ test('numbered session pills occupy every row from the physical right edge in al
       await expectCompactStrip(page, width >= 1440)
       const geometry = await strip(page).evaluate((nav) => {
         const box = nav.getBoundingClientRect()
-        const rightEdge = box.right - Number.parseFloat(getComputedStyle(nav).paddingRight)
+        const leftEdge = box.left + Number.parseFloat(getComputedStyle(nav).paddingLeft)
         const nodes = Array.from(nav.querySelectorAll('.session-pill, .session-add'))
         const boxes = nodes.map((node) => {
           const rect = node.getBoundingClientRect()
@@ -471,9 +471,9 @@ test('numbered session pills occupy every row from the physical right edge in al
           const previous = boxes[index - 1]
           if (!previous || rect.midY > previous.midY + 10) {
             lines++
-            return Math.abs(rect.right - rightEdge) <= 1
+            return Math.abs(rect.left - leftEdge) <= 1
           }
-          return Math.abs(rect.midY - previous.midY) <= 2 && rect.right <= previous.left + 1
+          return Math.abs(rect.midY - previous.midY) <= 2 && rect.left >= previous.right - 1
         })
         return { valid, lines, count: nodes.length, noHorizontalScroll: nav.scrollWidth <= nav.clientWidth + 1 }
       })

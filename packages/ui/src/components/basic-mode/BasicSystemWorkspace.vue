@@ -129,7 +129,6 @@
               <PromptPanelUI
                 :mobile-layout="isCompact"
                 :enable-evaluation="!isCompact && !unwrappedLogicProps.isOptimizing && !unwrappedLogicProps.isIterating"
-                show-unrated
                 :evaluation-type-override="evaluation.state['prompt-only'].isEvaluating || evaluation.state['prompt-only'].error || (evaluation.state['prompt-only'].result && !evaluation.state['prompt-iterate'].result) ? 'prompt-only' : undefined"
                 test-id="basic-system"
                 ref="promptPanelRef"

@@ -120,11 +120,6 @@
           <!-- 评估入口：分数徽章或评估按钮 -->
           <slot v-if="$slots['original-assessment']" name="original-assessment" />
           <div v-else-if="showEvaluation && optimizedPrompt" key="evaluation-action" class="evaluation-entry">
-            <small
-              v-if="showUnrated && !hasEvaluationResult && !isEvaluating"
-              data-testid="prompt-version-unrated"
-              >{{ t('qualityReview.unrated') }}</small
-            >
             <EvaluationScoreBadge
               v-if="hasEvaluationResult || isEvaluating || hasEvaluationError"
               :detail-only="hasEvaluationError"
@@ -351,7 +346,6 @@ const props = defineProps({
   mobileLayout: { type: Boolean, default: false },
   initialViewMode: String as PropType<'render' | 'source'>,
   enableEvaluation: { type: Boolean, default: true },
-  showUnrated: { type: Boolean, default: false },
   /** E2E/测试定位用的 testId（用于 OutputDisplay 根节点 data-testid） */
   testId: {
     type: String,

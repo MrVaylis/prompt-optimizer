@@ -161,7 +161,6 @@
             >
               <PromptPanelUI
                 :mobile-layout="isCompact"
-                show-unrated
                 :evaluation-type-override="evaluation.state['prompt-only'].isEvaluating || evaluation.state['prompt-only'].error || (evaluation.state['prompt-only'].result && !evaluation.state['prompt-iterate'].result) ? 'prompt-only' : undefined"
                 :enable-evaluation="!isCompact && (!optimizationReview.busy.value || evaluation.state['prompt-only'].isEvaluating)"
                 test-id="basic-user"

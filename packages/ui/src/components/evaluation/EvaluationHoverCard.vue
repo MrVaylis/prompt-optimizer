@@ -452,7 +452,7 @@ const handleApplyPatch = (operation: PatchOperation) => {
 }
 
 .compact-list :deep(.n-list-item) {
-  padding: 0;
+  padding: 4px 0;
 }
 
 .compact-list-item {

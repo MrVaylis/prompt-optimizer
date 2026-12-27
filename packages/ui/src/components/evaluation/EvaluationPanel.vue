@@ -1436,7 +1436,7 @@ watch(
 
 .patch-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--ui-space-2);
 }
 

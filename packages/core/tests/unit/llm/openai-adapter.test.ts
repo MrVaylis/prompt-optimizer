@@ -116,6 +116,18 @@ describe('OpenAIAdapter', () => {
     };
   });
 
+  it.each(['responses','chat-completions'] as const)('sends independent Fast and max on %s and reports only returned tier',async style=>{
+    const params={service_tier:'fast',reasoning_effort:'max'}
+    const cfg={...mockConfig,connectionConfig:{...mockConfig.connectionConfig,requestStyle:style},paramOverrides:params}
+    const endpoint=style==='responses'?mockOpenAIInstance.responses.create:mockOpenAIInstance.chat.completions.create
+    for(const tier of ['priority','default',undefined]){
+      endpoint.mockResolvedValue(style==='responses'?{output_text:'OK',service_tier:tier}:{choices:[{message:{content:'OK'}}],service_tier:tier})
+      const reply=await adapter.sendMessage(mockMessages,cfg)
+      expect(endpoint.mock.calls.at(-1)[0]).toMatchObject(style==='responses'?{service_tier:'fast',reasoning:{effort:'max'}}:params)
+      expect(reply.metadata?.serviceTier).toBe(tier)
+    }
+  })
+
   describe('getProvider', () => {
     it('should return OpenAI provider metadata', () => {
       const provider = adapter.getProvider();

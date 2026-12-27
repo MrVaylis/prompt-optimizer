@@ -160,7 +160,10 @@ export class LLMService implements ILLMService {
       // 使用 Adapter 发送流式消息
       if (callbacks.signal?.aborted) return;
       try { callbacks.onProviderDispatch?.(); } catch { /* Observation must not affect the request. */ }
-      await adapter.sendMessageStream(messages, runtimeConfig, callbacks);
+      await adapter.sendMessageStream(messages, runtimeConfig, callbacks.onServiceTier ? {...callbacks, onComplete: response => {
+        if (response?.metadata?.serviceTier) callbacks.onServiceTier?.(response.metadata.serviceTier)
+        return callbacks.onComplete(response)
+      }} : callbacks);
 
     } catch (error) {
       if (isExpectedStreamAbort(error, callbacks.signal)) return;
@@ -199,7 +202,10 @@ export class LLMService implements ILLMService {
       // 使用 Adapter 发送带工具的流式消息
       if (callbacks.signal?.aborted) return;
       try { callbacks.onProviderDispatch?.(); } catch { /* Observation must not affect the request. */ }
-      await adapter.sendMessageStreamWithTools(messages, runtimeConfig, tools, callbacks);
+      await adapter.sendMessageStreamWithTools(messages, runtimeConfig, tools, callbacks.onServiceTier ? {...callbacks, onComplete: response => {
+        if (response?.metadata?.serviceTier) callbacks.onServiceTier?.(response.metadata.serviceTier)
+        return callbacks.onComplete(response)
+      }} : callbacks);
 
     } catch (error) {
       console.error('Stream request with tools failed:', error);

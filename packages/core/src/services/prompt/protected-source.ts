@@ -192,6 +192,7 @@ export function optimizationStreamHandlers(
   let buffered = ''
   return {
     signal: callbacks.signal,
+    onServiceTier: callbacks.onServiceTier,
     onProviderDispatch: callbacks.onProviderDispatch,
     onToken: protection ? token => { buffered += token } : callbacks.onToken,
     onReasoningToken: callbacks.onReasoningToken,

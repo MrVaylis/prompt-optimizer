@@ -24,7 +24,7 @@ const visibleParameters: Readonly<Record<string, (value: unknown) => value is Pu
   logprobs: boolean,
   top_logprobs: integer,
   reasoning_effort: effort,
-  service_tier: oneOf(['auto', 'default', 'flex', 'scale', 'priority']),
+  service_tier: oneOf(['auto', 'default', 'flex', 'scale', 'priority', 'fast']),
   store: boolean,
   timeout: integer,
 }

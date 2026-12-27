@@ -1,3 +1,4 @@
+import { normalizeResponsesParams } from './openai-parameters'
 import OpenAI from 'openai'
 import { AbstractTextProviderAdapter } from './abstract-adapter'
 import { APIError } from '../errors'
@@ -84,6 +85,9 @@ type OpenAIRequestStyle = 'chat_completions' | 'responses'
  * - 支持动态模型获取（models.list() API）
  * - 保留SDK原始错误堆栈
  */
+const actualTier = (raw: unknown): NonNullable<LLMResponse['metadata']>['serviceTier'] =>
+  raw==='priority'||raw==='fast'||raw==='default'||raw==='auto'||raw==='scale'||raw==='flex' ? raw : undefined
+
 export class OpenAIAdapter extends AbstractTextProviderAdapter {
   // ===== Provider元数据 =====
 
@@ -201,6 +205,11 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
   protected getParameterDefinitions(modelId: string): readonly ParameterDefinition[] {
     const isAstra = modelId === 'gpt-6-astra'
     return [
+      ...(['openai','openai-compatible'].includes(this.getProvider().id) ? [{
+        name: 'service_tier', labelKey:'params.service_tier.label', descriptionKey:'params.service_tier.description',
+        description:'Optional OpenAI processing tier. Fast may cost more; it does not change reasoning effort.',
+        type:'string' as const, allowedValues:['auto','default','fast','flex','priority'],
+      }] : []),
       {
         name: 'reasoning_effort',
         labelKey: 'params.reasoning_effort.label',
@@ -471,48 +480,6 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
     return input
   }
 
-  private normalizeResponsesParams(paramOverrides: Record<string, unknown> | undefined): Record<string, unknown> {
-    const {
-      timeout: _timeout,
-      model: _paramModel,
-      messages: _paramMessages,
-      input: _paramInput,
-      stream: _paramStream,
-      max_tokens,
-      max_completion_tokens,
-      presence_penalty: _presencePenalty,
-      frequency_penalty: _frequencyPenalty,
-      n: _n,
-      seed: _seed,
-      logprobs,
-      reasoning_effort,
-      responseMimeType: _responseMimeType,
-      ...restParams
-    } = (paramOverrides || {}) as Record<string, unknown>
-
-    const normalizedParams: Record<string, unknown> = { ...restParams }
-    const normalizedMaxOutputTokens =
-      max_completion_tokens ?? max_tokens ?? normalizedParams.max_output_tokens
-
-    if (normalizedMaxOutputTokens !== undefined) {
-      normalizedParams.max_output_tokens = normalizedMaxOutputTokens
-    }
-
-    if (logprobs === true && normalizedParams.include === undefined) {
-      normalizedParams.include = ['message.output_text.logprobs']
-    }
-
-    if (reasoning_effort !== undefined) {
-      const existingReasoning = normalizedParams.reasoning
-      normalizedParams.reasoning = {
-        ...(existingReasoning && typeof existingReasoning === 'object' ? existingReasoning : {}),
-        effort: reasoning_effort
-      }
-    }
-
-    return normalizedParams
-  }
-
   private async sendResponsesMessage(
     openai: OpenAI,
     messages: Message[],
@@ -523,7 +490,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
     const responsesConfig: any = {
       model: config.modelMeta.id,
       input: inputOverride ?? this.buildResponsesInput(messages),
-      ...this.normalizeResponsesParams(paramOverrides ?? config.paramOverrides)
+      ...normalizeResponsesParams(paramOverrides ?? config.paramOverrides)
     }
 
     const response: any = await openai.responses.create(responsesConfig)
@@ -540,7 +507,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       model: config.modelMeta.id,
       input: inputOverride ?? this.buildResponsesInput(messages),
       stream: true as const,
-      ...this.normalizeResponsesParams(paramOverrides ?? config.paramOverrides)
+      ...normalizeResponsesParams(paramOverrides ?? config.paramOverrides)
     }
   }
 
@@ -570,6 +537,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
     let completed = false
     let accumulatedContent = ''
     let accumulatedReasoning = ''
+    let serviceTier: ReturnType<typeof actualTier>
     let usage: LLMTokenUsage | undefined
     const thinkState = { isInThinkMode: false, buffer: '' }
     const toolCalls = new Map<number, any>()
@@ -646,6 +614,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         case 'response.completed': {
           completed = true
           const completedResponse = event.response
+          serviceTier = actualTier(completedResponse?.service_tier)
           usage = normalizeResponsesUsage(completedResponse?.usage) ?? usage
           if (!accumulatedContent) {
             accumulatedContent = completedResponse?.output_text || this.extractResponsesText(completedResponse?.output)
@@ -682,6 +651,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       toolCalls: toolCalls.size > 0 ? Array.from(toolCalls.values()) : undefined,
       metadata: {
         model: modelId,
+        ...(serviceTier ? { serviceTier } : {}),
         ...(usage ? { usage } : {})
       }
     })
@@ -761,6 +731,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       ? response.output_text
       : this.extractResponsesText(response?.output)
     const reasoning = this.extractResponsesReasoning(response?.output)
+    const serviceTier = actualTier(response?.service_tier)
     const usage = normalizeResponsesUsage(response?.usage)
 
     return {
@@ -769,6 +740,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       toolCalls: this.extractResponsesToolCalls(response?.output),
       metadata: {
         model: modelId,
+        ...(serviceTier ? { serviceTier } : {}),
         ...(usage ? { usage } : {})
       }
     }
@@ -1223,10 +1195,12 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
 
       let accumulatedReasoning = ''
       let accumulatedContent = ''
-      let usage: LLMTokenUsage | undefined
+      let serviceTier: ReturnType<typeof actualTier>
+    let usage: LLMTokenUsage | undefined
       const thinkState = { isInThinkMode: false, buffer: '' }
 
       for await (const chunk of stream as any) {
+        serviceTier = actualTier(chunk?.service_tier) ?? serviceTier
         usage = normalizeChatCompletionUsage(chunk?.usage) ?? usage
         const reasoningContent = chunk.choices?.[0]?.delta?.reasoning_content || ''
         if (reasoningContent) {
@@ -1246,6 +1220,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         reasoning: accumulatedReasoning || undefined,
         metadata: {
           model: config.modelMeta.id,
+          ...(serviceTier ? { serviceTier } : {}),
           ...(usage ? { usage } : {})
         }
       })
@@ -1290,6 +1265,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       reasoning = processed.reasoning || ''
     }
 
+    const serviceTier = actualTier(response.service_tier)
     const usage = normalizeChatCompletionUsage(response.usage)
 
     return {
@@ -1298,6 +1274,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       metadata: {
         model: modelId,
         finishReason: choice.finish_reason || undefined,
+        ...(serviceTier ? { serviceTier } : {}),
         ...(usage ? { usage } : {})
       }
     }
@@ -1311,6 +1288,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
     let accumulatedContent = ''
     let accumulatedReasoning = ''
     let finishReason: string | undefined
+    let serviceTier: ReturnType<typeof actualTier>
     let usage: LLMTokenUsage | undefined
 
     // 按行分割 SSE 数据
@@ -1337,6 +1315,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         }
         try {
           const chunk = JSON.parse(jsonStr)
+          serviceTier = actualTier(chunk?.service_tier) ?? serviceTier
           usage = normalizeChatCompletionUsage(chunk?.usage) ?? usage
 
           // 处理推理内容
@@ -1377,6 +1356,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
             metadata: {
               model: modelId,
               finishReason: fallbackJson.choices?.[0]?.finish_reason,
+              ...(actualTier(fallbackJson.service_tier) ? {serviceTier:actualTier(fallbackJson.service_tier)} : {}),
               ...(fallbackUsage ? { usage: fallbackUsage } : {})
             }
           }
@@ -1399,6 +1379,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       metadata: {
         model: modelId,
         finishReason,
+        ...(serviceTier ? { serviceTier } : {}),
         ...(usage ? { usage } : {})
       }
     }
@@ -1435,9 +1416,11 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
     let accumulatedContent = ''
     let accumulatedReasoning = ''
     let finishReason: string | undefined
+    let serviceTier: ReturnType<typeof actualTier>
     let usage: LLMTokenUsage | undefined
 
     for await (const chunk of stream) {
+      serviceTier = actualTier(chunk?.service_tier) ?? serviceTier
       usage = normalizeChatCompletionUsage(chunk?.usage) ?? usage
       // 处理推理内容
       const reasoningContent = chunk.choices?.[0]?.delta?.reasoning_content || ''
@@ -1466,6 +1449,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       metadata: {
         model: modelId,
         finishReason,
+        ...(serviceTier ? { serviceTier } : {}),
         ...(usage ? { usage } : {})
       }
     }
@@ -1503,12 +1487,14 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       // 累积内容
       let accumulatedReasoning = ''
       let accumulatedContent = ''
-      let usage: LLMTokenUsage | undefined
+      let serviceTier: ReturnType<typeof actualTier>
+    let usage: LLMTokenUsage | undefined
 
       // think标签状态跟踪
       const thinkState = { isInThinkMode: false, buffer: '' }
 
       for await (const chunk of stream as any) {
+        serviceTier = actualTier(chunk?.service_tier) ?? serviceTier
         usage = normalizeChatCompletionUsage(chunk?.usage) ?? usage
         // 处理推理内容（SiliconFlow 等提供商在 delta 中提供 reasoning_content）
         const reasoningContent = chunk.choices?.[0]?.delta?.reasoning_content || ''
@@ -1537,6 +1523,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         reasoning: accumulatedReasoning || undefined,
         metadata: {
           model: config.modelMeta.id,
+          ...(serviceTier ? { serviceTier } : {}),
           ...(usage ? { usage } : {})
         }
       }
@@ -1606,11 +1593,13 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
 
       let accumulatedReasoning = ''
       let accumulatedContent = ''
-      let usage: LLMTokenUsage | undefined
+      let serviceTier: ReturnType<typeof actualTier>
+    let usage: LLMTokenUsage | undefined
       const toolCalls: any[] = []
       const thinkState = { isInThinkMode: false, buffer: '' }
 
       for await (const chunk of stream as any) {
+        serviceTier = actualTier(chunk?.service_tier) ?? serviceTier
         usage = normalizeChatCompletionUsage(chunk?.usage) ?? usage
         // 处理推理内容
         const reasoningContent = chunk.choices?.[0]?.delta?.reasoning_content || ''
@@ -1679,6 +1668,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         toolCalls: toolCalls.length > 0 ? toolCalls : undefined,
         metadata: {
           model: config.modelMeta.id,
+          ...(serviceTier ? { serviceTier } : {}),
           ...(usage ? { usage } : {})
         }
       }

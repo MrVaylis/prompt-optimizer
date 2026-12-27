@@ -1,3 +1,4 @@
+import { evaluationTransportCallbacks } from './transport-callbacks'
 /**
  * 评估服务实现
  *
@@ -414,8 +415,7 @@ export class EvaluationService implements IEvaluationService {
 
     let fullContent = '';
     const streamHandlers: StreamHandlers = {
-      signal: callbacks.signal,
-      onProviderDispatch: callbacks.onProviderDispatch,
+      ...evaluationTransportCallbacks(callbacks),
       onToken: (token) => {
         fullContent += token;
         callbacks.onToken(token);
@@ -2251,8 +2251,7 @@ export class EvaluationService implements IEvaluationService {
 
       let fullContent = '';
       await this.llmService.sendMessageStream(localizeEvaluationResponse(synthesisMessages, request.responseLocale), request.evaluationModelKey, {
-        signal: callbacks.signal,
-        onProviderDispatch: callbacks.onProviderDispatch,
+        ...evaluationTransportCallbacks(callbacks),
         onToken: (token) => {
           fullContent += token;
           callbacks.onToken(token);

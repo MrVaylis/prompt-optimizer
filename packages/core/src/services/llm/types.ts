@@ -168,6 +168,8 @@ export interface LLMResponse {
     /** @deprecated Use metadata.usage instead. */
     tokens?: number;
     finishReason?: string;
+    /** Effective processing tier reported by the provider, never inferred from the request. */
+    serviceTier?: 'priority' | 'fast' | 'default' | 'flex' | 'auto' | 'scale';
     usage?: LLMTokenUsage;
   };
 }
@@ -190,6 +192,7 @@ export interface StreamHandlers {
   signal?: AbortSignal;
   /** Observes actual adapter dispatch only, without any request or response data. */
   onProviderDispatch?: () => void;
+  onServiceTier?: (tier: string) => void;
   /** Desktop transport handshake. Not serialized as part of a model request. */
   onStart?: (streamId: string) => void;
   // 主要内容流（必需，向后兼容）

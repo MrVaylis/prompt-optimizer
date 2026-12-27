@@ -147,12 +147,47 @@ test('Parallel Professional: gated independent requests, exact weighted winner, 
     await page.getByTestId('parallel-professional-run').click()
     await expect.poll(() => [...calls].sort()).toEqual(ids.map((id) => 'opt:' + id))
     expect(await workspaceBusy(page)).toBe(true)
+    for (const id of ids) {
+      const column = page.getByTestId('parallel-column-' + id)
+      const geometry = await column.evaluate((element) => {
+        const card = element.getBoundingClientRect()
+        const title = element.querySelector('h3')!.getBoundingClientRect()
+        const cancel = element.querySelector('.parallel-column-cancel')!.getBoundingClientRect()
+        return {
+          aligned: Math.abs((title.top + title.bottom) / 2 - (cancel.top + cancel.bottom) / 2) <= 2,
+          symmetrical: Math.abs(title.left - card.left - (card.right - cancel.right)) <= 2,
+        }
+      })
+      expect(geometry).toEqual({ aligned: true, symmetrical: true })
+    }
   } finally {
     hold.release()
   }
   const best = page.getByTestId('parallel-professional-best')
-  await expect(best).toContainText('B · 91/100')
+  await expect(best).toContainText('B · 91')
   await expect(best).toBeEnabled()
+  for (const [i, id] of ids.entries()) {
+    const score = page.getByTestId('parallel-score-' + id)
+    await expect(score).toHaveText(String([68, 91, 80, 74][i]))
+    const scoreBounds = await score.evaluate((element) => {
+      const box = element.getBoundingClientRect()
+      const header = element.parentElement!.getBoundingClientRect()
+      return Math.abs((box.left + box.right) / 2 - (header.left + header.right) / 2)
+    })
+    expect(scoreBounds).toBeLessThan(2)
+    const details = page.getByTestId('parallel-details-' + id)
+    const detailBounds = await details.evaluate((element) => {
+      const box = element.getBoundingClientRect()
+      const row = element.parentElement!.getBoundingClientRect()
+      return Math.abs((box.left + box.right) / 2 - (row.left + row.right) / 2)
+    })
+    expect(detailBounds).toBeLessThan(2)
+  }
+  await page.getByTestId('parallel-details-B').click()
+  await expect(page.getByTestId('parallel-column-B')).toContainText('Synthetic evaluation')
+  await page.getByTestId('parallel-details-B').click()
+  await expect(page.getByTestId('parallel-column-B')).not.toContainText('Synthetic evaluation')
+
   expect(await workspaceBusy(page)).toBe(false)
   for (const id of ids) await expect(page.getByTestId('parallel-text-' + id)).toHaveText(output(id))
   expect([...calls].sort()).toEqual([
@@ -196,7 +231,7 @@ test('Parallel Professional: gated independent requests, exact weighted winner, 
   // Session autosave and the separate panel preferences have independent lifecycles.
   await fillOriginalPrompt(page, 'basic-user', original)
   await page.getByTestId('parallel-professional-open').click()
-  await expect(best).toContainText('B · 91/100')
+  await expect(best).toContainText('B · 91')
   await expect(page.getByTestId('parallel-model-C')).toContainText('Parallel C')
   expect(calls).toHaveLength(8)
   expect(unexpected).toEqual([])

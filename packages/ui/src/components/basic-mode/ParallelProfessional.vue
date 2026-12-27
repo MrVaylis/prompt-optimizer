@@ -55,7 +55,10 @@
         :disabled="busy || blocked || stale || !best.recordId"
         @click="applyBest"
       >
-        {{ t('parallelProfessional.apply') }}: {{ best.id }} · {{ weighted(best.result) }}/100
+        {{ t('parallelProfessional.apply') }}: {{ best.id }} ·
+        <span class="parallel-score" :style="scoreStyle(calculateScoreLevel(weighted(best.result)))">
+          {{ weighted(best.result) }}
+        </span>
       </NButton>
     </div>
     <p v-if="!configured" role="status">{{ t('parallelProfessional.missing') }}</p>
@@ -73,10 +76,26 @@
         class="parallel-column"
         :data-testid="'parallel-column-' + id"
       >
-        <h3
-          >{{ t('parallelProfessional.candidate') }} {{ id }}
-          <small v-if="!busy && best?.id === id">· {{ t('parallelProfessional.best') }}</small></h3
-        >
+        <header class="parallel-column-header">
+          <h3>
+            {{ t('parallelProfessional.candidate') }} {{ id }}
+            <small v-if="!busy && best?.id === id">{{ t('parallelProfessional.best') }}</small>
+          </h3>
+          <span
+            v-if="last && weighted(last.rows[i].result) !== null"
+            class="parallel-score"
+            :style="scoreStyle(calculateScoreLevel(weighted(last.rows[i].result)))"
+            :data-testid="'parallel-score-' + id"
+            :title="t('parallelProfessional.score')"
+          >{{ weighted(last.rows[i].result) }}</span>
+          <NButton
+            v-if="last && busy && running(last.rows[i])"
+            size="tiny"
+            class="parallel-column-cancel"
+            :data-testid="'parallel-cancel-' + id"
+            @click="active?.cancel(id)"
+          >{{ t('parallelProfessional.stop') }}</NButton>
+        </header>
         <TextModelSelector
           parameters
           :model-value="models[i]"
@@ -95,29 +114,28 @@
         >
         <template v-if="last">
           <small>{{ t('parallelProfessional.appliedModel') }}: {{ label(last.rows[i].model) }}</small>
-          <NButton
-            v-if="busy && running(last.rows[i])"
-            size="tiny"
-            :data-testid="'parallel-cancel-' + id"
-            @click="active?.cancel(id)"
-            >{{ t('parallelProfessional.stop') }}</NButton
-          >
           <pre v-if="last.rows[i].text" :data-testid="'parallel-text-' + id">{{ last.rows[i].text }}</pre>
-          <strong v-if="weighted(last.rows[i].result) !== null"
-            >{{ t('parallelProfessional.score') }}: {{ weighted(last.rows[i].result) }}/100</strong
-          >
-          <details v-if="last.rows[i].result"
-            ><summary>{{ t('parallelProfessional.details') }}</summary>
-            <p>{{ last.rows[i].result?.summary }}</p>
-            <ul
-              ><li v-for="d in last.rows[i].result?.score.dimensions" :key="d.key"
-                >{{ d.label }}: {{ d.score }}</li
-              ></ul
-            >
-            <ul
-              ><li v-for="(s,n) in last.rows[i].result?.improvements" :key="n">{{ s }}</li></ul
-            >
-          </details>
+          <div v-if="last.rows[i].result" class="parallel-details">
+            <NButton
+              size="small"
+              secondary
+              :aria-expanded="!!detailOpen[id]"
+              :data-testid="'parallel-details-' + id"
+              @click="detailOpen[id] = !detailOpen[id]"
+            >{{ t('parallelProfessional.details') }}</NButton>
+            <div v-if="detailOpen[id]" class="parallel-details-content">
+              <p>{{ last.rows[i].result?.summary }}</p>
+              <ul>
+                <li v-for="d in last.rows[i].result?.score.dimensions" :key="d.key" class="parallel-dimension">
+                  <span>{{ d.label }}</span>
+                  <span class="parallel-score" :style="scoreStyle(calculateScoreLevel(d.score))">{{ d.score }}</span>
+                </li>
+              </ul>
+              <ul>
+                <li v-for="(suggestion, n) in last.rows[i].result?.improvements" :key="n">{{ suggestion }}</li>
+              </ul>
+            </div>
+          </div>
         </template>
       </section>
     </div>
@@ -132,6 +150,7 @@ import type { PromptRecord } from '@prompt-optimizer/core'
 import type { AppServices } from '../../types/services'
 import type { ModelSelectOption } from '../../types/select-options'
 import TextModelSelector from '../TextModelSelector.vue'
+import { calculateScoreLevel, scoreStyle } from '../evaluation/scorePresentation'
 import { findTextModelSelection } from '../../utils/text-model-selection'
 import {
   COLUMNS,
@@ -164,6 +183,7 @@ const visible = ref(false),
 const models = ref<string[]>([]),
   judge = ref('')
 const last = shallowRef<Run>()
+const detailOpen = ref<Record<string, boolean>>({})
 let active: ReturnType<typeof executeRun> | undefined
 let generation = 0,
   disposed = false
@@ -242,6 +262,7 @@ async function start() {
   busy.value = true
   warning.value = false
   last.value = run
+  detailOpen.value = {}
   const now = () => !disposed && token === generation
   try {
     remember()
@@ -328,8 +349,80 @@ defineExpose({ isUpdateBusy: () => busy.value })
   border-radius: 0.6rem;
   padding: 0.75rem;
 }
-.parallel-column h3 {
-  margin: 0 0 0.5rem;
+.parallel-column-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+  align-items: center;
+  min-height: 28px;
+  gap: var(--ui-space-2);
+  margin-bottom: var(--ui-space-2);
+}
+
+.parallel-column-header h3 {
+  grid-column: 1;
+  margin: 0;
+  min-width: 0;
+  font-size: var(--ui-text-sm);
+  line-height: 1.4;
+}
+
+.parallel-column-header h3 small {
+  display: block;
+  color: var(--ui-text-2);
+  font-weight: 400;
+}
+
+.parallel-score {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 40px;
+  padding: 3px 6px;
+  border-radius: var(--ui-radius-sm);
+  box-sizing: border-box;
+  background: var(--score-fill);
+  color: var(--score-text);
+  font-weight: 600;
+  font-size: var(--ui-text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.parallel-column-header .parallel-score {
+  grid-column: 2;
+  justify-self: center;
+}
+
+.parallel-column-cancel {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.parallel-details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin-top: var(--ui-space-2);
+}
+
+.parallel-details-content {
+  align-self: stretch;
+  min-width: 0;
+}
+
+.parallel-details-content ul {
+  padding: 0;
+  list-style: none;
+}
+
+.parallel-dimension {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding-block: 3px;
 }
 .parallel-column pre {
   white-space: pre-wrap;
@@ -337,8 +430,5 @@ defineExpose({ isUpdateBusy: () => busy.value })
   font: inherit;
   max-height: 45vh;
   overflow-y: auto;
-}
-.parallel-column summary {
-  cursor: pointer;
 }
 </style>

@@ -7,10 +7,7 @@
       { 'favorite-panel-shell--embedded': embedded },
     ]"
   >
-    <div
-      v-if="$slots.toolbar"
-      class="favorite-panel-shell__toolbar"
-    >
+    <div v-if="$slots.toolbar" class="favorite-panel-shell__toolbar">
       <slot name="toolbar" />
     </div>
 
@@ -21,15 +18,18 @@
 </template>
 
 <script setup lang="ts">
-withDefaults(defineProps<{
-  surface?: 'drawer' | 'dialog' | 'pane'
-  mode?: 'detail' | 'edit' | 'create' | 'save-target'
-  embedded?: boolean
-}>(), {
-  surface: 'dialog',
-  mode: 'detail',
-  embedded: false,
-})
+withDefaults(
+  defineProps<{
+    surface?: 'drawer' | 'dialog' | 'pane'
+    mode?: 'detail' | 'edit' | 'create' | 'save-target'
+    embedded?: boolean
+  }>(),
+  {
+    surface: 'dialog',
+    mode: 'detail',
+    embedded: false,
+  },
+)
 </script>
 
 <style scoped>

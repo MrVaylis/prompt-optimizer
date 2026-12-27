@@ -39,7 +39,7 @@ export function useProSubMode(services: Ref<AppServices | null>): UseProSubModeA
     singleton = {
       mode: ref<ProSubMode>(DEFAULT_PRO_SUB_MODE),
       initialized: false,
-      initializing: null
+      initializing: null,
     }
   }
 
@@ -64,7 +64,10 @@ export function useProSubMode(services: Ref<AppServices | null>): UseProSubModeA
           await setPreference(UI_SETTINGS_KEYS.PRO_SUB_MODE, normalized)
         }
       } catch (e) {
-        console.error(`[useProSubMode] Failed to initialize. Falling back to the default value ${DEFAULT_PRO_SUB_MODE}:`, e)
+        console.error(
+          `[useProSubMode] Failed to initialize. Falling back to the default value ${DEFAULT_PRO_SUB_MODE}:`,
+          e,
+        )
         // 读取失败则保持默认值，并尝试持久化
         try {
           await setPreference(UI_SETTINGS_KEYS.PRO_SUB_MODE, DEFAULT_PRO_SUB_MODE)
@@ -93,6 +96,6 @@ export function useProSubMode(services: Ref<AppServices | null>): UseProSubModeA
     setProSubMode,
     switchToMulti,
     switchToVariable,
-    ensureInitialized
+    ensureInitialized,
   }
 }

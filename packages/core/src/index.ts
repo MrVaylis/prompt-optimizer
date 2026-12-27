@@ -57,7 +57,7 @@ export type {
   ITextProviderAdapter,
   TextProvider,
   TextModel,
-  ConnectionSchema
+  ConnectionSchema,
 } from './services/llm/types'
 export { LLMService, createLLMService } from './services/llm/service'
 export { TextAdapterRegistry, createTextAdapterRegistry } from './services/llm/adapters/registry'
@@ -70,13 +70,13 @@ export {
   checkChromeBuiltInAvailability,
   markChromeBuiltInAutoEnabled,
   markChromeBuiltInUserConfigured,
-  prepareChromeBuiltInModel
+  prepareChromeBuiltInModel,
 } from './services/llm/chrome-built-in'
 export type {
   ChromeBuiltInAvailability,
   ChromeBuiltInDownloadProgress,
   ChromeLanguageModelLanguageOptions,
-  ChromeBuiltInStatus
+  ChromeBuiltInStatus,
 } from './services/llm/chrome-built-in'
 export { ElectronLLMProxy } from './services/llm/electron-proxy'
 export * from './services/llm/errors'
@@ -96,7 +96,10 @@ export { ElectronConfigManager, isElectronRenderer } from './services/model/elec
 // 导出图像模型管理与服务
 export { ImageModelManager, createImageModelManager } from './services/image-model/manager'
 export { ImageService, createImageService } from './services/image/service'
-export { ImageAdapterRegistry as _ImageAdapterRegistry, createImageAdapterRegistry } from './services/image/adapters/registry'
+export {
+  ImageAdapterRegistry as _ImageAdapterRegistry,
+  createImageAdapterRegistry,
+} from './services/image/adapters/registry'
 export { ElectronImageServiceProxy, ElectronImageModelManagerProxy } from './services/image/electron-proxy'
 // 导出图像服务类型,将 ConnectionSchema 重命名为 ImageConnectionSchema 避免与 model/types 中的 ConnectionSchema 冲突
 export type {
@@ -149,10 +152,7 @@ export {
   STARTUP_REPAIR_REPORT_PREFERENCE_KEY,
   STARTUP_REPAIR_REPORT_STORAGE_KEY,
 } from './services/storage/startup-safety-check'
-export type {
-  StartupRepairAction,
-  StartupRepairReport,
-} from './services/storage/startup-safety-check'
+export type { StartupRepairAction, StartupRepairReport } from './services/storage/startup-safety-check'
 
 // 导出提示词服务相关
 export { PromptService } from './services/prompt/service'
@@ -183,7 +183,11 @@ export * from './services/compare/errors'
 export { DataManager, createDataManager } from './services/data/manager'
 export { WorkspaceSessionTransfer } from './services/data/workspace-session-transfer'
 export { createRunArchive } from './services/desktop-runs/archive'
-export { createDesktopRunRepository, DesktopRunRepositoryError, DESKTOP_RUNS_KEY } from './services/desktop-runs/repository'
+export {
+  createDesktopRunRepository,
+  DesktopRunRepositoryError,
+  DESKTOP_RUNS_KEY,
+} from './services/desktop-runs/repository'
 export type { DesktopRun, DesktopRunStatus, DesktopRunRepository } from './services/desktop-runs/repository'
 export type { IDataManager } from './services/data/manager'
 export { ElectronDataManagerProxy } from './services/data/electron-proxy'
@@ -209,18 +213,19 @@ export {
   clearCustomModelEnvCache,
   CUSTOM_API_PATTERN,
   SUFFIX_PATTERN,
-  MAX_SUFFIX_LENGTH
+  MAX_SUFFIX_LENGTH,
 } from './utils/environment'
-export type { CustomModelEnvConfig, ValidatedCustomModelEnvConfig, ValidationResult } from './utils/environment'
-export {
-  normalizeCustomRequestHeaders,
-  validateCustomRequestHeaders
-} from './utils/custom-request-headers'
+export type {
+  CustomModelEnvConfig,
+  ValidatedCustomModelEnvConfig,
+  ValidationResult,
+} from './utils/environment'
+export { normalizeCustomRequestHeaders, validateCustomRequestHeaders } from './utils/custom-request-headers'
 export type {
   CustomRequestHeaders,
   CustomRequestHeaderInput,
   CustomRequestHeaderValidationError,
-  CustomRequestHeaderValidationResult
+  CustomRequestHeaderValidationResult,
 } from './utils/custom-request-headers'
 export type { LLMValidationResult, ValidationError, ValidationWarning } from './services/model/validation'
 export { validateCustomModelConfig } from './utils/environment'
@@ -236,17 +241,15 @@ export {
   isPlainObject,
 } from './utils/json-response'
 export type { CodeFenceBlock, ExtractJsonFenceOptions } from './utils/json-response'
-export {
-  extractRawLLMText,
-  parseStructuredJson,
-} from './utils/structured-llm'
-export type {
-  RawLLMTextOutput,
-  ParseStructuredJsonOptions,
-} from './utils/structured-llm'
+export { extractRawLLMText, parseStructuredJson } from './utils/structured-llm'
+export type { RawLLMTextOutput, ParseStructuredJsonOptions } from './utils/structured-llm'
 export { applyPatchOperationsToText, diagnosticPatchKey, uniqueDiagnosticPatches } from './utils/patch-plan'
 export * from './utils/prompt-variables'
-export { VARIABLE_VALIDATION, getVariableNameValidationError, isReservedVariableName } from './utils/variable-validation'
+export {
+  VARIABLE_VALIDATION,
+  getVariableNameValidationError,
+  isReservedVariableName,
+} from './utils/variable-validation'
 export type { ReservedVariableName, VariableNameValidationError } from './utils/variable-validation'
 export type { ApplyPatchResult, ApplyPatchReportItem, ApplyPatchStatus } from './utils/patch-plan'
 
@@ -260,7 +263,7 @@ export {
   getModeModelKey,
   ALL_STORAGE_KEYS,
   ALL_STORAGE_KEYS_ARRAY,
-  VIDEO_CREATE_SESSION_KEY
+  VIDEO_CREATE_SESSION_KEY,
 } from './constants/storage-keys'
 export type {
   CoreServiceKey,
@@ -268,7 +271,7 @@ export type {
   TemplateSelectionKey,
   ImageModeKey,
   FunctionModelKey,
-  StorageKey
+  StorageKey,
 } from './constants/storage-keys'
 
 // UI function-mode types are defined alongside prompt service types.
@@ -330,18 +333,27 @@ export * from './services/evaluation/rewrite-from-evaluation'
 
 // 导出图像理解服务相关
 export * from './services/image-understanding/types'
-export { ImageUnderstandingService, createImageUnderstandingService } from './services/image-understanding/service'
+export {
+  ImageUnderstandingService,
+  createImageUnderstandingService,
+} from './services/image-understanding/service'
 export { ElectronImageUnderstandingServiceProxy } from './services/image-understanding/electron-proxy'
 
 // 🆕 导出变量提取服务相关
 export * from './services/variable-extraction/types'
 export * from './services/variable-extraction/errors'
-export { VariableExtractionService, createVariableExtractionService } from './services/variable-extraction/service'
+export {
+  VariableExtractionService,
+  createVariableExtractionService,
+} from './services/variable-extraction/service'
 
 // 🆕 导出变量值生成服务相关
 export * from './services/variable-value-generation/types'
 export * from './services/variable-value-generation/errors'
-export { VariableValueGenerationService, createVariableValueGenerationService } from './services/variable-value-generation/service'
+export {
+  VariableValueGenerationService,
+  createVariableValueGenerationService,
+} from './services/variable-value-generation/service'
 export * from './services/llm/local-discovery'
 export * from './services/llm/local-service-models'
 

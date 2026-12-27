@@ -24,11 +24,7 @@
             <template #header>
               <div class="tool-heading">
                 <NText strong class="tool-name">{{ toolCall.toolCall.function.name }}</NText>
-                <NTag
-                  :size="tagSize"
-                  :type="getStatusTagType(toolCall.status)"
-                  class="tool-badge"
-                >
+                <NTag :size="tagSize" :type="getStatusTagType(toolCall.status)" class="tool-badge">
                   {{ t(`toolCall.status.${toolCall.status}`) }}
                 </NTag>
               </div>
@@ -67,11 +63,7 @@
               <NText depth="3" :size="textSize" class="ui-section-label">
                 {{ t('toolCall.error') }}
               </NText>
-              <NAlert
-                type="error"
-                :size="size"
-                class="tool-error"
-              >
+              <NAlert type="error" :size="size" class="tool-error">
                 {{ toolCall.error }}
               </NAlert>
             </div>
@@ -87,10 +79,7 @@ import { Settings as UiSettings } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 
 import { useI18n } from 'vue-i18n'
-import {
-  NCollapse, NCollapseItem, NIcon, NText, NTag, NCard,
-  NCode, NAlert
-} from 'naive-ui'
+import { NCollapse, NCollapseItem, NIcon, NText, NTag, NCard, NCode, NAlert } from 'naive-ui'
 import type { ToolCallResult } from '@prompt-optimizer/core'
 
 const { t } = useI18n()
@@ -117,22 +106,25 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   size: 'small',
   cardSize: 'small',
-  defaultExpanded: true
+  defaultExpanded: true,
 })
 
 // 展开状态管理
 const expandedNames = ref<string[]>([])
 
-
 // 监听工具调用变化，自动展开
-watch(() => props.toolCalls, (newToolCalls) => {
-  if (newToolCalls && newToolCalls.length > 0 && props.defaultExpanded) {
-    // 有新工具调用时自动展开
-    if (!expandedNames.value.includes('tool-calls')) {
-      expandedNames.value = ['tool-calls']
+watch(
+  () => props.toolCalls,
+  (newToolCalls) => {
+    if (newToolCalls && newToolCalls.length > 0 && props.defaultExpanded) {
+      // 有新工具调用时自动展开
+      if (!expandedNames.value.includes('tool-calls')) {
+        expandedNames.value = ['tool-calls']
+      }
     }
-  }
-}, { immediate: true })
+  },
+  { immediate: true },
+)
 
 // 计算属性
 const tagSize = computed(() => {

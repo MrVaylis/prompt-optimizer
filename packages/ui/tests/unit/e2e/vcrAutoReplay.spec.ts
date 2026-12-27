@@ -63,7 +63,7 @@ describe('E2E VCR auto replay behavior', () => {
     const fixturePath = path.join(
       fixtureDir,
       sanitizeFixtureSegment(testName),
-      `${sanitizeFixtureSegment(testCase)}.json`
+      `${sanitizeFixtureSegment(testCase)}.json`,
     )
 
     await fs.mkdir(path.dirname(fixturePath), { recursive: true })
@@ -89,9 +89,9 @@ describe('E2E VCR auto replay behavior', () => {
           ],
         },
         null,
-        2
+        2,
       ),
-      'utf8'
+      'utf8',
     )
 
     const handlers: Array<(route: any) => Promise<void>> = []
@@ -115,9 +115,7 @@ describe('E2E VCR auto replay behavior', () => {
 
     await deepseekHandler(route as any)
 
-    expect(() => throwIfCurrentTestHasVCRFailure()).toThrowError(
-      /Fixture interaction not found for test:/
-    )
+    expect(() => throwIfCurrentTestHasVCRFailure()).toThrowError(/Fixture interaction not found for test:/)
     await expect(
       waitForConditionOrVCRFailure(async () => false, {
         timeoutMs: 5000,
@@ -140,7 +138,7 @@ describe('E2E VCR auto replay behavior', () => {
       }),
     )
     expect(consoleErrorSpy).toHaveBeenCalledWith(
-      expect.stringContaining('[VCR] ❌ Fixture interaction not found for test:')
+      expect.stringContaining('[VCR] ❌ Fixture interaction not found for test:'),
     )
   })
 
@@ -156,7 +154,7 @@ describe('E2E VCR auto replay behavior', () => {
     const fixturePath = path.join(
       fixtureDir,
       sanitizeFixtureSegment(testName),
-      `${sanitizeFixtureSegment(testCase)}.json`
+      `${sanitizeFixtureSegment(testCase)}.json`,
     )
 
     await fs.mkdir(path.dirname(fixturePath), { recursive: true })
@@ -192,9 +190,9 @@ describe('E2E VCR auto replay behavior', () => {
           ],
         },
         null,
-        2
+        2,
       ),
-      'utf8'
+      'utf8',
     )
 
     const handlers: Array<(route: any) => Promise<void>> = []
@@ -219,7 +217,7 @@ describe('E2E VCR auto replay behavior', () => {
         prompt: 'make it watercolor style',
         image: 'data:image/png;base64,current-runtime-image-that-differs-from-fixture',
       },
-      'https://api.siliconflow.cn/v1/images/generations'
+      'https://api.siliconflow.cn/v1/images/generations',
     )
 
     await siliconflowHandler!(route as any)
@@ -264,7 +262,11 @@ describe('E2E VCR auto replay behavior', () => {
       }),
     }
 
-    await setupVCRForTest(page as any, 'test\\image-image2image-generate.spec.ts', '上传输入图并在对比模式下生成 original+optimized 两张图')
+    await setupVCRForTest(
+      page as any,
+      'test\\image-image2image-generate.spec.ts',
+      '上传输入图并在对比模式下生成 original+optimized 两张图',
+    )
 
     expect(patterns.some((pattern) => String(pattern).includes('dashscope\\.aliyuncs\\.com'))).toBe(true)
   })
@@ -281,7 +283,7 @@ describe('E2E VCR auto replay behavior', () => {
     const fixturePath = path.join(
       fixtureDir,
       sanitizeFixtureSegment(testName),
-      `${sanitizeFixtureSegment(testCase)}.json`
+      `${sanitizeFixtureSegment(testCase)}.json`,
     )
 
     await fs.mkdir(path.dirname(fixturePath), { recursive: true })
@@ -321,9 +323,9 @@ describe('E2E VCR auto replay behavior', () => {
           ],
         },
         null,
-        2
+        2,
       ),
-      'utf8'
+      'utf8',
     )
 
     const handlers: Array<(route: any) => Promise<void>> = []
@@ -352,8 +354,7 @@ describe('E2E VCR auto replay behavior', () => {
           content: [
             {
               type: 'text',
-              text:
-                'Please optimize the following image modification request into natural-language Image-to-Image prompt.\n\nImage-to-Image modification-request evidence (JSON):\n{\n  "originalPrompt": "make it watercolor style"\n}\n\nPlease output precise Image-to-Image optimization prompt:',
+              text: 'Please optimize the following image modification request into natural-language Image-to-Image prompt.\n\nImage-to-Image modification-request evidence (JSON):\n{\n  "originalPrompt": "make it watercolor style"\n}\n\nPlease output precise Image-to-Image optimization prompt:',
             },
             {
               type: 'image_url',

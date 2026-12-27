@@ -103,7 +103,11 @@ describe('getI18nErrorMessage', () => {
   })
 
   it('formatErrorSummary 在有具体详情时拼接概要与详情', () => {
-    const result = formatErrorSummary('Failed to save configuration', new Error('Network timeout'), 'Unknown error')
+    const result = formatErrorSummary(
+      'Failed to save configuration',
+      new Error('Network timeout'),
+      'Unknown error',
+    )
     expect(result).toBe('Failed to save configuration: Network timeout')
   })
 })

@@ -79,6 +79,6 @@ export function useFunctionMode(services: Ref<AppServices | null>): UseFunctionM
     switchToBasic,
     switchToPro,
     switchToImage,
-    ensureInitialized
+    ensureInitialized,
   }
 }

@@ -2,8 +2,12 @@
 const LOCK_NAME = 'prompt-optimizer:workspace-persistence'
 
 const lockManager = (): LockManager | undefined => {
-  if (typeof window === 'undefined' || typeof navigator === 'undefined' ||
-    Boolean((window as Window & { electronAPI?: unknown }).electronAPI)) return undefined
+  if (
+    typeof window === 'undefined' ||
+    typeof navigator === 'undefined' ||
+    Boolean((window as Window & { electronAPI?: unknown }).electronAPI)
+  )
+    return undefined
   return navigator.locks
 }
 
@@ -29,10 +33,14 @@ export function acquireSessionRestoreLock(signal: AbortSignal): Promise<() => vo
   if (!locks) return Promise.resolve(() => {})
   return new Promise((resolve, reject) => {
     let release!: () => void
-    const held = new Promise<void>(done => { release = done })
-    void locks.request(LOCK_NAME, { mode: 'exclusive', signal }, async () => {
-      resolve(release)
-      await held
-    }).catch(reject)
+    const held = new Promise<void>((done) => {
+      release = done
+    })
+    void locks
+      .request(LOCK_NAME, { mode: 'exclusive', signal }, async () => {
+        resolve(release)
+        await held
+      })
+      .catch(reject)
   })
 }

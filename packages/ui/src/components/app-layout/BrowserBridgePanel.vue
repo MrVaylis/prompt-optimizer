@@ -1,10 +1,22 @@
 <template>
-  <NButton v-if="state === 'connected'" class="browser-bridge-entry" size="small" round
-    data-testid="browser-bridge-revoke" @click="disconnect">
+  <NButton
+    v-if="state === 'connected'"
+    class="browser-bridge-entry"
+    size="small"
+    round
+    data-testid="browser-bridge-revoke"
+    @click="disconnect"
+  >
     {{ t('browserBridge.connected') }} · {{ t('browserBridge.revoke') }}
   </NButton>
-  <NModal :show="show" preset="card" :title="pending ? t('browserBridge.title') : t('browserBridge.connection')"
-    :style="{ width: 'min(440px, calc(100vw - 32px))' }" data-testid="browser-bridge-panel" @update:show="dismiss">
+  <NModal
+    :show="show"
+    preset="card"
+    :title="pending ? t('browserBridge.title') : t('browserBridge.connection')"
+    :style="{ width: 'min(440px, calc(100vw - 32px))' }"
+    data-testid="browser-bridge-panel"
+    @update:show="dismiss"
+  >
     <div class="browser-bridge-content">
       <strong class="browser-bridge-origin">{{ origin }}</strong>
       <template v-if="scope && !failure">
@@ -14,8 +26,14 @@
       <span v-if="pending?.registeredLabel">{{ pending.registeredLabel }}</span>
       <details v-else-if="pending">
         <summary data-testid="browser-bridge-label-toggle">{{ t('browserBridge.label') }}</summary>
-        <NInput v-model:value="label" class="browser-bridge-label" :maxlength="80" :placeholder="defaultLabel"
-          :input-props="{ 'aria-label': t('browserBridge.label') }" data-testid="browser-bridge-label" />
+        <NInput
+          v-model:value="label"
+          class="browser-bridge-label"
+          :maxlength="80"
+          :placeholder="defaultLabel"
+          :input-props="{ 'aria-label': t('browserBridge.label') }"
+          data-testid="browser-bridge-label"
+        />
       </details>
       <NAlert v-if="failure" type="error" :show-icon="false" data-testid="browser-bridge-error">
         {{ t('browserBridge.failure') }} ({{ failure }})
@@ -23,7 +41,12 @@
       <div class="browser-bridge-actions">
         <template v-if="pending || state === 'connecting'">
           <NButton data-testid="browser-bridge-cancel" @click="dismiss">{{ t('common.cancel') }}</NButton>
-          <NButton type="primary" :loading="state === 'connecting'" data-testid="browser-bridge-authorize" @click="authorize">
+          <NButton
+            type="primary"
+            :loading="state === 'connecting'"
+            data-testid="browser-bridge-authorize"
+            @click="authorize"
+          >
             {{ t('browserBridge.authorize') }}
           </NButton>
         </template>
@@ -106,11 +129,33 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.browser-bridge-entry { position: fixed; bottom: 16px; left: 16px; z-index: 30; }
-.browser-bridge-content { display: flex; flex-direction: column; gap: 16px; }
-.browser-bridge-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 12px; }
-.browser-bridge-origin { overflow-wrap: anywhere; }
-.browser-bridge-label { margin-top: 8px; }
-summary { cursor: pointer; }
-p { margin: 0; }
+.browser-bridge-entry {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  z-index: 30;
+}
+.browser-bridge-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.browser-bridge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 12px;
+}
+.browser-bridge-origin {
+  overflow-wrap: anywhere;
+}
+.browser-bridge-label {
+  margin-top: 8px;
+}
+summary {
+  cursor: pointer;
+}
+p {
+  margin: 0;
+}
 </style>

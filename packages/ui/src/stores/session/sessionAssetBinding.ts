@@ -80,17 +80,11 @@ export const sanitizeSessionOrigin = (value: unknown): PromptSessionOrigin | und
   }
 }
 
-export const createSessionAssetBindingState = (
-  touch: () => void,
-  persist: () => void,
-) => {
+export const createSessionAssetBindingState = (touch: () => void, persist: () => void) => {
   const assetBinding = ref<PromptAssetBinding | undefined>(undefined)
   const origin = ref<PromptSessionOrigin | undefined>(undefined)
 
-  const updateAssetBinding = (
-    binding: PromptAssetBinding | undefined,
-    nextOrigin?: PromptSessionOrigin,
-  ) => {
+  const updateAssetBinding = (binding: PromptAssetBinding | undefined, nextOrigin?: PromptSessionOrigin) => {
     assetBinding.value = cloneAssetBinding(binding)
     if (nextOrigin) {
       origin.value = cloneSessionOrigin(nextOrigin)

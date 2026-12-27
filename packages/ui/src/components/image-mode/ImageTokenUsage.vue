@@ -1,6 +1,10 @@
 <template>
   <div v-if="hasAnyData" class="image-token-usage" :class="{ 'image-token-usage--compact': compact }">
-    <div v-if="inputTokens != null || outputTokens != null || totalTokens != null" class="usage-overview" :aria-label="t('imageWorkspace.usage.tokens')">
+    <div
+      v-if="inputTokens != null || outputTokens != null || totalTokens != null"
+      class="usage-overview"
+      :aria-label="t('imageWorkspace.usage.tokens')"
+    >
       <span class="ui-section-label" aria-hidden="true">{{ t('imageWorkspace.usage.tokens') }}</span>
       <span v-if="inputTokens != null">{{ t('imageWorkspace.usage.promptTokens') }}: {{ inputTokens }}</span>
       <span v-if="outputTokens != null">{{ t('imageWorkspace.usage.imageTokens') }}: {{ outputTokens }}</span>
@@ -13,25 +17,44 @@
         <div class="usage-values">
           <template v-if="normalizedInputImagesInfo.length > 0">
             <span v-for="(item, index) in normalizedInputImagesInfo" :key="index">
-              {{ t('imageWorkspace.usage.image') }} {{ index + 1 }}{{ item.imageType ? ' (' + item.imageType + ')' : '' }}: {{ t('imageWorkspace.usage.pixels', { width: item.width, height: item.height }) }},
-              {{ t('imageWorkspace.usage.aspect') }}: {{ formatAspectRatio(item) }}, {{ t('imageWorkspace.usage.tier') }}: {{ sizeMultiplier(item) }}
+              {{ t('imageWorkspace.usage.image') }}
+              {{ index + 1
+
+              }}{{ item.imageType ? ' (' + item.imageType + ')' : '' }}:
+              {{ t('imageWorkspace.usage.pixels', { width: item.width, height: item.height }) }},
+              {{ t('imageWorkspace.usage.aspect') }}: {{ formatAspectRatio(item) }},
+              {{ t('imageWorkspace.usage.tier') }}: {{ sizeMultiplier(item) }}
             </span>
           </template>
           <span v-else-if="inputImageDimensions">
-            {{ t('imageWorkspace.usage.image') }}{{ inputImageType ? ' (' + inputImageType + ')' : '' }}: {{ t('imageWorkspace.usage.pixels', { width: inputImageDimensions.width, height: inputImageDimensions.height }) }},
-            {{ t('imageWorkspace.usage.aspect') }}: {{ formatAspectRatio(inputImageDimensions) }}, {{ t('imageWorkspace.usage.tier') }}: {{ sizeMultiplier(inputImageDimensions) }}
+            {{ t('imageWorkspace.usage.image') }}{{ inputImageType ? ' (' + inputImageType + ')' : '' }}:
+            {{ t('imageWorkspace.usage.pixels', { width: inputImageDimensions.width, height: inputImageDimensions.height })
+
+            }}, {{ t('imageWorkspace.usage.aspect') }}: {{ formatAspectRatio(inputImageDimensions) }},
+            {{ t('imageWorkspace.usage.tier') }}: {{ sizeMultiplier(inputImageDimensions) }}
           </span>
         </div>
       </div>
-      <div v-if="outputImageDimensions || thinkingTokens != null || inferenceTime != null" class="usage-section">
+      <div
+        v-if="outputImageDimensions || thinkingTokens != null || inferenceTime != null"
+        class="usage-section"
+      >
         <span class="ui-section-label">{{ t('imageWorkspace.usage.output') }}</span>
         <div class="usage-values">
           <span v-if="outputImageDimensions">
-            {{ t('imageWorkspace.usage.image') }}{{ outputImageType ? ' (' + outputImageType + ')' : '' }}: {{ t('imageWorkspace.usage.pixels', { width: outputImageDimensions.width, height: outputImageDimensions.height }) }},
-            {{ t('imageWorkspace.usage.aspect') }}: {{ formatAspectRatio(outputImageDimensions) }}, {{ t('imageWorkspace.usage.tier') }}: {{ sizeMultiplier(outputImageDimensions) }}
+            {{ t('imageWorkspace.usage.image') }}{{ outputImageType ? ' (' + outputImageType + ')' : '' }}:
+            {{ t('imageWorkspace.usage.pixels', { width: outputImageDimensions.width, height: outputImageDimensions.height })
+
+            }}, {{ t('imageWorkspace.usage.aspect') }}: {{ formatAspectRatio(outputImageDimensions) }},
+            {{ t('imageWorkspace.usage.tier') }}: {{ sizeMultiplier(outputImageDimensions) }}
           </span>
-          <span v-if="thinkingTokens != null">{{ t('imageWorkspace.usage.thinkingTokens') }}: {{ thinkingTokens }}</span>
-          <span v-if="inferenceTime != null">{{ t('imageWorkspace.usage.inference') }}: {{ t('imageWorkspace.usage.seconds', { value: inferenceTime }) }}</span>
+          <span v-if="thinkingTokens != null"
+            >{{ t('imageWorkspace.usage.thinkingTokens') }}: {{ thinkingTokens }}</span
+          >
+          <span v-if="inferenceTime != null"
+            >{{ t('imageWorkspace.usage.inference') }}:
+            {{ t('imageWorkspace.usage.seconds', { value: inferenceTime }) }}</span
+          >
         </div>
       </div>
     </details>
@@ -45,175 +68,176 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 interface ImageRefLike {
-    b64?: string
-    url?: string
-    mimeType?: string
+  b64?: string
+  url?: string
+  mimeType?: string
 }
 
 interface InputImageInfo {
-    width?: number
-    height?: number
-    mimeType?: string
+  width?: number
+  height?: number
+  mimeType?: string
 }
 
 interface NormalizedInputImageInfo extends Dimensions {
-    mimeType?: string
-    imageType: string
+  mimeType?: string
+  imageType: string
 }
 
 interface NormalizedUsage {
-    inputTokens: number | null
-    outputTokens: number | null
-    thinkingTokens: number | null
-    totalTokens: number | null
-    inferenceTime: number | null
+  inputTokens: number | null
+  outputTokens: number | null
+  thinkingTokens: number | null
+  totalTokens: number | null
+  inferenceTime: number | null
 }
 
 const props = defineProps<{
-    compact?: boolean
-    metadata?: {
-        usage?: unknown
-        [key: string]: unknown
-    } | null
-    image?: ImageRefLike | null
-    inputImage?: ImageRefLike | null
-    inputImageInfo?: InputImageInfo | null
-    inputImagesInfo?: InputImageInfo[] | null
+  compact?: boolean
+  metadata?: {
+    usage?: unknown
+    [key: string]: unknown
+  } | null
+  image?: ImageRefLike | null
+  inputImage?: ImageRefLike | null
+  inputImageInfo?: InputImageInfo | null
+  inputImagesInfo?: InputImageInfo[] | null
 }>()
 
 interface Dimensions {
-    width: number
-    height: number
+  width: number
+  height: number
 }
 
 function gcd(a: number, b: number): number {
-    return b === 0 ? a : gcd(b, a % b)
+  return b === 0 ? a : gcd(b, a % b)
 }
 
 function formatAspectRatio(dim: Dimensions): string {
-    const d = gcd(dim.width, dim.height)
-    return `${dim.width / d}:${dim.height / d}`
+  const d = gcd(dim.width, dim.height)
+  return `${dim.width / d}:${dim.height / d}`
 }
 
 function sizeMultiplier(dim: Dimensions): string {
-    const maxDim = Math.max(dim.width, dim.height)
-    const multiple = maxDim / 1024
-    return `${multiple.toFixed(1)}K`
+  const maxDim = Math.max(dim.width, dim.height)
+  const multiple = maxDim / 1024
+  return `${multiple.toFixed(1)}K`
 }
 
 function formatImageType(mimeType?: string): string {
-    if (!mimeType) return ''
-    const type = mimeType.replace('image/', '').toUpperCase()
-    // Normalize common variants
-    if (type === 'JPEG' || type === 'JPG') return 'JPEG'
-    if (type === 'SVG+XML') return 'SVG'
-    return type
+  if (!mimeType) return ''
+  const type = mimeType.replace('image/', '').toUpperCase()
+  // Normalize common variants
+  if (type === 'JPEG' || type === 'JPG') return 'JPEG'
+  if (type === 'SVG+XML') return 'SVG'
+  return type
 }
 
 function toRecord(value: unknown): Record<string, unknown> | null {
-    return value && typeof value === 'object' ? value as Record<string, unknown> : null
+  return value && typeof value === 'object' ? (value as Record<string, unknown>) : null
 }
 
 function toFiniteNumber(value: unknown): number | null {
-    if (typeof value === 'number' && Number.isFinite(value)) return value
-    if (typeof value === 'string' && value.trim()) {
-        const parsed = Number(value)
-        return Number.isFinite(parsed) ? parsed : null
-    }
-    return null
+  if (typeof value === 'number' && Number.isFinite(value)) return value
+  if (typeof value === 'string' && value.trim()) {
+    const parsed = Number(value)
+    return Number.isFinite(parsed) ? parsed : null
+  }
+  return null
 }
 
 function toDimensions(value: InputImageInfo | null | undefined): Dimensions | null {
-    const width = toFiniteNumber(value?.width)
-    const height = toFiniteNumber(value?.height)
-    if (width == null || height == null || width <= 0 || height <= 0) {
-        return null
-    }
-    return { width, height }
+  const width = toFiniteNumber(value?.width)
+  const height = toFiniteNumber(value?.height)
+  if (width == null || height == null || width <= 0 || height <= 0) {
+    return null
+  }
+  return { width, height }
 }
 
-function toNormalizedInputImageInfo(value: InputImageInfo | null | undefined): NormalizedInputImageInfo | null {
-    const dimensions = toDimensions(value)
-    if (!dimensions) return null
+function toNormalizedInputImageInfo(
+  value: InputImageInfo | null | undefined,
+): NormalizedInputImageInfo | null {
+  const dimensions = toDimensions(value)
+  if (!dimensions) return null
 
-    return {
-        ...dimensions,
-        mimeType: value?.mimeType,
-        imageType: formatImageType(value?.mimeType),
-    }
+  return {
+    ...dimensions,
+    mimeType: value?.mimeType,
+    imageType: formatImageType(value?.mimeType),
+  }
 }
 
 function toInputImageInfoList(value: unknown): InputImageInfo[] {
-    if (!Array.isArray(value)) return []
-    return value.filter((item): item is InputImageInfo => !!item && typeof item === 'object')
+  if (!Array.isArray(value)) return []
+  return value.filter((item): item is InputImageInfo => !!item && typeof item === 'object')
 }
 
 function pickNumber(record: Record<string, unknown> | null, keys: string[]): number | null {
-    if (!record) return null
-    for (const key of keys) {
-        const value = toFiniteNumber(record[key])
-        if (value != null) return value
-    }
-    return null
+  if (!record) return null
+  for (const key of keys) {
+    const value = toFiniteNumber(record[key])
+    if (value != null) return value
+  }
+  return null
 }
 
 function normalizeUsage(usage: unknown): NormalizedUsage {
-    const record = toRecord(usage)
-    return {
-        inputTokens: pickNumber(record, [
-            'promptTokenCount',
-            'promptTokens',
-            'inputTokenCount',
-            'inputTokens',
-            'prompt_tokens',
-            'input_tokens',
-        ]),
-        outputTokens: pickNumber(record, [
-            'responseTokenCount',
-            'responseTokens',
-            'outputTokenCount',
-            'outputTokens',
-            'candidatesTokenCount',
-            'candidatesTokens',
-            'completion_tokens',
-            'output_tokens',
-        ]),
-        thinkingTokens: pickNumber(record, [
-            'thoughtsTokenCount',
-            'thoughtTokens',
-            'thinkingTokenCount',
-            'thinkingTokens',
-        ]),
-        totalTokens: pickNumber(record, [
-            'totalTokenCount',
-            'totalTokens',
-            'total_tokens',
-        ]),
-        inferenceTime: pickNumber(record, [
-            'inference_time',
-            'inferenceTime',
-        ]),
-    }
+  const record = toRecord(usage)
+  return {
+    inputTokens: pickNumber(record, [
+      'promptTokenCount',
+      'promptTokens',
+      'inputTokenCount',
+      'inputTokens',
+      'prompt_tokens',
+      'input_tokens',
+    ]),
+    outputTokens: pickNumber(record, [
+      'responseTokenCount',
+      'responseTokens',
+      'outputTokenCount',
+      'outputTokens',
+      'candidatesTokenCount',
+      'candidatesTokens',
+      'completion_tokens',
+      'output_tokens',
+    ]),
+    thinkingTokens: pickNumber(record, [
+      'thoughtsTokenCount',
+      'thoughtTokens',
+      'thinkingTokenCount',
+      'thinkingTokens',
+    ]),
+    totalTokens: pickNumber(record, ['totalTokenCount', 'totalTokens', 'total_tokens']),
+    inferenceTime: pickNumber(record, ['inference_time', 'inferenceTime']),
+  }
 }
 
 const outputImageType = computed(() => formatImageType(props.image?.mimeType))
 const inputImageType = computed(() =>
-    formatImageType(props.inputImageInfo?.mimeType || props.inputImage?.mimeType),
+  formatImageType(props.inputImageInfo?.mimeType || props.inputImage?.mimeType),
 )
 
 function resolveImageDimensions(
-    imageRef: () => ImageRefLike | null | undefined,
-    target: typeof outputImageDimensions
+  imageRef: () => ImageRefLike | null | undefined,
+  target: typeof outputImageDimensions,
 ) {
-    return watch(imageRef, (img) => {
-        target.value = null
-        if (!img) return
-        const src = img.url || (img.b64 ? `data:${img.mimeType || 'image/png'};base64,${img.b64}` : null)
-        if (!src) return
-        const el = new Image()
-        el.onload = () => { target.value = { width: el.naturalWidth, height: el.naturalHeight } }
-        el.src = src
-    }, { immediate: true })
+  return watch(
+    imageRef,
+    (img) => {
+      target.value = null
+      if (!img) return
+      const src = img.url || (img.b64 ? `data:${img.mimeType || 'image/png'};base64,${img.b64}` : null)
+      if (!src) return
+      const el = new Image()
+      el.onload = () => {
+        target.value = { width: el.naturalWidth, height: el.naturalHeight }
+      }
+      el.src = src
+    },
+    { immediate: true },
+  )
 }
 
 const outputImageDimensions = ref<Dimensions | null>(null)
@@ -222,17 +246,18 @@ const loadedInputImageDimensions = ref<Dimensions | null>(null)
 resolveImageDimensions(() => props.image, outputImageDimensions)
 resolveImageDimensions(() => props.inputImage, loadedInputImageDimensions)
 
-const inputImageDimensions = computed(() =>
-    toDimensions(props.inputImageInfo) ?? loadedInputImageDimensions.value,
+const inputImageDimensions = computed(
+  () => toDimensions(props.inputImageInfo) ?? loadedInputImageDimensions.value,
 )
 const normalizedInputImagesInfo = computed<NormalizedInputImageInfo[]>(() => {
-    const source = props.inputImagesInfo && props.inputImagesInfo.length > 0
-        ? props.inputImagesInfo
-        : toInputImageInfoList(props.metadata?.inputImagesInfo)
+  const source =
+    props.inputImagesInfo && props.inputImagesInfo.length > 0
+      ? props.inputImagesInfo
+      : toInputImageInfoList(props.metadata?.inputImagesInfo)
 
-    return source
-        .map((item) => toNormalizedInputImageInfo(item))
-        .filter((item): item is NormalizedInputImageInfo => item != null)
+  return source
+    .map((item) => toNormalizedInputImageInfo(item))
+    .filter((item): item is NormalizedInputImageInfo => item != null)
 })
 
 const usage = computed(() => normalizeUsage(props.metadata?.usage))
@@ -242,20 +267,31 @@ const outputTokens = computed(() => usage.value.outputTokens)
 const thinkingTokens = computed(() => usage.value.thinkingTokens)
 const totalTokens = computed(() => usage.value.totalTokens)
 const inferenceTime = computed(() => {
-    const t = usage.value.inferenceTime
-    return t != null ? Number(t).toFixed(1) : null
+  const t = usage.value.inferenceTime
+  return t != null ? Number(t).toFixed(1) : null
 })
 
-const hasInputData = computed(() =>
+const hasInputData = computed(
+  () =>
     normalizedInputImagesInfo.value.length > 0 ||
     inputImageDimensions.value != null ||
     inputTokens.value != null,
 )
-const hasOutputData = computed(() =>
-    outputImageDimensions.value != null || outputTokens.value != null ||
-    thinkingTokens.value != null || inferenceTime.value != null
+const hasOutputData = computed(
+  () =>
+    outputImageDimensions.value != null ||
+    outputTokens.value != null ||
+    thinkingTokens.value != null ||
+    inferenceTime.value != null,
 )
-const hasDetails = computed(() => normalizedInputImagesInfo.value.length > 0 || inputImageDimensions.value != null || outputImageDimensions.value != null || thinkingTokens.value != null || inferenceTime.value != null)
+const hasDetails = computed(
+  () =>
+    normalizedInputImagesInfo.value.length > 0 ||
+    inputImageDimensions.value != null ||
+    outputImageDimensions.value != null ||
+    thinkingTokens.value != null ||
+    inferenceTime.value != null,
+)
 
 const hasAnyData = computed(() => hasInputData.value || hasOutputData.value || totalTokens.value != null)
 </script>

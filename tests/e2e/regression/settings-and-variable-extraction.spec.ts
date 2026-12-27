@@ -19,17 +19,21 @@ for (const compact of [true, false]) {
   const layout = compact ? 'mobile' : 'desktop'
   test.describe(layout, () => {
     test.beforeEach(async ({ context, page }, testInfo) => {
-      await context.addInitScript(name => {
-        (window as any).__TEST_DB_NAME__ = name
+      await context.addInitScript((name) => {
+        ;(window as any).__TEST_DB_NAME__ = name
       }, `settings-extraction-${testInfo.testId}-${Date.now()}`)
       await page.setViewportSize(compact ? { width: 360, height: 669 } : { width: 1366, height: 900 })
       await page.goto('/')
       await expect(page.getByTestId('workspace')).toBeVisible({ timeout: 30000 })
     })
 
-    test('backup file restores global settings after the normal import reload', async ({ page }, testInfo) => {
+    test('backup file restores global settings after the normal import reload', async ({
+      page,
+    }, testInfo) => {
       await page.evaluate(async () => {
-        const store = (document.querySelector('#app') as any).__vue_app__.config.globalProperties.$pinia._s.get('globalSettings')
+        const store = (
+          document.querySelector('#app') as any
+        ).__vue_app__.config.globalProperties.$pinia._s.get('globalSettings')
         store.updateThemeId('light')
         store.updatePreferredLanguage('ru-RU')
         store.updateBuiltinTemplateLanguage('en-US')
@@ -45,7 +49,9 @@ for (const compact of [true, false]) {
       await file.saveAs(path)
       await page.keyboard.press('Escape')
       await page.evaluate(async () => {
-        const store = (document.querySelector('#app') as any).__vue_app__.config.globalProperties.$pinia._s.get('globalSettings')
+        const store = (
+          document.querySelector('#app') as any
+        ).__vue_app__.config.globalProperties.$pinia._s.get('globalSettings')
         store.updateThemeId('dark')
         store.updatePreferredLanguage('zh-CN')
         store.updateBuiltinTemplateLanguage('zh-CN')
@@ -55,36 +61,59 @@ for (const compact of [true, false]) {
       await expect(page.getByTestId('workspace')).toBeVisible()
       await openDataManager(page, compact)
       await page.locator('.data-manager-modal input[type="file"]').setInputFiles(path)
-      const navigation = page.waitForEvent('framenavigated', { predicate: frame => frame === page.mainFrame() })
+      const navigation = page.waitForEvent('framenavigated', {
+        predicate: (frame) => frame === page.mainFrame(),
+      })
       await expect(page.getByTestId('restore-confirmation')).toBeVisible()
       await page.getByTestId('backup-restore-confirm').click()
       await navigation
       await expect(page.getByTestId('workspace')).toBeVisible()
-      await expect.poll(() => page.evaluate(() => {
-        const store = (document.querySelector('#app') as any)?.__vue_app__?.config.globalProperties.$pinia?._s.get('globalSettings')
-        return store && [store.state.selectedThemeId, store.state.preferredLanguage, store.state.builtinTemplateLanguage]
-      })).toEqual(['light', 'ru-RU', 'en-US'])
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const store = (
+              document.querySelector('#app') as any
+            )?.__vue_app__?.config.globalProperties.$pinia?._s.get('globalSettings')
+            return (
+              store && [
+                store.state.selectedThemeId,
+                store.state.preferredLanguage,
+                store.state.builtinTemplateLanguage,
+              ]
+            )
+          }),
+        )
+        .toEqual(['light', 'ru-RU', 'en-US'])
       // Check the rendered language too: restoring only the Pinia snapshot
       // misses bootstrap consumers that still read the compatibility key.
       await expect(page.getByTestId('basic-user-optimize-button')).toHaveText('Оптимизировать')
-      const buttonBounds = await page.getByTestId('basic-user-optimize-button').evaluate(button => {
+      const buttonBounds = await page.getByTestId('basic-user-optimize-button').evaluate((button) => {
         const outer = button.getBoundingClientRect()
         const range = document.createRange()
         range.selectNodeContents(button.querySelector('.n-button__content')!)
         const content = range.getBoundingClientRect()
-        return { left: outer.left, right: outer.right, contentLeft: content.left, contentRight: content.right }
+        return {
+          left: outer.left,
+          right: outer.right,
+          contentLeft: content.left,
+          contentRight: content.right,
+        }
       })
       expect(buttonBounds.contentLeft).toBeGreaterThanOrEqual(buttonBounds.left - 1)
       expect(buttonBounds.contentRight).toBeLessThanOrEqual(buttonBounds.right + 1)
       await page.screenshot({ path: testInfo.outputPath('restored-settings.png') })
     })
 
-    test('extract button opens selectable results, cancel is safe, and confirmed variables survive reload', async ({ page }, testInfo) => {
+    test('extract button opens selectable results, cancel is safe, and confirmed variables survive reload', async ({
+      page,
+    }, testInfo) => {
       await page.goto('/#/pro/variable')
       await expect(page.locator('[data-mode="pro-variable"]')).toBeVisible()
       const modelKey = await addTextConnectionFixture(page)
-      await page.evaluate(async modelKey => {
-        const session = (document.querySelector('#app') as any).__vue_app__.config.globalProperties.$pinia._s.get('proVariableSession')
+      await page.evaluate(async (modelKey) => {
+        const session = (
+          document.querySelector('#app') as any
+        ).__vue_app__.config.globalProperties.$pinia._s.get('proVariableSession')
         session.updatePrompt('Plan a trip to Paris for three days.')
         session.updateOptimizeModel(modelKey)
         session.setTemporaryVariable('existing', 'preserved')
@@ -94,19 +123,37 @@ for (const compact of [true, false]) {
       await expect(page.locator('[data-mode="pro-variable"]')).toBeVisible()
       // Only model output is deterministic; button wiring, dialog, session writes and persistence are real.
       await page.evaluate(() => {
-        const services = (document.querySelector('[data-testid="workspace"]') as any).__vueParentComponent.provides.services.value
+        const services = (document.querySelector('[data-testid="workspace"]') as any).__vueParentComponent
+          .provides.services.value
         ;(window as any).__extractionRequests = []
         services.variableExtractionService.extract = async (request: unknown) => {
           ;(window as any).__extractionRequests.push(request)
-          return { summary: 'Choose reusable trip details', variables: [
-            { name: 'destination', value: 'Paris', reason: 'Travel destination', position: { originalText: 'Paris', occurrence: 1 } },
-            { name: 'duration', value: 'three days', reason: 'Length of stay', position: { originalText: 'three days', occurrence: 1 } },
-          ] }
+          return {
+            summary: 'Choose reusable trip details',
+            variables: [
+              {
+                name: 'destination',
+                value: 'Paris',
+                reason: 'Travel destination',
+                position: { originalText: 'Paris', occurrence: 1 },
+              },
+              {
+                name: 'duration',
+                value: 'three days',
+                reason: 'Length of stay',
+                position: { originalText: 'three days', occurrence: 1 },
+              },
+            ],
+          }
         }
       })
-      const extract = page.getByRole('button', { name: /Auto Extract Variables|自动提取变量|Извлечь переменные автоматически/ })
+      const extract = page.getByRole('button', {
+        name: /Auto Extract Variables|自动提取变量|Извлечь переменные автоматически/,
+      })
       await extract.click()
-      const dialog = page.getByRole('dialog').filter({ hasText: /Auto Extraction Results|自动提取结果|Результаты автоматического извлечения/ })
+      const dialog = page
+        .getByRole('dialog')
+        .filter({ hasText: /Auto Extraction Results|自动提取结果|Результаты автоматического извлечения/ })
       await expect(dialog).toBeVisible()
       const box = await dialog.boundingBox()
       expect(box!.x).toBeGreaterThanOrEqual(0)
@@ -115,7 +162,8 @@ for (const compact of [true, false]) {
       await expect(dialog).toBeHidden()
       await extract.click()
       await expect(dialog).toBeVisible()
-      const duration = compact ? dialog.getByRole('checkbox', { name: 'duration', exact: true })
+      const duration = compact
+        ? dialog.getByRole('checkbox', { name: 'duration', exact: true })
         : dialog.locator('tr').filter({ hasText: 'duration' }).getByRole('checkbox')
       await duration.uncheck()
       await expect(duration).not.toBeChecked()
@@ -123,24 +171,44 @@ for (const compact of [true, false]) {
       await dialog.getByRole('button', { name: /Batch Create|批量创建|Создать выбранные/ }).click()
       await expect(dialog).toBeHidden()
       const state = await page.evaluate(() => {
-        const session = (document.querySelector('#app') as any).__vue_app__.config.globalProperties.$pinia._s.get('proVariableSession')
-        return { prompt: session.prompt, variables: session.temporaryVariables, requests: (window as any).__extractionRequests }
+        const session = (
+          document.querySelector('#app') as any
+        ).__vue_app__.config.globalProperties.$pinia._s.get('proVariableSession')
+        return {
+          prompt: session.prompt,
+          variables: session.temporaryVariables,
+          requests: (window as any).__extractionRequests,
+        }
       })
       expect(state.prompt).toBe('Plan a trip to {{destination}} for three days.')
       expect(state.variables).toEqual({ existing: 'preserved', destination: 'Paris' })
       expect(state.requests).toHaveLength(2)
-      expect(state.requests[0]).toMatchObject({ extractionModelKey: modelKey, existingVariableNames: expect.arrayContaining(['existing']) })
+      expect(state.requests[0]).toMatchObject({
+        extractionModelKey: modelKey,
+        existingVariableNames: expect.arrayContaining(['existing']),
+      })
       // Observe normal autosave rather than forcing a save from the test.
-      await expect.poll(() => page.evaluate(async () => {
-        const services = (document.querySelector('[data-testid="workspace"]') as any).__vueParentComponent.provides.services.value
-        return JSON.stringify(await services.preferenceService.get('session/v1/pro-variable', ''))
-      })).toContain('{{destination}}')
+      await expect
+        .poll(() =>
+          page.evaluate(async () => {
+            const services = (document.querySelector('[data-testid="workspace"]') as any).__vueParentComponent
+              .provides.services.value
+            return JSON.stringify(await services.preferenceService.get('session/v1/pro-variable', ''))
+          }),
+        )
+        .toContain('{{destination}}')
       await page.reload()
       await expect(page.locator('[data-mode="pro-variable"]')).toBeVisible()
-      await expect.poll(() => page.evaluate(() => {
-        const session = (document.querySelector('#app') as any)?.__vue_app__?.config.globalProperties.$pinia?._s.get('proVariableSession')
-        return session && { prompt: session.prompt, variables: session.temporaryVariables }
-      })).toEqual({ prompt: state.prompt, variables: state.variables })
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const session = (
+              document.querySelector('#app') as any
+            )?.__vue_app__?.config.globalProperties.$pinia?._s.get('proVariableSession')
+            return session && { prompt: session.prompt, variables: session.temporaryVariables }
+          }),
+        )
+        .toEqual({ prompt: state.prompt, variables: state.variables })
     })
   })
 }

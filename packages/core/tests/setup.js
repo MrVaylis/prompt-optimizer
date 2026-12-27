@@ -8,9 +8,7 @@ import { llmHandlers } from './utils/llm-mock-service.js'
 dotenv.config({ path: path.resolve(process.cwd(), '../../.env.local') })
 
 const shouldMockLLM =
-  process.env.VCR_MODE !== 'off' &&
-  process.env.ENABLE_REAL_LLM !== 'true' &&
-  process.env.RUN_REAL_API !== '1'
+  process.env.VCR_MODE !== 'off' && process.env.ENABLE_REAL_LLM !== 'true' && process.env.RUN_REAL_API !== '1'
 
 const mswServer = shouldMockLLM ? setupServer(...llmHandlers) : null
 
@@ -32,24 +30,24 @@ afterAll(() => {
 const localStorageMock = {
   store: new Map(),
   getItem: vi.fn((key) => {
-    return localStorageMock.store.get(key) || null;
+    return localStorageMock.store.get(key) || null
   }),
   setItem: vi.fn((key, value) => {
-    localStorageMock.store.set(key, value);
+    localStorageMock.store.set(key, value)
   }),
   removeItem: vi.fn((key) => {
-    localStorageMock.store.delete(key);
+    localStorageMock.store.delete(key)
   }),
   clear: vi.fn(() => {
-    localStorageMock.store.clear();
-  })
-};
+    localStorageMock.store.clear()
+  }),
+}
 
 // 全局注入 localStorage
-global.localStorage = localStorageMock;
+global.localStorage = localStorageMock
 
 // 在每个测试之前重置 mock 状态
 beforeEach(() => {
-  localStorageMock.store.clear();
-  vi.clearAllMocks();
-}); 
+  localStorageMock.store.clear()
+  vi.clearAllMocks()
+})

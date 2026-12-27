@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest'
 import {
   buildStructuredComparePairJudgeMessages,
   buildStructuredCompareSynthesisMessages,
-} from '../../../src/services/evaluation/structured-compare-prompts';
+} from '../../../src/services/evaluation/structured-compare-prompts'
 
 describe('structured-compare-prompts', () => {
   it('builds zh pair-judge prompt without escaping rendered evidence', () => {
@@ -60,21 +60,21 @@ describe('structured-compare-prompts', () => {
           output: 'Output B',
         },
       },
-    });
+    })
 
-    expect(messages).toHaveLength(2);
-    expect(messages[0].content).toContain('结构化对比成对判断专家');
-    expect(messages[0].content).toContain('"pairKey": "target-vs-baseline"');
-    expect(messages[0].content).toContain('硬边界违例属于真实负面证据');
-    expect(messages[0].content).toContain('“效果方向”和“泛化风险”必须分开判断');
-    expect(messages[0].content).toContain('analysis、evidence、verdict、winner 和 pairSignal 必须互相一致');
-    expect(messages[1].content).toContain('Pair Judge Evidence Payload (JSON):');
-    expect(messages[1].content).toContain('"roleBindings"');
-    expect(messages[1].content).toContain('"allowedSignalValues"');
-    expect(messages[1].content).toContain('"focusBrief": "优先检查结构稳定性"');
-    expect(messages[1].content).toContain('Output A');
-    expect(messages[1].content).not.toContain('&#x3D;');
-  });
+    expect(messages).toHaveLength(2)
+    expect(messages[0].content).toContain('结构化对比成对判断专家')
+    expect(messages[0].content).toContain('"pairKey": "target-vs-baseline"')
+    expect(messages[0].content).toContain('硬边界违例属于真实负面证据')
+    expect(messages[0].content).toContain('“效果方向”和“泛化风险”必须分开判断')
+    expect(messages[0].content).toContain('analysis、evidence、verdict、winner 和 pairSignal 必须互相一致')
+    expect(messages[1].content).toContain('Pair Judge Evidence Payload (JSON):')
+    expect(messages[1].content).toContain('"roleBindings"')
+    expect(messages[1].content).toContain('"allowedSignalValues"')
+    expect(messages[1].content).toContain('"focusBrief": "优先检查结构稳定性"')
+    expect(messages[1].content).toContain('Output A')
+    expect(messages[1].content).not.toContain('&#x3D;')
+  })
 
   it('builds en synthesis prompt with scenario and hints', () => {
     const messages = buildStructuredCompareSynthesisMessages({
@@ -122,16 +122,16 @@ describe('structured-compare-prompts', () => {
           },
         ],
       },
-    });
+    })
 
-    expect(messages).toHaveLength(2);
-    expect(messages[0].content).toContain('Structured System Prompt Compare Synthesizer');
-    expect(messages[0].content).toContain('"compareMode": "generic | structured"');
-    expect(messages[0].content).toContain('internal inconsistency between its analysis and its evidence');
-    expect(messages[1].content).toContain('Synthesis Payload (JSON):');
-    expect(messages[1].content).toContain('"sharedCompareInputs": true');
-    expect(messages[1].content).toContain('"crossModelComparison": true');
-    expect(messages[1].content).toContain('"deterministicHints"');
-    expect(messages[1].content).toContain('"judgeResults"');
-  });
-});
+    expect(messages).toHaveLength(2)
+    expect(messages[0].content).toContain('Structured System Prompt Compare Synthesizer')
+    expect(messages[0].content).toContain('"compareMode": "generic | structured"')
+    expect(messages[0].content).toContain('internal inconsistency between its analysis and its evidence')
+    expect(messages[1].content).toContain('Synthesis Payload (JSON):')
+    expect(messages[1].content).toContain('"sharedCompareInputs": true')
+    expect(messages[1].content).toContain('"crossModelComparison": true')
+    expect(messages[1].content).toContain('"deterministicHints"')
+    expect(messages[1].content).toContain('"judgeResults"')
+  })
+})

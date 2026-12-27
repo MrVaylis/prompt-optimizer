@@ -21,12 +21,7 @@
       >
         <NSpace :size="6" align="center" wrap>
           <NText strong>{{ t('favorites.version.itemLabel', { version: version.version }) }}</NText>
-          <NTag
-            v-if="version.id === currentVersionId"
-            size="small"
-            type="success"
-            :bordered="false"
-          >
+          <NTag v-if="version.id === currentVersionId" size="small" type="success" :bordered="false">
             {{ t('favorites.version.current') }}
           </NTag>
           <NText depth="3" class="favorite-prompt-asset-version-list__date">
@@ -90,16 +85,19 @@ import {
   sortPromptAssetVersionsForDisplay,
 } from '../../utils/favorite-prompt-versions'
 
-const props = withDefaults(defineProps<{
-  promptAsset: PromptAsset | null
-  showSetCurrentActions?: boolean
-  showDeleteActions?: boolean
-  busyVersionId?: string
-}>(), {
-  showSetCurrentActions: false,
-  showDeleteActions: false,
-  busyVersionId: '',
-})
+const props = withDefaults(
+  defineProps<{
+    promptAsset: PromptAsset | null
+    showSetCurrentActions?: boolean
+    showDeleteActions?: boolean
+    busyVersionId?: string
+  }>(),
+  {
+    showSetCurrentActions: false,
+    showDeleteActions: false,
+    busyVersionId: '',
+  },
+)
 
 defineEmits<{
   'view-version': [version: PromptContentVersion]

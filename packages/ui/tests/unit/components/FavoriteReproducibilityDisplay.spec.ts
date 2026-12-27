@@ -8,8 +8,7 @@ vi.mock('vue-i18n', async (importOriginal) => {
   return {
     ...actual,
     useI18n: () => ({
-      t: (key: string, values?: Record<string, unknown>) =>
-        values?.index ? `${key} ${values.index}` : key,
+      t: (key: string, values?: Record<string, unknown>) => (values?.index ? `${key} ${values.index}` : key),
     }),
   }
 })
@@ -17,7 +16,8 @@ vi.mock('vue-i18n', async (importOriginal) => {
 const naiveStubs = {
   NButton: {
     name: 'NButton',
-    template: '<button class="n-button" @click="$emit(\'click\', $event)"><slot name="icon" /><slot /></button>',
+    template:
+      '<button class="n-button" @click="$emit(\'click\', $event)"><slot name="icon" /><slot /></button>',
     emits: ['click'],
   },
   NCard: {

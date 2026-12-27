@@ -38,7 +38,11 @@ describe('OpenAIImageAdapter', () => {
       const models = adapter.getModels()
 
       expect(Array.isArray(models)).toBe(true)
-      expect(models.map(model => model.id)).toEqual(['gpt-image-2.5-flare', 'gpt-image-2.6-flare', 'gpt-image-2.6-sunburst'])
+      expect(models.map((model) => model.id)).toEqual([
+        'gpt-image-2.5-flare',
+        'gpt-image-2.6-flare',
+        'gpt-image-2.6-sunburst',
+      ])
 
       const imageModel = models[0]
       expect(imageModel).toMatchObject({
@@ -48,20 +52,20 @@ describe('OpenAIImageAdapter', () => {
         capabilities: {
           text2image: true,
           image2image: expect.any(Boolean),
-          multiImage: true
+          multiImage: true,
         },
-        parameterDefinitions: expect.any(Array)
+        parameterDefinitions: expect.any(Array),
       })
     })
 
     test('should expose supported GPT Image 2.5 parameters', () => {
       const models = adapter.getModels()
-      const model = models.find(m => m.id === 'gpt-image-2.5-flare')
+      const model = models.find((m) => m.id === 'gpt-image-2.5-flare')
 
       expect(model?.parameterDefinitions).toBeDefined()
-      const qualityParam = model?.parameterDefinitions?.find(p => p.name === 'quality')
-      const sizeParam = model?.parameterDefinitions?.find(p => p.name === 'size')
-      const backgroundParam = model?.parameterDefinitions?.find(p => p.name === 'background')
+      const qualityParam = model?.parameterDefinitions?.find((p) => p.name === 'quality')
+      const sizeParam = model?.parameterDefinitions?.find((p) => p.name === 'size')
+      const backgroundParam = model?.parameterDefinitions?.find((p) => p.name === 'background')
 
       expect(qualityParam).toBeDefined()
       expect(qualityParam?.type).toBe('string')
@@ -76,41 +80,61 @@ describe('OpenAIImageAdapter', () => {
         '2048x1152',
         '3840x2160',
         '2160x3840',
-        'auto'
+        'auto',
       ])
 
       expect(backgroundParam?.allowedValues).toEqual(['auto', 'opaque'])
-      expect(model?.parameterDefinitions.find(p => p.name === 'output_format')?.allowedValues).toEqual(['png', 'jpeg', 'webp'])
+      expect(model?.parameterDefinitions.find((p) => p.name === 'output_format')?.allowedValues).toEqual([
+        'png',
+        'jpeg',
+        'webp',
+      ])
       expect(model?.defaultParameterValues).toEqual({})
     })
   })
 
   describe('GIF output', () => {
-    const gif = 'R0lGODlhAgACAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAFAAAACwAAAAAAgACAAAIBgABCAQQEAAh+QQBFAABACwAAAAAAgACAIEAAP8AAAAAAAAAAAAIBgABCAQQEAA7'
+    const gif =
+      'R0lGODlhAgACAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAFAAAACwAAAAAAgACAAAIBgABCAQQEAAh+QQBFAABACwAAAAAAgACAIEAAP8AAAAAAAAAAAAIBgABCAQQEAA7'
     const config = (overrides: Record<string, unknown> = {}): ImageModelConfig => {
-      const model = adapter.getModels().find(model => model.id === 'gpt-image-2.6-flare')!
+      const model = adapter.getModels().find((model) => model.id === 'gpt-image-2.6-flare')!
       return {
-        id: 'gif-test', name: 'GIF test', providerId: 'openai', modelId: model.id,
-        enabled: true, provider: adapter.getProvider(), model,
+        id: 'gif-test',
+        name: 'GIF test',
+        providerId: 'openai',
+        modelId: model.id,
+        enabled: true,
+        provider: adapter.getProvider(),
+        model,
         connectionConfig: { apiKey: 'test-key' },
-        paramOverrides: { ...model.defaultParameterValues, ...overrides }
+        paramOverrides: { ...model.defaultParameterValues, ...overrides },
       }
     }
     const mockResponse = (data: Record<string, unknown> = {}) => {
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        json: async () => ({ data: [{ b64_json: gif }], ...data })
+        json: async () => ({ data: [{ b64_json: gif }], ...data }),
       })
     }
 
     test('offers GIF only for supported models, including gateway-prefixed model IDs', () => {
       for (const id of ['gpt-image-2.6-flare', 'gpt-image-2.6-sunburst', 'codex/gpt-image-2.6-flare']) {
         const model = adapter.buildDefaultModel(id)
-        expect(model.parameterDefinitions.find(def => def.name === 'output_format')?.allowedValues).toEqual(['png', 'gif', 'jpeg', 'webp'])
+        expect(model.parameterDefinitions.find((def) => def.name === 'output_format')?.allowedValues).toEqual(
+          ['png', 'gif', 'jpeg', 'webp'],
+        )
         expect(model.defaultParameterValues).toEqual({})
       }
-      expect(adapter.buildDefaultModel('gpt-image-2.5-flare').parameterDefinitions.some(def => def.name === 'frame_count')).toBe(false)
-      expect(adapter.buildDefaultModel('custom-image').parameterDefinitions.some(def => def.name === 'output_format')).toBe(false)
+      expect(
+        adapter
+          .buildDefaultModel('gpt-image-2.5-flare')
+          .parameterDefinitions.some((def) => def.name === 'frame_count'),
+      ).toBe(false)
+      expect(
+        adapter
+          .buildDefaultModel('custom-image')
+          .parameterDefinitions.some((def) => def.name === 'output_format'),
+      ).toBe(false)
     })
 
     test('uses the provider format default and omits previously configured animation parameters', async () => {
@@ -132,17 +156,25 @@ describe('OpenAIImageAdapter', () => {
       expect(body).toEqual({ model: cfg.modelId, prompt: 'a looping animation', output_format: 'gif', n: 1 })
       expect(body).not.toHaveProperty('frame_count')
       expect(body).not.toHaveProperty('frame_duration_ms')
-      expect(result.images[0]).toEqual({ b64: gif, mimeType: 'image/gif', url: `data:image/gif;base64,${gif}` })
+      expect(result.images[0]).toEqual({
+        b64: gif,
+        mimeType: 'image/gif',
+        url: `data:image/gif;base64,${gif}`,
+      })
     })
 
-    test.each([0, 1, 2])('sends explicit GIF settings once with %i reference images', async references => {
+    test.each([0, 1, 2])('sends explicit GIF settings once with %i reference images', async (references) => {
       mockResponse()
       const cfg = config({ output_format: 'gif', frame_count: 6, frame_duration_ms: 200 })
-      const result = await adapter.generate({
-        configId: cfg.id, prompt: 'a looping animation',
-        inputImages: Array.from({ length: references }, () => ({ b64: 'aGVsbG8=', mimeType: 'image/png' })),
-        paramOverrides: { frame_duration_ms: 100 }
-      }, cfg)
+      const result = await adapter.generate(
+        {
+          configId: cfg.id,
+          prompt: 'a looping animation',
+          inputImages: Array.from({ length: references }, () => ({ b64: 'aGVsbG8=', mimeType: 'image/png' })),
+          paramOverrides: { frame_duration_ms: 100 },
+        },
+        cfg,
+      )
       const [url, options] = (global.fetch as any).mock.calls[0]
       expect(url).toContain(references ? '/images/edits' : '/images/generations')
       if (references) {
@@ -150,7 +182,11 @@ describe('OpenAIImageAdapter', () => {
         expect(options.body.get('frame_count')).toBe('6')
         expect(options.body.get('frame_duration_ms')).toBe('100')
       } else {
-        expect(JSON.parse(options.body)).toMatchObject({ output_format: 'gif', frame_count: 6, frame_duration_ms: 100 })
+        expect(JSON.parse(options.body)).toMatchObject({
+          output_format: 'gif',
+          frame_count: 6,
+          frame_duration_ms: 100,
+        })
       }
       expect(result.images[0].mimeType).toBe('image/gif')
     })
@@ -158,13 +194,24 @@ describe('OpenAIImageAdapter', () => {
     test('filters incompatible settings for GIF output', async () => {
       mockResponse()
       const cfg = config({
-        output_format: 'gif', stream: true, partial_images: 2, output_compression: 80,
-        prompt_rewriter: true, mask: 'mask.png', input_image_mask: 'mask.png'
+        output_format: 'gif',
+        stream: true,
+        partial_images: 2,
+        output_compression: 80,
+        prompt_rewriter: true,
+        mask: 'mask.png',
+        input_image_mask: 'mask.png',
       })
       await adapter.generate({ configId: cfg.id, prompt: 'an animation' }, cfg)
       const body = JSON.parse((global.fetch as any).mock.calls[0][1].body)
       expect(body).not.toHaveProperty('stream')
-      for (const key of ['partial_images', 'output_compression', 'prompt_rewriter', 'mask', 'input_image_mask']) {
+      for (const key of [
+        'partial_images',
+        'output_compression',
+        'prompt_rewriter',
+        'mask',
+        'input_image_mask',
+      ]) {
         expect(body).not.toHaveProperty(key)
       }
     })
@@ -188,36 +235,37 @@ describe('OpenAIImageAdapter', () => {
     test('should prioritize image-like models without filtering non-image models', async () => {
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve({
-          data: [
-            { id: 'gpt-5.1' },
-            { id: 'third-party-text-model', name: 'Text Model' },
-            { id: 'gpt-image-2.5-flare', name: 'GPT Image 2.5 Flare' },
-            { id: 'vendor/custom-image-fast', name: 'Custom Image Fast' }
-          ]
-        })
+        json: () =>
+          Promise.resolve({
+            data: [
+              { id: 'gpt-5.1' },
+              { id: 'third-party-text-model', name: 'Text Model' },
+              { id: 'gpt-image-2.5-flare', name: 'GPT Image 2.5 Flare' },
+              { id: 'vendor/custom-image-fast', name: 'Custom Image Fast' },
+            ],
+          }),
       })
 
       const models = await adapter.getModelsAsync({
         apiKey: 'test-api-key',
-        baseURL: 'https://compat.example.com'
+        baseURL: 'https://compat.example.com',
       })
 
-      expect(models.map(model => model.id)).toEqual([
+      expect(models.map((model) => model.id)).toEqual([
         'gpt-image-2.5-flare',
         'vendor/custom-image-fast',
         'gpt-5.1',
-        'third-party-text-model'
+        'third-party-text-model',
       ])
-      expect(models.find(model => model.id === 'gpt-5.1')).toBeDefined()
+      expect(models.find((model) => model.id === 'gpt-5.1')).toBeDefined()
       expect(global.fetch).toHaveBeenCalledWith(
         'https://compat.example.com/v1/models',
         expect.objectContaining({
           method: 'GET',
           headers: expect.objectContaining({
-            Authorization: 'Bearer test-api-key'
-          })
-        })
+            Authorization: 'Bearer test-api-key',
+          }),
+        }),
       )
     })
 
@@ -225,12 +273,16 @@ describe('OpenAIImageAdapter', () => {
       global.fetch = vi.fn().mockResolvedValue({
         ok: false,
         status: 503,
-        json: () => Promise.resolve({})
+        json: () => Promise.resolve({}),
       })
 
       const models = await adapter.getModelsAsync({ apiKey: 'test-api-key' })
 
-      expect(models.map(model => model.id)).toEqual(['gpt-image-2.5-flare', 'gpt-image-2.6-flare', 'gpt-image-2.6-sunburst'])
+      expect(models.map((model) => model.id)).toEqual([
+        'gpt-image-2.5-flare',
+        'gpt-image-2.6-flare',
+        'gpt-image-2.6-sunburst',
+      ])
     })
   })
 
@@ -245,18 +297,18 @@ describe('OpenAIImageAdapter', () => {
         modelId: 'gpt-image-2',
         enabled: true,
         connectionConfig: {
-          apiKey: 'test-api-key'
+          apiKey: 'test-api-key',
         },
         paramOverrides: {
           quality: 'standard',
-          size: '3840x2160'
-        }
+          size: '3840x2160',
+        },
       }
 
       const request: ImageRequest = {
         prompt: 'A beautiful landscape with mountains and lakes',
         configId: config.id,
-        count: 1
+        count: 1,
       }
 
       const mockResponse = {
@@ -264,14 +316,14 @@ describe('OpenAIImageAdapter', () => {
         data: [
           {
             b64_json: 'aGVsbG8=',
-            revised_prompt: 'A beautiful landscape with mountains and lakes, painted in a realistic style'
-          }
-        ]
+            revised_prompt: 'A beautiful landscape with mountains and lakes, painted in a realistic style',
+          },
+        ],
       }
 
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve(mockResponse)
+        json: () => Promise.resolve(mockResponse),
       })
 
       const result = await adapter.generate(request, config)
@@ -299,29 +351,27 @@ describe('OpenAIImageAdapter', () => {
         modelId: 'dall-e-2',
         enabled: true,
         connectionConfig: {
-          apiKey: 'test-api-key'
+          apiKey: 'test-api-key',
         },
         paramOverrides: {
-          size: '512x512'
-        }
+          size: '512x512',
+        },
       }
 
       const request: ImageRequest = {
         prompt: 'A simple drawing of a cat',
         configId: config.id,
-        count: 1
+        count: 1,
       }
 
       const mockResponse = {
         created: Date.now(),
-        data: [
-          { url: 'https://example.com/cat.png' }
-        ]
+        data: [{ url: 'https://example.com/cat.png' }],
       }
 
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve(mockResponse)
+        json: () => Promise.resolve(mockResponse),
       })
 
       const result = await adapter.generate(request, config)
@@ -333,19 +383,26 @@ describe('OpenAIImageAdapter', () => {
         model: config.modelId,
         prompt: request.prompt,
         size: '512x512',
-        n: 1
+        n: 1,
       })
     })
 
     test.each([
       ['jpeg', '/9j/'],
-      ['webp', 'UklGRgAAAABXRUJQ']
+      ['webp', 'UklGRgAAAABXRUJQ'],
     ])('preserves a configured %s format and labels its image data', async (format, image) => {
       const config: ImageModelConfig = {
-        id: 'format-test', name: 'Format test', providerId: 'openai', modelId: 'gpt-image-2',
-        enabled: true, connectionConfig: { apiKey: 'test-key' }, paramOverrides: { output_format: format }
+        id: 'format-test',
+        name: 'Format test',
+        providerId: 'openai',
+        modelId: 'gpt-image-2',
+        enabled: true,
+        connectionConfig: { apiKey: 'test-key' },
+        paramOverrides: { output_format: format },
       }
-      global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ data: [{ b64_json: image }] }) })
+      global.fetch = vi
+        .fn()
+        .mockResolvedValue({ ok: true, json: async () => ({ data: [{ b64_json: image }] }) })
 
       const result = await adapter.generate({ configId: config.id, prompt: 'a red square' }, config)
       const [, options] = vi.mocked(global.fetch).mock.calls[0]
@@ -361,11 +418,11 @@ describe('OpenAIImageAdapter', () => {
         modelId: 'gpt-image-2',
         enabled: true,
         connectionConfig: {
-          apiKey: 'test-api-key'
+          apiKey: 'test-api-key',
         },
         paramOverrides: {
-          size: '1024x1024'
-        }
+          size: '1024x1024',
+        },
       }
 
       const request: ImageRequest = {
@@ -373,16 +430,17 @@ describe('OpenAIImageAdapter', () => {
         configId: config.id,
         inputImage: {
           b64: 'aGVsbG8=',
-          mimeType: 'image/png'
+          mimeType: 'image/png',
         },
-        count: 1
+        count: 1,
       }
 
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve({
-          data: [{ b64_json: 'ZWRpdA==' }]
-        })
+        json: () =>
+          Promise.resolve({
+            data: [{ b64_json: 'ZWRpdA==' }],
+          }),
       })
 
       await adapter.generate(request, config)
@@ -411,12 +469,12 @@ describe('OpenAIImageAdapter', () => {
         modelId: 'gpt-image-2',
         enabled: true,
         connectionConfig: {
-          apiKey: 'test-api-key'
+          apiKey: 'test-api-key',
         },
         paramOverrides: {
           size: '1024x1024',
-          outputMimeType: 'image/png'
-        }
+          outputMimeType: 'image/png',
+        },
       }
 
       const request: ImageRequest = {
@@ -424,21 +482,22 @@ describe('OpenAIImageAdapter', () => {
         configId: config.id,
         inputImages: [
           { b64: 'aGVsbG8=', mimeType: 'image/png' },
-          { b64: 'd29ybGQ=', mimeType: 'image/jpeg' }
+          { b64: 'd29ybGQ=', mimeType: 'image/jpeg' },
         ],
         count: 1,
         paramOverrides: {
           batch_size: 4,
           n: 3,
-          outputMimeType: 'image/png'
-        }
+          outputMimeType: 'image/png',
+        },
       }
 
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve({
-          data: [{ b64_json: 'bXVsdGktZWRpdA==' }]
-        })
+        json: () =>
+          Promise.resolve({
+            data: [{ b64_json: 'bXVsdGktZWRpdA==' }],
+          }),
       })
 
       const result = await adapter.generate(request, config)
@@ -468,30 +527,32 @@ describe('OpenAIImageAdapter', () => {
         modelId: 'dall-e-3',
         enabled: true,
         connectionConfig: {
-          apiKey: 'test-api-key'
+          apiKey: 'test-api-key',
         },
-        paramOverrides: {}
+        paramOverrides: {},
       }
 
       const request: ImageRequest = {
         prompt: 'inappropriate content',
         configId: config.id,
-        count: 1
+        count: 1,
       }
 
       global.fetch = vi.fn().mockResolvedValue({
         ok: false,
         status: 400,
-        json: () => Promise.resolve({
-          error: {
-            code: 'content_policy_violation',
-            message: 'Your request was rejected as a result of our safety system.'
-          }
-        })
+        json: () =>
+          Promise.resolve({
+            error: {
+              code: 'content_policy_violation',
+              message: 'Your request was rejected as a result of our safety system.',
+            },
+          }),
       })
 
-      await expect(adapter.generate(request, config))
-        .rejects.toThrow(/content.*policy|safety.*system|rejected.*safety/i)
+      await expect(adapter.generate(request, config)).rejects.toThrow(
+        /content.*policy|safety.*system|rejected.*safety/i,
+      )
     })
 
     test('should validate required parameters', async () => {
@@ -504,17 +565,18 @@ describe('OpenAIImageAdapter', () => {
         connectionConfig: {
           // Missing apiKey
         },
-        paramOverrides: {}
+        paramOverrides: {},
       }
 
       const request: ImageRequest = {
         prompt: 'test prompt',
         configId: config.id,
-        count: 1
+        count: 1,
       }
 
-      await expect(adapter.generate(request, config))
-        .rejects.toMatchObject({ code: IMAGE_ERROR_CODES.API_KEY_REQUIRED })
+      await expect(adapter.generate(request, config)).rejects.toMatchObject({
+        code: IMAGE_ERROR_CODES.API_KEY_REQUIRED,
+      })
     })
   })
 
@@ -533,18 +595,18 @@ describe('OpenAIImageAdapter', () => {
         modelId: 'dall-e-3',
         enabled: true,
         connectionConfig: {
-          apiKey: apiKey
+          apiKey: apiKey,
         },
         paramOverrides: {
           quality: 'standard',
-          size: '1024x1024'
-        }
+          size: '1024x1024',
+        },
       }
 
       const request: ImageRequest = {
         prompt: 'A serene mountain landscape at sunset, digital art style',
         configId: config.id,
-        count: 1
+        count: 1,
       }
 
       const result = await adapter.generate(request, config)

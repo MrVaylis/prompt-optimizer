@@ -39,7 +39,8 @@ export const template: Template = {
     version: '1.0.0',
     lastModified: 1795651200000,
     author: 'System',
-    description: "Вносит минимальную правку в текущий видеопромпт, сохраняя ручные изменения и остальной текст.",
+    description:
+      'Вносит минимальную правку в текущий видеопромпт, сохраняя ручные изменения и остальной текст.',
     templateType: 'videoIterate',
     language: 'en',
   },

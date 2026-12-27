@@ -26,7 +26,7 @@ export interface UseContextUserTester {
     prompt: string,
     optimizedPrompt: string,
     isCompareMode: boolean,
-    testVariables?: Record<string, string>
+    testVariables?: Record<string, string>,
   ) => Promise<void>
 }
 
@@ -64,7 +64,7 @@ export interface UseContextUserTester {
 export function useContextUserTester(
   services: Ref<AppServices | null>,
   selectedTestModel: Ref<string>,
-  variableManager: VariableManagerHooks | null
+  variableManager: VariableManagerHooks | null,
 ): UseContextUserTester {
   const toast = useToast()
   const { t } = useI18n()
@@ -74,7 +74,7 @@ export function useContextUserTester(
       variantId: CompareTestVariantId,
       prompt: string,
       optimizedPrompt: string,
-      testVars?: Record<string, string>
+      testVars?: Record<string, string>,
     ) => Promise<void>
   }
 
@@ -87,7 +87,7 @@ export function useContextUserTester(
       prompt: string,
       optimizedPrompt: string,
       isCompareMode: boolean,
-      testVariables?: Record<string, string>
+      testVariables?: Record<string, string>,
     ) => {
       if (!services.value?.promptService) {
         toast.error(t('toast.error.serviceInit'))
@@ -103,22 +103,12 @@ export function useContextUserTester(
         await runTasksWithExecutionMode(
           [COMPARE_BASELINE_VARIANT_ID, COMPARE_CANDIDATE_VARIANT_ID] as const,
           async (variantId) => {
-            await state.testPromptWithType(
-              variantId,
-              prompt,
-              optimizedPrompt,
-              testVariables
-            )
-          }
+            await state.testPromptWithType(variantId, prompt, optimizedPrompt, testVariables)
+          },
         )
       } else {
         // 单一模式：只测试优化后的提示词
-        await state.testPromptWithType(
-          COMPARE_CANDIDATE_VARIANT_ID,
-          prompt,
-          optimizedPrompt,
-          testVariables
-        )
+        await state.testPromptWithType(COMPARE_CANDIDATE_VARIANT_ID, prompt, optimizedPrompt, testVariables)
       }
     },
 
@@ -129,7 +119,7 @@ export function useContextUserTester(
       variantId: CompareTestVariantId,
       prompt: string,
       optimizedPrompt: string,
-      testVars?: Record<string, string>
+      testVars?: Record<string, string>,
     ) => {
       const isOriginal = variantId === COMPARE_BASELINE_VARIANT_ID
       const selectedPrompt = isOriginal ? prompt : optimizedPrompt
@@ -137,9 +127,7 @@ export function useContextUserTester(
 
       // 检查提示词
       if (!selectedPrompt) {
-        toast.error(
-          isOriginal ? t('test.error.noOriginalPrompt') : t('test.error.noOptimizedPrompt')
-        )
+        toast.error(isOriginal ? t('test.error.noOriginalPrompt') : t('test.error.noOptimizedPrompt'))
         return
       }
 
@@ -181,9 +169,7 @@ export function useContextUserTester(
         }
 
         // 构造简单的消息列表（ContextUser 模式只有用户消息）
-        const messages: ConversationMessage[] = [
-          { role: 'user' as const, content: userPrompt },
-        ]
+        const messages: ConversationMessage[] = [{ role: 'user' as const, content: userPrompt }]
 
         // 使用自定义会话测试
         await services.value!.promptService.testCustomConversationStream(
@@ -193,7 +179,7 @@ export function useContextUserTester(
             variables,
             tools: [], // ContextUser 模式基础不支持工具调用（如需支持可扩展）
           },
-          streamHandler
+          streamHandler,
         )
       } catch (error: unknown) {
         console.error(`[useContextUserTester] ${variantId} test error:`, error)

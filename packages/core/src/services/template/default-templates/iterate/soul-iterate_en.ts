@@ -1,4 +1,4 @@
-import type { Template } from '../../types';
+import type { Template } from '../../types'
 
 export const template: Template = {
   id: 'soul-iterate',
@@ -65,10 +65,11 @@ export const template: Template = {
     version: '1.1.0',
     lastModified: 1704067200000,
     author: 'System',
-    description: "Дорабатывает SOUL.md по запросу в свободной форме. По умолчанию выдаёт один файл и при необходимости выносит сведения о пользователе в USER.md.",
+    description:
+      'Дорабатывает SOUL.md по запросу в свободной форме. По умолчанию выдаёт один файл и при необходимости выносит сведения о пользователе в USER.md.',
     templateType: 'iterate',
     language: 'en',
-    tags: ['iterate', 'soul', 'personality']
+    tags: ['iterate', 'soul', 'personality'],
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

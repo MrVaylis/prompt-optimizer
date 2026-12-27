@@ -40,12 +40,7 @@ const inferMimeTypeFromBytes = (bytes: Uint8Array): string | null => {
     return 'image/png'
   }
 
-  if (
-    bytes.length >= 3 &&
-    bytes[0] === 0xff &&
-    bytes[1] === 0xd8 &&
-    bytes[2] === 0xff
-  ) {
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
     return 'image/jpeg'
   }
 
@@ -128,9 +123,7 @@ const fetchImagePayloadFromUrl = async (absoluteUrl: string): Promise<ImagePaylo
   }
 }
 
-export const normalizeImageSourceToPayload = async (
-  source: string,
-): Promise<ImagePayload | null> => {
+export const normalizeImageSourceToPayload = async (source: string): Promise<ImagePayload | null> => {
   const raw = String(source || '').trim()
   if (!raw) return null
 
@@ -160,9 +153,7 @@ const assertStorageQuotaForPayload = async (
   imageId: string,
   payload: ImagePayload,
 ): Promise<void> => {
-  const config = typeof storageService.getConfig === 'function'
-    ? storageService.getConfig()
-    : null
+  const config = typeof storageService.getConfig === 'function' ? storageService.getConfig() : null
 
   if (!config || config.quotaStrategy !== 'reject') {
     return
@@ -173,9 +164,8 @@ const assertStorageQuotaForPayload = async (
     return
   }
 
-  const stats = typeof storageService.getStorageStats === 'function'
-    ? await storageService.getStorageStats()
-    : null
+  const stats =
+    typeof storageService.getStorageStats === 'function' ? await storageService.getStorageStats() : null
 
   if (!stats) {
     return
@@ -232,17 +222,23 @@ export const persistImagePayloadAsAssetId = async (
   return imageId
 }
 
-export const normalizeGeneratedImagePayload = async (image: ImageResult['images'][number]): Promise<ImagePayload | null> => {
-  if (image.b64) return parseDataUrlPayload(image.b64) || { b64: image.b64, mimeType: image.mimeType || 'image/png' }
+export const normalizeGeneratedImagePayload = async (
+  image: ImageResult['images'][number],
+): Promise<ImagePayload | null> => {
+  if (image.b64)
+    return parseDataUrlPayload(image.b64) || { b64: image.b64, mimeType: image.mimeType || 'image/png' }
   return image.url ? normalizeImageSourceToPayload(image.url) : null
 }
 
 export const persistGeneratedImage = async (
-  image: ImageResult['images'][number], storageService: IImageStorageService | null | undefined,
+  image: ImageResult['images'][number],
+  storageService: IImageStorageService | null | undefined,
   metadata?: PersistImagePayloadOptions['metadata'],
 ): Promise<string | null> => {
   const payload = await normalizeGeneratedImagePayload(image)
-  return payload ? persistImagePayloadAsAssetId({ payload, storageService, sourceType: 'generated', metadata }) : null
+  return payload
+    ? persistImagePayloadAsAssetId({ payload, storageService, sourceType: 'generated', metadata })
+    : null
 }
 
 type PersistImageSourceOptions = {
@@ -287,9 +283,7 @@ type PersistImageSourcesOptions = {
   }
 }
 
-export const persistImageSourcesAsAssetIds = async (
-  opts: PersistImageSourcesOptions,
-): Promise<string[]> => {
+export const persistImageSourcesAsAssetIds = async (opts: PersistImageSourcesOptions): Promise<string[]> => {
   const { sources, storageService, sourceType, metadata } = opts
   if (!storageService || !Array.isArray(sources) || sources.length === 0) return []
 

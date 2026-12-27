@@ -57,7 +57,7 @@ describe('Image compare evaluation template guardrails', () => {
   it('zh-CN template forbids workspace bias and broad-intent overclaiming', async () => {
     const templateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('zh-CN')
+      new StubTemplateLanguageService('zh-CN'),
     )
 
     const template = await templateManager.getTemplate('evaluation-image-text2image-compare')
@@ -77,7 +77,7 @@ describe('Image compare evaluation template guardrails', () => {
   it('en-US template forbids workspace bias and broad-intent overclaiming', async () => {
     const templateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('en-US')
+      new StubTemplateLanguageService('en-US'),
     )
 
     const template = await templateManager.getTemplate('evaluation-image-text2image-compare')
@@ -90,7 +90,9 @@ describe('Image compare evaluation template guardrails', () => {
     expect(system).toContain('workspaceAdvantage should usually stay at or below 75')
     expect(system).toContain('negative prompts')
     expect(system).toContain('random seeds')
-    expect(system).toContain('If workspace already wins clearly and no meaningful gap is exposed, improvements may be []')
+    expect(system).toContain(
+      'If workspace already wins clearly and no meaningful gap is exposed, improvements may be []',
+    )
     expect(system).toContain('Only provide patchPlan when all of the following are true')
   })
 })

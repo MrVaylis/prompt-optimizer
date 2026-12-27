@@ -1,10 +1,19 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import {
-  createHistoryManager, createLLMService, createModelManager, createPreferenceService,
-  createTemplateLanguageService, createTemplateManager, createTextAdapterRegistry,
-  EvaluationService, MemoryStorageProvider, PromptService,
-  type EvaluationRequest, type IPromptService, type StreamHandlers,
+  createHistoryManager,
+  createLLMService,
+  createModelManager,
+  createPreferenceService,
+  createTemplateLanguageService,
+  createTemplateManager,
+  createTextAdapterRegistry,
+  EvaluationService,
+  MemoryStorageProvider,
+  PromptService,
+  type EvaluationRequest,
+  type IPromptService,
+  type StreamHandlers,
 } from '@prompt-optimizer/core'
 import ApiActivityJournal from '../../../src/components/common/ApiActivityJournal.vue'
 import { createApiActivityJournal } from '../../../src/services/api-activity'
@@ -24,21 +33,29 @@ async function makeRealServices() {
   const storage = new MemoryStorageProvider()
   const registry = createTextAdapterRegistry()
   const modelManager = createModelManager(storage)
-  const templateManager = createTemplateManager(storage, createTemplateLanguageService(createPreferenceService(storage)))
+  const templateManager = createTemplateManager(
+    storage,
+    createTemplateLanguageService(createPreferenceService(storage)),
+  )
   const adapter = registry.getAdapter('deepseek')
-  const model = adapter.getModels().find(model => model.id === 'deepseek-flash')!
+  const model = adapter.getModels().find((model) => model.id === 'deepseek-flash')!
   await modelManager.addModel(secret.model, {
-    id: secret.model, name: secret.model, enabled: true,
-    providerMeta: adapter.getProvider(), modelMeta: model,
+    id: secret.model,
+    name: secret.model,
+    enabled: true,
+    providerMeta: adapter.getProvider(),
+    modelMeta: model,
     connectionConfig: { apiKey: secret.token, baseURL: secret.url },
     paramOverrides: { ...model.defaultParameterValues },
   })
   const llm = createLLMService(modelManager, registry)
   const activity = createApiActivityJournal()
-  const prompt = activity.observePromptService(new PromptService(
-    modelManager, llm, templateManager, createHistoryManager(storage),
-  ))
-  const evaluation = activity.observeEvaluationService(new EvaluationService(llm, modelManager, templateManager))
+  const prompt = activity.observePromptService(
+    new PromptService(modelManager, llm, templateManager, createHistoryManager(storage)),
+  )
+  const evaluation = activity.observeEvaluationService(
+    new EvaluationService(llm, modelManager, templateManager),
+  )
   return { ...activity, prompt, evaluation }
 }
 
@@ -61,16 +78,29 @@ function fakeSse(content: string): Response {
     { choices: [{ index: 0, delta: { reasoning_content: secret.reasoning } }] },
     { choices: [{ index: 0, delta: { content } }] },
     { choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] },
-  ].map(data => 'data: ' + JSON.stringify({
-    id: secret.metadata, object: 'chat.completion.chunk', created: 1, model: secret.model, ...data,
-  }) + '\n\n')
+  ].map(
+    (data) =>
+      'data: ' +
+      JSON.stringify({
+        id: secret.metadata,
+        object: 'chat.completion.chunk',
+        created: 1,
+        model: secret.model,
+        ...data,
+      }) +
+      '\n\n',
+  )
   return new Response(chunks.join('') + 'data: [DONE]\n\n', {
-    status: 200, headers: { 'content-type': 'text/event-stream', 'x-provider-private': secret.metadata },
+    status: 200,
+    headers: { 'content-type': 'text/event-stream', 'x-provider-private': secret.metadata },
   })
 }
 
 const callbacks = (): StreamHandlers => ({
-  onToken: vi.fn(), onReasoningToken: vi.fn(), onComplete: vi.fn(), onError: vi.fn(),
+  onToken: vi.fn(),
+  onReasoningToken: vi.fn(),
+  onComplete: vi.fn(),
+  onError: vi.fn(),
 })
 
 function assertNoSecrets(value: unknown) {
@@ -89,7 +119,12 @@ describe('API activity journal', () => {
     const wrapper = mount(ApiActivityJournal, { props: { journal } })
     expect(wrapper.find('[data-testid="api-activity-journal"]').exists()).toBe(false)
     let release!: (response: Response) => void
-    const transport = vi.fn<typeof fetch>(() => new Promise(resolve => { release = resolve }))
+    const transport = vi.fn<typeof fetch>(
+      () =>
+        new Promise((resolve) => {
+          release = resolve
+        }),
+    )
     vi.stubGlobal('fetch', transport)
 
     const handlers = callbacks()
@@ -97,7 +132,9 @@ describe('API activity journal', () => {
     await vi.waitFor(() => expect(transport).toHaveBeenCalledTimes(1))
     await flushPromises()
     expect(journal.getRuns()[0]).toMatchObject({
-      method: 'optimizePromptStream', operation: 'optimization', providerDispatchCount: 1,
+      method: 'optimizePromptStream',
+      operation: 'optimization',
+      providerDispatchCount: 1,
       events: [{ phase: 'started' }, { phase: 'serviceDispatch' }, { phase: 'providerDispatch' }],
     })
     expect(wrapper.text()).toContain('Активных: 1')
@@ -113,28 +150,47 @@ describe('API activity journal', () => {
     expect(handlers.onToken).toHaveBeenCalledWith(secret.output)
     expect(handlers.onReasoningToken).toHaveBeenCalledWith(secret.reasoning)
     expect(handlers.onComplete).toHaveBeenCalledOnce()
-    expect(journal.getRuns()[0]?.events.map(event => event.phase)).toEqual([
-      'started', 'serviceDispatch', 'providerDispatch', 'progress', 'succeeded',
+    expect(journal.getRuns()[0]?.events.map((event) => event.phase)).toEqual([
+      'started',
+      'serviceDispatch',
+      'providerDispatch',
+      'progress',
+      'succeeded',
     ])
     expect(wrapper.text()).toContain('Результат получен')
 
     const analysisCallbacks = { onToken: vi.fn(), onComplete: vi.fn(), onError: vi.fn() }
     const analyzing = evaluation.evaluateStream(analysisRequest, analysisCallbacks)
     await vi.waitFor(() => expect(transport).toHaveBeenCalledTimes(2))
-    release(fakeSse(JSON.stringify({
-      score: { overall: 75, dimensions: [] },
-      improvements: [secret.output], patchPlan: [], summary: secret.metadata,
-    })))
+    release(
+      fakeSse(
+        JSON.stringify({
+          score: { overall: 75, dimensions: [] },
+          improvements: [secret.output],
+          patchPlan: [],
+          summary: secret.metadata,
+        }),
+      ),
+    )
     await analyzing
     await flushPromises()
     expect(analysisCallbacks.onError).not.toHaveBeenCalled()
-    expect(analysisCallbacks.onComplete).toHaveBeenCalledWith(expect.objectContaining({ type: 'prompt-only', summary: secret.metadata }))
+    expect(analysisCallbacks.onComplete).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'prompt-only', summary: secret.metadata }),
+    )
     expect(journal.getRuns()).toHaveLength(2)
     expect(journal.getRuns()[0]).toMatchObject({
-      method: 'evaluateStream', operation: 'analysis', terminal: 'succeeded', providerDispatchCount: 1,
+      method: 'evaluateStream',
+      operation: 'analysis',
+      terminal: 'succeeded',
+      providerDispatchCount: 1,
     })
-    expect(journal.getRuns()[0]?.events.map(event => event.phase)).toEqual([
-      'started', 'serviceDispatch', 'providerDispatch', 'progress', 'succeeded',
+    expect(journal.getRuns()[0]?.events.map((event) => event.phase)).toEqual([
+      'started',
+      'serviceDispatch',
+      'providerDispatch',
+      'progress',
+      'succeeded',
     ])
     expect(wrapper.text()).toContain('Анализ промпта')
     assertNoSecrets(journal.getRuns())
@@ -150,11 +206,18 @@ describe('API activity journal', () => {
     const wrapper = mount(ApiActivityJournal, { props: { journal } })
     // Existing service diagnostic logs are separate from the activity journal.
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    const transport = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({
-      error: { message: secret.metadata + secret.token + secret.url, type: 'invalid_api_key' },
-    }), {
-      status: 401, headers: { 'content-type': 'application/json', 'x-provider-secret': secret.metadata },
-    }))
+    const transport = vi.fn<typeof fetch>(
+      async () =>
+        new Response(
+          JSON.stringify({
+            error: { message: secret.metadata + secret.token + secret.url, type: 'invalid_api_key' },
+          }),
+          {
+            status: 401,
+            headers: { 'content-type': 'application/json', 'x-provider-secret': secret.metadata },
+          },
+        ),
+    )
     vi.stubGlobal('fetch', transport)
     const handlers = { onToken: vi.fn(), onComplete: vi.fn(), onError: vi.fn() }
     await evaluation.evaluateStream(analysisRequest, handlers)
@@ -164,9 +227,10 @@ describe('API activity journal', () => {
     expect(handlers.onComplete).not.toHaveBeenCalled()
     expect(journal.getRuns()[0]).toMatchObject({
       terminal: 'failed',
-      failure: { kind: 'authentication', httpStatus: 401 }, providerDispatchCount: 1,
+      failure: { kind: 'authentication', httpStatus: 401 },
+      providerDispatchCount: 1,
     })
-    expect(journal.getRuns()[0]?.events.filter(event => event.phase === 'failed')).toHaveLength(1)
+    expect(journal.getRuns()[0]?.events.filter((event) => event.phase === 'failed')).toHaveLength(1)
     expect(wrapper.text()).toContain('Ошибка доступа · HTTP 401')
     assertNoSecrets(journal.getRuns())
     assertNoSecrets(wrapper.html())
@@ -179,7 +243,10 @@ describe('API activity journal', () => {
     const completions: (() => void)[] = []
     const delegate = {
       optimizePromptStream: (_request: unknown, handlers: StreamHandlers) =>
-        new Promise<void>(resolve => { streamHandlers.push(handlers); completions.push(resolve) }),
+        new Promise<void>((resolve) => {
+          streamHandlers.push(handlers)
+          completions.push(resolve)
+        }),
     } as IPromptService
     const prompt = activity.observePromptService(delegate)
     const controller = new AbortController()
@@ -188,8 +255,10 @@ describe('API activity journal', () => {
     expect(activity.journal.getRuns()).toHaveLength(2)
     streamHandlers[0]?.onProviderDispatch?.()
     streamHandlers[0]?.onReasoningToken?.(secret.reasoning)
-    expect(activity.journal.getRuns()[1]?.events.map(event => event.phase)).toEqual([
-      'started', 'serviceDispatch', 'providerDispatch',
+    expect(activity.journal.getRuns()[1]?.events.map((event) => event.phase)).toEqual([
+      'started',
+      'serviceDispatch',
+      'providerDispatch',
     ])
     assertNoSecrets(activity.journal.getRuns())
     streamHandlers[1]?.onProviderDispatch?.()
@@ -204,23 +273,31 @@ describe('API activity journal', () => {
     await Promise.all([a, b])
     const [later, earlier] = activity.journal.getRuns()
     expect(earlier).toMatchObject({ terminal: 'cancelled', providerDispatchCount: 1 })
-    expect(earlier?.events.map(event => event.phase)).toEqual([
-      'started', 'serviceDispatch', 'providerDispatch', 'cancelled',
+    expect(earlier?.events.map((event) => event.phase)).toEqual([
+      'started',
+      'serviceDispatch',
+      'providerDispatch',
+      'cancelled',
     ])
     expect(later).toMatchObject({ terminal: 'succeeded', providerDispatchCount: 2 })
-    expect(later?.events.filter(event => event.phase === 'progress')).toHaveLength(1)
+    expect(later?.events.filter((event) => event.phase === 'progress')).toHaveLength(1)
     assertNoSecrets(activity.journal.getRuns())
   })
 
   it('does not invoke a service for an already cancelled request', async () => {
     const activity = createApiActivityJournal()
     const delegate = vi.fn(async () => {})
-    const prompt = activity.observePromptService({ optimizePromptStream: delegate } as unknown as IPromptService)
+    const prompt = activity.observePromptService({
+      optimizePromptStream: delegate,
+    } as unknown as IPromptService)
     const controller = new AbortController()
     controller.abort()
     await prompt.optimizePromptStream(promptRequest, { ...callbacks(), signal: controller.signal })
     expect(delegate).not.toHaveBeenCalled()
-    expect(activity.journal.getRuns()[0]?.events.map(event => event.phase)).toEqual(['started', 'cancelled'])
+    expect(activity.journal.getRuns()[0]?.events.map((event) => event.phase)).toEqual([
+      'started',
+      'cancelled',
+    ])
   })
 
   it('does not infer transport dispatch or successful completion from a service promise and caps recent records', async () => {
@@ -231,17 +308,25 @@ describe('API activity journal', () => {
     } as IPromptService)
     await prompt.optimizePromptStream(promptRequest, callbacks())
     expect(activity.journal.getRuns()[0]).toMatchObject({ terminal: 'unconfirmed', providerDispatchCount: 0 })
-    expect(activity.journal.getRuns()[0]?.events.map(event => event.phase)).toEqual([
-      'started', 'serviceDispatch', 'unconfirmed',
+    expect(activity.journal.getRuns()[0]?.events.map((event) => event.phase)).toEqual([
+      'started',
+      'serviceDispatch',
+      'unconfirmed',
     ])
     const legacy = activity.observePromptService({
-      optimizePromptStream: async (_request: unknown, handler: StreamHandlers) => { await handler.onComplete() },
+      optimizePromptStream: async (_request: unknown, handler: StreamHandlers) => {
+        await handler.onComplete()
+      },
     } as IPromptService)
     await legacy.optimizePromptStream(promptRequest, callbacks())
     expect(activity.journal.getRuns()[0]?.terminal).toBe('unconfirmed')
     for (let i = 0; i < 50; i++) expect(await prompt.optimizePrompt(promptRequest)).toBe(secret.output)
     expect(activity.journal.getRuns()).toHaveLength(16)
-    expect(activity.journal.getRuns().every(run => run.terminal === 'succeeded' && run.providerDispatchCount === 0)).toBe(true)
+    expect(
+      activity.journal
+        .getRuns()
+        .every((run) => run.terminal === 'succeeded' && run.providerDispatchCount === 0),
+    ).toBe(true)
     assertNoSecrets(activity.journal.getRuns())
     expect(createApiActivityJournal().journal.getRuns()).toEqual([])
   })
@@ -249,12 +334,19 @@ describe('API activity journal', () => {
   it('rejects arbitrary error fields and unknown names rather than printing their contents', async () => {
     const activity = createApiActivityJournal()
     const hostile = Object.assign(new Error(secret.output), {
-      name: secret.model, status: secret.token, statusCode: secret.token,
-      body: secret.metadata, stack: secret.path, request: { url: secret.url },
+      name: secret.model,
+      status: secret.token,
+      statusCode: secret.token,
+      body: secret.metadata,
+      stack: secret.path,
+      request: { url: secret.url },
       response: { status: 401, headers: { Authorization: secret.token } },
     })
     const prompt = activity.observePromptService({
-      optimizePromptStream: async (_request: unknown, handler: StreamHandlers) => { handler.onError(hostile); throw hostile },
+      optimizePromptStream: async (_request: unknown, handler: StreamHandlers) => {
+        handler.onError(hostile)
+        throw hostile
+      },
     } as IPromptService)
     await expect(prompt.optimizePromptStream(promptRequest, callbacks())).rejects.toBe(hostile)
     expect(activity.journal.getRuns()[0]?.failure).toEqual({ kind: 'unknown' })

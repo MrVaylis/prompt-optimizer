@@ -71,11 +71,13 @@ describe('compressImageFile', () => {
     const file = createFile(200, 'image/png')
     const { runtime, dispose } = createRuntime([200])
 
-    await expect(compressImageFile(file, {
-      maxBytes: 100,
-      maxDimension: 256,
-      runtime,
-    })).rejects.toThrow('Unable to compress image')
+    await expect(
+      compressImageFile(file, {
+        maxBytes: 100,
+        maxDimension: 256,
+        runtime,
+      }),
+    ).rejects.toThrow('Unable to compress image')
     expect(dispose).toHaveBeenCalledOnce()
   })
 
@@ -109,7 +111,6 @@ describe('compressImageFile', () => {
 })
 
 describe('image input conversion', () => {
-
   it('turns a stored input reference back into a typed file for batch rebalancing', async () => {
     const file = imageInputRefToFile({ b64: 'AQIDBA==', mimeType: 'image/jpeg' }, 2)
 

@@ -10,21 +10,24 @@ export default defineConfig({
   plugins: [vue()],
   resolve: {
     alias: {
-      '@ui': path.resolve(__dirname, '../ui')
-    }
+      '@ui': path.resolve(__dirname, '../ui'),
+    },
   },
   build: {
     lib: {
       entry: resolve(__dirname, 'src/index.ts'),
       name: 'PromptOptimizerUI',
       fileName: (format) => `index.${format === 'es' ? 'js' : 'cjs'}`,
-      formats: ['es', 'cjs']
+      formats: ['es', 'cjs'],
     },
-    watch: process.env.NODE_ENV === 'development' ? {
-      // 更精确的监听配置
-      include: ['src/**/*'],
-      buildDelay: 100
-    } : null,
+    watch:
+      process.env.NODE_ENV === 'development'
+        ? {
+            // 更精确的监听配置
+            include: ['src/**/*'],
+            buildDelay: 100,
+          }
+        : null,
     sourcemap: true,
     rollupOptions: {
       external: ['vue', 'vue-router', '@prompt-optimizer/core', 'uuid'],
@@ -33,14 +36,14 @@ export default defineConfig({
           vue: 'Vue',
           'vue-router': 'VueRouter',
           '@prompt-optimizer/core': 'PromptOptimizerCore',
-          'uuid': 'uuid'
+          'uuid': 'uuid',
         },
-        assetFileNames: 'style.css'
-      }
+        assetFileNames: 'style.css',
+      },
     },
     cssCodeSplit: false,
     // UI types are emitted in a separate build step after Vite finishes.
-    emptyOutDir: true
+    emptyOutDir: true,
   },
-  assetsInclude: ['**/*.jpg', '**/*.jpeg', '**/*.png', '**/*.svg']
-}) 
+  assetsInclude: ['**/*.jpg', '**/*.jpeg', '**/*.png', '**/*.svg'],
+})

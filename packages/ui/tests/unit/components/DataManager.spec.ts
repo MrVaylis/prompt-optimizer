@@ -83,8 +83,7 @@ const naiveStubs = {
   },
   NButton: {
     name: 'NButton',
-    template:
-      '<button :disabled="disabled" @click="$emit(\'click\')"><slot /><slot name="icon" /></button>',
+    template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /><slot name="icon" /></button>',
     props: ['disabled', 'loading', 'type', 'block', 'size'],
     emits: ['click'],
   },
@@ -332,7 +331,7 @@ describe('DataManager storage breakdown', () => {
     expect(state.remoteListState).toBe('idle')
     expect(wrapper.find('[data-testid="remote-list-status"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="manage-cloud-connection"]').exists()).toBe(false)
-    expect(wrapper.get('[data-testid="connect-cloud-account"]').text()).toBe("Авторизовать подключение")
+    expect(wrapper.get('[data-testid="connect-cloud-account"]').text()).toBe('Авторизовать подключение')
     expect(wrapper.find('[data-testid="remote-backup-create"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="remote-backup-refresh"]').exists()).toBe(false)
     state.remoteSettings.provider = {
@@ -354,25 +353,21 @@ describe('DataManager storage breakdown', () => {
     expect(state.remoteListState).toBe('error')
     expect(wrapper.get('[data-testid="remote-list-status"]').text()).toContain('offline')
     expect(wrapper.get('[data-testid="remote-backup-refresh"]').attributes('disabled')).toBeUndefined()
-    expect(wrapper.get('[data-testid="remote-list-status"]').text()).not.toContain(
-      "Облачных копий нет",
-    )
+    expect(wrapper.get('[data-testid="remote-list-status"]').text()).not.toContain('Облачных копий нет')
     await state.refreshRemoteBackups()
     await flushPromises()
     expect(state.remoteListState).toBe('success')
-    expect(wrapper.get('[data-testid="remote-list-status"]').text()).toContain("Облачных копий нет")
+    expect(wrapper.get('[data-testid="remote-list-status"]').text()).toContain('Облачных копий нет')
     wrapper.unmount()
   })
 
   it('explains unreadable backups in the selected UI language', async () => {
     savedWebDav()
-    remoteSnapshotMocks.listRemoteSnapshotBackups.mockRejectedValueOnce(
-      new UnreadableRemoteSnapshotsError(),
-    )
+    remoteSnapshotMocks.listRemoteSnapshotBackups.mockRejectedValueOnce(new UnreadableRemoteSnapshotsError())
     const wrapper = mountComponent()
     await flushPromises()
     expect(wrapper.get('[data-testid="remote-list-status"]').text()).toContain(
-      "Копии найдены, но прочитать их метаданные не удалось.",
+      'Копии найдены, но прочитать их метаданные не удалось.',
     )
     wrapper.unmount()
   })
@@ -391,9 +386,7 @@ describe('DataManager storage breakdown', () => {
     state.markRemoteSettingsDirty()
     expect(state.remoteBackups).toEqual([])
     expect(state.remoteListState).toBe('idle')
-    expect(localStorage.getItem('prompt-optimizer:remote-backup-settings')).toContain(
-      'https://other.test',
-    )
+    expect(localStorage.getItem('prompt-optimizer:remote-backup-settings')).toContain('https://other.test')
     expect(remoteSnapshotMocks.listRemoteSnapshotBackups).toHaveBeenCalledTimes(2)
     wrapper.unmount()
   })
@@ -538,9 +531,7 @@ describe('DataManager storage breakdown', () => {
       isRunningInElectronMock.mockReturnValue(runtime === 'desktop')
       compactViewport.value = runtime === 'mobile'
       const store = { detect: vi.fn().mockResolvedValue({ ok: true, steps: [] }) }
-      const storeSpy = vi
-        .spyOn(remoteBackup, 'createRemoteObjectStore')
-        .mockReturnValue(store as any)
+      const storeSpy = vi.spyOn(remoteBackup, 'createRemoteObjectStore').mockReturnValue(store as any)
       const provider = {
         kind: 'cloudflare-r2' as const,
         accountId: 'account',
@@ -583,9 +574,7 @@ describe('DataManager storage breakdown', () => {
       expect(sessionMocks.beginSessionRestore).toHaveBeenCalledTimes(1)
       expect(wrapper.emitted('imported')).toHaveLength(1)
       expect(remoteSnapshotMocks.createRemoteSnapshotBackup).not.toHaveBeenCalled()
-      expect(
-        JSON.parse(localStorage.getItem(remoteBackup.REMOTE_BACKUP_SETTINGS_KEY)!),
-      ).toMatchObject({
+      expect(JSON.parse(localStorage.getItem(remoteBackup.REMOTE_BACKUP_SETTINGS_KEY)!)).toMatchObject({
         provider,
         providers: { webdav: { password: 'retained' } },
       })
@@ -598,9 +587,7 @@ describe('DataManager storage breakdown', () => {
     const storeSpy = vi
       .spyOn(remoteBackup, 'createRemoteObjectStore')
       .mockReturnValue({ detect: vi.fn().mockResolvedValue({ ok: true }) } as any)
-    remoteSnapshotMocks.listRemoteSnapshotBackups.mockResolvedValue([
-      { id: 'other', name: 'other' },
-    ])
+    remoteSnapshotMocks.listRemoteSnapshotBackups.mockResolvedValue([{ id: 'other', name: 'other' }])
     const wrapper = mountComponent()
     const state = await connectRemote(wrapper)
     state.remoteImportCode = createRemoteBackupImportCode(state.remoteSettings.provider, 'deleted')
@@ -637,52 +624,46 @@ describe('DataManager storage breakdown', () => {
     wrapper.unmount()
   })
 
-  it.each(['local', 'remote'])(
-    'saves live workspace drafts before creating a %s backup',
-    async (target) => {
-      allowConsole(/^(Export failed:|\[DataManager\] Remote backup failed:)/)
-      const wrapper = mountComponent()
-      await flushPromises()
-      const state = await connectRemote(wrapper)
-      let finishSave!: (saved: boolean) => void
-      sessionMocks.saveAllSessions.mockReturnValue(
-        new Promise<boolean>((resolve) => {
-          finishSave = resolve
-        }),
-      )
-      const exportMock =
-        target === 'local'
-          ? resourcePackageMocks.createDataManagerResourcePackage
-          : remoteSnapshotMocks.createRemoteSnapshotBackup
-      // Avoid downloading a real file; this test checks the persisted snapshot barrier.
-      exportMock.mockRejectedValue(new Error('stop after snapshot export'))
-      const operation = target === 'local' ? state.handleExport() : state.handleRemoteUpload()
-      await flushPromises()
-      expect(sessionMocks.saveAllSessions).toHaveBeenCalledTimes(1)
-      expect(exportMock).not.toHaveBeenCalled()
-      finishSave(true)
-      await operation
-      expect(exportMock).toHaveBeenCalledTimes(1)
-      wrapper.unmount()
-    },
-  )
+  it.each(['local', 'remote'])('saves live workspace drafts before creating a %s backup', async (target) => {
+    allowConsole(/^(Export failed:|\[DataManager\] Remote backup failed:)/)
+    const wrapper = mountComponent()
+    await flushPromises()
+    const state = await connectRemote(wrapper)
+    let finishSave!: (saved: boolean) => void
+    sessionMocks.saveAllSessions.mockReturnValue(
+      new Promise<boolean>((resolve) => {
+        finishSave = resolve
+      }),
+    )
+    const exportMock =
+      target === 'local'
+        ? resourcePackageMocks.createDataManagerResourcePackage
+        : remoteSnapshotMocks.createRemoteSnapshotBackup
+    // Avoid downloading a real file; this test checks the persisted snapshot barrier.
+    exportMock.mockRejectedValue(new Error('stop after snapshot export'))
+    const operation = target === 'local' ? state.handleExport() : state.handleRemoteUpload()
+    await flushPromises()
+    expect(sessionMocks.saveAllSessions).toHaveBeenCalledTimes(1)
+    expect(exportMock).not.toHaveBeenCalled()
+    finishSave(true)
+    await operation
+    expect(exportMock).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+  })
 
-  it.each(['local', 'remote'])(
-    'aborts %s backup when workspace drafts cannot be saved',
-    async (target) => {
-      allowConsole(/^(Export failed:|\[DataManager\] Remote backup failed:)/)
-      sessionMocks.saveAllSessions.mockResolvedValue(false)
-      const wrapper = mountComponent()
-      await flushPromises()
-      const state = await connectRemote(wrapper)
-      await (target === 'local' ? state.handleExport() : state.handleRemoteUpload())
-      expect(sessionMocks.saveAllSessions).toHaveBeenCalledTimes(1)
-      expect(resourcePackageMocks.createDataManagerResourcePackage).not.toHaveBeenCalled()
-      expect(remoteSnapshotMocks.createRemoteSnapshotBackup).not.toHaveBeenCalled()
-      expect(window.localStorage.getItem('prompt-optimizer:data-backup-status')).toBeNull()
-      wrapper.unmount()
-    },
-  )
+  it.each(['local', 'remote'])('aborts %s backup when workspace drafts cannot be saved', async (target) => {
+    allowConsole(/^(Export failed:|\[DataManager\] Remote backup failed:)/)
+    sessionMocks.saveAllSessions.mockResolvedValue(false)
+    const wrapper = mountComponent()
+    await flushPromises()
+    const state = await connectRemote(wrapper)
+    await (target === 'local' ? state.handleExport() : state.handleRemoteUpload())
+    expect(sessionMocks.saveAllSessions).toHaveBeenCalledTimes(1)
+    expect(resourcePackageMocks.createDataManagerResourcePackage).not.toHaveBeenCalled()
+    expect(remoteSnapshotMocks.createRemoteSnapshotBackup).not.toHaveBeenCalled()
+    expect(window.localStorage.getItem('prompt-optimizer:data-backup-status')).toBeNull()
+    wrapper.unmount()
+  })
 
   it.each(['json', 'zip', 'remote'])(
     'holds the old session state paused through a successful %s restore and reload',
@@ -825,14 +806,12 @@ describe('DataManager storage breakdown', () => {
     expect(actualStyle.maxWidth).toBe(expectedStyle.maxWidth)
     expect(actualStyle.maxHeight).toBe(expectedStyle.maxHeight)
     expect(wrapper.findAll('.storage-stat-card')).toHaveLength(4)
-    expect(wrapper.get('[data-testid="device-storage-total"]').attributes('aria-label')).toContain(
-      "Занято",
-    )
-    expect(text).toContain("Авторизовать подключение")
-    expect(text).not.toContain("Определить")
-    expect(text).toContain("Основные данные приложения (приблизительно)")
-    expect(text).toContain("Кеш изображений сеансов и результатов")
-    expect(text).toContain("Изображения в избранном")
+    expect(wrapper.get('[data-testid="device-storage-total"]').attributes('aria-label')).toContain('Занято')
+    expect(text).toContain('Авторизовать подключение')
+    expect(text).not.toContain('Определить')
+    expect(text).toContain('Основные данные приложения (приблизительно)')
+    expect(text).toContain('Кеш изображений сеансов и результатов')
+    expect(text).toContain('Изображения в избранном')
     expect(text).toContain('сохранённые черновики и результаты проверок')
     expect(text).not.toContain('текущие сеансы рабочего пространства не включаются')
     expect(text).toContain('Изображений: 2')
@@ -840,10 +819,10 @@ describe('DataManager storage breakdown', () => {
     expect(text).not.toContain('上下文集合')
     expect(text).not.toContain('导出上下文集合')
     expect(text).not.toContain('导入上下文集合')
-    expect(text).not.toContain("Данные резервных копий")
-    expect(text).not.toContain("Каталог данных")
-    expect(text).not.toContain("Папка резервных копий")
-    expect(text).not.toContain("Резервное копирование по расписанию")
+    expect(text).not.toContain('Данные резервных копий')
+    expect(text).not.toContain('Каталог данных')
+    expect(text).not.toContain('Папка резервных копий')
+    expect(text).not.toContain('Резервное копирование по расписанию')
   })
 
   it('shows desktop backup and storage directory actions in electron', async () => {
@@ -870,12 +849,12 @@ describe('DataManager storage breakdown', () => {
     await flushPromises()
 
     const text = wrapper.text()
-    expect(text).toContain("Данные резервных копий")
-    expect(text).not.toContain("Настольное приложение пока не поддерживает Google Диск")
-    expect(text).not.toContain("Авторизовать подключение")
+    expect(text).toContain('Данные резервных копий')
+    expect(text).not.toContain('Настольное приложение пока не поддерживает Google Диск')
+    expect(text).not.toContain('Авторизовать подключение')
     expect(text).toContain('C:/PromptOptimizer/data')
-    expect(text).toContain("Открыть каталог")
-    expect(text).toContain("Обновить")
+    expect(text).toContain('Открыть каталог')
+    expect(text).toContain('Обновить')
   })
 
   it('shows local usage immediately and keeps all three areas together without extra reads', async () => {
@@ -883,9 +862,7 @@ describe('DataManager storage breakdown', () => {
     const wrapper = mountComponent(services)
     await flushPromises()
     const state = (wrapper.vm as any).$?.setupState.controller
-    expect(wrapper.get('[data-testid="device-storage-total"]').attributes('aria-label')).toContain(
-      "Занято",
-    )
+    expect(wrapper.get('[data-testid="device-storage-total"]').attributes('aria-label')).toContain('Занято')
     expect(wrapper.get('[data-testid="local-files-panel"]').isVisible()).toBe(true)
     expect(wrapper.get('[data-testid="cloud-backups-panel"]').isVisible()).toBe(true)
     expect(wrapper.findAll('[role="tab"]')).toHaveLength(0)
@@ -900,17 +877,13 @@ describe('DataManager storage breakdown', () => {
   })
   it('shows Google Drive as authorized after the authorization flow returns a token', async () => {
     getEnvVarMock.mockImplementation((key: string) =>
-      key === 'VITE_GOOGLE_DRIVE_CLIENT_ID'
-        ? 'configured-client-id.apps.googleusercontent.com'
-        : '',
+      key === 'VITE_GOOGLE_DRIVE_CLIENT_ID' ? 'configured-client-id.apps.googleusercontent.com' : '',
     )
     ;(window as any).google = {
       accounts: {
         oauth2: {
           initTokenClient: vi.fn(
-            (config: {
-              callback: (response: { access_token: string; expires_in: number }) => void
-            }) => ({
+            (config: { callback: (response: { access_token: string; expires_in: number }) => void }) => ({
               requestAccessToken: vi.fn(() =>
                 config.callback({ access_token: 'access-token', expires_in: 3600 }),
               ),
@@ -926,18 +899,18 @@ describe('DataManager storage breakdown', () => {
     await wrapper.get('[data-testid="connect-cloud-account"]').trigger('click')
     await flushPromises()
 
-    expect(wrapper.get('[data-testid="manage-cloud-connection"]').text()).toBe("Настройки подключения")
+    expect(wrapper.get('[data-testid="manage-cloud-connection"]').text()).toBe('Настройки подключения')
     expect(wrapper.get('[data-testid="remote-backup-create"]').isVisible()).toBe(true)
     expect(wrapper.get('[data-testid="remote-backup-refresh"]').isVisible()).toBe(true)
     await wrapper.get('[data-testid="manage-cloud-connection"]').trigger('click')
     expect(wrapper.get('[data-testid="data-storage-panel"]').isVisible()).toBe(true)
-    expect(wrapper.get('[data-testid="remote-google-authorize"]').text()).toBe("Доступ предоставлен")
+    expect(wrapper.get('[data-testid="remote-google-authorize"]').text()).toBe('Доступ предоставлен')
     expect(remoteSnapshotMocks.listRemoteSnapshotBackups).toHaveBeenCalledTimes(1)
     wrapper.unmount()
     const reloaded = mountComponent()
     await flushPromises()
     await reloaded.get('[data-testid="manage-cloud-connection"]').trigger('click')
-    expect(reloaded.get('[data-testid="remote-google-authorize"]').text()).toBe("Доступ предоставлен")
+    expect(reloaded.get('[data-testid="remote-google-authorize"]').text()).toBe('Доступ предоставлен')
     expect(remoteSnapshotMocks.listRemoteSnapshotBackups).toHaveBeenCalledTimes(2)
     expect((window as any).google.accounts.oauth2.initTokenClient).toHaveBeenCalledTimes(1)
     reloaded.unmount()
@@ -948,10 +921,7 @@ describe('DataManager storage breakdown', () => {
       key === 'VITE_GOOGLE_DRIVE_CLIENT_ID' ? 'expires-in-dialog' : '',
     )
     const key = 'prompt-optimizer:google-drive-token:expires-in-dialog'
-    localStorage.setItem(
-      key,
-      JSON.stringify({ accessToken: 'test-token', expiresAt: Date.now() + 3600_000 }),
-    )
+    localStorage.setItem(key, JSON.stringify({ accessToken: 'test-token', expiresAt: Date.now() + 3600_000 }))
     const wrapper = mountComponent()
     await flushPromises()
     const state = (wrapper.vm as any).$?.setupState.controller
@@ -960,10 +930,10 @@ describe('DataManager storage breakdown', () => {
     localStorage.setItem(key, expired)
     await state.refreshRemoteBackups()
     expect(state.remoteListState).toBe('error')
-    expect(state.remoteListPlaceholder).not.toBe("Облачных копий нет")
+    expect(state.remoteListPlaceholder).not.toBe('Облачных копий нет')
     await flushPromises()
     expect(wrapper.get('[data-testid="remote-list-status"]').text()).toContain('Авторизуйтесь заново')
-    expect(wrapper.get('[data-testid="connect-cloud-account"]').text()).toBe("Авторизоваться заново")
+    expect(wrapper.get('[data-testid="connect-cloud-account"]').text()).toBe('Авторизоваться заново')
     expect(wrapper.find('[data-testid="remote-backup-create"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="remote-backup-refresh"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="remote-maintenance"]').exists()).toBe(false)
@@ -1021,12 +991,10 @@ describe('DataManager storage breakdown', () => {
     const wrapper = mountComponent()
     const panel = wrapper.get('[data-testid="data-storage-panel"]')
     expect(panel.isVisible()).toBe(true)
-    expect(wrapper.get('[data-testid="manage-cloud-connection"]').text()).toBe(
-      "Настройки подключения",
-    )
-    expect(panel.text()).not.toContain("Для веб-версии рекомендуем Google Диск")
+    expect(wrapper.get('[data-testid="manage-cloud-connection"]').text()).toBe('Настройки подключения')
+    expect(panel.text()).not.toContain('Для веб-версии рекомендуем Google Диск')
     expect(panel.findAll('input')).toHaveLength(4)
-    expect(panel.text()).not.toContain("Использовать URL S3 с именем бакета в пути")
+    expect(panel.text()).not.toContain('Использовать URL S3 с именем бакета в пути')
     expect(wrapper.find('[data-testid="remote-backup-create"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="remote-backup-refresh"]').exists()).toBe(false)
     expect(panel.find('[data-testid="remote-maintenance"]').exists()).toBe(false)
@@ -1038,9 +1006,7 @@ describe('DataManager storage breakdown', () => {
     const wrapper = mountComponent()
     await flushPromises()
     const state = (wrapper.vm as any).$?.setupState.controller
-    expect(wrapper.get('[data-testid="manage-cloud-connection"]').text()).toBe(
-      "Настройки подключения",
-    )
+    expect(wrapper.get('[data-testid="manage-cloud-connection"]').text()).toBe('Настройки подключения')
     state.openConnectionSettings()
     await flushPromises()
     expect(state.showConnectionSettings).toBe(true)
@@ -1171,7 +1137,7 @@ describe('DataManager storage breakdown', () => {
 
       const refreshButton = wrapper
         .findAll('button')
-        .find((button) => button.text().includes("Обновить список облачных копий"))
+        .find((button) => button.text().includes('Обновить список облачных копий'))
       expect(refreshButton).toBeTruthy()
       await refreshButton!.trigger('click')
       await flushPromises()
@@ -1179,7 +1145,7 @@ describe('DataManager storage breakdown', () => {
       // The mocked list is the sole connection check; no synthetic write/delete probe.
       expect(fetchMock).not.toHaveBeenCalled()
       expect(remoteSnapshotMocks.listRemoteSnapshotBackups).toHaveBeenCalledTimes(2)
-      expect(wrapper.text()).toContain("Хранилище подключено")
+      expect(wrapper.text()).toContain('Хранилище подключено')
     } finally {
       globalThis.fetch = originalFetch
     }
@@ -1265,7 +1231,7 @@ describe('DataManager storage breakdown', () => {
 
     const restoreButton = wrapper
       .findAll('button')
-      .find((button) => button.text().includes("Подтвердить восстановление"))
+      .find((button) => button.text().includes('Подтвердить восстановление'))
     expect(restoreButton).toBeTruthy()
     await restoreButton!.trigger('click')
     await flushPromises()
@@ -1335,7 +1301,7 @@ describe('DataManager storage breakdown', () => {
 
     const restoreButton = wrapper
       .findAll('button')
-      .find((button) => button.text().includes("Подтвердить восстановление"))
+      .find((button) => button.text().includes('Подтвердить восстановление'))
     expect(restoreButton).toBeTruthy()
     await restoreButton!.trigger('click')
     await flushPromises()
@@ -1408,10 +1374,10 @@ describe('DataManager storage breakdown', () => {
     }
 
     const buttons = [
-      remoteActionButton("Создать облачную копию"),
-      remoteActionButton("Обновить список облачных копий"),
-      remoteActionButton("Удалить неиспользуемые изображения"),
-      remoteActionButton("Подтвердить восстановление"),
+      remoteActionButton('Создать облачную копию'),
+      remoteActionButton('Обновить список облачных копий'),
+      remoteActionButton('Удалить неиспользуемые изображения'),
+      remoteActionButton('Подтвердить восстановление'),
     ]
     expect(buttons.every((button) => (button.element as HTMLButtonElement).disabled)).toBe(false)
 
@@ -1578,14 +1544,10 @@ describe('DataManager storage breakdown', () => {
       global: { stubs: naiveStubs },
     })
     expect(wrapper.findAll('[data-backup-id]')).toHaveLength(20)
-    expect(wrapper.findAll('[data-backup-id]')[0]!.attributes('data-backup-id')).toBe(
-      'snapshot-299',
-    )
+    expect(wrapper.findAll('[data-backup-id]')[0]!.attributes('data-backup-id')).toBe('snapshot-299')
     await wrapper.setProps({ search: 'backup-123' })
     expect(wrapper.findAll('[data-backup-id]')).toHaveLength(1)
-    await wrapper
-      .get('[data-backup-id="snapshot-123"] [data-testid="record-restore"]')
-      .trigger('click')
+    await wrapper.get('[data-backup-id="snapshot-123"] [data-testid="record-restore"]').trigger('click')
     expect(wrapper.emitted('select')).toEqual([['snapshot-123']])
     await wrapper.setProps({ search: '', selectedId: 'snapshot-123' })
     await flushPromises()
@@ -1615,9 +1577,7 @@ describe('DataManager storage breakdown', () => {
     compactViewport.value = false
     await flushPromises()
     await wrapper.get('[data-testid="manage-cloud-connection"]').trigger('click')
-    expect(wrapper.get('[data-testid="data-storage-panel"]').findAll('input')[0]!.element).toBe(
-      node,
-    )
+    expect(wrapper.get('[data-testid="data-storage-panel"]').findAll('input')[0]!.element).toBe(node)
     expect((node as HTMLInputElement).value).toBe('https://mobile-draft.invalid/dav')
     expect(services.imageStorageService.getStorageStats.mock.calls.length).toBe(loads)
     expect(remoteSnapshotMocks.listRemoteSnapshotBackups).not.toHaveBeenCalled()
@@ -1632,7 +1592,7 @@ describe('DataManager storage breakdown', () => {
     const wrapper = mountComponent(services)
     await flushPromises()
     expect(wrapper.get('[data-testid="device-storage-total"]').text()).toBe(
-      "Не удалось определить занятый объём",
+      'Не удалось определить занятый объём',
     )
     services.imageStorageService.getStorageStats.mockResolvedValue({
       count: 1,
@@ -1643,7 +1603,7 @@ describe('DataManager storage breakdown', () => {
     await wrapper.get('[data-testid="storage-refresh"]').trigger('click')
     await flushPromises()
     expect(wrapper.get('[data-testid="device-storage-total"]').text()).toBe('2 KB')
-    expect(wrapper.text()).toContain("Часть данных не удалось прочитать")
+    expect(wrapper.text()).toContain('Часть данных не удалось прочитать')
     wrapper.unmount()
   })
   it('browses a record without starting restore and lets explicit restore be cancelled', async () => {

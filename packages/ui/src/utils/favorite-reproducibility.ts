@@ -10,12 +10,7 @@ import {
   type PromptVariable,
 } from '@prompt-optimizer/core'
 
-export type FavoriteReproducibilitySource =
-  | 'none'
-  | 'garden'
-  | 'reproducibility'
-  | 'metadata'
-  | 'promptAsset'
+export type FavoriteReproducibilitySource = 'none' | 'garden' | 'reproducibility' | 'metadata' | 'promptAsset'
 
 export type FavoriteReproducibilityVariable = {
   name: string
@@ -75,9 +70,7 @@ const asTrimmedString = (value: unknown): string | undefined => {
 
 const asStringArray = (value: unknown): string[] => {
   if (!Array.isArray(value)) return []
-  return value
-    .map((item) => asTrimmedString(item))
-    .filter((item): item is string => Boolean(item))
+  return value.map((item) => asTrimmedString(item)).filter((item): item is string => Boolean(item))
 }
 
 const dedupeStrings = (items: string[]): string[] => {
@@ -107,9 +100,7 @@ const readFavoriteExampleIdSequence = (id: string | undefined): number => {
   return Number.isFinite(sequence) ? sequence : 0
 }
 
-const getNextFavoriteExampleSequence = (
-  examples: Array<{ id?: string }>,
-): number => {
+const getNextFavoriteExampleSequence = (examples: Array<{ id?: string }>): number => {
   const maxExplicitSequence = examples.reduce(
     (max, example) => Math.max(max, readFavoriteExampleIdSequence(example.id)),
     0,
@@ -123,9 +114,7 @@ export const assignSequentialFavoriteExampleIds = (
 ): FavoriteReproducibilityExample[] => {
   let nextSequence = getNextFavoriteExampleSequence(existingExamples)
   const usedIds = new Set(
-    existingExamples
-      .map((example) => asTrimmedString(example.id))
-      .filter((id): id is string => Boolean(id)),
+    existingExamples.map((example) => asTrimmedString(example.id)).filter((id): id is string => Boolean(id)),
   )
 
   return incomingExamples.map((example) => {
@@ -181,7 +170,9 @@ const parseMessages = (value: unknown): ConversationMessage[] => {
           ? { originalContent: asTrimmedString(item.originalContent) }
           : {}),
         ...(asTrimmedString(item.name) ? { name: asTrimmedString(item.name) } : {}),
-        ...(Array.isArray(item.tool_calls) ? { tool_calls: item.tool_calls as ConversationMessage['tool_calls'] } : {}),
+        ...(Array.isArray(item.tool_calls)
+          ? { tool_calls: item.tool_calls as ConversationMessage['tool_calls'] }
+          : {}),
         ...(asTrimmedString(item.tool_call_id) ? { tool_call_id: asTrimmedString(item.tool_call_id) } : {}),
       }
     })
@@ -266,10 +257,7 @@ const parseExample = (value: unknown): FavoriteReproducibilityExample | null => 
   if (!isPlainObject(value)) return null
 
   const url = asTrimmedString(value.url)
-  const images = dedupeStrings([
-    ...(url ? [url] : []),
-    ...asStringArray(value.images),
-  ])
+  const images = dedupeStrings([...(url ? [url] : []), ...asStringArray(value.images)])
 
   const example: FavoriteReproducibilityExample = {
     id: asTrimmedString(value.id),
@@ -289,18 +277,18 @@ const parseExample = (value: unknown): FavoriteReproducibilityExample | null => 
 
   const hasData = Boolean(
     example.id ||
-      example.basedOnVersionId ||
-      example.text ||
-      example.description ||
-      example.source ||
-      (example.messages && example.messages.length > 0) ||
-      Object.keys(example.parameters).length > 0 ||
-      example.outputText ||
-      example.images.length > 0 ||
-      example.imageAssetIds.length > 0 ||
-      example.inputImages.length > 0 ||
-      example.inputImageAssetIds.length > 0 ||
-      example.metadata,
+    example.basedOnVersionId ||
+    example.text ||
+    example.description ||
+    example.source ||
+    (example.messages && example.messages.length > 0) ||
+    Object.keys(example.parameters).length > 0 ||
+    example.outputText ||
+    example.images.length > 0 ||
+    example.imageAssetIds.length > 0 ||
+    example.inputImages.length > 0 ||
+    example.inputImageAssetIds.length > 0 ||
+    example.metadata,
   )
 
   return hasData ? example : null
@@ -367,9 +355,7 @@ const promptVariableToReproducibilityVariable = (
   }
 }
 
-const splitPromptImageRefs = (
-  refs: PromptImageRef[] | undefined,
-): { urls: string[]; assetIds: string[] } => {
+const splitPromptImageRefs = (refs: PromptImageRef[] | undefined): { urls: string[]; assetIds: string[] } => {
   const urls: string[] = []
   const assetIds: string[] = []
 
@@ -419,29 +405,25 @@ export const favoriteReproducibilityExampleFromPromptExample = (
 
   const hasData = Boolean(
     mapped.id ||
-      mapped.basedOnVersionId ||
-      mapped.text ||
-      mapped.description ||
-      mapped.source ||
-      (mapped.messages && mapped.messages.length > 0) ||
-      Object.keys(mapped.parameters).length > 0 ||
-      mapped.outputText ||
-      mapped.images.length > 0 ||
-      mapped.imageAssetIds.length > 0 ||
-      mapped.inputImages.length > 0 ||
-      mapped.inputImageAssetIds.length > 0 ||
-      mapped.metadata,
+    mapped.basedOnVersionId ||
+    mapped.text ||
+    mapped.description ||
+    mapped.source ||
+    (mapped.messages && mapped.messages.length > 0) ||
+    Object.keys(mapped.parameters).length > 0 ||
+    mapped.outputText ||
+    mapped.images.length > 0 ||
+    mapped.imageAssetIds.length > 0 ||
+    mapped.inputImages.length > 0 ||
+    mapped.inputImageAssetIds.length > 0 ||
+    mapped.metadata,
   )
 
   return hasData ? mapped : null
 }
 
-export const parseFavoriteReproducibilityFromPromptAsset = (
-  asset: PromptAsset,
-): FavoriteReproducibility => {
-  const assetVariables = Array.isArray(asset.contract?.variables)
-    ? asset.contract.variables
-    : []
+export const parseFavoriteReproducibilityFromPromptAsset = (asset: PromptAsset): FavoriteReproducibility => {
+  const assetVariables = Array.isArray(asset.contract?.variables) ? asset.contract.variables : []
   const assetExamples = Array.isArray(asset.examples) ? asset.examples : []
   const variables = assetVariables
     .map((variable) => promptVariableToReproducibilityVariable(variable))
@@ -475,25 +457,19 @@ const buildReproducibility = (
   }
 }
 
-export const parseFavoriteReproducibilityFromMetadata = (
-  metadata: unknown,
-): FavoriteReproducibility => {
+export const parseFavoriteReproducibilityFromMetadata = (metadata: unknown): FavoriteReproducibility => {
   if (!isPlainObject(metadata)) {
     return buildReproducibility('none', [], [])
   }
 
-  const reproducibility = isPlainObject(metadata.reproducibility)
-    ? metadata.reproducibility
-    : null
+  const reproducibility = isPlainObject(metadata.reproducibility) ? metadata.reproducibility : null
   if (reproducibility) {
     const variables = parseVariables(reproducibility.variables)
     const examples = parseExamples(reproducibility.examples)
     return buildReproducibility('reproducibility', variables, examples)
   }
 
-  const gardenSnapshot = isPlainObject(metadata.gardenSnapshot)
-    ? metadata.gardenSnapshot
-    : null
+  const gardenSnapshot = isPlainObject(metadata.gardenSnapshot) ? metadata.gardenSnapshot : null
   if (gardenSnapshot) {
     const assets = isPlainObject(gardenSnapshot.assets) ? gardenSnapshot.assets : {}
     const variables = parseVariables(gardenSnapshot.variables)
@@ -597,10 +573,7 @@ export const appendFavoriteReproducibilityDraftToMetadata = (
   const metadata = isPlainObject(favorite.metadata) ? { ...favorite.metadata } : {}
 
   return applyFavoriteReproducibilityToMetadata(metadata, {
-    variables: mergeReproducibilityVariablesByName(
-      current.variables,
-      draft.variables || [],
-    ),
+    variables: mergeReproducibilityVariablesByName(current.variables, draft.variables || []),
     examples: [
       ...current.examples.map(cloneReproducibilityExample),
       ...(draft.examples || []).map(cloneReproducibilityExample),
@@ -652,18 +625,18 @@ const normalizeExamplesForSave = (
     .filter((example) =>
       Boolean(
         example.id ||
-          example.basedOnVersionId ||
-          example.text ||
-          example.description ||
-          example.source ||
-          (example.messages && example.messages.length > 0) ||
-          Object.keys(example.parameters).length > 0 ||
-          example.outputText ||
-          example.images.length > 0 ||
-          example.imageAssetIds.length > 0 ||
-          example.inputImages.length > 0 ||
-          example.inputImageAssetIds.length > 0 ||
-          example.metadata,
+        example.basedOnVersionId ||
+        example.text ||
+        example.description ||
+        example.source ||
+        (example.messages && example.messages.length > 0) ||
+        Object.keys(example.parameters).length > 0 ||
+        example.outputText ||
+        example.images.length > 0 ||
+        example.imageAssetIds.length > 0 ||
+        example.inputImages.length > 0 ||
+        example.inputImageAssetIds.length > 0 ||
+        example.metadata,
       ),
     )
 }

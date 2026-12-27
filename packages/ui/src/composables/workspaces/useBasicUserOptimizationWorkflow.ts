@@ -15,14 +15,23 @@ interface Options {
   evaluation: UseEvaluationReturn
   services: Ref<AppServices | null>
   isCompact: Readonly<Ref<boolean>>
-  promptPanelRef: Readonly<Ref<{
-    recordTextReplacement?: (before: string, after: string, operations?: readonly PatchOperation[]) => void
-    confirmDiscardChanges?: () => Promise<boolean>
-  } | null>>
+  promptPanelRef: Readonly<
+    Ref<{
+      recordTextReplacement?: (before: string, after: string, operations?: readonly PatchOperation[]) => void
+      confirmDiscardChanges?: () => Promise<boolean>
+    } | null>
+  >
   saveWorkspace: () => Promise<unknown>
 }
 
-export function useBasicUserOptimizationWorkflow({ logic, evaluation, services, isCompact, promptPanelRef, saveWorkspace }: Options) {
+export function useBasicUserOptimizationWorkflow({
+  logic,
+  evaluation,
+  services,
+  isCompact,
+  promptPanelRef,
+  saveWorkspace,
+}: Options) {
   const { t } = useI18n()
   const toast = useToast()
   const preference = useAutoAnalyzePreference(services)
@@ -36,15 +45,21 @@ export function useBasicUserOptimizationWorkflow({ logic, evaluation, services, 
     qualityBudget,
     extended,
     prepare: async (text, method, current, sourceVersionId) => {
-      const currentVersion = logic.currentVersions.value.find(v => v.id === logic.currentVersionId.value)
+      const currentVersion = logic.currentVersions.value.find((v) => v.id === logic.currentVersionId.value)
       if (currentVersion?.optimizedPrompt === text) return null
       const history = services.value?.historyManager
       const chainId = logic.currentChainId.value
       if (!history || !chainId || !current()) throw new Error('Missing history chain')
-      const chain = await history.addIteration({ chainId, previousId: sourceVersionId || currentVersion?.id, originalPrompt: logic.prompt.value,
-        optimizedPrompt: text, modelKey: method === 'patch' ? '' : logic.selectedOptimizeModelKey.value,
-        templateId: method === 'patch' ? '' : (logic.selectedIterateTemplateId.value || ''),
-        iterationNote: t('qualityReview.method.' + method), metadata: { functionMode: 'basic', optimizationMode: 'user', qualityMethod: method, sourceVersionId } })
+      const chain = await history.addIteration({
+        chainId,
+        previousId: sourceVersionId || currentVersion?.id,
+        originalPrompt: logic.prompt.value,
+        optimizedPrompt: text,
+        modelKey: method === 'patch' ? '' : logic.selectedOptimizeModelKey.value,
+        templateId: method === 'patch' ? '' : logic.selectedIterateTemplateId.value || '',
+        iterationNote: t('qualityReview.method.' + method),
+        metadata: { functionMode: 'basic', optimizationMode: 'user', qualityMethod: method, sourceVersionId },
+      })
       if (!current()) return null
       return () => {
         logic.currentVersions.value = chain.versions
@@ -52,20 +67,39 @@ export function useBasicUserOptimizationWorkflow({ logic, evaluation, services, 
         window.dispatchEvent(new CustomEvent('prompt-optimizer:history-refresh'))
       }
     },
-    selectBest: id => {
-      const version = logic.currentVersions.value.find(v => v.id === id)
+    selectBest: (id) => {
+      const version = logic.currentVersions.value.find((v) => v.id === id)
       if (version) logic.handleSwitchVersion(version)
     },
     revise: async (text, result, method, suggestion, signal) => {
       const service = services.value?.promptService
-      if (!service || !logic.selectedIterateTemplateId.value) throw new Error('Iteration template unavailable')
-      let revised = '', complete = false
-      const request = t(method === 'targeted' ? 'qualityReview.targetInstruction' : 'qualityReview.rewriteInstruction') +
-        '\n' + [suggestion, ...(method === 'rewrite' ? result.improvements : [])].filter(Boolean).join('\n')
-      await service.iteratePromptStream(logic.prompt.value, text, request, logic.selectedOptimizeModelKey.value, {
-        signal, onToken: token => { if (!signal.aborted) revised += token },
-        onComplete: () => { complete = true }, onError: error => { throw error },
-      }, logic.selectedIterateTemplateId.value)
+      if (!service || !logic.selectedIterateTemplateId.value)
+        throw new Error('Iteration template unavailable')
+      let revised = '',
+        complete = false
+      const request =
+        t(method === 'targeted' ? 'qualityReview.targetInstruction' : 'qualityReview.rewriteInstruction') +
+        '\n' +
+        [suggestion, ...(method === 'rewrite' ? result.improvements : [])].filter(Boolean).join('\n')
+      await service.iteratePromptStream(
+        logic.prompt.value,
+        text,
+        request,
+        logic.selectedOptimizeModelKey.value,
+        {
+          signal,
+          onToken: (token) => {
+            if (!signal.aborted) revised += token
+          },
+          onComplete: () => {
+            complete = true
+          },
+          onError: (error) => {
+            throw error
+          },
+        },
+        logic.selectedIterateTemplateId.value,
+      )
       if (!signal.aborted && !complete) throw new Error('Incomplete revision stream')
       return signal.aborted ? null : revised
     },
@@ -88,7 +122,9 @@ export function useBasicUserOptimizationWorkflow({ logic, evaluation, services, 
       await evaluation.evaluatePromptOnly({
         target: { workspacePrompt: text, ...(original === text ? {} : { referencePrompt: original }) },
         openPanel: false,
-        onResult: completed => { result = completed },
+        onResult: (completed) => {
+          result = completed
+        },
       })
       return result
     },
@@ -103,7 +139,7 @@ export function useBasicUserOptimizationWorkflow({ logic, evaluation, services, 
     saveWorkspace: async () => {
       // A local persistence warning must not invalidate an actual evaluation score.
       try {
-        if (await saveWorkspace() === false) toast.warning(t('toast.warning.saveHistoryFailed'))
+        if ((await saveWorkspace()) === false) toast.warning(t('toast.warning.saveHistoryFailed'))
       } catch {
         toast.warning(t('toast.warning.saveHistoryFailed'))
       }
@@ -113,7 +149,8 @@ export function useBasicUserOptimizationWorkflow({ logic, evaluation, services, 
     const progress = optimizationReview.qualityProgress.value
     if (!progress) {
       return optimizationReview.phase.value === 'optimizing'
-        ? t('qualityReview.optimizing') : t('qualityReview.autoAnalyzing')
+        ? t('qualityReview.optimizing')
+        : t('qualityReview.autoAnalyzing')
     }
     return t(`qualityReview.status.${progress.status}`, {
       score: progress.score ?? '—',
@@ -124,7 +161,12 @@ export function useBasicUserOptimizationWorkflow({ logic, evaluation, services, 
   })
   const handleOptimizeSafely = async () => {
     if (optimizationReview.busy.value) return
-    if (isCompact.value && promptPanelRef.value?.confirmDiscardChanges && !(await promptPanelRef.value.confirmDiscardChanges())) return
+    if (
+      isCompact.value &&
+      promptPanelRef.value?.confirmDiscardChanges &&
+      !(await promptPanelRef.value.confirmDiscardChanges())
+    )
+      return
     await optimizationReview.run()
   }
   const handleSwitchVersionSafely = (version: Parameters<typeof logic.handleSwitchVersion>[0]) => {
@@ -140,7 +182,13 @@ export function useBasicUserOptimizationWorkflow({ logic, evaluation, services, 
     logic.handleIterate(payload)
   }
   return {
-    extended, qualityBudget, optimizationReview, optimizationReviewMessage, handleOptimizeSafely,
-    handleSwitchVersionSafely, handleSwitchToV0Safely, handleIterate,
+    extended,
+    qualityBudget,
+    optimizationReview,
+    optimizationReviewMessage,
+    handleOptimizeSafely,
+    handleSwitchVersionSafely,
+    handleSwitchToV0Safely,
+    handleIterate,
   }
 }

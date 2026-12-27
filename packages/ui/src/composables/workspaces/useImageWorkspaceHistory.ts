@@ -2,7 +2,10 @@ import type { Ref } from 'vue'
 import type { IHistoryManager, PromptRecord, PromptRecordChain } from '@prompt-optimizer/core'
 
 type CommittedResult = { optimizedPrompt: string; reasoning: string; chainId: string; versionId: string }
-type ImageRecordType = Extract<PromptRecord['type'], 'text2imageOptimize' | 'image2imageOptimize' | 'multiimageOptimize'>
+type ImageRecordType = Extract<
+  PromptRecord['type'],
+  'text2imageOptimize' | 'image2imageOptimize' | 'multiimageOptimize'
+>
 
 interface ImageWorkspaceHistoryOptions {
   workspaceName: string
@@ -73,9 +76,10 @@ export function useImageWorkspaceHistory(options: ImageWorkspaceHistoryOptions) 
     try {
       const edit = options.getLocalEdit()
       const chainId = currentChainId.value || session.chainId || ''
-      const currentRecord = currentVersions.value.find(version => version.id === currentVersionId.value)
+      const currentRecord = currentVersions.value.find((version) => version.id === currentVersionId.value)
       const modelKey = currentRecord?.modelKey || edit.modelKey || 'local-edit'
-      const templateId = currentRecord?.templateId || edit.iterateTemplateId || edit.optimizeTemplateId || 'local-edit'
+      const templateId =
+        currentRecord?.templateId || edit.iterateTemplateId || edit.optimizeTemplateId || 'local-edit'
       const record = {
         originalPrompt: edit.originalPrompt,
         optimizedPrompt,
@@ -86,7 +90,10 @@ export function useImageWorkspaceHistory(options: ImageWorkspaceHistoryOptions) 
       const chain = chainId
         ? await historyManager.addIteration({ ...record, chainId, iterationNote: payload.note })
         : await historyManager.createNewChain({
-            ...record, id: options.createRecordId(), type: options.recordType, timestamp: Date.now(),
+            ...record,
+            id: options.createRecordId(),
+            type: options.recordType,
+            timestamp: Date.now(),
           })
 
       currentChainId.value = chain.chainId

@@ -23,8 +23,11 @@ function stateFor(service: PreferenceService): SharedState {
   let state = stateByService.get(service)
   if (!state) {
     state = {
-      enabled: ref(false), ready: ref(false), generation: 0,
-      writeTail: Promise.resolve(), writeFailed: false,
+      enabled: ref(false),
+      ready: ref(false),
+      generation: 0,
+      writeTail: Promise.resolve(),
+      writeFailed: false,
     }
     stateByService.set(service, state)
   }
@@ -57,7 +60,7 @@ export function useAutoAnalyzePreference(services: Ref<AppServices | null>) {
     const service = services.value?.preferenceService
     return service ? toRaw(service) : null
   })
-  const shared = computed(() => preference.value ? stateFor(preference.value) : null)
+  const shared = computed(() => (preference.value ? stateFor(preference.value) : null))
   const enabled = computed(() => shared.value?.enabled.value ?? false)
   const ready = computed(() => shared.value?.ready.value ?? false)
 
@@ -124,7 +127,10 @@ export function useAutoAnalyzePreference(services: Ref<AppServices | null>) {
         throw new Error('Auto-analysis preference could not be saved')
       }
     })
-    state.writeTail = promise.then(() => undefined, () => undefined)
+    state.writeTail = promise.then(
+      () => undefined,
+      () => undefined,
+    )
     state.write = { generation, promise }
     const finish = () => {
       if (state.write?.generation === generation) state.write = undefined

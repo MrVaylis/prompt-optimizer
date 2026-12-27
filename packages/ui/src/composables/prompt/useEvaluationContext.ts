@@ -53,7 +53,7 @@ export function useEvaluationContext(): UseEvaluationReturn {
   if (!evaluation) {
     throw new Error(
       '[useEvaluationContext] This composable must be used inside a component tree that provides evaluation context. ' +
-      'Make sure the parent component calls provideEvaluation().'
+        'Make sure the parent component calls provideEvaluation().',
     )
   }
   return evaluation

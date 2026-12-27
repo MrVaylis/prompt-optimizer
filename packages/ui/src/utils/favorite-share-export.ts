@@ -13,10 +13,7 @@ import {
 } from './favorite-resource-package'
 import { parseFavoriteMediaMetadata } from './favorite-media'
 import { parseFavoriteReproducibility } from './favorite-reproducibility'
-import {
-  getEmbeddedFavoritePromptAsset,
-  promptContentToEditableText,
-} from './favorite-prompt-versions'
+import { getEmbeddedFavoritePromptAsset, promptContentToEditableText } from './favorite-prompt-versions'
 
 export const FAVORITE_SHARE_SCHEMA_VERSION = 'prompt-optimizer/favorite-share/v1' as const
 export const FAVORITE_SHARE_HTML_SCRIPT_ID = 'prompt-optimizer-favorite-share'
@@ -115,7 +112,8 @@ const defaultShare = favoritesRu.favorites.share
 const defaultDocument = defaultShare.document
 const fillShareText = (message: string, values: Record<string, string | number>) =>
   message.replace(/\{([A-Za-z0-9_]+)\}/g, (match, name: string) =>
-    Object.hasOwn(values, name) ? String(values[name]) : match)
+    Object.hasOwn(values, name) ? String(values[name]) : match,
+  )
 
 const DEFAULT_FAVORITE_SHARE_LABELS: FavoriteShareLabels = {
   htmlLang: 'ru-RU',
@@ -144,10 +142,11 @@ const DEFAULT_FAVORITE_SHARE_LABELS: FavoriteShareLabels = {
   exampleTitle: (index) => fillShareText(defaultDocument.exampleTitle, { index }),
   exampleOutputAlt: (index) => fillShareText(defaultDocument.exampleOutputAlt, { index }),
   exampleInputAlt: (index) => fillShareText(defaultDocument.exampleInputAlt, { index }),
-  versionTitle: (version, isCurrent) => fillShareText(
-    isCurrent ? defaultDocument.versionTitleCurrent : defaultDocument.versionTitle,
-    { version, current: defaultDocument.current },
-  ),
+  versionTitle: (version, isCurrent) =>
+    fillShareText(isCurrent ? defaultDocument.versionTitleCurrent : defaultDocument.versionTitle, {
+      version,
+      current: defaultDocument.current,
+    }),
   parameterSummary: (count) => fillShareText(defaultDocument.parameterSummary, { count }),
   outputImageSummary: (count) => fillShareText(defaultDocument.outputImageSummary, { count }),
   inputImageSummary: (count) => fillShareText(defaultDocument.inputImageSummary, { count }),
@@ -208,10 +207,7 @@ const blankPromptContent = (content: PromptContent): PromptContent => {
   }
 }
 
-const sanitizePromptContent = (
-  content: PromptContent,
-  sections: FavoriteShareSections,
-): PromptContent => {
+const sanitizePromptContent = (content: PromptContent, sections: FavoriteShareSections): PromptContent => {
   const contentFiltered = sections.content ? content : blankPromptContent(content)
   return sections.media ? contentFiltered : stripImagesFromPromptContent(contentFiltered)
 }
@@ -230,10 +226,7 @@ const stripImagesFromPromptExample = (example: PromptExample): PromptExample => 
     : undefined,
 })
 
-const sanitizePromptAsset = (
-  value: unknown,
-  sections: FavoriteShareSections,
-): unknown => {
+const sanitizePromptAsset = (value: unknown, sections: FavoriteShareSections): unknown => {
   if (!isRecord(value)) return value
   const asset = cloneJson(value)
 
@@ -245,8 +238,8 @@ const sanitizePromptAsset = (
     const currentVersionId = asTrimmedString(asset.currentVersionId)
     const versions = sections.versions
       ? asset.versions
-      : asset.versions.filter((version) =>
-          isRecord(version) && asTrimmedString(version.id) === currentVersionId,
+      : asset.versions.filter(
+          (version) => isRecord(version) && asTrimmedString(version.id) === currentVersionId,
         )
     asset.versions = versions.map((version) => {
       if (!isRecord(version) || !isRecord(version.content)) return version
@@ -265,19 +258,14 @@ const sanitizePromptAsset = (
     asset.examples = []
   } else if (!sections.media && Array.isArray(asset.examples)) {
     asset.examples = asset.examples.map((example) =>
-      isRecord(example)
-        ? stripImagesFromPromptExample(example as unknown as PromptExample)
-        : example,
+      isRecord(example) ? stripImagesFromPromptExample(example as unknown as PromptExample) : example,
     )
   }
 
   return asset
 }
 
-const sanitizeExampleLikeItem = (
-  item: unknown,
-  sections: FavoriteShareSections,
-): unknown => {
+const sanitizeExampleLikeItem = (item: unknown, sections: FavoriteShareSections): unknown => {
   if (!isRecord(item)) return item
   const next = { ...item }
   if (!sections.media) {
@@ -294,17 +282,10 @@ const sanitizeExampleLikeItem = (
   return next
 }
 
-const sanitizeGardenSnapshot = (
-  value: unknown,
-  sections: FavoriteShareSections,
-): unknown => {
+const sanitizeGardenSnapshot = (value: unknown, sections: FavoriteShareSections): unknown => {
   if (!isRecord(value)) return undefined
 
-  const shouldKeepSnapshot =
-    sections.content ||
-    sections.media ||
-    sections.variables ||
-    sections.examples
+  const shouldKeepSnapshot = sections.content || sections.media || sections.variables || sections.examples
 
   if (!shouldKeepSnapshot) return undefined
 
@@ -429,15 +410,14 @@ export const createFavoriteShareFavorite = (
   return next
 }
 
-const createFavoriteShareExportJson = (
-  favorite: FavoritePrompt,
-): string => JSON.stringify({
-  version: '1.0',
-  exportDate: new Date().toISOString(),
-  favorites: [favorite],
-  categories: [],
-  tags: [],
-})
+const createFavoriteShareExportJson = (favorite: FavoritePrompt): string =>
+  JSON.stringify({
+    version: '1.0',
+    exportDate: new Date().toISOString(),
+    favorites: [favorite],
+    categories: [],
+    tags: [],
+  })
 
 const bytesToBase64 = (bytes: Uint8Array): string => {
   let binary = ''
@@ -449,8 +429,7 @@ const bytesToBase64 = (bytes: Uint8Array): string => {
   return globalThis.btoa(binary)
 }
 
-const arrayBufferToBase64 = (buffer: ArrayBuffer): string =>
-  bytesToBase64(new Uint8Array(buffer))
+const arrayBufferToBase64 = (buffer: ArrayBuffer): string => bytesToBase64(new Uint8Array(buffer))
 
 const base64ToBytes = (value: string): Uint8Array => {
   const binary = globalThis.atob(value)
@@ -600,8 +579,7 @@ const escapeHtml = (value: unknown): string =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;')
 
-const escapeScriptJson = (value: unknown): string =>
-  JSON.stringify(value).replace(/</g, '\\u003c')
+const escapeScriptJson = (value: unknown): string => JSON.stringify(value).replace(/</g, '\\u003c')
 
 const sectionHtml = (title: string, body: string): string => `
   <section class="section">
@@ -615,11 +593,7 @@ const copyablePreHtml = (value: string, copyLabel: string): string => `
     <pre>${escapeHtml(value)}</pre>
   </div>`
 
-const imageGridHtml = (
-  sources: string[],
-  alt: string,
-  className = 'example-images',
-): string => {
+const imageGridHtml = (sources: string[], alt: string, className = 'example-images'): string => {
   if (sources.length === 0) return ''
   return `
     <div class="${className}">
@@ -627,25 +601,16 @@ const imageGridHtml = (
     </div>`
 }
 
-const renderShareHtmlBody = (
-  result: FavoriteShareBuildResult,
-  labels: FavoriteShareLabels,
-): string => {
+const renderShareHtmlBody = (result: FavoriteShareBuildResult, labels: FavoriteShareLabels): string => {
   const { favorite, mediaSources, payload, exampleMedia } = result
   const sections = payload.sections
   const reproducibility = parseFavoriteReproducibility(favorite)
   const promptAsset = getEmbeddedFavoritePromptAsset(favorite)
   const currentVersion = promptAsset?.versions.find((version) => version.id === promptAsset.currentVersionId)
-  const content = currentVersion
-    ? promptContentToEditableText(currentVersion.content)
-    : favorite.content
+  const content = currentVersion ? promptContentToEditableText(currentVersion.content) : favorite.content
 
   const blocks: string[] = []
-  const metaChips = [
-    favorite.functionMode,
-    favorite.optimizationMode,
-    favorite.imageSubMode,
-  ].filter(Boolean)
+  const metaChips = [favorite.functionMode, favorite.optimizationMode, favorite.imageSubMode].filter(Boolean)
 
   if (sections.media && mediaSources.length > 0) {
     blocks.push(`
@@ -661,21 +626,41 @@ const renderShareHtmlBody = (
     blocks.push(sectionHtml(labels.promptTitle, copyablePreHtml(content, labels.copyButton)))
   }
   if (sections.tags && favorite.tags.length > 0) {
-    blocks.push(sectionHtml(labels.tagsTitle, `<div class="tags">${favorite.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join('')}</div>`))
+    blocks.push(
+      sectionHtml(
+        labels.tagsTitle,
+        `<div class="tags">${favorite.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join('')}</div>`,
+      ),
+    )
   }
   if (metaChips.length > 0) {
-    blocks.push(sectionHtml(labels.modeTitle, `<div class="tags tags--mode">${metaChips.map((tag) => `<span>${escapeHtml(tag)}</span>`).join('')}</div>`))
+    blocks.push(
+      sectionHtml(
+        labels.modeTitle,
+        `<div class="tags tags--mode">${metaChips.map((tag) => `<span>${escapeHtml(tag)}</span>`).join('')}</div>`,
+      ),
+    )
   }
   if (sections.variables && reproducibility.variables.length > 0) {
-    blocks.push(sectionHtml(labels.variablesTitle, `
+    blocks.push(
+      sectionHtml(
+        labels.variablesTitle,
+        `
       <ul>
         ${reproducibility.variables.map((variable) => `<li><strong>${escapeHtml(variable.name)}</strong>${variable.description ? ` - ${escapeHtml(variable.description)}` : ''}${variable.defaultValue ? ` <em>${escapeHtml(variable.defaultValue)}</em>` : ''}</li>`).join('')}
       </ul>
-    `))
+    `,
+      ),
+    )
   }
   if (sections.examples && reproducibility.examples.length > 0) {
-    blocks.push(sectionHtml(labels.examplesTitle, `
-      ${reproducibility.examples.map((example, index) => `
+    blocks.push(
+      sectionHtml(
+        labels.examplesTitle,
+        `
+      ${reproducibility.examples
+        .map(
+          (example, index) => `
         <div class="example">
           <h3>${escapeHtml(labels.exampleTitle(index + 1))}</h3>
           ${example.text ? `<p>${escapeHtml(example.text)}</p>` : ''}
@@ -685,18 +670,31 @@ const renderShareHtmlBody = (
           ${Object.keys(example.parameters).length > 0 ? `<h4>${escapeHtml(labels.inputTitle)}</h4>${copyablePreHtml(JSON.stringify(example.parameters, null, 2), labels.copyButton)}` : ''}
           ${imageGridHtml(exampleMedia[index]?.inputSources || [], labels.exampleInputAlt(index + 1), 'example-images example-images--input')}
         </div>
-      `).join('')}
-    `))
+      `,
+        )
+        .join('')}
+    `,
+      ),
+    )
   }
   if (sections.versions && promptAsset && promptAsset.versions.length > 0) {
-    blocks.push(sectionHtml(labels.versionsTitle, `
-      ${promptAsset.versions.map((version) => `
+    blocks.push(
+      sectionHtml(
+        labels.versionsTitle,
+        `
+      ${promptAsset.versions
+        .map(
+          (version) => `
         <div class="version">
           <h3>${escapeHtml(labels.versionTitle(version.version, version.id === promptAsset.currentVersionId))}</h3>
           ${copyablePreHtml(promptContentToEditableText(version.content), labels.copyButton)}
         </div>
-      `).join('')}
-    `))
+      `,
+        )
+        .join('')}
+    `,
+      ),
+    )
   }
   blocks.push(`
     <section class="import-guide">
@@ -706,7 +704,9 @@ const renderShareHtmlBody = (
     </section>
   `)
   if (sections.watermark && (payload.branding.projectName || payload.branding.projectUrl)) {
-    blocks.push(`<footer>${escapeHtml(payload.branding.projectName || 'Prompt Optimizer')}${payload.branding.projectUrl ? ` · ${escapeHtml(payload.branding.projectUrl)}` : ''}</footer>`)
+    blocks.push(
+      `<footer>${escapeHtml(payload.branding.projectName || 'Prompt Optimizer')}${payload.branding.projectUrl ? ` · ${escapeHtml(payload.branding.projectUrl)}` : ''}</footer>`,
+    )
   }
 
   return blocks.join('\n')
@@ -949,11 +949,7 @@ const ensureCanvas = (canvasFactory?: () => HTMLCanvasElement): HTMLCanvasElemen
   return canvas
 }
 
-const wrapCanvasText = (
-  context: CanvasRenderingContext2D,
-  text: string,
-  maxWidth: number,
-): string[] => {
+const wrapCanvasText = (context: CanvasRenderingContext2D, text: string, maxWidth: number): string[] => {
   const lines: string[] = []
   for (const rawLine of text.split(/\r?\n/)) {
     const words = rawLine.split(/(\s+)/).filter(Boolean)
@@ -1028,16 +1024,15 @@ const drawImageCover = (
   context.drawImage(image, cropX, cropY, cropWidth, cropHeight, x, y, width, height)
 }
 
-const loadDataUrlCanvasImages = async (
-  sources: string[],
-  limit: number,
-): Promise<HTMLImageElement[]> =>
-  (await Promise.all(
-    sources
-      .filter((source) => source.startsWith('data:image/'))
-      .slice(0, limit)
-      .map((source) => loadCanvasImage(source)),
-  )).filter((image): image is HTMLImageElement => Boolean(image))
+const loadDataUrlCanvasImages = async (sources: string[], limit: number): Promise<HTMLImageElement[]> =>
+  (
+    await Promise.all(
+      sources
+        .filter((source) => source.startsWith('data:image/'))
+        .slice(0, limit)
+        .map((source) => loadCanvasImage(source)),
+    )
+  ).filter((image): image is HTMLImageElement => Boolean(image))
 
 export const createFavoriteSharePng = async (
   options: PngShareOptions,
@@ -1052,16 +1047,13 @@ export const createFavoriteSharePng = async (
   const padding = 64
   const maxWidth = width - padding * 2
   const sections = result.payload.sections
-  const previewImages = sections.media
-    ? await loadDataUrlCanvasImages(result.mediaSources, 3)
-    : []
-  const examplePreviewImages = sections.media && sections.examples
-    ? await Promise.all(
-        result.exampleMedia
-          .slice(0, 4)
-          .map((media) => loadDataUrlCanvasImages(media.outputSources, 3)),
-      )
-    : []
+  const previewImages = sections.media ? await loadDataUrlCanvasImages(result.mediaSources, 3) : []
+  const examplePreviewImages =
+    sections.media && sections.examples
+      ? await Promise.all(
+          result.exampleMedia.slice(0, 4).map((media) => loadDataUrlCanvasImages(media.outputSources, 3)),
+        )
+      : []
   const reproducibility = parseFavoriteReproducibility(result.favorite)
   const promptAsset = getEmbeddedFavoritePromptAsset(result.favorite)
   const currentVersion = promptAsset?.versions.find((version) => version.id === promptAsset.currentVersionId)
@@ -1072,7 +1064,9 @@ export const createFavoriteSharePng = async (
     result.favorite.functionMode,
     result.favorite.optimizationMode,
     result.favorite.imageSubMode,
-  ].filter(Boolean).join(' / ')
+  ]
+    .filter(Boolean)
+    .join(' / ')
   const watermarkText = sections.watermark
     ? [result.payload.branding.projectName, result.payload.branding.projectUrl].filter(Boolean).join(' · ')
     : ''
@@ -1113,7 +1107,9 @@ export const createFavoriteSharePng = async (
         parameterCount ? labels.parameterSummary(parameterCount) : '',
         outputImageCount ? labels.outputImageSummary(outputImageCount) : '',
         inputImageCount ? labels.inputImageSummary(inputImageCount) : '',
-      ].filter(Boolean).join(' · ')
+      ]
+        .filter(Boolean)
+        .join(' · ')
       const description = example.description || example.text
       blocks.push({
         label: labels.exampleTitle(index + 1),
@@ -1290,14 +1286,9 @@ const crc32 = (bytes: Uint8Array): number => {
   return (crc ^ 0xffffffff) >>> 0
 }
 
-const isPng = (bytes: Uint8Array): boolean =>
-  PNG_SIGNATURE.every((byte, index) => bytes[index] === byte)
+const isPng = (bytes: Uint8Array): boolean => PNG_SIGNATURE.every((byte, index) => bytes[index] === byte)
 
-export const insertPngTextChunk = (
-  pngBytes: Uint8Array,
-  keyword: string,
-  text: string,
-): Uint8Array => {
+export const insertPngTextChunk = (pngBytes: Uint8Array, keyword: string, text: string): Uint8Array => {
   if (!isPng(pngBytes)) throw new Error('Not a PNG file')
   const encoder = new TextEncoder()
   const type = encoder.encode('tEXt')
@@ -1377,10 +1368,7 @@ const insertPngChunkAfterIhdr = (pngBytes: Uint8Array, chunk: Uint8Array): Uint8
   return output
 }
 
-export const readPngTextChunk = (
-  pngBytes: Uint8Array,
-  keyword: string,
-): string | null => {
+export const readPngTextChunk = (pngBytes: Uint8Array, keyword: string): string | null => {
   if (!isPng(pngBytes)) return null
   const decoder = new TextDecoder()
   let offset = 8
@@ -1410,10 +1398,7 @@ export const readPngTextChunk = (
   return null
 }
 
-const readPngInternationalTextData = (
-  data: Uint8Array,
-  expectedKeyword: string,
-): string | null => {
+const readPngInternationalTextData = (data: Uint8Array, expectedKeyword: string): string | null => {
   const decoder = new TextDecoder()
   const keywordEnd = data.indexOf(0)
   if (keywordEnd <= 0 || keywordEnd + 5 > data.length) return null
@@ -1436,9 +1421,7 @@ const readPngInternationalTextData = (
 
   const textBytes = data.slice(offset)
   try {
-    return compressionFlag === 1
-      ? strFromU8(unzlibSync(textBytes))
-      : strFromU8(textBytes)
+    return compressionFlag === 1 ? strFromU8(unzlibSync(textBytes)) : strFromU8(textBytes)
   } catch {
     return null
   }
@@ -1457,9 +1440,7 @@ const parseSharePayload = (value: string): FavoriteSharePayload => {
   return parsed as FavoriteSharePayload
 }
 
-export const readFavoriteSharePackage = (
-  input: ArrayBuffer | Uint8Array | string,
-): Uint8Array => {
+export const readFavoriteSharePackage = (input: ArrayBuffer | Uint8Array | string): Uint8Array => {
   if (typeof input === 'string') {
     const parser = new DOMParser()
     const document = parser.parseFromString(input, 'text/html')
@@ -1473,27 +1454,27 @@ export const readFavoriteSharePackage = (
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(input)
   const chunk = readPngTextChunk(bytes, FAVORITE_SHARE_PNG_TEXT_KEYWORD)
   if (!chunk) {
-    throw new Error('This PNG file does not contain Prompt Optimizer favorite share data. Use the original exported PNG file; screenshots or compressed images cannot be imported.')
+    throw new Error(
+      'This PNG file does not contain Prompt Optimizer favorite share data. Use the original exported PNG file; screenshots or compressed images cannot be imported.',
+    )
   }
   return base64ToBytes(parseSharePayload(chunk).packageBase64)
 }
 
-export const looksLikeFavoriteShareHtml = (
-  fileName: string | undefined,
-  text: string,
-): boolean => {
+export const looksLikeFavoriteShareHtml = (fileName: string | undefined, text: string): boolean => {
   const normalizedName = String(fileName || '').toLowerCase()
   return (
-    normalizedName.endsWith('.html') ||
-    normalizedName.endsWith('.htm') ||
-    text.includes(FAVORITE_SHARE_HTML_SCRIPT_ID)
-  ) && text.includes(FAVORITE_SHARE_SCHEMA_VERSION)
+    (normalizedName.endsWith('.html') ||
+      normalizedName.endsWith('.htm') ||
+      text.includes(FAVORITE_SHARE_HTML_SCRIPT_ID)) &&
+    text.includes(FAVORITE_SHARE_SCHEMA_VERSION)
+  )
 }
 
-export const looksLikeFavoriteSharePng = (
-  fileName: string | undefined,
-  bytes: Uint8Array,
-): boolean => {
+export const looksLikeFavoriteSharePng = (fileName: string | undefined, bytes: Uint8Array): boolean => {
   const normalizedName = String(fileName || '').toLowerCase()
-  return (normalizedName.endsWith('.png') || isPng(bytes)) && readPngTextChunk(bytes, FAVORITE_SHARE_PNG_TEXT_KEYWORD) !== null
+  return (
+    (normalizedName.endsWith('.png') || isPng(bytes)) &&
+    readPngTextChunk(bytes, FAVORITE_SHARE_PNG_TEXT_KEYWORD) !== null
+  )
 }

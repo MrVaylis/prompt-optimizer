@@ -2,15 +2,9 @@
   <!-- 仅在Electron环境中显示 -->
   <div v-if="isElectronEnvironment" class="relative">
     <NBadge :show="state.hasUpdate" dot processing>
-      <NButton
-        @click="toggleModal"
-        :title="t('updater.checkForUpdates')"
-        quaternary
-        circle
-        size="small"
-      >
+      <NButton @click="toggleModal" :title="t('updater.checkForUpdates')" quaternary circle size="small">
         <template #icon>
-          <UiRefreshCw  :size="20" />
+          <UiRefreshCw :size="20" />
         </template>
       </NButton>
     </NBadge>

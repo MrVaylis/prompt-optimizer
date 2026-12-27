@@ -44,11 +44,7 @@ describe('openExternalUrl', () => {
     const result = await openExternalUrl('https://example.com')
 
     expect(result).toBe(true)
-    expect(openSpy).toHaveBeenCalledWith(
-      'https://example.com',
-      '_blank',
-      'noopener,noreferrer',
-    )
+    expect(openSpy).toHaveBeenCalledWith('https://example.com', '_blank', 'noopener,noreferrer')
   })
 
   it('does not fall back to window.open when the desktop bridge rejects the URL', async () => {

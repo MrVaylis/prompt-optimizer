@@ -143,7 +143,9 @@ test('real storage: separate new tabs, persisted drafts, reload, rename, delete/
   await expect(selected(b)).toHaveText('Сессия 4')
   // A browser opener copies sessionStorage into its child; that must not restore A's draft.
   const childPromise = a.waitForEvent('popup')
-  await a.evaluate(() => { window.open(location.href, '_blank') })
+  await a.evaluate(() => {
+    window.open(location.href, '_blank')
+  })
   const cloned = await childPromise
   await expect(selected(cloned)).toHaveText('Сессия 5')
   await expect(input(cloned)).toBeVisible()
@@ -475,7 +477,12 @@ test('numbered session pills occupy every row from the physical left edge in all
           }
           return Math.abs(rect.midY - previous.midY) <= 2 && rect.left >= previous.right - 1
         })
-        return { valid, lines, count: nodes.length, noHorizontalScroll: nav.scrollWidth <= nav.clientWidth + 1 }
+        return {
+          valid,
+          lines,
+          count: nodes.length,
+          noHorizontalScroll: nav.scrollWidth <= nav.clientWidth + 1,
+        }
       })
       expect(geometry.valid, `${path} @ ${width}px: ${JSON.stringify(geometry)}`).toBe(true)
       expect(geometry.count).toBe(7)

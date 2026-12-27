@@ -13,7 +13,7 @@ import type {
   StreamHandlers,
   ParameterDefinition,
   ToolDefinition,
-  ToolCall
+  ToolCall,
 } from '../types'
 
 // 定义新版 SDK 需要的类型（SDK 可能通过主导出提供）
@@ -42,8 +42,8 @@ const GEMINI_STATIC_MODELS: ModelOverride[] = [
     capabilities: {
       supportsTools: true,
       supportsReasoning: true,
-      maxContextLength: 1000000
-    }
+      maxContextLength: 1000000,
+    },
   },
   {
     id: 'gemini-4-neon',
@@ -52,8 +52,8 @@ const GEMINI_STATIC_MODELS: ModelOverride[] = [
     capabilities: {
       supportsTools: true,
       supportsReasoning: true,
-      maxContextLength: 1000000
-    }
+      maxContextLength: 1000000,
+    },
   },
   {
     id: 'gemini-4-carbon',
@@ -62,9 +62,9 @@ const GEMINI_STATIC_MODELS: ModelOverride[] = [
     capabilities: {
       supportsTools: true,
       supportsReasoning: true,
-      maxContextLength: 1000000
-    }
-  }
+      maxContextLength: 1000000,
+    },
+  },
 ]
 
 /**
@@ -101,9 +101,9 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
         optional: ['baseURL'],
         fieldTypes: {
           apiKey: 'string',
-          baseURL: 'string'
-        }
-      }
+          baseURL: 'string',
+        },
+      },
     }
   }
 
@@ -120,14 +120,14 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
         description: definition.description,
         capabilities: {
           ...baseModel.capabilities,
-          ...(definition.capabilities ?? {})
+          ...(definition.capabilities ?? {}),
         },
         defaultParameterValues: definition.defaultParameterValues
           ? {
               ...(baseModel.defaultParameterValues ?? {}),
-              ...definition.defaultParameterValues
+              ...definition.defaultParameterValues,
             }
-          : baseModel.defaultParameterValues
+          : baseModel.defaultParameterValues,
       }
     })
   }
@@ -145,16 +145,16 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
           ? {
               apiKey,
               httpOptions: {
-                baseUrl: customBaseURL
-              }
+                baseUrl: customBaseURL,
+              },
             }
-          : { apiKey }
+          : { apiKey },
       )
 
       const modelsPager = await genAI.models.list({
         config: {
-          pageSize: 100 // 获取更多模型
-        }
+          pageSize: 100, // 获取更多模型
+        },
       })
 
       const dynamicModels: TextModel[] = []
@@ -171,10 +171,10 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
           capabilities: {
             supportsTools: true,
             supportsReasoning: false,
-            maxContextLength: model.inputTokenLimit || 1000000
+            maxContextLength: model.inputTokenLimit || 1000000,
           },
           parameterDefinitions: this.getParameterDefinitions(model.name || ''),
-          defaultParameterValues: this.getDefaultParameterValues(model.name || '')
+          defaultParameterValues: this.getDefaultParameterValues(model.name || ''),
         })
       }
 
@@ -205,7 +205,7 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
         maxValue: 2,
         min: 0,
         max: 2,
-        step: 0.1
+        step: 0.1,
       },
       {
         name: 'topP',
@@ -219,7 +219,7 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
         maxValue: 1,
         min: 0,
         max: 1,
-        step: 0.01
+        step: 0.01,
       },
       {
         name: 'topK',
@@ -231,7 +231,7 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
         default: 1,
         minValue: 1,
         min: 1,
-        step: 1
+        step: 1,
       },
       {
         name: 'maxOutputTokens',
@@ -244,7 +244,7 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
         minValue: 1,
         min: 1,
         unitKey: 'params.tokens.unit',
-        step: 1
+        step: 1,
       },
       {
         name: 'candidateCount',
@@ -258,7 +258,7 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
         maxValue: 8,
         min: 1,
         max: 8,
-        step: 1
+        step: 1,
       },
       {
         name: 'stopSequences',
@@ -267,7 +267,7 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
         description: 'Stop sequences for generation',
         type: 'string',
         defaultValue: [],
-        tags: ['string-array']
+        tags: ['string-array'],
       },
       {
         name: 'thinkingBudget',
@@ -282,7 +282,7 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
         min: 0,
         max: 8192,
         unitKey: 'params.tokens.unit',
-        step: 1
+        step: 1,
       },
       {
         name: 'includeThoughts',
@@ -290,8 +290,8 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
         descriptionKey: 'params.includeThoughts.description',
         description: 'Include thinking process in response (Gemini 2.5+)',
         type: 'boolean',
-        defaultValue: false
-      }
+        defaultValue: false,
+      },
     ]
 
     if (this.supportsThinkingLevel(modelId)) {
@@ -315,8 +315,8 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
           descriptionKey: 'params.reasoning_effort.description',
           description: 'Dynamic thinking level for Gemini 3 and Gemini 4 models.',
           type: 'string',
-          allowedValues
-        }
+          allowedValues,
+        },
       ]
     }
 
@@ -349,10 +349,10 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
         ? {
             apiKey,
             httpOptions: {
-              baseUrl: customBaseURL
-            }
+              baseUrl: customBaseURL,
+            },
           }
-        : { apiKey }
+        : { apiKey },
     )
   }
 
@@ -367,7 +367,7 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
   private buildGenerationConfig(
     modelId: string,
     params: Record<string, any> = {},
-    systemInstruction?: string
+    systemInstruction?: string,
   ): GenerateContentConfig {
     const {
       temperature,
@@ -376,9 +376,9 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
       topK,
       candidateCount,
       stopSequences,
-      thinkingBudget,      // 思考预算（token数）
-      thinkingLevel,       // Gemini 3 思考等级
-      includeThoughts,      // 是否包含思考过程
+      thinkingBudget, // 思考预算（token数）
+      thinkingLevel, // Gemini 3 思考等级
+      includeThoughts, // 是否包含思考过程
       ...otherParams
     } = params
 
@@ -440,7 +440,11 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
 
   private usesDeprecatedSamplingParameters(modelId: string): boolean {
     const normalizedModelId = modelId.replace(/^models\//, '')
-    return normalizedModelId.startsWith('gemini-3.5-') || normalizedModelId.startsWith('gemini-3.6-') || normalizedModelId.startsWith('gemini-3.8-')
+    return (
+      normalizedModelId.startsWith('gemini-3.5-') ||
+      normalizedModelId.startsWith('gemini-3.6-') ||
+      normalizedModelId.startsWith('gemini-3.8-')
+    )
   }
 
   private isGemini4Model(modelId: string): boolean {
@@ -467,7 +471,7 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
     const functionDeclarations: FunctionDeclaration[] = tools.map((tool) => ({
       name: tool.function.name,
       description: tool.function.description,
-      parameters: tool.function.parameters
+      parameters: tool.function.parameters,
     }))
 
     return [{ functionDeclarations }]
@@ -489,8 +493,8 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
       type: 'function' as const,
       function: {
         name: fc.name || '',
-        arguments: JSON.stringify(fc.args || {})
-      }
+        arguments: JSON.stringify(fc.args || {}),
+      },
     }))
   }
 
@@ -508,12 +512,12 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
       if (msg.role === 'user') {
         formattedContents.push({
           role: 'user',
-          parts: [{ text: msg.content }]
+          parts: [{ text: msg.content }],
         })
       } else if (msg.role === 'assistant') {
         formattedContents.push({
           role: 'model', // Gemini 使用 'model' 而非 'assistant'
-          parts: [{ text: msg.content }]
+          parts: [{ text: msg.content }],
         })
       }
       // 跳过 system 消息，它们会在 systemInstruction 中处理
@@ -547,8 +551,8 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
       return {
         content: '',
         metadata: {
-          model: config.modelMeta.id
-        }
+          model: config.modelMeta.id,
+        },
       }
     }
 
@@ -559,7 +563,7 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
       const generationConfig = this.buildGenerationConfig(
         config.modelMeta.id,
         config.paramOverrides || {},
-        systemInstruction
+        systemInstruction,
       )
 
       // 格式化消息
@@ -569,7 +573,7 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
       const response = await client.models.generateContent({
         model: config.modelMeta.id,
         contents,
-        config: generationConfig
+        config: generationConfig,
       })
       return this.extractResponsePayload(response, config.modelMeta.id)
     } catch (error) {
@@ -578,34 +582,41 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
     }
   }
 
-  async sendVideoUnderstanding({ prompt, video }: VideoUnderstandingRequest, config: TextModelConfig): Promise<LLMResponse> {
-    const part = video.kind === 'url'
-      ? { fileData: { fileUri: video.url } }
-      : { inlineData: { mimeType: video.mimeType, data: video.data } }
+  async sendVideoUnderstanding(
+    { prompt, video }: VideoUnderstandingRequest,
+    config: TextModelConfig,
+  ): Promise<LLMResponse> {
+    const part =
+      video.kind === 'url'
+        ? { fileData: { fileUri: video.url } }
+        : { inlineData: { mimeType: video.mimeType, data: video.data } }
     const generationConfig = this.buildGenerationConfig(config.modelMeta.id, config.paramOverrides ?? {})
     const response = await this.createClient(config).models.generateContent({
       model: config.modelMeta.id,
       contents: [{ role: 'user', parts: [part, { text: prompt }] }],
-      config: { ...generationConfig, httpOptions: { ...generationConfig.httpOptions, retryOptions: { attempts: 1 } } }
+      config: {
+        ...generationConfig,
+        httpOptions: { ...generationConfig.httpOptions, retryOptions: { attempts: 1 } },
+      },
     })
     return this.extractResponsePayload(response, config.modelMeta.id)
   }
 
   protected async doSendImageUnderstanding(
     request: ImageUnderstandingRequest,
-    config: TextModelConfig
+    config: TextModelConfig,
   ): Promise<LLMResponse> {
     try {
       const client = this.createClient(config)
       const mergedParams = {
         ...(config.paramOverrides || {}),
-        ...(request.paramOverrides || {})
+        ...(request.paramOverrides || {}),
       } as Record<string, unknown>
 
       const generationConfig = this.buildGenerationConfig(
         config.modelMeta.id,
         mergedParams,
-        request.systemPrompt
+        request.systemPrompt,
       )
 
       if (request.responseMimeType) {
@@ -620,17 +631,17 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
             ...request.images.map((image) => ({
               inlineData: {
                 mimeType: image.mimeType || 'image/png',
-                data: image.b64
-              }
-            }))
-          ]
-        }
+                data: image.b64,
+              },
+            })),
+          ],
+        },
       ]
 
       const response = await client.models.generateContent({
         model: config.modelMeta.id,
         contents,
-        config: generationConfig
+        config: generationConfig,
       })
 
       return this.extractResponsePayload(response, config.modelMeta.id)
@@ -643,19 +654,19 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
   protected async doSendImageUnderstandingStream(
     request: ImageUnderstandingRequest,
     config: TextModelConfig,
-    callbacks: StreamHandlers
+    callbacks: StreamHandlers,
   ): Promise<void> {
     try {
       const client = this.createClient(config)
       const mergedParams = {
         ...(config.paramOverrides || {}),
-        ...(request.paramOverrides || {})
+        ...(request.paramOverrides || {}),
       } as Record<string, unknown>
 
       const generationConfig = this.buildGenerationConfig(
         config.modelMeta.id,
         mergedParams,
-        request.systemPrompt
+        request.systemPrompt,
       )
 
       if (request.responseMimeType) {
@@ -670,17 +681,17 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
             ...request.images.map((image) => ({
               inlineData: {
                 mimeType: image.mimeType || 'image/png',
-                data: image.b64
-              }
-            }))
-          ]
-        }
+                data: image.b64,
+              },
+            })),
+          ],
+        },
       ]
 
       const responseStream = await client.models.generateContentStream({
         model: config.modelMeta.id,
         contents,
-        config: { ...generationConfig, abortSignal: callbacks.signal }
+        config: { ...generationConfig, abortSignal: callbacks.signal },
       })
 
       let accumulatedContent = ''
@@ -721,8 +732,8 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
         reasoning: accumulatedReasoning || undefined,
         metadata: {
           model: config.modelMeta.id,
-          ...(usage ? { usage } : {})
-        }
+          ...(usage ? { usage } : {}),
+        },
       })
     } catch (error) {
       console.error('[GeminiAdapter] Image understanding stream failed:', error)
@@ -773,8 +784,8 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
       metadata: {
         model: modelId,
         finishReason: response.candidates?.[0]?.finishReason,
-        ...(usage ? { usage } : {})
-      }
+        ...(usage ? { usage } : {}),
+      },
     }
   }
 
@@ -790,7 +801,7 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
   protected async doSendMessageStream(
     messages: Message[],
     config: TextModelConfig,
-    callbacks: StreamHandlers
+    callbacks: StreamHandlers,
   ): Promise<void> {
     // 提取系统消息
     const systemMessages = messages.filter((msg) => msg.role === 'system')
@@ -805,8 +816,8 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
       const response: LLMResponse = {
         content: '',
         metadata: {
-          model: config.modelMeta.id
-        }
+          model: config.modelMeta.id,
+        },
       }
 
       await callbacks.onComplete(response)
@@ -820,7 +831,7 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
       const generationConfig = this.buildGenerationConfig(
         config.modelMeta.id,
         config.paramOverrides || {},
-        systemInstruction
+        systemInstruction,
       )
 
       // 格式化消息
@@ -830,7 +841,7 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
       const responseStream = await client.models.generateContentStream({
         model: config.modelMeta.id,
         contents,
-        config: { ...generationConfig, abortSignal: callbacks.signal }
+        config: { ...generationConfig, abortSignal: callbacks.signal },
       })
 
       let accumulatedContent = ''
@@ -879,8 +890,8 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
         reasoning: accumulatedReasoning || undefined,
         metadata: {
           model: config.modelMeta.id,
-          ...(usage ? { usage } : {})
-        }
+          ...(usage ? { usage } : {}),
+        },
       }
 
       await callbacks.onComplete(response)
@@ -905,7 +916,7 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
     messages: Message[],
     config: TextModelConfig,
     tools: ToolDefinition[],
-    callbacks: StreamHandlers
+    callbacks: StreamHandlers,
   ): Promise<void> {
     // 提取系统消息
     const systemMessages = messages.filter((msg) => msg.role === 'system')
@@ -918,7 +929,7 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
     if (conversationMessages.length === 0) {
       const response: LLMResponse = {
         content: '',
-        metadata: { model: config.modelMeta.id }
+        metadata: { model: config.modelMeta.id },
       }
       await callbacks.onComplete(response)
       return
@@ -931,7 +942,7 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
       const generationConfig = this.buildGenerationConfig(
         config.modelMeta.id,
         config.paramOverrides || {},
-        systemInstruction
+        systemInstruction,
       )
 
       // 添加工具配置
@@ -947,7 +958,7 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
       const responseStream = await client.models.generateContentStream({
         model: config.modelMeta.id,
         contents,
-        config: { ...generationConfig, abortSignal: callbacks.signal }
+        config: { ...generationConfig, abortSignal: callbacks.signal },
       })
 
       let accumulatedContent = ''
@@ -980,9 +991,7 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
             if ((part as any).thought) {
               const rawThought = (part as any).text ?? (part as any).thought
               if (rawThought !== undefined) {
-                const thoughtStr = typeof rawThought === 'string'
-                  ? rawThought
-                  : JSON.stringify(rawThought)
+                const thoughtStr = typeof rawThought === 'string' ? rawThought : JSON.stringify(rawThought)
 
                 accumulatedReasoning += thoughtStr
 
@@ -1002,8 +1011,8 @@ export class GeminiAdapter extends AbstractTextProviderAdapter {
         toolCalls: toolCalls.length > 0 ? toolCalls : undefined,
         metadata: {
           model: config.modelMeta.id,
-          ...(usage ? { usage } : {})
-        }
+          ...(usage ? { usage } : {}),
+        },
       }
 
       await callbacks.onComplete(response)

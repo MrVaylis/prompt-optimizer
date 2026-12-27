@@ -43,7 +43,7 @@ const NButtonStub = defineComponent({
           onMouseenter: (e: MouseEvent) => emit('mouseenter', e),
           onMouseleave: (e: MouseEvent) => emit('mouseleave', e),
         },
-        slots.default?.()
+        slots.default?.(),
       )
   },
 })
@@ -53,12 +53,13 @@ const EvaluationHoverCardStub = defineComponent({
   props: ['result', 'type', 'loading', 'visible', 'disableEvaluate', 'disableEvaluateReason'],
   emits: ['show-detail', 'evaluate', 'evaluate-with-feedback', 'apply-improvement', 'apply-patch'],
   setup(props) {
-    return () => h('div', { class: 'hover-card-stub' }, [
-      props.disableEvaluateReason
-        ? h('div', { 'data-testid': 'disable-evaluate-reason' }, String(props.disableEvaluateReason))
-        : null,
-      h('textarea', { 'data-testid': 'feedback-input' }),
-    ])
+    return () =>
+      h('div', { class: 'hover-card-stub' }, [
+        props.disableEvaluateReason
+          ? h('div', { 'data-testid': 'disable-evaluate-reason' }, String(props.disableEvaluateReason))
+          : null,
+        h('textarea', { 'data-testid': 'feedback-input' }),
+      ])
   },
 })
 
@@ -296,7 +297,7 @@ describe('EvaluationScoreBadge popover focus interaction', () => {
     await nextTick()
 
     expect(wrapper.get('[data-testid="disable-evaluate-reason"]').text()).toBe(
-      '对比评估至少需要一个工作区测试结果。'
+      '对比评估至少需要一个工作区测试结果。',
     )
   })
 })

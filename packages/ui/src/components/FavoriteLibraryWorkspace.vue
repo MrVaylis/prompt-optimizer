@@ -46,16 +46,27 @@
         </div>
 
         <div class="favorites-manager-actions">
-          <NButton v-if="isMobile" secondary :type="filtersExpanded || selectedCategory || selectedTags.length ? 'primary' : 'default'"
-            :aria-expanded="filtersExpanded" data-testid="favorites-manager-filters-toggle" @click="filtersExpanded = !filtersExpanded">
-            {{ `${t('favorites.dialog.categoryLabel')} / ${t('favorites.dialog.tagsLabel')}` }}<span v-if="selectedCategory || selectedTags.length"> · {{ (selectedCategory ? 1 : 0) + selectedTags.length }}</span>
-          </NButton>
-          <NDropdown
-            :trigger="isMobile ? 'click' : 'hover'"
-            :options="actionMenuOptions"
-            @select="handleActionMenuSelect"
+          <NButton
+            v-if="isMobile"
+            secondary
+            :type="filtersExpanded || selectedCategory || selectedTags.length ? 'primary' : 'default'"
+            :aria-expanded="filtersExpanded"
+            data-testid="favorites-manager-filters-toggle"
+            @click="filtersExpanded = !filtersExpanded"
           >
-            <NButton secondary :size="isMobile ? 'medium' : 'small'" :aria-label="t('common.actions')" data-testid="favorites-manager-actions">
+            {{ `${t('favorites.dialog.categoryLabel')} / ${t('favorites.dialog.tagsLabel')}`
+
+            }}<span v-if="selectedCategory || selectedTags.length">
+              · {{ (selectedCategory ? 1 : 0) + selectedTags.length }}</span
+            >
+          </NButton>
+          <NDropdown :trigger="isMobile ? 'click' : 'hover'" :options="actionMenuOptions" @select="handleActionMenuSelect">
+            <NButton
+              secondary
+              :size="isMobile ? 'medium' : 'small'"
+              :aria-label="t('common.actions')"
+              data-testid="favorites-manager-actions"
+            >
               <template #icon>
                 <NIcon :size="16"><DotsVertical /></NIcon>
               </template>
@@ -69,7 +80,12 @@
             <span class="button-text">{{ t('favorites.manager.import') }}</span>
           </NButton>
 
-          <NButton type="primary" :size="isMobile ? 'medium' : 'small'" data-testid="favorites-manager-add" @click="handleCreateFavorite">
+          <NButton
+            type="primary"
+            :size="isMobile ? 'medium' : 'small'"
+            data-testid="favorites-manager-add"
+            @click="handleCreateFavorite"
+          >
             <template #icon>
               <NIcon :size="16"><Plus /></NIcon>
             </template>
@@ -222,10 +238,7 @@
       @imported="handleImportCompleted"
     />
 
-    <FavoriteShareExportDialog
-      v-model:show="shareExportVisible"
-      :favorite="shareExportFavorite"
-    />
+    <FavoriteShareExportDialog v-model:show="shareExportVisible" :favorite="shareExportFavorite" />
 
     <NModal
       :show="categoryManagerVisible"
@@ -238,11 +251,7 @@
       <CategoryManager @category-updated="handleCategoryUpdated" />
     </NModal>
 
-    <TagManager
-      :show="tagManagerVisible"
-      @update:show="tagManagerVisible = $event"
-      @updated="loadFavorites"
-    />
+    <TagManager :show="tagManagerVisible" @update:show="tagManagerVisible = $event" @updated="loadFavorites" />
   </div>
 </template>
 
@@ -250,19 +259,18 @@
 import { computed, h, inject, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
 
 import { useDebounceFn } from '@vueuse/core'
+import { NButton, NCard, NDropdown, NIcon, NInput, NPagination, NScrollbar, NSelect, NSpace, NText } from 'naive-ui'
 import {
-  NButton,
-  NCard,
-  NDropdown,
-  NIcon,
-  NInput,
-  NPagination,
-  NScrollbar,
-  NSelect,
-  NSpace,
-  NText,
-} from 'naive-ui'
-import { Bookmark, EllipsisVertical as DotsVertical, Download, Folder, Plus, Search, Tags, Trash2 as Trash, Upload } from '@lucide/vue'
+  Bookmark,
+  EllipsisVertical as DotsVertical,
+  Download,
+  Folder,
+  Plus,
+  Search,
+  Tags,
+  Trash2 as Trash,
+  Upload,
+} from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import type { FavoriteCategory, FavoritePrompt } from '@prompt-optimizer/core'
 
@@ -271,10 +279,7 @@ import { useConfirmDialog } from '../composables/ui/useConfirmDialog'
 import { useToast } from '../composables/ui/useToast'
 import type { AppServices } from '../types/services'
 import { getI18nErrorMessage } from '../utils/error'
-import {
-  FAVORITE_UPDATED_EVENT,
-  getFavoriteUpdatedEventDetail,
-} from '../utils/favorite-events'
+import { FAVORITE_UPDATED_EVENT, getFavoriteUpdatedEventDetail } from '../utils/favorite-events'
 import { normalizeFavoriteFunctionMode, type NormalizedFavoriteFunctionMode } from '../utils/favorite-mode'
 import { createFavoriteResourcePackage } from '../utils/favorite-resource-package'
 import StudioEmptyState from './common/StudioEmptyState.vue'
@@ -327,16 +332,22 @@ const isFavoriteModeFilterKey = (value: unknown): value is FavoriteModeFilterKey
 
 const { t } = useI18n()
 
-const props = withDefaults(defineProps<{
-  active?: boolean
-  layout?: LibraryLayout
-  initialModeFilter?: FavoriteModeFilterKey
-  useFavorite?: (favorite: FavoritePrompt, options?: { applyExample?: boolean; exampleId?: string; exampleIndex?: number }) => boolean | Promise<boolean>
-}>(), {
-  active: true,
-  layout: 'modal',
-  initialModeFilter: 'all',
-})
+const props = withDefaults(
+  defineProps<{
+    active?: boolean
+    layout?: LibraryLayout
+    initialModeFilter?: FavoriteModeFilterKey
+    useFavorite?: (
+      favorite: FavoritePrompt,
+      options?: { applyExample?: boolean; exampleId?: string; exampleIndex?: number },
+    ) => boolean | Promise<boolean>
+  }>(),
+  {
+    active: true,
+    layout: 'modal',
+    initialModeFilter: 'all',
+  },
+)
 
 const emit = defineEmits<{
   'use-favorite': [favorite: FavoritePrompt, options?: { applyExample?: boolean; exampleId?: string; exampleIndex?: number }]
@@ -348,9 +359,7 @@ const confirmDialog = useConfirmDialog()
 
 let ensuredDefaultCategoryManager: NonNullable<AppServices['favoriteManager']> | null = null
 
-const ensureDefaultCategoriesForManager = async (
-  manager = services?.value?.favoriteManager,
-) => {
+const ensureDefaultCategoriesForManager = async (manager = services?.value?.favoriteManager) => {
   if (!manager || manager === ensuredDefaultCategoryManager) return
 
   const { ensureDefaultCategories } = useFavoriteInitializer(manager)
@@ -399,9 +408,10 @@ const getModeFilterLabel = (definition: FavoriteModeFilterDefinition) => {
   }
 
   if (definition.functionMode === 'context') {
-    const contextModeLabel = definition.optimizationMode === 'system'
-      ? t('contextMode.optimizationMode.message')
-      : t('contextMode.optimizationMode.variable')
+    const contextModeLabel =
+      definition.optimizationMode === 'system'
+        ? t('contextMode.optimizationMode.message')
+        : t('contextMode.optimizationMode.variable')
     return `${t('favorites.manager.card.functionMode.context')}-${contextModeLabel}`
   }
 
@@ -436,25 +446,28 @@ const favoriteMatchesSearchFilter = (favorite: FavoritePrompt) => {
   if (!searchKeyword.value) return true
 
   const keyword = searchKeyword.value.toLowerCase()
-  return favorite.title.toLowerCase().includes(keyword)
-    || favorite.content.toLowerCase().includes(keyword)
-    || (favorite.description?.toLowerCase().includes(keyword) ?? false)
+  return (
+    favorite.title.toLowerCase().includes(keyword) ||
+    favorite.content.toLowerCase().includes(keyword) ||
+    (favorite.description?.toLowerCase().includes(keyword) ?? false)
+  )
 }
 
-const baseFilteredFavorites = computed(() => favorites.value.filter((favorite) =>
-  favoriteMatchesModeFilter(favorite, selectedModeFilter.value)
-  && favoriteMatchesCategoryFilter(favorite)
-  && favoriteMatchesSearchFilter(favorite),
-))
+const baseFilteredFavorites = computed(() =>
+  favorites.value.filter(
+    (favorite) =>
+      favoriteMatchesModeFilter(favorite, selectedModeFilter.value) &&
+      favoriteMatchesCategoryFilter(favorite) &&
+      favoriteMatchesSearchFilter(favorite),
+  ),
+)
 
 const filteredFavorites = computed(() => {
   if (selectedTags.value.length === 0) {
     return baseFilteredFavorites.value
   }
 
-  return baseFilteredFavorites.value.filter((favorite) =>
-    selectedTags.value.every((tag) => favorite.tags.includes(tag)),
-  )
+  return baseFilteredFavorites.value.filter((favorite) => selectedTags.value.every((tag) => favorite.tags.includes(tag)))
 })
 
 const modeFilterOptions = computed(() => {
@@ -474,10 +487,8 @@ const modeFilterOptions = computed(() => {
 })
 
 const visibleModeFilterOptions = computed(() =>
-  modeFilterOptions.value.filter((option) =>
-    option.value === 'all'
-    || option.count > 0
-    || option.value === selectedModeFilter.value,
+  modeFilterOptions.value.filter(
+    (option) => option.value === 'all' || option.count > 0 || option.value === selectedModeFilter.value,
   ),
 )
 
@@ -542,14 +553,17 @@ const tagOptions = computed(() => {
 })
 
 const actionMenuOptions = computed(() => [
-  ...(isMobile.value ? [{ label: t('favorites.manager.import'), key: 'import', icon: () => h(NIcon, null, { default: () => h(Upload) }) }] : []),
+  ...(isMobile.value
+    ? [{ label: t('favorites.manager.import'), key: 'import', icon: () => h(NIcon, null, { default: () => h(Upload) }) }]
+    : []),
   {
     label: () => h('span', { 'data-testid': 'favorites-manager-action-manage-tags' }, t('favorites.manager.actions.manageTags')),
     key: 'manageTags',
     icon: () => h(NIcon, null, { default: () => h(Tags) }),
   },
   {
-    label: () => h('span', { 'data-testid': 'favorites-manager-action-manage-categories' }, t('favorites.manager.actions.manageCategories')),
+    label: () =>
+      h('span', { 'data-testid': 'favorites-manager-action-manage-categories' }, t('favorites.manager.actions.manageCategories')),
     key: 'manageCategories',
     icon: () => h(NIcon, null, { default: () => h(Folder) }),
   },
@@ -602,12 +616,8 @@ const syncSelectionWithCurrentView = () => {
   }
 
   const selectedId = selectedFavorite.value?.id
-  const selectedInFiltered = selectedId
-    ? filteredFavorites.value.some((favorite) => favorite.id === selectedId)
-    : false
-  const selectedInPage = selectedId
-    ? paginatedFavorites.value.some((favorite) => favorite.id === selectedId)
-    : false
+  const selectedInFiltered = selectedId ? filteredFavorites.value.some((favorite) => favorite.id === selectedId) : false
+  const selectedInPage = selectedId ? paginatedFavorites.value.some((favorite) => favorite.id === selectedId) : false
 
   if (!selectedInFiltered) {
     selectedFavorite.value = null
@@ -1021,10 +1031,7 @@ const handleExportFavorites = async () => {
     if (servicesValue?.favoriteManager) {
       const exportPackage = await createFavoriteResourcePackage({
         favoriteManager: servicesValue.favoriteManager,
-        imageStorageServices: [
-          servicesValue.favoriteImageStorageService,
-          servicesValue.imageStorageService,
-        ],
+        imageStorageServices: [servicesValue.favoriteImageStorageService, servicesValue.imageStorageService],
       })
       const url = URL.createObjectURL(exportPackage.blob)
       const anchor = document.createElement('a')
@@ -1034,9 +1041,11 @@ const handleExportFavorites = async () => {
       URL.revokeObjectURL(url)
 
       if (exportPackage.missingResourceIds.length > 0) {
-        message.warning(t('favorites.manager.actions.exportPartialSuccess', {
-          count: exportPackage.missingResourceIds.length,
-        }))
+        message.warning(
+          t('favorites.manager.actions.exportPartialSuccess', {
+            count: exportPackage.missingResourceIds.length,
+          }),
+        )
       } else {
         message.success(t('favorites.manager.actions.exportSuccess'))
       }
@@ -1177,7 +1186,7 @@ onBeforeUnmount(() => {
 }
 
 .favorites-manager-filter-pill:hover,
-.favorites-manager-filter-pill[aria-pressed="true"] {
+.favorites-manager-filter-pill[aria-pressed='true'] {
   background: var(--ui-accent-soft);
   border-color: var(--ui-accent-border);
   color: var(--ui-accent);
@@ -1231,12 +1240,16 @@ onBeforeUnmount(() => {
   border-radius: var(--ui-radius-lg);
 }
 
-.favorites-manager-shell:not(.favorites-manager-shell--compact) .favorites-manager-pane :deep(.favorite-workspace-list-item:hover) {
+.favorites-manager-shell:not(.favorites-manager-shell--compact)
+  .favorites-manager-pane
+  :deep(.favorite-workspace-list-item:hover) {
   background: var(--ui-surface-subtle);
   border-color: var(--ui-border-strong);
 }
 
-.favorites-manager-shell:not(.favorites-manager-shell--compact) .favorites-manager-pane :deep(.favorite-workspace-list-item.is-selected) {
+.favorites-manager-shell:not(.favorites-manager-shell--compact)
+  .favorites-manager-pane
+  :deep(.favorite-workspace-list-item.is-selected) {
   background: var(--ui-surface-active);
   border-color: var(--ui-border-strong);
 }

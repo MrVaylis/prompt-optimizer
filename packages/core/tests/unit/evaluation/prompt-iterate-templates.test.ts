@@ -62,10 +62,7 @@ const PROMPT_ITERATE_TEMPLATE_IDS = [
 
 describe('Prompt-iterate evaluation templates', () => {
   it('zh-CN built-ins contain explicit user-feedback interpretation rules', async () => {
-    const tm = new TemplateManager(
-      new MemoryStorageProvider(),
-      new StubTemplateLanguageService('zh-CN')
-    )
+    const tm = new TemplateManager(new MemoryStorageProvider(), new StubTemplateLanguageService('zh-CN'))
 
     for (const id of PROMPT_ITERATE_TEMPLATE_IDS) {
       const template = await tm.getTemplate(id)
@@ -86,10 +83,7 @@ describe('Prompt-iterate evaluation templates', () => {
   })
 
   it('en-US built-ins contain explicit user-feedback interpretation rules', async () => {
-    const tm = new TemplateManager(
-      new MemoryStorageProvider(),
-      new StubTemplateLanguageService('en-US')
-    )
+    const tm = new TemplateManager(new MemoryStorageProvider(), new StubTemplateLanguageService('en-US'))
 
     for (const id of PROMPT_ITERATE_TEMPLATE_IDS) {
       const template = await tm.getTemplate(id)

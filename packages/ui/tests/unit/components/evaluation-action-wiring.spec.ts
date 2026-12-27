@@ -101,10 +101,7 @@ const buildFileRequirements = (
 
 const workspaceRequirements: FileComponentRequirement[] = [
   ...buildFileRequirements(workspaceFiles, 'WorkspaceUtilityMenu', ['@clear']),
-  ...buildFileRequirements(textInputWorkspaceFiles, 'InputPanelUI', [
-    '@submit',
-    '@analyze',
-  ]),
+  ...buildFileRequirements(textInputWorkspaceFiles, 'InputPanelUI', ['@submit', '@analyze']),
   ...buildFileRequirements(promptPanelWorkspaceFiles, 'PromptPanelUI', [
     '@iterate',
     '@openTemplateManager',
@@ -114,17 +111,9 @@ const workspaceRequirements: FileComponentRequirement[] = [
     '@apply-patch',
     '@save-local-edit',
   ]),
-  ...buildFileRequirements(promptPanelPreviewWorkspaceFiles, 'PromptPanelUI', [
-    '@open-preview',
-  ]),
-  ...buildFileRequirements(promptPanelOriginalVersionWorkspaceFiles, 'PromptPanelUI', [
-    '@switchToV0',
-  ]),
-  ...buildFileRequirements(workspaceFiles, 'TextModelSelector', [
-    ':options',
-    ':disabled',
-    '@focus',
-  ]),
+  ...buildFileRequirements(promptPanelPreviewWorkspaceFiles, 'PromptPanelUI', ['@open-preview']),
+  ...buildFileRequirements(promptPanelOriginalVersionWorkspaceFiles, 'PromptPanelUI', ['@switchToV0']),
+  ...buildFileRequirements(workspaceFiles, 'TextModelSelector', [':options', ':disabled', '@focus']),
 ]
 
 const extractComponentBlocks = (source: string, component: string) => {
@@ -169,9 +158,7 @@ const collectMissingListeners = (requirementsToCheck: FileComponentRequirement[]
     }
 
     for (const block of blocks) {
-      const missingListeners = requirement.listeners.filter(
-        (listener) => !block.text.includes(listener),
-      )
+      const missingListeners = requirement.listeners.filter((listener) => !block.text.includes(listener))
 
       if (missingListeners.length) {
         missing.push(
@@ -208,18 +195,28 @@ describe('evaluation action wiring', () => {
     const textWorkspaceFiles = promptPanelOriginalVersionWorkspaceFiles
     const missing = collectMissingListeners([
       ...buildFileRequirements(textWorkspaceFiles, 'TestVariantConfig', [
-        ':model-key', ':options', ':refresh-models', '@update:model-key', '@config',
+        ':model-key',
+        ':options',
+        ':refresh-models',
+        '@update:model-key',
+        '@config',
       ]),
       ...buildFileRequirements(['components/TestVariantConfig.vue'], 'TextModelSelector', [
-        ':model-value', ':options', '@update:model-value', '@focus', '@config',
+        ':model-value',
+        ':options',
+        '@update:model-value',
+        '@focus',
+        '@config',
       ]),
     ])
 
     for (const file of workspaceFiles) {
       const source = readFileSync(join(sourceRoot, file), 'utf8')
       for (const block of extractComponentBlocks(source, 'TextModelSelector')) {
-        if (!block.text.includes('v-model=') &&
-          !(block.text.includes(':model-value=') && block.text.includes('@update:model-value='))) {
+        if (
+          !block.text.includes('v-model=') &&
+          !(block.text.includes(':model-value=') && block.text.includes('@update:model-value='))
+        ) {
           missing.push(`${file}:${block.line} missing a two-way model selection binding`)
         }
       }
@@ -229,11 +226,13 @@ describe('evaluation action wiring', () => {
   })
 
   it('keeps image column model selection, refresh and configuration connected', () => {
-    const missing = collectMissingListeners(buildFileRequirements(
-      workspaceFiles.filter(file => file.includes('/image-mode/')),
-      'ImageModelSelector',
-      [':model-value', '@update:model-value', ':options', '@focus', '@config'],
-    ))
+    const missing = collectMissingListeners(
+      buildFileRequirements(
+        workspaceFiles.filter((file) => file.includes('/image-mode/')),
+        'ImageModelSelector',
+        [':model-value', '@update:model-value', ':options', '@focus', '@config'],
+      ),
+    )
 
     expect(missing).toEqual([])
   })

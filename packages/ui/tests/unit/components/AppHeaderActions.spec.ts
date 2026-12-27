@@ -18,7 +18,8 @@ vi.mock('naive-ui', async (importOriginal) => {
       name: 'NBadge',
       props: ['show'],
       setup(props, { slots }) {
-        return () => h('span', { class: 'n-badge-stub', 'data-show': String(Boolean(props.show)) }, slots.default?.())
+        return () =>
+          h('span', { class: 'n-badge-stub', 'data-show': String(Boolean(props.show)) }, slots.default?.())
       },
     }),
     NPopover: defineComponent({
@@ -152,7 +153,7 @@ describe('AppHeaderActions about menu layout hooks', () => {
 
     expect(pageGroup.exists()).toBe(true)
     expect(modalGroup.exists()).toBe(true)
-    const buttons=modalGroup.findAll('button')
+    const buttons = modalGroup.findAll('button')
     expect(buttons[0].attributes('data-testid')).toBe('header-logs')
     expect(buttons[1].text()).toBe('History')
     await buttons[0].trigger('click')

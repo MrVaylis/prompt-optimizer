@@ -11,7 +11,7 @@ import type {
   ContextBundle,
   ImportMode,
   ImportResult,
-  ContextMode
+  ContextMode,
 } from '@prompt-optimizer/core'
 import type { RemoteStorageIpcApi } from '../utils/remote-backup'
 import type { ModelNetworkAPI, ModelNetworkTest } from './model-network'
@@ -154,7 +154,12 @@ interface LlmAPI {
   sendMessageStructured(messages: unknown[], provider: string): Promise<unknown>
   sendVideoUnderstanding: import('@prompt-optimizer/core').ILLMService['sendVideoUnderstanding']
   sendMessageStream(messages: unknown[], provider: string, callbacks: LlmStreamCallbacks): Promise<void>
-  sendMessageStreamWithTools(messages: unknown[], provider: string, tools: unknown[], callbacks: LlmStreamCallbacks): Promise<void>
+  sendMessageStreamWithTools(
+    messages: unknown[],
+    provider: string,
+    tools: unknown[],
+    callbacks: LlmStreamCallbacks,
+  ): Promise<void>
   fetchModelList(provider: string, customConfig?: unknown): Promise<Array<{ value: string; label: string }>>
 }
 
@@ -261,8 +266,12 @@ interface ElectronAPI {
     manageUsage(): Promise<void>
   }
   localServices?: {
-    fetchModels(input: import('@prompt-optimizer/core').LocalServiceModelRequest): Promise<import('@prompt-optimizer/core').ModelOption[]>
-    discover(ports?: import('@prompt-optimizer/core').LocalDiscoveryPorts): Promise<import('@prompt-optimizer/core').LocalServiceResult[]>
+    fetchModels(
+      input: import('@prompt-optimizer/core').LocalServiceModelRequest,
+    ): Promise<import('@prompt-optimizer/core').ModelOption[]>
+    discover(
+      ports?: import('@prompt-optimizer/core').LocalDiscoveryPorts,
+    ): Promise<import('@prompt-optimizer/core').LocalServiceResult[]>
   }
   network: ModelNetworkAPI
   app: AppAPI
@@ -280,7 +289,9 @@ interface ElectronAPI {
   data: DataAPI
   desktopResources?: {
     register(): Promise<boolean>
-    onRequest(handler: (packet: { id: string; operation: string; arguments: Record<string, unknown> }) => void): () => void
+    onRequest(
+      handler: (packet: { id: string; operation: string; arguments: Record<string, unknown> }) => void,
+    ): () => void
     complete(packet: { id: string; ok: boolean; result?: unknown; code?: string }): Promise<boolean>
   }
   remoteStorage: RemoteStorageIpcApi
@@ -356,5 +367,5 @@ export type {
   UpdateInfo,
   UpdateDelivery,
   VersionCheckResult,
-  DownloadResult
+  DownloadResult,
 }

@@ -12,13 +12,25 @@ const props = withDefaults(defineProps<{ assetId: string; label: string; width?:
 const { t } = useI18n()
 const src = ref('')
 const missing = ref(false)
-watch(() => props.assetId, async (id, _, cleanup) => {
-  let active = true
-  cleanup(() => { active = false })
-  src.value = ''; missing.value = false
-  try {
-    const image = await getPiniaServices()?.imageStorageService?.getImage(id)
-    if (active) { src.value = image ? `data:${image.metadata.mimeType};base64,${image.data}` : ''; missing.value = !image }
-  } catch { if (active) missing.value = true }
-}, { immediate: true })
+watch(
+  () => props.assetId,
+  async (id, _, cleanup) => {
+    let active = true
+    cleanup(() => {
+      active = false
+    })
+    src.value = ''
+    missing.value = false
+    try {
+      const image = await getPiniaServices()?.imageStorageService?.getImage(id)
+      if (active) {
+        src.value = image ? `data:${image.metadata.mimeType};base64,${image.data}` : ''
+        missing.value = !image
+      }
+    } catch {
+      if (active) missing.value = true
+    }
+  },
+  { immediate: true },
+)
 </script>

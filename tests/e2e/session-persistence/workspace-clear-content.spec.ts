@@ -159,7 +159,10 @@ async function seedAndPersistDerivedState(page: Page, mode: ClearableWorkspaceMo
 
       const textResult = {
         a: { result: `E2E test result ${mode} original`, reasoning: `E2E result reasoning ${mode} original` },
-        b: { result: `E2E test result ${mode} optimized`, reasoning: `E2E result reasoning ${mode} optimized` },
+        b: {
+          result: `E2E test result ${mode} optimized`,
+          reasoning: `E2E result reasoning ${mode} optimized`,
+        },
         c: { result: '', reasoning: '' },
         d: { result: '', reasoning: '' },
       }
@@ -215,8 +218,12 @@ async function expectDerivedSeeded(page: Page, mode: ClearableWorkspaceMode) {
 
   if (IMAGE_RESULT_MODES.has(mode)) {
     const ids = getImageOutputTestIds(mode)
-    await expect(page.getByTestId(ids.original).locator('img')).toHaveAttribute('src', /^data:image\//, { timeout: 20000 })
-    await expect(page.getByTestId(ids.optimized).locator('img')).toHaveAttribute('src', /^data:image\//, { timeout: 20000 })
+    await expect(page.getByTestId(ids.original).locator('img')).toHaveAttribute('src', /^data:image\//, {
+      timeout: 20000,
+    })
+    await expect(page.getByTestId(ids.optimized).locator('img')).toHaveAttribute('src', /^data:image\//, {
+      timeout: 20000,
+    })
   }
 }
 
@@ -245,12 +252,19 @@ async function clearWorkspaceContent(page: Page, mode: ClearableWorkspaceMode) {
   await expect(clearOption).toBeVisible({ timeout: 10000 })
   await clearOption.click()
 
-  const dialog = page.locator('.n-dialog').filter({
-    hasText: /清理内容|Clear Content|清理內容|Очистить содержимое/i,
-  }).last()
+  const dialog = page
+    .locator('.n-dialog')
+    .filter({
+      hasText: /清理内容|Clear Content|清理內容|Очистить содержимое/i,
+    })
+    .last()
   await expect(dialog).toBeVisible({ timeout: 10000 })
-  await expect(dialog).toContainText(/提示词、派生结果、测试结果、临时变量|prompts, derived results, test (results|outputs), temporary variables|промпты, производные результаты, результаты тестов, временные переменные/i)
-  await expect(dialog).toContainText(/模型、模板、布局选择|model, template, (and )?layout selections|выбранные модели, шаблоны и настройки компоновки/i)
+  await expect(dialog).toContainText(
+    /提示词、派生结果、测试结果、临时变量|prompts, derived results, test (results|outputs), temporary variables|промпты, производные результаты, результаты тестов, временные переменные/i,
+  )
+  await expect(dialog).toContainText(
+    /模型、模板、布局选择|model, template, (and )?layout selections|выбранные модели, шаблоны и настройки компоновки/i,
+  )
 
   await dialog.getByRole('button', { name: /确认|Confirm|確定|Подтвердить/i }).click()
   await expect(dialog).toBeHidden({ timeout: 10000 })
@@ -291,7 +305,10 @@ async function fillPromptWithoutWaitingForActions(page: Page, mode: ClearableWor
 }
 
 async function seedImageImage2Image(page: Page) {
-  await page.getByTestId('image-image2image-upload').locator('input[type="file"]').setInputFiles(IMAGE_FIXTURE)
+  await page
+    .getByTestId('image-image2image-upload')
+    .locator('input[type="file"]')
+    .setInputFiles(IMAGE_FIXTURE)
   await expect(page.getByTestId('image-image2image-input-preview')).toBeVisible({ timeout: 30000 })
   await fillPromptWithoutWaitingForActions(page, 'image-image2image', 'E2E clear image2image prompt')
 }
@@ -308,27 +325,29 @@ async function seedImageMultiImage(page: Page) {
 }
 
 async function expectProMultiSeedMessage(page: Page, visible: boolean) {
-  await expect.poll(
-    async () => {
-      const cards = page.locator('[data-testid^="pro-multi-message-card-"]')
-      const values: string[] = []
-      for (let i = 0; i < await cards.count(); i += 1) {
-        const card = cards.nth(i)
-        const textarea = card.locator('textarea').first()
-        if ((await textarea.count()) > 0) {
-          values.push(await textarea.inputValue())
-          continue
-        }
+  await expect
+    .poll(
+      async () => {
+        const cards = page.locator('[data-testid^="pro-multi-message-card-"]')
+        const values: string[] = []
+        for (let i = 0; i < (await cards.count()); i += 1) {
+          const card = cards.nth(i)
+          const textarea = card.locator('textarea').first()
+          if ((await textarea.count()) > 0) {
+            values.push(await textarea.inputValue())
+            continue
+          }
 
-        const cmContent = card.locator('.cm-content').first()
-        if ((await cmContent.count()) > 0 && (await cmContent.locator('.cm-placeholder').count()) === 0) {
-          values.push((await cmContent.innerText()).trim())
+          const cmContent = card.locator('.cm-content').first()
+          if ((await cmContent.count()) > 0 && (await cmContent.locator('.cm-placeholder').count()) === 0) {
+            values.push((await cmContent.innerText()).trim())
+          }
         }
-      }
-      return values.some((value) => value.includes('E2E clear pro multi message'))
-    },
-    { timeout: 20000 },
-  ).toBe(visible)
+        return values.some((value) => value.includes('E2E clear pro multi message'))
+      },
+      { timeout: 20000 },
+    )
+    .toBe(visible)
 }
 
 const CLEAR_CASES: WorkspaceClearCase[] = [
@@ -369,7 +388,8 @@ const CLEAR_CASES: WorkspaceClearCase[] = [
     subMode: 'variable',
     workspaceMode: 'pro-variable',
     seed: (page) => fillPrompt(page, 'pro-variable', 'E2E clear pro variable prompt {{topic}}'),
-    expectSeeded: (page) => expectOriginalPromptValue(page, 'pro-variable', 'E2E clear pro variable prompt {{topic}}'),
+    expectSeeded: (page) =>
+      expectOriginalPromptValue(page, 'pro-variable', 'E2E clear pro variable prompt {{topic}}'),
     expectCleared: (page) => expectOriginalPromptValue(page, 'pro-variable', ''),
   },
   {
@@ -378,7 +398,8 @@ const CLEAR_CASES: WorkspaceClearCase[] = [
     subMode: 'text2image',
     workspaceMode: 'image-text2image',
     seed: (page) => fillPrompt(page, 'image-text2image', 'E2E clear text2image prompt'),
-    expectSeeded: (page) => expectOriginalPromptValue(page, 'image-text2image', 'E2E clear text2image prompt'),
+    expectSeeded: (page) =>
+      expectOriginalPromptValue(page, 'image-text2image', 'E2E clear text2image prompt'),
     expectCleared: (page) => expectOriginalPromptValue(page, 'image-text2image', ''),
   },
   {

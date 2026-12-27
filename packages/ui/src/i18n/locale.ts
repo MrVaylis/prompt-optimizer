@@ -12,15 +12,20 @@ export function sanitizeSupportedLocale(
   locale: string | null | undefined,
   fallback: SupportedLocale = DEFAULT_LOCALE,
 ): SupportedLocale {
-  const lower = String(locale ?? '').trim().toLowerCase()
-  if (lower === 'ru' || lower.startsWith('ru-') ||
-      lower === 'en' || lower.startsWith('en-')) {
+  const lower = String(locale ?? '')
+    .trim()
+    .toLowerCase()
+  if (lower === 'ru' || lower.startsWith('ru-') || lower === 'en' || lower.startsWith('en-')) {
     // Migrate the former English UI selection to its Russian replacement.
     return 'ru-RU'
   }
   if (lower === 'zh' || lower.startsWith('zh-')) {
-    if (lower.includes('hant') || lower.startsWith('zh-tw') ||
-        lower.startsWith('zh-hk') || lower.startsWith('zh-mo')) {
+    if (
+      lower.includes('hant') ||
+      lower.startsWith('zh-tw') ||
+      lower.startsWith('zh-hk') ||
+      lower.startsWith('zh-mo')
+    ) {
       return 'zh-TW'
     }
     return 'zh-CN'

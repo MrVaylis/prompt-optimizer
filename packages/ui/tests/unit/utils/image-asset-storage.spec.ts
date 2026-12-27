@@ -8,13 +8,23 @@ import {
 
 describe('image asset storage utilities', () => {
   it('normalizes generated base64 and data URLs through one path', async () => {
-    expect(await normalizeGeneratedImagePayload({ b64: 'data:image/webp;base64,AAAA' })).toEqual({ b64: 'AAAA', mimeType: 'image/webp' })
-    expect(await normalizeGeneratedImagePayload({ b64: 'AAAA', mimeType: 'image/jpeg' })).toEqual({ b64: 'AAAA', mimeType: 'image/jpeg' })
-    expect(await normalizeGeneratedImagePayload({ url: 'data:image/png;base64,AAAA' })).toEqual({ b64: 'AAAA', mimeType: 'image/png' })
+    expect(await normalizeGeneratedImagePayload({ b64: 'data:image/webp;base64,AAAA' })).toEqual({
+      b64: 'AAAA',
+      mimeType: 'image/webp',
+    })
+    expect(await normalizeGeneratedImagePayload({ b64: 'AAAA', mimeType: 'image/jpeg' })).toEqual({
+      b64: 'AAAA',
+      mimeType: 'image/jpeg',
+    })
+    expect(await normalizeGeneratedImagePayload({ url: 'data:image/png;base64,AAAA' })).toEqual({
+      b64: 'AAAA',
+      mimeType: 'image/png',
+    })
   })
 
   it('persists the original animated GIF bytes and MIME type', async () => {
-    const b64 = 'R0lGODlhAgACAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAFAAAACwAAAAAAgACAAAIBgABCAQQEAAh+QQBFAABACwAAAAAAgACAIEAAP8AAAAAAAAAAAAIBgABCAQQEAA7'
+    const b64 =
+      'R0lGODlhAgACAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAFAAAACwAAAAAAgACAAAIBgABCAQQEAAh+QQBFAABACwAAAAAAgACAIEAAP8AAAAAAAAAAAAIBgABCAQQEAA7'
     const payload = await normalizeGeneratedImagePayload({ b64, mimeType: 'image/gif' })
     expect(payload).toEqual({ b64, mimeType: 'image/gif' })
     const storageService = {
@@ -24,10 +34,12 @@ describe('image asset storage utilities', () => {
       saveImage: vi.fn(async () => 'gif-asset'),
     }
     await persistImagePayloadAsAssetId({ payload: payload!, storageService: storageService as any })
-    expect(storageService.saveImage).toHaveBeenCalledWith(expect.objectContaining({
-      data: b64,
-      metadata: expect.objectContaining({ mimeType: 'image/gif' }),
-    }))
+    expect(storageService.saveImage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: b64,
+        metadata: expect.objectContaining({ mimeType: 'image/gif' }),
+      }),
+    )
   })
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -36,10 +48,7 @@ describe('image asset storage utilities', () => {
 
   it('infers image mime type from PNG bytes when the remote url responds as application/octet-stream', async () => {
     const pngBytes = Uint8Array.from([
-      0x89, 0x50, 0x4e, 0x47,
-      0x0d, 0x0a, 0x1a, 0x0a,
-      0x00, 0x00, 0x00, 0x0d,
-      0x49, 0x48, 0x44, 0x52,
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
     ])
 
     vi.stubGlobal(
@@ -48,11 +57,11 @@ describe('image asset storage utilities', () => {
         ok: true,
         headers: {
           get: vi.fn((name: string) =>
-            name.toLowerCase() === 'content-type' ? 'application/octet-stream' : null
+            name.toLowerCase() === 'content-type' ? 'application/octet-stream' : null,
           ),
         },
         arrayBuffer: async () => pngBytes.buffer,
-      }))
+      })),
     )
 
     const payload = await normalizeImageSourceToPayload('https://example.com/generated-image')

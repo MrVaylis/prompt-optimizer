@@ -1,9 +1,4 @@
-import type {
-  FavoritePrompt,
-  PromptAsset,
-  PromptContent,
-  PromptContentVersion,
-} from '@prompt-optimizer/core'
+import type { FavoritePrompt, PromptAsset, PromptContent, PromptContentVersion } from '@prompt-optimizer/core'
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value)
@@ -67,19 +62,14 @@ export const promptContentToEditableText = (content: PromptContent): string => {
     .join('\n\n')
 }
 
-export const promptContentVersionPreview = (
-  version: PromptContentVersion,
-  maxLength = 120,
-): string => {
+export const promptContentVersionPreview = (version: PromptContentVersion, maxLength = 120): string => {
   const text = promptContentToEditableText(version.content).replace(/\s+/g, ' ').trim()
   if (text.length <= maxLength) return text
   return `${text.slice(0, maxLength).trim()}...`
 }
 
-export const sortPromptAssetVersionsForDisplay = (
-  versions: PromptContentVersion[],
-): PromptContentVersion[] =>
+export const sortPromptAssetVersionsForDisplay = (versions: PromptContentVersion[]): PromptContentVersion[] =>
   [...versions].sort((left, right) => {
     if (right.version !== left.version) return right.version - left.version
-    return (right.createdAt - left.createdAt) || left.id.localeCompare(right.id)
+    return right.createdAt - left.createdAt || left.id.localeCompare(right.id)
   })

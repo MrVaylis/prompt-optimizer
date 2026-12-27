@@ -13,7 +13,11 @@
     <template #empty>
       <slot name="empty">
         <NSpace vertical align="center" class="swc-empty">
-          <NText class="swc-empty__label" depth="3">{{ emptyText || t('model.select.noAvailableModels') }}</NText>
+          <NText
+            class="swc-empty__label"
+            depth="3"
+            >{{ emptyText || t('model.select.noAvailableModels') }}</NText
+          >
           <NButton
             v-if="shouldShowEmptyConfigCTA"
             data-testid="select-empty-config-action"
@@ -51,7 +55,14 @@ import { Settings2 } from '@lucide/vue'
 import { computed, h, ref, useAttrs, useId, toValue, type ComputedRef, type Ref, type StyleValue } from 'vue'
 
 import { useI18n } from 'vue-i18n'
-import { NSelect, NSpace, NButton, NText, type SelectOption as NaiveSelectOption, type SelectFilter } from 'naive-ui'
+import {
+  NSelect,
+  NSpace,
+  NButton,
+  NText,
+  type SelectOption as NaiveSelectOption,
+  type SelectFilter,
+} from 'naive-ui'
 
 import type { SelectOption as StandardSelectOption } from '../types/select-options'
 import { useWorkspaceLayout } from '../composables/ui/useWorkspaceLayout'
@@ -88,7 +99,7 @@ const props = withDefaults(defineProps<Props>(), {
   showEmptyConfigCTA: false,
   configText: undefined,
   emptyText: undefined,
-  multiple: false
+  multiple: false,
 })
 
 const emit = defineEmits<{
@@ -139,7 +150,7 @@ const menuViewport = useSelectMenuViewport({
   isCompact,
   getTrigger: () => selectRef.value?.$el ?? null,
   getMenu: () => document.getElementById(menuId.value),
-  getPlacement: () => typeof attrs.placement === 'string' ? attrs.placement : 'bottom-start',
+  getPlacement: () => (typeof attrs.placement === 'string' ? attrs.placement : 'bottom-start'),
 })
 const onUpdateShow = (show: boolean) => {
   menuVisible.value = show
@@ -157,14 +168,14 @@ const mappedOptions = computed(() => {
   const optionsArray = toValue(props.options) || []
   return optionsArray.map((opt: SelectOption) => {
     const primary = props.getPrimary(opt) || ''
-    const secondary = props.getSecondary ? (props.getSecondary(opt) || '') : ''
+    const secondary = props.getSecondary ? props.getSecondary(opt) || '' : ''
     const value = props.getValue(opt)
     return {
       label: primary,
       value,
       raw: opt,
       primary,
-      secondary
+      secondary,
     }
   })
 })
@@ -176,18 +187,19 @@ const renderOptionLabel = (option: { primary: string; secondary: string; raw: Se
   const title = props.selectedTooltip && secondary ? `${primary} · ${secondary}` : undefined
   return h('div', { class: 'swc-opt', title }, [
     h('div', { class: 'swc-primary' }, primary),
-    secondary ? h('div', { class: 'swc-secondary' }, secondary) : null
+    secondary ? h('div', { class: 'swc-secondary' }, secondary) : null,
   ])
 }
 
 // 多选 tag 渲染
 const renderSelectedTag = ({
-  option
+  option,
 }: {
   option: NaiveSelectOption & { primary?: string; secondary?: string }
   handleClose: () => void
 }) => {
-  const title = props.selectedTooltip && option?.secondary ? `${option.primary} · ${option.secondary}` : undefined
+  const title =
+    props.selectedTooltip && option?.secondary ? `${option.primary} · ${option.secondary}` : undefined
   return h('span', { title }, option?.primary || '')
 }
 
@@ -197,36 +209,48 @@ const forwardedAttrs = computed(() => {
   const internalFilter = (pattern: string, option: { primary: string; secondary: string }) => {
     const p = (pattern || '').toLowerCase()
     return (
-      (option?.primary || '').toLowerCase().includes(p) ||
-      (option?.secondary || '').toLowerCase().includes(p)
+      (option?.primary || '').toLowerCase().includes(p) || (option?.secondary || '').toLowerCase().includes(p)
     )
   }
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { ['onUpdate:value']: _, multiple: attrsMultiple, class: rootClass, ['menu-props']: menuPropsKebab, menuProps, style: rootStyle, ...rest } = attrs as Record<string, unknown>
+  const {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    ['onUpdate:value']: _,
+    multiple: attrsMultiple,
+    class: rootClass,
+    ['menu-props']: menuPropsKebab,
+    menuProps,
+    style: rootStyle,
+    ...rest
+  } = attrs as Record<string, unknown>
 
   const normalizedMultiple =
-    typeof attrsMultiple === 'boolean'
-      ? attrsMultiple
-      : attrsMultiple != null
-        ? true
-        : props.multiple
+    typeof attrsMultiple === 'boolean' ? attrsMultiple : attrsMultiple != null ? true : props.multiple
 
   // 规范：通过 class & menu-props.class 注入样式作用域，避免使用 :deep
   const mergedRootClass = [rootClass, 'swc-select'].filter(Boolean).join(' ')
   const mp = (menuPropsKebab || menuProps || {}) as Record<string, unknown>
-  const mergedMenuClass = [mp.class, 'swc-select-menu', menuViewport.layout.value && 'swc-select-menu--viewport'].filter(Boolean).join(' ')
+  const mergedMenuClass = [
+    mp.class,
+    'swc-select-menu',
+    menuViewport.layout.value && 'swc-select-menu--viewport',
+  ]
+    .filter(Boolean)
+    .join(' ')
   const normalizedMenuProps = {
     ...mp,
     id: menuId.value,
     class: mergedMenuClass,
-    ...(menuViewport.menuStyle.value ? { style: [mp.style as StyleValue, menuViewport.menuStyle.value] } : {}),
+    ...(menuViewport.menuStyle.value
+      ? { style: [mp.style as StyleValue, menuViewport.menuStyle.value] }
+      : {}),
   }
 
   const customFilter = (attrs as Record<string, unknown>).filter
-  const resolvedFilter: SelectFilter = hasCustomFilter && typeof customFilter === 'function'
-    ? (customFilter as SelectFilter)
-    : (internalFilter as unknown as SelectFilter)
- 
+  const resolvedFilter: SelectFilter =
+    hasCustomFilter && typeof customFilter === 'function'
+      ? (customFilter as SelectFilter)
+      : (internalFilter as unknown as SelectFilter)
+
   return {
     filterable: true,
     multiple: normalizedMultiple,
@@ -235,7 +259,7 @@ const forwardedAttrs = computed(() => {
     menuProps: normalizedMenuProps,
     ...rest,
     ...(menuViewport.layout.value ? { placement: menuViewport.layout.value.placement } : {}),
-    filter: resolvedFilter
+    filter: resolvedFilter,
   }
 })
 

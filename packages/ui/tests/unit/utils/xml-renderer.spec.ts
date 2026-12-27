@@ -23,7 +23,9 @@ describe('xml-renderer utils', () => {
         parseXmlContent(source)
       }
       expect(parser).not.toHaveBeenCalled()
-    } finally { parser.mockRestore() }
+    } finally {
+      parser.mockRestore()
+    }
   })
   it('extractXmlCandidate should unwrap xml code fences', () => {
     const wrapped = ['```xml', '<root><item id="1">value</item></root>', '```'].join('\n')

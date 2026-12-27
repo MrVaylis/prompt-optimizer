@@ -42,9 +42,9 @@ if (typeof document !== 'undefined') {
 
   // Web-only browser chrome; no shared layout or theme rules are changed.
   const syncBrowserTheme = () => {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute(
-      'content', document.documentElement.classList.contains('dark') ? '#18181c' : '#ffffff',
-    )
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', document.documentElement.classList.contains('dark') ? '#18181c' : '#ffffff')
   }
   syncBrowserTheme()
   const themeObserver = new MutationObserver(syncBrowserTheme)
@@ -69,12 +69,12 @@ if (import.meta.env.VITE_VERCEL_DEPLOYMENT === 'true') {
     script.onerror = () => console.log('Vercel Analytics 加载失败')
     document.head.appendChild(script)
   }
-  
+
   if (document.readyState === 'loading') {
     window.addEventListener('DOMContentLoaded', loadAnalytics, { once: true })
   } else {
     loadAnalytics()
   }
-}else{
-    console.log('Vercel Analytics 未加载')
+} else {
+  console.log('Vercel Analytics 未加载')
 }

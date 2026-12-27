@@ -1,10 +1,13 @@
-import type { TextModelConfig } from './types';
-import type { ITextAdapterRegistry } from '../llm/types';
-import { TextAdapterRegistry } from '../llm/adapters/registry';
-import { getEnvVar } from '../../utils/environment';
-import { normalizeCustomRequestHeaders, validateCustomRequestHeaders } from '../../utils/custom-request-headers';
-import { generateDynamicModels } from './model-utils';
-import { CHROME_BUILT_IN_PROVIDER_ID } from '../llm/chrome-built-in';
+import type { TextModelConfig } from './types'
+import type { ITextAdapterRegistry } from '../llm/types'
+import { TextAdapterRegistry } from '../llm/adapters/registry'
+import { getEnvVar } from '../../utils/environment'
+import {
+  normalizeCustomRequestHeaders,
+  validateCustomRequestHeaders,
+} from '../../utils/custom-request-headers'
+import { generateDynamicModels } from './model-utils'
+import { CHROME_BUILT_IN_PROVIDER_ID } from '../llm/chrome-built-in'
 
 /**
  * Provider ID -> 环境变量 key 映射
@@ -24,41 +27,43 @@ const PROVIDER_ENV_KEYS = {
   minimax: ['VITE_MINIMAX_API_KEY'],
   cloudflare: ['VITE_CF_API_TOKEN'],
   grok: ['VITE_GROK_API_KEY', 'VITE_XAI_API_KEY'],
-  'xiaomi-mimo-token-plan': ['VITE_MIMO_TOKEN_PLAN_API_KEY']
-} as const;
+  'xiaomi-mimo-token-plan': ['VITE_MIMO_TOKEN_PLAN_API_KEY'],
+} as const
 
 const PROVIDER_EXTRA_CONNECTION_ENV_KEYS: Record<string, Record<string, string[]>> = {
   cloudflare: {
-    accountId: ['VITE_CF_ACCOUNT_ID']
+    accountId: ['VITE_CF_ACCOUNT_ID'],
   },
   'xiaomi-mimo-token-plan': {
-    baseURL: ['VITE_MIMO_TOKEN_PLAN_API_BASE_URL']
-  }
-};
+    baseURL: ['VITE_MIMO_TOKEN_PLAN_API_BASE_URL'],
+  },
+}
 
 const PROVIDER_REQUIRED_CONNECTION_FIELDS: Record<string, string[]> = {
   ollama: [],
-  cloudflare: ['apiKey', 'accountId']
-};
+  cloudflare: ['apiKey', 'accountId'],
+}
 
 function getFirstEnvValue(envKeys: readonly string[], readEnv: typeof getEnvVar): string {
   for (const envKey of envKeys) {
-    const value = readEnv(envKey).trim();
-    if (value) return value;
+    const value = readEnv(envKey).trim()
+    if (value) return value
   }
-  return '';
+  return ''
 }
 
 function hasConnectionValue(value: unknown): boolean {
-  return typeof value === 'string' ? value.trim().length > 0 : !!value;
+  return typeof value === 'string' ? value.trim().length > 0 : !!value
 }
 
 function shouldEnableFromRequiredFields(
   connectionConfig: Record<string, unknown>,
-  requiredConnectionFields: readonly string[]
+  requiredConnectionFields: readonly string[],
 ): boolean {
-  return requiredConnectionFields.length > 0
-    && requiredConnectionFields.every((field) => hasConnectionValue(connectionConfig[field]));
+  return (
+    requiredConnectionFields.length > 0 &&
+    requiredConnectionFields.every((field) => hasConnectionValue(connectionConfig[field]))
+  )
 }
 
 /**
@@ -66,7 +71,7 @@ function shouldEnableFromRequiredFields(
  * 包括 PROVIDER_ENV_KEYS 中的所有 Provider 和 'custom'
  */
 export function getBuiltinModelIds(): string[] {
-  return [...Object.keys(PROVIDER_ENV_KEYS), CHROME_BUILT_IN_PROVIDER_ID, 'custom'];
+  return [...Object.keys(PROVIDER_ENV_KEYS), CHROME_BUILT_IN_PROVIDER_ID, 'custom']
 }
 
 /**
@@ -78,35 +83,38 @@ export function getBuiltinModelIds(): string[] {
  *
  * @param registry 可选，文本适配器注册表（用于依赖注入和测试）
  */
-export function getDefaultTextModels(registry?: ITextAdapterRegistry, readEnv = getEnvVar): Record<string, TextModelConfig> {
-  const adapterRegistry = registry || new TextAdapterRegistry();
-  const result: Record<string, TextModelConfig> = {};
+export function getDefaultTextModels(
+  registry?: ITextAdapterRegistry,
+  readEnv = getEnvVar,
+): Record<string, TextModelConfig> {
+  const adapterRegistry = registry || new TextAdapterRegistry()
+  const result: Record<string, TextModelConfig> = {}
 
   // 批量生成标准 Provider 配置
   for (const [providerId, envKeys] of Object.entries(PROVIDER_ENV_KEYS)) {
-    const adapter = adapterRegistry.getAdapter(providerId);
-    const provider = adapter.getProvider();
-    const models = adapter.getModels();
-    const defaultModel = models[0] || adapter.buildDefaultModel(providerId);
-    const apiKey = getFirstEnvValue(envKeys, readEnv);
+    const adapter = adapterRegistry.getAdapter(providerId)
+    const provider = adapter.getProvider()
+    const models = adapter.getModels()
+    const defaultModel = models[0] || adapter.buildDefaultModel(providerId)
+    const apiKey = getFirstEnvValue(envKeys, readEnv)
     const connectionConfig: Record<string, unknown> = {
       apiKey,
-      baseURL: provider.defaultBaseURL
-    };
+      baseURL: provider.defaultBaseURL,
+    }
 
-    const extraConnectionFields = PROVIDER_EXTRA_CONNECTION_ENV_KEYS[providerId] || {};
+    const extraConnectionFields = PROVIDER_EXTRA_CONNECTION_ENV_KEYS[providerId] || {}
     for (const [field, fieldEnvKeys] of Object.entries(extraConnectionFields)) {
-      const envValue = getFirstEnvValue(fieldEnvKeys, readEnv);
+      const envValue = getFirstEnvValue(fieldEnvKeys, readEnv)
       if (field === 'baseURL' && !envValue) {
-        continue;
+        continue
       }
-      connectionConfig[field] = envValue;
+      connectionConfig[field] = envValue
     }
 
     // 使用模型的默认参数值初始化 paramOverrides
-    const defaultParamValues = defaultModel.defaultParameterValues || {};
-    const requiredConnectionFields = PROVIDER_REQUIRED_CONNECTION_FIELDS[providerId] || ['apiKey'];
-    const enabled = shouldEnableFromRequiredFields(connectionConfig, requiredConnectionFields);
+    const defaultParamValues = defaultModel.defaultParameterValues || {}
+    const requiredConnectionFields = PROVIDER_REQUIRED_CONNECTION_FIELDS[providerId] || ['apiKey']
+    const enabled = shouldEnableFromRequiredFields(connectionConfig, requiredConnectionFields)
 
     result[providerId] = {
       id: provider.id,
@@ -118,46 +126,43 @@ export function getDefaultTextModels(registry?: ITextAdapterRegistry, readEnv = 
       modelMeta: defaultModel,
       connectionConfig,
       paramOverrides: { ...defaultParamValues },
-      customParamOverrides: {}
-    };
+      customParamOverrides: {},
+    }
   }
 
   // Custom 单独处理（baseURL 和 model 来自环境变量）
-  const openaiCompatibleAdapter = adapterRegistry.getAdapter('openai-compatible');
-  const customApiKey = readEnv('VITE_CUSTOM_API_KEY').trim();
-  const customBaseURL = readEnv('VITE_CUSTOM_API_BASE_URL').trim();
-  const rawCustomModelId = readEnv('VITE_CUSTOM_API_MODEL').trim();
-  const customModelId = rawCustomModelId || 'custom-model';
-  const rawCustomHeaders = readEnv('VITE_CUSTOM_API_HEADERS');
-  const hasExplicitCustomConfig = [
-    customApiKey,
-    customBaseURL,
-    rawCustomModelId,
-    rawCustomHeaders
-  ].some((value) => value.trim().length > 0);
-  let customHeaders: Record<string, string> | undefined;
+  const openaiCompatibleAdapter = adapterRegistry.getAdapter('openai-compatible')
+  const customApiKey = readEnv('VITE_CUSTOM_API_KEY').trim()
+  const customBaseURL = readEnv('VITE_CUSTOM_API_BASE_URL').trim()
+  const rawCustomModelId = readEnv('VITE_CUSTOM_API_MODEL').trim()
+  const customModelId = rawCustomModelId || 'custom-model'
+  const rawCustomHeaders = readEnv('VITE_CUSTOM_API_HEADERS')
+  const hasExplicitCustomConfig = [customApiKey, customBaseURL, rawCustomModelId, rawCustomHeaders].some(
+    (value) => value.trim().length > 0,
+  )
+  let customHeaders: Record<string, string> | undefined
   if (rawCustomHeaders) {
     try {
-      const parsedHeaders = JSON.parse(rawCustomHeaders);
-      const validation = validateCustomRequestHeaders(parsedHeaders as any);
+      const parsedHeaders = JSON.parse(rawCustomHeaders)
+      const validation = validateCustomRequestHeaders(parsedHeaders as any)
       if (validation.valid) {
-        customHeaders = normalizeCustomRequestHeaders(parsedHeaders as any);
+        customHeaders = normalizeCustomRequestHeaders(parsedHeaders as any)
       } else {
         console.warn(
           `[getDefaultTextModels] Ignored invalid VITE_CUSTOM_API_HEADERS: ${validation.errors
-            .map(error => `${error.key} (${error.reason})`)
-            .join(', ')}`
-        );
+            .map((error) => `${error.key} (${error.reason})`)
+            .join(', ')}`,
+        )
       }
     } catch (error) {
-      console.warn('[getDefaultTextModels] Failed to parse VITE_CUSTOM_API_HEADERS:', error);
+      console.warn('[getDefaultTextModels] Failed to parse VITE_CUSTOM_API_HEADERS:', error)
     }
   }
   const customModelMeta = {
     ...openaiCompatibleAdapter.buildDefaultModel(customModelId),
     name: customModelId,
-    description: 'Custom model via OpenAI-compatible API'
-  };
+    description: 'Custom model via OpenAI-compatible API',
+  }
 
   result.custom = {
     id: 'custom',
@@ -171,22 +176,23 @@ export function getDefaultTextModels(registry?: ITextAdapterRegistry, readEnv = 
       apiKey: customApiKey,
       baseURL: customBaseURL || 'http://localhost:11434/v1',
       requestStyle: 'chat_completions',
-      ...(customHeaders ? { customHeaders } : {})
+      ...(customHeaders ? { customHeaders } : {}),
     },
     paramOverrides: { ...(customModelMeta.defaultParameterValues || {}) },
-    customParamOverrides: {}
-  };
+    customParamOverrides: {},
+  }
 
-  const chromeBuiltInAdapter = adapterRegistry.getAdapter(CHROME_BUILT_IN_PROVIDER_ID);
-  const chromeBuiltInProvider = chromeBuiltInAdapter.getProvider();
-  const chromeBuiltInModel = chromeBuiltInAdapter.getModels()[0] || chromeBuiltInAdapter.buildDefaultModel('gemini-nano');
+  const chromeBuiltInAdapter = adapterRegistry.getAdapter(CHROME_BUILT_IN_PROVIDER_ID)
+  const chromeBuiltInProvider = chromeBuiltInAdapter.getProvider()
+  const chromeBuiltInModel =
+    chromeBuiltInAdapter.getModels()[0] || chromeBuiltInAdapter.buildDefaultModel('gemini-nano')
 
   result[CHROME_BUILT_IN_PROVIDER_ID] = {
     id: CHROME_BUILT_IN_PROVIDER_ID,
     name: chromeBuiltInProvider.name,
     enabled: false,
     activationState: {
-      userConfigured: false
+      userConfigured: false,
     },
     providerId: chromeBuiltInProvider.id,
     modelId: chromeBuiltInModel.id,
@@ -194,10 +200,10 @@ export function getDefaultTextModels(registry?: ITextAdapterRegistry, readEnv = 
     modelMeta: chromeBuiltInModel,
     connectionConfig: {},
     paramOverrides: { ...(chromeBuiltInModel.defaultParameterValues || {}) },
-    customParamOverrides: {}
-  };
+    customParamOverrides: {},
+  }
 
-  return result;
+  return result
 }
 
 /**
@@ -207,17 +213,17 @@ export function getDefaultTextModels(registry?: ITextAdapterRegistry, readEnv = 
  */
 export function getAllModels(registry?: ITextAdapterRegistry): Record<string, TextModelConfig> {
   // 生成静态模型配置
-  const staticModels = getDefaultTextModels(registry);
+  const staticModels = getDefaultTextModels(registry)
 
   // 生成动态自定义模型（现在返回 TextModelConfig 格式）
-  const dynamicModels = generateDynamicModels();
+  const dynamicModels = generateDynamicModels()
 
   // 合并静态模型和动态模型
   return {
     ...staticModels,
-    ...dynamicModels
-  };
+    ...dynamicModels,
+  }
 }
 
 // 直接导出所有模型配置（保持向后兼容）
-export const defaultModels = getAllModels();
+export const defaultModels = getAllModels()

@@ -7,7 +7,8 @@ describe('TextDiff', () => {
   it('shows signed totals alongside the changed text and hides an empty summary', async () => {
     const wrapper = mount(TextDiff, {
       props: {
-        originalText: 'A B', optimizedText: 'A C',
+        originalText: 'A B',
+        optimizedText: 'A C',
         compareResult: {
           summary: { additions: 1, deletions: 1, unchanged: 1 },
           fragments: [
@@ -23,8 +24,12 @@ describe('TextDiff', () => {
       expect(wrapper.get('.text-diff__summary .diff-removed').text()).toBe('-1')
       expect(wrapper.get('.diff-text .diff-added').text()).toBe('C')
       expect(wrapper.get('.diff-text .diff-removed').text()).toBe('B')
-      await wrapper.setProps({ compareResult: { fragments: [], summary: { additions: 0, deletions: 0, unchanged: 0 } } })
+      await wrapper.setProps({
+        compareResult: { fragments: [], summary: { additions: 0, deletions: 0, unchanged: 0 } },
+      })
       expect(wrapper.find('.text-diff__summary').exists()).toBe(false)
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 })

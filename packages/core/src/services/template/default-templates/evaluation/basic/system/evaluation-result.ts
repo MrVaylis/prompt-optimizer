@@ -1,4 +1,4 @@
-import { createResultTemplate } from '../../builders';
+import { createResultTemplate } from '../../builders'
 
 export const template = createResultTemplate(
   {
@@ -11,5 +11,5 @@ export const template = createResultTemplate(
   {
     subjectLabel: '系统提示词',
     roleName: '系统提示词结果评估专家',
-  }
-);
+  },
+)

@@ -34,7 +34,10 @@
           <li class="quick-model-setup__reason">
             <UiCpu :size="14" class="quick-model-setup__reason-icon" aria-hidden="true" />
             <span class="quick-model-setup__desc">
-              <strong class="quick-model-setup__reason-lead">{{ t('modelManager.quickSetup.reasonLlmLabel') }}</strong>
+              <strong
+                class="quick-model-setup__reason-lead"
+                >{{ t('modelManager.quickSetup.reasonLlmLabel') }}</strong
+              >
               <span class="quick-model-setup__reason-sep" aria-hidden="true">·</span>
               <span>{{ t('modelManager.quickSetup.reasonLlmText') }}</span>
             </span>
@@ -42,7 +45,10 @@
           <li class="quick-model-setup__reason">
             <UiShieldCheck :size="14" class="quick-model-setup__reason-icon" aria-hidden="true" />
             <span class="quick-model-setup__desc">
-              <strong class="quick-model-setup__reason-lead">{{ t('modelManager.quickSetup.reasonLocalLabel') }}</strong>
+              <strong
+                class="quick-model-setup__reason-lead"
+                >{{ t('modelManager.quickSetup.reasonLocalLabel') }}</strong
+              >
               <span class="quick-model-setup__reason-sep" aria-hidden="true">·</span>
               <span>{{ t('modelManager.quickSetup.reasonLocalText') }}</span>
             </span>
@@ -199,7 +205,10 @@ import { useToast } from '../../composables/ui/useToast'
 import { getI18nErrorMessage } from '../../utils/error'
 import { openExternalUrl } from '../../utils/open-external-url'
 import { isComposingKeyEvent, isSubmitShortcut } from '../../utils/keyboard-shortcuts'
-import { dismissQuickModelSetup, quickModelSetupDismissed } from '../../composables/model/useQuickModelSetupState'
+import {
+  dismissQuickModelSetup,
+  quickModelSetupDismissed,
+} from '../../composables/model/useQuickModelSetupState'
 
 const DEEPSEEK_ID = 'deepseek'
 const DEEPSEEK_API_KEY_URL = 'https://platform.deepseek.com/api_keys'
@@ -295,8 +304,7 @@ const buildDeepSeekConfig = async (
     },
   }
   const adapterModels = adapter?.getModels?.() ?? []
-  const modelMeta =
-    (existing?.modelMeta?.providerId === DEEPSEEK_ID ? existing.modelMeta : undefined) ??
+  const modelMeta = (existing?.modelMeta?.providerId === DEEPSEEK_ID ? existing.modelMeta : undefined) ??
     adapterModels[0] ?? {
       id: 'deepseek-flash',
       name: 'DeepSeek Flash',
@@ -480,7 +488,7 @@ const handleDismiss = () => {
 
 const handleKeydown = (event: KeyboardEvent) => {
   if (isComposingKeyEvent(event) || event.repeat) return
-  if (event.key === 'Enter' && (!event.altKey && !event.shiftKey)) {
+  if (event.key === 'Enter' && !event.altKey && !event.shiftKey) {
     if (isSubmitShortcut(event) || (!event.ctrlKey && !event.metaKey)) {
       event.preventDefault()
       if (canSubmit.value && !submitting.value) {
@@ -564,12 +572,11 @@ const handleKeydown = (event: KeyboardEvent) => {
   gap: var(--ui-space-4);
   padding: var(--ui-space-4) var(--ui-space-5);
   border-color: var(--ui-accent-border);
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--ui-accent) 4.5%, var(--ui-surface)) 0%,
-      var(--ui-surface) 96px
-    );
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ui-accent) 4.5%, var(--ui-surface)) 0%,
+    var(--ui-surface) 96px
+  );
 }
 
 .quick-model-setup--compact .quick-model-setup__setup-card {

@@ -54,18 +54,23 @@ const portableProvider = (value: unknown): RemoteBackupProviderConfig => {
   }
   if (value.kind === 'webdav') {
     return {
-      kind: value.kind, endpoint,
-      username: stringField(value.username), password: stringField(value.password),
+      kind: value.kind,
+      endpoint,
+      username: stringField(value.username),
+      password: stringField(value.password),
       directory: stringField(value.directory),
     }
   }
   if (typeof value.forcePathStyle !== 'boolean') throw new BackupImportCodeError()
   return {
-    kind: value.kind, endpoint,
-    region: stringField(value.region, true), bucket: stringField(value.bucket, true),
+    kind: value.kind,
+    endpoint,
+    region: stringField(value.region, true),
+    bucket: stringField(value.bucket, true),
     accessKeyId: stringField(value.accessKeyId, true),
     secretAccessKey: stringField(value.secretAccessKey, true),
-    prefix: stringField(value.prefix), forcePathStyle: value.forcePathStyle,
+    prefix: stringField(value.prefix),
+    forcePathStyle: value.forcePathStyle,
   }
 }
 
@@ -84,9 +89,13 @@ export const createRemoteBackupImportCode = (
   snapshotId: string,
 ): string => {
   const bytes = new TextEncoder().encode(JSON.stringify(payload({ version: 1, provider, snapshotId })))
-  if (bytes.length > MAX_CODE_LENGTH * 3 / 4) throw new BackupImportCodeError()
-  const code = BACKUP_IMPORT_CODE_PREFIX + btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+  if (bytes.length > (MAX_CODE_LENGTH * 3) / 4) throw new BackupImportCodeError()
+  const code =
+    BACKUP_IMPORT_CODE_PREFIX +
+    btoa(String.fromCharCode(...bytes))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '')
   if (code.length > MAX_CODE_LENGTH) throw new BackupImportCodeError()
   return code
 }
@@ -105,14 +114,14 @@ export const getBackupImportCodeFromUrl = (input: string): string | null => {
 export const parseRemoteBackupImportCode = (input: string): RemoteBackupImportCode => {
   try {
     if (input.length > MAX_CODE_LENGTH * 2) throw new BackupImportCodeError()
-    const code = (getBackupImportCodeFromUrl(input.trim()) ?? input.trim())
+    const code = getBackupImportCodeFromUrl(input.trim()) ?? input.trim()
     if (!code.startsWith(BACKUP_IMPORT_CODE_PREFIX) || code.length > MAX_CODE_LENGTH) {
       throw new BackupImportCodeError()
     }
     const encoded = code.slice(BACKUP_IMPORT_CODE_PREFIX.length)
     if (!/^[a-zA-Z0-9_-]+$/.test(encoded)) throw new BackupImportCodeError()
     const binary = atob(encoded.replace(/-/g, '+').replace(/_/g, '/'))
-    const bytes = Uint8Array.from(binary, character => character.charCodeAt(0))
+    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0))
     return payload(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)))
   } catch (error) {
     throw error instanceof BackupImportCodeError ? error : new BackupImportCodeError()

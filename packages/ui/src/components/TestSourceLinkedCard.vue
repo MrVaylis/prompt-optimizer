@@ -56,23 +56,19 @@ const linkedStyle = computed(() => ({
 }))
 
 const feedbackClass = computed(() => ({
-  'test-source-linked-card--feedback-change':
-    props.feedbackTone === 'change' && !!props.feedbackKey,
-  'test-source-linked-card--feedback-error':
-    props.feedbackTone === 'error' && !!props.feedbackKey,
+  'test-source-linked-card--feedback-change': props.feedbackTone === 'change' && !!props.feedbackKey,
+  'test-source-linked-card--feedback-error': props.feedbackTone === 'error' && !!props.feedbackKey,
 }))
 
 const pulseClass = computed(() => ({
-  'test-source-linked-card__pulse--change':
-    props.feedbackTone === 'change' && !!props.feedbackKey,
-  'test-source-linked-card__pulse--error':
-    props.feedbackTone === 'error' && !!props.feedbackKey,
+  'test-source-linked-card__pulse--change': props.feedbackTone === 'change' && !!props.feedbackKey,
+  'test-source-linked-card__pulse--error': props.feedbackTone === 'error' && !!props.feedbackKey,
 }))
 
 const showFeedback = computed(() => !!props.feedbackKey && !!props.feedbackTone)
 
-const feedbackRenderKey = computed(() =>
-  `${props.sourceTone || 'original'}:${props.feedbackTone || 'idle'}:${props.feedbackKey || 0}`,
+const feedbackRenderKey = computed(
+  () => `${props.sourceTone || 'original'}:${props.feedbackTone || 'idle'}:${props.feedbackKey || 0}`,
 )
 </script>
 

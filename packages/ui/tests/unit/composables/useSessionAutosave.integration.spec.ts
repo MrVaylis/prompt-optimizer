@@ -16,7 +16,11 @@ import { beginOutputStream } from '../../../src/utils/output-document'
 import { createPreferenceServiceStub, createTestPinia } from '../../utils/pinia-test-helpers'
 
 let scope: ReturnType<typeof effectScope> | undefined
-afterEach(() => { scope?.stop(); vi.useRealTimers(); vi.restoreAllMocks() })
+afterEach(() => {
+  scope?.stop()
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
 
 const setup = async (overrides: Partial<IPreferenceService> = {}) => {
   const snapshots = new Map<string, unknown>()
@@ -25,7 +29,7 @@ const setup = async (overrides: Partial<IPreferenceService> = {}) => {
   })
   const preferenceService = createPreferenceServiceStub({
     set,
-    get: async <T,>(key: string, fallback: T): Promise<T> => (snapshots.get(key) ?? fallback) as T,
+    get: async <T>(key: string, fallback: T): Promise<T> => (snapshots.get(key) ?? fallback) as T,
     ...overrides,
   })
   const { pinia } = createTestPinia({
@@ -41,12 +45,14 @@ const setup = async (overrides: Partial<IPreferenceService> = {}) => {
   const enabled = ref(true)
   const attach = () => {
     scope = effectScope()
-    return scope.run(() => useSessionAutosave({
-      enabled,
-      busy: computed(() => manager.isSaving || manager.isRestoring),
-      subscribe: manager.subscribeToSessionChanges,
-      save: manager.saveSubModeSessionWithStatus,
-    }))!
+    return scope.run(() =>
+      useSessionAutosave({
+        enabled,
+        busy: computed(() => manager.isSaving || manager.isRestoring),
+        subscribe: manager.subscribeToSessionChanges,
+        save: manager.saveSubModeSessionWithStatus,
+      }),
+    )!
   }
   return { pinia, manager, snapshots, set, enabled, attach }
 }
@@ -89,7 +95,8 @@ describe('workspace autosave with the session manager', () => {
   it('reports a failed edit over a malformed Arena snapshot without replacing it', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const state = await setup({
-      get: async <T,>(key: string, fallback: T) => (key === 'session/v1/arena' ? { malformed: true } : fallback) as T,
+      get: async <T>(key: string, fallback: T) =>
+        (key === 'session/v1/arena' ? { malformed: true } : fallback) as T,
     })
     const arena = useArenaSession(state.pinia)
     arena.state.prompt = 'draft retained in memory'
@@ -102,7 +109,9 @@ describe('workspace autosave with the session manager', () => {
 
   it('distinguishes temporary manager contention without changing the boolean save API', async () => {
     let release!: () => void
-    const pending = new Promise<void>(resolve => { release = resolve })
+    const pending = new Promise<void>((resolve) => {
+      release = resolve
+    })
     const { manager, pinia } = await setup({ set: async () => pending })
     useBasicSystemSession(pinia).prompt = 'Queued while another workspace saves'
     const first = manager.saveSubModeSession('basic-user')
@@ -117,14 +126,21 @@ describe('workspace autosave with the session manager', () => {
 
   it('persists the final edit after an independent in-flight save with no additional edit or periodic tick', async () => {
     let release!: () => void
-    const pending = new Promise<void>(resolve => { release = resolve })
+    const pending = new Promise<void>((resolve) => {
+      release = resolve
+    })
     const writes: string[] = []
     let hold = true
-    const state = await setup({ set: async (key, value) => {
-      if (key !== 'session/v1/basic-user') return
-      writes.push((value as { prompt: string }).prompt)
-      if (hold) { hold = false; await pending }
-    } })
+    const state = await setup({
+      set: async (key, value) => {
+        if (key !== 'session/v1/basic-user') return
+        writes.push((value as { prompt: string }).prompt)
+        if (hold) {
+          hold = false
+          await pending
+        }
+      },
+    })
     state.attach()
     vi.useFakeTimers()
     const user = useBasicUserSession(state.pinia)
@@ -150,8 +166,10 @@ describe('workspace autosave with the session manager', () => {
     const state = await setup()
     let active: 'user' | 'system' = 'user'
     state.manager.injectSubModeReaders({
-      getFunctionMode: () => 'basic', getBasicSubMode: () => active,
-      getProSubMode: () => 'multi', getImageSubMode: () => 'text2image',
+      getFunctionMode: () => 'basic',
+      getBasicSubMode: () => active,
+      getProSubMode: () => 'multi',
+      getImageSubMode: () => 'text2image',
     })
     state.attach()
     vi.useFakeTimers()
@@ -175,8 +193,15 @@ describe('workspace autosave with the session manager', () => {
     const state = await setup()
     state.attach()
     vi.useFakeTimers()
-    const stores = [useBasicUserSession, useBasicSystemSession, useProMultiMessageSession,
-      useProVariableSession, useImageText2ImageSession, useImageImage2ImageSession, useImageMultiImageSession]
+    const stores = [
+      useBasicUserSession,
+      useBasicSystemSession,
+      useProMultiMessageSession,
+      useProVariableSession,
+      useImageText2ImageSession,
+      useImageImage2ImageSession,
+      useImageMultiImageSession,
+    ]
     for (const useStore of stores) useStore(state.pinia).optimizedPrompt = 'latest workspace draft'
     useArenaSession(state.pinia).state.prompt = 'latest arena draft'
     useVideoCreateSession(state.pinia).state.optimizedPrompt = 'latest video draft'
@@ -213,7 +238,7 @@ describe('workspace autosave with the session manager', () => {
     let exists = false
     const compareAndSet = vi.fn(async () => false)
     const state = await setup({
-      get: async <T,>(key: string, fallback: T): Promise<T> =>
+      get: async <T>(key: string, fallback: T): Promise<T> =>
         (exists && key === 'session/v1/basic-user' ? remote : fallback) as T,
       compareAndSet,
     })
@@ -234,7 +259,9 @@ describe('workspace autosave with the session manager', () => {
 
   it('stops on a storage failure while preserving the draft and permits a later user edit', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    const write = vi.fn(async (): Promise<void> => { throw new Error('quota exceeded') })
+    const write = vi.fn(async (): Promise<void> => {
+      throw new Error('quota exceeded')
+    })
     const state = await setup({ set: write })
     state.attach()
     vi.useFakeTimers()

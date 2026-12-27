@@ -1,4 +1,4 @@
-import type { Template } from '../../types';
+import type { Template } from '../../types'
 
 export const template: Template = {
   id: 'general-optimize',
@@ -72,9 +72,9 @@ export const template: Template = {
     version: '1.3.0',
     lastModified: 1704067200000, // 2024-01-01 00:00:00 UTC (fixed value, built-in templates are immutable)
     author: 'System',
-    description: "Универсальная структура системного промпта для большинства задач.",
+    description: 'Универсальная структура системного промпта для большинства задач.',
     templateType: 'optimize',
-    language: 'en'
+    language: 'en',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

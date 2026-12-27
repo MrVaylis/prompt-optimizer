@@ -18,15 +18,15 @@ describe('CloudflareImageAdapter', () => {
     enabled: true,
     connectionConfig: {
       apiKey: 'test-api-key',
-      accountId: 'test-account-id'
+      accountId: 'test-account-id',
     },
     paramOverrides: {
       width: 512,
       height: 512,
-      seed: 42
+      seed: 42,
     },
     provider: adapter.getProvider(),
-    model: adapter.getModels()[0]
+    model: adapter.getModels()[0],
   })
 
   beforeEach(() => {
@@ -67,18 +67,18 @@ describe('CloudflareImageAdapter', () => {
         capabilities: {
           text2image: true,
           image2image: true,
-          multiImage: false
+          multiImage: false,
         },
-        parameterDefinitions: expect.any(Array)
+        parameterDefinitions: expect.any(Array),
       })
     })
 
     test('should include width, height and seed parameters', () => {
       const model = adapter.getModels()[0]
 
-      const widthParam = model.parameterDefinitions.find(param => param.name === 'width')
-      const heightParam = model.parameterDefinitions.find(param => param.name === 'height')
-      const seedParam = model.parameterDefinitions.find(param => param.name === 'seed')
+      const widthParam = model.parameterDefinitions.find((param) => param.name === 'width')
+      const heightParam = model.parameterDefinitions.find((param) => param.name === 'height')
+      const seedParam = model.parameterDefinitions.find((param) => param.name === 'seed')
 
       expect(widthParam?.defaultValue).toBe(1024)
       expect(heightParam?.defaultValue).toBe(1024)
@@ -90,17 +90,18 @@ describe('CloudflareImageAdapter', () => {
     test('should require accountId in connection config', async () => {
       const config = createConfig()
       config.connectionConfig = {
-        apiKey: 'test-api-key'
+        apiKey: 'test-api-key',
       }
 
       const request: ImageRequest = {
         prompt: 'A bright orange cat',
         configId: config.id,
-        count: 1
+        count: 1,
       }
 
-      await expect(adapter.generate(request, config))
-        .rejects.toMatchObject({ code: IMAGE_ERROR_CODES.CONNECTION_CONFIG_MISSING_FIELD })
+      await expect(adapter.generate(request, config)).rejects.toMatchObject({
+        code: IMAGE_ERROR_CODES.CONNECTION_CONFIG_MISSING_FIELD,
+      })
     })
   })
 
@@ -110,17 +111,18 @@ describe('CloudflareImageAdapter', () => {
       const request: ImageRequest = {
         prompt: 'A bright orange cat sitting by the window',
         configId: config.id,
-        count: 1
+        count: 1,
       }
 
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve({
-          success: true,
-          result: {
-            image: 'aGVsbG8='
-          }
-        })
+        json: () =>
+          Promise.resolve({
+            success: true,
+            result: {
+              image: 'aGVsbG8=',
+            },
+          }),
       })
 
       const result = await adapter.generate(request, config)
@@ -132,10 +134,10 @@ describe('CloudflareImageAdapter', () => {
         expect.objectContaining({
           method: 'POST',
           headers: {
-            Authorization: 'Bearer test-api-key'
+            Authorization: 'Bearer test-api-key',
           },
-          body: expect.any(FormData)
-        })
+          body: expect.any(FormData),
+        }),
       )
 
       const [, options] = fetchMock.mock.calls[0]
@@ -149,7 +151,7 @@ describe('CloudflareImageAdapter', () => {
       expect(result.images[0]).toEqual({
         b64: 'aGVsbG8=',
         mimeType: 'image/jpeg',
-        url: 'data:image/jpeg;base64,aGVsbG8='
+        url: 'data:image/jpeg;base64,aGVsbG8=',
       })
       expect(result.metadata?.providerId).toBe('cloudflare')
       expect(result.metadata?.modelId).toBe(MODEL_ID)
@@ -161,7 +163,7 @@ describe('CloudflareImageAdapter', () => {
       const request: ImageRequest = {
         prompt: 'A bright orange cat sitting by the window',
         configId: config.id,
-        count: 1
+        count: 1,
       }
 
       global.fetch = vi
@@ -170,18 +172,20 @@ describe('CloudflareImageAdapter', () => {
           ok: false,
           status: 500,
           statusText: 'Internal Server Error',
-          json: () => Promise.resolve({
-            errors: [{ message: 'temporary upstream failure' }]
-          })
+          json: () =>
+            Promise.resolve({
+              errors: [{ message: 'temporary upstream failure' }],
+            }),
         })
         .mockResolvedValueOnce({
           ok: true,
-          json: () => Promise.resolve({
-            success: true,
-            result: {
-              image: 'aGVsbG8='
-            }
-          })
+          json: () =>
+            Promise.resolve({
+              success: true,
+              result: {
+                image: 'aGVsbG8=',
+              },
+            }),
         })
 
       const result = await adapter.generate(request, config)
@@ -199,18 +203,19 @@ describe('CloudflareImageAdapter', () => {
         count: 1,
         inputImage: {
           b64: 'aGVsbG8=',
-          mimeType: 'image/png'
-        }
+          mimeType: 'image/png',
+        },
       }
 
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve({
-          success: true,
-          result: {
-            image: 'ZWRpdGVk'
-          }
-        })
+        json: () =>
+          Promise.resolve({
+            success: true,
+            result: {
+              image: 'ZWRpdGVk',
+            },
+          }),
       })
 
       const result = await adapter.generate(request, config)
@@ -232,20 +237,22 @@ describe('CloudflareImageAdapter', () => {
       const request: ImageRequest = {
         prompt: 'A bright orange cat sitting by the window',
         configId: config.id,
-        count: 1
+        count: 1,
       }
 
       global.fetch = vi.fn().mockResolvedValue({
         ok: false,
         status: 400,
         statusText: 'Bad Request',
-        json: () => Promise.resolve({
-          errors: [{ message: 'invalid prompt' }]
-        })
+        json: () =>
+          Promise.resolve({
+            errors: [{ message: 'invalid prompt' }],
+          }),
       })
 
-      await expect(adapter.generate(request, config))
-        .rejects.toMatchObject({ code: IMAGE_ERROR_CODES.GENERATION_FAILED })
+      await expect(adapter.generate(request, config)).rejects.toMatchObject({
+        code: IMAGE_ERROR_CODES.GENERATION_FAILED,
+      })
 
       const fetchMock = global.fetch as unknown as ReturnType<typeof vi.fn>
       expect(fetchMock).toHaveBeenCalledTimes(1)
@@ -256,97 +263,108 @@ describe('CloudflareImageAdapter', () => {
       const request: ImageRequest = {
         prompt: 'A red paper lantern hanging in a rainy alley',
         configId: config.id,
-        count: 1
+        count: 1,
       }
 
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve({
-          success: true,
-          result: {}
-        })
+        json: () =>
+          Promise.resolve({
+            success: true,
+            result: {},
+          }),
       })
 
-      await expect(adapter.generate(request, config))
-        .rejects.toMatchObject({ code: IMAGE_ERROR_CODES.INVALID_RESPONSE_FORMAT })
+      await expect(adapter.generate(request, config)).rejects.toMatchObject({
+        code: IMAGE_ERROR_CODES.INVALID_RESPONSE_FORMAT,
+      })
     })
   })
 
-  describe.skipIf(!RUN_REAL_API || !process.env.VITE_CF_API_TOKEN || !process.env.VITE_CF_ACCOUNT_ID)('Real API Integration', () => {
-    test('should perform a real Cloudflare text-to-image request', async () => {
-      const realAdapter = new CloudflareImageAdapter()
-      const config: ImageModelConfig = {
-        id: 'real-cloudflare-config',
-        name: 'Real Cloudflare Config',
-        providerId: 'cloudflare',
-        modelId: MODEL_ID,
-        enabled: true,
-        connectionConfig: {
-          apiKey: process.env.VITE_CF_API_TOKEN!,
-          accountId: process.env.VITE_CF_ACCOUNT_ID!
-        },
-        paramOverrides: {
-          width: 512,
-          height: 512,
-          seed: 42
-        },
-        provider: realAdapter.getProvider(),
-        model: realAdapter.getModels()[0]
-      }
-
-      const request: ImageRequest = {
-        prompt: 'A simple orange tabby cat portrait, realistic photo',
-        configId: config.id,
-        count: 1
-      }
-
-      const result = await realAdapter.generate(request, config)
-
-      expect(result.images).toHaveLength(1)
-      expect(result.images[0]?.b64).toBeTruthy()
-    }, 180000)
-
-    test('should perform a real Cloudflare image edit request', async () => {
-      const realAdapter = new CloudflareImageAdapter()
-      const config: ImageModelConfig = {
-        id: 'real-cloudflare-edit-config',
-        name: 'Real Cloudflare Edit Config',
-        providerId: 'cloudflare',
-        modelId: MODEL_ID,
-        enabled: true,
-        connectionConfig: {
-          apiKey: process.env.VITE_CF_API_TOKEN!,
-          accountId: process.env.VITE_CF_ACCOUNT_ID!
-        },
-        paramOverrides: {
-          width: 512,
-          height: 512,
-          seed: 42
-        },
-        provider: realAdapter.getProvider(),
-        model: realAdapter.getModels()[0]
-      }
-
-      const generated = await realAdapter.generate({
-        prompt: 'A realistic portrait photo of an orange tabby cat',
-        configId: config.id,
-        count: 1
-      }, config)
-
-      const edited = await realAdapter.generate({
-        prompt: 'Keep the orange tabby cat unchanged, add a blue knitted hat, realistic photo',
-        configId: config.id,
-        count: 1,
-        inputImage: {
-          b64: generated.images[0]?.b64 || '',
-          mimeType: generated.images[0]?.mimeType || 'image/jpeg'
+  describe.skipIf(!RUN_REAL_API || !process.env.VITE_CF_API_TOKEN || !process.env.VITE_CF_ACCOUNT_ID)(
+    'Real API Integration',
+    () => {
+      test('should perform a real Cloudflare text-to-image request', async () => {
+        const realAdapter = new CloudflareImageAdapter()
+        const config: ImageModelConfig = {
+          id: 'real-cloudflare-config',
+          name: 'Real Cloudflare Config',
+          providerId: 'cloudflare',
+          modelId: MODEL_ID,
+          enabled: true,
+          connectionConfig: {
+            apiKey: process.env.VITE_CF_API_TOKEN!,
+            accountId: process.env.VITE_CF_ACCOUNT_ID!,
+          },
+          paramOverrides: {
+            width: 512,
+            height: 512,
+            seed: 42,
+          },
+          provider: realAdapter.getProvider(),
+          model: realAdapter.getModels()[0],
         }
-      }, config)
 
-      expect(generated.images[0]?.b64).toBeTruthy()
-      expect(edited.images).toHaveLength(1)
-      expect(edited.images[0]?.b64).toBeTruthy()
-      expect(edited.images[0]?.b64).not.toBe(generated.images[0]?.b64)
-    }, 300000)
-  })
+        const request: ImageRequest = {
+          prompt: 'A simple orange tabby cat portrait, realistic photo',
+          configId: config.id,
+          count: 1,
+        }
+
+        const result = await realAdapter.generate(request, config)
+
+        expect(result.images).toHaveLength(1)
+        expect(result.images[0]?.b64).toBeTruthy()
+      }, 180000)
+
+      test('should perform a real Cloudflare image edit request', async () => {
+        const realAdapter = new CloudflareImageAdapter()
+        const config: ImageModelConfig = {
+          id: 'real-cloudflare-edit-config',
+          name: 'Real Cloudflare Edit Config',
+          providerId: 'cloudflare',
+          modelId: MODEL_ID,
+          enabled: true,
+          connectionConfig: {
+            apiKey: process.env.VITE_CF_API_TOKEN!,
+            accountId: process.env.VITE_CF_ACCOUNT_ID!,
+          },
+          paramOverrides: {
+            width: 512,
+            height: 512,
+            seed: 42,
+          },
+          provider: realAdapter.getProvider(),
+          model: realAdapter.getModels()[0],
+        }
+
+        const generated = await realAdapter.generate(
+          {
+            prompt: 'A realistic portrait photo of an orange tabby cat',
+            configId: config.id,
+            count: 1,
+          },
+          config,
+        )
+
+        const edited = await realAdapter.generate(
+          {
+            prompt: 'Keep the orange tabby cat unchanged, add a blue knitted hat, realistic photo',
+            configId: config.id,
+            count: 1,
+            inputImage: {
+              b64: generated.images[0]?.b64 || '',
+              mimeType: generated.images[0]?.mimeType || 'image/jpeg',
+            },
+          },
+          config,
+        )
+
+        expect(generated.images[0]?.b64).toBeTruthy()
+        expect(edited.images).toHaveLength(1)
+        expect(edited.images[0]?.b64).toBeTruthy()
+        expect(edited.images[0]?.b64).not.toBe(generated.images[0]?.b64)
+      }, 300000)
+    },
+  )
 })

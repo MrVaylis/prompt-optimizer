@@ -71,9 +71,7 @@ describe('image reference template types', () => {
     expect(templates.all['image-prompt-migration']).toBeDefined()
     expect(templates.all['image-reference-prompt-seed-extraction']).toBeUndefined()
     expect(templates.all['image-prompt-from-reference-seed']).toBeUndefined()
-    expect(
-      templates.byType['image-prompt-composition'].zh['image-prompt-from-reference-image'],
-    ).toBeDefined()
+    expect(templates.byType['image-prompt-composition'].zh['image-prompt-from-reference-image']).toBeDefined()
     expect(templates.byType['image-prompt-migration'].zh['image-prompt-migration']).toBeDefined()
   })
 })

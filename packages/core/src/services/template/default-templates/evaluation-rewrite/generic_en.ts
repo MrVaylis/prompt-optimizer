@@ -1,4 +1,4 @@
-import { createEvaluationRewriteTemplate } from './builders';
+import { createEvaluationRewriteTemplate } from './builders'
 
 export const template = createEvaluationRewriteTemplate(
   {
@@ -10,5 +10,5 @@ export const template = createEvaluationRewriteTemplate(
   },
   {
     subjectLabel: 'workspace prompt',
-  }
-);
+  },
+)

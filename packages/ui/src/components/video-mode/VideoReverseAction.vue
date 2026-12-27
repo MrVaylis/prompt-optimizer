@@ -1,8 +1,10 @@
 <template>
   <ReferenceActionButton
-    :label="t('video.reverse.action')" :description="t('video.reverse.hint')"
+    :label="t('video.reverse.action')"
+    :description="t('video.reverse.hint')"
     :disabled="disabled || !services"
-    data-testid="video-reverse-open" @click="openModal"
+    data-testid="video-reverse-open"
+    @click="openModal"
   >
     <template #icon><Clapperboard /></template>
   </ReferenceActionButton>
@@ -53,10 +55,7 @@
               <NRadioButton value="native" data-testid="video-reverse-native-mode">
                 {{ t('video.reverse.modeNative') }}
               </NRadioButton>
-              <NRadioButton
-                value="frames"
-                data-testid="video-reverse-frames-mode"
-              >
+              <NRadioButton value="frames" data-testid="video-reverse-frames-mode">
                 {{ t('video.reverse.modeFrames') }}
               </NRadioButton>
             </NRadioGroup>
@@ -88,14 +87,7 @@
           @dragleave="onDragLeave"
           @drop="onDrop"
         >
-          <input
-            ref="picker"
-            type="file"
-            accept="video/*"
-            hidden
-            data-testid="video-reverse-file"
-            @change="selectFile"
-          />
+          <input ref="picker" type="file" accept="video/*" hidden data-testid="video-reverse-file" @change="selectFile" />
 
           <button
             v-if="!file"
@@ -134,7 +126,14 @@
                 <NText depth="3" class="video-file-card__stats">{{ fileStats }}</NText>
               </div>
               <div class="video-file-card__actions">
-                <NButton text size="tiny" type="primary" :disabled="busy" data-testid="video-reverse-replace" @click="triggerPicker">
+                <NButton
+                  text
+                  size="tiny"
+                  type="primary"
+                  :disabled="busy"
+                  data-testid="video-reverse-replace"
+                  @click="triggerPicker"
+                >
                   {{ t('video.reverse.replaceFile') }}
                 </NButton>
                 <NButton
@@ -283,7 +282,8 @@ withDefaults(defineProps<{ disabled: boolean; compact?: boolean }>(), { compact:
 
 const services = inject<Ref<AppServices | null>>('services', ref(null))
 const openModels = inject<(tab: 'function') => void>('openModelManager', () =>
-  window.dispatchEvent(new CustomEvent('model-manager:set-tab', { detail: 'function' })))
+  window.dispatchEvent(new CustomEvent('model-manager:set-tab', { detail: 'function' })),
+)
 const models = useFunctionModelManager(services)
 const session = useVideoCreateSession()
 const toast = useToast()
@@ -310,11 +310,9 @@ let revision = 0
 let promptOnOpen = false
 let activeCancel: (() => Promise<void>) | null = null
 
-const source = computed(() => sourceKind.value === 'url' ? url.value.trim() : file.value)
+const source = computed(() => (sourceKind.value === 'url' ? url.value.trim() : file.value))
 const effectiveAnalysisMode = computed<ReverseAnalysisMode>(() => analysisMode.value)
-const activeModelKind = computed<'video' | 'image'>(() =>
-  effectiveAnalysisMode.value === 'frames' ? 'image' : 'video',
-)
+const activeModelKind = computed<'video' | 'image'>(() => (effectiveAnalysisMode.value === 'frames' ? 'image' : 'video'))
 const externalDragOver = computed(() => dragDepth.value > 0 && !busy.value)
 
 const sliderMax = computed(() => {
@@ -323,8 +321,8 @@ const sliderMax = computed(() => {
   return Math.max(MIN_CLIP_SECONDS, Number(duration.toFixed(1)))
 })
 
-const canTrimClip = computed(() =>
-  sourceKind.value === 'file' && durationSeconds.value !== null && durationSeconds.value > MIN_CLIP_SECONDS + 0.5,
+const canTrimClip = computed(
+  () => sourceKind.value === 'file' && durationSeconds.value !== null && durationSeconds.value > MIN_CLIP_SECONDS + 0.5,
 )
 
 const sliderRange = computed<[number, number]>(() => {
@@ -339,18 +337,17 @@ const activeClipRange = computed<VideoClipRange | null>(() => {
 
 const isTrimmed = computed(() => activeClipRange.value !== null)
 
-const isLargeFile = computed(() =>
-  sourceKind.value === 'file'
-  && effectiveAnalysisMode.value === 'native'
-  && !isTrimmed.value
-  && !!file.value
-  && file.value.size > LARGE_VIDEO_WARNING_BYTES,
+const isLargeFile = computed(
+  () =>
+    sourceKind.value === 'file' &&
+    effectiveAnalysisMode.value === 'native' &&
+    !isTrimmed.value &&
+    !!file.value &&
+    file.value.size > LARGE_VIDEO_WARNING_BYTES,
 )
 
 const modeHintText = computed(() =>
-  effectiveAnalysisMode.value === 'frames'
-    ? t('video.reverse.modeFramesHint')
-    : t('video.reverse.modeNativeHint'),
+  effectiveAnalysisMode.value === 'frames' ? t('video.reverse.modeFramesHint') : t('video.reverse.modeNativeHint'),
 )
 
 const busyStatusText = computed(() => {
@@ -489,13 +486,10 @@ const syncAfterModelRefresh = async () => {
   if (!show.value) return
   try {
     await models.refresh()
-  } catch { /* Keep the current selection if refresh fails. */ }
-  if (
-    show.value
-    && !preferredLocalMode.value
-    && !hasVideoModel()
-    && hasImageModel()
-  ) {
+  } catch {
+    /* Keep the current selection if refresh fails. */
+  }
+  if (show.value && !preferredLocalMode.value && !hasVideoModel() && hasImageModel()) {
     analysisMode.value = 'frames'
   }
 }
@@ -556,7 +550,9 @@ function resetClipRange() {
   clipRange.value = [0, sliderMax.value]
   try {
     if (videoRef.value) videoRef.value.currentTime = 0
-  } catch { /* Ignore media seek errors in non-media test environments. */ }
+  } catch {
+    /* Ignore media seek errors in non-media test environments. */
+  }
 }
 
 function onClipRangeUpdate(value: number | number[]) {
@@ -581,7 +577,9 @@ function onClipRangeUpdate(value: number | number[]) {
   const seekTarget = startDelta >= endDelta ? nextStart : nextEnd
   try {
     if (videoRef.value) videoRef.value.currentTime = Math.min(seekTarget, durationSeconds.value)
-  } catch { /* Ignore media seek errors in non-media test environments. */ }
+  } catch {
+    /* Ignore media seek errors in non-media test environments. */
+  }
 }
 
 function hasDraggedFiles(event: DragEvent): boolean {
@@ -666,7 +664,7 @@ function close() {
   pendingResult.value = ''
 }
 
-watch(show, visible => {
+watch(show, (visible) => {
   if (typeof window === 'undefined') return
   if (visible) {
     window.addEventListener('paste', onPaste)
@@ -675,7 +673,7 @@ watch(show, visible => {
   }
 })
 
-watch(sourceKind, async kind => {
+watch(sourceKind, async (kind) => {
   error.value = ''
   dragDepth.value = 0
   if (show.value && kind === 'url') {
@@ -691,7 +689,9 @@ onBeforeUnmount(() => {
   close()
 })
 watch(() => session.state, close, { flush: 'sync' })
-watch(source, () => { error.value = '' })
+watch(source, () => {
+  error.value = ''
+})
 
 function resolveErrorText(cause: unknown): string {
   if (cause instanceof Error && KNOWN_REVERSE_ERROR_KEYS.has(cause.message)) {
@@ -701,7 +701,8 @@ function resolveErrorText(cause: unknown): string {
 }
 
 function resolveImageUnderstandingService(app: AppServices): IImageUnderstandingService {
-  const injected = (app as AppServices & { imageUnderstandingService?: IImageUnderstandingService }).imageUnderstandingService
+  const injected = (app as AppServices & { imageUnderstandingService?: IImageUnderstandingService })
+    .imageUnderstandingService
   if (injected) return injected
   return isRunningInElectron()
     ? new ElectronImageUnderstandingServiceProxy()
@@ -712,9 +713,11 @@ async function apply(prompt: string) {
   session.state.originalPrompt = prompt
   close()
   try {
-    if (!await session.saveSession()) throw new Error(t('video.error.save'))
+    if (!(await session.saveSession())) throw new Error(t('video.error.save'))
     toast.success(t('video.reverse.applied'))
-  } catch (cause) { toast.error(getI18nErrorMessage(cause)) }
+  } catch (cause) {
+    toast.error(getI18nErrorMessage(cause))
+  }
 }
 
 async function generate() {
@@ -754,7 +757,9 @@ async function generate() {
       if (typeof selected === 'string') {
         busyStage.value = 'downloading'
         targetFile = await fetchReferenceVideoFile(selected, {
-          onCancelRegister: cancel => { activeCancel = cancel },
+          onCancelRegister: (cancel) => {
+            activeCancel = cancel
+          },
         })
         activeCancel = null
         if (at !== revision) return
@@ -765,7 +770,9 @@ async function generate() {
       const { frames, effectiveRange } = await extractSampledVideoFrames(targetFile, {
         range: typeof selected === 'string' ? null : clip,
         isCancelled: () => at !== revision,
-        onCancelRegister: cancel => { activeCancel = cancel },
+        onCancelRegister: (cancel) => {
+          activeCancel = cancel
+        },
       })
       activeCancel = null
       if (at !== revision) return
@@ -797,7 +804,9 @@ async function generate() {
           : readOrTrimReferenceVideo(selected, {
               range: clip,
               duration: durationSeconds.value,
-              onCancelRegister: cancel => { activeCancel = cancel },
+              onCancelRegister: (cancel) => {
+                activeCancel = cancel
+              },
             }),
       ])
       activeCancel = null
@@ -890,7 +899,9 @@ async function generate() {
   appearance: none;
   font: inherit;
   text-align: center;
-  transition: border-color var(--ui-duration-fast), background-color var(--ui-duration-fast);
+  transition:
+    border-color var(--ui-duration-fast),
+    background-color var(--ui-duration-fast);
 }
 
 .video-drop-empty:hover:not(:disabled) {

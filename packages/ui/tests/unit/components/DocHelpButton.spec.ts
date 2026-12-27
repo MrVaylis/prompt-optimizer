@@ -21,23 +21,26 @@ describe('site-docs helper', () => {
   })
 
   it('routes bundled docs under the deployment origin, without inventing local docs for Desktop or Extension', () => {
-    expect(resolveDocumentationSite('/docs', 'https://example.test')).toEqual({ baseUrl: 'https://example.test/docs', bundled: true })
+    expect(resolveDocumentationSite('/docs', 'https://example.test')).toEqual({
+      baseUrl: 'https://example.test/docs',
+      bundled: true,
+    })
     expect(getDocLocalePrefix('ru', true)).toBe('/')
     expect(getDocLocalePrefix('zh', true)).toBe('/zh/')
-    expect(resolveDocumentationSite('/docs', 'chrome-extension://example')).toEqual({ baseUrl: 'https://docs.always200.com', bundled: false })
-    expect(resolveDocumentationSite('/docs', 'http://localhost:1234', true)).toEqual({ baseUrl: 'https://docs.always200.com', bundled: false })
+    expect(resolveDocumentationSite('/docs', 'chrome-extension://example')).toEqual({
+      baseUrl: 'https://docs.always200.com',
+      bundled: false,
+    })
+    expect(resolveDocumentationSite('/docs', 'http://localhost:1234', true)).toEqual({
+      baseUrl: 'https://docs.always200.com',
+      bundled: false,
+    })
   })
 
   it('builds locale-aware docs URLs from shared DOCS_BASE_URL', () => {
-    expect(getSiteDocUrl('choose-workspace', 'zh-CN')).toBe(
-      `${DOCS_BASE_URL}/user/choose-workspace/`,
-    )
-    expect(getSiteDocUrl('choose-workspace', 'en-US')).toBe(
-      `${DOCS_BASE_URL}/en/user/choose-workspace/`,
-    )
-    expect(getSiteDocUrl('testing-evaluation', 'zh-TW')).toBe(
-      `${DOCS_BASE_URL}/user/testing-evaluation/`,
-    )
+    expect(getSiteDocUrl('choose-workspace', 'zh-CN')).toBe(`${DOCS_BASE_URL}/user/choose-workspace/`)
+    expect(getSiteDocUrl('choose-workspace', 'en-US')).toBe(`${DOCS_BASE_URL}/en/user/choose-workspace/`)
+    expect(getSiteDocUrl('testing-evaluation', 'zh-TW')).toBe(`${DOCS_BASE_URL}/user/testing-evaluation/`)
   })
 
   it('extracts leading H1, splits <!-- more --> quick-card summary, and rewrites links/admonitions', () => {
@@ -129,10 +132,9 @@ describe('site-docs helper', () => {
         expect(doc.summaryMarkdown.trim().length, `${topic} (${locale}) summary`).toBeGreaterThan(0)
         expect(doc.bodyMarkdown.trim().length, `${topic} (${locale}) body`).toBeGreaterThan(0)
         expect(doc.hasDetails, `${topic} (${locale}) hasDetails`).toBe(true)
-        expect(
-          doc.summaryMarkdown.length,
-          `${topic} (${locale}) summary shorter than body`,
-        ).toBeLessThan(doc.bodyMarkdown.length)
+        expect(doc.summaryMarkdown.length, `${topic} (${locale}) summary shorter than body`).toBeLessThan(
+          doc.bodyMarkdown.length,
+        )
         expect(doc.summaryMarkdown, `${topic} (${locale}) marker leaked`).not.toContain('<!-- more -->')
         expect(doc.bodyMarkdown, `${topic} (${locale}) marker leaked`).not.toContain('<!-- more -->')
         expect(doc.bodyMarkdown, `${topic} (${locale}) leading H1`).not.toMatch(/^#\s+/m)

@@ -19,18 +19,26 @@ export function useImageInputPreparation() {
   const confirmDialog = useConfirmDialog()
 
   const confirmMaterialChange = async (results: readonly ImageCompressionResult[]) => {
-    const details = results.map((result) => t('imageWorkspace.upload.confirmItem', {
-      name: result.file.name,
-      beforeSize: formatImageBytes(result.originalBytes),
-      afterSize: formatImageBytes(result.outputBytes),
-      beforeDimensions: formatImageDimensions(result.originalWidth, result.originalHeight),
-      afterDimensions: formatImageDimensions(result.outputWidth, result.outputHeight),
-    })).join('\n')
+    const details = results
+      .map((result) =>
+        t('imageWorkspace.upload.confirmItem', {
+          name: result.file.name,
+          beforeSize: formatImageBytes(result.originalBytes),
+          afterSize: formatImageBytes(result.outputBytes),
+          beforeDimensions: formatImageDimensions(result.originalWidth, result.originalHeight),
+          afterDimensions: formatImageDimensions(result.outputWidth, result.outputHeight),
+        }),
+      )
+      .join('\n')
 
     return await confirmDialog.warning({
       title: t('imageWorkspace.upload.confirmTitle'),
-      content: () => h('div', { style: 'white-space: pre-line' },
-        `${t('imageWorkspace.upload.confirmDescription', { count: results.length })}\n\n${details}`),
+      content: () =>
+        h(
+          'div',
+          { style: 'white-space: pre-line' },
+          `${t('imageWorkspace.upload.confirmDescription', { count: results.length })}\n\n${details}`,
+        ),
       positiveText: t('imageWorkspace.upload.confirmAction'),
       negativeText: t('common.cancel'),
     })
@@ -44,9 +52,10 @@ export function useImageInputPreparation() {
     if (files.length === 0) return []
 
     try {
-      const results = 'maxTotalBytes' in options
-        ? await prepareImageBatchForBudget(files, confirmMaterialChange, options)
-        : await prepareImageFiles(files, confirmMaterialChange, options)
+      const results =
+        'maxTotalBytes' in options
+          ? await prepareImageBatchForBudget(files, confirmMaterialChange, options)
+          : await prepareImageFiles(files, confirmMaterialChange, options)
       if (!results) return null
 
       const changed = results.filter((result) => result.compressed)
@@ -55,10 +64,12 @@ export function useImageInputPreparation() {
       }
       if (changed.length === 1) {
         const result = changed[0]
-        toast.success(t('imageWorkspace.upload.preparedSuccess', {
-          before: formatImageBytes(result.originalBytes),
-          after: formatImageBytes(result.outputBytes),
-        }))
+        toast.success(
+          t('imageWorkspace.upload.preparedSuccess', {
+            before: formatImageBytes(result.originalBytes),
+            after: formatImageBytes(result.outputBytes),
+          }),
+        )
       } else if (changed.length > 1) {
         toast.success(t('imageWorkspace.upload.preparedBatchSuccess', { count: changed.length }))
       } else {

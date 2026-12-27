@@ -114,7 +114,7 @@ class CapturingEvaluationLLM implements ILLMService {
       responseContent?: string
       responseQueue?: string[]
       streamResponseContent?: string
-    } = {}
+    } = {},
   ) {}
 
   private getDefaultResponseContent(): string {
@@ -164,7 +164,7 @@ class CapturingEvaluationLLM implements ILLMService {
     _messages: Message[],
     _provider: string,
     _tools: ToolDefinition[],
-    callbacks: StreamHandlers
+    callbacks: StreamHandlers,
   ): Promise<void> {
     callbacks.onError(new Error('CapturingEvaluationLLM.sendMessageStreamWithTools is not used in this test'))
   }
@@ -189,12 +189,12 @@ const createService = (
         responseContent?: string
         responseQueue?: string[]
         streamResponseContent?: string
-      }
+      },
 ) => {
   const modelKey = 'test-model'
   const templateManager = new TemplateManager(
     new MemoryStorageProvider(),
-    new StubTemplateLanguageService('zh-CN')
+    new StubTemplateLanguageService('zh-CN'),
   )
   const modelManager = new StubModelManager({
     [modelKey]: {
@@ -219,11 +219,7 @@ const createService = (
       paramOverrides: {},
     },
   })
-  const llm = new CapturingEvaluationLLM(
-    typeof options === 'string'
-      ? { responseContent: options }
-      : options
-  )
+  const llm = new CapturingEvaluationLLM(typeof options === 'string' ? { responseContent: options } : options)
   return {
     llm,
     modelKey,
@@ -417,7 +413,9 @@ describe('Result/compare evaluation evidence behavior', () => {
     expect(promptText).toContain('## 测试用例输入（变量输入')
     expect(promptText).toContain('"content": "风格=中文古典\\n主题=程序员加班"')
     expect(promptText).toContain('### 执行快照证据（JSON）')
-    expect(promptText).toContain('"promptText": "你是一位{{风格}}的诗人。请写一首关于“{{主题}}”的诗，不要解释。"')
+    expect(promptText).toContain(
+      '"promptText": "你是一位{{风格}}的诗人。请写一首关于“{{主题}}”的诗，不要解释。"',
+    )
     expect(promptText).toContain('你是一位{{风格}}的诗人。请写一首关于“{{主题}}”的诗，不要解释。')
     expect(promptText).toContain('"executionInput": null')
     expect(promptText).not.toContain('中文古典的诗人')
@@ -441,10 +439,9 @@ describe('Result/compare evaluation evidence behavior', () => {
             kind: 'conversation',
             label: 'Conversation Snapshot',
             summary: '目标消息已用“【当前执行提示词见下方快照】”标记，实际内容见下方执行提示词。',
-            content: [
-              'system: 【当前执行提示词见下方快照】',
-              'user: 我想做一个给团队用的笔记系统。',
-            ].join('\n'),
+            content: ['system: 【当前执行提示词见下方快照】', 'user: 我想做一个给团队用的笔记系统。'].join(
+              '\n',
+            ),
           },
         },
       ],
@@ -673,10 +670,9 @@ describe('Result/compare evaluation evidence behavior', () => {
             kind: 'conversation',
             label: 'Conversation Snapshot',
             summary: '目标消息已用“【当前执行提示词见下方快照】”标记，实际内容见下方执行提示词。',
-            content: [
-              'system: 【当前执行提示词见下方快照】',
-              'user: 我想做一个给团队用的笔记系统。',
-            ].join('\n'),
+            content: ['system: 【当前执行提示词见下方快照】', 'user: 我想做一个给团队用的笔记系统。'].join(
+              '\n',
+            ),
           },
         },
         {
@@ -686,10 +682,9 @@ describe('Result/compare evaluation evidence behavior', () => {
             kind: 'conversation',
             label: 'Conversation Snapshot',
             summary: '目标消息已用“【当前执行提示词见下方快照】”标记，实际内容见下方执行提示词。',
-            content: [
-              'system: 【当前执行提示词见下方快照】',
-              'user: 我想做一个给团队用的笔记系统。',
-            ].join('\n'),
+            content: ['system: 【当前执行提示词见下方快照】', 'user: 我想做一个给团队用的笔记系统。'].join(
+              '\n',
+            ),
           },
         },
       ],
@@ -843,111 +838,114 @@ describe('Result/compare evaluation evidence behavior', () => {
     expect(promptText).toContain('第一条 improvement 必须先处理它')
   })
 
-  it.each([undefined, 'ru-RU'])('structured compare runs pairwise judges before synthesis for locale %s', async responseLocale => {
-    const { llm, modelKey, service } = createService()
+  it.each([undefined, 'ru-RU'])(
+    'structured compare runs pairwise judges before synthesis for locale %s',
+    async (responseLocale) => {
+      const { llm, modelKey, service } = createService()
 
-    const request: CompareEvaluationRequest = {
-      type: 'compare',
-      responseLocale,
-      evaluationModelKey: modelKey,
-      mode: { functionMode: 'basic', subMode: 'system' },
-      target: {
-        workspacePrompt: '你是一个客服助手。请先判断问题类型，再给出建议回复。',
-      },
-      testCases: [
-        {
-          id: 'tc-structured-1',
-          label: '测试内容',
-          input: {
-            kind: 'text',
+      const request: CompareEvaluationRequest = {
+        type: 'compare',
+        responseLocale,
+        evaluationModelKey: modelKey,
+        mode: { functionMode: 'basic', subMode: 'system' },
+        target: {
+          workspacePrompt: '你是一个客服助手。请先判断问题类型，再给出建议回复。',
+        },
+        testCases: [
+          {
+            id: 'tc-structured-1',
             label: '测试内容',
-            content: '用户说：订单超过一周还没发货，我很着急。',
+            input: {
+              kind: 'text',
+              label: '测试内容',
+              content: '用户说：订单超过一周还没发货，我很着急。',
+            },
           },
+        ],
+        snapshots: [
+          {
+            id: 'snap-a',
+            label: 'A',
+            testCaseId: 'tc-structured-1',
+            promptRef: { kind: 'workspace', label: '工作区' },
+            promptText: '你是一个客服助手。请先判断问题类型，再给出建议回复。',
+            output: '问题类型：物流延迟。建议回复：非常抱歉让您久等了。',
+            modelKey: 'qwen3-32b',
+            versionLabel: '工作区',
+          },
+          {
+            id: 'snap-b',
+            label: 'B',
+            testCaseId: 'tc-structured-1',
+            promptRef: { kind: 'version', version: 3, label: 'v3' },
+            promptText: '你是一个助手。',
+            output: '很抱歉。',
+            modelKey: 'qwen3-32b',
+            versionLabel: 'v3',
+          },
+          {
+            id: 'snap-c',
+            label: 'C',
+            testCaseId: 'tc-structured-1',
+            promptRef: { kind: 'workspace', label: '参考工作区' },
+            promptText: '你是一个客服助手。请先判断问题类型，再给出建议回复。',
+            output: '问题类型：物流延迟。建议回复：抱歉让您久等，我们会立刻核查。',
+            modelKey: 'deepseek-chat',
+            versionLabel: '工作区',
+          },
+        ],
+        compareHints: {
+          mode: 'structured',
+          snapshotRoles: {
+            'snap-a': 'target',
+            'snap-b': 'baseline',
+            'snap-c': 'reference',
+          },
+          hasSharedTestCases: true,
+          hasSamePromptSnapshots: false,
+          hasCrossModelComparison: false,
         },
-      ],
-      snapshots: [
-        {
-          id: 'snap-a',
-          label: 'A',
-          testCaseId: 'tc-structured-1',
-          promptRef: { kind: 'workspace', label: '工作区' },
-          promptText: '你是一个客服助手。请先判断问题类型，再给出建议回复。',
-          output: '问题类型：物流延迟。建议回复：非常抱歉让您久等了。',
-          modelKey: 'qwen3-32b',
-          versionLabel: '工作区',
-        },
-        {
-          id: 'snap-b',
-          label: 'B',
-          testCaseId: 'tc-structured-1',
-          promptRef: { kind: 'version', version: 3, label: 'v3' },
-          promptText: '你是一个助手。',
-          output: '很抱歉。',
-          modelKey: 'qwen3-32b',
-          versionLabel: 'v3',
-        },
-        {
-          id: 'snap-c',
-          label: 'C',
-          testCaseId: 'tc-structured-1',
-          promptRef: { kind: 'workspace', label: '参考工作区' },
-          promptText: '你是一个客服助手。请先判断问题类型，再给出建议回复。',
-          output: '问题类型：物流延迟。建议回复：抱歉让您久等，我们会立刻核查。',
-          modelKey: 'deepseek-chat',
-          versionLabel: '工作区',
-        },
-      ],
-      compareHints: {
-        mode: 'structured',
-        snapshotRoles: {
-          'snap-a': 'target',
-          'snap-b': 'baseline',
-          'snap-c': 'reference',
-        },
-        hasSharedTestCases: true,
-        hasSamePromptSnapshots: false,
-        hasCrossModelComparison: false,
-      },
-    }
+      }
 
-    await service.evaluate(request)
+      await service.evaluate(request)
 
-    expect(llm.sendMessageCalls).toHaveLength(3)
-    for (const messages of llm.sendMessageCalls) {
-      expect(messages[0].content.includes('Язык ответа (ru-RU)')).toBe(responseLocale === 'ru-RU')
-    }
+      expect(llm.sendMessageCalls).toHaveLength(3)
+      for (const messages of llm.sendMessageCalls) {
+        expect(messages[0].content.includes('Язык ответа (ru-RU)')).toBe(responseLocale === 'ru-RU')
+      }
 
-    const firstJudgePrompt = llm.sendMessageCalls[0].map((message) => message.content).join('\n\n')
-    expect(firstJudgePrompt).toContain('# Role: 结构化对比成对判断专家')
-    expect(firstJudgePrompt).toContain('Pair Judge Evidence Payload (JSON):')
-    expect(firstJudgePrompt).toContain('"pairKey": "target-vs-baseline"')
-    expect(firstJudgePrompt).toContain('"snapshotId": "snap-a"')
-    expect(firstJudgePrompt).toContain('"role": "target"')
-    expect(firstJudgePrompt).toContain('"snapshotId": "snap-b"')
-    expect(firstJudgePrompt).toContain('"role": "baseline"')
-    expect(firstJudgePrompt).toContain('"snapshotId": "snap-c"')
-    expect(firstJudgePrompt).toContain('"role": "reference"')
-    expect(firstJudgePrompt).toContain('## 当前 Pair 专项判断')
-    expect(firstJudgePrompt).toContain('这一组决定当前 target 是否真的值得替换上一版本')
-    expect(firstJudgePrompt).toContain('不能判成 left-better')
+      const firstJudgePrompt = llm.sendMessageCalls[0].map((message) => message.content).join('\n\n')
+      expect(firstJudgePrompt).toContain('# Role: 结构化对比成对判断专家')
+      expect(firstJudgePrompt).toContain('Pair Judge Evidence Payload (JSON):')
+      expect(firstJudgePrompt).toContain('"pairKey": "target-vs-baseline"')
+      expect(firstJudgePrompt).toContain('"snapshotId": "snap-a"')
+      expect(firstJudgePrompt).toContain('"role": "target"')
+      expect(firstJudgePrompt).toContain('"snapshotId": "snap-b"')
+      expect(firstJudgePrompt).toContain('"role": "baseline"')
+      expect(firstJudgePrompt).toContain('"snapshotId": "snap-c"')
+      expect(firstJudgePrompt).toContain('"role": "reference"')
+      expect(firstJudgePrompt).toContain('## 当前 Pair 专项判断')
+      expect(firstJudgePrompt).toContain('这一组决定当前 target 是否真的值得替换上一版本')
+      expect(firstJudgePrompt).toContain('不能判成 left-better')
 
-    const secondJudgePrompt = llm.sendMessageCalls[1].map((message) => message.content).join('\n\n')
-    expect(secondJudgePrompt).toContain('"pairKey": "target-vs-reference"')
-    expect(secondJudgePrompt).toContain('"role": "reference"')
-    expect(secondJudgePrompt).toContain('要区分“可迁移的提示词结构优势”和“纯模型能力上限”造成的差异')
+      const secondJudgePrompt = llm.sendMessageCalls[1].map((message) => message.content).join('\n\n')
+      expect(secondJudgePrompt).toContain('"pairKey": "target-vs-reference"')
+      expect(secondJudgePrompt).toContain('"role": "reference"')
+      expect(secondJudgePrompt).toContain('要区分“可迁移的提示词结构优势”和“纯模型能力上限”造成的差异')
 
-    const synthesisPrompt = llm.sendMessageCalls[2].map((message) => message.content).join('\n\n')
-    expect(synthesisPrompt).toContain('# Role: 结构化系统提示词对比综合专家')
-    expect(synthesisPrompt).toContain('Synthesis Payload (JSON):')
-    expect(synthesisPrompt).toContain('"priorityOrder": [')
-    expect(synthesisPrompt).toContain('"targetBaseline"')
-    expect(synthesisPrompt).toContain('"targetReference"')
-    expect(synthesisPrompt).toContain('"conflictSignals": []')
-    expect(synthesisPrompt).toContain('"judgeResults": [')
-    expect(synthesisPrompt).toContain('target-vs-baseline')
-    expect(synthesisPrompt).toContain('target-vs-reference')
-    expect(synthesisPrompt).toContain('compareStopSignals 必须保守且有证据支撑')
-  })
+      const synthesisPrompt = llm.sendMessageCalls[2].map((message) => message.content).join('\n\n')
+      expect(synthesisPrompt).toContain('# Role: 结构化系统提示词对比综合专家')
+      expect(synthesisPrompt).toContain('Synthesis Payload (JSON):')
+      expect(synthesisPrompt).toContain('"priorityOrder": [')
+      expect(synthesisPrompt).toContain('"targetBaseline"')
+      expect(synthesisPrompt).toContain('"targetReference"')
+      expect(synthesisPrompt).toContain('"conflictSignals": []')
+      expect(synthesisPrompt).toContain('"judgeResults": [')
+      expect(synthesisPrompt).toContain('target-vs-baseline')
+      expect(synthesisPrompt).toContain('target-vs-reference')
+      expect(synthesisPrompt).toContain('compareStopSignals 必须保守且有证据支撑')
+    },
+  )
 
   it('structured compare anchors pair identity to the judge plan even when the model echoes the wrong pair key', async () => {
     const { modelKey, service } = createService({
@@ -979,9 +977,7 @@ describe('Result/compare evaluation evidence behavior', () => {
         JSON.stringify({
           score: {
             overall: 86,
-            dimensions: [
-              { key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 86 },
-            ],
+            dimensions: [{ key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 86 }],
           },
           improvements: ['keep refining the service boundary'],
           summary: 'target improved while still trailing the reference slightly',
@@ -1066,13 +1062,13 @@ describe('Result/compare evaluation evidence behavior', () => {
       expect.objectContaining({
         pairKey: 'target-vs-baseline',
         pairType: 'targetBaseline',
-      })
+      }),
     )
     expect(result.metadata?.compareInsights?.referenceGapSummary).toEqual(
       expect.objectContaining({
         pairKey: 'target-vs-reference',
         pairType: 'targetReference',
-      })
+      }),
     )
   })
 
@@ -1107,9 +1103,7 @@ describe('Result/compare evaluation evidence behavior', () => {
         JSON.stringify({
           score: {
             overall: 87,
-            dimensions: [
-              { key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 87 },
-            ],
+            dimensions: [{ key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 87 }],
           },
           improvements: ['clarify the service boundary'],
           summary: 'target improved but still has a minor reference gap',
@@ -1182,7 +1176,7 @@ describe('Result/compare evaluation evidence behavior', () => {
         analysis: 'real baseline judgement',
         confidence: 'high',
         pairSignal: 'improved',
-      })
+      }),
     )
   })
 
@@ -1202,9 +1196,7 @@ describe('Result/compare evaluation evidence behavior', () => {
         JSON.stringify({
           score: {
             overall: 42,
-            dimensions: [
-              { key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 42 },
-            ],
+            dimensions: [{ key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 42 }],
           },
           improvements: ['restore the original output contract'],
           summary: 'target regressed because it drifted from the required structure',
@@ -1275,31 +1267,31 @@ describe('Result/compare evaluation evidence behavior', () => {
         pairType: 'targetBaseline',
         pairSignal: 'regressed',
         verdict: 'right-better',
-      })
+      }),
     )
   })
 
   it('compare evaluation normalizes compare stop signals and preserves request-side compare metadata', async () => {
-    const { modelKey, service } = createService(JSON.stringify({
-      score: {
-        overall: 84,
-        dimensions: [
-          { key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 84 },
-        ],
-      },
-      improvements: ['improve target clarity'],
-      summary: 'target improved but still trails the reference',
-      metadata: {
-        compareStopSignals: {
-          targetVsBaseline: 'improved',
-          targetVsReferenceGap: 'minor',
-          improvementHeadroom: 'low',
-          overfitRisk: 'low',
-          stopRecommendation: 'continue',
-          stopReasons: ['reference gap still exists'],
+    const { modelKey, service } = createService(
+      JSON.stringify({
+        score: {
+          overall: 84,
+          dimensions: [{ key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 84 }],
         },
-      },
-    }))
+        improvements: ['improve target clarity'],
+        summary: 'target improved but still trails the reference',
+        metadata: {
+          compareStopSignals: {
+            targetVsBaseline: 'improved',
+            targetVsReferenceGap: 'minor',
+            improvementHeadroom: 'low',
+            overfitRisk: 'low',
+            stopRecommendation: 'continue',
+            stopReasons: ['reference gap still exists'],
+          },
+        },
+      }),
+    )
 
     const result = await service.evaluate({
       type: 'compare',
@@ -1381,9 +1373,7 @@ describe('Result/compare evaluation evidence behavior', () => {
         analysis: JSON.stringify({
           score: {
             overall: 84,
-            dimensions: [
-              { key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 84 },
-            ],
+            dimensions: [{ key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 84 }],
           },
           improvements: ['improve target clarity'],
           summary: 'target improved but still trails the reference',
@@ -1415,9 +1405,7 @@ describe('Result/compare evaluation evidence behavior', () => {
           analysis: JSON.stringify({
             score: {
               overall: 84,
-              dimensions: [
-                { key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 84 },
-              ],
+              dimensions: [{ key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 84 }],
             },
             improvements: ['improve target clarity'],
             summary: 'target improved but still trails the reference',
@@ -1444,9 +1432,7 @@ describe('Result/compare evaluation evidence behavior', () => {
         analysis: JSON.stringify({
           score: {
             overall: 84,
-            dimensions: [
-              { key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 84 },
-            ],
+            dimensions: [{ key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 84 }],
           },
           improvements: ['improve target clarity'],
           summary: 'target improved but still trails the reference',
@@ -1495,9 +1481,7 @@ describe('Result/compare evaluation evidence behavior', () => {
         JSON.stringify({
           score: {
             overall: 86,
-            dimensions: [
-              { key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 86 },
-            ],
+            dimensions: [{ key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 86 }],
           },
           improvements: ['clarify the service boundary in the target prompt'],
           summary: 'target improved and only trails the reference slightly',
@@ -1603,9 +1587,7 @@ describe('Result/compare evaluation evidence behavior', () => {
         JSON.stringify({
           score: {
             overall: 86,
-            dimensions: [
-              { key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 86 },
-            ],
+            dimensions: [{ key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 86 }],
           },
           improvements: ['clarify the service boundary in the target prompt'],
           summary: 'target improved and only trails the reference slightly',
@@ -1712,9 +1694,7 @@ describe('Result/compare evaluation evidence behavior', () => {
         JSON.stringify({
           score: {
             overall: 72,
-            dimensions: [
-              { key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 72 },
-            ],
+            dimensions: [{ key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 72 }],
           },
           improvements: ['make the prompt more explicit'],
           summary: 'target may still have room to improve',
@@ -1807,16 +1787,16 @@ describe('Result/compare evaluation evidence behavior', () => {
   })
 
   it('falls back to generic compare when structured hints do not produce a usable judge plan', async () => {
-    const { llm, modelKey, service } = createService(JSON.stringify({
-      score: {
-        overall: 81,
-        dimensions: [
-          { key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 81 },
-        ],
-      },
-      improvements: ['keep comparing before making a rewrite decision'],
-      summary: 'generic compare fallback',
-    }))
+    const { llm, modelKey, service } = createService(
+      JSON.stringify({
+        score: {
+          overall: 81,
+          dimensions: [{ key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 81 }],
+        },
+        improvements: ['keep comparing before making a rewrite decision'],
+        summary: 'generic compare fallback',
+      }),
+    )
 
     const result = await service.evaluate({
       type: 'compare',
@@ -1871,16 +1851,16 @@ describe('Result/compare evaluation evidence behavior', () => {
   })
 
   it('falls back to generic compare when singleton structured roles conflict', async () => {
-    const { llm, modelKey, service } = createService(JSON.stringify({
-      score: {
-        overall: 78,
-        dimensions: [
-          { key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 78 },
-        ],
-      },
-      improvements: ['resolve the role setup before trusting structured compare'],
-      summary: 'generic compare fallback because structured roles conflict',
-    }))
+    const { llm, modelKey, service } = createService(
+      JSON.stringify({
+        score: {
+          overall: 78,
+          dimensions: [{ key: 'goalAchievementRobustness', label: '目标达成稳定性', score: 78 }],
+        },
+        improvements: ['resolve the role setup before trusting structured compare'],
+        summary: 'generic compare fallback because structured roles conflict',
+      }),
+    )
 
     const result = await service.evaluate({
       type: 'compare',
@@ -2070,7 +2050,7 @@ describe('Result/compare evaluation evidence behavior', () => {
         onError: (error) => {
           throw error
         },
-      }
+      },
     )
 
     expect(llm.sendMessageCalls).toHaveLength(2)
@@ -2175,16 +2155,9 @@ describe('Result/compare evaluation evidence behavior', () => {
         'target follows the requested structure more closely',
         'reference keeps a clearer service boundary',
       ],
-      learnableSignals: [
-        'keep the explicit task decomposition',
-        'clarify service boundary wording',
-      ],
-      overfitWarnings: [
-        'do not add sample-specific logistics rules',
-      ],
-      conflictSignals: [
-        'sampleOverfitRiskVisible',
-      ],
+      learnableSignals: ['keep the explicit task decomposition', 'clarify service boundary wording'],
+      overfitWarnings: ['do not add sample-specific logistics rules'],
+      conflictSignals: ['sampleOverfitRiskVisible'],
     })
   })
 })

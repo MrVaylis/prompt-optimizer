@@ -1,4 +1,9 @@
-import type { ImageUnderstandingRequest, LLMResponse, ITextAdapterRegistry, StreamHandlers } from '../llm/types'
+import type {
+  ImageUnderstandingRequest,
+  LLMResponse,
+  ITextAdapterRegistry,
+  StreamHandlers,
+} from '../llm/types'
 import type { TextModelConfig } from '../model/types'
 import type { ImageInputCompatibilityOptions } from '../image/types'
 

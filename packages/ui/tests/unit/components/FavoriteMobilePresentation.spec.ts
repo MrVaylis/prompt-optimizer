@@ -15,12 +15,14 @@ vi.mock('../../../src/composables/ui/useConfirmDialog', () => ({
   useConfirmDialog: () => ({ warning: confirmDiscard }),
 }))
 vi.mock('vue-i18n', async (importOriginal) => ({
-  ...await importOriginal<typeof import('vue-i18n')>(),
+  ...(await importOriginal<typeof import('vue-i18n')>()),
   useI18n: () => ({ t: (key: string) => key }),
 }))
 
 const modalStub = {
-  name: 'NModal', props: ['show'], emits: ['update:show'],
+  name: 'NModal',
+  props: ['show'],
+  emits: ['update:show'],
   template: '<div v-if="show"><slot /></div>',
 }
 const formStub = defineComponent({
@@ -41,13 +43,22 @@ beforeEach(() => {
 describe('favorite mobile presentation boundaries', () => {
   it('keeps the same editor subtree when folding and changing presentation', async () => {
     let mounts = 0
-    const draft = defineComponent({ setup() { mounts++; return () => h('input', { value: 'initial' }) } })
+    const draft = defineComponent({
+      setup() {
+        mounts++
+        return () => h('input', { value: 'initial' })
+      },
+    })
     const wrapper = mount(FavoriteSurfaceSection, {
-      props: { title: 'Images', collapsible: true }, slots: { default: () => h(draft) },
-      global: { stubs: {
-        NCard: { template: '<section><header><slot name="header-extra" /></header><slot /></section>' },
-        NButton: { template: '<button><slot /></button>' }, NIcon: true,
-      } },
+      props: { title: 'Images', collapsible: true },
+      slots: { default: () => h(draft) },
+      global: {
+        stubs: {
+          NCard: { template: '<section><header><slot name="header-extra" /></header><slot /></section>' },
+          NButton: { template: '<button><slot /></button>' },
+          NIcon: true,
+        },
+      },
     })
     const input = wrapper.get('input')
     await wrapper.get('button').trigger('click')
@@ -66,8 +77,13 @@ describe('favorite mobile presentation boundaries', () => {
     confirmDiscard.mockResolvedValue(false)
     const wrapper = mount(FavoriteAssetPanelDialog, {
       props: { show: true, mode: 'edit' },
-      global: { stubs: { NModal: modalStub, FavoriteEditorForm: formStub,
-        FavoritePanelShell: { template: '<div><slot /></div>' } } },
+      global: {
+        stubs: {
+          NModal: modalStub,
+          FavoriteEditorForm: formStub,
+          FavoritePanelShell: { template: '<div><slot /></div>' },
+        },
+      },
     })
     const modal = wrapper.findComponent({ name: 'NModal' })
     const draftNode = wrapper.get('[data-testid="draft"]').element
@@ -92,8 +108,13 @@ describe('favorite mobile presentation boundaries', () => {
     confirmDiscard.mockResolvedValue(true)
     const wrapper = mount(FavoriteAssetPanelDialog, {
       props: { show: true, mode: 'create' },
-      global: { stubs: { NModal: modalStub, FavoriteEditorForm: formStub,
-        FavoritePanelShell: { template: '<div><slot /></div>' } } },
+      global: {
+        stubs: {
+          NModal: modalStub,
+          FavoriteEditorForm: formStub,
+          FavoritePanelShell: { template: '<div><slot /></div>' },
+        },
+      },
     })
     wrapper.findComponent({ name: 'NModal' }).vm.$emit('update:show', false)
     await flushPromises()

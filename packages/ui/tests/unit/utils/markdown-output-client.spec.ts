@@ -6,7 +6,10 @@ import { installMarkdownWorker } from '../support/markdown-worker'
 if (!URL.createObjectURL) URL.createObjectURL = () => 'blob:unit-test'
 if (!URL.revokeObjectURL) URL.revokeObjectURL = () => {}
 
-afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
 describe('bounded Markdown renderer', () => {
   it('transports large HTML separately while bounding Markdown, frame count and total input', () => {
@@ -20,11 +23,17 @@ describe('bounded Markdown renderer', () => {
     }
     expect(prepareMarkdownOutput('x'.repeat(70000), true).kind).toBe('source')
     expect(prepareMarkdownOutput('x'.repeat(1024 * 1024 + 1), true).kind).toBe('source')
-    expect(prepareMarkdownOutput('```html\n<button>0</button>\n```\n\n'.repeat(9), true)).toEqual({ kind: 'source', reason: 'previews' })
+    expect(prepareMarkdownOutput('```html\n<button>0</button>\n```\n\n'.repeat(9), true)).toEqual({
+      kind: 'source',
+      reason: 'previews',
+    })
   })
 
   it('keeps raw HTML blocks in place and escapes executable inline attributes and unfinished fences', () => {
-    const result = prepareMarkdownOutput('# Before\n\n<div><button>0</button></div>\n\nAfter <b>bold</b> <span style="position:fixed">text</span>.', true)
+    const result = prepareMarkdownOutput(
+      '# Before\n\n<div><button>0</button></div>\n\nAfter <b>bold</b> <span style="position:fixed">text</span>.',
+      true,
+    )
     expect(result.kind).toBe('html')
     if (result.kind === 'html') {
       expect(result.previews).toHaveLength(1)
@@ -38,7 +47,8 @@ describe('bounded Markdown renderer', () => {
   })
 
   it('preserves full HTML documents with head styles, blank lines and literal replacement characters', () => {
-    const html = '<!doctype html><html>\n<head><style>body{color:red}</style></head>\n\n<body>$& $`<script>const x="<b>";</script></body></html>'
+    const html =
+      '<!doctype html><html>\n<head><style>body{color:red}</style></head>\n\n<body>$& $`<script>const x="<b>";</script></body></html>'
     const result = prepareMarkdownOutput(html, true)
     expect(result.kind === 'html' && result.previews?.[0]?.html).toBe(html)
   })
@@ -55,14 +65,16 @@ describe('bounded Markdown renderer', () => {
       clients[0]!.release()
       clients[3]!.request(content, results[3]!, undefined, true)
       expect(results[3]!.mock.lastCall?.[0].previews).toHaveLength(8)
-    } finally { clients.forEach(client => client.dispose()) }
+    } finally {
+      clients.forEach((client) => client.dispose())
+    }
   })
   it('bounds diff computation and preserves complete small comparisons', () => {
     const output = prepareDiffOutput('same old', 'same new')
     expect(output.kind).toBe('diff')
     if (output.kind === 'diff') {
-      expect(output.result.fragments.map(fragment => fragment.text).join('')).toContain('old')
-      expect(output.result.fragments.map(fragment => fragment.text).join('')).toContain('new')
+      expect(output.result.fragments.map((fragment) => fragment.text).join('')).toContain('old')
+      expect(output.result.fragments.map((fragment) => fragment.text).join('')).toContain('new')
       expect(output.result.summary).toMatchObject({ additions: 3, deletions: 3 })
     }
     expect(prepareDiffOutput('a'.repeat(65536), 'b').kind).toBe('source')
@@ -75,24 +87,39 @@ describe('bounded Markdown renderer', () => {
   it('terminates an unresponsive worker and retains a source fallback', () => {
     vi.useFakeTimers()
     const terminate = vi.fn()
-    vi.stubGlobal('Worker', class {
-      onmessage?: (event: { data: { ready: boolean } }) => void
-      postMessage(job: { type?: string }) { if (job.type === 'init') this.onmessage?.({ data: { ready: true } }) }
-      terminate = terminate
-    })
-    const client = createMarkdownOutputClient(), done = vi.fn()
+    vi.stubGlobal(
+      'Worker',
+      class {
+        onmessage?: (event: { data: { ready: boolean } }) => void
+        postMessage(job: { type?: string }) {
+          if (job.type === 'init') this.onmessage?.({ data: { ready: true } })
+        }
+        terminate = terminate
+      },
+    )
+    const client = createMarkdownOutputClient(),
+      done = vi.fn()
     try {
       client.request('original source', done)
       vi.advanceTimersByTime(1500)
       expect(done).toHaveBeenCalledWith({ kind: 'source', reason: 'deadline' })
       expect(terminate).toHaveBeenCalledTimes(1)
-    } finally { client.dispose() }
+    } finally {
+      client.dispose()
+    }
   })
   it('bounds bootstrap separately from parsing on slow devices', () => {
     vi.useFakeTimers()
     const terminate = vi.fn()
-    vi.stubGlobal('Worker', class { postMessage() {} terminate = terminate })
-    const client = createMarkdownOutputClient(), done = vi.fn()
+    vi.stubGlobal(
+      'Worker',
+      class {
+        postMessage() {}
+        terminate = terminate
+      },
+    )
+    const client = createMarkdownOutputClient(),
+      done = vi.fn()
     try {
       client.request('source', done)
       vi.advanceTimersByTime(1500)
@@ -100,17 +127,27 @@ describe('bounded Markdown renderer', () => {
       vi.advanceTimersByTime(3500)
       expect(done).toHaveBeenCalledWith({ kind: 'source', reason: 'startup' })
       expect(terminate).toHaveBeenCalledTimes(1)
-    } finally { client.dispose() }
+    } finally {
+      client.dispose()
+    }
   })
   it('ignores a late bootstrap message from a cancelled worker', () => {
-    const instances: Array<{ onmessage?: (event: unknown) => void; postMessage: ReturnType<typeof vi.fn> }> = []
-    vi.stubGlobal('Worker', class {
-      onmessage?: (event: unknown) => void
-      postMessage = vi.fn()
-      terminate() {}
-      constructor() { instances.push(this) }
-    })
-    const client = createMarkdownOutputClient(), oldDone = vi.fn(), done = vi.fn()
+    const instances: Array<{ onmessage?: (event: unknown) => void; postMessage: ReturnType<typeof vi.fn> }> =
+      []
+    vi.stubGlobal(
+      'Worker',
+      class {
+        onmessage?: (event: unknown) => void
+        postMessage = vi.fn()
+        terminate() {}
+        constructor() {
+          instances.push(this)
+        }
+      },
+    )
+    const client = createMarkdownOutputClient(),
+      oldDone = vi.fn(),
+      done = vi.fn()
     try {
       client.request('old', oldDone)
       client.request('new', done)
@@ -119,27 +156,40 @@ describe('bounded Markdown renderer', () => {
       instances[1]!.onmessage?.({ data: { ready: true } })
       const sent = instances[1]!.postMessage.mock.lastCall![0]
       expect(sent.content).toBe('new')
-      instances[1]!.onmessage?.({ data: { id: sent.id, output: { kind: 'html', html: '<p>new</p>', nodes: 2 } } })
+      instances[1]!.onmessage?.({
+        data: { id: sent.id, output: { kind: 'html', html: '<p>new</p>', nodes: 2 } },
+      })
       expect(oldDone).not.toHaveBeenCalled()
       expect(done).toHaveBeenCalledTimes(1)
-    } finally { client.dispose() }
+    } finally {
+      client.dispose()
+    }
   })
   it('bounds pending work, cancels obsolete jobs, and does not publish to disposed views', () => {
     const workers: Array<{ onmessage?: (event: unknown) => void; postMessage: ReturnType<typeof vi.fn> }> = []
-    vi.stubGlobal('Worker', class {
-      onmessage?: (event: unknown) => void
-      postMessage = vi.fn((job: { type?: string }) => { if (job.type === 'init') this.onmessage?.({ data: { ready: true } }) })
-      terminate() {}
-      constructor() { workers.push(this) }
-    })
+    vi.stubGlobal(
+      'Worker',
+      class {
+        onmessage?: (event: unknown) => void
+        postMessage = vi.fn((job: { type?: string }) => {
+          if (job.type === 'init') this.onmessage?.({ data: { ready: true } })
+        })
+        terminate() {}
+        constructor() {
+          workers.push(this)
+        }
+      },
+    )
     const clients = Array.from({ length: 12 }, createMarkdownOutputClient)
     const results = clients.map(() => vi.fn())
     try {
       clients.forEach((client, index) => client.request('job', results[index]!))
-      expect(results.filter(result => result.mock.calls.length)).toHaveLength(3)
+      expect(results.filter((result) => result.mock.calls.length)).toHaveLength(3)
       clients[0]!.dispose()
       expect(workers[1]?.postMessage.mock.calls.some(([job]) => job.content === 'job')).toBe(true)
       expect(results[0]).not.toHaveBeenCalled()
-    } finally { clients.forEach(client => client.dispose()) }
+    } finally {
+      clients.forEach((client) => client.dispose())
+    }
   })
 })

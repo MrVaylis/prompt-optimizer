@@ -1,19 +1,46 @@
 import { shallowRef } from 'vue'
 import type {
-  EvaluationRequest, EvaluationStreamHandlers, IEvaluationService,
-  IPromptService, LLMResponse, StreamHandlers,
+  EvaluationRequest,
+  EvaluationStreamHandlers,
+  IEvaluationService,
+  IPromptService,
+  LLMResponse,
+  StreamHandlers,
 } from '@prompt-optimizer/core'
 
 export type ApiActivityMethod =
-  | 'optimizePrompt' | 'optimizePromptStream' | 'optimizeMessage' | 'optimizeMessageStream'
-  | 'iteratePrompt' | 'iteratePromptStream' | 'evaluate' | 'evaluateStream'
-export type ApiActivityOperation = 'optimization' | 'messageOptimization' | 'iteration'
-  | 'analysis' | 'iterationAnalysis' | 'resultAnalysis' | 'compareAnalysis'
+  | 'optimizePrompt'
+  | 'optimizePromptStream'
+  | 'optimizeMessage'
+  | 'optimizeMessageStream'
+  | 'iteratePrompt'
+  | 'iteratePromptStream'
+  | 'evaluate'
+  | 'evaluateStream'
+export type ApiActivityOperation =
+  | 'optimization'
+  | 'messageOptimization'
+  | 'iteration'
+  | 'analysis'
+  | 'iterationAnalysis'
+  | 'resultAnalysis'
+  | 'compareAnalysis'
 export type ApiActivityTerminal = 'succeeded' | 'failed' | 'cancelled' | 'unconfirmed'
-export type ApiActivityPhase = 'started' | 'serviceDispatch' | 'providerDispatch' | 'progress' | ApiActivityTerminal
+export type ApiActivityPhase =
+  | 'started'
+  | 'serviceDispatch'
+  | 'providerDispatch'
+  | 'progress'
+  | ApiActivityTerminal
 export type ApiActivityErrorKind =
-  | 'configuration' | 'authentication' | 'rateLimit' | 'connection' | 'timeout'
-  | 'provider' | 'invalidResponse' | 'unknown'
+  | 'configuration'
+  | 'authentication'
+  | 'rateLimit'
+  | 'connection'
+  | 'timeout'
+  | 'provider'
+  | 'invalidResponse'
+  | 'unknown'
 
 export interface ApiActivityFailure {
   kind: ApiActivityErrorKind
@@ -46,7 +73,7 @@ export interface ApiActivityJournal {
 
 interface ActivityHandle {
   mark(phase: 'serviceDispatch' | 'providerDispatch' | 'progress'): void
-  tier(value:string):void
+  tier(value: string): void
   finish(terminal: ApiActivityTerminal, failure?: ApiActivityFailure): void
 }
 
@@ -54,18 +81,26 @@ interface ActivityHandle {
 // Active runs remain visible, including simultaneous comparisons/auto-mode calls.
 const MAX_COMPLETED = 16
 const operationByMethod: Record<ApiActivityMethod, ApiActivityOperation> = {
-  optimizePrompt: 'optimization', optimizePromptStream: 'optimization',
-  optimizeMessage: 'messageOptimization', optimizeMessageStream: 'messageOptimization',
-  iteratePrompt: 'iteration', iteratePromptStream: 'iteration',
-  evaluate: 'analysis', evaluateStream: 'analysis',
+  optimizePrompt: 'optimization',
+  optimizePromptStream: 'optimization',
+  optimizeMessage: 'messageOptimization',
+  optimizeMessageStream: 'messageOptimization',
+  iteratePrompt: 'iteration',
+  iteratePromptStream: 'iteration',
+  evaluate: 'analysis',
+  evaluateStream: 'analysis',
 }
 
 function evaluationOperation(request: EvaluationRequest): ApiActivityOperation {
   switch (request.type) {
-    case 'prompt-iterate': return 'iterationAnalysis'
-    case 'result': return 'resultAnalysis'
-    case 'compare': return 'compareAnalysis'
-    default: return 'analysis'
+    case 'prompt-iterate':
+      return 'iterationAnalysis'
+    case 'result':
+      return 'resultAnalysis'
+    case 'compare':
+      return 'compareAnalysis'
+    default:
+      return 'analysis'
   }
 }
 
@@ -79,20 +114,42 @@ function classifyError(error: unknown): ApiActivityFailure {
       const status = (current as Error & { status?: unknown }).status
       if (typeof status === 'number' && Number.isInteger(status) && status >= 400 && status <= 599) {
         return {
-          kind: status === 401 || status === 403 ? 'authentication' :
-            status === 429 ? 'rateLimit' : status === 408 || status === 504 ? 'timeout' : 'provider',
+          kind:
+            status === 401 || status === 403
+              ? 'authentication'
+              : status === 429
+                ? 'rateLimit'
+                : status === 408 || status === 504
+                  ? 'timeout'
+                  : 'provider',
           httpStatus: status,
         }
       }
       switch (current.name) {
-        case 'RequestConfigError': case 'ModelConfigError': case 'ValidationError':
-        case 'EvaluationValidationError': case 'EvaluationModelError': case 'EvaluationTemplateError':
-        case 'InitializationError': case 'ServiceDependencyError':
-          kind = 'configuration'; break
-        case 'EvaluationParseError': kind = 'invalidResponse'; break
-        case 'TimeoutError': case 'APIConnectionTimeoutError': kind = 'timeout'; break
-        case 'APIConnectionError': case 'NetworkError': kind = 'connection'; break
-        case 'APIError': if (kind === 'unknown') kind = 'provider'; break
+        case 'RequestConfigError':
+        case 'ModelConfigError':
+        case 'ValidationError':
+        case 'EvaluationValidationError':
+        case 'EvaluationModelError':
+        case 'EvaluationTemplateError':
+        case 'InitializationError':
+        case 'ServiceDependencyError':
+          kind = 'configuration'
+          break
+        case 'EvaluationParseError':
+          kind = 'invalidResponse'
+          break
+        case 'TimeoutError':
+        case 'APIConnectionTimeoutError':
+          kind = 'timeout'
+          break
+        case 'APIConnectionError':
+        case 'NetworkError':
+          kind = 'connection'
+          break
+        case 'APIError':
+          if (kind === 'unknown') kind = 'provider'
+          break
       }
       current = current.cause
     }
@@ -120,7 +177,7 @@ export function createApiActivityJournal() {
   let nextId = 0
   const trimCompleted = (entries: readonly ApiActivityRun[]) => {
     let count = 0
-    return entries.filter(run => !run.terminal || ++count <= MAX_COMPLETED)
+    return entries.filter((run) => !run.terminal || ++count <= MAX_COMPLETED)
   }
 
   function start(method: ApiActivityMethod, operation = operationByMethod[method]): ActivityHandle {
@@ -128,18 +185,25 @@ export function createApiActivityJournal() {
     const startTime = performance.now()
     const elapsed = () => Math.max(0, Math.round(performance.now() - startTime))
     runs.value = trimCompleted([
-      { id, method, operation, startedAt: Date.now(), providerDispatchCount: 0,
-        events: [{ phase: 'started', elapsedMs: 0 }] },
+      {
+        id,
+        method,
+        operation,
+        startedAt: Date.now(),
+        providerDispatchCount: 0,
+        events: [{ phase: 'started', elapsedMs: 0 }],
+      },
       ...runs.value,
     ])
     const update = (transform: (run: ApiActivityRun) => ApiActivityRun) => {
-      runs.value = trimCompleted(runs.value.map(run =>
-        run.id === id && !run.terminal ? transform(run) : run))
+      runs.value = trimCompleted(
+        runs.value.map((run) => (run.id === id && !run.terminal ? transform(run) : run)),
+      )
     }
     return {
       mark(phase) {
-        update(run => {
-          const seen = run.events.some(event => event.phase === phase)
+        update((run) => {
+          const seen = run.events.some((event) => event.phase === phase)
           if (seen && phase !== 'providerDispatch') return run
           return {
             ...run,
@@ -149,10 +213,11 @@ export function createApiActivityJournal() {
         })
       },
       tier(value) {
-        if (['priority','fast','default','auto','scale','flex'].includes(value)) update(run => ({...run,serviceTier:value}))
+        if (['priority', 'fast', 'default', 'auto', 'scale', 'flex'].includes(value))
+          update((run) => ({ ...run, serviceTier: value }))
       },
       finish(terminal, failure) {
-        update(run => ({
+        update((run) => ({
           ...run,
           terminal,
           ...(terminal === 'failed' && failure ? { failure } : {}),
@@ -164,14 +229,18 @@ export function createApiActivityJournal() {
 
   const journal: ApiActivityJournal = {
     getRuns: () => runs.value,
-    clearCompleted: () => { runs.value = runs.value.filter(run => !run.terminal) },
+    clearCompleted: () => {
+      runs.value = runs.value.filter((run) => !run.terminal)
+    },
   }
 
   const fail = (run: ActivityHandle, error: unknown, signal?: AbortSignal) =>
     isCancellation(error, signal) ? run.finish('cancelled') : run.finish('failed', classifyError(error))
 
   async function observePromise<T>(
-    method: ApiActivityMethod, invoke: () => Promise<T>, operation?: ApiActivityOperation,
+    method: ApiActivityMethod,
+    invoke: () => Promise<T>,
+    operation?: ApiActivityOperation,
   ): Promise<T> {
     const run = start(method, operation)
     try {
@@ -187,7 +256,7 @@ export function createApiActivityJournal() {
 
   interface ObservableCallbacks<Args extends unknown[]> {
     signal?: AbortSignal
-    onServiceTier?: (tier:string)=>void
+    onServiceTier?: (tier: string) => void
     onProviderDispatch?: () => void
     onToken: (token: string) => void
     onComplete: (...args: Args) => void | Promise<void>
@@ -216,7 +285,10 @@ export function createApiActivityJournal() {
       run.mark('serviceDispatch')
       await invoke({
         ...callbacks,
-        onServiceTier: (tier:string) => {run.tier(tier); callbacks.onServiceTier?.(tier)},
+        onServiceTier: (tier: string) => {
+          run.tier(tier)
+          callbacks.onServiceTier?.(tier)
+        },
         onProviderDispatch: () => {
           run.mark('providerDispatch')
           callbacks.onProviderDispatch?.()
@@ -250,41 +322,57 @@ export function createApiActivityJournal() {
   }
 
   const promptStream = (
-    method: ApiActivityMethod, callbacks: StreamHandlers, invoke: (observed: StreamHandlers) => Promise<void>,
+    method: ApiActivityMethod,
+    callbacks: StreamHandlers,
+    invoke: (observed: StreamHandlers) => Promise<void>,
   ) => observeStream<[response?: LLMResponse], StreamHandlers>(method, callbacks, invoke)
   const evaluationStream = (
-    callbacks: EvaluationStreamHandlers, invoke: (observed: EvaluationStreamHandlers) => Promise<void>,
+    callbacks: EvaluationStreamHandlers,
+    invoke: (observed: EvaluationStreamHandlers) => Promise<void>,
     operation: ApiActivityOperation,
-  ) => observeStream<Parameters<EvaluationStreamHandlers['onComplete']>, EvaluationStreamHandlers>(
-    'evaluateStream', callbacks, invoke, operation,
-  )
+  ) =>
+    observeStream<Parameters<EvaluationStreamHandlers['onComplete']>, EvaluationStreamHandlers>(
+      'evaluateStream',
+      callbacks,
+      invoke,
+      operation,
+    )
 
   function observePromptService(service: IPromptService): IPromptService {
     return {
-      optimizePrompt: request => observePromise('optimizePrompt', () => service.optimizePrompt(request)),
-      optimizeMessage: request => observePromise('optimizeMessage', () => service.optimizeMessage(request)),
+      optimizePrompt: (request) => observePromise('optimizePrompt', () => service.optimizePrompt(request)),
+      optimizeMessage: (request) => observePromise('optimizeMessage', () => service.optimizeMessage(request)),
       iteratePrompt: (...args) => observePromise('iteratePrompt', () => service.iteratePrompt(...args)),
       optimizePromptStream: (request, callbacks) =>
-        promptStream('optimizePromptStream', callbacks, observed => service.optimizePromptStream(request, observed)),
+        promptStream('optimizePromptStream', callbacks, (observed) =>
+          service.optimizePromptStream(request, observed),
+        ),
       optimizeMessageStream: (request, callbacks) =>
-        promptStream('optimizeMessageStream', callbacks, observed => service.optimizeMessageStream(request, observed)),
+        promptStream('optimizeMessageStream', callbacks, (observed) =>
+          service.optimizeMessageStream(request, observed),
+        ),
       iteratePromptStream: (original, optimized, input, model, callbacks, template, context) =>
-        promptStream('iteratePromptStream', callbacks,
-          observed => service.iteratePromptStream(original, optimized, input, model, observed, template, context)),
+        promptStream('iteratePromptStream', callbacks, (observed) =>
+          service.iteratePromptStream(original, optimized, input, model, observed, template, context),
+        ),
       testPrompt: (...args) => service.testPrompt(...args),
       testPromptStream: (...args) => service.testPromptStream(...args),
       testCustomConversationStream: (...args) => service.testCustomConversationStream(...args),
       getHistory: () => service.getHistory(),
-      getIterationChain: id => service.getIterationChain(id),
+      getIterationChain: (id) => service.getIterationChain(id),
     }
   }
 
   function observeEvaluationService(service: IEvaluationService): IEvaluationService {
     return {
-      evaluate: request => observePromise('evaluate', () => service.evaluate(request), evaluationOperation(request)),
-      evaluateStream: (request, callbacks) => evaluationStream(
-        callbacks, observed => service.evaluateStream(request, observed), evaluationOperation(request),
-      ),
+      evaluate: (request) =>
+        observePromise('evaluate', () => service.evaluate(request), evaluationOperation(request)),
+      evaluateStream: (request, callbacks) =>
+        evaluationStream(
+          callbacks,
+          (observed) => service.evaluateStream(request, observed),
+          evaluationOperation(request),
+        ),
     }
   }
 

@@ -31,4 +31,4 @@ export class StorageError extends Error {
     this.code = code
     this.params = params ?? (message ? { details: message } : undefined)
   }
-} 
+}

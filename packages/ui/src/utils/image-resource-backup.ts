@@ -1,8 +1,4 @@
-import type {
-  FullImageData,
-  IImageStorageService,
-  ImageMetadata,
-} from '@prompt-optimizer/core'
+import type { FullImageData, IImageStorageService, ImageMetadata } from '@prompt-optimizer/core'
 
 export type ImageResourceManifestEntryBase = {
   kind: 'image'
@@ -82,16 +78,8 @@ export const extensionFromMimeType = (mimeType: string): string => {
   return 'bin'
 }
 
-export const safeImageResourceFileName = (
-  id: string,
-  mimeType: string,
-  contentHash?: string,
-): string =>
-  [
-    encodeURIComponent(id),
-    ...(contentHash ? [contentHash] : []),
-    extensionFromMimeType(mimeType),
-  ].join('.')
+export const safeImageResourceFileName = (id: string, mimeType: string, contentHash?: string): string =>
+  [encodeURIComponent(id), ...(contentHash ? [contentHash] : []), extensionFromMimeType(mimeType)].join('.')
 
 export const inferMimeTypeFromBytes = (bytes: Uint8Array): string | null => {
   if (
@@ -141,10 +129,7 @@ export const inferMimeTypeFromBytes = (bytes: Uint8Array): string | null => {
   return null
 }
 
-export const resolveResourceMimeType = (
-  declaredMimeType: string | undefined,
-  bytes: Uint8Array,
-): string =>
+export const resolveResourceMimeType = (declaredMimeType: string | undefined, bytes: Uint8Array): string =>
   inferMimeTypeFromBytes(bytes) || declaredMimeType || 'application/octet-stream'
 
 export const normalizeImageResourceMetadata = (
@@ -177,9 +162,11 @@ export const validateImageResourceBytes = async (
     }
   }
 
-  if (entry.sizeBytes !== undefined && (
-    typeof entry.sizeBytes !== 'number' || !Number.isFinite(entry.sizeBytes) || entry.sizeBytes < 0
-  )) return 'corrupt'
+  if (
+    entry.sizeBytes !== undefined &&
+    (typeof entry.sizeBytes !== 'number' || !Number.isFinite(entry.sizeBytes) || entry.sizeBytes < 0)
+  )
+    return 'corrupt'
 
   if (
     !entry.sha256 &&
@@ -219,8 +206,10 @@ export const hasMatchingImageResource = async (
   } catch {
     throw new Error(`Image ID conflict: ${entry.id} has invalid local image bytes`)
   }
-  if (existingBytes.byteLength !== bytes.byteLength ||
-    !existingBytes.every((byte, index) => byte === bytes[index])) {
+  if (
+    existingBytes.byteLength !== bytes.byteLength ||
+    !existingBytes.every((byte, index) => byte === bytes[index])
+  ) {
     throw new Error(`Image ID conflict: ${entry.id} has different local image content`)
   }
   return true
@@ -252,12 +241,18 @@ export const assertImageRestoreCapacity = async (
     if (!existing) nextCount += 1
     nextBytes += base64ToBytes(image.data).byteLength - (existing?.sizeBytes ?? 0)
   }
-  if (typeof config.maxCount === 'number' && Number.isFinite(config.maxCount) &&
-    nextCount > config.maxCount) {
+  if (
+    typeof config.maxCount === 'number' &&
+    Number.isFinite(config.maxCount) &&
+    nextCount > config.maxCount
+  ) {
     throw new Error(`Image restore exceeds storage quota: ${nextCount} images exceeds ${config.maxCount}`)
   }
-  if (typeof config.maxCacheSize === 'number' && Number.isFinite(config.maxCacheSize) &&
-    nextBytes > config.maxCacheSize) {
+  if (
+    typeof config.maxCacheSize === 'number' &&
+    Number.isFinite(config.maxCacheSize) &&
+    nextBytes > config.maxCacheSize
+  ) {
     throw new Error(`Image restore exceeds storage quota: ${nextBytes} bytes exceeds ${config.maxCacheSize}`)
   }
 }
@@ -277,10 +272,7 @@ export const restoreImageResource = async (
 
 export const hasImageResourceRestoreProblems = <Problem>(
   report: ImageResourceRestoreReport<Problem>,
-): boolean =>
-  report.missing.length > 0 ||
-  report.corrupt.length > 0 ||
-  report.errors.length > 0
+): boolean => report.missing.length > 0 || report.corrupt.length > 0 || report.errors.length > 0
 
 export const formatImageResourceRestoreProblemDetails = <Problem>(
   report: ImageResourceRestoreReport<Problem>,
@@ -289,7 +281,9 @@ export const formatImageResourceRestoreProblemDetails = <Problem>(
     report.missing.length ? `missing=${report.missing.length}` : '',
     report.corrupt.length ? `corrupt=${report.corrupt.length}` : '',
     report.errors.length ? `errors=${report.errors.length}` : '',
-  ].filter(Boolean).join(', ')
+  ]
+    .filter(Boolean)
+    .join(', ')
 
 export const assertImageResourceRestoreReportSafe = <Problem>(
   report: ImageResourceRestoreReport<Problem>,

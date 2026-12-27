@@ -1,4 +1,4 @@
-import type { Template } from '../../types';
+import type { Template } from '../../types'
 
 export const user_prompt_basic_en: Template = {
   id: 'user-prompt-basic',
@@ -54,9 +54,10 @@ export const user_prompt_basic_en: Template = {
     version: '2.0.0',
     lastModified: 1704067200000, // 2024-01-01 00:00:00 UTC (fixed value, built-in templates are immutable)
     author: 'System',
-    description: "Быстро уточняет формулировки для повседневных задач, сохраняя свободу выбора способа выполнения.",
+    description:
+      'Быстро уточняет формулировки для повседневных задач, сохраняя свободу выбора способа выполнения.',
     templateType: 'userOptimize',
-    language: 'en'
+    language: 'en',
   },
-  isBuiltin: true
-}; 
+  isBuiltin: true,
+}

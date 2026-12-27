@@ -1,5 +1,5 @@
-import { defineConfig, devices } from '@playwright/test';
-import * as os from 'node:os';
+import { defineConfig, devices } from '@playwright/test'
+import * as os from 'node:os'
 
 /**
  * Playwright E2E 测试配置
@@ -7,11 +7,11 @@ import * as os from 'node:os';
  */
 
 // E2E 测试专用端口,避免与开发服务器冲突
-const E2E_PORT = process.env.E2E_PORT || 15555;
-const BASE_URL = `http://localhost:${E2E_PORT}`;
-const E2E_VCR_MODE = process.env.E2E_VCR_MODE || 'auto';
-const USE_VCR_PLACEHOLDER_KEYS = E2E_VCR_MODE === 'replay';
-const USE_EMPTY_MODEL_CONFIG = process.env.E2E_EMPTY_MODEL_CONFIG === '1';
+const E2E_PORT = process.env.E2E_PORT || 15555
+const BASE_URL = `http://localhost:${E2E_PORT}`
+const E2E_VCR_MODE = process.env.E2E_VCR_MODE || 'auto'
+const USE_VCR_PLACEHOLDER_KEYS = E2E_VCR_MODE === 'replay'
+const USE_EMPTY_MODEL_CONFIG = process.env.E2E_EMPTY_MODEL_CONFIG === '1'
 const MODEL_CREDENTIAL_ENV_KEYS = [
   'VITE_ANTHROPIC_API_KEY',
   'VITE_ARK_API_KEY',
@@ -34,7 +34,7 @@ const MODEL_CREDENTIAL_ENV_KEYS = [
   'VITE_SILICONFLOW_API_KEY',
   'VITE_XAI_API_KEY',
   'VITE_ZHIPU_API_KEY',
-] as const;
+] as const
 
 export default defineConfig({
   // 测试目录
@@ -65,10 +65,7 @@ export default defineConfig({
   })(),
 
   // 测试报告配置
-  reporter: [
-    ['html', { open: 'never' }],
-    ['list']
-  ],
+  reporter: [['html', { open: 'never' }], ['list']],
 
   // 共享设置
   use: {
@@ -131,4 +128,4 @@ export default defineConfig({
     // 给到 3 分钟窗口，避免把“构建偏慢”误判成 E2E 失败。
     timeout: 180 * 1000,
   },
-});
+})

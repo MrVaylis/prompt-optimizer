@@ -6,23 +6,37 @@ import { useVariableExtraction } from '../../../src/composables/prompt/useVariab
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() }))
 vi.mock('../../../src/composables/ui/useToast', () => ({ useToast: () => toast }))
-vi.mock('vue-i18n', async importOriginal => ({
-  ...await importOriginal<typeof import('vue-i18n')>(), useI18n: () => ({ t: (key: string) => key }),
+vi.mock('vue-i18n', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('vue-i18n')>()),
+  useI18n: () => ({ t: (key: string) => key }),
 }))
 
-const result: VariableExtractionResponse = { summary: 'Reusable destination', variables: [{
-  name: 'destination', value: 'Paris', reason: 'Travel destination',
-  position: { originalText: 'Paris', occurrence: 2 },
-}] }
+const result: VariableExtractionResponse = {
+  summary: 'Reusable destination',
+  variables: [
+    {
+      name: 'destination',
+      value: 'Paris',
+      reason: 'Travel destination',
+      position: { originalText: 'Paris', occurrence: 2 },
+    },
+  ],
+}
 function setup(extract = vi.fn().mockResolvedValue(result)) {
   const state = { prompt: 'Paris versus Paris', names: [] as string[] }
   const created = vi.fn()
-  const replaced = vi.fn((prompt: string) => { state.prompt = prompt })
+  const replaced = vi.fn((prompt: string) => {
+    state.prompt = prompt
+  })
   const scope = effectScope()
-  const api = scope.run(() => useVariableExtraction(
-    shallowRef({ variableExtractionService: { extract } } as unknown as AppServices), created, replaced,
-    { getCurrentPrompt: () => state.prompt, getExistingVariableNames: () => state.names },
-  ))!
+  const api = scope.run(() =>
+    useVariableExtraction(
+      shallowRef({ variableExtractionService: { extract } } as unknown as AppServices),
+      created,
+      replaced,
+      { getCurrentPrompt: () => state.prompt, getExistingVariableNames: () => state.names },
+    ),
+  )!
   return { api, state, created, replaced, extract, scope }
 }
 beforeEach(() => vi.clearAllMocks())
@@ -31,7 +45,11 @@ describe('variable extraction lifecycle', () => {
   it('uses the requested model and existing names, and only writes after confirmation', async () => {
     const { api, state, created, extract, scope } = setup()
     await api.extractVariables(state.prompt, 'selected-model', ['existing'])
-    expect(extract).toHaveBeenCalledWith({ promptContent: state.prompt, extractionModelKey: 'selected-model', existingVariableNames: ['existing'] })
+    expect(extract).toHaveBeenCalledWith({
+      promptContent: state.prompt,
+      extractionModelKey: 'selected-model',
+      existingVariableNames: ['existing'],
+    })
     expect(api.showResultDialog.value).toBe(true)
     expect(created).not.toHaveBeenCalled()
     api.confirmBatchCreate(result.variables)
@@ -53,7 +71,14 @@ describe('variable extraction lifecycle', () => {
 
   it('ignores duplicate requests and discards late results when the workspace is disposed', async () => {
     let resolve!: (value: VariableExtractionResponse) => void
-    const { api, state, extract, created, scope } = setup(vi.fn(() => new Promise<VariableExtractionResponse>(done => { resolve = done })))
+    const { api, state, extract, created, scope } = setup(
+      vi.fn(
+        () =>
+          new Promise<VariableExtractionResponse>((done) => {
+            resolve = done
+          }),
+      ),
+    )
     const pending = api.extractVariables(state.prompt, 'model')
     await api.extractVariables(state.prompt, 'model')
     expect(api.isExtracting.value).toBe(true)
@@ -66,7 +91,7 @@ describe('variable extraction lifecycle', () => {
     expect(created).not.toHaveBeenCalled()
   })
 
-  it.each(['prompt', 'variable'])('does not overwrite a %s changed before confirmation', async changed => {
+  it.each(['prompt', 'variable'])('does not overwrite a %s changed before confirmation', async (changed) => {
     const { api, state, created, scope } = setup()
     await api.extractVariables(state.prompt, 'model')
     if (changed === 'prompt') state.prompt = 'New user edit'
@@ -79,7 +104,14 @@ describe('variable extraction lifecycle', () => {
 
   it('discards a result if the source changed while the request was running', async () => {
     let resolve!: (value: VariableExtractionResponse) => void
-    const { api, state, scope } = setup(vi.fn(() => new Promise<VariableExtractionResponse>(done => { resolve = done })))
+    const { api, state, scope } = setup(
+      vi.fn(
+        () =>
+          new Promise<VariableExtractionResponse>((done) => {
+            resolve = done
+          }),
+      ),
+    )
     const pending = api.extractVariables(state.prompt, 'model')
     state.prompt = 'New edit'
     resolve(result)
@@ -91,7 +123,9 @@ describe('variable extraction lifecycle', () => {
 
   it('clears busy state after failure and allows a successful retry', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const { api, state, scope } = setup(vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(result))
+    const { api, state, scope } = setup(
+      vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(result),
+    )
     await api.extractVariables(state.prompt, 'model')
     expect(api.isExtracting.value).toBe(false)
     expect(toast.error).toHaveBeenCalledOnce()
@@ -102,7 +136,9 @@ describe('variable extraction lifecycle', () => {
   })
 
   it('does not open a dialog or write state for an empty response', async () => {
-    const { api, state, created, scope } = setup(vi.fn().mockResolvedValue({ summary: 'None', variables: [] }))
+    const { api, state, created, scope } = setup(
+      vi.fn().mockResolvedValue({ summary: 'None', variables: [] }),
+    )
     await api.extractVariables(state.prompt, 'model')
     expect(api.showResultDialog.value).toBe(false)
     expect(created).not.toHaveBeenCalled()

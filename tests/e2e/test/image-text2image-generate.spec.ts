@@ -60,18 +60,24 @@ test.describe('Image Text2Image - 生成（SiliconFlow）', () => {
 
     let originalSrc = ''
     await expect
-      .poll(async () => {
-        originalSrc = (await originalImg.getAttribute('src')) || ''
-        return originalSrc
-      }, { timeout: 240000 })
+      .poll(
+        async () => {
+          originalSrc = (await originalImg.getAttribute('src')) || ''
+          return originalSrc
+        },
+        { timeout: 240000 },
+      )
       .toMatch(/^data:image\/|^https?:\/\//)
 
     let optimizedSrc = ''
     await expect
-      .poll(async () => {
-        optimizedSrc = (await optimizedImg.getAttribute('src')) || ''
-        return optimizedSrc
-      }, { timeout: 240000 })
+      .poll(
+        async () => {
+          optimizedSrc = (await optimizedImg.getAttribute('src')) || ''
+          return optimizedSrc
+        },
+        { timeout: 240000 },
+      )
       .toMatch(/^data:image\/|^https?:\/\//)
 
     if (process.env.E2E_VCR_MODE === 'replay') {

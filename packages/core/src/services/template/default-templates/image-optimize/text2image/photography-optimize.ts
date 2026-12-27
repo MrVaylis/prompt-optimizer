@@ -1,4 +1,4 @@
-import { Template, MessageTemplate } from '../../../types';
+import { Template, MessageTemplate } from '../../../types'
 
 export const template: Template = {
   id: 'image-photography-optimize',
@@ -88,7 +88,7 @@ export const template: Template = {
 - 每个关键名词配2-3个精准修饰词
 - 若待优化内容为结构化 JSON：优先沿用原有 JSON 结构，并保留所有原始占位符逐字不变
 - 不使用列表、代码块或多余包装
-`
+`,
     },
     {
       role: 'user',
@@ -112,8 +112,8 @@ export const template: Template = {
   "originalPrompt": {{#helpers.toJson}}{{{originalPrompt}}}{{/helpers.toJson}}
 }
 
-请输出优化后的提示词：`
-    }
+请输出优化后的提示词：`,
+    },
   ] as MessageTemplate[],
   metadata: {
     version: '1.0.0',
@@ -121,7 +121,7 @@ export const template: Template = {
     author: 'System',
     description: '面向摄影场景的自然语言优化，强调主体、构图、光线与氛围，无参数和权重语法',
     templateType: 'text2imageOptimize',
-    language: 'zh'
+    language: 'zh',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

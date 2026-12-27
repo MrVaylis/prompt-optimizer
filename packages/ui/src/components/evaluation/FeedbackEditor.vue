@@ -18,12 +18,7 @@
 
         <NSpace v-if="showActions" justify="end" :size="8" class="feedback-actions">
           <NButton size="small" @click="handleCancel">{{ cancelText }}</NButton>
-          <NButton
-            size="small"
-            type="primary"
-            :disabled="!trimmedFeedback"
-            @click="handleSubmit"
-          >
+          <NButton size="small" type="primary" :disabled="!trimmedFeedback" @click="handleSubmit">
             {{ submitText }}
           </NButton>
         </NSpace>
@@ -71,7 +66,7 @@ const props = withDefaults(
     rows: 3,
     autosize: () => ({ minRows: 3, maxRows: 6 }),
     disabled: false,
-  }
+  },
 )
 
 const emit = defineEmits<{
@@ -100,9 +95,7 @@ const trimmedFeedback = computed(() => feedbackValue.value.trim())
 
 const titleText = computed(() => props.title || t('evaluation.feedbackTitle'))
 
-const placeholderText = computed(
-  () => props.placeholder || t('evaluation.feedbackPlaceholder')
-)
+const placeholderText = computed(() => props.placeholder || t('evaluation.feedbackPlaceholder'))
 
 const hintText = computed(() => props.hint || t('evaluation.feedbackHint'))
 

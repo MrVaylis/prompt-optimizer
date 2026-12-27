@@ -1,11 +1,12 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import ReferenceImagePicker, { type ReferenceImageItem } from '../../../src/components/media/ReferenceImagePicker.vue'
+import ReferenceImagePicker, {
+  type ReferenceImageItem,
+} from '../../../src/components/media/ReferenceImagePicker.vue'
 
 vi.mock('vue-i18n', () => ({
   useI18n: () => ({
-    t: (key: string, params?: Record<string, unknown>) =>
-      params ? `${key}:${JSON.stringify(params)}` : key,
+    t: (key: string, params?: Record<string, unknown>) => (params ? `${key}:${JSON.stringify(params)}` : key),
   }),
 }))
 

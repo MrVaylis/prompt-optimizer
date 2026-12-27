@@ -98,12 +98,16 @@ const NDropdownStub = defineComponent({
   `,
 })
 
-const passthroughStub = (name: string) => defineComponent({
-  name,
-  template: '<div><slot /><slot name="header" /><slot name="icon" /></div>',
-})
+const passthroughStub = (name: string) =>
+  defineComponent({
+    name,
+    template: '<div><slot /><slot name="header" /><slot name="icon" /></div>',
+  })
 
-const mountOutputDisplayCore = (content = 'Optimized prompt', initialProps: { streaming?: boolean; enableStop?: boolean; outputRecord?: OutputRecord } = {}) =>
+const mountOutputDisplayCore = (
+  content = 'Optimized prompt',
+  initialProps: { streaming?: boolean; enableStop?: boolean; outputRecord?: OutputRecord } = {},
+) =>
   mount(OutputDisplayCore, {
     props: {
       content,
@@ -133,7 +137,11 @@ const mountOutputDisplayCore = (content = 'Optimized prompt', initialProps: { st
           template: '<textarea :value="value" :readonly="readonly" />',
         }),
         NSpin: passthroughStub('NSpin'),
-        MarkdownRenderer: defineComponent({ name: 'MarkdownRenderer', props: ['content', 'htmlPreviews', 'suspended', 'streaming'], template: '<section />' }),
+        MarkdownRenderer: defineComponent({
+          name: 'MarkdownRenderer',
+          props: ['content', 'htmlPreviews', 'suspended', 'streaming'],
+          template: '<section />',
+        }),
         XmlRenderer: passthroughStub('XmlRenderer'),
         TextDiffUI: passthroughStub('TextDiffUI'),
         VariableAwareInput: passthroughStub('VariableAwareInput'),
@@ -150,43 +158,51 @@ class TestResizeObserver {
   constructor(readonly callback: ResizeObserverCallback) {
     observedLayouts.add(this)
   }
-  observe(target: Element) { this.targets.add(target) }
-  unobserve(target: Element) { this.targets.delete(target) }
-  disconnect() { this.targets.clear(); observedLayouts.delete(this) }
+  observe(target: Element) {
+    this.targets.add(target)
+  }
+  unobserve(target: Element) {
+    this.targets.delete(target)
+  }
+  disconnect() {
+    this.targets.clear()
+    observedLayouts.delete(this)
+  }
 }
 
 async function resizeToolbar(wrapper: ReturnType<typeof mountOutputDisplayCore>, width: number) {
   await flushPromises()
   const toolbar = wrapper.get('.output-display-toolbar').element
-  const observers = [...observedLayouts].filter(observer => observer.targets.has(toolbar))
+  const observers = [...observedLayouts].filter((observer) => observer.targets.has(toolbar))
   expect(observers.length).toBeGreaterThan(0)
   for (const observer of observers) {
     const contentBoxSize = [{ inlineSize: width, blockSize: 44 }]
-    observer.callback([{
-      target: toolbar,
-      contentRect: { width, height: 44, x: 0, y: 0, top: 0, left: 0, right: width, bottom: 44 },
-      contentBoxSize,
-      borderBoxSize: contentBoxSize,
-      devicePixelContentBoxSize: contentBoxSize,
-    } as ResizeObserverEntry], observer as unknown as ResizeObserver)
+    observer.callback(
+      [
+        {
+          target: toolbar,
+          contentRect: { width, height: 44, x: 0, y: 0, top: 0, left: 0, right: width, bottom: 44 },
+          contentBoxSize,
+          borderBoxSize: contentBoxSize,
+          devicePixelContentBoxSize: contentBoxSize,
+        } as ResizeObserverEntry,
+      ],
+      observer as unknown as ResizeObserver,
+    )
   }
   await flushPromises()
 }
 
-const selectCopyAction = async (
-  wrapper: ReturnType<typeof mountOutputDisplayCore>,
-  actionId: string,
-) => {
+const selectCopyAction = async (wrapper: ReturnType<typeof mountOutputDisplayCore>, actionId: string) => {
   const dropdownCandidates = [
     ...wrapper.findAllComponents(NDropdownStub),
     ...wrapper.findAllComponents({ name: 'NDropdown' }),
     ...wrapper.findAllComponents({ name: 'Dropdown' }),
   ]
-  const dropdown = dropdownCandidates
-    .find((component) => {
-      const options = component.props('options') as Array<{ key: string }>
-      return options.some((option) => option.key === actionId)
-    })
+  const dropdown = dropdownCandidates.find((component) => {
+    const options = component.props('options') as Array<{ key: string }>
+    return options.some((option) => option.key === actionId)
+  })
 
   expect(dropdown, wrapper.html()).toBeTruthy()
   dropdown?.vm.$emit('select', actionId)
@@ -202,11 +218,17 @@ describe('OutputDisplayCore copy and open action', () => {
       await flushPromises()
       await wrapper.get('[data-testid="output-stop"]').trigger('click')
       expect(stream.signal.aborted).toBe(true)
-    } finally { stream.finish(); wrapper.unmount() }
+    } finally {
+      stream.finish()
+      wrapper.unmount()
+    }
   })
 
   it('preserves the default and explicit cancellation policy through embedded and fullscreen wrappers', async () => {
-    const wrapper = shallowMount(OutputDisplay, { props: { mode: 'readonly' }, global: { provide: { services: ref({ compareService: {} }) } } })
+    const wrapper = shallowMount(OutputDisplay, {
+      props: { mode: 'readonly' },
+      global: { provide: { services: ref({ compareService: {} }) } },
+    })
     const fullscreen = shallowMount(OutputDisplayFullscreen, {
       props: { modelValue: true, mode: 'readonly' },
       global: { provide: { services: ref({ compareService: {} }) }, renderStubDefaultSlot: true },
@@ -220,7 +242,10 @@ describe('OutputDisplayCore copy and open action', () => {
       expect(wrapper.findComponent(OutputDisplayCore).props('enableStop')).toBe(false)
       expect(wrapper.findComponent(OutputDisplayFullscreen).props('enableStop')).toBe(false)
       expect(fullscreen.findComponent(OutputDisplayCore).props('enableStop')).toBe(false)
-    } finally { wrapper.unmount(); fullscreen.unmount() }
+    } finally {
+      wrapper.unmount()
+      fullscreen.unmount()
+    }
   })
 
   it('hides transport cancellation for channels that cannot stop, retaining the default for other callers', async () => {
@@ -233,7 +258,10 @@ describe('OutputDisplayCore copy and open action', () => {
       await wrapper.setProps({ enableStop: true })
       await wrapper.get('[data-testid="output-stop"]').trigger('click')
       expect(stream.signal.aborted).toBe(true)
-    } finally { stream.finish(); wrapper.unmount() }
+    } finally {
+      stream.finish()
+      wrapper.unmount()
+    }
   })
   let openSpy: ReturnType<typeof vi.spyOn>
   let originalElectronAPI: unknown
@@ -277,11 +305,20 @@ describe('OutputDisplayCore copy and open action', () => {
   })
 
   it('copies the exact selected raw Markdown from preview, source, compare and menu', async () => {
-    const source = '\r\n  # Current\r\n\r\n| key | value |\r\n|---|---|\r\n| A | B |\r\n\r\n```js\r\nx()\r\n```\r\n  '
+    const source =
+      '\r\n  # Current\r\n\r\n| key | value |\r\n|---|---|\r\n| A | B |\r\n\r\n```js\r\nx()\r\n```\r\n  '
     const wrapper = mountOutputDisplayCore('Previous')
     try {
-      await wrapper.setProps({ content: source, originalContent: 'Original', enabledActions: ['copy', 'diff'] })
-      for (const selector of ['[data-testid="output-view-preview"]', '[data-testid="output-view-source"]', '.output-view-modes button:last-child']) {
+      await wrapper.setProps({
+        content: source,
+        originalContent: 'Original',
+        enabledActions: ['copy', 'diff'],
+      })
+      for (const selector of [
+        '[data-testid="output-view-preview"]',
+        '[data-testid="output-view-source"]',
+        '.output-view-modes button:last-child',
+      ]) {
         await wrapper.get(selector).trigger('click')
         await wrapper.get('[data-testid="output-copy-action"]').trigger('click')
         expect(copyTextMock).toHaveBeenLastCalledWith(source)
@@ -290,7 +327,9 @@ describe('OutputDisplayCore copy and open action', () => {
       expect(copyTextMock).toHaveBeenLastCalledWith(source)
       await wrapper.setProps({ content: '' })
       expect(wrapper.get('[data-testid="output-copy-action"]').attributes('disabled')).toBeDefined()
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('unifies Markdown and HTML preview, preserves source copying and offers only two base views', async () => {
@@ -309,7 +348,9 @@ describe('OutputDisplayCore copy and open action', () => {
       expect(wrapper.findComponent({ name: 'MarkdownRenderer' }).exists()).toBe(false)
       await wrapper.get('[data-testid="output-view-preview"]').trigger('click')
       expect(wrapper.getComponent({ name: 'MarkdownRenderer' }).props('content')).toBe(source)
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('uses the same compact preview menu and disables execution for incomplete outcomes', async () => {
@@ -327,9 +368,14 @@ describe('OutputDisplayCore copy and open action', () => {
       expect(wrapper.findComponent({ name: 'MarkdownRenderer' }).exists()).toBe(false)
       await wrapper.setProps({ streaming: false, previewSuspended: true })
       expect(wrapper.getComponent({ name: 'MarkdownRenderer' }).props('suspended')).toBe(true)
-      await wrapper.setProps({ previewSuspended: false, outputRecord: { result: 'partial', reasoning: '', status: 'cancelled' } })
+      await wrapper.setProps({
+        previewSuspended: false,
+        outputRecord: { result: 'partial', reasoning: '', status: 'cancelled' },
+      })
       expect(wrapper.getComponent({ name: 'MarkdownRenderer' }).props('htmlPreviews')).toBe(false)
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
   it('keeps Markdown and XML rendering and never offers to execute XML', () => {
     for (const [source, renderer] of [
@@ -353,7 +399,9 @@ describe('OutputDisplayCore copy and open action', () => {
       expect(wrapper.getComponent({ name: 'OutputSourceView' }).props('content')).toBe(source)
       expect(wrapper.find('[data-testid="output-view-html"]').exists()).toBe(false)
       expect(wrapper.find('iframe').exists()).toBe(false)
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('keeps long read-only source in a bounded viewport without an autosize mirror', async () => {
@@ -369,7 +417,9 @@ describe('OutputDisplayCore copy and open action', () => {
       await wrapper.setProps({ streaming: false })
       expect(wrapper.findComponent({ name: 'MarkdownRenderer' }).exists()).toBe(true)
       expect(wrapper.getComponent({ name: 'MarkdownRenderer' }).props('htmlPreviews')).toBe(true)
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('shows the complete mobile read-only text as selectable page content, preserving literal markup', async () => {
@@ -406,7 +456,9 @@ describe('OutputDisplayCore copy and open action', () => {
       expect(wrapper.emitted('view-change')?.at(-1)).toEqual(['diff'])
       await selectCopyAction(wrapper, 'source')
       expect(wrapper.emitted('view-change')?.at(-1)).toEqual(['base'])
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('retains copy and favorite actions in the mobile menu and restores desktop buttons', async () => {
@@ -424,7 +476,9 @@ describe('OutputDisplayCore copy and open action', () => {
       await resizeToolbar(wrapper, 720)
       expect(wrapper.find('[data-testid="output-compact-actions"]').exists()).toBe(false)
       expect(wrapper.find('[data-testid="output-copy-action"]').exists()).toBe(true)
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('stores Claude selection and immediately opens Claude after copying', async () => {
@@ -435,11 +489,7 @@ describe('OutputDisplayCore copy and open action', () => {
 
     expect(window.sessionStorage.getItem('prompt-optimizer:copy-action:/basic/system')).toBe('claude')
     expect(copyTextMock).toHaveBeenCalledWith('Ask with this')
-    expect(openSpy).toHaveBeenCalledWith(
-      'https://claude.ai/new',
-      '_blank',
-      'noopener,noreferrer',
-    )
+    expect(openSpy).toHaveBeenCalledWith('https://claude.ai/new', '_blank', 'noopener,noreferrer')
   })
 
   it('stores copy selection and immediately copies without opening a platform', async () => {

@@ -44,7 +44,10 @@ const inferExtensionFromFilename = (filename: string): string | undefined => {
     return undefined
   }
 
-  const rawExtension = filename.slice(lastDotIndex + 1).trim().toLowerCase()
+  const rawExtension = filename
+    .slice(lastDotIndex + 1)
+    .trim()
+    .toLowerCase()
   if (!rawExtension) return undefined
   return rawExtension === 'jpeg' ? 'jpg' : rawExtension
 }
@@ -94,9 +97,7 @@ const inferDownloadExtension = (options: {
   )
 }
 
-export const buildImageDownloadFilename = (
-  options: BuildImageDownloadFilenameOptions = {},
-): string => {
+export const buildImageDownloadFilename = (options: BuildImageDownloadFilenameOptions = {}): string => {
   const trimmedFilename = options.filename?.trim()
   if (trimmedFilename) {
     return trimmedFilename
@@ -146,9 +147,7 @@ export const dataUrlToBlob = (dataUrl: string): Blob => {
   const payload = commaIndex >= 0 ? dataUrl.slice(commaIndex + 1) : ''
   const mimeType = metadata.split(';')[0]?.trim() || 'application/octet-stream'
   const isBase64 = /(?:^|;)\s*base64\s*(?:;|$)/i.test(metadata)
-  const bytes = isBase64
-    ? decodeBase64Payload(payload)
-    : decodePlainDataUrlPayload(payload)
+  const bytes = isBase64 ? decodeBase64Payload(payload) : decodePlainDataUrlPayload(payload)
   return new Blob([bytes], { type: mimeType })
 }
 

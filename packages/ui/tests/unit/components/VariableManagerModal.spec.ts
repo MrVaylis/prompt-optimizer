@@ -8,8 +8,8 @@ const createVariableManager = () => {
   const variables: Record<string, string> = {}
   const manager = {
     resolveAllVariables: () => ({ ...variables }),
-    getVariableSource: (name: string) => name === 'originalPrompt' ? 'predefined' : 'custom',
-    isPredefinedVariable: (name: string) => name === 'originalPrompt'
+    getVariableSource: (name: string) => (name === 'originalPrompt' ? 'predefined' : 'custom'),
+    isPredefinedVariable: (name: string) => name === 'originalPrompt',
   }
 
   return {
@@ -19,8 +19,8 @@ const createVariableManager = () => {
       addVariable: (name: string, value: string) => {
         variables[name] = value
         addVariable(name, value)
-      }
-    }
+      },
+    },
   }
 }
 
@@ -30,13 +30,13 @@ describe('VariableManagerModal', () => {
     const wrapper = shallowMount(VariableManagerModal, {
       props: {
         visible: true,
-        variableManager: hook as any
-      }
+        variableManager: hook as any,
+      },
     })
 
     ;(wrapper.vm as any).quickAddForm = {
       name: '中文变量',
-      value: '测试值'
+      value: '测试值',
     }
 
     expect((wrapper.vm as any).canQuickAdd).toBe(true)
@@ -52,19 +52,18 @@ describe('VariableManagerModal', () => {
     const wrapper = shallowMount(VariableManagerModal, {
       props: {
         visible: true,
-        variableManager: hook as any
-      }
+        variableManager: hook as any,
+      },
     })
 
     ;(wrapper.vm as any).quickAddForm = {
       name: 'foo bar',
-      value: 'value'
+      value: 'value',
     }
     expect((wrapper.vm as any).canQuickAdd).toBe(false)
-
     ;(wrapper.vm as any).quickAddForm = {
       name: 'originalPrompt',
-      value: 'value'
+      value: 'value',
     }
     expect((wrapper.vm as any).canQuickAdd).toBe(false)
   })

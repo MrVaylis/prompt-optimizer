@@ -13,9 +13,7 @@ export const persistFavoriteExampleImages = async (
   const fallback = workspaceStorage !== preferred ? workspaceStorage : undefined
 
   const persistSourcesForFavoriteAssets = async (sources: string[]) => {
-    const normalizedSources = dedupeStrings(
-      sources.map((item) => String(item || '').trim()).filter(Boolean),
-    )
+    const normalizedSources = dedupeStrings(sources.map((item) => String(item || '').trim()).filter(Boolean))
     const assetIds: string[] = []
     const fallbackSources: string[] = []
 
@@ -93,15 +91,9 @@ export const persistFavoriteExampleImages = async (
       parameters: { ...example.parameters },
       outputText: example.outputText,
       images: exampleImages.fallbackSources,
-      imageAssetIds: dedupeStrings([
-        ...copiedOutputIds,
-        ...exampleImages.assetIds,
-      ]),
+      imageAssetIds: dedupeStrings([...copiedOutputIds, ...exampleImages.assetIds]),
       inputImages: inputImages.fallbackSources,
-      inputImageAssetIds: dedupeStrings([
-        ...copiedInputIds,
-        ...inputImages.assetIds,
-      ]),
+      inputImageAssetIds: dedupeStrings([...copiedInputIds, ...inputImages.assetIds]),
       metadata: example.metadata ? { ...example.metadata } : undefined,
     })
   }

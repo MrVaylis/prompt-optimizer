@@ -178,7 +178,12 @@ import { useI18n } from 'vue-i18n'
 import { NFlex, NCard } from 'naive-ui'
 import ToolCallDisplay from './ToolCallDisplay.vue'
 import { AnalyzeActionIcon, EvaluationScoreBadge, FocusAnalyzeButton } from './evaluation'
-import type { AdvancedTestResult, EvaluationResponse, EvaluationType, PatchOperation } from '@prompt-optimizer/core'
+import type {
+  AdvancedTestResult,
+  EvaluationResponse,
+  EvaluationType,
+  PatchOperation,
+} from '@prompt-optimizer/core'
 import type { ScoreLevel } from './evaluation/types'
 
 const { t } = useI18n()
@@ -250,7 +255,7 @@ const props = withDefaults(defineProps<Props>(), {
   primaryEvaluationResult: null,
   secondaryEvaluationResult: null,
   primaryScoreLevel: null,
-  secondaryScoreLevel: null
+  secondaryScoreLevel: null,
 })
 
 const emit = defineEmits<{
@@ -263,17 +268,11 @@ const emit = defineEmits<{
   'apply-patch': [payload: { operation: PatchOperation }]
 }>()
 
-const primaryTitle = computed(() =>
-  props.primaryTitle || t('test.compareResultA')
-)
+const primaryTitle = computed(() => props.primaryTitle || t('test.compareResultA'))
 
-const secondaryTitle = computed(() =>
-  props.secondaryTitle || t('test.compareResultB')
-)
+const secondaryTitle = computed(() => props.secondaryTitle || t('test.compareResultB'))
 
-const singleResultTitle = computed(() =>
-  props.singleResultTitle || t('test.testResult')
-)
+const singleResultTitle = computed(() => props.singleResultTitle || t('test.testResult'))
 
 // 事件处理
 const handleEvaluatePrimary = () => {

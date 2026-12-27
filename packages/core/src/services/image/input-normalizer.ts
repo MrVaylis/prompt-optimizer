@@ -32,21 +32,18 @@ export function estimateBase64Bytes(base64: string): number {
 
 export async function normalizeImageInputForLlm<T extends ImageInputRef>(
   input: T,
-  options: ImageInputCompatibilityOptions = {}
+  options: ImageInputCompatibilityOptions = {},
 ): Promise<T> {
   const normalizedMimeType = normalizeImageMimeType(input.mimeType)
-  const canonicalInput = normalizedMimeType === input.mimeType
-    ? input
-    : { ...input, mimeType: normalizedMimeType }
+  const canonicalInput =
+    normalizedMimeType === input.mimeType ? input : { ...input, mimeType: normalizedMimeType }
   const sourceBytes = estimateBase64Bytes(canonicalInput.b64)
 
   if (sourceBytes > DEFAULT_IMAGE_INPUT_POLICY.maxSourceBytes) {
     throw new ImageError(IMAGE_ERROR_CODES.INPUT_IMAGE_TOO_LARGE, undefined, { maxSizeMB: 50 })
   }
 
-  const browserConverter = canUseBrowserCanvasConversion()
-    ? convertImageInputWithBrowserCanvas
-    : undefined
+  const browserConverter = canUseBrowserCanvasConversion() ? convertImageInputWithBrowserCanvas : undefined
   const converter = options.imageInputConverter ?? browserConverter
 
   if (!converter) {
@@ -81,7 +78,7 @@ export async function normalizeImageInputForLlm<T extends ImageInputRef>(
 
 export async function normalizeImageInputsForLlm<T extends ImageInputRef>(
   inputs: readonly T[] | undefined,
-  options: ImageInputCompatibilityOptions = {}
+  options: ImageInputCompatibilityOptions = {},
 ): Promise<T[] | undefined> {
   if (!inputs) {
     return undefined
@@ -104,11 +101,7 @@ function createNormalizationError(error: unknown): ImageError {
     return error
   }
   const details = error instanceof Error ? error.message : String(error)
-  return new ImageError(
-    IMAGE_ERROR_CODES.INPUT_IMAGE_NORMALIZATION_FAILED,
-    details,
-    { details },
-  )
+  return new ImageError(IMAGE_ERROR_CODES.INPUT_IMAGE_NORMALIZATION_FAILED, details, { details })
 }
 
 async function convertImageInputWithBrowserCanvas(input: ImageInputRef): Promise<ImageInputRef | null> {
@@ -142,9 +135,8 @@ async function convertImageInputWithBrowserCanvas(input: ImageInputRef): Promise
     )
     let width = clampDimension(bitmap.width * dimensionScale)
     let height = clampDimension(bitmap.height * dimensionScale)
-    let quality: number | undefined = outputMimeType === 'image/jpeg'
-      ? DEFAULT_IMAGE_INPUT_POLICY.jpegQuality
-      : undefined
+    let quality: number | undefined =
+      outputMimeType === 'image/jpeg' ? DEFAULT_IMAGE_INPUT_POLICY.jpegQuality : undefined
 
     for (let attempt = 0; attempt < DEFAULT_IMAGE_INPUT_POLICY.maxAttempts; attempt += 1) {
       const output = await renderBitmapToBlob(bitmap, width, height, outputMimeType, quality)
@@ -159,10 +151,7 @@ async function convertImageInputWithBrowserCanvas(input: ImageInputRef): Promise
       }
 
       if (quality !== undefined && quality > DEFAULT_IMAGE_INPUT_POLICY.minJpegQuality) {
-        quality = Math.max(
-          DEFAULT_IMAGE_INPUT_POLICY.minJpegQuality,
-          Number((quality - 0.05).toFixed(2)),
-        )
+        quality = Math.max(DEFAULT_IMAGE_INPUT_POLICY.minJpegQuality, Number((quality - 0.05).toFixed(2)))
         continue
       }
 
@@ -170,8 +159,9 @@ async function convertImageInputWithBrowserCanvas(input: ImageInputRef): Promise
       const nextWidth = clampDimension(width * scale)
       const nextHeight = clampDimension(height * scale)
       if (
-        (nextWidth === width && nextHeight === height)
-        || (width <= DEFAULT_IMAGE_INPUT_POLICY.minDimension && height <= DEFAULT_IMAGE_INPUT_POLICY.minDimension)
+        (nextWidth === width && nextHeight === height) ||
+        (width <= DEFAULT_IMAGE_INPUT_POLICY.minDimension &&
+          height <= DEFAULT_IMAGE_INPUT_POLICY.minDimension)
       ) {
         break
       }
@@ -188,9 +178,9 @@ async function convertImageInputWithBrowserCanvas(input: ImageInputRef): Promise
 
 function canUseBrowserCanvasConversion(): boolean {
   return (
-    typeof Blob !== 'undefined'
-    && typeof createImageBitmap === 'function'
-    && (typeof document !== 'undefined' || typeof OffscreenCanvas !== 'undefined')
+    typeof Blob !== 'undefined' &&
+    typeof createImageBitmap === 'function' &&
+    (typeof document !== 'undefined' || typeof OffscreenCanvas !== 'undefined')
   )
 }
 

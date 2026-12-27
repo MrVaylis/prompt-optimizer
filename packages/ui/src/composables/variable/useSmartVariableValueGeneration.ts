@@ -55,7 +55,7 @@ export function buildVariableValueGenerationPlan(
   getVariableValue: (name: string) => string,
   getVariableSource: (name: string) => VariableSource,
   targetName = '',
-  getVariableMetadata?: (name: string) => VariableValueGenerationMetadata | undefined
+  getVariableMetadata?: (name: string) => VariableValueGenerationMetadata | undefined,
 ): VariableValueGenerationPlan {
   const buildVariableToGenerate = (name: string): VariableToGenerate => {
     const currentValueRaw = getVariableValue(name)
@@ -94,20 +94,15 @@ export function buildVariableValueGenerationPlan(
 }
 
 export function useSmartVariableValueGeneration(
-  options: UseSmartVariableValueGenerationOptions
+  options: UseSmartVariableValueGenerationOptions,
 ): UseSmartVariableValueGenerationReturn {
   const { t } = useI18n()
   const toast = useToast()
 
   const functionModelManager = useFunctionModelManager(options.services)
 
-  const {
-    isGenerating,
-    generationResult,
-    showPreviewDialog,
-    generateValues,
-    confirmBatchApply,
-  } = useVariableValueGeneration(options.services, options.applyValue)
+  const { isGenerating, generationResult, showPreviewDialog, generateValues, confirmBatchApply } =
+    useVariableValueGeneration(options.services, options.applyValue)
 
   const handleGenerateValues = async (targetName?: string) => {
     const promptContent = options.promptContent.value || ''
@@ -123,7 +118,7 @@ export function useSmartVariableValueGeneration(
       options.getVariableValue,
       options.getVariableSource,
       trimmedTargetName,
-      options.getVariableMetadata
+      options.getVariableMetadata,
     )
 
     if (!trimmedTargetName && variablesToGenerate.length === 0) {

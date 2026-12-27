@@ -13,7 +13,7 @@ vi.mock('openai', () => {
         mockOpenAIConfig = config
         return mockOpenAIInstance
       }
-    }
+    },
   }
 })
 
@@ -21,9 +21,7 @@ describe('CloudflareAdapter', () => {
   let adapter: CloudflareAdapter
   let mockConfig: TextModelConfig
 
-  const mockMessages: Message[] = [
-    { role: 'user', content: '用中文解释一下 RAG 是什么' }
-  ]
+  const mockMessages: Message[] = [{ role: 'user', content: '用中文解释一下 RAG 是什么' }]
 
   beforeEach(() => {
     adapter = new CloudflareAdapter()
@@ -39,9 +37,9 @@ describe('CloudflareAdapter', () => {
       connectionConfig: {
         apiKey: 'test-api-key',
         accountId: 'test-account-id',
-        baseURL: provider.defaultBaseURL
+        baseURL: provider.defaultBaseURL,
       },
-      paramOverrides: {}
+      paramOverrides: {},
     }
 
     vi.clearAllMocks()
@@ -49,12 +47,12 @@ describe('CloudflareAdapter', () => {
     mockOpenAIInstance = {
       chat: {
         completions: {
-          create: vi.fn()
-        }
+          create: vi.fn(),
+        },
       },
       models: {
-        list: vi.fn()
-      }
+        list: vi.fn(),
+      },
     }
   })
 
@@ -80,14 +78,14 @@ describe('CloudflareAdapter', () => {
     it('should return the current Cloudflare static models', () => {
       const models = adapter.getModels()
 
-      expect(models.map(model => model.id)).toEqual([
+      expect(models.map((model) => model.id)).toEqual([
         '@cf/qwen/qwen3.8-27b',
-        '@cf/google/gemma-4-26b-a4b-it'
+        '@cf/google/gemma-4-26b-a4b-it',
       ])
       expect(models[0]).toMatchObject({
         id: '@cf/qwen/qwen3.8-27b',
         name: 'Qwen3.8 27B',
-        providerId: 'cloudflare'
+        providerId: 'cloudflare',
       })
     })
 
@@ -104,34 +102,35 @@ describe('CloudflareAdapter', () => {
     it('should fetch dynamic text-generation models from Cloudflare model search', async () => {
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve({
-          success: true,
-          result: [
-            {
-              name: '@cf/qwen/qwen3-30b-a3b-fp8',
-              description: 'Qwen3 model from Workers AI',
-              task: {
-                name: 'Text Generation'
+        json: () =>
+          Promise.resolve({
+            success: true,
+            result: [
+              {
+                name: '@cf/qwen/qwen3-30b-a3b-fp8',
+                description: 'Qwen3 model from Workers AI',
+                task: {
+                  name: 'Text Generation',
+                },
+                properties: [
+                  { property_id: 'context_window', value: '32768' },
+                  { property_id: 'function_calling', value: 'true' },
+                  { property_id: 'reasoning', value: 'true' },
+                ],
               },
-              properties: [
-                { property_id: 'context_window', value: '32768' },
-                { property_id: 'function_calling', value: 'true' },
-                { property_id: 'reasoning', value: 'true' }
-              ]
-            },
-            {
-              name: '@cf/meta/llama-3.2-3b-instruct',
-              description: 'Llama text generation model',
-              task: {
-                name: 'Text Generation'
+              {
+                name: '@cf/meta/llama-3.2-3b-instruct',
+                description: 'Llama text generation model',
+                task: {
+                  name: 'Text Generation',
+                },
+                properties: [
+                  { property_id: 'context_window', value: '80000' },
+                  { property_id: 'function_calling', value: 'true' },
+                ],
               },
-              properties: [
-                { property_id: 'context_window', value: '80000' },
-                { property_id: 'function_calling', value: 'true' }
-              ]
-            }
-          ]
-        })
+            ],
+          }),
       })
 
       const models = await adapter.getModelsAsync(mockConfig)
@@ -141,9 +140,9 @@ describe('CloudflareAdapter', () => {
         expect.objectContaining({
           method: 'GET',
           headers: {
-            Authorization: 'Bearer test-api-key'
-          }
-        })
+            Authorization: 'Bearer test-api-key',
+          },
+        }),
       )
       expect(models).toHaveLength(2)
       expect(models[0]).toMatchObject({
@@ -152,12 +151,12 @@ describe('CloudflareAdapter', () => {
         capabilities: {
           supportsTools: true,
           supportsReasoning: true,
-          maxContextLength: 32768
-        }
+          maxContextLength: 32768,
+        },
       })
       expect(models[1]).toMatchObject({
         id: '@cf/meta/llama-3.2-3b-instruct',
-        providerId: 'cloudflare'
+        providerId: 'cloudflare',
       })
     })
 
@@ -166,7 +165,7 @@ describe('CloudflareAdapter', () => {
         ok: false,
         status: 500,
         statusText: 'Server Error',
-        text: () => Promise.resolve('upstream failed')
+        text: () => Promise.resolve('upstream failed'),
       })
 
       await expect(adapter.getModelsAsync(mockConfig)).rejects.toThrow(/Cloudflare model search failed/i)
@@ -180,16 +179,16 @@ describe('CloudflareAdapter', () => {
           {
             message: {
               role: 'assistant',
-              content: 'RAG 是检索增强生成。'
-            }
-          }
+              content: 'RAG 是检索增强生成。',
+            },
+          },
         ],
         model: mockConfig.modelMeta.id,
         usage: {
           prompt_tokens: 12,
           completion_tokens: 10,
-          total_tokens: 22
-        }
+          total_tokens: 22,
+        },
       })
 
       const response = await adapter.sendMessage(mockMessages, mockConfig)
@@ -197,10 +196,12 @@ describe('CloudflareAdapter', () => {
       expect(mockOpenAIInstance.chat.completions.create).toHaveBeenCalledWith(
         expect.objectContaining({
           model: '@cf/qwen/qwen3.8-27b',
-          messages: mockMessages
-        })
+          messages: mockMessages,
+        }),
       )
-      expect(mockOpenAIConfig?.baseURL).toBe('https://api.cloudflare.com/client/v4/accounts/test-account-id/ai/v1')
+      expect(mockOpenAIConfig?.baseURL).toBe(
+        'https://api.cloudflare.com/client/v4/accounts/test-account-id/ai/v1',
+      )
       expect(response.content).toBe('RAG 是检索增强生成。')
       expect(response.metadata?.model).toBe('@cf/qwen/qwen3.8-27b')
     })

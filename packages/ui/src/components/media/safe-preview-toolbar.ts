@@ -69,9 +69,7 @@ export const resolveActivePreviewImageSource = (clsPrefix: string): string | nul
   return image?.currentSrc || image?.src || null
 }
 
-export const createSafeImageToolbarRenderer = (
-  options: SafePreviewToolbarOptions,
-): ImageRenderToolbar => {
+export const createSafeImageToolbarRenderer = (options: SafePreviewToolbarOptions): ImageRenderToolbar => {
   const renderDownloadNode = () => {
     const iconNode = h(
       'i',

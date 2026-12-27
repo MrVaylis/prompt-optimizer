@@ -92,11 +92,7 @@ describe('VariableValueGenerationService runtime messages', () => {
     const result = await service.generate({
       promptContent: 'Write about {{topic}} in a {{tone}} style.',
       generationModelKey: 'model-1',
-      variables: [
-        { name: 'topic' },
-        { name: 'topic' },
-        { name: 'tone' },
-      ],
+      variables: [{ name: 'topic' }, { name: 'topic' }, { name: 'tone' }],
     })
 
     expect(consoleWarnSpy).toHaveBeenCalledWith(

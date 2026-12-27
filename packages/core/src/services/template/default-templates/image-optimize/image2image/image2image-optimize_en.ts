@@ -1,4 +1,4 @@
-import type { Template } from '../../../types';
+import type { Template } from '../../../types'
 
 export const template: Template = {
   id: 'image2image-general-optimize-en',
@@ -48,9 +48,10 @@ JSON ниже — обёртка запроса, а не схема резуль
     version: '1.1.0',
     lastModified: 1792972800000, // 2026-10-26 UTC, fixed template revision timestamp
     author: 'System',
-    description: "Уточняет запрос на изменение изображения: что добавить, удалить, заменить или усилить, а что оставить как в оригинале.",
+    description:
+      'Уточняет запрос на изменение изображения: что добавить, удалить, заменить или усилить, а что оставить как в оригинале.',
     templateType: 'image2imageOptimize',
-    language: 'en'
+    language: 'en',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

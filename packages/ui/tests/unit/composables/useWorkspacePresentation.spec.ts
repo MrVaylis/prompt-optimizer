@@ -3,98 +3,139 @@ import { defineComponent, h, nextTick } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import OptimizeWorkspaceLayout from '../../../src/components/common/OptimizeWorkspaceLayout.vue'
 import TestWorkspaceLayout from '../../../src/components/common/TestWorkspaceLayout.vue'
-import { useWorkspaceViewState, type WorkspaceViewMode } from '../../../src/composables/ui/useWorkspaceViewState'
+import {
+  useWorkspaceViewState,
+  type WorkspaceViewMode,
+} from '../../../src/composables/ui/useWorkspaceViewState'
 import { useWorkspacePresentation } from '../../../src/composables/ui/useWorkspacePresentation'
 import { useWorkspaceLayout } from '../../../src/composables/ui/useWorkspaceLayout'
 
 beforeEach(() => {
-  vi.stubGlobal('requestAnimationFrame', (callback: () => void) => { callback(); return 1 })
+  vi.stubGlobal('requestAnimationFrame', (callback: () => void) => {
+    callback()
+    return 1
+  })
   vi.stubGlobal('cancelAnimationFrame', () => {})
 })
 afterEach(() => vi.unstubAllGlobals())
 
-const modes: WorkspaceViewMode[] = ['system', 'user', 'pro-multi', 'pro-variable', 'image-text2image', 'image-image2image', 'image-multiimage']
+const modes: WorkspaceViewMode[] = [
+  'system',
+  'user',
+  'pro-multi',
+  'pro-variable',
+  'image-text2image',
+  'image-image2image',
+  'image-multiimage',
+]
 
 function mountWorkspace(mode: WorkspaceViewMode) {
   let workspace!: ReturnType<typeof useWorkspacePresentation>
   let layout!: ReturnType<typeof useWorkspaceLayout>
-  const wrapper = mount(defineComponent({
-    setup() {
-      layout = useWorkspaceLayout()
-      layout.containerWidth.value = 393
-      workspace = useWorkspacePresentation(mode)
-      return () => h('div', [
-        h(OptimizeWorkspaceLayout, {
-          ref: workspace.optimizeLayoutRef,
-          compact: workspace.isCompact.value,
-          style: { display: workspace.isCompact.value && workspace.mobileRegion.value !== 'optimize' ? 'none' : '' },
-          onScroll: workspace.rememberOptimizeScroll,
-        }, { original: () => h('textarea'), workspace: () => h('article', 'Working prompt') }),
-        h(TestWorkspaceLayout, {
-          ref: workspace.testLayoutRef,
-          compact: workspace.isCompact.value,
-          configExpanded: workspace.testConfigExpanded.value,
-          'onUpdate:configExpanded': value => { workspace.testConfigExpanded.value = value },
-          style: { display: workspace.isCompact.value && workspace.mobileRegion.value !== 'test' ? 'none' : '' },
-          onScroll: workspace.rememberTestScroll,
-        }, { input: () => h('textarea'), results: () => [h('article', 'A answer'), h('article', 'B answer')] }),
-      ])
-    },
-  }))
+  const wrapper = mount(
+    defineComponent({
+      setup() {
+        layout = useWorkspaceLayout()
+        layout.containerWidth.value = 393
+        workspace = useWorkspacePresentation(mode)
+        return () =>
+          h('div', [
+            h(
+              OptimizeWorkspaceLayout,
+              {
+                ref: workspace.optimizeLayoutRef,
+                compact: workspace.isCompact.value,
+                style: {
+                  display:
+                    workspace.isCompact.value && workspace.mobileRegion.value !== 'optimize' ? 'none' : '',
+                },
+                onScroll: workspace.rememberOptimizeScroll,
+              },
+              { original: () => h('textarea'), workspace: () => h('article', 'Working prompt') },
+            ),
+            h(
+              TestWorkspaceLayout,
+              {
+                ref: workspace.testLayoutRef,
+                compact: workspace.isCompact.value,
+                configExpanded: workspace.testConfigExpanded.value,
+                'onUpdate:configExpanded': (value) => {
+                  workspace.testConfigExpanded.value = value
+                },
+                style: {
+                  display: workspace.isCompact.value && workspace.mobileRegion.value !== 'test' ? 'none' : '',
+                },
+                onScroll: workspace.rememberTestScroll,
+              },
+              {
+                input: () => h('textarea'),
+                results: () => [h('article', 'A answer'), h('article', 'B answer')],
+              },
+            ),
+          ])
+      },
+    }),
+  )
   return { wrapper, workspace, layout }
 }
 
-const settle = async () => { await nextTick(); await nextTick() }
+const settle = async () => {
+  await nextTick()
+  await nextTick()
+}
 
 describe('workspace presentation', () => {
-  it.each(modes)('retains both reader positions across regions, responsive changes and remounts in %s', async mode => {
-    const state = useWorkspaceViewState(mode)
-    state.resetView()
-    const { wrapper, workspace, layout } = mountWorkspace(mode)
-    try {
-      await settle()
-      const optimize = wrapper.get<HTMLElement>('.optimize-workspace-layout')
-      const test = wrapper.get<HTMLElement>('.test-workspace-layout')
-      optimize.element.scrollTop = 140
-      await optimize.trigger('scroll')
-      workspace.mobileRegion.value = 'test'
-      await settle()
-      test.element.scrollTop = 320
-      await test.trigger('scroll')
-      workspace.testConfigExpanded.value = false
-      workspace.mobileRegion.value = 'optimize'
-      await settle()
-      expect(optimize.element.scrollTop).toBe(140)
-      workspace.mobileRegion.value = 'test'
-      await settle()
-      expect(test.element.scrollTop).toBe(320)
-      expect(workspace.testConfigExpanded.value).toBe(false)
-      expect(wrapper.findAll('textarea')).toHaveLength(2)
-      expect(wrapper.findAll('article')).toHaveLength(3)
-      layout.containerWidth.value = 1440
-      await settle()
-      expect(wrapper.get<HTMLElement>('.test-results-scroll').element.scrollTop).toBe(320)
-      layout.containerWidth.value = 393
-      await settle()
-      expect(test.element.scrollTop).toBe(320)
-      expect(optimize.element.scrollTop).toBe(140)
-      expect(state.testScrollTop.value).toBe(320)
-    } finally {
-      layout.containerWidth.value = undefined
-      wrapper.unmount()
-    }
-    const remounted = mountWorkspace(mode)
-    try {
-      await settle()
-      expect(remounted.workspace.mobileRegion.value).toBe('test')
-      expect(remounted.wrapper.get<HTMLElement>('.test-workspace-layout').element.scrollTop).toBe(320)
-      expect(remounted.workspace.testConfigExpanded.value).toBe(false)
-    } finally {
-      remounted.wrapper.unmount()
-      remounted.layout.containerWidth.value = undefined
+  it.each(modes)(
+    'retains both reader positions across regions, responsive changes and remounts in %s',
+    async (mode) => {
+      const state = useWorkspaceViewState(mode)
       state.resetView()
-    }
-  })
+      const { wrapper, workspace, layout } = mountWorkspace(mode)
+      try {
+        await settle()
+        const optimize = wrapper.get<HTMLElement>('.optimize-workspace-layout')
+        const test = wrapper.get<HTMLElement>('.test-workspace-layout')
+        optimize.element.scrollTop = 140
+        await optimize.trigger('scroll')
+        workspace.mobileRegion.value = 'test'
+        await settle()
+        test.element.scrollTop = 320
+        await test.trigger('scroll')
+        workspace.testConfigExpanded.value = false
+        workspace.mobileRegion.value = 'optimize'
+        await settle()
+        expect(optimize.element.scrollTop).toBe(140)
+        workspace.mobileRegion.value = 'test'
+        await settle()
+        expect(test.element.scrollTop).toBe(320)
+        expect(workspace.testConfigExpanded.value).toBe(false)
+        expect(wrapper.findAll('textarea')).toHaveLength(2)
+        expect(wrapper.findAll('article')).toHaveLength(3)
+        layout.containerWidth.value = 1440
+        await settle()
+        expect(wrapper.get<HTMLElement>('.test-results-scroll').element.scrollTop).toBe(320)
+        layout.containerWidth.value = 393
+        await settle()
+        expect(test.element.scrollTop).toBe(320)
+        expect(optimize.element.scrollTop).toBe(140)
+        expect(state.testScrollTop.value).toBe(320)
+      } finally {
+        layout.containerWidth.value = undefined
+        wrapper.unmount()
+      }
+      const remounted = mountWorkspace(mode)
+      try {
+        await settle()
+        expect(remounted.workspace.mobileRegion.value).toBe('test')
+        expect(remounted.wrapper.get<HTMLElement>('.test-workspace-layout').element.scrollTop).toBe(320)
+        expect(remounted.workspace.testConfigExpanded.value).toBe(false)
+      } finally {
+        remounted.wrapper.unmount()
+        remounted.layout.containerWidth.value = undefined
+        state.resetView()
+      }
+    },
+  )
 
   it('keeps modes independent, restarts the visible reader, and ignores later batch groups and desktop redirects', async () => {
     const state = useWorkspaceViewState('pro-multi')
@@ -180,8 +221,12 @@ describe('workspace presentation', () => {
       const optimize = wrapper.get<HTMLElement>('.optimize-workspace-layout').element
       const original = wrapper.get<HTMLElement>('.optimize-original-scroll textarea').element
       const workingPrompt = wrapper.get<HTMLElement>('.optimize-workspace-scroll article').element
-      original.scrollIntoView = vi.fn(() => { optimize.scrollTop = 0 })
-      workingPrompt.scrollIntoView = vi.fn(() => { optimize.scrollTop = 240 })
+      original.scrollIntoView = vi.fn(() => {
+        optimize.scrollTop = 0
+      })
+      workingPrompt.scrollIntoView = vi.fn(() => {
+        optimize.scrollTop = 240
+      })
       workspace.mobileRegion.value = 'test'
       await settle()
 

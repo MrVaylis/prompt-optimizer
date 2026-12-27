@@ -26,7 +26,9 @@ describe('DataImportExportManager', () => {
       data,
     })
     await expect(
-      manager.importFromFile(new File([JSON.stringify(data)], 'standard-prompt.json', { type: 'application/json' })),
+      manager.importFromFile(
+        new File([JSON.stringify(data)], 'standard-prompt.json', { type: 'application/json' }),
+      ),
     ).resolves.toEqual({ success: true, data })
   })
 
@@ -61,20 +63,20 @@ describe('DataImportExportManager', () => {
     })
   })
 
-  it.each([
-    { request_id: 'request-1' },
-    null,
-  ])('keeps OpenAI requests with metadata on the OpenAI path: $metadata', (metadata) => {
-    const manager = new DataImportExportManager()
-    const data = {
-      model: 'gpt-test',
-      messages: [{ role: 'user', content: 'hello' }],
-      metadata,
-    }
+  it.each([{ request_id: 'request-1' }, null])(
+    'keeps OpenAI requests with metadata on the OpenAI path: $metadata',
+    (metadata) => {
+      const manager = new DataImportExportManager()
+      const data = {
+        model: 'gpt-test',
+        messages: [{ role: 'user', content: 'hello' }],
+        metadata,
+      }
 
-    expect(manager.detectFormat(data)).toBe('openai')
-    expect(manager.importFromClipboard(JSON.stringify(data)).success).toBe(true)
-  })
+      expect(manager.detectFormat(data)).toBe('openai')
+      expect(manager.importFromClipboard(JSON.stringify(data)).success).toBe(true)
+    },
+  )
 
   it('accepts array tool parameters supported by the existing editor contract', () => {
     const manager = new DataImportExportManager()
@@ -154,8 +156,12 @@ describe('DataImportExportManager', () => {
       const el = originalCreateElement(tagName)
       if (tagName === 'a') {
         Object.defineProperty(el, 'download', {
-          set(value: string) { downloadedName = value },
-          get() { return downloadedName },
+          set(value: string) {
+            downloadedName = value
+          },
+          get() {
+            return downloadedName
+          },
         })
         el.click = click
       }

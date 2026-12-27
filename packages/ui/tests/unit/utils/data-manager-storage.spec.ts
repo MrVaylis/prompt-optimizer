@@ -23,9 +23,7 @@ const createServices = () => ({
   favoriteManager: {
     exportFavorites: vi
       .fn()
-      .mockResolvedValue(
-        JSON.stringify({ favorites: [{ content: 'favorite text' }], categories: ['work'] }),
-      ),
+      .mockResolvedValue(JSON.stringify({ favorites: [{ content: 'favorite text' }], categories: ['work'] })),
   },
   modelManager: {
     exportData: vi.fn().mockResolvedValue([{ id: 'model-1', name: '主模型' }]),

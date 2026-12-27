@@ -6,7 +6,7 @@ import type {
   ImageParameterDefinition,
   ImageProvider,
   ImageRequest,
-  ImageResult
+  ImageResult,
 } from '../types'
 import { IMAGE_ERROR_CODES } from '../../../constants/error-codes'
 
@@ -36,9 +36,9 @@ export class CloudflareImageAdapter extends AbstractImageProviderAdapter {
         fieldTypes: {
           apiKey: 'string',
           accountId: 'string',
-          baseURL: 'string'
-        }
-      }
+          baseURL: 'string',
+        },
+      },
     }
   }
 
@@ -52,11 +52,11 @@ export class CloudflareImageAdapter extends AbstractImageProviderAdapter {
         capabilities: {
           text2image: true,
           image2image: true,
-          multiImage: false
+          multiImage: false,
         },
         parameterDefinitions: this.getDefaultParameterDefinitions(),
-        defaultParameterValues: this.getDefaultParameterValues(MODEL_ID)
-      }
+        defaultParameterValues: this.getDefaultParameterValues(MODEL_ID),
+      },
     ]
   }
 
@@ -64,7 +64,7 @@ export class CloudflareImageAdapter extends AbstractImageProviderAdapter {
     if (testType === 'text2image') {
       return {
         prompt: 'a simple orange tabby cat portrait',
-        count: 1
+        count: 1,
       }
     }
 
@@ -73,9 +73,9 @@ export class CloudflareImageAdapter extends AbstractImageProviderAdapter {
         prompt: 'give the cat a blue knitted hat',
         inputImage: {
           b64: AbstractImageProviderAdapter.TEST_IMAGE_BASE64.split(',')[1],
-          mimeType: 'image/png'
+          mimeType: 'image/png',
         },
-        count: 1
+        count: 1,
       }
     }
 
@@ -90,7 +90,7 @@ export class CloudflareImageAdapter extends AbstractImageProviderAdapter {
     return {
       width: 1024,
       height: 1024,
-      seed: 42
+      seed: 42,
     }
   }
 
@@ -100,7 +100,9 @@ export class CloudflareImageAdapter extends AbstractImageProviderAdapter {
 
     const accountId = config.connectionConfig?.accountId
     if (typeof accountId !== 'string' || !accountId.trim()) {
-      throw new ImageError(IMAGE_ERROR_CODES.CONNECTION_CONFIG_MISSING_FIELD, undefined, { field: 'accountId' })
+      throw new ImageError(IMAGE_ERROR_CODES.CONNECTION_CONFIG_MISSING_FIELD, undefined, {
+        field: 'accountId',
+      })
     }
   }
 
@@ -118,9 +120,9 @@ export class CloudflareImageAdapter extends AbstractImageProviderAdapter {
         response = await fetch(this.resolveEndpointUrl(config, endpoint), {
           method: 'POST',
           headers: {
-            Authorization: `Bearer ${config.connectionConfig?.apiKey}`
+            Authorization: `Bearer ${config.connectionConfig?.apiKey}`,
           },
-          body: formData
+          body: formData,
         })
       } catch (error) {
         lastTransportError = error
@@ -135,10 +137,7 @@ export class CloudflareImageAdapter extends AbstractImageProviderAdapter {
           continue
         }
 
-        throw new ImageError(
-          IMAGE_ERROR_CODES.GENERATION_FAILED,
-          await this.getErrorMessage(response)
-        )
+        throw new ImageError(IMAGE_ERROR_CODES.GENERATION_FAILED, await this.getErrorMessage(response))
       }
 
       const data = await response.json()
@@ -153,20 +152,22 @@ export class CloudflareImageAdapter extends AbstractImageProviderAdapter {
           {
             b64: imageBase64,
             mimeType,
-            url: `data:${mimeType};base64,${imageBase64}`
-          }
+            url: `data:${mimeType};base64,${imageBase64}`,
+          },
         ],
         metadata: {
           providerId: 'cloudflare',
           modelId: config.modelId,
-          configId: config.id
-        }
+          configId: config.id,
+        },
       }
     }
 
     throw new ImageError(
       IMAGE_ERROR_CODES.GENERATION_FAILED,
-      lastTransportError instanceof Error ? lastTransportError.message : String(lastTransportError ?? 'Unknown Cloudflare image error')
+      lastTransportError instanceof Error
+        ? lastTransportError.message
+        : String(lastTransportError ?? 'Unknown Cloudflare image error'),
     )
   }
 
@@ -179,7 +180,7 @@ export class CloudflareImageAdapter extends AbstractImageProviderAdapter {
         type: 'integer',
         defaultValue: 1024,
         minValue: 256,
-        maxValue: 2048
+        maxValue: 2048,
       },
       {
         name: 'height',
@@ -188,7 +189,7 @@ export class CloudflareImageAdapter extends AbstractImageProviderAdapter {
         type: 'integer',
         defaultValue: 1024,
         minValue: 256,
-        maxValue: 2048
+        maxValue: 2048,
       },
       {
         name: 'seed',
@@ -197,8 +198,8 @@ export class CloudflareImageAdapter extends AbstractImageProviderAdapter {
         type: 'integer',
         defaultValue: 42,
         minValue: 0,
-        maxValue: 2147483647
-      }
+        maxValue: 2147483647,
+      },
     ]
   }
 
@@ -209,7 +210,7 @@ export class CloudflareImageAdapter extends AbstractImageProviderAdapter {
     const mergedParams = {
       ...this.getDefaultParameterValues(config.modelId),
       ...config.paramOverrides,
-      ...request.paramOverrides
+      ...request.paramOverrides,
     }
 
     for (const [key, value] of Object.entries(mergedParams)) {
@@ -240,8 +241,13 @@ export class CloudflareImageAdapter extends AbstractImageProviderAdapter {
       return new Blob([bytes], { type: mimeType })
     }
 
-    if (typeof (globalThis as { Buffer?: { from(input: string, encoding: string): Uint8Array } }).Buffer !== 'undefined') {
-      const buffer = (globalThis as { Buffer: { from(input: string, encoding: string): Uint8Array } }).Buffer.from(cleanBase64, 'base64')
+    if (
+      typeof (globalThis as { Buffer?: { from(input: string, encoding: string): Uint8Array } }).Buffer !==
+      'undefined'
+    ) {
+      const buffer = (
+        globalThis as { Buffer: { from(input: string, encoding: string): Uint8Array } }
+      ).Buffer.from(cleanBase64, 'base64')
       const bytes = new Uint8Array(buffer.length)
       for (let i = 0; i < buffer.length; i++) {
         bytes[i] = buffer[i]

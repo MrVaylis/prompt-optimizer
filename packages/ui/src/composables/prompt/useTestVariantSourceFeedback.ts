@@ -7,13 +7,12 @@ export interface TestVariantSourceFeedbackState {
   tone: TestVariantSourceFeedbackTone | null
 }
 
-export const useTestVariantSourceFeedback = <Id extends string>(
-  ids: readonly Id[],
-) => {
+export const useTestVariantSourceFeedback = <Id extends string>(ids: readonly Id[]) => {
   const variantSourceFeedback = reactive(
-    Object.fromEntries(
-      ids.map((id) => [id, { key: 0, tone: null }]),
-    ) as Record<Id, TestVariantSourceFeedbackState>,
+    Object.fromEntries(ids.map((id) => [id, { key: 0, tone: null }])) as Record<
+      Id,
+      TestVariantSourceFeedbackState
+    >,
   ) as Record<Id, TestVariantSourceFeedbackState>
 
   const pulseVariantSource = (id: Id, tone: TestVariantSourceFeedbackTone) => {

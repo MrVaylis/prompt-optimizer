@@ -44,7 +44,8 @@ vi.mock('vue-router', () => ({
 const naiveStubs = {
   NButton: {
     name: 'NButton',
-    template: '<button class="n-button" :disabled="disabled" @click="$emit(\'click\', $event)"><slot name="icon" /><slot /></button>',
+    template:
+      '<button class="n-button" :disabled="disabled" @click="$emit(\'click\', $event)"><slot name="icon" /><slot /></button>',
     props: ['disabled', 'type', 'secondary', 'loading'],
     emits: ['click'],
   },
@@ -145,9 +146,9 @@ describe('FavoriteImportPanel', () => {
   it('describes HTML and PNG shares as part of the same file upload entry', () => {
     const wrapper = mountPanel({}, false)
 
-    expect(wrapper.text()).toContain("Поддерживаемые форматы:")
-    expect(wrapper.text()).toContain("файлы обмена .html/.htm")
-    expect(wrapper.text()).toContain("исходные .png")
+    expect(wrapper.text()).toContain('Поддерживаемые форматы:')
+    expect(wrapper.text()).toContain('файлы обмена .html/.htm')
+    expect(wrapper.text()).toContain('исходные .png')
   })
 
   it('keeps a pasted draft and overwrite choice across compact layouts and submits only on explicit import', async () => {
@@ -172,7 +173,9 @@ describe('FavoriteImportPanel', () => {
     expect(favoriteManager.importFavorites).not.toHaveBeenCalled()
     await wrapper.get('.favorite-import-panel__buttons').findAll('button')[1].trigger('click')
     await flushPromises()
-    expect(favoriteManager.importFavorites).toHaveBeenCalledExactlyOnceWith(payload, { mergeStrategy: 'overwrite' })
+    expect(favoriteManager.importFavorites).toHaveBeenCalledExactlyOnceWith(payload, {
+      mergeStrategy: 'overwrite',
+    })
     expect(wrapper.emitted('imported')).toHaveLength(1)
     wrapper.unmount()
   })
@@ -192,7 +195,7 @@ describe('FavoriteImportPanel', () => {
     expect(favoriteManager.importFavorites).toHaveBeenCalledWith(payload, {
       mergeStrategy: 'skip',
     })
-    expect(toastMock.success).toHaveBeenCalledWith(expect.stringContaining("Импорт завершён"))
+    expect(toastMock.success).toHaveBeenCalledWith(expect.stringContaining('Импорт завершён'))
     expect(wrapper.emitted('imported')).toHaveLength(1)
   })
 
@@ -200,27 +203,29 @@ describe('FavoriteImportPanel', () => {
     const sourceImage = createImage('cover-asset', 'cover-bytes')
     const exported = await createFavoriteResourcePackage({
       favoriteManager: {
-        exportFavorites: vi.fn(async () => JSON.stringify({
-          version: '1.0',
-          favorites: [
-            {
-              id: 'fav-1',
-              title: 'Image favorite',
-              content: 'image prompt',
-              createdAt: 1700000000000,
-              updatedAt: 1700000000001,
-              tags: [],
-              useCount: 0,
-              functionMode: 'image',
-              imageSubMode: 'text2image',
-              metadata: {
-                media: {
-                  coverAssetId: 'cover-asset',
+        exportFavorites: vi.fn(async () =>
+          JSON.stringify({
+            version: '1.0',
+            favorites: [
+              {
+                id: 'fav-1',
+                title: 'Image favorite',
+                content: 'image prompt',
+                createdAt: 1700000000000,
+                updatedAt: 1700000000001,
+                tags: [],
+                useCount: 0,
+                functionMode: 'image',
+                imageSubMode: 'text2image',
+                metadata: {
+                  media: {
+                    coverAssetId: 'cover-asset',
+                  },
                 },
               },
-            },
-          ],
-        })),
+            ],
+          }),
+        ),
       },
       imageStorageService: {
         getImage: vi.fn(async () => sourceImage),
@@ -251,9 +256,12 @@ describe('FavoriteImportPanel', () => {
     await (wrapper.vm as unknown as { handleImportConfirm: () => Promise<void> }).handleImportConfirm()
     await flushPromises()
 
-    expect(favoriteImageStorageService.saveImage).toHaveBeenCalledWith(expect.objectContaining({
-      metadata: expect.objectContaining({ id: 'cover-asset' }),
-    }), { preventEviction: true })
+    expect(favoriteImageStorageService.saveImage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        metadata: expect.objectContaining({ id: 'cover-asset' }),
+      }),
+      { preventEviction: true },
+    )
     expect(favoriteManager.importFavorites).toHaveBeenCalledWith(expect.stringContaining('"favorites"'), {
       mergeStrategy: 'skip',
     })

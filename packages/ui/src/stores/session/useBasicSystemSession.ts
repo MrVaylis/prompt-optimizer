@@ -15,18 +15,25 @@ import { restoreTestVariantMetadata, type TestVariantResult } from '../../utils/
  */
 
 import { defineStore } from 'pinia'
-import { readSessionSnapshot, createSessionSnapshotWriter, runSessionWrite, type SessionWritePermit } from './sessionPersistence'
+import {
+  readSessionSnapshot,
+  createSessionSnapshotWriter,
+  runSessionWrite,
+  type SessionWritePermit,
+} from './sessionPersistence'
 import { ref } from 'vue'
 import { getPiniaServices } from '../../plugins/pinia'
-import { hashText, type VersionAssessment, TEMPLATE_SELECTION_KEYS, type PromptAssetBinding, type PromptSessionOrigin } from '@prompt-optimizer/core'
+import {
+  hashText,
+  type VersionAssessment,
+  TEMPLATE_SELECTION_KEYS,
+  type PromptAssetBinding,
+  type PromptSessionOrigin,
+} from '@prompt-optimizer/core'
 import { coerceTestPanelVersionValue } from '../../utils/testPanelVersion'
 import { persistImagePayloadAsAssetId } from '../../utils/image-asset-storage'
 import { createSessionAssetBindingState } from './sessionAssetBinding'
-import {
-  BASIC_SYSTEM_SESSION_KEY,
-  queueImageStorageMaintenance,
-  scheduleImageStorageGc,
-} from './imageStorageMaintenance'
+import { BASIC_SYSTEM_SESSION_KEY, queueImageStorageMaintenance, scheduleImageStorageGc } from './imageStorageMaintenance'
 import {
   createDefaultCompareSnapshotRoles,
   createDefaultCompareSnapshotRoleSignatures,
@@ -212,10 +219,10 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
   const draftAssessments = ref<VersionAssessment[]>([])
   const evaluationResults = ref<PersistedEvaluationResults>(createDefaultEvaluationResults())
   const compareSnapshotRoles = ref<PersistedCompareSnapshotRoles<TestVariantId>>(
-    createDefaultCompareSnapshotRoles<TestVariantId>()
+    createDefaultCompareSnapshotRoles<TestVariantId>(),
   )
   const compareSnapshotRoleSignatures = ref<PersistedCompareSnapshotRoleSignatures<TestVariantId>>(
-    createDefaultCompareSnapshotRoleSignatures<TestVariantId>()
+    createDefaultCompareSnapshotRoleSignatures<TestVariantId>(),
   )
 
   // 模型和模板选择（只存 ID/key，不存对象）
@@ -293,21 +300,13 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
    * 同步更新测试图片运行时状态，并 best-effort 持久化。
    * 普通新增/替换不传 assetId，因此会立即清除旧引用；删除会清空全部图片字段。
    */
-  const updateTestImage = (
-    b64: string | null,
-    mimeType: string = '',
-    assetId?: string | null,
-  ) => {
+  const updateTestImage = (b64: string | null, mimeType: string = '', assetId?: string | null) => {
     const nextB64 = typeof b64 === 'string' && b64.trim() ? b64 : null
-    const nextMimeType = nextB64 ? (mimeType.trim() || 'image/png') : ''
-    const nextAssetId = nextB64 && typeof assetId === 'string' && assetId.trim()
-      ? assetId.trim()
-      : null
+    const nextMimeType = nextB64 ? mimeType.trim() || 'image/png' : ''
+    const nextAssetId = nextB64 && typeof assetId === 'string' && assetId.trim() ? assetId.trim() : null
 
     const changed =
-      testImageB64.value !== nextB64 ||
-      testImageMimeType.value !== nextMimeType ||
-      testImageAssetId.value !== nextAssetId
+      testImageB64.value !== nextB64 || testImageMimeType.value !== nextMimeType || testImageAssetId.value !== nextAssetId
     if (!changed) return
 
     testImageB64.value = nextB64
@@ -404,7 +403,7 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
    * 更新某一列（variant）的版本/模型配置
    */
   const updateTestVariant = (id: TestVariantId, patch: Partial<Omit<TestVariantConfig, 'id'>>) => {
-    const idx = testVariants.value.findIndex(v => v.id === id)
+    const idx = testVariants.value.findIndex((v) => v.id === id)
     if (idx < 0) return
     const prev = testVariants.value[idx]
     const next: TestVariantConfig = { ...prev, ...patch, id }
@@ -509,15 +508,11 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
 
       try {
         let imageAssetIdToSave = imageSnapshot.assetId
-        const imageMimeTypeToSave = imageSnapshot.b64 || imageSnapshot.assetId
-          ? (imageSnapshot.mimeType || 'image/png')
-          : ''
+        const imageMimeTypeToSave = imageSnapshot.b64 || imageSnapshot.assetId ? imageSnapshot.mimeType || 'image/png' : ''
 
         if (imageSnapshot.b64 && !imageAssetIdToSave) {
           if (!$services.imageStorageService) {
-            throw new Error(
-              '[BasicSystemSession] ImageStorageService is unavailable; cannot save test image',
-            )
+            throw new Error('[BasicSystemSession] ImageStorageService is unavailable; cannot save test image')
           }
 
           imageAssetIdToSave = await persistImagePayloadAsAssetId({
@@ -593,32 +588,24 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
 
     try {
       let shouldRepairMissingTestImage = false
-      const saved = await readSessionSnapshot<unknown>($services.preferenceService,
-        BASIC_SYSTEM_SESSION_KEY,
-        null
-      )
+      const saved = await readSessionSnapshot<unknown>($services.preferenceService, BASIC_SYSTEM_SESSION_KEY, null)
 
       if (saved) {
         const parsed =
-          typeof saved === 'string'
-            ? (JSON.parse(saved) as BasicSystemSessionState)
-            : (saved as BasicSystemSessionState)
+          typeof saved === 'string' ? (JSON.parse(saved) as BasicSystemSessionState) : (saved as BasicSystemSessionState)
 
-        const savedTestImageAssetId = typeof parsed.testImageAssetId === 'string' && parsed.testImageAssetId.trim()
-          ? parsed.testImageAssetId.trim()
-          : null
+        const savedTestImageAssetId =
+          typeof parsed.testImageAssetId === 'string' && parsed.testImageAssetId.trim()
+            ? parsed.testImageAssetId.trim()
+            : null
         let restoredTestImageAssetId = savedTestImageAssetId
         let restoredTestImageB64: string | null = null
-        let restoredTestImageMimeType = typeof parsed.testImageMimeType === 'string'
-          ? parsed.testImageMimeType
-          : ''
+        let restoredTestImageMimeType = typeof parsed.testImageMimeType === 'string' ? parsed.testImageMimeType : ''
 
         if (savedTestImageAssetId) {
           try {
             if (!$services.imageStorageService) {
-              throw new Error(
-                '[BasicSystemSession] ImageStorageService is unavailable; cannot restore test image',
-              )
+              throw new Error('[BasicSystemSession] ImageStorageService is unavailable; cannot restore test image')
             }
 
             const storedImage = await $services.imageStorageService.getImage(savedTestImageAssetId)
@@ -632,10 +619,7 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
               restoredTestImageMimeType = storedImage.metadata?.mimeType || restoredTestImageMimeType || 'image/png'
             }
           } catch (error) {
-            console.warn(
-              '[BasicSystemSession] Failed to restore test image; restoring text session without it:',
-              error,
-            )
+            console.warn('[BasicSystemSession] Failed to restore test image; restoring text session without it:', error)
             restoredTestImageAssetId = null
             restoredTestImageB64 = null
             restoredTestImageMimeType = ''
@@ -693,21 +677,24 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
         testVariantLastRunFingerprint.value = nextFingerprint
         compareSnapshotRoles.value = sanitizeCompareSnapshotRoles(
           (parsed as Partial<BasicSystemSessionState>).compareSnapshotRoles,
-          ids
+          ids,
         )
         compareSnapshotRoleSignatures.value = sanitizeCompareSnapshotRoleSignatures(
           (parsed as Partial<BasicSystemSessionState>).compareSnapshotRoleSignatures,
-          ids
+          ids,
         )
 
         const savedLayout = (parsed as Partial<BasicSystemSessionState>).layout
-        const savedLeftRaw = savedLayout && typeof savedLayout.mainSplitLeftPct === 'number'
-          ? savedLayout.mainSplitLeftPct
-          : defaultState.layout.mainSplitLeftPct
+        const savedLeftRaw =
+          savedLayout && typeof savedLayout.mainSplitLeftPct === 'number'
+            ? savedLayout.mainSplitLeftPct
+            : defaultState.layout.mainSplitLeftPct
         const savedLeft = Math.min(50, Math.max(25, Math.round(savedLeftRaw)))
-        const savedCols = savedLayout && (savedLayout.testColumnCount === 2 || savedLayout.testColumnCount === 3 || savedLayout.testColumnCount === 4)
-          ? savedLayout.testColumnCount
-          : defaultState.layout.testColumnCount
+        const savedCols =
+          savedLayout &&
+          (savedLayout.testColumnCount === 2 || savedLayout.testColumnCount === 3 || savedLayout.testColumnCount === 4)
+            ? savedLayout.testColumnCount
+            : defaultState.layout.testColumnCount
         layout.value = {
           mainSplitLeftPct: savedLeft,
           testColumnCount: savedCols,
@@ -728,9 +715,15 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
         } else {
           testVariants.value = defaultState.testVariants.map((v) => ({ ...v, modelKey: legacyModelKey }))
         }
-        draftAssessments.value = (Array.isArray(parsed.draftAssessments) ? parsed.draftAssessments : []).filter(v =>
-          v?.versionId === 'draft:' + parsed.versionId && v.originHash === hashText(parsed.prompt) && v.contentHash === hashText(parsed.optimizedPrompt) &&
-          (v.result?.type === 'prompt-only' || v.result?.type === 'prompt-iterate')).slice(-2)
+        draftAssessments.value = (Array.isArray(parsed.draftAssessments) ? parsed.draftAssessments : [])
+          .filter(
+            (v) =>
+              v?.versionId === 'draft:' + parsed.versionId &&
+              v.originHash === hashText(parsed.prompt) &&
+              v.contentHash === hashText(parsed.optimizedPrompt) &&
+              (v.result?.type === 'prompt-only' || v.result?.type === 'prompt-iterate'),
+          )
+          .slice(-2)
         evaluationResults.value = {
           ...createDefaultEvaluationResults(),
           ...(parsed.evaluationResults && typeof parsed.evaluationResults === 'object'
@@ -748,19 +741,13 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
 
       // 兼容迁移：模板选择（从旧 TEMPLATE_SELECTION_KEYS 迁移一次）
       if (!selectedTemplateId.value) {
-        const legacyTemplateId = await $services.preferenceService.get(
-          TEMPLATE_SELECTION_KEYS.SYSTEM_OPTIMIZE_TEMPLATE,
-          ''
-        )
+        const legacyTemplateId = await $services.preferenceService.get(TEMPLATE_SELECTION_KEYS.SYSTEM_OPTIMIZE_TEMPLATE, '')
         if (legacyTemplateId) {
           selectedTemplateId.value = legacyTemplateId
         }
       }
       if (!selectedIterateTemplateId.value) {
-        const legacyIterateTemplateId = await $services.preferenceService.get(
-          TEMPLATE_SELECTION_KEYS.ITERATE_TEMPLATE,
-          ''
-        )
+        const legacyIterateTemplateId = await $services.preferenceService.get(TEMPLATE_SELECTION_KEYS.ITERATE_TEMPLATE, '')
         if (legacyIterateTemplateId) {
           selectedIterateTemplateId.value = legacyIterateTemplateId
         }
@@ -803,7 +790,6 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
     lastActiveAt,
     assetBinding: assetBindingState.assetBinding,
     origin: assetBindingState.origin,
-
   }
 
   return {

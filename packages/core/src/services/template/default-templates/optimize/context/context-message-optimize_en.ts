@@ -1,4 +1,4 @@
-import type { Template } from '../../../types';
+import type { Template } from '../../../types'
 
 export const template: Template = {
   id: 'context-message-optimize-en',
@@ -67,11 +67,11 @@ export const template: Template = {
     version: '2.0.0',
     lastModified: Date.now(),
     author: 'System',
-    description: "Уточняет выбранное сообщение, используя историю разговора и сохраняя роль его автора.",
+    description: 'Уточняет выбранное сообщение, используя историю разговора и сохраняя роль его автора.',
     templateType: 'conversationMessageOptimize',
     language: 'en',
     variant: 'context',
-    tags: ['context', 'message', 'optimize', 'enhanced', 'english']
+    tags: ['context', 'message', 'optimize', 'enhanced', 'english'],
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

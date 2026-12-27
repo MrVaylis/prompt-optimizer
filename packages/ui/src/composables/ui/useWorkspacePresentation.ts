@@ -24,17 +24,21 @@ export function useWorkspacePresentation(mode: WorkspaceViewMode) {
   }
 
   // Capture the outgoing pane before v-show can clamp its scroll position.
-  watch(sources, (_next, [oldRegion, compact]) => {
-    if (!restoring) {
-      if (optimizeLayoutRef.value && (!compact || oldRegion === 'optimize')) {
-        optimizeScrollTop.value = optimizeLayoutRef.value.getScrollTop()
+  watch(
+    sources,
+    (_next, [oldRegion, compact]) => {
+      if (!restoring) {
+        if (optimizeLayoutRef.value && (!compact || oldRegion === 'optimize')) {
+          optimizeScrollTop.value = optimizeLayoutRef.value.getScrollTop()
+        }
+        if (testLayoutRef.value && compact && oldRegion === 'test') {
+          testScrollTop.value = testLayoutRef.value.getScrollTop()
+        }
       }
-      if (testLayoutRef.value && compact && oldRegion === 'test') {
-        testScrollTop.value = testLayoutRef.value.getScrollTop()
-      }
-    }
-    restoring = true
-  }, { flush: 'sync' })
+      restoring = true
+    },
+    { flush: 'sync' },
+  )
 
   const restoreScroll = () => {
     // A region change and an explicit navigation can request restoration in the
@@ -47,7 +51,9 @@ export function useWorkspacePresentation(mode: WorkspaceViewMode) {
         optimizeLayoutRef.value?.setScrollTop(optimizeScrollTop.value)
         testLayoutRef.value?.setScrollTop(testScrollTop.value)
         cancelAnimationFrame(frame)
-        frame = requestAnimationFrame(() => { restoring = false })
+        frame = requestAnimationFrame(() => {
+          restoring = false
+        })
       }
       pendingRestore = undefined
     })()
@@ -96,10 +102,19 @@ export function useWorkspacePresentation(mode: WorkspaceViewMode) {
   }
 
   return {
-    isCompact, compactInputRows, optimizeLayoutRef, testLayoutRef,
-    mobileRegion: region, testConfigExpanded: configExpanded,
+    isCompact,
+    compactInputRows,
+    optimizeLayoutRef,
+    testLayoutRef,
+    mobileRegion: region,
+    testConfigExpanded: configExpanded,
     inputCollapsed: state.inputCollapsed,
-    rememberOptimizeScroll, rememberTestScroll,
-    resetTestScroll, showOptimization, showOptimizationSection, showTestResult, resetMobileView: state.resetView,
+    rememberOptimizeScroll,
+    rememberTestScroll,
+    resetTestScroll,
+    showOptimization,
+    showOptimizationSection,
+    showTestResult,
+    resetMobileView: state.resetView,
   }
 }

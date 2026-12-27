@@ -8,11 +8,7 @@
   >
     <template #header-extra>
       <NSpace align="center">
-        <DocHelpButton
-          v-if="!isCompact"
-          topic="templates"
-          test-id="template-manager-help-button"
-        />
+        <DocHelpButton v-if="!isCompact" topic="templates" test-id="template-manager-help-button" />
         <BuiltinTemplateLanguageSwitch @language-changed="handleLanguageChanged" />
       </NSpace>
     </template>
@@ -60,11 +56,7 @@
               {{ t('templateManager.templateCount', { count: filteredTemplates.length }) }}
             </NTag>
           </NSpace>
-          <NButton
-            type="primary"
-            size="small"
-            @click="showAddForm = true"
-          >
+          <NButton type="primary" size="small" @click="showAddForm = true">
             <template #icon>
               <UiFilePlus2 />
             </template>
@@ -94,22 +86,11 @@
               <template #header-extra>
                 <NSpace @click.stop>
                   <!-- 键盘可达的选用按钮 -->
-                  <NButton
-                    v-if="getSelectedTemplateId() !== template.id"
-                    size="small"
-                    type="primary"
-                    secondary
-                    @click="selectTemplate(template)"
-                  >
+                  <NButton v-if="getSelectedTemplateId() !== template.id" size="small" type="primary" secondary @click="selectTemplate(template)">
                     {{ t('templateManager.useTemplate') }}
                   </NButton>
                   <!-- 查看按钮 -->
-                  <NButton
-                    v-if="template.isBuiltin"
-                    size="small"
-                    quaternary
-                    @click="viewTemplate(template)"
-                  >
+                  <NButton v-if="template.isBuiltin" size="small" quaternary @click="viewTemplate(template)">
                     <template #icon>
                       <UiEye />
                     </template>
@@ -117,12 +98,7 @@
                   </NButton>
 
                   <!-- 编辑按钮 -->
-                  <NButton
-                    v-if="!template.isBuiltin"
-                    size="small"
-                    quaternary
-                    @click="editTemplate(template)"
-                  >
+                  <NButton v-if="!template.isBuiltin" size="small" quaternary @click="editTemplate(template)">
                     <template #icon>
                       <UiSquarePen />
                     </template>
@@ -130,12 +106,7 @@
                   </NButton>
 
                   <!-- 复制按钮 -->
-                  <NButton
-                    v-if="template.isBuiltin"
-                    size="small"
-                    quaternary
-                    @click="copyTemplate(template)"
-                  >
+                  <NButton v-if="template.isBuiltin" size="small" quaternary @click="copyTemplate(template)">
                     <template #icon>
                       <UiCopy />
                     </template>
@@ -157,13 +128,7 @@
                   </NButton>
 
                   <!-- 删除按钮 -->
-                  <NButton
-                    v-if="!template.isBuiltin"
-                    size="small"
-                    type="error"
-                    quaternary
-                    @click="confirmDelete(template.id)"
-                  >
+                  <NButton v-if="!template.isBuiltin" size="small" type="error" quaternary @click="confirmDelete(template.id)">
                     <template #icon>
                       <UiTrash2 />
                     </template>
@@ -175,26 +140,16 @@
               <!-- 模板标签 -->
               <div class="desktop-template-details">
                 <NSpace :size="6">
-                  <NTag
-                    :type="template.isBuiltin ? 'primary' : 'default'"
-                    size="small"
-                  >
+                  <NTag :type="template.isBuiltin ? 'primary' : 'default'" size="small">
                     {{ template.isBuiltin ? t('common.builtin') : t('common.custom') }}
                   </NTag>
-                  <NTag
-                    :type="TemplateProcessor.isSimpleTemplate(template) ? 'info' : 'warning'"
-                    size="small"
-                  >
+                  <NTag :type="TemplateProcessor.isSimpleTemplate(template) ? 'info' : 'warning'" size="small">
                     {{ TemplateProcessor.isSimpleTemplate(template)
                       ? `${t('templateManager.simpleTemplate')}`
                       : `${t('templateManager.advancedTemplate')}`
                     }}
                   </NTag>
-                  <NTag
-                    v-if="getSelectedTemplateId() === template.id"
-                    type="success"
-                    size="small"
-                  >
+                  <NTag v-if="getSelectedTemplateId() === template.id" type="success" size="small">
                     {{ t('template.selected') }}
                   </NTag>
                 </NSpace>
@@ -216,7 +171,7 @@
       :auto-focus="!isCompact"
       preset="card"
       :style="isCompact ? { width: '90vw', maxWidth: '1200px' } : { width: '90vw', maxWidth: '1200px', height: 'min(82vh, 820px)' }"
-    :content-style="isCompact ? undefined : 'display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: auto;'"
+      :content-style="isCompact ? undefined : 'display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: auto;'"
       :title="isCompact && viewingTemplate ? viewingTemplate.name : getEditModalTitle()"
       size="large"
       :bordered="false"
@@ -236,12 +191,7 @@
               : t('templateManager.advancedTemplate') }}
           </NTag>
           <!-- Template Syntax Guide Toggle -->
-          <NButton
-            quaternary
-            circle
-            @click="showSyntaxGuide = true"
-            :title="t('templateManager.syntaxGuide')"
-          >
+          <NButton quaternary circle @click="showSyntaxGuide = true" :title="t('templateManager.syntaxGuide')">
             <template #icon>
               <UiCircleHelp />
             </template>
@@ -263,34 +213,22 @@
       <form v-else @submit.prevent="handleSubmit" class="space-y-4">
         <div>
           <label class="block text-sm font-medium mb-1.5">{{ t('template.name') }}</label>
-          <NInput
-            v-model:value="form.name"
-            :placeholder="t('template.namePlaceholder')"
-            :readonly="!!viewingTemplate"
-          />
+          <NInput v-model:value="form.name" :placeholder="t('template.namePlaceholder')" :readonly="!!viewingTemplate" />
         </div>
 
         <!-- Template Format Selector -->
         <div v-if="!viewingTemplate">
           <label class="block text-sm font-medium mb-2">{{ t('templateManager.templateFormat') }}</label>
           <NSpace>
-            <NButton
-              :type="!form.isAdvanced ? 'primary' : 'default'"
-              @click="form.isAdvanced = false"
-              class="flex-1"
-            >
+            <NButton :type="!form.isAdvanced ? 'primary' : 'default'" @click="form.isAdvanced = false" class="flex-1">
               {{ t('templateManager.simpleTemplate') }}
             </NButton>
-            <NButton
-              :type="form.isAdvanced ? 'primary' : 'default'"
-              @click="form.isAdvanced = true"
-              class="flex-1"
-            >
+            <NButton :type="form.isAdvanced ? 'primary' : 'default'" @click="form.isAdvanced = true" class="flex-1">
               {{ t('templateManager.advancedTemplate') }}
             </NButton>
           </NSpace>
         </div>
-        
+
         <!-- Simple Template Editor -->
         <NSpace v-if="!form.isAdvanced" vertical :size="8">
           <NSpace justify="space-between" align="center">
@@ -331,12 +269,7 @@
                 {{ t('templateManager.advancedTemplateHint') }}
               </NText>
             </NText>
-            <NButton
-              v-if="!viewingTemplate"
-              @click="addMessage"
-              size="small"
-              secondary
-            >
+            <NButton v-if="!viewingTemplate" @click="addMessage" size="small" secondary>
               <template #icon>
                 <UiPlus />
               </template>
@@ -347,12 +280,7 @@
           <!-- Message List -->
           <NScrollbar style="max-height: 500px;">
             <NSpace vertical :size="12">
-              <NCard
-                v-for="(message, index) in form.messages"
-                :key="index"
-                size="small"
-                embedded
-              >
+              <NCard v-for="(message, index) in form.messages" :key="index" size="small" embedded>
                 <div class="flex items-start gap-3">
                   <!-- Role Selector -->
                   <NSelect
@@ -384,7 +312,7 @@
                       style="align-self: flex-end;"
                     >
                       <template #icon>
-                        <UiMaximize2  :size="12" />
+                        <UiMaximize2 :size="12" />
                       </template>
                       {{ t('templateManager.fullscreen') }}
                     </NButton>
@@ -392,34 +320,19 @@
 
                   <!-- Message Controls -->
                   <NSpace v-if="!viewingTemplate" vertical :size="4" style="flex-shrink: 0;">
-                    <NButton
-                      quaternary
-                      size="tiny"
-                      @click="moveMessage(index, -1)"
-                      :disabled="index === 0"
-                    >
+                    <NButton quaternary size="tiny" @click="moveMessage(index, -1)" :disabled="index === 0">
                       <template #icon>
-                        <UiChevronUp  :size="12" />
+                        <UiChevronUp :size="12" />
                       </template>
                     </NButton>
-                    <NButton
-                      quaternary
-                      size="tiny"
-                      @click="moveMessage(index, 1)"
-                      :disabled="index === form.messages.length - 1"
-                    >
+                    <NButton quaternary size="tiny" @click="moveMessage(index, 1)" :disabled="index === form.messages.length - 1">
                       <template #icon>
-                        <UiChevronDown  :size="12" />
+                        <UiChevronDown :size="12" />
                       </template>
                     </NButton>
-                    <NButton
-                      quaternary
-                      size="tiny"
-                      type="error"
-                      @click="removeMessage(index)"
-                    >
+                    <NButton quaternary size="tiny" type="error" @click="removeMessage(index)">
                       <template #icon>
-                        <UiX  :size="12" />
+                        <UiX :size="12" />
                       </template>
                     </NButton>
                   </NSpace>
@@ -428,21 +341,14 @@
             </NSpace>
           </NScrollbar>
         </NSpace>
-        
+
         <!-- Template Preview -->
         <div v-if="form.isAdvanced && form.messages.length > 0">
           <label class="block text-sm font-medium mb-2">{{ t('templateManager.preview') }}</label>
           <NCard size="small" embedded style="max-height: 264px; overflow-y: auto;">
             <NSpace vertical :size="8">
-              <div
-                v-for="(message, index) in processedPreview"
-                :key="index"
-                class="flex items-start space-x-2 text-sm"
-              >
-                <NTag
-                  size="small"
-                  :type="message.role === 'system' ? 'info' : message.role === 'user' ? 'success' : 'warning'"
-                >
+              <div v-for="(message, index) in processedPreview" :key="index" class="flex items-start space-x-2 text-sm">
+                <NTag size="small" :type="message.role === 'system' ? 'info' : message.role === 'user' ? 'success' : 'warning'">
                   {{ message.role }}
                 </NTag>
                 <span class="opacity-70 font-mono text-xs flex-1">
@@ -493,7 +399,7 @@
       :show="showSyntaxGuide"
       preset="card"
       :style="isCompact ? { width: '90vw', maxWidth: '1200px' } : { width: '90vw', maxWidth: '1200px', height: 'min(82vh, 820px)' }"
-    :content-style="isCompact ? undefined : 'display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: auto;'"
+      :content-style="isCompact ? undefined : 'display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: auto;'"
       :title="t('templateManager.syntaxGuide')"
       size="large"
       :bordered="false"
@@ -594,10 +500,29 @@
 </template>
 
 <script setup lang="ts">
-import { Target as CategoryTarget, User as CategoryUser, RefreshCw as CategoryRefreshCw, Image as CategoryImage, Camera as CategoryCamera, Video as CategoryVideo, CircleHelp as UiCircleHelp, FilePlus2 as UiFilePlus2, Eye as UiEye, SquarePen as UiSquarePen, Copy as UiCopy, ArrowLeftRight as UiArrowLeftRight, Trash2 as UiTrash2, Maximize2 as UiMaximize2, Plus as UiPlus, ChevronUp as UiChevronUp, ChevronDown as UiChevronDown, X as UiX } from '@lucide/vue'
-import NModal from "./common/AdaptiveModal.vue"
-import ManagementModalShell from "./common/ManagementModalShell.vue"
-import DocHelpButton from "./common/DocHelpButton.vue"
+import {
+  Target as CategoryTarget,
+  User as CategoryUser,
+  RefreshCw as CategoryRefreshCw,
+  Image as CategoryImage,
+  Camera as CategoryCamera,
+  Video as CategoryVideo,
+  CircleHelp as UiCircleHelp,
+  FilePlus2 as UiFilePlus2,
+  Eye as UiEye,
+  SquarePen as UiSquarePen,
+  Copy as UiCopy,
+  ArrowLeftRight as UiArrowLeftRight,
+  Trash2 as UiTrash2,
+  Maximize2 as UiMaximize2,
+  Plus as UiPlus,
+  ChevronUp as UiChevronUp,
+  ChevronDown as UiChevronDown,
+  X as UiX,
+} from '@lucide/vue'
+import NModal from './common/AdaptiveModal.vue'
+import ManagementModalShell from './common/ManagementModalShell.vue'
+import DocHelpButton from './common/DocHelpButton.vue'
 import MobileTemplateList from './templates/MobileTemplateList.vue'
 import MobileTemplateEditor from './templates/MobileTemplateEditor.vue'
 import { useWorkspaceLayout } from '../composables/ui/useWorkspaceLayout'
@@ -606,13 +531,15 @@ const { isCompact } = useWorkspaceLayout()
 import { ref, onMounted, computed, watch, nextTick, inject } from 'vue'
 
 import { useI18n } from 'vue-i18n'
+import { NCard, NButton, NTag, NInput, NSelect, NSpace, NText, NH3, NH4, NScrollbar, NCode, NEl } from 'naive-ui'
 import {
-   NCard, NButton, NTag, NInput,
-  NSelect, NSpace, NText, NH3, NH4, NScrollbar,
-  NCode,
-  NEl
-} from 'naive-ui'
-import { collapseLegacyBasicCopies, TemplateProcessor, type Template, type MessageTemplate, type ITemplateManager, TemplateLanguageService } from '@prompt-optimizer/core'
+  collapseLegacyBasicCopies,
+  TemplateProcessor,
+  type Template,
+  type MessageTemplate,
+  type ITemplateManager,
+  TemplateLanguageService,
+} from '@prompt-optimizer/core'
 import { useConfirmDialog } from '../composables/ui/useConfirmDialog'
 import { useToast } from '../composables/ui/useToast'
 import MarkdownRenderer from './MarkdownRenderer.vue'
@@ -633,14 +560,16 @@ const { t } = useI18n()
 const confirmDialog = useConfirmDialog()
 
 interface Services {
-  templateManager: ITemplateManager;
-  templateLanguageService: TemplateLanguageService;
+  templateManager: ITemplateManager
+  templateLanguageService: TemplateLanguageService
 }
 
 // 通过依赖注入获取服务
 const services = inject<{ value: Services | null }>('services')
 if (!services?.value) {
-  throw new Error('TemplateManager Error: The required "services" were not provided by a parent component. Make sure this component is a child of a component that uses "provide(\'services\', ...)"')
+  throw new Error(
+    'TemplateManager Error: The required "services" were not provided by a parent component. Make sure this component is a child of a component that uses "provide(\'services\', ...)"',
+  )
 }
 
 const getTemplateManager = computed(() => services.value!.templateManager)
@@ -691,7 +620,7 @@ const form = ref<{
   content: '',
   description: '',
   isAdvanced: false,
-  messages: []
+  messages: [],
 })
 
 const migrationDialog = ref<{
@@ -703,7 +632,7 @@ const migrationDialog = ref<{
   show: false,
   template: null,
   original: '',
-  converted: []
+  converted: [],
 })
 
 const fullscreenEditor = ref<{
@@ -715,7 +644,7 @@ const fullscreenEditor = ref<{
   show: false,
   type: 'simple',
   messageIndex: -1,
-  content: ''
+  content: '',
 })
 
 // 根据props确定初始分类
@@ -802,8 +731,8 @@ function getSelectedTemplateIdForCategory(category: string): string | undefined 
       return proVariableSession.selectedTemplateId || undefined
     case 'context-iterate':
       return props.proSubMode === 'multi'
-        ? (proMultiMessageSession.selectedIterateTemplateId || undefined)
-        : (proVariableSession.selectedIterateTemplateId || undefined)
+        ? proMultiMessageSession.selectedIterateTemplateId || undefined
+        : proVariableSession.selectedIterateTemplateId || undefined
     case 'image-text2image-optimize':
       return imageText2ImageSession.selectedTemplateId || undefined
     case 'image-image2image-optimize':
@@ -816,10 +745,10 @@ function getSelectedTemplateIdForCategory(category: string): string | undefined 
       return videoSession.state.selectedIterateTemplateId || undefined
     case 'image-iterate':
       return props.imageSubMode === 'image2image'
-        ? (imageImage2ImageSession.selectedIterateTemplateId || undefined)
+        ? imageImage2ImageSession.selectedIterateTemplateId || undefined
         : props.imageSubMode === 'multiimage'
-          ? (imageMultiImageSession.selectedIterateTemplateId || undefined)
-        : (imageText2ImageSession.selectedIterateTemplateId || undefined)
+          ? imageMultiImageSession.selectedIterateTemplateId || undefined
+          : imageText2ImageSession.selectedIterateTemplateId || undefined
     default:
       return undefined
   }
@@ -874,26 +803,31 @@ const processedPreview = computed(() => {
 
   const sampleContext = ['videoOptimize', 'videoIterate'].includes(currentType.value)
     ? {
-        lastOptimizedPrompt: t('video.templatePreviewDraft'), iterateInput: t('video.templatePreviewFeedback'),
-        originalPrompt: t('video.templatePreviewBrief'), hasReferenceImages: true,
+        lastOptimizedPrompt: t('video.templatePreviewDraft'),
+        iterateInput: t('video.templatePreviewFeedback'),
+        originalPrompt: t('video.templatePreviewBrief'),
+        hasReferenceImages: true,
         referenceRoles: `1. ${t('video.roles.reference_image')}`,
       }
-    : { prompt: 'Write a creative story about space exploration', originalPrompt: 'Write a story',
-        iterateInput: 'Make it more creative and add space exploration theme' }
+    : {
+        prompt: 'Write a creative story about space exploration',
+        originalPrompt: 'Write a story',
+        iterateInput: 'Make it more creative and add space exploration theme',
+      }
 
   try {
     const tempTemplate: Template = {
       id: 'preview',
       name: t('common.preview'),
       content: JSON.parse(JSON.stringify(form.value.messages)),
-      metadata: { version: '1.0', lastModified: Date.now(), templateType: currentType.value }
+      metadata: { version: '1.0', lastModified: Date.now(), templateType: currentType.value },
     }
     return TemplateProcessor.processTemplate(tempTemplate, sampleContext)
   } catch (error) {
     console.error('Preview processing error:', error)
-    return form.value.messages.map(msg => ({
+    return form.value.messages.map((msg) => ({
       role: msg.role,
-      content: msg.content || '[Empty content]'
+      content: msg.content || '[Empty content]',
     }))
   }
 })
@@ -929,10 +863,10 @@ const editTemplate = (template: Template) => {
 
   form.value = {
     name: template.name,
-    content: isAdvanced ? '' : template.content as string,
+    content: isAdvanced ? '' : (template.content as string),
     description: template.metadata.description || '',
     isAdvanced,
-    messages: isAdvanced ? cloneMessagesForPresentation(template.content as MessageTemplate[]) : []
+    messages: isAdvanced ? cloneMessagesForPresentation(template.content as MessageTemplate[]) : [],
   }
   mobileDraftBaseline.value = JSON.stringify(form.value)
 
@@ -954,10 +888,10 @@ const viewTemplate = (template: Template) => {
 
   form.value = {
     name: template.name,
-    content: isAdvanced ? '' : template.content as string,
+    content: isAdvanced ? '' : (template.content as string),
     description: template.metadata.description || '',
     isAdvanced,
-    messages: isAdvanced ? cloneMessagesForPresentation(template.content as MessageTemplate[]) : []
+    messages: isAdvanced ? cloneMessagesForPresentation(template.content as MessageTemplate[]) : [],
   }
   mobileDraftBaseline.value = JSON.stringify(form.value)
 
@@ -979,7 +913,7 @@ const cancelEdit = () => {
     content: '',
     description: '',
     isAdvanced: false,
-    messages: []
+    messages: [],
   }
 }
 
@@ -1026,15 +960,15 @@ const generateUniqueTemplateId = (baseName = 'template') => {
   const timestamp = Date.now()
   const random = Math.random().toString(36).slice(2, 8)
   let candidateId = `${baseName}-${timestamp}-${random}`
-  
+
   // 确保ID不与现有模板冲突
-  const existingIds = templates.value.map(t => t.id)
+  const existingIds = templates.value.map((t) => t.id)
   let counter = 1
   while (existingIds.includes(candidateId)) {
     candidateId = `${baseName}-${timestamp}-${random}-${counter}`
     counter++
   }
-  
+
   return candidateId
 }
 
@@ -1042,7 +976,7 @@ const generateUniqueTemplateId = (baseName = 'template') => {
 const addMessage = () => {
   form.value.messages.push({
     role: 'user',
-    content: ''
+    content: '',
   })
 }
 
@@ -1074,12 +1008,12 @@ const initializeTextareaHeight = (textarea: HTMLTextAreaElement | null) => {
   try {
     const minHeight = 80
     const maxHeight = 280
-    
+
     // 设置为auto以获取内容实际高度
     // const originalHeight = textarea.style.height  // 保留用于可能的需要
     element.style.height = 'auto'
     const scrollHeight = element.scrollHeight
-    
+
     let initialHeight
     if (scrollHeight <= minHeight) {
       initialHeight = minHeight
@@ -1088,7 +1022,7 @@ const initializeTextareaHeight = (textarea: HTMLTextAreaElement | null) => {
     } else {
       initialHeight = scrollHeight
     }
-    
+
     element.style.height = initialHeight + 'px'
     element._initialized = true
   } catch (error) {
@@ -1103,19 +1037,19 @@ const showMigrationDialog = (template: Template) => {
   const converted: MessageTemplate[] = [
     {
       role: 'system',
-      content: template.content
+      content: template.content,
     },
     {
       role: 'user',
-      content: '{{originalPrompt}}'
-    }
+      content: '{{originalPrompt}}',
+    },
   ]
 
   migrationDialog.value = {
     show: true,
     template,
     original: template.content,
-    converted
+    converted,
   }
 }
 
@@ -1130,8 +1064,8 @@ const applyMigration = async () => {
       content: migrationDialog.value.converted,
       metadata: {
         ...template.metadata,
-        lastModified: Date.now()
-      }
+        lastModified: Date.now(),
+      },
     }
 
     // ElectronProxy会自动处理序列化，这里不需要手动处理
@@ -1152,7 +1086,7 @@ const openFullscreenEditor = (type: 'simple' | 'advanced', messageIndex = -1) =>
     show: true,
     type,
     messageIndex,
-    content: type === 'simple' ? form.value.content : form.value.messages[messageIndex]?.content || ''
+    content: type === 'simple' ? form.value.content : form.value.messages[messageIndex]?.content || '',
   }
 }
 
@@ -1162,7 +1096,7 @@ const closeFullscreenEditor = () => {
     show: false,
     type: 'simple',
     messageIndex: -1,
-    content: ''
+    content: '',
   }
 }
 
@@ -1189,7 +1123,7 @@ const handleSubmit = async () => {
         return
       }
 
-      const hasEmptyContent = form.value.messages.some(msg => !msg.content.trim())
+      const hasEmptyContent = form.value.messages.some((msg) => !msg.content.trim())
       if (hasEmptyContent) {
         toast.error(t('templateManager.emptyMessageError'))
         return
@@ -1206,14 +1140,14 @@ const handleSubmit = async () => {
       lastModified: Date.now(),
       description: form.value.description,
       author: 'User',
-      templateType: getCurrentTemplateType()
+      templateType: getCurrentTemplateType(),
     }
 
     const templateData: Template = {
       id: editingTemplate.value?.id || generateUniqueTemplateId('user-template'),
       name: form.value.name,
       content: form.value.isAdvanced ? JSON.parse(JSON.stringify(form.value.messages)) : form.value.content,
-      metadata
+      metadata,
     }
 
     // IPC层会自动处理序列化，这里不需要手动处理
@@ -1292,25 +1226,25 @@ const copyTemplate = (template: Template) => {
 
   form.value = {
     name: t('common.copyName', { name: template.name }),
-    content: isAdvanced ? '' : template.content as string,
+    content: isAdvanced ? '' : (template.content as string),
     description: template.metadata.description || '',
     isAdvanced,
-    messages: isAdvanced ? cloneMessagesForPresentation(template.content as MessageTemplate[]) : []
+    messages: isAdvanced ? cloneMessagesForPresentation(template.content as MessageTemplate[]) : [],
   }
   mobileDraftBaseline.value = JSON.stringify(form.value)
 }
 
 // 选择提示词
 const selectTemplate = (template: Template) => {
-  emit('select', template, getCurrentTemplateType(), currentCategory.value);
+  emit('select', template, getCurrentTemplateType(), currentCategory.value)
 }
 
 // 按分类过滤提示词
 const filteredTemplates = computed(() => {
   if (currentCategory.value === 'user-optimize') {
-    return collapseLegacyBasicCopies(templates.value.filter(t => t.metadata.templateType === 'userOptimize'))
+    return collapseLegacyBasicCopies(templates.value.filter((t) => t.metadata.templateType === 'userOptimize'))
   }
-  return templates.value.filter(t => {
+  return templates.value.filter((t) => {
     const templateType = t.metadata.templateType
 
     switch (currentCategory.value) {
@@ -1368,9 +1302,13 @@ const handleLanguageChanged = async (newLanguage: string) => {
 }
 
 // 监听 props.templateType 变化，更新当前分类
-watch(() => props.templateType, () => {
-  currentCategory.value = getCategoryFromProps()
-}, { immediate: true })
+watch(
+  () => props.templateType,
+  () => {
+    currentCategory.value = getCategoryFromProps()
+  },
+  { immediate: true },
+)
 
 // 处理“同一种 templateType 反复打开”场景：templateType 可能不变，但 show 会变化
 // 这里在打开时重新对齐当前分类，避免因路由/子模式变化导致展示与选择不一致
@@ -1379,31 +1317,34 @@ watch(
   (isShown) => {
     if (!isShown) return
     currentCategory.value = getCategoryFromProps()
-  }
+  },
 )
 
 // 生命周期钩子
 onMounted(async () => {
-  console.log('[TemplateManager.vue] Component is mounted.');
-  console.log('[TemplateManager.vue] Injected services:', services);
+  console.log('[TemplateManager.vue] Component is mounted.')
+  console.log('[TemplateManager.vue] Injected services:', services)
   if (services?.value) {
-    console.log('[TemplateManager.vue] TemplateManager instance from services:', getTemplateManager.value);
+    console.log('[TemplateManager.vue] TemplateManager instance from services:', getTemplateManager.value)
   } else {
-    console.error('[TemplateManager.vue] Services not available on mount.');
+    console.error('[TemplateManager.vue] Services not available on mount.')
   }
-  await loadTemplates();
+  await loadTemplates()
 })
 
 // 监听表单消息数量变化，只在新增消息时初始化新textarea
-watch(() => form.value.messages.length, () => {
-  // 只在消息数量变化时初始化新的textarea
-  initializeAllTextareas()
-})
+watch(
+  () => form.value.messages.length,
+  () => {
+    // 只在消息数量变化时初始化新的textarea
+    initializeAllTextareas()
+  },
+)
 
 // 监听模态框状态变化，确保打开时初始化textarea高度
 watch([() => showAddForm.value, () => editingTemplate.value, () => viewingTemplate.value], (newValues) => {
   // 只在打开模态框时初始化
-  if (newValues.some(val => val)) {
+  if (newValues.some((val) => val)) {
     initializeAllTextareas()
   }
 })
@@ -1413,8 +1354,8 @@ const initializeAllTextareas = () => {
   // 延迟执行，确保DOM已更新
   nextTick(() => {
     const textareas = document.querySelectorAll<HTMLTextAreaElement>('textarea.message-content-textarea')
-    
-    textareas.forEach(textarea => {
+
+    textareas.forEach((textarea) => {
       // 确保textarea可见且未初始化过
       if (textarea.offsetHeight > 0 || textarea.offsetWidth > 0) {
         initializeTextareaHeight(textarea)
@@ -1449,39 +1390,102 @@ interface TemplateCategory {
 }
 
 const categoryGroups = computed<{ heading: string; options: TemplateCategory[] }[]>(() => [
-  { heading: 'nav.basicMode', options: [
-    { value: 'system-optimize', label: t('templateManager.optimizeTemplates'), sidebarLabel: t('templateManager.sidebar.systemOptimize'), icon: CategoryTarget },
-    { value: 'user-optimize', label: t('templateManager.userOptimizeTemplates'), sidebarLabel: t('templateManager.sidebar.userOptimize'), icon: CategoryUser },
-    { value: props.basicSubMode === 'system' ? 'basic-system-iterate' : 'basic-user-iterate', label: t('templateManager.iterateTemplates'), sidebarLabel: t('templateManager.sidebar.iterate'), icon: CategoryRefreshCw,
-      active: currentCategory.value === 'basic-system-iterate' || currentCategory.value === 'basic-user-iterate' },
-  ] },
-  { heading: 'nav.contextMode', options: [
-    { value: 'context-system-optimize', label: t('templateManager.optimizeTemplatesContext'), sidebarLabel: t('templateManager.sidebar.systemOptimize'), icon: CategoryTarget },
-    { value: 'context-user-optimize', label: t('templateManager.userOptimizeTemplatesContext'), sidebarLabel: t('templateManager.sidebar.userOptimize'), icon: CategoryUser },
-    { value: 'context-iterate', label: t('templateManager.iterateTemplatesContext'), sidebarLabel: t('templateManager.sidebar.iterate'), icon: CategoryRefreshCw },
-  ] },
-  { heading: 'nav.imageMode', options: [
-    { value: 'image-text2image-optimize', label: t('templateManager.imageText2ImageTemplates'), sidebarLabel: t('templateManager.sidebar.imageText2Image'), icon: CategoryImage },
-    { value: 'image-image2image-optimize', label: t('templateManager.imageImage2ImageTemplates'), sidebarLabel: t('templateManager.sidebar.imageImage2Image'), icon: CategoryCamera },
-    { value: 'image-multiimage-optimize', label: t('imageMode.multiimage'), icon: CategoryImage, mobileOnly: true },
-    { value: 'image-iterate', label: t('templateManager.imageIterateTemplates'), sidebarLabel: t('templateManager.sidebar.imageIterate'), icon: CategoryRefreshCw },
-  ] },
-  { heading: 'nav.videoMode', options: [
-    { value: 'video-optimize', label: t('templateManager.videoOptimizeTemplates'), sidebarLabel: t('templateManager.sidebar.videoOptimize'), icon: CategoryVideo },
-    { value: 'video-iterate', label: t('templateManager.videoIterateTemplates'), sidebarLabel: t('templateManager.sidebar.videoIterate'), icon: CategoryRefreshCw },
-  ] },
+  {
+    heading: 'nav.basicMode',
+    options: [
+      {
+        value: 'system-optimize',
+        label: t('templateManager.optimizeTemplates'),
+        sidebarLabel: t('templateManager.sidebar.systemOptimize'),
+        icon: CategoryTarget,
+      },
+      {
+        value: 'user-optimize',
+        label: t('templateManager.userOptimizeTemplates'),
+        sidebarLabel: t('templateManager.sidebar.userOptimize'),
+        icon: CategoryUser,
+      },
+      {
+        value: props.basicSubMode === 'system' ? 'basic-system-iterate' : 'basic-user-iterate',
+        label: t('templateManager.iterateTemplates'),
+        sidebarLabel: t('templateManager.sidebar.iterate'),
+        icon: CategoryRefreshCw,
+        active: currentCategory.value === 'basic-system-iterate' || currentCategory.value === 'basic-user-iterate',
+      },
+    ],
+  },
+  {
+    heading: 'nav.contextMode',
+    options: [
+      {
+        value: 'context-system-optimize',
+        label: t('templateManager.optimizeTemplatesContext'),
+        sidebarLabel: t('templateManager.sidebar.systemOptimize'),
+        icon: CategoryTarget,
+      },
+      {
+        value: 'context-user-optimize',
+        label: t('templateManager.userOptimizeTemplatesContext'),
+        sidebarLabel: t('templateManager.sidebar.userOptimize'),
+        icon: CategoryUser,
+      },
+      {
+        value: 'context-iterate',
+        label: t('templateManager.iterateTemplatesContext'),
+        sidebarLabel: t('templateManager.sidebar.iterate'),
+        icon: CategoryRefreshCw,
+      },
+    ],
+  },
+  {
+    heading: 'nav.imageMode',
+    options: [
+      {
+        value: 'image-text2image-optimize',
+        label: t('templateManager.imageText2ImageTemplates'),
+        sidebarLabel: t('templateManager.sidebar.imageText2Image'),
+        icon: CategoryImage,
+      },
+      {
+        value: 'image-image2image-optimize',
+        label: t('templateManager.imageImage2ImageTemplates'),
+        sidebarLabel: t('templateManager.sidebar.imageImage2Image'),
+        icon: CategoryCamera,
+      },
+      { value: 'image-multiimage-optimize', label: t('imageMode.multiimage'), icon: CategoryImage, mobileOnly: true },
+      {
+        value: 'image-iterate',
+        label: t('templateManager.imageIterateTemplates'),
+        sidebarLabel: t('templateManager.sidebar.imageIterate'),
+        icon: CategoryRefreshCw,
+      },
+    ],
+  },
+  {
+    heading: 'nav.videoMode',
+    options: [
+      {
+        value: 'video-optimize',
+        label: t('templateManager.videoOptimizeTemplates'),
+        sidebarLabel: t('templateManager.sidebar.videoOptimize'),
+        icon: CategoryVideo,
+      },
+      {
+        value: 'video-iterate',
+        label: t('templateManager.videoIterateTemplates'),
+        sidebarLabel: t('templateManager.sidebar.videoIterate'),
+        icon: CategoryRefreshCw,
+      },
+    ],
+  },
 ])
-const mobileCategoryOptions = computed(() => categoryGroups.value.flatMap(group =>
-  group.options.map(({ value, label }) => ({ value, label })),
-))
+const mobileCategoryOptions = computed(() => categoryGroups.value.flatMap((group) => group.options.map(({ value, label }) => ({ value, label }))))
 const mobileFilteredTemplates = computed(() => {
   const query = mobileSearch.value.trim().toLocaleLowerCase()
   if (!query) return filteredTemplates.value
-  return filteredTemplates.value.filter(template => {
-    const content = typeof template.content === 'string'
-      ? template.content
-      : template.content.map(message => message.content).join('\n')
-    return [template.name, template.metadata.description, content].some(value => value?.toLocaleLowerCase().includes(query))
+  return filteredTemplates.value.filter((template) => {
+    const content = typeof template.content === 'string' ? template.content : template.content.map((message) => message.content).join('\n')
+    return [template.name, template.metadata.description, content].some((value) => value?.toLocaleLowerCase().includes(query))
   })
 })
 </script>
@@ -1530,7 +1534,7 @@ const mobileFilteredTemplates = computed(() => {
   white-space: normal;
 }
 
-.template-category-group :deep(.template-category-button[aria-pressed="true"]) {
+.template-category-group :deep(.template-category-button[aria-pressed='true']) {
   color: var(--ui-accent);
   background: var(--ui-accent-soft);
   box-shadow: inset 0 0 0 1px var(--ui-accent-border);

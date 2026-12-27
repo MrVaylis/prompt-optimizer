@@ -169,10 +169,7 @@ export const applyWorkspaceTemporaryVariables = (
     .filter((variable) => isValidVariableName(variable.name))
 
   const variableNames = new Set(variableEntries.map((variable) => variable.name))
-  const variableDefinitions = new Map(variableEntries.map((variable) => [
-    variable.name,
-    variable.definition,
-  ]))
+  const variableDefinitions = new Map(variableEntries.map((variable) => [variable.name, variable.definition]))
   const preservedValues = new Map<string, string>()
 
   if (opts.preserveExistingValues) {

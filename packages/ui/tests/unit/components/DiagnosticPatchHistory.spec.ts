@@ -4,7 +4,11 @@ import { EditorHistory } from '../../../src/utils/editor-history'
 import { applyPatchOperationsToText, type PatchOperation } from '@prompt-optimizer/core'
 
 const operation = (oldText: string, newText: string, more: Partial<PatchOperation> = {}): PatchOperation => ({
-  op: 'replace', oldText, newText, instruction: 'Уточнить', ...more,
+  op: 'replace',
+  oldText,
+  newText,
+  instruction: 'Уточнить',
+  ...more,
 })
 
 function apply(history: EditorHistory, op: PatchOperation): boolean {
@@ -20,7 +24,7 @@ describe('diagnostic replacement receipts', () => {
     const history = new EditorHistory('alpha beta alpha')
     const second = reactive(operation('alpha', 'item', { occurrence: 2 }))
     const first = reactive(operation('alpha', 'item', { occurrence: 1 }))
-    const pending = computed(() => [first, second].filter(op => !history.isPatchApplied(op)))
+    const pending = computed(() => [first, second].filter((op) => !history.isPatchApplied(op)))
     expect(pending.value).toEqual([first, second])
     expect(apply(history, second)).toBe(true)
     expect(history.text).toBe('alpha beta item')
@@ -95,13 +99,13 @@ describe('diagnostic replacement receipts', () => {
     apply(history, mid)
     const before = history.text
     history.record(before, 'one MIDDLE two', { isolated: true, patchOperations: [a, b] })
-    expect([a, b, mid].every(op => history.isPatchApplied(op))).toBe(true)
+    expect([a, b, mid].every((op) => history.isPatchApplied(op))).toBe(true)
     expect(history.move('undo', history.text)?.text).toBe(before)
     expect(history.isPatchApplied(mid)).toBe(true)
     expect(history.isPatchApplied(a)).toBe(false)
     expect(history.isPatchApplied(b)).toBe(false)
     expect(history.move('redo', history.text)?.text).toBe('one MIDDLE two')
-    expect([a, b, mid].every(op => history.isPatchApplied(op))).toBe(true)
+    expect([a, b, mid].every((op) => history.isPatchApplied(op))).toBe(true)
   })
 
   it('retains the exact CRLF text and receipt across replacement history', () => {

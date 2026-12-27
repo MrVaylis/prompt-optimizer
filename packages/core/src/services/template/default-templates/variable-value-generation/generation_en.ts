@@ -4,7 +4,7 @@
  * Use LLM to intelligently infer variable values based on prompt context
  */
 
-import type { Template, MessageTemplate } from '../../types';
+import type { Template, MessageTemplate } from '../../types'
 
 export const template: Template = {
   id: 'variable-value-generation',
@@ -68,7 +68,7 @@ Use strict JSON format, wrapped in a \`\`\`json code block:
 - Only output values for "Variables Requiring Values"; do not output values for "Filled Variable Context"
 - Generated values should be concrete and directly usable strings
 - If a variable is difficult to infer, provide a generic placeholder and explain in reason
-- Output only JSON, no additional explanations`
+- Output only JSON, no additional explanations`,
     },
     {
       role: 'user',
@@ -92,8 +92,8 @@ Total: {{contextVariableCount}} filled variables.
 
 Total: {{variableCount}} variables.
 
-Please intelligently infer reasonable example values for each variable based on the prompt context.`
-    }
+Please intelligently infer reasonable example values for each variable based on the prompt context.`,
+    },
   ] as MessageTemplate[],
   metadata: {
     version: '1.0.0',
@@ -102,7 +102,7 @@ Please intelligently infer reasonable example values for each variable based on 
     description: 'Подбирает значения переменных на основе контекста промпта.',
     templateType: 'variable-value-generation',
     language: 'en',
-    tags: ['variable-generation', 'intelligent', 'testing']
+    tags: ['variable-generation', 'intelligent', 'testing'],
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

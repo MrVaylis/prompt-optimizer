@@ -38,7 +38,8 @@ export const template: Template = {
     version: '1.0.1',
     lastModified: 1795770000000,
     author: 'System',
-    description: "Строит промпт для Wan 2.2 / 2.5 с визуальными ориентирами, последовательными фазами движения и явным указанием типа плана.",
+    description:
+      'Строит промпт для Wan 2.2 / 2.5 с визуальными ориентирами, последовательными фазами движения и явным указанием типа плана.',
     templateType: 'videoOptimize',
     language: 'en',
   },

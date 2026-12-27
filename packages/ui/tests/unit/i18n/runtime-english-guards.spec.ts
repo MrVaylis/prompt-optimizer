@@ -5,8 +5,7 @@ import ruRU from '../../../src/i18n/locales/ru-RU'
 import zhCN from '../../../src/i18n/locales/zh-CN'
 import zhTW from '../../../src/i18n/locales/zh-TW'
 
-const readUiSource = (relativePath: string) =>
-  readFileSync(resolve(process.cwd(), relativePath), 'utf8')
+const readUiSource = (relativePath: string) => readFileSync(resolve(process.cwd(), relativePath), 'utf8')
 
 describe('ui runtime locale guards', () => {
   it('localizes favorite list item actions and relative time labels', () => {
@@ -56,7 +55,9 @@ describe('ui runtime locale guards', () => {
     const source = readUiSource('src/components/app-layout/PromptOptimizerApp.vue')
 
     expect(source).toMatch(/toast\.success\(t\('context\.saveSuccess'\)\)/)
-    expect(source).toMatch(/toast\.warning\(t\('toast\.warning\.startupRepair',\s*\{\s*count:\s*report\.actions\.length\s*\}\)\)/)
+    expect(source).toMatch(
+      /toast\.warning\(t\('toast\.warning\.startupRepair',\s*\{\s*count:\s*report\.actions\.length\s*\}\)\)/,
+    )
     expect(source).not.toMatch(/toast\.success\('Context updated'\)/)
     expect(source).not.toMatch(/Automatically repaired .* local storage issue\(s\) during startup\./)
 
@@ -91,13 +92,23 @@ describe('ui runtime locale guards', () => {
   it('keeps Prompt Garden warnings locale-backed', () => {
     const source = readUiSource('src/composables/app/useAppPromptGardenImport.ts')
 
-    expect(source).toMatch(/toast\.warning\(String\(i18n\.global\.t\('toast\.warning\.promptGardenExampleInputImageLoadFailed'\)\)\)/)
-    expect(source).toMatch(/toast\.warning\(String\(i18n\.global\.t\('toast\.warning\.promptGardenExampleInputImagesPartialLoadFailed'\)\)\)/)
-    expect(source).toMatch(/toast\.warning\(String\(i18n\.global\.t\('toast\.warning\.promptGardenFavoriteSaveFailed'\)\)\)/)
-    expect(source).toMatch(/toast\.error\(String\(i18n\.global\.t\('toast\.error\.promptGardenImportFailed'\)\)\)/)
+    expect(source).toMatch(
+      /toast\.warning\(String\(i18n\.global\.t\('toast\.warning\.promptGardenExampleInputImageLoadFailed'\)\)\)/,
+    )
+    expect(source).toMatch(
+      /toast\.warning\(\s*String\(i18n\.global\.t\('toast\.warning\.promptGardenExampleInputImagesPartialLoadFailed'\)\)\s*,?\s*\)/,
+    )
+    expect(source).toMatch(
+      /toast\.warning\(String\(i18n\.global\.t\('toast\.warning\.promptGardenFavoriteSaveFailed'\)\)\)/,
+    )
+    expect(source).toMatch(
+      /toast\.error\(String\(i18n\.global\.t\('toast\.error\.promptGardenImportFailed'\)\)\)/,
+    )
     expect(source).not.toMatch(/toast\.warning\('Failed to load the example input image\./)
     expect(source).not.toMatch(/toast\.warning\('Some example input images could not be loaded\./)
-    expect(source).not.toMatch(/toast\.warning\('Prompt Garden import succeeded, but saving the favorite failed\.'\)/)
+    expect(source).not.toMatch(
+      /toast\.warning\('Prompt Garden import succeeded, but saving the favorite failed\.'\)/,
+    )
   })
 
   it('keeps DeepSeek advanced parameter labels locale-backed', () => {
@@ -163,7 +174,9 @@ describe('ui runtime locale guards', () => {
     const modeConfigSource = readUiSource('src/composables/ui/useTestModeConfig.ts')
     const responsiveLayoutSource = readUiSource('src/composables/ui/useResponsiveTestLayout.ts')
 
-    expect(promptTesterSource).toMatch(/Please follow your role instructions and show your capabilities in the conversation\./)
+    expect(promptTesterSource).toMatch(
+      /Please follow your role instructions and show your capabilities in the conversation\./,
+    )
     expect(promptTesterSource).not.toMatch(/请按照你的角色设定，展示你的能力并与我互动。/)
 
     expect(modeConfigSource).toMatch(/test\.modeHelp\.system\.title/)
@@ -191,7 +204,7 @@ describe('ui runtime locale guards', () => {
     expect(inputSource).not.toMatch(/不能跨越变量边界/)
 
     expect(evaluationContextSource).toContain(
-      '[useEvaluationContext] This composable must be used inside a component tree that provides evaluation context.'
+      '[useEvaluationContext] This composable must be used inside a component tree that provides evaluation context.',
     )
     expect(evaluationContextSource).not.toMatch(/必须在提供了评估上下文的组件树中使用/)
   })
@@ -241,10 +254,10 @@ describe('ui runtime locale guards', () => {
     expect(source).toContain('evaluation.compareConfig.suggestionReasons.target.uniqueWorkspace')
     expect(source).toContain('evaluation.compareConfig.suggestionReasons.replica.previousMatchesWorkspace')
     expect(ruRU.evaluation.compareConfig.suggestionReasons.target.uniqueWorkspace).toBe(
-      'Это единственный столбец рабочей области, поэтому он предложен как цель оптимизации.'
+      'Это единственный столбец рабочей области, поэтому он предложен как цель оптимизации.',
     )
     expect(ruRU.evaluation.compareConfig.suggestionReasons.replica.previousMatchesWorkspace).toBe(
-      'Содержимое совпадает с текущей рабочей версией. Столбец предложен для повторной проверки.'
+      'Содержимое совпадает с текущей рабочей версией. Столбец предложен для повторной проверки.',
     )
     expect(source).not.toContain('This is the only workspace column')
     expect(source).not.toMatch(/这是当前唯一的工作区，所以建议作为优化目标。/)

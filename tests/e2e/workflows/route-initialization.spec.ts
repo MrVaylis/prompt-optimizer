@@ -77,14 +77,15 @@ const ROUTES: RouteCase[] = [
  * 验证下拉框有选项
  * @description 检查 Naive UI Select 组件是否渲染了选项
  */
-async function expectSelectHasOptions(page: Parameters<typeof test>[0]['page'], label: RegExp): Promise<void> {
+async function expectSelectHasOptions(
+  page: Parameters<typeof test>[0]['page'],
+  label: RegExp,
+): Promise<void> {
   const labelNode = page.getByText(label).first()
   await expect(labelNode).toBeVisible({ timeout: 15000 })
 
   // 找到包含该 label 的最近选择器容器（Naive UI NSelect 会渲染 .n-base-selection）
-  const container = labelNode.locator(
-    'xpath=ancestor::*[.//div[contains(@class,"n-base-selection")]][1]'
-  )
+  const container = labelNode.locator('xpath=ancestor::*[.//div[contains(@class,"n-base-selection")]][1]')
   const select = container.locator('.n-base-selection').first()
 
   await expect(select).toBeVisible({ timeout: 15000 })

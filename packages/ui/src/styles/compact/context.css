@@ -70,7 +70,7 @@
 
 .compact-two-region .temporary-variable-row {
   display: grid !important;
-  grid-template-columns: minmax(60px, .48fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(60px, 0.48fr) minmax(0, 1fr) auto;
   gap: 6px !important;
   align-items: center !important;
 }
@@ -127,7 +127,7 @@
   border-radius: var(--ui-radius-xl);
 }
 
-.compact-two-region[data-mode="pro-variable"] .workspace-input-panel .cm-scroller {
+.compact-two-region[data-mode='pro-variable'] .workspace-input-panel .cm-scroller {
   min-height: 80px;
   max-height: var(--compact-editor-max);
 }
@@ -228,9 +228,8 @@
   }
 
   .compact-two-region .temporary-variable-row {
-    grid-template-columns: minmax(100px, .35fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(100px, 0.35fr) minmax(0, 1fr) auto;
   }
-
 }
 
 @container mobile-viewport (max-height: 620px) {
@@ -241,5 +240,4 @@
   .compact-two-region .temporary-variables-panel > .n-card-header {
     padding: 2px 0;
   }
-
 }

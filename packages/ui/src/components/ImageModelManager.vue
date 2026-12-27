@@ -9,7 +9,12 @@
 
     <!-- Presentation changes do not recreate the manager or its test results. -->
     <div v-else-if="isCompact" class="image-model-mobile-list">
-      <NInput v-model:value="searchQuery" :placeholder="t('common.search')" :aria-label="t('common.search')" clearable />
+      <NInput
+        v-model:value="searchQuery"
+        :placeholder="t('common.search')"
+        :aria-label="t('common.search')"
+        clearable
+      />
       <NEmpty v-if="filteredConfigs.length === 0" :description="t('common.noContent')" />
       <MobileModelRow
         v-for="config in filteredConfigs"
@@ -26,9 +31,21 @@
         @action="handleMobileAction($event, config)"
       >
         <div class="image-model-mobile-capabilities">
-          <NText v-if="config.model?.capabilities?.text2image" depth="3">{{ t('image.capability.text2image') }}</NText>
-          <NText v-if="config.model?.capabilities?.image2image" depth="3">{{ t('image.capability.image2image') }}</NText>
-          <NText v-if="config.provider?.corsRestricted && !isElectronEnv" type="warning">{{ t('modelManager.corsRestrictedTag') }}</NText>
+          <NText
+            v-if="config.model?.capabilities?.text2image"
+            depth="3"
+            >{{ t('image.capability.text2image') }}</NText
+          >
+          <NText
+            v-if="config.model?.capabilities?.image2image"
+            depth="3"
+            >{{ t('image.capability.image2image') }}</NText
+          >
+          <NText
+            v-if="config.provider?.corsRestricted && !isElectronEnv"
+            type="warning"
+            >{{ t('modelManager.corsRestrictedTag') }}</NText
+          >
         </div>
         <template v-if="testResults[config.id]" #test-result>
           <div class="image-model-mobile-result" role="status">
@@ -51,32 +68,31 @@
 
     <!-- Desktop model list retains its existing presentation. -->
     <NSpace v-else vertical :size="12" class="image-model-stack">
-      <NCard
-        v-for="config in configs"
-        :key="config.id"
-        size="small"
-        hoverable
-        class="image-model-card"
-      >
+      <NCard v-for="config in configs" :key="config.id" size="small" hoverable class="image-model-card">
         <template #header>
           <NSpace justify="space-between" align="center">
             <NSpace vertical :size="4" class="image-model-heading">
               <!-- 配置名称行 -->
               <NSpace align="center" :size="8">
-                <NText strong><ModelConnectionStatus :enabled="config.enabled" :configured="isConfigured(config)" />{{ config.name || config.id }}</NText>
-                <NTag
-                  v-if="!config.enabled"
-                  type="warning"
-                  size="small"
-                  round
-                  :bordered="false"
+                <NText strong
+                  ><ModelConnectionStatus
+                    :enabled="config.enabled"
+                    :configured="isConfigured(config)"
+                  />{{ config.name || config.id }}</NText
                 >
+                <NTag v-if="!config.enabled" type="warning" size="small" round :bordered="false">
                   {{ t('modelManager.disabled') }}
                 </NTag>
               </NSpace>
               <!-- 标签行：Provider、Model、能力标签合并 -->
               <NSpace :size="6" class="image-model-tags">
-                <NTag v-if="providerDisplayName(config) !== config.name" size="small" type="default" round :bordered="false">
+                <NTag
+                  v-if="providerDisplayName(config) !== config.name"
+                  size="small"
+                  type="default"
+                  round
+                  :bordered="false"
+                >
                   {{ providerDisplayName(config) }}
                 </NTag>
                 <NTag size="small" type="info" round :bordered="false">
@@ -92,17 +108,29 @@
                   {{ t('modelManager.corsRestrictedTag') }}
                 </NTag>
                 <!-- 能力标签移到这里 -->
-                <NTag v-if="config.model?.capabilities?.text2image" size="small" type="success" round :bordered="false">
+                <NTag
+                  v-if="config.model?.capabilities?.text2image"
+                  size="small"
+                  type="success"
+                  round
+                  :bordered="false"
+                >
                   {{ t('image.capability.text2image') }}
                 </NTag>
-                <NTag v-if="config.model?.capabilities?.image2image" size="small" type="info" round :bordered="false">
+                <NTag
+                  v-if="config.model?.capabilities?.image2image"
+                  size="small"
+                  type="info"
+                  round
+                  :bordered="false"
+                >
                   {{ t('image.capability.image2image') }}
                 </NTag>
               </NSpace>
             </NSpace>
           </NSpace>
         </template>
-        
+
         <template #header-extra>
           <NSpace @click.stop :size="6" class="image-model-actions">
             <NButton
@@ -131,12 +159,7 @@
               :alt="t('image.connection.testImagePreview')"
             />
 
-            <NButton
-              @click="editConfig(config.id)"
-              :aria-label="t('common.edit')"
-              size="small"
-              secondary
-            >
+            <NButton @click="editConfig(config.id)" :aria-label="t('common.edit')" size="small" secondary>
               <template #icon>
                 <UiSquarePen />
               </template>
@@ -165,15 +188,13 @@
                 <UiPowerOff v-if="config.enabled" />
                 <UiPower v-else />
               </template>
-              <span class="hidden md:inline">{{ config.enabled ? t('common.disable') : t('common.enable') }}</span>
+              <span
+                class="hidden md:inline"
+                >{{ config.enabled ? t('common.disable') : t('common.enable') }}</span
+              >
             </NButton>
 
-            <NButton
-              @click="deleteConfig(config.id)"
-              size="small"
-              type="error"
-              quaternary
-            >
+            <NButton @click="deleteConfig(config.id)" size="small" type="error" quaternary>
               <template #icon>
                 <UiTrash2 />
               </template>
@@ -187,18 +208,28 @@
 </template>
 
 <script setup lang="ts">
-import { Link as UiLink, SquarePen as UiSquarePen, Copy as UiCopy, PowerOff as UiPowerOff, Power as UiPower, Trash2 as UiTrash2 } from '@lucide/vue'
+import {
+  Link as UiLink,
+  SquarePen as UiSquarePen,
+  Copy as UiCopy,
+  PowerOff as UiPowerOff,
+  Power as UiPower,
+  Trash2 as UiTrash2,
+} from '@lucide/vue'
 import { ref, onMounted, inject, h, computed } from 'vue'
 
 import { useI18n } from 'vue-i18n'
-import {
-  NSpace, NCard, NText, NTag, NButton, NEmpty, NInput, useDialog
-} from 'naive-ui'
+import { NSpace, NCard, NText, NTag, NButton, NEmpty, NInput, useDialog } from 'naive-ui'
 import { useImageModelManager } from '../composables/model/useImageModelManager'
 import { useConfirmDialog } from '../composables/ui/useConfirmDialog'
 import { useToast } from '../composables/ui/useToast'
 import { getI18nErrorMessage } from '../utils/error'
-import { isRunningInElectron, type ImageModelConfig, type IImageService, type ImageModel } from '@prompt-optimizer/core'
+import {
+  isRunningInElectron,
+  type ImageModelConfig,
+  type IImageService,
+  type ImageModel,
+} from '@prompt-optimizer/core'
 import { getProviderDisplayName } from '../utils/provider-display'
 import AppPreviewImage from './media/AppPreviewImage.vue'
 import ModelConnectionStatus from './common/ModelConnectionStatus.vue'
@@ -221,7 +252,7 @@ const {
   initialize,
   loadConfigs,
   updateConfig,
-  deleteConfig: deleteConfigFromManager
+  deleteConfig: deleteConfigFromManager,
 } = useImageModelManager()
 
 // 注入依赖
@@ -232,19 +263,24 @@ if (!imageService) {
 
 // 状态管理
 const testingConnections = ref<Record<string, boolean>>({})
-const testResults = ref<Record<string, {
-  success: boolean
-  image?: {
-    url?: string
-    b64?: string
-    mimeType?: string
-  }
-  testType: 'text2image' | 'image2image'
-}>>({})
+const testResults = ref<
+  Record<
+    string,
+    {
+      success: boolean
+      image?: {
+        url?: string
+        b64?: string
+        mimeType?: string
+      }
+      testType: 'text2image' | 'image2image'
+    }
+  >
+>({})
 
 const isTestingConnectionFor = (configId: string) => !!testingConnections.value[configId]
 const isConfigured = (config: ImageModelConfig) =>
-  (config.provider?.connectionSchema?.required ?? []).every(field =>
+  (config.provider?.connectionSchema?.required ?? []).every((field) =>
     Boolean(String(config.connectionConfig?.[field] ?? '').trim()),
   )
 
@@ -255,8 +291,11 @@ const searchQuery = ref('')
 const filteredConfigs = computed(() => {
   const query = searchQuery.value.trim().toLocaleLowerCase()
   if (!query) return configs.value
-  return configs.value.filter(config => [config.name, config.id, config.modelId, config.model?.name, providerDisplayName(config)]
-    .some(value => value?.toLocaleLowerCase().includes(query)))
+  return configs.value.filter((config) =>
+    [config.name, config.id, config.modelId, config.model?.name, providerDisplayName(config)].some((value) =>
+      value?.toLocaleLowerCase().includes(query),
+    ),
+  )
 })
 
 const mobileActions = (config: { enabled: boolean }) => [
@@ -276,7 +315,7 @@ const selectTestType = (model: ImageModel): 'text2image' | 'image2image' => {
   const { text2image, image2image } = model.capabilities
 
   if (text2image && !image2image) {
-    return 'text2image'  // 只支持文生图
+    return 'text2image' // 只支持文生图
   }
 
   if (!text2image && image2image) {
@@ -284,7 +323,7 @@ const selectTestType = (model: ImageModel): 'text2image' | 'image2image' => {
   }
 
   if (text2image && image2image) {
-    return 'text2image'  // 两种都支持，优先文生图
+    return 'text2image' // 两种都支持，优先文生图
   }
 
   throw new Error(t('image.model.generationUnsupported'))
@@ -310,14 +349,14 @@ const editConfig = (configId: string) => {
 }
 
 const cloneConfig = (configId: string) => {
-  const source = configs.value.find(c => c.id === configId)
+  const source = configs.value.find((c) => c.id === configId)
   if (!source) return
 
   try {
     const cloned = {
       ...JSON.parse(JSON.stringify(source)),
       id: '',
-      name: t('common.copyName', { name: source.name || source.id })
+      name: t('common.copyName', { name: source.name || source.id }),
     }
     emit('clone', cloned)
   } catch (error) {
@@ -329,7 +368,7 @@ const cloneConfig = (configId: string) => {
 const testConnection = async (configId: string) => {
   if (isTestingConnectionFor(configId)) return
 
-  const config = configs.value.find(c => c.id === configId)
+  const config = configs.value.find((c) => c.id === configId)
   if (!config) return
 
   const runTest = async () => {
@@ -356,18 +395,17 @@ const testConnection = async (configId: string) => {
       testResults.value[configId] = {
         success: true,
         image: result.images[0],
-        testType
+        testType,
       }
 
       toast.success(t('image.connection.testSuccess'))
-
     } catch (error) {
       console.error('Connection test failed:', error)
 
       // 记录失败结果
       testResults.value[configId] = {
         success: false,
-        testType: 'text2image' // 默认值
+        testType: 'text2image', // 默认值
       }
 
       const detail = getI18nErrorMessage(error, t('image.connection.testError'))
@@ -385,13 +423,18 @@ const testConnection = async (configId: string) => {
     if (config?.provider?.corsRestricted) {
       dialog.warning({
         title: t('modelManager.corsRestrictedTag'),
-        content: () => h('div', { style: 'white-space: pre-line;' }, t('modelManager.corsRestrictedConfirm', { provider: providerDisplayName(config) })),
+        content: () =>
+          h(
+            'div',
+            { style: 'white-space: pre-line;' },
+            t('modelManager.corsRestrictedConfirm', { provider: providerDisplayName(config) }),
+          ),
         positiveText: t('common.confirm'),
         negativeText: t('common.cancel'),
         // Don't block dialog close while the async test runs.
         onPositiveClick: () => {
           void runTest()
-        }
+        },
       })
       return
     }
@@ -447,7 +490,7 @@ defineExpose({
     } catch {
       // 静默处理错误
     }
-  }
+  },
 })
 </script>
 
@@ -479,7 +522,7 @@ defineExpose({
 }
 
 .image-model-card {
-   border-radius: 16px;
+  border-radius: 16px;
 }
 
 .image-model-card :deep(.n-card-header) {

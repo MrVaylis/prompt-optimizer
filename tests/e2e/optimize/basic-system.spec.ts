@@ -4,7 +4,7 @@ import {
   fillOriginalPrompt,
   clickOptimizeButton,
   expectOptimizedResultNotEmpty,
-  verifyOptimizeButtonDisabledWhenEmpty
+  verifyOptimizeButtonDisabledWhenEmpty,
 } from '../helpers/optimize'
 
 const MODE = 'basic-system' as const

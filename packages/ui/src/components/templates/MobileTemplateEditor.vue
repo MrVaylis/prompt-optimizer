@@ -17,35 +17,96 @@
     <template v-else>
       <label class="mobile-template-field">
         <span>{{ t('template.name') }}</span>
-        <NInput :value="form.name" :disabled="saving" :placeholder="t('template.namePlaceholder')" :aria-label="t('templateManager.nameAriaLabel')" @update:value="patch({ name: $event })" />
+        <NInput
+          :value="form.name"
+          :disabled="saving"
+          :placeholder="t('template.namePlaceholder')"
+          :aria-label="t('templateManager.nameAriaLabel')"
+          @update:value="patch({ name: $event })"
+        />
       </label>
       <details class="mobile-template-options">
-        <summary>{{ t('templateManager.templateFormat') }} · {{ form.isAdvanced ? t('templateManager.advancedTemplate') : t('templateManager.simpleTemplate') }}</summary>
+        <summary
+          >{{ t('templateManager.templateFormat') }} ·
+          {{ form.isAdvanced ? t('templateManager.advancedTemplate') : t('templateManager.simpleTemplate') }}</summary
+        >
         <div class="mobile-template-format">
-          <NButton :disabled="saving" :type="!form.isAdvanced ? 'primary' : 'default'" @click="patch({ isAdvanced: false })">{{ t('templateManager.simpleTemplate') }}</NButton>
-          <NButton :disabled="saving" :type="form.isAdvanced ? 'primary' : 'default'" @click="patch({ isAdvanced: true })">{{ t('templateManager.advancedTemplate') }}</NButton>
+          <NButton
+            :disabled="saving"
+            :type="!form.isAdvanced ? 'primary' : 'default'"
+            @click="patch({ isAdvanced: false })"
+            >{{ t('templateManager.simpleTemplate') }}</NButton
+          >
+          <NButton
+            :disabled="saving"
+            :type="form.isAdvanced ? 'primary' : 'default'"
+            @click="patch({ isAdvanced: true })"
+            >{{ t('templateManager.advancedTemplate') }}</NButton
+          >
         </div>
-        <p>{{ form.isAdvanced ? t('templateManager.advancedTemplateHint') : t('templateManager.simpleTemplateHint') }}</p>
+        <p
+          >{{ form.isAdvanced ? t('templateManager.advancedTemplateHint') : t('templateManager.simpleTemplateHint') }}</p
+        >
       </details>
       <label v-if="!form.isAdvanced" class="mobile-template-field">
         <span>{{ t('template.content') }}</span>
-        <NInput :value="form.content" type="textarea" :disabled="saving" :autosize="{ minRows: 10, maxRows: 18 }" :placeholder="t('template.contentPlaceholder')" :aria-label="t('templateManager.contentAriaLabel')" @update:value="patch({ content: $event })" />
+        <NInput
+          :value="form.content"
+          type="textarea"
+          :disabled="saving"
+          :autosize="{ minRows: 10, maxRows: 18 }"
+          :placeholder="t('template.contentPlaceholder')"
+          :aria-label="t('templateManager.contentAriaLabel')"
+          @update:value="patch({ content: $event })"
+        />
       </label>
       <div v-else class="mobile-template-messages">
         <section v-for="(message, index) in form.messages" :key="index" class="mobile-template-message">
           <div class="mobile-template-message-heading">
-            <NSelect :value="message.role" :disabled="saving" :options="roleOptions" :aria-label="t('templateManager.messageTemplates')" @update:value="updateMessage(index, { role: $event })" />
-            <NDropdown trigger="click" :options="messageActions(index)" @select="key => onMessageAction(key, index)">
+            <NSelect
+              :value="message.role"
+              :disabled="saving"
+              :options="roleOptions"
+              :aria-label="t('templateManager.messageTemplates')"
+              @update:value="updateMessage(index, { role: $event })"
+            />
+            <NDropdown
+              trigger="click"
+              :options="messageActions(index)"
+              @select="key => onMessageAction(key, index)"
+            >
               <NButton quaternary :disabled="saving" :aria-label="t('common.actions')">···</NButton>
             </NDropdown>
           </div>
-          <NInput :value="message.content" type="textarea" :disabled="saving" :autosize="{ minRows: 6, maxRows: 16 }" :placeholder="t('templateManager.messageContentPlaceholder')" :aria-label="`${roleLabel(message.role)} · ${t('template.content')}`" @update:value="updateMessage(index, { content: $event })" />
+          <NInput
+            :value="message.content"
+            type="textarea"
+            :disabled="saving"
+            :autosize="{ minRows: 6, maxRows: 16 }"
+            :placeholder="t('templateManager.messageContentPlaceholder')"
+            :aria-label="`${roleLabel(message.role)} · ${t('template.content')}`"
+            @update:value="updateMessage(index, { content: $event })"
+          />
         </section>
-        <NButton dashed block :disabled="saving" @click="$emit('add-message')">{{ t('templateManager.addMessage') }}</NButton>
+        <NButton
+          dashed
+          block
+          :disabled="saving"
+          @click="$emit('add-message')"
+          >{{ t('templateManager.addMessage') }}</NButton
+        >
       </div>
       <details class="mobile-template-options">
         <summary>{{ t('common.description') }}</summary>
-        <NInput :value="form.description" type="textarea" :disabled="saving" :autosize="{ minRows: 2, maxRows: 5 }" :placeholder="t('template.descriptionPlaceholder')" :aria-label="t('templateManager.descriptionAriaLabel')" @update:value="patch({ description: $event })" />
+        <NInput
+          :value="form.description"
+          type="textarea"
+          :disabled="saving"
+          :autosize="{ minRows: 2, maxRows: 5 }"
+          :placeholder="t('template.descriptionPlaceholder')"
+          :aria-label="t('templateManager.descriptionAriaLabel')"
+          @update:value="patch({ description: $event })"
+        />
       </details>
     </template>
 
@@ -56,7 +117,12 @@
         <pre>{{ message.content }}</pre>
       </div>
     </details>
-    <NButton text class="mobile-template-help" @click="$emit('syntax')">{{ t('templateManager.syntaxGuide') }}</NButton>
+    <NButton
+      text
+      class="mobile-template-help"
+      @click="$emit('syntax')"
+      >{{ t('templateManager.syntaxGuide') }}</NButton
+    >
   </div>
 </template>
 
@@ -92,11 +158,12 @@ const roleOptions = computed(() => [
   { value: 'user', label: t('templateManager.roleUser') },
   { value: 'assistant', label: t('templateManager.roleAssistant') },
 ])
-const roleLabel = (role: string) => roleOptions.value.find(option => option.value === role)?.label ?? role
+const roleLabel = (role: string) => roleOptions.value.find((option) => option.value === role)?.label ?? role
 const patch = (changes: Partial<TemplateDraft>) => emit('update:form', { ...props.form, ...changes })
-const updateMessage = (index: number, changes: Partial<MessageTemplate>) => patch({
-  messages: props.form.messages.map((message, i) => i === index ? { ...message, ...changes } : message),
-})
+const updateMessage = (index: number, changes: Partial<MessageTemplate>) =>
+  patch({
+    messages: props.form.messages.map((message, i) => (i === index ? { ...message, ...changes } : message)),
+  })
 const messageActions = (index: number) => [
   { key: 'up', label: t('templateManager.moveUp'), disabled: index === 0 },
   { key: 'down', label: t('templateManager.moveDown'), disabled: index === props.form.messages.length - 1 },
@@ -110,7 +177,8 @@ const onMessageAction = (key: string | number, index: number) => {
 </script>
 
 <style scoped>
-.mobile-template-editor, .mobile-template-messages {
+.mobile-template-editor,
+.mobile-template-messages {
   display: flex;
   flex-direction: column;
   gap: 14px;

@@ -5,7 +5,7 @@ import { createWorkspaceRouteSwitchController } from '../../../src/components/ap
 
 const parseSubModeKey = (path: string): SubModeKey | null => {
   const match = path.split(/[?#]/)[0].match(/^\/(basic|pro|image)\/([^/]+)$/)
-  return match ? (match[1] + '-' + match[2]) as SubModeKey : null
+  return match ? ((match[1] + '-' + match[2]) as SubModeKey) : null
 }
 
 const setup = () => {
@@ -61,7 +61,12 @@ describe('createWorkspaceRouteSwitchController', () => {
   it('keeps rapid departures in order even if the first draft could not be saved', async () => {
     const { controller, flushWorkspace, restoreSessionToUI } = setup()
     let release!: (saved: boolean) => void
-    flushWorkspace.mockImplementationOnce(() => new Promise(resolve => { release = resolve }))
+    flushWorkspace.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = resolve
+        }),
+    )
     const first = controller.run('/pro/variable', '/basic/user')
     await Promise.resolve()
     expect(restoreSessionToUI).toHaveBeenCalledOnce()
@@ -72,7 +77,10 @@ describe('createWorkspaceRouteSwitchController', () => {
     release(false)
     await Promise.all([first, back, again, last])
     expect(flushWorkspace.mock.calls).toEqual([
-      ['basic-user'], ['pro-variable'], ['basic-user'], ['pro-variable'],
+      ['basic-user'],
+      ['pro-variable'],
+      ['basic-user'],
+      ['pro-variable'],
     ])
     expect(restoreSessionToUI).toHaveBeenCalledTimes(4)
   })

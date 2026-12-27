@@ -2,7 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import type { IImageStorageService } from '@prompt-optimizer/core'
 import { createTestPinia, createPreferenceServiceStub } from '../../../utils/pinia-test-helpers'
-import { queueImageStorageMaintenance, scheduleImageStorageGc } from '../../../../src/stores/session/imageStorageMaintenance'
+import {
+  queueImageStorageMaintenance,
+  scheduleImageStorageGc,
+} from '../../../../src/stores/session/imageStorageMaintenance'
 import { useSessionManager } from '../../../../src/stores/session/useSessionManager'
 import { useBasicSystemSession } from '../../../../src/stores/session/useBasicSystemSession'
 import { useBasicUserSession } from '../../../../src/stores/session/useBasicUserSession'
@@ -23,14 +26,21 @@ const sessionStores = [
   ['image-multiimage', useImageMultiImageSession],
 ] as const
 
-const imageStorage = () => ({
-  getImage: vi.fn(async () => null),
-  listAllMetadata: vi.fn(async () => []),
-  deleteImages: vi.fn(async () => {}),
-}) as unknown as IImageStorageService
+const imageStorage = () =>
+  ({
+    getImage: vi.fn(async () => null),
+    listAllMetadata: vi.fn(async () => []),
+    deleteImages: vi.fn(async () => {}),
+  }) as unknown as IImageStorageService
 const createContext = (set: (key: string, value: unknown) => Promise<void> = vi.fn(async () => {})) =>
-  createTestPinia({ preferenceService: createPreferenceServiceStub({ set }), imageStorageService: imageStorage() })
-afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks() })
+  createTestPinia({
+    preferenceService: createPreferenceServiceStub({ set }),
+    imageStorageService: imageStorage(),
+  })
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
 
 describe('session checkpoint persistence', () => {
   it('allows repeated idle updates after all workspaces are hydrated', async () => {
@@ -53,10 +63,15 @@ describe('session checkpoint persistence', () => {
 
   it('still rejects an update when a real user edit arrives during the checkpoint', async () => {
     let release!: () => void
-    const pending = new Promise<void>(resolve => { release = resolve })
+    const pending = new Promise<void>((resolve) => {
+      release = resolve
+    })
     const writing = vi.fn()
     const { pinia } = createContext(async (key) => {
-      if (key === 'session/v1/basic-user') { writing(); await pending }
+      if (key === 'session/v1/basic-user') {
+        writing()
+        await pending
+      }
     })
     const manager = useSessionManager(pinia)
     await manager.restoreAllSessions()
@@ -79,8 +94,12 @@ describe('session checkpoint persistence', () => {
 
   it('drains direct image-result persistence before allowing imported assets to replace it', async () => {
     let release!: () => void
-    const pending = new Promise<void>(resolve => { release = resolve })
-    const previous = queueImageStorageMaintenance(async () => { await pending })
+    const pending = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const previous = queueImageStorageMaintenance(async () => {
+      await pending
+    })
     const { pinia } = createContext()
     const manager = useSessionManager(pinia)
     const ready = vi.fn()
@@ -117,7 +136,9 @@ describe('session checkpoint persistence', () => {
 
   it('pauses queued saves before waiting for an existing writer to finish', async () => {
     let release!: () => void
-    const pending = new Promise<void>(resolve => { release = resolve })
+    const pending = new Promise<void>((resolve) => {
+      release = resolve
+    })
     const set = vi.fn(async (key: string, _value: unknown) => {
       if (key === 'session/v1/basic-user') await pending
     })
@@ -143,7 +164,9 @@ describe('session checkpoint persistence', () => {
 
   it('releases the restore pause when the pending writer cannot drain in time', async () => {
     let release!: () => void
-    const pending = new Promise<void>(resolve => { release = resolve })
+    const pending = new Promise<void>((resolve) => {
+      release = resolve
+    })
     const set = vi.fn(async (key: string, _value: unknown) => {
       if (key === 'session/v1/basic-user') await pending
     })
@@ -162,38 +185,43 @@ describe('session checkpoint persistence', () => {
     await vi.advanceTimersByTimeAsync(50)
   })
 
-  it.each(sessionStores)('blocks direct %s saves and selection callbacks after import replaces its snapshot', async (key, useStore) => {
-    const stored = new Map<string, unknown>()
-    const set = vi.fn(async (storageKey: string, value: unknown) => {
-      stored.set(storageKey, JSON.parse(JSON.stringify(value)))
-    })
-    const { pinia } = createContext(set)
-    const manager = useSessionManager(pinia)
-    await manager.restoreAllSessions()
-    const store = useStore(pinia)
-    store.optimizedPrompt = 'old memory'
-    const resume = await manager.beginSessionRestore()
-    const storageKey = `session/v1/${key}`
-    // Simulate the actual import followed by its delayed reload window.
-    stored.set(storageKey, { optimizedPrompt: 'imported snapshot' })
-    set.mockClear()
-    store.optimizedPrompt = 'late old result'
-    store.updateTemplate('late-template')
-    if ('updateTextModel' in store) store.updateTextModel('late-model')
-    else store.updateOptimizeModel('late-model')
-    expect(await store.saveSession()).toBe(false)
-    await new Promise(resolve => setTimeout(resolve, 0))
-    expect(set).not.toHaveBeenCalled()
-    expect(stored.get(storageKey)).toEqual({ optimizedPrompt: 'imported snapshot' })
-    resume()
-    expect(await store.saveSession()).toBe(true)
-  })
+  it.each(sessionStores)(
+    'blocks direct %s saves and selection callbacks after import replaces its snapshot',
+    async (key, useStore) => {
+      const stored = new Map<string, unknown>()
+      const set = vi.fn(async (storageKey: string, value: unknown) => {
+        stored.set(storageKey, JSON.parse(JSON.stringify(value)))
+      })
+      const { pinia } = createContext(set)
+      const manager = useSessionManager(pinia)
+      await manager.restoreAllSessions()
+      const store = useStore(pinia)
+      store.optimizedPrompt = 'old memory'
+      const resume = await manager.beginSessionRestore()
+      const storageKey = `session/v1/${key}`
+      // Simulate the actual import followed by its delayed reload window.
+      stored.set(storageKey, { optimizedPrompt: 'imported snapshot' })
+      set.mockClear()
+      store.optimizedPrompt = 'late old result'
+      store.updateTemplate('late-template')
+      if ('updateTextModel' in store) store.updateTextModel('late-model')
+      else store.updateOptimizeModel('late-model')
+      expect(await store.saveSession()).toBe(false)
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      expect(set).not.toHaveBeenCalled()
+      expect(stored.get(storageKey)).toEqual({ optimizedPrompt: 'imported snapshot' })
+      resume()
+      expect(await store.saveSession()).toBe(true)
+    },
+  )
 
   it('checkpoints every recent draft before a favorites-only import reloads the app', async () => {
     const stored = new Map<string, unknown>()
     const preferenceService = createPreferenceServiceStub({
-      set: async (key, value) => { stored.set(key, JSON.parse(JSON.stringify(value))) },
-      get: async <T,>(key: string, fallback: T): Promise<T> => (stored.get(key) ?? fallback) as T,
+      set: async (key, value) => {
+        stored.set(key, JSON.parse(JSON.stringify(value)))
+      },
+      get: async <T>(key: string, fallback: T): Promise<T> => (stored.get(key) ?? fallback) as T,
     })
     const { pinia } = createTestPinia({ preferenceService, imageStorageService: imageStorage() })
     const manager = useSessionManager(pinia)
@@ -213,8 +241,10 @@ describe('session checkpoint persistence', () => {
   it('keeps GC frozen through the manager restore lease until imported references are committed', async () => {
     const stored = new Map<string, unknown>()
     const preferenceService = createPreferenceServiceStub({
-      set: async (key, value) => { stored.set(key, JSON.parse(JSON.stringify(value))) },
-      get: async <T,>(key: string, fallback: T): Promise<T> => (stored.get(key) ?? fallback) as T,
+      set: async (key, value) => {
+        stored.set(key, JSON.parse(JSON.stringify(value)))
+      },
+      get: async <T>(key: string, fallback: T): Promise<T> => (stored.get(key) ?? fallback) as T,
     })
     const images = imageStorage()
     const { pinia } = createTestPinia({ preferenceService, imageStorageService: images })
@@ -257,13 +287,18 @@ describe('session checkpoint persistence', () => {
 
   it('drains a direct store writer then checkpoints edits that arrived during that write', async () => {
     let release!: () => void
-    const pending = new Promise<void>(resolve => { release = resolve })
+    const pending = new Promise<void>((resolve) => {
+      release = resolve
+    })
     let hold = true
     const snapshots: string[] = []
     const { pinia } = createContext(async (key, value) => {
       if (key !== 'session/v1/basic-user') return
       snapshots.push((value as { prompt: string }).prompt)
-      if (hold) { hold = false; await pending }
+      if (hold) {
+        hold = false
+        await pending
+      }
     })
     const manager = useSessionManager(pinia)
     await manager.restoreAllSessions()
@@ -291,7 +326,9 @@ describe('session checkpoint persistence', () => {
     ['pro-variable', useProVariableSession],
   ] as const)('reports %s storage failures without discarding its draft', async (_key, useStore) => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    const set = vi.fn(async (): Promise<void> => { throw new Error('storage full') })
+    const set = vi.fn(async (): Promise<void> => {
+      throw new Error('storage full')
+    })
     const { pinia } = createContext(set)
     const store = useStore(pinia)
     store.optimizedPrompt = 'Draft that must survive a failed update checkpoint'
@@ -305,7 +342,12 @@ describe('session checkpoint persistence', () => {
     const set = vi.fn(async (_key: string, _value: unknown) => {})
     const { pinia } = createContext(set)
     const manager = useSessionManager(pinia)
-    manager.injectSubModeReaders({ getFunctionMode: () => 'pro', getBasicSubMode: () => 'system', getProSubMode: () => 'variable', getImageSubMode: () => 'text2image' })
+    manager.injectSubModeReaders({
+      getFunctionMode: () => 'pro',
+      getBasicSubMode: () => 'system',
+      getProSubMode: () => 'variable',
+      getImageSubMode: () => 'text2image',
+    })
     await manager.restoreAllSessions()
     useBasicUserSession(pinia).prompt = 'background edit'
     useProVariableSession(pinia).optimizedPrompt = 'active edit'
@@ -348,13 +390,18 @@ describe('session checkpoint persistence', () => {
 
   it('waits for an in-flight save and flushes edits made during that save', async () => {
     let release!: () => void
-    const pending = new Promise<void>(resolve => { release = resolve })
+    const pending = new Promise<void>((resolve) => {
+      release = resolve
+    })
     let hold = true
     const snapshots: string[] = []
     const set = vi.fn(async (key: string, value: unknown) => {
       if (key !== 'session/v1/basic-user') return
       snapshots.push((value as { prompt: string }).prompt)
-      if (hold) { hold = false; await pending }
+      if (hold) {
+        hold = false
+        await pending
+      }
     })
     const { pinia } = createContext(set)
     const manager = useSessionManager(pinia)
@@ -376,7 +423,9 @@ describe('session checkpoint persistence', () => {
   it("reports lock timeout and does not release another writer's lock", async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     let release!: () => void
-    const pending = new Promise<void>(resolve => { release = resolve })
+    const pending = new Promise<void>((resolve) => {
+      release = resolve
+    })
     const set = vi.fn(async (key: string, _value: unknown) => {
       if (key === 'session/v1/basic-user') await pending
     })

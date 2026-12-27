@@ -32,9 +32,7 @@ import type { ImageImage2ImageSessionApi } from '../../stores/session/useImageIm
 import type { ImageMultiImageSessionApi } from '../../stores/session/useImageMultiImageSession'
 import type { useArenaSession } from '../../stores/session/useArenaSession'
 import { buildPromptExecutionContext } from '../../utils/prompt-variables'
-import {
-  persistImageSourceAsAssetId,
-} from '../../utils/image-asset-storage'
+import { persistImageSourceAsAssetId } from '../../utils/image-asset-storage'
 import { buildFavoriteMediaMetadata } from '../../utils/favorite-media'
 import {
   WORKSPACE_APPLY_TARGET_KEYS,
@@ -212,7 +210,11 @@ type GardenSnapshot = {
 type FavoriteModeMapping =
   | { functionMode: 'basic'; optimizationMode: 'system' | 'user'; imageSubMode?: never }
   | { functionMode: 'context'; optimizationMode: 'system' | 'user'; imageSubMode?: never }
-  | { functionMode: 'image'; imageSubMode: 'text2image' | 'image2image' | 'multiimage'; optimizationMode?: never }
+  | {
+      functionMode: 'image'
+      imageSubMode: 'text2image' | 'image2image' | 'multiimage'
+      optimizationMode?: never
+    }
 
 type SaveToFavoritesMode = 'none' | 'auto' | 'confirm'
 
@@ -230,16 +232,20 @@ const parseSaveToFavoritesMode = (value: string | null): SaveToFavoritesMode => 
 
 const extractStringArray = (value: unknown): string[] => {
   if (!Array.isArray(value)) return []
-  return value
-    .map((item) => (typeof item === 'string' ? item.trim() : ''))
-    .filter(Boolean)
+  return value.map((item) => (typeof item === 'string' ? item.trim() : '')).filter(Boolean)
 }
 
-const toFavoriteModeMapping = (targetKey: SupportedSubModeKey, meta?: Record<string, unknown>): FavoriteModeMapping => {
+const toFavoriteModeMapping = (
+  targetKey: SupportedSubModeKey,
+  meta?: Record<string, unknown>,
+): FavoriteModeMapping => {
   switch (targetKey) {
     case 'arena':
       return meta?.type === 'image'
-        ? { functionMode: 'image', imageSubMode: meta.generationType === 'image-to-image' ? 'image2image' : 'text2image' }
+        ? {
+            functionMode: 'image',
+            imageSubMode: meta.generationType === 'image-to-image' ? 'image2image' : 'text2image',
+          }
         : { functionMode: 'basic', optimizationMode: 'user' }
     case 'basic-user':
       return { functionMode: 'basic', optimizationMode: 'user' }
@@ -278,9 +284,7 @@ const buildFavoriteContentFromFetchedPrompt = (fetched: FetchedPrompt): string =
 
 const deriveFavoriteTitle = (fetched: FetchedPrompt): string => {
   const snapshotMeta = fetched.gardenSnapshot.meta
-  const metaTitle = snapshotMeta && typeof snapshotMeta.title === 'string'
-    ? snapshotMeta.title.trim()
-    : ''
+  const metaTitle = snapshotMeta && typeof snapshotMeta.title === 'string' ? snapshotMeta.title.trim() : ''
   if (metaTitle) return metaTitle
 
   const content = buildFavoriteContentFromFetchedPrompt(fetched)
@@ -293,9 +297,8 @@ const deriveFavoriteTitle = (fetched: FetchedPrompt): string => {
 
 const deriveFavoriteDescription = (fetched: FetchedPrompt): string | undefined => {
   const snapshotMeta = fetched.gardenSnapshot.meta
-  const metaDescription = snapshotMeta && typeof snapshotMeta.description === 'string'
-    ? snapshotMeta.description.trim()
-    : ''
+  const metaDescription =
+    snapshotMeta && typeof snapshotMeta.description === 'string' ? snapshotMeta.description.trim() : ''
   return metaDescription || undefined
 }
 
@@ -313,14 +316,10 @@ const deriveFavoriteCategory = (fetched: FetchedPrompt): string | undefined => {
   const snapshotMeta = fetched.gardenSnapshot.meta
   if (!snapshotMeta) return undefined
 
-  const categoryKey = typeof snapshotMeta.categoryKey === 'string'
-    ? snapshotMeta.categoryKey.trim()
-    : ''
+  const categoryKey = typeof snapshotMeta.categoryKey === 'string' ? snapshotMeta.categoryKey.trim() : ''
   if (categoryKey) return categoryKey
 
-  const category = typeof snapshotMeta.category === 'string'
-    ? snapshotMeta.category.trim()
-    : ''
+  const category = typeof snapshotMeta.category === 'string' ? snapshotMeta.category.trim() : ''
   return category || undefined
 }
 
@@ -331,7 +330,8 @@ const isSameGardenSnapshotFavorite = (favorite: FavoritePrompt, snapshot: Garden
   if (!gardenSnapshot) return false
 
   const importCode = typeof gardenSnapshot.importCode === 'string' ? gardenSnapshot.importCode.trim() : ''
-  const gardenBaseUrl = typeof gardenSnapshot.gardenBaseUrl === 'string' ? gardenSnapshot.gardenBaseUrl.trim() : ''
+  const gardenBaseUrl =
+    typeof gardenSnapshot.gardenBaseUrl === 'string' ? gardenSnapshot.gardenBaseUrl.trim() : ''
 
   return importCode === snapshot.importCode && gardenBaseUrl === (snapshot.gardenBaseUrl || '')
 }
@@ -349,11 +349,9 @@ const saveImportedPromptToFavorites = async (opts: {
   }
 
   const modeMapping = toFavoriteModeMapping(targetKey, fetched.gardenSnapshot.meta)
-  const snapshot = await buildStorableGardenSnapshot(
-    fetched.gardenSnapshot,
-    imageStorageService,
-    { allowImageFallback: true },
-  )
+  const snapshot = await buildStorableGardenSnapshot(fetched.gardenSnapshot, imageStorageService, {
+    allowImageFallback: true,
+  })
   const media = buildFavoriteMediaFromSnapshot(snapshot)
   const categoryPath = deriveFavoriteCategoryPath(fetched)
   const categoryId = await ensureFavoriteCategoryPath(manager, categoryPath)
@@ -412,10 +410,7 @@ const normalizeImportedConversationMessages = (input: unknown): ConversationMess
     const content = typeof item.content === 'string' ? item.content : ''
     if (!content) continue
 
-    const id =
-      typeof item.id === 'string' && item.id.trim()
-        ? item.id.trim()
-        : generateImportedMessageId()
+    const id = typeof item.id === 'string' && item.id.trim() ? item.id.trim() : generateImportedMessageId()
 
     const originalContent = typeof item.originalContent === 'string' ? item.originalContent : content
 
@@ -430,23 +425,21 @@ const normalizeImportedConversationMessages = (input: unknown): ConversationMess
   return out
 }
 
-const normalizeSnapshotUrl = (opts: {
-  gardenBaseUrl: string | null
-  rawUrl: string
-}): string => {
+const normalizeSnapshotUrl = (opts: { gardenBaseUrl: string | null; rawUrl: string }): string => {
   const raw = String(opts.rawUrl || '').trim()
   if (!raw) return ''
   const resolved = resolveGardenUrl({ gardenBaseUrl: opts.gardenBaseUrl, url: raw })
   return resolved || raw
 }
 
-const normalizeSnapshotUrlList = (opts: {
-  gardenBaseUrl: string | null
-  urls: unknown
-}): string[] => {
+const normalizeSnapshotUrlList = (opts: { gardenBaseUrl: string | null; urls: unknown }): string[] => {
   if (!Array.isArray(opts.urls)) return []
   return opts.urls
-    .map((item) => (typeof item === 'string' ? normalizeSnapshotUrl({ gardenBaseUrl: opts.gardenBaseUrl, rawUrl: item }) : ''))
+    .map((item) =>
+      typeof item === 'string'
+        ? normalizeSnapshotUrl({ gardenBaseUrl: opts.gardenBaseUrl, rawUrl: item })
+        : '',
+    )
     .filter(Boolean)
 }
 
@@ -521,8 +514,8 @@ const fetchPromptFromGarden = async (opts: {
   const resp = await fetch(url, {
     method: 'GET',
     headers: {
-      Accept: 'application/json'
-    }
+      Accept: 'application/json',
+    },
   })
 
   if (!resp.ok) {
@@ -551,9 +544,10 @@ const fetchPromptFromGarden = async (opts: {
     }
 
     const prompt = isPlainObject(data.prompt) ? data.prompt : null
-    const format = prompt && (prompt.format === 'text' || prompt.format === 'messages')
-      ? (prompt.format as 'text' | 'messages')
-      : null
+    const format =
+      prompt && (prompt.format === 'text' || prompt.format === 'messages')
+        ? (prompt.format as 'text' | 'messages')
+        : null
     if (!format) {
       throw new Error('Missing prompt.format')
     }
@@ -618,31 +612,38 @@ const fetchPromptFromGarden = async (opts: {
       if (!assets || !isPlainObject(assets.cover)) return undefined
       const out = { ...assets.cover } as { url?: string; [key: string]: unknown }
       if (typeof out.url === 'string') {
-        out.url = normalizeSnapshotUrl({
-          gardenBaseUrl: normalizedGardenBaseUrl,
-          rawUrl: out.url,
-        }) || undefined
+        out.url =
+          normalizeSnapshotUrl({
+            gardenBaseUrl: normalizedGardenBaseUrl,
+            rawUrl: out.url,
+          }) || undefined
       }
       return out
     })()
 
-    const showcases = assets && Array.isArray(assets.showcases)
-      ? assets.showcases
-          .map((item) => normalizeSnapshotAssetItem({
-            gardenBaseUrl: normalizedGardenBaseUrl,
-            item,
-          }))
-          .filter((item): item is GardenSnapshotAssetItem => Boolean(item))
-      : []
+    const showcases =
+      assets && Array.isArray(assets.showcases)
+        ? assets.showcases
+            .map((item) =>
+              normalizeSnapshotAssetItem({
+                gardenBaseUrl: normalizedGardenBaseUrl,
+                item,
+              }),
+            )
+            .filter((item): item is GardenSnapshotAssetItem => Boolean(item))
+        : []
 
-    const snapshotExamples = assets && Array.isArray(assets.examples)
-      ? assets.examples
-          .map((item) => normalizeSnapshotAssetItem({
-            gardenBaseUrl: normalizedGardenBaseUrl,
-            item,
-          }))
-          .filter((item): item is GardenSnapshotAssetItem => Boolean(item))
-      : []
+    const snapshotExamples =
+      assets && Array.isArray(assets.examples)
+        ? assets.examples
+            .map((item) =>
+              normalizeSnapshotAssetItem({
+                gardenBaseUrl: normalizedGardenBaseUrl,
+                item,
+              }),
+            )
+            .filter((item): item is GardenSnapshotAssetItem => Boolean(item))
+        : []
 
     const examples = snapshotExamples
       .map((ex): { id?: string; parameters?: Record<string, string>; inputImages?: string[] } => {
@@ -651,9 +652,7 @@ const fetchPromptFromGarden = async (opts: {
         const parameters = normalizeSnapshotParameters(ex.parameters)
 
         const inputImages = Array.isArray(ex.inputImages)
-          ? ex.inputImages
-              .map((u) => (typeof u === 'string' ? u.trim() : ''))
-              .filter(Boolean)
+          ? ex.inputImages.map((u) => (typeof u === 'string' ? u.trim() : '')).filter(Boolean)
           : undefined
 
         return {
@@ -670,9 +669,7 @@ const fetchPromptFromGarden = async (opts: {
       schema: 'prompt-garden.prompt.v1',
       schemaVersion: 1,
       importCode:
-        typeof data.importCode === 'string' && data.importCode.trim()
-          ? data.importCode.trim()
-          : importCode,
+        typeof data.importCode === 'string' && data.importCode.trim() ? data.importCode.trim() : importCode,
       gardenBaseUrl: normalizedGardenBaseUrl,
       id: typeof data.id === 'string' ? data.id : undefined,
       optimizerTarget: {
@@ -797,7 +794,9 @@ const persistSourcesToAssetIdsWithFallback = async (opts: {
   allowSourceFallback?: boolean
 }): Promise<{ assetIds: string[]; fallbackSources: string[] }> => {
   const { storageService, metadata, allowSourceFallback = true } = opts
-  const normalizedSources = dedupeStrings(opts.sources.map((item) => String(item || '').trim()).filter(Boolean))
+  const normalizedSources = dedupeStrings(
+    opts.sources.map((item) => String(item || '').trim()).filter(Boolean),
+  )
 
   if (normalizedSources.length === 0) {
     return {
@@ -973,18 +972,20 @@ const buildFavoriteMediaFromSnapshot = (snapshot: GardenSnapshot) => {
   const assets = snapshot.assets || {}
   const cover = assets.cover || {}
 
-  const collectAssetIdsFromItems = (items: GardenSnapshotAssetItem[] | undefined, key: 'imageAssetIds' | 'inputImageAssetIds') => {
+  const collectAssetIdsFromItems = (
+    items: GardenSnapshotAssetItem[] | undefined,
+    key: 'imageAssetIds' | 'inputImageAssetIds',
+  ) => {
     if (!Array.isArray(items)) return [] as string[]
-    return dedupeStrings(
-      items.flatMap((item) => extractStringArray(item[key]))
-    )
+    return dedupeStrings(items.flatMap((item) => extractStringArray(item[key])))
   }
 
-  const collectUrlsFromItems = (items: GardenSnapshotAssetItem[] | undefined, key: 'images' | 'inputImages') => {
+  const collectUrlsFromItems = (
+    items: GardenSnapshotAssetItem[] | undefined,
+    key: 'images' | 'inputImages',
+  ) => {
     if (!Array.isArray(items)) return [] as string[]
-    return dedupeStrings(
-      items.flatMap((item) => extractStringArray(item[key]))
-    )
+    return dedupeStrings(items.flatMap((item) => extractStringArray(item[key])))
   }
 
   const coverAssetId = typeof cover.assetId === 'string' ? cover.assetId.trim() : undefined
@@ -1169,7 +1170,10 @@ export function useAppPromptGardenImport(options: AppPromptGardenImportOptions) 
                   allowImageFallback: true,
                 })
               } catch (error) {
-                console.info('[PromptGardenImport] Failed to persist snapshot assets for favorite dialog:', error)
+                console.info(
+                  '[PromptGardenImport] Failed to persist snapshot assets for favorite dialog:',
+                  error,
+                )
               }
 
               const media = buildFavoriteMediaFromSnapshot(snapshot)
@@ -1218,8 +1222,10 @@ export function useAppPromptGardenImport(options: AppPromptGardenImportOptions) 
         }
 
         if (targetKey === 'arena') {
-          if (!arenaSession || arenaSession.running) throw new Error('Arena input is unavailable while requests are running')
-          if (fetched.promptFormat !== 'text' || !fetched.promptText) throw new Error('Arena requires a text prompt')
+          if (!arenaSession || arenaSession.running)
+            throw new Error('Arena input is unavailable while requests are running')
+          if (fetched.promptFormat !== 'text' || !fetched.promptText)
+            throw new Error('Arena requires a text prompt')
           const values: Record<string, string> = Object.create(null)
           for (const variable of fetched.variables) {
             if (!isValidVariableName(variable.name)) continue
@@ -1227,15 +1233,19 @@ export function useAppPromptGardenImport(options: AppPromptGardenImportOptions) 
             if (value !== undefined) values[variable.name] = String(value)
           }
           const execution = buildPromptExecutionContext(fetched.promptText, values)
-          if (execution.missingVariables.length) throw new Error('Missing Garden example variables: ' + execution.missingVariables.join(', '))
-          const images = await Promise.all((importedExample?.inputImages || []).map(async source => {
-            const url = resolveGardenUrl({ gardenBaseUrl, url: source })
-            if (!url) throw new Error('Invalid Garden input image URL')
-            const image = await fetchImageAsBase64(url)
-            if (!image?.b64) throw new Error('Failed to load Garden input image')
-            return image
-          }))
-          if (!await arenaSession.replaceInput(execution.renderedContent, images)) throw new Error('Failed to save Arena input')
+          if (execution.missingVariables.length)
+            throw new Error('Missing Garden example variables: ' + execution.missingVariables.join(', '))
+          const images = await Promise.all(
+            (importedExample?.inputImages || []).map(async (source) => {
+              const url = resolveGardenUrl({ gardenBaseUrl, url: source })
+              if (!url) throw new Error('Invalid Garden input image URL')
+              const image = await fetchImageAsBase64(url)
+              if (!image?.b64) throw new Error('Failed to load Garden input image')
+              return image
+            }),
+          )
+          if (!(await arenaSession.replaceInput(execution.renderedContent, images)))
+            throw new Error('Failed to save Arena input')
           const cleanedQuery = omitKeys(query, ['importCode', 'subModeKey', 'exampleId', 'saveToFavorites'])
           await router.replace({ path: '/arena', query: cleanedQuery })
           closeImportingToast()
@@ -1282,19 +1292,16 @@ export function useAppPromptGardenImport(options: AppPromptGardenImportOptions) 
             throw new Error('Empty prompt content')
           }
 
-          clearWorkspaceContentForExternalApply(
-            targetKey,
-            {
-              basicSystemSession,
-              basicUserSession,
-              proMultiMessageSession,
-              proVariableSession,
-              imageText2ImageSession,
-              imageImage2ImageSession,
-              imageMultiImageSession,
-              optimizerCurrentVersions,
-            }
-          )
+          clearWorkspaceContentForExternalApply(targetKey, {
+            basicSystemSession,
+            basicUserSession,
+            proMultiMessageSession,
+            proVariableSession,
+            imageText2ImageSession,
+            imageImage2ImageSession,
+            imageMultiImageSession,
+            optimizerCurrentVersions,
+          })
 
           if (targetKey === 'basic-system') {
             basicSystemSession.updatePrompt(content)
@@ -1324,7 +1331,7 @@ export function useAppPromptGardenImport(options: AppPromptGardenImportOptions) 
           {
             variables: fetched.variables,
             preserveExistingValues: true,
-          }
+          },
         )
 
         // If the imported prompt provides a full example, apply the example's parameter values
@@ -1341,7 +1348,7 @@ export function useAppPromptGardenImport(options: AppPromptGardenImportOptions) 
           const importedVariableNames = new Set(
             fetched.variables
               .map((v) => String(v?.name || '').trim())
-              .filter((name) => isValidVariableName(name))
+              .filter((name) => isValidVariableName(name)),
           )
 
           if (session && importedExample.parameters) {
@@ -1351,7 +1358,11 @@ export function useAppPromptGardenImport(options: AppPromptGardenImportOptions) 
             }
           }
 
-          if (targetKey === 'image-image2image' && Array.isArray(importedExample.inputImages) && importedExample.inputImages.length > 0) {
+          if (
+            targetKey === 'image-image2image' &&
+            Array.isArray(importedExample.inputImages) &&
+            importedExample.inputImages.length > 0
+          ) {
             const inputUrl = resolveGardenUrl({
               gardenBaseUrl,
               url: importedExample.inputImages[0],
@@ -1369,7 +1380,11 @@ export function useAppPromptGardenImport(options: AppPromptGardenImportOptions) 
             }
           }
 
-          if (targetKey === 'image-multiimage' && Array.isArray(importedExample.inputImages) && importedExample.inputImages.length > 0) {
+          if (
+            targetKey === 'image-multiimage' &&
+            Array.isArray(importedExample.inputImages) &&
+            importedExample.inputImages.length > 0
+          ) {
             const inputUrls = importedExample.inputImages
               .map((url) => resolveGardenUrl({ gardenBaseUrl, url }))
               .filter((url): url is string => Boolean(url))
@@ -1398,7 +1413,9 @@ export function useAppPromptGardenImport(options: AppPromptGardenImportOptions) 
 
               if (loadedImages.length !== inputUrls.length) {
                 console.warn('[PromptGardenImport] Failed to load one or more multi-image example inputs')
-                toast.warning(String(i18n.global.t('toast.warning.promptGardenExampleInputImagesPartialLoadFailed')))
+                toast.warning(
+                  String(i18n.global.t('toast.warning.promptGardenExampleInputImagesPartialLoadFailed')),
+                )
               }
             }
           }
@@ -1434,7 +1451,7 @@ export function useAppPromptGardenImport(options: AppPromptGardenImportOptions) 
         inFlight.value = false
       }
     },
-    { immediate: true }
+    { immediate: true },
   )
 
   return {

@@ -31,10 +31,17 @@ describe('desktop updates through renderer proxy, preload and main handler', () 
     const leafId = await manager.addCategory({ name: 'Leaf', parentId: childId, sortOrder: 3 })
     await proxy.updateCategory(childId, { parentId: undefined })
     const reopened = new FavoriteManager(storage)
-    expect((await reopened.getCategories()).find(category => category.id === childId)?.parentId).toBeUndefined()
-    expect((await reopened.getCategories()).find(category => category.id === leafId)?.parentId).toBe(childId)
+    expect(
+      (await reopened.getCategories()).find((category) => category.id === childId)?.parentId,
+    ).toBeUndefined()
+    expect((await reopened.getCategories()).find((category) => category.id === leafId)?.parentId).toBe(
+      childId,
+    )
     const restored = new FavoriteManager(new MemoryStorageProvider())
-    await restored.importFavorites(await reopened.exportFavorites(), { matchBy: 'id', mergeStrategy: 'overwrite' })
+    await restored.importFavorites(await reopened.exportFavorites(), {
+      matchBy: 'id',
+      mergeStrategy: 'overwrite',
+    })
     expect(await restored.getCategories()).toEqual(await reopened.getCategories())
   })
 
@@ -43,16 +50,31 @@ describe('desktop updates through renderer proxy, preload and main handler', () 
     const otherId = await manager.addCategory({ name: 'Other', sortOrder: 2 })
     const childId = await manager.addCategory({ name: 'Child', parentId, sortOrder: 3 })
     await proxy.updateCategory(childId, { name: 'Renamed' })
-    expect((await manager.getCategories()).find(category => category.id === childId)?.parentId).toBe(parentId)
+    expect((await manager.getCategories()).find((category) => category.id === childId)?.parentId).toBe(
+      parentId,
+    )
     await proxy.updateCategory(childId, { parentId: otherId })
-    expect((await manager.getCategories()).find(category => category.id === childId)?.parentId).toBe(otherId)
+    expect((await manager.getCategories()).find((category) => category.id === childId)?.parentId).toBe(
+      otherId,
+    )
   })
 
   it('clears a favorite category and description without losing its prompt or tags', async () => {
     const category = await manager.addCategory({ name: 'Category', sortOrder: 1 })
-    const id = await manager.addFavorite({ title: 'Saved', content: 'Prompt', category, description: 'Old', tags: ['keep'], functionMode: 'basic', optimizationMode: 'system' })
+    const id = await manager.addFavorite({
+      title: 'Saved',
+      content: 'Prompt',
+      category,
+      description: 'Old',
+      tags: ['keep'],
+      functionMode: 'basic',
+      optimizationMode: 'system',
+    })
     await proxy.updateFavorite(id, { category: undefined, description: undefined })
-    expect(await new FavoriteManager(storage).getFavorite(id)).toMatchObject({ content: 'Prompt', tags: ['keep'] })
+    expect(await new FavoriteManager(storage).getFavorite(id)).toMatchObject({
+      content: 'Prompt',
+      tags: ['keep'],
+    })
     const saved = await manager.getFavorite(id)
     expect(saved.category).toBeUndefined()
     expect(saved.description).toBeUndefined()
@@ -63,10 +85,18 @@ describe('desktop updates through renderer proxy, preload and main handler', () 
     const registry = new TextAdapterRegistry()
     const adapter = registry.getAdapter('openai-compatible')
     const config = {
-      id: 'headers', name: 'Headers', enabled: false,
-      providerId: adapter.getProvider().id, modelId: 'custom-model',
-      providerMeta: adapter.getProvider(), modelMeta: adapter.buildDefaultModel('custom-model'),
-      connectionConfig: { apiKey: 'fixture-key', baseURL: 'https://example.invalid/v1', customHeaders: { 'X-Old': 'value' } },
+      id: 'headers',
+      name: 'Headers',
+      enabled: false,
+      providerId: adapter.getProvider().id,
+      modelId: 'custom-model',
+      providerMeta: adapter.getProvider(),
+      modelMeta: adapter.buildDefaultModel('custom-model'),
+      connectionConfig: {
+        apiKey: 'fixture-key',
+        baseURL: 'https://example.invalid/v1',
+        customHeaders: { 'X-Old': 'value' },
+      },
     }
     await storage.setItem(CORE_SERVICE_KEYS.MODELS, JSON.stringify({ [config.id]: config }))
     const modelManager = new ModelManager(storage, registry)
@@ -86,9 +116,15 @@ describe('desktop updates through renderer proxy, preload and main handler', () 
     const imageModelManager = new ImageModelManager(storage, registry)
     const connectionConfig = { apiKey: 'fixture-key', baseURL: 'https://example.invalid/v1' }
     await imageModelManager.addConfig({
-      id: 'image-overrides', name: 'Image', enabled: false,
-      providerId: 'openai', modelId: model.id, providerMeta: adapter.getProvider(), modelMeta: model,
-      connectionConfig, paramOverrides: { n: 2 },
+      id: 'image-overrides',
+      name: 'Image',
+      enabled: false,
+      providerId: 'openai',
+      modelId: model.id,
+      providerMeta: adapter.getProvider(),
+      modelMeta: model,
+      connectionConfig,
+      paramOverrides: { n: 2 },
     })
     vi.stubGlobal('window', { electronAPI: createDesktopServiceBridge({ imageModelManager }) })
     const imageProxy = new ElectronImageModelManagerProxy()

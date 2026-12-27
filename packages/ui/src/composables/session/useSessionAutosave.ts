@@ -75,21 +75,33 @@ export function useSessionAutosave<Key>(options: {
     if (disposed || !options.enabled.value) return
     pending.add(key)
     clearTimeout(debounceTimer)
-    debounceTimer = setTimeout(() => { void save() }, 750)
-    maxWaitTimer ??= setTimeout(() => { void save() }, 5000)
+    debounceTimer = setTimeout(() => {
+      void save()
+    }, 750)
+    maxWaitTimer ??= setTimeout(() => {
+      void save()
+    }, 5000)
   }
-  watch(options.busy, busy => {
-    if (busy) return
-    idleRevision++
-    waitingForIdle = false
-    if (pending.size && !debounceTimer && !maxWaitTimer) void save()
-  }, { flush: 'sync' })
-  watch(options.enabled, enabled => {
-    unsubscribe?.()
-    unsubscribe = undefined
-    cancelPending()
-    if (enabled) unsubscribe = options.subscribe(schedule)
-  }, { immediate: true, flush: 'sync' })
+  watch(
+    options.busy,
+    (busy) => {
+      if (busy) return
+      idleRevision++
+      waitingForIdle = false
+      if (pending.size && !debounceTimer && !maxWaitTimer) void save()
+    },
+    { flush: 'sync' },
+  )
+  watch(
+    options.enabled,
+    (enabled) => {
+      unsubscribe?.()
+      unsubscribe = undefined
+      cancelPending()
+      if (enabled) unsubscribe = options.subscribe(schedule)
+    },
+    { immediate: true, flush: 'sync' },
+  )
   onScopeDispose(() => {
     disposed = true
     unsubscribe?.()

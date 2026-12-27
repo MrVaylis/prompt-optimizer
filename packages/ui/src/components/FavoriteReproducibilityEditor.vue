@@ -16,7 +16,11 @@
             class="favorite-reproducibility-editor__section-header"
             :class="{ 'favorite-reproducibility-editor__section-header--actions-only': !showSectionHeadings }"
           >
-            <NText v-if="showSectionHeadings" strong>{{ t('favorites.dialog.reproducibility.variables') }}</NText>
+            <NText
+              v-if="showSectionHeadings"
+              strong
+              >{{ t('favorites.dialog.reproducibility.variables') }}</NText
+            >
             <NButton
               v-if="!isReadonly"
               data-testid="favorite-repro-add-variable"
@@ -117,7 +121,11 @@
             class="favorite-reproducibility-editor__section-header"
             :class="{ 'favorite-reproducibility-editor__section-header--actions-only': !showSectionHeadings }"
           >
-            <NText v-if="showSectionHeadings" strong>{{ t('favorites.dialog.reproducibility.examples') }}</NText>
+            <NText
+              v-if="showSectionHeadings"
+              strong
+              >{{ t('favorites.dialog.reproducibility.examples') }}</NText
+            >
             <NButton
               v-if="!isReadonly"
               data-testid="favorite-repro-add-example"
@@ -274,304 +282,312 @@
               </div>
 
               <template v-else>
-              <div class="favorite-reproducibility-editor__example-basic">
-                <div>
-                  <NInput
-                    data-testid="favorite-repro-example-id"
-                    :value="example.id"
-                    :placeholder="t('favorites.dialog.reproducibility.exampleIdPlaceholder')"
-                    @update:value="updateExample(index, { id: $event })"
-                  />
-                </div>
-                <div>
-                  <NInput
-                    data-testid="favorite-repro-example-text"
-                    :value="example.text"
-                    :placeholder="t('favorites.dialog.reproducibility.exampleTextPlaceholder')"
-                    @update:value="updateExample(index, { text: $event })"
-                  />
-                </div>
-                <div class="favorite-reproducibility-editor__example-description">
-                  <NInput
-                    data-testid="favorite-repro-example-description"
-                    :value="example.description"
-                    :placeholder="t('favorites.dialog.reproducibility.exampleDescriptionPlaceholder')"
-                    @update:value="updateExample(index, { description: $event })"
-                  />
-                </div>
-                <div class="favorite-reproducibility-editor__example-output-field">
-                  <NText strong>{{ t('favorites.dialog.reproducibility.outputText') }}</NText>
-                  <NInput
-                    data-testid="favorite-repro-example-output-text"
-                    type="textarea"
-                    :autosize="{ minRows: 2, maxRows: 8 }"
-                    :value="example.outputText"
-                    :placeholder="t('favorites.dialog.reproducibility.outputText')"
-                    @update:value="updateExample(index, { outputText: $event })"
-                  />
-                </div>
-              </div>
-
-              <div class="favorite-reproducibility-editor__example-section">
-                <div class="favorite-reproducibility-editor__message-field">
-                  <div class="favorite-reproducibility-editor__section-header">
-                    <NText strong>{{ t('favorites.dialog.reproducibility.messages') }}</NText>
-                    <NButton
-                      data-testid="favorite-repro-example-add-message"
-                      size="small"
-                      secondary
-                      @click="handleAddExampleMessage(index)"
-                    >
-                      {{ t('favorites.dialog.reproducibility.addMessage') }}
-                    </NButton>
+                <div class="favorite-reproducibility-editor__example-basic">
+                  <div>
+                    <NInput
+                      data-testid="favorite-repro-example-id"
+                      :value="example.id"
+                      :placeholder="t('favorites.dialog.reproducibility.exampleIdPlaceholder')"
+                      @update:value="updateExample(index, { id: $event })"
+                    />
                   </div>
-                  <NEmpty
-                    v-if="!example.messages || example.messages.length === 0"
-                    size="small"
-                    :description="t('favorites.dialog.reproducibility.noMessages')"
-                  />
-                  <NSpace v-else vertical :size="6">
-                    <div
-                      v-for="(message, messageIndex) in example.messages"
-                      :key="message.id || `${message.role}-${messageIndex}`"
-                      class="favorite-reproducibility-editor__message-row"
-                    >
-                      <NSelect
-                        data-testid="favorite-repro-example-message-role"
-                        :value="message.role"
-                        :options="messageRoleOptions"
-                        @update:value="handleUpdateExampleMessage(index, messageIndex, { role: normalizeMessageRole($event) })"
-                      />
-                      <NInput
-                        data-testid="favorite-repro-example-message-content"
-                        type="textarea"
-                        :autosize="{ minRows: 2, maxRows: 6 }"
-                        :value="message.content"
-                        :placeholder="t('favorites.dialog.reproducibility.messageContentPlaceholder')"
-                        @update:value="handleUpdateExampleMessage(index, messageIndex, { content: $event })"
-                      />
+                  <div>
+                    <NInput
+                      data-testid="favorite-repro-example-text"
+                      :value="example.text"
+                      :placeholder="t('favorites.dialog.reproducibility.exampleTextPlaceholder')"
+                      @update:value="updateExample(index, { text: $event })"
+                    />
+                  </div>
+                  <div class="favorite-reproducibility-editor__example-description">
+                    <NInput
+                      data-testid="favorite-repro-example-description"
+                      :value="example.description"
+                      :placeholder="t('favorites.dialog.reproducibility.exampleDescriptionPlaceholder')"
+                      @update:value="updateExample(index, { description: $event })"
+                    />
+                  </div>
+                  <div class="favorite-reproducibility-editor__example-output-field">
+                    <NText strong>{{ t('favorites.dialog.reproducibility.outputText') }}</NText>
+                    <NInput
+                      data-testid="favorite-repro-example-output-text"
+                      type="textarea"
+                      :autosize="{ minRows: 2, maxRows: 8 }"
+                      :value="example.outputText"
+                      :placeholder="t('favorites.dialog.reproducibility.outputText')"
+                      @update:value="updateExample(index, { outputText: $event })"
+                    />
+                  </div>
+                </div>
+
+                <div class="favorite-reproducibility-editor__example-section">
+                  <div class="favorite-reproducibility-editor__message-field">
+                    <div class="favorite-reproducibility-editor__section-header">
+                      <NText strong>{{ t('favorites.dialog.reproducibility.messages') }}</NText>
                       <NButton
-                        data-testid="favorite-repro-example-remove-message"
+                        data-testid="favorite-repro-example-add-message"
                         size="small"
-                        quaternary
-                        type="error"
-                        @click="handleRemoveExampleMessage(index, messageIndex)"
+                        secondary
+                        @click="handleAddExampleMessage(index)"
                       >
-                        {{ t('favorites.dialog.reproducibility.remove') }}
+                        {{ t('favorites.dialog.reproducibility.addMessage') }}
                       </NButton>
                     </div>
-                  </NSpace>
+                    <NEmpty
+                      v-if="!example.messages || example.messages.length === 0"
+                      size="small"
+                      :description="t('favorites.dialog.reproducibility.noMessages')"
+                    />
+                    <NSpace v-else vertical :size="6">
+                      <div
+                        v-for="(message, messageIndex) in example.messages"
+                        :key="message.id || `${message.role}-${messageIndex}`"
+                        class="favorite-reproducibility-editor__message-row"
+                      >
+                        <NSelect
+                          data-testid="favorite-repro-example-message-role"
+                          :value="message.role"
+                          :options="messageRoleOptions"
+                          @update:value="handleUpdateExampleMessage(index, messageIndex, { role: normalizeMessageRole($event) })"
+                        />
+                        <NInput
+                          data-testid="favorite-repro-example-message-content"
+                          type="textarea"
+                          :autosize="{ minRows: 2, maxRows: 6 }"
+                          :value="message.content"
+                          :placeholder="t('favorites.dialog.reproducibility.messageContentPlaceholder')"
+                          @update:value="handleUpdateExampleMessage(index, messageIndex, { content: $event })"
+                        />
+                        <NButton
+                          data-testid="favorite-repro-example-remove-message"
+                          size="small"
+                          quaternary
+                          type="error"
+                          @click="handleRemoveExampleMessage(index, messageIndex)"
+                        >
+                          {{ t('favorites.dialog.reproducibility.remove') }}
+                        </NButton>
+                      </div>
+                    </NSpace>
+                  </div>
                 </div>
-              </div>
 
-              <div class="favorite-reproducibility-editor__example-section">
-                <div class="favorite-reproducibility-editor__parameter-field">
-                  <NText strong>{{ t('favorites.dialog.reproducibility.exampleParametersLabel') }}</NText>
-                  <NSpace
-                    v-if="getParameterEntries(example.parameters).length > 0"
-                    vertical
-                    :size="6"
-                  >
-                    <div
-                      v-for="[parameterKey, parameterValue] in getParameterEntries(example.parameters)"
-                      :key="parameterKey"
-                      class="favorite-reproducibility-editor__parameter-row"
-                    >
-                      <NText class="favorite-reproducibility-editor__parameter-key">
-                        {{ parameterKey }}
-                      </NText>
+                <div class="favorite-reproducibility-editor__example-section">
+                  <div class="favorite-reproducibility-editor__parameter-field">
+                    <NText strong>{{ t('favorites.dialog.reproducibility.exampleParametersLabel') }}</NText>
+                    <NSpace v-if="getParameterEntries(example.parameters).length > 0" vertical :size="6">
+                      <div
+                        v-for="[parameterKey, parameterValue] in getParameterEntries(example.parameters)"
+                        :key="parameterKey"
+                        class="favorite-reproducibility-editor__parameter-row"
+                      >
+                        <NText class="favorite-reproducibility-editor__parameter-key">
+                          {{ parameterKey }}
+                        </NText>
+                        <NInput
+                          data-testid="favorite-repro-example-parameter-value"
+                          :value="parameterValue"
+                          :placeholder="t('favorites.dialog.reproducibility.parameterValuePlaceholder')"
+                          @update:value="handleUpdateExampleParameterValue(index, parameterKey, $event)"
+                        />
+                        <NButton
+                          data-testid="favorite-repro-example-remove-parameter"
+                          size="small"
+                          quaternary
+                          type="error"
+                          @click="handleRemoveExampleParameter(index, parameterKey)"
+                        >
+                          {{ t('favorites.dialog.reproducibility.remove') }}
+                        </NButton>
+                      </div>
+                    </NSpace>
+                    <div class="favorite-reproducibility-editor__parameter-row">
                       <NInput
-                        data-testid="favorite-repro-example-parameter-value"
-                        :value="parameterValue"
+                        data-testid="favorite-repro-example-parameter-key"
+                        :value="getParameterDraft(index).key"
+                        :placeholder="t('favorites.dialog.reproducibility.parameterNamePlaceholder')"
+                        @update:value="setParameterDraft(index, 'key', $event)"
+                      />
+                      <NInput
+                        data-testid="favorite-repro-example-parameter-new-value"
+                        :value="getParameterDraft(index).value"
                         :placeholder="t('favorites.dialog.reproducibility.parameterValuePlaceholder')"
-                        @update:value="handleUpdateExampleParameterValue(index, parameterKey, $event)"
+                        @update:value="setParameterDraft(index, 'value', $event)"
+                        @keydown.enter.prevent="handleAddExampleParameter(index)"
                       />
                       <NButton
-                        data-testid="favorite-repro-example-remove-parameter"
+                        data-testid="favorite-repro-example-add-parameter"
                         size="small"
-                        quaternary
-                        type="error"
-                        @click="handleRemoveExampleParameter(index, parameterKey)"
+                        secondary
+                        @click="handleAddExampleParameter(index)"
                       >
-                        {{ t('favorites.dialog.reproducibility.remove') }}
+                        {{ t('favorites.dialog.reproducibility.addParameter') }}
                       </NButton>
                     </div>
-                  </NSpace>
-                  <div class="favorite-reproducibility-editor__parameter-row">
-                    <NInput
-                      data-testid="favorite-repro-example-parameter-key"
-                      :value="getParameterDraft(index).key"
-                      :placeholder="t('favorites.dialog.reproducibility.parameterNamePlaceholder')"
-                      @update:value="setParameterDraft(index, 'key', $event)"
-                    />
-                    <NInput
-                      data-testid="favorite-repro-example-parameter-new-value"
-                      :value="getParameterDraft(index).value"
-                      :placeholder="t('favorites.dialog.reproducibility.parameterValuePlaceholder')"
-                      @update:value="setParameterDraft(index, 'value', $event)"
-                      @keydown.enter.prevent="handleAddExampleParameter(index)"
-                    />
-                    <NButton
-                      data-testid="favorite-repro-example-add-parameter"
-                      size="small"
-                      secondary
-                      @click="handleAddExampleParameter(index)"
-                    >
-                      {{ t('favorites.dialog.reproducibility.addParameter') }}
-                    </NButton>
                   </div>
                 </div>
-              </div>
 
-              <div class="favorite-reproducibility-editor__example-media-grid">
-                <div class="favorite-reproducibility-editor__image-field">
-                  <NText strong>{{ t('favorites.dialog.reproducibility.exampleImages') }}</NText>
-                  <NSpace :size="6" align="center" wrap class="favorite-reproducibility-editor__image-toolbar">
-                    <NInput
-                      data-testid="favorite-repro-example-images"
-                      :value="getImageUrlDraft(index, 'images')"
-                      :placeholder="t('favorites.dialog.reproducibility.exampleImagesPlaceholder')"
-                      @update:value="setImageUrlDraft(index, 'images', $event)"
-                      @keydown.enter.prevent="handleAddExampleImageUrl(index, 'images')"
-                    />
-                    <NButton
-                      data-testid="favorite-repro-example-add-image-url"
-                      size="small"
-                      secondary
-                      class="favorite-reproducibility-editor__image-action"
-                      @click="handleAddExampleImageUrl(index, 'images')"
+                <div class="favorite-reproducibility-editor__example-media-grid">
+                  <div class="favorite-reproducibility-editor__image-field">
+                    <NText strong>{{ t('favorites.dialog.reproducibility.exampleImages') }}</NText>
+                    <NSpace
+                      :size="6"
+                      align="center"
+                      wrap
+                      class="favorite-reproducibility-editor__image-toolbar"
                     >
-                      {{ t('favorites.dialog.reproducibility.addImageUrl') }}
-                    </NButton>
-                  </NSpace>
-                  <NUpload
-                    data-testid="favorite-repro-example-image-upload"
-                    accept="image/*"
-                    multiple
-                    :default-upload="false"
-                    :show-file-list="false"
-                    @before-upload="(options) => handleBeforeExampleImageUpload(index, 'images', options)"
-                  >
-                    <NButton
-                      data-testid="favorite-repro-example-add-images"
-                      size="small"
-                      secondary
-                      class="favorite-reproducibility-editor__image-action"
-                    >
-                      {{ t('favorites.dialog.reproducibility.addExampleImages') }}
-                    </NButton>
-                  </NUpload>
-                  <AppPreviewImageGroup v-if="getExampleImageItems(index, 'images', example).length > 0">
-                    <div class="favorite-reproducibility-editor__image-grid">
-                      <div
-                        v-for="item in getExampleImageItems(index, 'images', example)"
-                        :key="item.key"
-                        class="favorite-reproducibility-editor__image-item"
+                      <NInput
+                        data-testid="favorite-repro-example-images"
+                        :value="getImageUrlDraft(index, 'images')"
+                        :placeholder="t('favorites.dialog.reproducibility.exampleImagesPlaceholder')"
+                        @update:value="setImageUrlDraft(index, 'images', $event)"
+                        @keydown.enter.prevent="handleAddExampleImageUrl(index, 'images')"
+                      />
+                      <NButton
+                        data-testid="favorite-repro-example-add-image-url"
+                        size="small"
+                        secondary
+                        class="favorite-reproducibility-editor__image-action"
+                        @click="handleAddExampleImageUrl(index, 'images')"
                       >
-                        <AppPreviewImage
-                          :src="item.source"
-                          :alt="t('favorites.dialog.imageAlt', { index: item.displayIndex + 1 })"
-                          object-fit="cover"
-                          class="favorite-reproducibility-editor__image"
-                        />
-                        <NButton
-                          data-testid="favorite-repro-example-add-image-to-media"
-                          size="tiny"
-                          secondary
-                          class="favorite-reproducibility-editor__image-add-media"
-                          @click="handleAddExampleImageToMedia(index, 'images', item)"
+                        {{ t('favorites.dialog.reproducibility.addImageUrl') }}
+                      </NButton>
+                    </NSpace>
+                    <NUpload
+                      data-testid="favorite-repro-example-image-upload"
+                      accept="image/*"
+                      multiple
+                      :default-upload="false"
+                      :show-file-list="false"
+                      @before-upload="(options) => handleBeforeExampleImageUpload(index, 'images', options)"
+                    >
+                      <NButton
+                        data-testid="favorite-repro-example-add-images"
+                        size="small"
+                        secondary
+                        class="favorite-reproducibility-editor__image-action"
+                      >
+                        {{ t('favorites.dialog.reproducibility.addExampleImages') }}
+                      </NButton>
+                    </NUpload>
+                    <AppPreviewImageGroup v-if="getExampleImageItems(index, 'images', example).length > 0">
+                      <div class="favorite-reproducibility-editor__image-grid">
+                        <div
+                          v-for="item in getExampleImageItems(index, 'images', example)"
+                          :key="item.key"
+                          class="favorite-reproducibility-editor__image-item"
                         >
-                          {{ t('favorites.dialog.reproducibility.addImageToMedia') }}
-                        </NButton>
-                        <NButton
-                          data-testid="favorite-repro-example-remove-image"
-                          size="tiny"
-                          type="error"
-                          quaternary
-                          class="favorite-reproducibility-editor__image-remove"
-                          @click="handleRemoveExampleImage(index, 'images', item)"
-                        >
-                          ×
-                        </NButton>
+                          <AppPreviewImage
+                            :src="item.source"
+                            :alt="t('favorites.dialog.imageAlt', { index: item.displayIndex + 1 })"
+                            object-fit="cover"
+                            class="favorite-reproducibility-editor__image"
+                          />
+                          <NButton
+                            data-testid="favorite-repro-example-add-image-to-media"
+                            size="tiny"
+                            secondary
+                            class="favorite-reproducibility-editor__image-add-media"
+                            @click="handleAddExampleImageToMedia(index, 'images', item)"
+                          >
+                            {{ t('favorites.dialog.reproducibility.addImageToMedia') }}
+                          </NButton>
+                          <NButton
+                            data-testid="favorite-repro-example-remove-image"
+                            size="tiny"
+                            type="error"
+                            quaternary
+                            class="favorite-reproducibility-editor__image-remove"
+                            @click="handleRemoveExampleImage(index, 'images', item)"
+                          >
+                            ×
+                          </NButton>
+                        </div>
                       </div>
-                    </div>
-                  </AppPreviewImageGroup>
-                </div>
+                    </AppPreviewImageGroup>
+                  </div>
 
-                <div class="favorite-reproducibility-editor__image-field">
-                  <NText strong>{{ t('favorites.dialog.reproducibility.exampleInputImages') }}</NText>
-                  <NSpace :size="6" align="center" wrap class="favorite-reproducibility-editor__image-toolbar">
-                    <NInput
-                      data-testid="favorite-repro-example-input-images"
-                      :value="getImageUrlDraft(index, 'inputImages')"
-                      :placeholder="t('favorites.dialog.reproducibility.exampleInputImagesPlaceholder')"
-                      @update:value="setImageUrlDraft(index, 'inputImages', $event)"
-                      @keydown.enter.prevent="handleAddExampleImageUrl(index, 'inputImages')"
-                    />
-                    <NButton
-                      data-testid="favorite-repro-example-add-input-image-url"
-                      size="small"
-                      secondary
-                      class="favorite-reproducibility-editor__image-action"
-                      @click="handleAddExampleImageUrl(index, 'inputImages')"
+                  <div class="favorite-reproducibility-editor__image-field">
+                    <NText strong>{{ t('favorites.dialog.reproducibility.exampleInputImages') }}</NText>
+                    <NSpace
+                      :size="6"
+                      align="center"
+                      wrap
+                      class="favorite-reproducibility-editor__image-toolbar"
                     >
-                      {{ t('favorites.dialog.reproducibility.addImageUrl') }}
-                    </NButton>
-                  </NSpace>
-                  <NUpload
-                    data-testid="favorite-repro-example-input-image-upload"
-                    accept="image/*"
-                    multiple
-                    :default-upload="false"
-                    :show-file-list="false"
-                    @before-upload="(options) => handleBeforeExampleImageUpload(index, 'inputImages', options)"
-                  >
-                    <NButton
-                      data-testid="favorite-repro-example-add-input-images"
-                      size="small"
-                      secondary
-                      class="favorite-reproducibility-editor__image-action"
-                    >
-                      {{ t('favorites.dialog.reproducibility.addExampleInputImages') }}
-                    </NButton>
-                  </NUpload>
-                  <AppPreviewImageGroup v-if="getExampleImageItems(index, 'inputImages', example).length > 0">
-                    <div class="favorite-reproducibility-editor__image-grid">
-                      <div
-                        v-for="item in getExampleImageItems(index, 'inputImages', example)"
-                        :key="item.key"
-                        class="favorite-reproducibility-editor__image-item"
+                      <NInput
+                        data-testid="favorite-repro-example-input-images"
+                        :value="getImageUrlDraft(index, 'inputImages')"
+                        :placeholder="t('favorites.dialog.reproducibility.exampleInputImagesPlaceholder')"
+                        @update:value="setImageUrlDraft(index, 'inputImages', $event)"
+                        @keydown.enter.prevent="handleAddExampleImageUrl(index, 'inputImages')"
+                      />
+                      <NButton
+                        data-testid="favorite-repro-example-add-input-image-url"
+                        size="small"
+                        secondary
+                        class="favorite-reproducibility-editor__image-action"
+                        @click="handleAddExampleImageUrl(index, 'inputImages')"
                       >
-                        <AppPreviewImage
-                          :src="item.source"
-                          :alt="t('favorites.dialog.imageAlt', { index: item.displayIndex + 1 })"
-                          object-fit="cover"
-                          class="favorite-reproducibility-editor__image"
-                        />
-                        <NButton
-                          data-testid="favorite-repro-example-add-input-image-to-media"
-                          size="tiny"
-                          secondary
-                          class="favorite-reproducibility-editor__image-add-media"
-                          @click="handleAddExampleImageToMedia(index, 'inputImages', item)"
+                        {{ t('favorites.dialog.reproducibility.addImageUrl') }}
+                      </NButton>
+                    </NSpace>
+                    <NUpload
+                      data-testid="favorite-repro-example-input-image-upload"
+                      accept="image/*"
+                      multiple
+                      :default-upload="false"
+                      :show-file-list="false"
+                      @before-upload="(options) => handleBeforeExampleImageUpload(index, 'inputImages', options)"
+                    >
+                      <NButton
+                        data-testid="favorite-repro-example-add-input-images"
+                        size="small"
+                        secondary
+                        class="favorite-reproducibility-editor__image-action"
+                      >
+                        {{ t('favorites.dialog.reproducibility.addExampleInputImages') }}
+                      </NButton>
+                    </NUpload>
+                    <AppPreviewImageGroup
+                      v-if="getExampleImageItems(index, 'inputImages', example).length > 0"
+                    >
+                      <div class="favorite-reproducibility-editor__image-grid">
+                        <div
+                          v-for="item in getExampleImageItems(index, 'inputImages', example)"
+                          :key="item.key"
+                          class="favorite-reproducibility-editor__image-item"
                         >
-                          {{ t('favorites.dialog.reproducibility.addImageToMedia') }}
-                        </NButton>
-                        <NButton
-                          data-testid="favorite-repro-example-remove-input-image"
-                          size="tiny"
-                          type="error"
-                          quaternary
-                          class="favorite-reproducibility-editor__image-remove"
-                          @click="handleRemoveExampleImage(index, 'inputImages', item)"
-                        >
-                          ×
-                        </NButton>
+                          <AppPreviewImage
+                            :src="item.source"
+                            :alt="t('favorites.dialog.imageAlt', { index: item.displayIndex + 1 })"
+                            object-fit="cover"
+                            class="favorite-reproducibility-editor__image"
+                          />
+                          <NButton
+                            data-testid="favorite-repro-example-add-input-image-to-media"
+                            size="tiny"
+                            secondary
+                            class="favorite-reproducibility-editor__image-add-media"
+                            @click="handleAddExampleImageToMedia(index, 'inputImages', item)"
+                          >
+                            {{ t('favorites.dialog.reproducibility.addImageToMedia') }}
+                          </NButton>
+                          <NButton
+                            data-testid="favorite-repro-example-remove-input-image"
+                            size="tiny"
+                            type="error"
+                            quaternary
+                            class="favorite-reproducibility-editor__image-remove"
+                            @click="handleRemoveExampleImage(index, 'inputImages', item)"
+                          >
+                            ×
+                          </NButton>
+                        </div>
                       </div>
-                    </div>
-                  </AppPreviewImageGroup>
+                    </AppPreviewImageGroup>
+                  </div>
                 </div>
-              </div>
               </template>
             </div>
           </NSpace>
@@ -631,37 +647,42 @@ type ExampleImageItem = {
   assetId?: string
 }
 
-const props = withDefaults(defineProps<{
-  variables: FavoriteReproducibilityVariable[]
-  examples: FavoriteReproducibilityExample[]
-  examplePreviews?: FavoriteReproducibilityExamplePreviews[]
-  panelMode?: PanelMode
-  addedExampleIds?: string[]
-  embedded?: boolean
-  showVariables?: boolean
-  showExamples?: boolean
-  showHint?: boolean
-  showSectionHeadings?: boolean
-}>(), {
-  examplePreviews: undefined,
-  panelMode: 'edit',
-  addedExampleIds: () => [],
-  embedded: false,
-  showVariables: true,
-  showExamples: true,
-  showHint: true,
-  showSectionHeadings: true,
-})
+const props = withDefaults(
+  defineProps<{
+    variables: FavoriteReproducibilityVariable[]
+    examples: FavoriteReproducibilityExample[]
+    examplePreviews?: FavoriteReproducibilityExamplePreviews[]
+    panelMode?: PanelMode
+    addedExampleIds?: string[]
+    embedded?: boolean
+    showVariables?: boolean
+    showExamples?: boolean
+    showHint?: boolean
+    showSectionHeadings?: boolean
+  }>(),
+  {
+    examplePreviews: undefined,
+    panelMode: 'edit',
+    addedExampleIds: () => [],
+    embedded: false,
+    showVariables: true,
+    showExamples: true,
+    showHint: true,
+    showSectionHeadings: true,
+  },
+)
 
 const emit = defineEmits<{
   'update:variables': [variables: FavoriteReproducibilityVariable[]]
   'update:examples': [examples: FavoriteReproducibilityExample[]]
-  'add-image-to-media': [payload: {
-    exampleIndex: number
-    field: ExampleImageField
-    source: string
-    assetId?: string
-  }]
+  'add-image-to-media': [
+    payload: {
+      exampleIndex: number
+      field: ExampleImageField
+      source: string
+      assetId?: string
+    },
+  ]
 }>()
 
 const { t } = useI18n()
@@ -680,14 +701,16 @@ const messageRoleOptions = computed(() => [
   { label: t('favorites.dialog.reproducibility.messageRole.tool'), value: 'tool' },
 ])
 
-const surfaceComponent = computed(() => props.embedded ? 'div' : NCard)
-const surfaceProps = computed(() => props.embedded
-  ? {}
-  : {
-      size: 'small',
-      title: t('favorites.dialog.reproducibility.title'),
-      segmented: { content: true },
-    })
+const surfaceComponent = computed(() => (props.embedded ? 'div' : NCard))
+const surfaceProps = computed(() =>
+  props.embedded
+    ? {}
+    : {
+        size: 'small',
+        title: t('favorites.dialog.reproducibility.title'),
+        segmented: { content: true },
+      },
+)
 const panelMode = computed(() => props.panelMode)
 const isReadonly = computed(() => props.panelMode === 'readonly')
 const addedExampleIdSet = computed(() => new Set(props.addedExampleIds))
@@ -747,20 +770,14 @@ const handleDoneExample = (example: FavoriteReproducibilityExample, index: numbe
 }
 
 const normalizeMessageRole = (value: unknown): ExampleMessageRole =>
-  value === 'system' || value === 'assistant' || value === 'tool'
-    ? value
-    : 'user'
+  value === 'system' || value === 'assistant' || value === 'tool' ? value : 'user'
 
 const getParameterDraft = (index: number) => {
   parameterDrafts[index] ||= { key: '', value: '' }
   return parameterDrafts[index]
 }
 
-const setParameterDraft = (
-  index: number,
-  field: 'key' | 'value',
-  value: string,
-) => {
+const setParameterDraft = (index: number, field: 'key' | 'value', value: string) => {
   const draft = getParameterDraft(index)
   draft[field] = value
 }
@@ -778,10 +795,7 @@ const clearExampleDrafts = () => {
   })
 }
 
-const emitExamples = (
-  examples: FavoriteReproducibilityExample[],
-  draftKeys = exampleDraftKeys.value,
-) => {
+const emitExamples = (examples: FavoriteReproducibilityExample[], draftKeys = exampleDraftKeys.value) => {
   exampleDraftKeys.value = draftKeys
   lastEmittedExamples = examples
   emit('update:examples', examples)
@@ -793,8 +807,8 @@ watch(
     if (lastEmittedExamples) {
       lastEmittedExamples = null
       if (exampleDraftKeys.value.length !== examples.length) {
-        exampleDraftKeys.value = examples.map((_, index) =>
-          exampleDraftKeys.value[index] || createExampleDraftKey(),
+        exampleDraftKeys.value = examples.map(
+          (_, index) => exampleDraftKeys.value[index] || createExampleDraftKey(),
         )
       }
       return
@@ -827,11 +841,7 @@ const handleAddExampleParameter = (index: number) => {
   parameterDrafts[index] = { key: '', value: '' }
 }
 
-const handleUpdateExampleParameterValue = (
-  index: number,
-  key: string,
-  value: string,
-) => {
+const handleUpdateExampleParameterValue = (index: number, key: string, value: string) => {
   if (isReadonly.value) return
 
   const example = props.examples[index]
@@ -873,11 +883,7 @@ const handleAddExampleMessage = (index: number) => {
   })
 }
 
-const handleUpdateExampleMessage = (
-  index: number,
-  messageIndex: number,
-  patch: Partial<ExampleMessage>,
-) => {
+const handleUpdateExampleMessage = (index: number, messageIndex: number, patch: Partial<ExampleMessage>) => {
   if (isReadonly.value) return
 
   const example = props.examples[index]
@@ -931,7 +937,9 @@ const removeExampleDrafts = (removedIndex: number) => {
     if (!match) return
     const index = Number(match[1])
     if (index === removedIndex) return
-    nextImageUrlDrafts[getImageUrlDraftKey(index > removedIndex ? index - 1 : index, match[2] as ExampleImageField)] = value
+    nextImageUrlDrafts[
+      getImageUrlDraftKey(index > removedIndex ? index - 1 : index, match[2] as ExampleImageField)
+    ] = value
   })
   Object.keys(imageUrlDrafts).forEach((key) => {
     delete imageUrlDrafts[key]
@@ -954,10 +962,7 @@ const handleAddVariable = () => {
   ])
 }
 
-const updateVariable = (
-  index: number,
-  patch: Partial<FavoriteReproducibilityVariable>,
-) => {
+const updateVariable = (index: number, patch: Partial<FavoriteReproducibilityVariable>) => {
   if (isReadonly.value) return
 
   emit(
@@ -971,37 +976,34 @@ const updateVariable = (
 const handleRemoveVariable = (index: number) => {
   if (isReadonly.value) return
 
-  emit('update:variables', props.variables.filter((_, currentIndex) => currentIndex !== index))
+  emit(
+    'update:variables',
+    props.variables.filter((_, currentIndex) => currentIndex !== index),
+  )
 }
 
 const handleAddExample = () => {
   if (isReadonly.value) return
 
   const draftKey = createExampleDraftKey()
-  editingExampleIdentities.value = new Set([
-    ...editingExampleIdentities.value,
-    draftKey,
-  ])
+  editingExampleIdentities.value = new Set([...editingExampleIdentities.value, draftKey])
 
-  emitExamples([
-    ...props.examples,
-    {
-      parameters: {},
-      images: [],
-      imageAssetIds: [],
-      inputImages: [],
-      inputImageAssetIds: [],
-    },
-  ], [
-    ...exampleDraftKeys.value,
-    draftKey,
-  ])
+  emitExamples(
+    [
+      ...props.examples,
+      {
+        parameters: {},
+        images: [],
+        imageAssetIds: [],
+        inputImages: [],
+        inputImageAssetIds: [],
+      },
+    ],
+    [...exampleDraftKeys.value, draftKey],
+  )
 }
 
-const updateExample = (
-  index: number,
-  patch: Partial<FavoriteReproducibilityExample>,
-) => {
+const updateExample = (index: number, patch: Partial<FavoriteReproducibilityExample>) => {
   if (isReadonly.value) return
 
   emitExamples(
@@ -1060,11 +1062,7 @@ const getExampleImageItems = (
   return [...sourceItems, ...assetItems]
 }
 
-const handleRemoveExampleImage = (
-  index: number,
-  field: ExampleImageField,
-  item: ExampleImageItem,
-) => {
+const handleRemoveExampleImage = (index: number, field: ExampleImageField, item: ExampleImageItem) => {
   if (isReadonly.value) return
 
   const example = props.examples[index]
@@ -1085,11 +1083,7 @@ const handleRemoveExampleImage = (
   }
 }
 
-const handleAddExampleImageToMedia = (
-  index: number,
-  field: ExampleImageField,
-  item: ExampleImageItem,
-) => {
+const handleAddExampleImageToMedia = (index: number, field: ExampleImageField, item: ExampleImageItem) => {
   if (isReadonly.value) return
 
   const source = String(item.source || '').trim()

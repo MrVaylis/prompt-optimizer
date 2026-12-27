@@ -6,18 +6,18 @@
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import type { 
+import type {
   StandardPromptData,
   OpenAIRequest,
   ConversionResult,
   VariableSuggestion,
-  ConversationMessage
+  ConversationMessage,
 } from '../../types'
 import {
   PromptDataConverter,
   SmartVariableExtractor,
   DataImportExportManager,
-  EnhancedTemplateProcessor
+  EnhancedTemplateProcessor,
 } from '../../services'
 import { useToast } from '../ui/useToast'
 
@@ -26,12 +26,7 @@ export function useContextEditor() {
   const toast = useToast()
   const unknownErrorFallback = t('contextEditor.feedback.unknownError')
   const formatErrorSummary = (summary: string, error: unknown, fallback = unknownErrorFallback) => {
-    const detail =
-      error instanceof Error
-        ? error.message
-        : typeof error === 'string'
-          ? error
-          : fallback
+    const detail = error instanceof Error ? error.message : typeof error === 'string' ? error : fallback
 
     if (!detail || detail === fallback || detail === summary || /^\[object .+\]$/.test(detail)) {
       return summary
@@ -65,7 +60,7 @@ export function useContextEditor() {
     if (!Array.isArray(record.messages)) return false
     return true
   }
-  
+
   // 服务实例
   const converter = new PromptDataConverter()
   const variableExtractor = new SmartVariableExtractor()
@@ -84,7 +79,7 @@ export function useContextEditor() {
         messageCount: 0,
         variableCount: 0,
         totalCharacters: 0,
-        avgMessageLength: 0
+        avgMessageLength: 0,
       }
     }
 
@@ -96,7 +91,7 @@ export function useContextEditor() {
       messageCount: messages.length,
       variableCount: Object.keys(variables).length,
       totalCharacters: totalChars,
-      avgMessageLength: messages.length > 0 ? Math.round(totalChars / messages.length) : 0
+      avgMessageLength: messages.length > 0 ? Math.round(totalChars / messages.length) : 0,
     }
   })
 
@@ -105,7 +100,7 @@ export function useContextEditor() {
     try {
       isLoading.value = true
       error.value = null
-      
+
       const result = converter.fromLangFuse(langfuseData)
       if (result.success && result.data) {
         currentData.value = result.data
@@ -114,7 +109,7 @@ export function useContextEditor() {
         error.value = localizeError('contextEditor.feedback.conversionFailed', result.error)
         toast.error(error.value)
       }
-      
+
       return result
     } catch (err) {
       const errorMsg = localizeError('contextEditor.feedback.conversionFailed', err)
@@ -130,7 +125,7 @@ export function useContextEditor() {
     try {
       isLoading.value = true
       error.value = null
-      
+
       if (!isOpenAIRequest(openaiData)) {
         const errorMsg = t('contextEditor.feedback.invalidOpenAIRequest')
         error.value = errorMsg
@@ -146,7 +141,7 @@ export function useContextEditor() {
         error.value = localizeError('contextEditor.feedback.conversionFailed', result.error)
         toast.error(error.value)
       }
-      
+
       return result
     } catch (err) {
       const errorMsg = localizeError('contextEditor.feedback.conversionFailed', err)
@@ -163,10 +158,10 @@ export function useContextEditor() {
     try {
       isLoading.value = true
       error.value = null
-      
+
       const format = importExportManager.detectFormat(data)
       let result: ConversionResult<StandardPromptData>
-      
+
       switch (format) {
         case 'langfuse':
           result = converter.fromLangFuse(data)
@@ -191,7 +186,7 @@ export function useContextEditor() {
         default:
           result = {
             success: false,
-            error: t('contextEditor.feedback.unsupportedDataFormat', { format })
+            error: t('contextEditor.feedback.unsupportedDataFormat', { format }),
           }
       }
 
@@ -202,7 +197,7 @@ export function useContextEditor() {
         error.value = localizeError('contextEditor.feedback.importFailed', result.error)
         toast.error(error.value)
       }
-      
+
       return result
     } catch (err) {
       const errorMsg = localizeError('contextEditor.feedback.importFailed', err)
@@ -220,7 +215,7 @@ export function useContextEditor() {
     selectedText: string,
     variableName: string,
     startIndex: number,
-    endIndex: number
+    endIndex: number,
   ) => {
     if (!currentData.value) {
       toast.error(t('contextEditor.feedback.noEditableData'))
@@ -233,7 +228,7 @@ export function useContextEditor() {
         selectedText,
         variableName,
         startIndex,
-        endIndex
+        endIndex,
       )
 
       // 更新消息内容
@@ -248,7 +243,7 @@ export function useContextEditor() {
       if (!variables || typeof variables !== 'object' || Array.isArray(variables)) {
         metadataRecord.variables = {}
       }
-      (metadataRecord.variables as Record<string, string>)[variableName] = result.extractedVariable.value
+      ;(metadataRecord.variables as Record<string, string>)[variableName] = result.extractedVariable.value
 
       toast.success(t('contextEditor.feedback.variableExtracted', { name: variableName }))
       return true
@@ -261,17 +256,27 @@ export function useContextEditor() {
 
   // 智能变量建议
   const coerceVariableCategory = (value: string): VariableSuggestion['category'] => {
-    const allowed: VariableSuggestion['category'][] = ['database', 'examples', 'rules', 'context', 'input', 'output', 'custom']
-    return allowed.includes(value as VariableSuggestion['category']) ? (value as VariableSuggestion['category']) : 'custom'
+    const allowed: VariableSuggestion['category'][] = [
+      'database',
+      'examples',
+      'rules',
+      'context',
+      'input',
+      'output',
+      'custom',
+    ]
+    return allowed.includes(value as VariableSuggestion['category'])
+      ? (value as VariableSuggestion['category'])
+      : 'custom'
   }
 
   const suggestVariableNames = (selectedText: string): VariableSuggestion[] => {
     try {
-      return variableExtractor.suggestVariableNames(selectedText).map(suggestion => ({
+      return variableExtractor.suggestVariableNames(selectedText).map((suggestion) => ({
         name: suggestion.name,
         confidence: suggestion.confidence,
         category: coerceVariableCategory(suggestion.category),
-        description: suggestion.reason
+        description: suggestion.reason,
       }))
     } catch (err) {
       console.error('Failed to generate variable suggestions:', err)
@@ -297,10 +302,7 @@ export function useContextEditor() {
     }
   }
 
-  const applyVariablesToTemplate = (
-    template: StandardPromptData,
-    variables: Record<string, string>
-  ) => {
+  const applyVariablesToTemplate = (template: StandardPromptData, variables: Record<string, string>) => {
     try {
       const result = templateProcessor.fromTemplate(template, variables)
       currentData.value = result
@@ -313,10 +315,7 @@ export function useContextEditor() {
     }
   }
 
-  const validateTemplateVariables = (
-    template: StandardPromptData,
-    variables: Record<string, string>
-  ) => {
+  const validateTemplateVariables = (template: StandardPromptData, variables: Record<string, string>) => {
     try {
       return templateProcessor.validateVariables(template, variables)
     } catch (err) {
@@ -324,7 +323,7 @@ export function useContextEditor() {
       return {
         isValid: false,
         missingVariables: [],
-        unusedVariables: []
+        unusedVariables: [],
       }
     }
   }
@@ -334,7 +333,7 @@ export function useContextEditor() {
     try {
       isLoading.value = true
       const result = await importExportManager.importFromFile(file)
-      
+
       if (result.success && result.data) {
         currentData.value = result.data
         toast.success(t('contextEditor.feedback.fileImported'))
@@ -357,7 +356,7 @@ export function useContextEditor() {
   const importFromClipboard = (jsonText: string) => {
     try {
       const result = importExportManager.importFromClipboard(jsonText)
-      
+
       if (result.success && result.data) {
         currentData.value = result.data
         toast.success(t('contextEditor.feedback.clipboardImported'))
@@ -416,7 +415,7 @@ export function useContextEditor() {
   // 优化建议
   const getOptimizationSuggestions = () => {
     if (!currentData.value) return []
-    
+
     try {
       return templateProcessor.suggestOptimizations(currentData.value)
     } catch (err) {
@@ -475,7 +474,7 @@ export function useContextEditor() {
       converter,
       variableExtractor,
       importExportManager,
-      templateProcessor
-    }
+      templateProcessor,
+    },
   }
 }

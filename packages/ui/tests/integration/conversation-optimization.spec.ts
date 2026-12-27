@@ -6,7 +6,7 @@ const toast = {
   error: vi.fn(),
   warning: vi.fn(),
   info: vi.fn(),
-  loading: vi.fn()
+  loading: vi.fn(),
 }
 
 vi.mock('vue-i18n', async (importOriginal) => {
@@ -14,13 +14,13 @@ vi.mock('vue-i18n', async (importOriginal) => {
   return {
     ...actual,
     useI18n: () => ({
-      t: (key: string) => key
-    })
+      t: (key: string) => key,
+    }),
   }
 })
 
 vi.mock('../../src/composables/ui/useToast', () => ({
-  useToast: () => toast
+  useToast: () => toast,
 }))
 
 import type { AppServices } from '../../src/types/services'
@@ -44,25 +44,25 @@ describe('Conversation optimization (integration)', () => {
         handlers.onReasoningToken('why')
         await handlers.onComplete()
       }),
-      iteratePromptStream: vi.fn()
+      iteratePromptStream: vi.fn(),
     }
 
     const historyManager = {
       createNewChain: vi.fn(async (recordData: any) => ({
         chainId: 'chain-pro-1',
         versions: [recordData],
-        currentRecord: { id: 'v1', optimizedPrompt: recordData.optimizedPrompt }
+        currentRecord: { id: 'v1', optimizedPrompt: recordData.optimizedPrompt },
       })),
       addIteration: vi.fn(),
-      getChain: vi.fn()
+      getChain: vi.fn(),
     }
 
     const { pinia } = createTestPinia({
       promptService: promptService as any,
       historyManager: historyManager as any,
       preferenceService: createPreferenceServiceStub({
-        set: preferenceSet
-      })
+        set: preferenceSet,
+      }),
     } as Partial<AppServices>)
     void pinia
 
@@ -71,11 +71,11 @@ describe('Conversation optimization (integration)', () => {
 
     const services = ref({
       promptService,
-      historyManager
+      historyManager,
     } as unknown as AppServices)
 
     const conversationMessages = ref<ConversationMessage[]>([
-      { id: 'm1', role: 'user', content: 'hello', originalContent: 'hello' } as any
+      { id: 'm1', role: 'user', content: 'hello', originalContent: 'hello' } as any,
     ])
 
     const optimizationMode = ref<'system' | 'user'>('system')
@@ -89,7 +89,7 @@ describe('Conversation optimization (integration)', () => {
       optimizationMode as any,
       selectedOptimizeModelKey,
       selectedTemplate,
-      selectedIterateTemplate
+      selectedIterateTemplate,
     )
 
     await optimizer.selectMessage(conversationMessages.value[0]!)
@@ -115,8 +115,8 @@ describe('Conversation optimization (integration)', () => {
         reasoning: 'why',
         chainId: 'chain-pro-1',
         versionId: 'v1',
-        messageChainMap: { m1: 'chain-pro-1' }
-      })
+        messageChainMap: { m1: 'chain-pro-1' },
+      }),
     )
   })
 
@@ -128,31 +128,36 @@ describe('Conversation optimization (integration)', () => {
     const preferenceSet = vi.fn(async () => {})
     const promptService = {
       optimizeMessageStream: vi.fn(),
-      iteratePromptStream: vi.fn(async (_original: any, _last: any, _note: any, _model: any, handlers: any) => {
-        handlers.onToken('next ')
-        expect(preferenceSet).not.toHaveBeenCalled()
-        handlers.onToken('version')
-        handlers.onReasoningToken('why next')
-        await handlers.onComplete()
-      })
+      iteratePromptStream: vi.fn(
+        async (_original: any, _last: any, _note: any, _model: any, handlers: any) => {
+          handlers.onToken('next ')
+          expect(preferenceSet).not.toHaveBeenCalled()
+          handlers.onToken('version')
+          handlers.onReasoningToken('why next')
+          await handlers.onComplete()
+        },
+      ),
     }
 
     const historyManager = {
       createNewChain: vi.fn(),
       addIteration: vi.fn(async (_payload: any) => ({
         chainId: 'chain-pro-1',
-        versions: [{ id: 'v1', version: 1 }, { id: 'v2', version: 2 }],
-        currentRecord: { id: 'v2', optimizedPrompt: 'next version' }
+        versions: [
+          { id: 'v1', version: 1 },
+          { id: 'v2', version: 2 },
+        ],
+        currentRecord: { id: 'v2', optimizedPrompt: 'next version' },
       })),
-      getChain: vi.fn()
+      getChain: vi.fn(),
     }
 
     const { pinia } = createTestPinia({
       promptService: promptService as any,
       historyManager: historyManager as any,
       preferenceService: createPreferenceServiceStub({
-        set: preferenceSet
-      })
+        set: preferenceSet,
+      }),
     } as Partial<AppServices>)
     void pinia
 
@@ -161,11 +166,11 @@ describe('Conversation optimization (integration)', () => {
 
     const services = ref({
       promptService,
-      historyManager
+      historyManager,
     } as unknown as AppServices)
 
     const conversationMessages = ref<ConversationMessage[]>([
-      { id: 'm1', role: 'system', content: 'hello', originalContent: 'hello' } as any
+      { id: 'm1', role: 'system', content: 'hello', originalContent: 'hello' } as any,
     ])
 
     const optimizer = useConversationOptimization(
@@ -174,7 +179,7 @@ describe('Conversation optimization (integration)', () => {
       ref<'system' | 'user'>('system') as any,
       ref('model-1'),
       ref<Template | null>({ id: 'tpl-1' } as any),
-      ref<Template | null>({ id: 'tpl-iter' } as any)
+      ref<Template | null>({ id: 'tpl-iter' } as any),
     )
 
     await optimizer.selectMessage(conversationMessages.value[0]!)
@@ -187,7 +192,7 @@ describe('Conversation optimization (integration)', () => {
     await optimizer.iterateMessage({
       originalPrompt: 'hello',
       optimizedPrompt: 'last',
-      iterateInput: 'improve'
+      iterateInput: 'improve',
     })
 
     expect(promptService.iteratePromptStream).toHaveBeenCalledTimes(1)
@@ -201,8 +206,8 @@ describe('Conversation optimization (integration)', () => {
         reasoning: 'why next',
         chainId: 'chain-pro-1',
         versionId: 'v2',
-        messageChainMap: { m1: 'chain-pro-1' }
-      })
+        messageChainMap: { m1: 'chain-pro-1' },
+      }),
     )
   })
 
@@ -216,17 +221,20 @@ describe('Conversation optimization (integration)', () => {
       createNewChain: vi.fn(),
       addIteration: vi.fn(async (_payload: any) => ({
         chainId: 'chain-pro-1',
-        versions: [{ id: 'v1', version: 1 }, { id: 'v2', version: 2 }],
-        currentRecord: { id: 'v2', optimizedPrompt: 'edited' }
+        versions: [
+          { id: 'v1', version: 1 },
+          { id: 'v2', version: 2 },
+        ],
+        currentRecord: { id: 'v2', optimizedPrompt: 'edited' },
       })),
-      getChain: vi.fn()
+      getChain: vi.fn(),
     }
 
     const { pinia } = createTestPinia({
       historyManager: historyManager as any,
       preferenceService: createPreferenceServiceStub({
-        set: preferenceSet
-      })
+        set: preferenceSet,
+      }),
     } as Partial<AppServices>)
     void pinia
 
@@ -234,11 +242,11 @@ describe('Conversation optimization (integration)', () => {
     proSession.reset()
 
     const services = ref({
-      historyManager
+      historyManager,
     } as unknown as AppServices)
 
     const conversationMessages = ref<ConversationMessage[]>([
-      { id: 'm1', role: 'system', content: 'hello', originalContent: 'hello' } as any
+      { id: 'm1', role: 'system', content: 'hello', originalContent: 'hello' } as any,
     ])
 
     const optimizer = useConversationOptimization(
@@ -247,13 +255,15 @@ describe('Conversation optimization (integration)', () => {
       ref<'system' | 'user'>('system') as any,
       ref('model-1'),
       ref<Template | null>({ id: 'tpl-1' } as any),
-      ref<Template | null>({ id: 'tpl-iter' } as any)
+      ref<Template | null>({ id: 'tpl-iter' } as any),
     )
 
     await optimizer.selectMessage(conversationMessages.value[0]!)
     optimizer.currentChainId.value = 'chain-pro-1'
     optimizer.currentRecordId.value = 'v1'
-    optimizer.currentVersions.value = [{ id: 'v1', version: 1, modelKey: 'model-1', templateId: 'tpl-1' } as any]
+    optimizer.currentVersions.value = [
+      { id: 'v1', version: 1, modelKey: 'model-1', templateId: 'tpl-1' } as any,
+    ]
     optimizer.optimizedPrompt.value = 'edited'
     optimizer.messageChainMap.value.set('m1', 'chain-pro-1')
     proSession.setMessageChainMap({ m1: 'chain-pro-1' })
@@ -269,8 +279,8 @@ describe('Conversation optimization (integration)', () => {
         optimizedPrompt: 'edited',
         chainId: 'chain-pro-1',
         versionId: 'v2',
-        messageChainMap: { m1: 'chain-pro-1' }
-      })
+        messageChainMap: { m1: 'chain-pro-1' },
+      }),
     )
   })
 })

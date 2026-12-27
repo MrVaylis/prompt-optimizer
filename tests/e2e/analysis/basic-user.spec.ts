@@ -128,15 +128,17 @@ test.describe('Basic User - 提示词分析', () => {
     const workspaceOutput = workspace.locator('[data-testid="basic-user-output"]').first()
     const workspaceEditor = workspaceOutput.locator('textarea')
     if ((await workspaceEditor.count()) > 0) {
-      await workspaceEditor.first().fill(
-        '你是一个中文文案助手。请将用户输入改写成更正式、更清晰的一句话。\n补充要求：务必保持原意，不要扩写。'
-      )
+      await workspaceEditor
+        .first()
+        .fill(
+          '你是一个中文文案助手。请将用户输入改写成更正式、更清晰的一句话。\n补充要求：务必保持原意，不要扩写。',
+        )
     } else {
       const cmContent = workspaceOutput.locator('.cm-content').first()
       await cmContent.click()
       await page.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A')
       await page.keyboard.type(
-        '你是一个中文文案助手。请将用户输入改写成更正式、更清晰的一句话。\n补充要求：务必保持原意，不要扩写。'
+        '你是一个中文文案助手。请将用户输入改写成更正式、更清晰的一句话。\n补充要求：务必保持原意，不要扩写。',
       )
     }
 
@@ -145,7 +147,9 @@ test.describe('Basic User - 提示词分析', () => {
     await expect(compareBadge).toHaveClass(/evaluation-score-badge-btn--stale/)
 
     await compareBadge.click()
-    await expect(page.locator('.evaluation-hover-card:visible').getByText(STALE_COMPARE_MESSAGE)).toBeVisible()
+    await expect(
+      page.locator('.evaluation-hover-card:visible').getByText(STALE_COMPARE_MESSAGE),
+    ).toBeVisible()
   })
 
   test('点击 V0 后重新分析应回到 prompt-only，而不是沿用旧版本的 iterate 状态', async ({ page }) => {
@@ -161,9 +165,10 @@ test.describe('Basic User - 提示词分析', () => {
     await workspace.getByTestId('prompt-panel-continue-optimize').click()
     const iterateModal = page.getByTestId('prompt-panel-iterate-modal')
     await expect(iterateModal).toBeVisible({ timeout: 15000 })
-    await iterateModal.getByTestId('prompt-panel-iterate-input').locator('textarea').fill(
-      '请进一步统一输出口吻，并补充明确的改写边界。'
-    )
+    await iterateModal
+      .getByTestId('prompt-panel-iterate-input')
+      .locator('textarea')
+      .fill('请进一步统一输出口吻，并补充明确的改写边界。')
     await iterateModal.getByTestId('prompt-panel-iterate-submit').click()
 
     await expectPromptVersionTagVisible(page, 2)

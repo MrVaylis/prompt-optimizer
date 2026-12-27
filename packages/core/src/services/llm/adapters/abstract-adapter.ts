@@ -9,7 +9,7 @@ import type {
   LLMResponse,
   StreamHandlers,
   ToolDefinition,
-  ParameterDefinition
+  ParameterDefinition,
 } from '../types'
 import { RequestConfigError } from '../errors'
 
@@ -42,10 +42,7 @@ export abstract class AbstractTextProviderAdapter implements ITextProviderAdapte
    * @returns LLM响应
    * @throws SDK原始错误（保留完整堆栈）
    */
-  protected abstract doSendMessage(
-    messages: Message[],
-    config: TextModelConfig
-  ): Promise<LLMResponse>
+  protected abstract doSendMessage(messages: Message[], config: TextModelConfig): Promise<LLMResponse>
 
   /**
    * 发送流式消息 - 具体实现
@@ -57,7 +54,7 @@ export abstract class AbstractTextProviderAdapter implements ITextProviderAdapte
   protected abstract doSendMessageStream(
     messages: Message[],
     config: TextModelConfig,
-    callbacks: StreamHandlers
+    callbacks: StreamHandlers,
   ): Promise<void>
 
   /**
@@ -80,14 +77,15 @@ export abstract class AbstractTextProviderAdapter implements ITextProviderAdapte
    */
   protected async doSendImageUnderstanding(
     _request: ImageUnderstandingRequest,
-    _config: TextModelConfig
+    _config: TextModelConfig,
   ): Promise<LLMResponse> {
-    throw new RequestConfigError(
-      `${this.getProvider().name} does not support image understanding requests`
-    )
+    throw new RequestConfigError(`${this.getProvider().name} does not support image understanding requests`)
   }
 
-  async sendVideoUnderstanding(_request: VideoUnderstandingRequest, _config: TextModelConfig): Promise<LLMResponse> {
+  async sendVideoUnderstanding(
+    _request: VideoUnderstandingRequest,
+    _config: TextModelConfig,
+  ): Promise<LLMResponse> {
     throw new RequestConfigError(`${this.getProvider().name} does not support video input`)
   }
 
@@ -98,10 +96,10 @@ export abstract class AbstractTextProviderAdapter implements ITextProviderAdapte
   protected async doSendImageUnderstandingStream(
     _request: ImageUnderstandingRequest,
     _config: TextModelConfig,
-    _callbacks: StreamHandlers
+    _callbacks: StreamHandlers,
   ): Promise<void> {
     throw new RequestConfigError(
-      `${this.getProvider().name} does not support streaming image understanding requests`
+      `${this.getProvider().name} does not support streaming image understanding requests`,
     )
   }
 
@@ -111,10 +109,7 @@ export abstract class AbstractTextProviderAdapter implements ITextProviderAdapte
    * 发送消息（模板方法）
    * 统一验证后调用doSendMessage
    */
-  public async sendMessage(
-    messages: Message[],
-    config: TextModelConfig
-  ): Promise<LLMResponse> {
+  public async sendMessage(messages: Message[], config: TextModelConfig): Promise<LLMResponse> {
     // 1. 验证消息数组
     this.validateMessages(messages)
 
@@ -129,7 +124,7 @@ export abstract class AbstractTextProviderAdapter implements ITextProviderAdapte
   public async sendMessageStream(
     messages: Message[],
     config: TextModelConfig,
-    callbacks: StreamHandlers
+    callbacks: StreamHandlers,
   ): Promise<void> {
     // 1. 验证消息数组
     this.validateMessages(messages)
@@ -146,7 +141,7 @@ export abstract class AbstractTextProviderAdapter implements ITextProviderAdapte
     messages: Message[],
     config: TextModelConfig,
     _tools: ToolDefinition[],
-    callbacks: StreamHandlers
+    callbacks: StreamHandlers,
   ): Promise<void> {
     // 验证消息数组
     this.validateMessages(messages)
@@ -158,7 +153,7 @@ export abstract class AbstractTextProviderAdapter implements ITextProviderAdapte
 
   public async sendImageUnderstanding(
     request: ImageUnderstandingRequest,
-    config: TextModelConfig
+    config: TextModelConfig,
   ): Promise<LLMResponse> {
     this.validateImageUnderstandingRequest(request)
     return await this.doSendImageUnderstanding(request, config)
@@ -167,7 +162,7 @@ export abstract class AbstractTextProviderAdapter implements ITextProviderAdapte
   public async sendImageUnderstandingStream(
     request: ImageUnderstandingRequest,
     config: TextModelConfig,
-    callbacks: StreamHandlers
+    callbacks: StreamHandlers,
   ): Promise<void> {
     this.validateImageUnderstandingRequest(request)
     await this.doSendImageUnderstandingStream(request, config, callbacks)
@@ -257,7 +252,7 @@ export abstract class AbstractTextProviderAdapter implements ITextProviderAdapte
 
     return {
       content: mainContent,
-      reasoning: reasoningParts.length > 0 ? reasoningParts.join('\n') : undefined
+      reasoning: reasoningParts.length > 0 ? reasoningParts.join('\n') : undefined,
     }
   }
 
@@ -272,7 +267,7 @@ export abstract class AbstractTextProviderAdapter implements ITextProviderAdapte
   protected processStreamContentWithThinkTags(
     content: string,
     callbacks: StreamHandlers,
-    thinkState: { isInThinkMode: boolean; buffer: string }
+    thinkState: { isInThinkMode: boolean; buffer: string },
   ): void {
     // 如果没有推理回调，过滤掉think标签后发送到主要内容流
     if (!callbacks.onReasoningToken) {
@@ -402,10 +397,10 @@ export abstract class AbstractTextProviderAdapter implements ITextProviderAdapte
       capabilities: {
         supportsTools: true, // 默认支持工具
         supportsReasoning: true, // 默认支持推理
-        maxContextLength: 128000 // 默认上下文长度
+        maxContextLength: 128000, // 默认上下文长度
       },
       parameterDefinitions: this.getParameterDefinitions(modelId),
-      defaultParameterValues: this.getDefaultParameterValues(modelId)
+      defaultParameterValues: this.getDefaultParameterValues(modelId),
     }
   }
 }

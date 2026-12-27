@@ -23,11 +23,11 @@ export interface IteratePayload {
 export interface SaveFavoritePayload {
   /** Content to save */
   content: string
-    /** Original content (optional) */
-    originalContent?: string
-    /** Optional source asset coordinate used to default save target selection */
-    candidateSource?: SourceAssetRef | null
-    /** Optional favorite editor prefill data */
+  /** Original content (optional) */
+  originalContent?: string
+  /** Optional source asset coordinate used to default save target selection */
+  candidateSource?: SourceAssetRef | null
+  /** Optional favorite editor prefill data */
   prefill?: {
     title?: string
     description?: string

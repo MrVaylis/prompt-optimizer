@@ -152,18 +152,12 @@ const readFavoritesFromPackageBytes = (bytes: Uint8Array) => {
   return JSON.parse(strFromU8(files['favorites.json']))
 }
 
-const createMinimalPng = (): Uint8Array => new Uint8Array([
-  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
-  0x00, 0x00, 0x00, 0x0d,
-  0x49, 0x48, 0x44, 0x52,
-  0x00, 0x00, 0x00, 0x01,
-  0x00, 0x00, 0x00, 0x01,
-  0x08, 0x02, 0x00, 0x00, 0x00,
-  0x90, 0x77, 0x53, 0xde,
-  0x00, 0x00, 0x00, 0x00,
-  0x49, 0x45, 0x4e, 0x44,
-  0xae, 0x42, 0x60, 0x82,
-])
+const createMinimalPng = (): Uint8Array =>
+  new Uint8Array([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52, 0x00,
+    0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53, 0xde, 0x00,
+    0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+  ])
 
 const readPngChunkTypes = (bytes: Uint8Array): string[] => {
   const decoder = new TextDecoder()
@@ -274,7 +268,7 @@ describe('favorite share export', () => {
     expect(html).toContain('<h2>导入说明</h2>')
     expect(html).toContain('导入：访问 https://prompt.always200.com/ → 收藏夹 → 导入 → 上传此 HTML 文件。')
     expect(html).toContain('data-copy-button>复制</button>')
-    expect(html).toContain("setButtonText(target, \"已复制\")")
+    expect(html).toContain('setButtonText(target, "已复制")')
   })
 
   it('preserves sanitized Garden example media and renders HTML copy controls', async () => {
@@ -442,7 +436,8 @@ describe('favorite share export', () => {
         modeTitle: '模式',
         variablesTitle: '变量',
         importNoteTitle: '导入说明',
-        pngImportNoteText: '导入：访问 https://prompt.always200.com/ → 收藏夹 → 导入 → 上传原始 PNG 文件。\n必须使用原图。',
+        pngImportNoteText:
+          '导入：访问 https://prompt.always200.com/ → 收藏夹 → 导入 → 上传原始 PNG 文件。\n必须使用原图。',
       },
       imageStorageServices: [],
       canvasFactory: () => canvas,

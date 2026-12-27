@@ -4,7 +4,7 @@ import {
   addProMultiUserMessage,
   selectProMultiMessageForOptimization,
   clickProMultiOptimizeButton,
-  expectOptimizedResultNotEmpty
+  expectOptimizedResultNotEmpty,
 } from '../helpers/optimize'
 
 const MODE = 'pro-multi' as const

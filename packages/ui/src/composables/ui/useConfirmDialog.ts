@@ -1,9 +1,4 @@
-import {
-  createDiscreteApi,
-  useDialog,
-  type DialogApi,
-  type DialogOptions,
-} from 'naive-ui'
+import { createDiscreteApi, useDialog, type DialogApi, type DialogOptions } from 'naive-ui'
 
 type ConfirmDialogType = 'warning' | 'error' | 'info' | 'success'
 
@@ -68,8 +63,7 @@ export function useConfirmDialog() {
     })
   }
 
-  const warning = (options: Omit<ConfirmDialogOptions, 'type'>) =>
-    confirm({ ...options, type: 'warning' })
+  const warning = (options: Omit<ConfirmDialogOptions, 'type'>) => confirm({ ...options, type: 'warning' })
 
   return {
     confirm,

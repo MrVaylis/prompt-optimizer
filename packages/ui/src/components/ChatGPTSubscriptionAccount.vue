@@ -8,16 +8,34 @@
     <NButton v-if="needsConsent" size="small" :disabled="!!busy" @click="emit('action', 'authorize')">
       {{ t('chatgptSubscription.reauthorize') }}
     </NButton>
-    <NButton v-else size="small" quaternary :disabled="!!busy" :loading="busy === 'refresh'" @click="emit('action', 'refresh')">
+    <NButton
+      v-else
+      size="small"
+      quaternary
+      :disabled="!!busy"
+      :loading="busy === 'refresh'"
+      @click="emit('action', 'refresh')"
+    >
       {{ t('chatgptSubscription.refresh') }}
     </NButton>
     <NDropdown trigger="click" :options="accountActions" @select="selectAccountAction">
-      <NButton size="small" circle quaternary :disabled="!!busy" :aria-label="t('modelManager.provider.more')">
+      <NButton
+        size="small"
+        circle
+        quaternary
+        :disabled="!!busy"
+        :aria-label="t('modelManager.provider.more')"
+      >
         <template #icon><Ellipsis :size="17" /></template>
       </NButton>
     </NDropdown>
     <NText v-if="notice" class="subscription-status" role="alert">{{ t(notice) }}</NText>
-    <NText v-if="!state.persistent" class="subscription-status" depth="3">{{ t('chatgptSubscription.sessionOnly') }}</NText>
+    <NText
+      v-if="!state.persistent"
+      class="subscription-status"
+      depth="3"
+      >{{ t('chatgptSubscription.sessionOnly') }}</NText
+    >
   </section>
 </template>
 
@@ -36,11 +54,15 @@ import type { ChatGPTSubscriptionStatus } from '../types/electron'
 const props = defineProps<{ state: ChatGPTSubscriptionStatus; busy: string; notice: string }>()
 const emit = defineEmits<{ action: [action: SubscriptionAccountAction] }>()
 const { t } = useI18n()
-const needsConsent = computed(() => props.state.status === 'needsConsent' || props.notice === 'chatgptSubscription.reconnect')
+const needsConsent = computed(
+  () => props.state.status === 'needsConsent' || props.notice === 'chatgptSubscription.reconnect',
+)
 const catalogLabel = computed(() => {
   if (needsConsent.value) return t('chatgptSubscription.permissionRequired')
   if (!props.state.synced) return t('chatgptSubscription.unsynced')
-  return props.state.count ? t('chatgptSubscription.models', { count: props.state.count }) : t('chatgptSubscription.empty')
+  return props.state.count
+    ? t('chatgptSubscription.models', { count: props.state.count })
+    : t('chatgptSubscription.empty')
 })
 function selectAccountAction(key: string | number) {
   if (key === 'switch' || key === 'manageUsage' || key === 'disconnect') emit('action', key)
@@ -53,8 +75,28 @@ const accountActions = computed(() => [
 </script>
 
 <style scoped>
-.subscription-account { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; width: 100%; }
-.subscription-logo { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: #171717; }
-.subscription-identity { display: grid; flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
-.subscription-status { flex-basis: 100%; }
+.subscription-account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.subscription-logo {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #171717;
+}
+.subscription-identity {
+  display: grid;
+  flex: 1 1 160px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.subscription-status {
+  flex-basis: 100%;
+}
 </style>

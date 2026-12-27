@@ -7,13 +7,13 @@ describe('ElectronLLMProxy stream completion', () => {
 
   it.each(['text', 'tools', 'legacy tools fallback'] as const)(
     'forwards the response and usage from the %s IPC channel',
-    async mode => {
+    async (mode) => {
       const response: LLMResponse = {
         content: 'Answer',
         metadata: {
           model: 'test-model',
-          usage: { inputTokens: 12, outputTokens: 4, cachedInputTokens: null, totalTokens: 16 }
-        }
+          usage: { inputTokens: 12, outputTokens: 4, cachedInputTokens: null, totalTokens: 16 },
+        },
       }
       const finish = (callbacks: {
         onStart?: (id: string) => void
@@ -23,14 +23,16 @@ describe('ElectronLLMProxy stream completion', () => {
         callbacks.onFinish?.(response)
       }
       const sendMessageStream = vi.fn(async (_messages, _provider, callbacks) => finish(callbacks))
-      const sendMessageStreamWithTools = vi.fn(async (_messages, _provider, _tools, callbacks) => finish(callbacks))
+      const sendMessageStreamWithTools = vi.fn(async (_messages, _provider, _tools, callbacks) =>
+        finish(callbacks),
+      )
       vi.stubGlobal('window', {
         electronAPI: {
           llm: {
             sendMessageStream,
-            ...(mode === 'legacy tools fallback' ? {} : { sendMessageStreamWithTools })
-          }
-        }
+            ...(mode === 'legacy tools fallback' ? {} : { sendMessageStreamWithTools }),
+          },
+        },
       })
 
       const proxy = new ElectronLLMProxy()
@@ -40,7 +42,7 @@ describe('ElectronLLMProxy stream completion', () => {
         signal: new AbortController().signal,
         onToken: vi.fn(),
         onComplete: vi.fn(),
-        onError: vi.fn()
+        onError: vi.fn(),
       }
 
       if (mode === 'text') {
@@ -53,6 +55,6 @@ describe('ElectronLLMProxy stream completion', () => {
       expect(ipcMethod).toHaveBeenCalledOnce()
       expect(callbacks.onComplete).toHaveBeenCalledExactlyOnceWith(response)
       expect(callbacks.onError).not.toHaveBeenCalled()
-    }
+    },
   )
 })

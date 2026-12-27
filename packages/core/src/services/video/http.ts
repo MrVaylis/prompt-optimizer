@@ -18,11 +18,17 @@ export function readTaskId(id: unknown) {
 }
 export function httpsVideoUrl(value: unknown) {
   if (typeof value !== 'string') return undefined
-  try { return new URL(value).protocol === 'https:' ? value : undefined } catch { return undefined }
+  try {
+    return new URL(value).protocol === 'https:' ? value : undefined
+  } catch {
+    return undefined
+  }
 }
 export function multimodalContent(input: VideoGenerationInput) {
-  return [{ type: 'text', text: input.prompt }, ...input.references.map(({ role, url }) =>
-    ({ type: 'image_url', image_url: { url }, role }))]
+  return [
+    { type: 'text', text: input.prompt },
+    ...input.references.map(({ role, url }) => ({ type: 'image_url', image_url: { url }, role })),
+  ]
 }
 export function validateVideoImages(input: VideoGenerationInput) {
   if (input.references.some(({ url }) => !/^data:image\/(png|jpeg|webp);base64,[a-z\d+/]+=*$/i.test(url))) {
@@ -31,19 +37,40 @@ export function validateVideoImages(input: VideoGenerationInput) {
 }
 export function readVideoUsage(value?: Record<string, unknown>): VideoUsage | undefined {
   const usage: VideoUsage = {}
-  for (const [field, key] of [['completion_tokens', 'outputTokens'], ['total_tokens', 'totalTokens'], ['output_seconds', 'outputSeconds']] as const) {
+  for (const [field, key] of [
+    ['completion_tokens', 'outputTokens'],
+    ['total_tokens', 'totalTokens'],
+    ['output_seconds', 'outputSeconds'],
+  ] as const) {
     const n = value?.[field]
-    if (typeof n === 'number' && n >= 0 && (key === 'outputSeconds' ? Number.isFinite(n) : Number.isSafeInteger(n))) usage[key] = n
+    if (
+      typeof n === 'number' &&
+      n >= 0 &&
+      (key === 'outputSeconds' ? Number.isFinite(n) : Number.isSafeInteger(n))
+    )
+      usage[key] = n
   }
   return Object.keys(usage).length ? usage : undefined
 }
-export async function requestVideoJSON(send: typeof fetch, config: VideoModelConfig, provider: string,
-  method: string, path: string, body?: unknown) {
+export async function requestVideoJSON(
+  send: typeof fetch,
+  config: VideoModelConfig,
+  provider: string,
+  method: string,
+  path: string,
+  body?: unknown,
+) {
   const key = resolveVideoApiKey(config)
   if (!key) throw new Error('video.error.key')
   const response = await send(config.baseURL + path, {
-    method, redirect: 'error', headers: { Authorization: 'Bearer ' + key, ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
-    body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(60_000),
+    method,
+    redirect: 'error',
+    headers: {
+      Authorization: 'Bearer ' + key,
+      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(60_000),
   })
   const raw = await response.text()
   if (!response.ok) {
@@ -51,10 +78,13 @@ export async function requestVideoJSON(send: typeof fetch, config: VideoModelCon
     try {
       const parsed = JSON.parse(raw)
       detail = parsed?.error?.message ?? parsed?.base_resp?.status_msg
-    } catch { /* Some proxies return HTML. */ }
+    } catch {
+      /* Some proxies return HTML. */
+    }
     const message = provider + ' HTTP ' + response.status + (detail ? ': ' + detail : '')
     throw response.status >= 400 && response.status < 500 && response.status !== 408
-      ? videoRequestRejected(message) : new Error(message)
+      ? videoRequestRejected(message)
+      : new Error(message)
   }
   return raw ? JSON.parse(raw) : {}
 }

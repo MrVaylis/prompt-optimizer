@@ -33,17 +33,13 @@ describe('scoped Naive UI selector guards', () => {
         continue
       }
 
-      const scrollbarClasses = Array.from(
-        source.matchAll(/<NScrollbar\b[^>]*\bclass="([^"]+)"/g),
-      )
+      const scrollbarClasses = Array.from(source.matchAll(/<NScrollbar\b[^>]*\bclass="([^"]+)"/g))
         .flatMap((match) => match[1].split(/\s+/))
         .filter((cls) => cls && !cls.startsWith('ui-'))
 
       if (!scrollbarClasses.length) continue
 
-      const scopedCss = Array.from(
-        source.matchAll(/<style\b[^>]*scoped[^>]*>([\s\S]*?)<\/style>/g),
-      )
+      const scopedCss = Array.from(source.matchAll(/<style\b[^>]*scoped[^>]*>([\s\S]*?)<\/style>/g))
         .map((match) => match[1])
         .join('\n')
         .replace(/\/\*[\s\S]*?\*\//g, '')
@@ -61,7 +57,9 @@ describe('scoped Naive UI selector guards', () => {
             const before = selector.slice(0, idx)
             if (!before.includes(':deep(') && !before.includes(':global(')) {
               const rel = path.relative(uiSrcDir, file).replace(/\\/g, '/')
-              violations.push(`${rel}: "${selector}" targets <NScrollbar class="... ${cls} ..."> without parent :deep()`)
+              violations.push(
+                `${rel}: "${selector}" targets <NScrollbar class="... ${cls} ..."> without parent :deep()`,
+              )
             }
           }
         }

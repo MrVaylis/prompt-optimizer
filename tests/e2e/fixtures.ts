@@ -8,7 +8,7 @@ const IGNORE_CONSOLE_PATTERNS: RegExp[] = [
   /send was called before connect/i,
   // Vue Router warnings during route migration (pro/user -> pro/variable, pro/system -> pro/multi)
   /Vue Router warn.*No match found for location with path "\/(pro\/user|pro\/system)"/i,
-  /Router.*非法 subMode.*重定向/i
+  /Router.*非法 subMode.*重定向/i,
 ]
 
 function shouldIgnoreConsoleMessage(message: string): boolean {
@@ -21,7 +21,6 @@ function formatConsoleMessage(msg: ConsoleMessage): string {
   const loc = location.url ? ` @ ${location.url}:${location.lineNumber}:${location.columnNumber}` : ''
   return `[console.${type}] ${msg.text()}${loc}`
 }
-
 
 /**
  * 自定义测试 fixture，扩展页面功能
@@ -52,10 +51,13 @@ export const test = base.extend<{ context: BrowserContext; page: Page }>({
       'http://127.0.0.1:9931/health',
       'http://127.0.0.1:8080/health',
     ])
-    await context.route(url => discoveryProbes.has(url.href), async route => {
-      if (route.request().method() !== 'GET') return route.fallback()
-      await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
-    })
+    await context.route(
+      (url) => discoveryProbes.has(url.href),
+      async (route) => {
+        if (route.request().method() !== 'GET') return route.fallback()
+        await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
+      },
+    )
     await use(context)
     await context.close()
   },
@@ -91,9 +93,16 @@ export const test = base.extend<{ context: BrowserContext; page: Page }>({
       const text = msg.text()
       // Only a declared synthetic non-retryable provider failure may emit these
       // expected console errors. Never ignore page exceptions or other URLs.
-      const syntheticFailure = testInfo.annotations.some(a => a.type === 'expected-synthetic-optimizer-error')
-      if (syntheticFailure && (text.includes('PO_SYNTHETIC_OPTIMIZE_FAILURE') ||
-        (msg.location().url === 'https://model-fixture.invalid/v1/chat/completions' && /400 \(Bad Request\)/.test(text)))) return
+      const syntheticFailure = testInfo.annotations.some(
+        (a) => a.type === 'expected-synthetic-optimizer-error',
+      )
+      if (
+        syntheticFailure &&
+        (text.includes('PO_SYNTHETIC_OPTIMIZE_FAILURE') ||
+          (msg.location().url === 'https://model-fixture.invalid/v1/chat/completions' &&
+            /400 \(Bad Request\)/.test(text)))
+      )
+        return
       if (shouldIgnoreConsoleMessage(text)) return
       problems.push(formatConsoleMessage(msg))
     }
@@ -134,14 +143,14 @@ export const test = base.extend<{ context: BrowserContext; page: Page }>({
 
     await testInfo.attach('console-and-page-errors', {
       body: problems.join('\n\n'),
-      contentType: 'text/plain'
+      contentType: 'text/plain',
     })
 
     throw new Error(
       `Browser console/page errors detected (${problems.length}). See attachment: console-and-page-errors\n\n` +
-      problems.join('\n\n')
+        problems.join('\n\n'),
     )
-  }
+  },
 })
 
 export { expect }

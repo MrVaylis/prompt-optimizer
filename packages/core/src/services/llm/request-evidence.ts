@@ -6,8 +6,10 @@ const own = (record: object, key: string): boolean => Object.prototype.hasOwnPro
 const finiteNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
 const integer = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value)
 const boolean = (value: unknown): value is boolean => typeof value === 'boolean'
-const oneOf = (values: string[]) => (value: unknown): value is string =>
-  typeof value === 'string' && values.includes(value)
+const oneOf =
+  (values: string[]) =>
+  (value: unknown): value is string =>
+    typeof value === 'string' && values.includes(value)
 
 const effort = oneOf(['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'])
 const summary = oneOf(['auto', 'concise', 'detailed'])
@@ -44,7 +46,13 @@ export function isPublicTextRequestParameters(value: unknown): value is TextRequ
 }
 
 export function isPublicTextRequestOmissions(value: unknown): value is string[] {
-  return Array.isArray(value) && new Set(value).size === value.length &&
-    value.every((name: unknown) => typeof name === 'string' &&
-      (name === 'other' || name === 'reasoning' || own(visibleParameters, name)))
+  return (
+    Array.isArray(value) &&
+    new Set(value).size === value.length &&
+    value.every(
+      (name: unknown) =>
+        typeof name === 'string' &&
+        (name === 'other' || name === 'reasoning' || own(visibleParameters, name)),
+    )
+  )
 }

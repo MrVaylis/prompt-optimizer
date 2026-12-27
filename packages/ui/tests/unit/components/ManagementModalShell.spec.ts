@@ -41,8 +41,13 @@ describe('management modal close label', () => {
     const wrapper = mount(EvaluationPanel, {
       attachTo: host,
       props: {
-        show: true, isEvaluating: false, currentType: 'prompt-only',
-        result: null, streamContent: '', error: null, scoreLevel: null,
+        show: true,
+        isEvaluating: false,
+        currentType: 'prompt-only',
+        result: null,
+        streamContent: '',
+        error: null,
+        scoreLevel: null,
       },
       attrs: { to: target },
       global: { stubs: { Teleport: false } },
@@ -60,5 +65,4 @@ describe('management modal close label', () => {
       host.remove()
     }
   })
-
 })

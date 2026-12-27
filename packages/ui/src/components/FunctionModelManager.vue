@@ -57,24 +57,36 @@ if (!services) {
 }
 
 // 注入 App 层统一的 openModelManager 接口（如果存在）
-const appOpenModelManager = inject<
-  ((tab?: 'text' | 'image' | 'function') => void) | null
->('openModelManager', null)
+const appOpenModelManager = inject<((tab?: 'text' | 'image' | 'function') => void) | null>(
+  'openModelManager',
+  null,
+)
 
 // 统一转为 Ref 格式
-const servicesRef: Ref<AppServices | null> = 'value' in services
-  ? (services as Ref<AppServices | null>)
-  : ref(services as AppServices)
+const servicesRef: Ref<AppServices | null> =
+  'value' in services ? (services as Ref<AppServices | null>) : ref(services as AppServices)
 
 // 使用功能模型管理器（单例）
 const functionModelManager = useFunctionModelManager(servicesRef)
 const roles = computed(() => [
-  { key: 'evaluationModel', model: functionModelManager.evaluationModel.value,
-    available: functionModelManager.isEvaluationModelAvailable.value, save: functionModelManager.setEvaluationModel },
-  { key: 'imageRecognitionModel', model: functionModelManager.imageRecognitionModel.value,
-    available: functionModelManager.isImageRecognitionModelAvailable.value, save: functionModelManager.setImageRecognitionModel },
-  { key: 'videoUnderstandingModel', model: functionModelManager.videoUnderstandingModel.value,
-    available: functionModelManager.isVideoUnderstandingModelAvailable.value, save: functionModelManager.setVideoUnderstandingModel },
+  {
+    key: 'evaluationModel',
+    model: functionModelManager.evaluationModel.value,
+    available: functionModelManager.isEvaluationModelAvailable.value,
+    save: functionModelManager.setEvaluationModel,
+  },
+  {
+    key: 'imageRecognitionModel',
+    model: functionModelManager.imageRecognitionModel.value,
+    available: functionModelManager.isImageRecognitionModelAvailable.value,
+    save: functionModelManager.setImageRecognitionModel,
+  },
+  {
+    key: 'videoUnderstandingModel',
+    model: functionModelManager.videoUnderstandingModel.value,
+    available: functionModelManager.isVideoUnderstandingModelAvailable.value,
+    save: functionModelManager.setVideoUnderstandingModel,
+  },
 ])
 
 // 模型选项列表
@@ -105,7 +117,10 @@ const refreshModels = async () => {
 
     const getProviderName = (model: ModelSelectOption['raw']) => getProviderDisplayName(model.providerMeta, t)
     const getModelName = (model: ModelSelectOption['raw']) => getTextModelConfigDisplayName(model, t)
-    modelOptions.value = DataTransformer.modelsToSelectOptions(enabledModels, { getProviderName, getModelName })
+    modelOptions.value = DataTransformer.modelsToSelectOptions(enabledModels, {
+      getProviderName,
+      getModelName,
+    })
   } catch (error) {
     if (token !== modelListRefreshToken) return
     console.error('[FunctionModelManager] Failed to refresh models:', error)
@@ -113,9 +128,7 @@ const refreshModels = async () => {
   }
 }
 
-const normalizeModelValue = (
-  newValue: string | number | (string | number)[] | null
-) => {
+const normalizeModelValue = (newValue: string | number | (string | number)[] | null) => {
   return typeof newValue === 'string'
     ? newValue
     : Array.isArray(newValue)
@@ -127,7 +140,7 @@ const normalizeModelValue = (
 
 const saveSelection = async (
   save: (key: string) => Promise<void>,
-  newValue: string | number | (string | number)[] | null
+  newValue: string | number | (string | number)[] | null,
 ) => {
   try {
     await save(normalizeModelValue(newValue))

@@ -17,8 +17,7 @@ const workspaces = [
   },
 ]
 
-const readSource = (file: string) =>
-  readFileSync(resolve(process.cwd(), file), 'utf8')
+const readSource = (file: string) => readFileSync(resolve(process.cwd(), file), 'utf8')
 
 describe('image workspace session commit guards', () => {
   // Commit order and failure policy are exercised through all three mounted

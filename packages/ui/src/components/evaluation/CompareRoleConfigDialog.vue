@@ -11,19 +11,11 @@
     </template>
 
     <NFlex vertical :size="12">
-      <NAlert
-        v-if="topStatusAlert"
-        :type="topStatusAlert.type"
-        :show-icon="false"
-      >
+      <NAlert v-if="topStatusAlert" :type="topStatusAlert.type" :show-icon="false">
         {{ topStatusAlert.message }}
       </NAlert>
 
-      <NCard
-        size="small"
-        embedded
-        class="compare-role-config__summary-card"
-      >
+      <NCard size="small" embedded class="compare-role-config__summary-card">
         <NFlex vertical :size="8">
           <NFlex
             justify="space-between"
@@ -33,11 +25,7 @@
             class="compare-role-config__summary-header"
           >
             <NText strong>{{ t('evaluation.compareConfig.summaryTitle') }}</NText>
-            <NTag
-              size="small"
-              :type="previewMode === 'structured' ? 'success' : 'warning'"
-              :bordered="false"
-            >
+            <NTag size="small" :type="previewMode === 'structured' ? 'success' : 'warning'" :bordered="false">
               {{ previewModeLabel }}
             </NTag>
           </NFlex>
@@ -63,7 +51,6 @@
               {{ pair.label }}
             </NTag>
           </div>
-
         </NFlex>
       </NCard>
 
@@ -86,12 +73,7 @@
                 </div>
 
                 <div class="compare-role-config__slot-meta">
-                  <NTag
-                    v-if="entry.modelKey"
-                    size="small"
-                    type="default"
-                    :bordered="false"
-                  >
+                  <NTag v-if="entry.modelKey" size="small" type="default" :bordered="false">
                     {{ modelLabel(entry.modelKey) }}
                   </NTag>
                 </div>
@@ -160,10 +142,7 @@
                 </button>
               </div>
 
-              <div
-                v-if="entry.selectedRole"
-                class="compare-role-config__role-picker-actions"
-              >
+              <div v-if="entry.selectedRole" class="compare-role-config__role-picker-actions">
                 <NButton
                   text
                   size="small"
@@ -179,33 +158,20 @@
         </NCard>
       </div>
 
-      <NFlex
-        v-if="hasManualOverrides"
-        justify="flex-start"
-        :wrap="true"
-        :size="8"
-      >
+      <NFlex v-if="hasManualOverrides" justify="flex-start" :wrap="true" :size="8">
         <NButton quaternary @click="clearRoles">
           {{ t('evaluation.compareConfig.clearManual') }}
         </NButton>
       </NFlex>
 
-      <NCard
-        v-if="showAdvancedSection"
-        size="small"
-        embedded
-        class="compare-role-config__advanced-card"
-      >
+      <NCard v-if="showAdvancedSection" size="small" embedded class="compare-role-config__advanced-card">
         <NFlex vertical :size="12">
           <div class="compare-role-config__section-copy">
             <NText strong>{{ t('evaluation.compareConfig.advancedSectionTitle') }}</NText>
             <NText depth="3">{{ t('evaluation.compareConfig.advancedSectionSummary') }}</NText>
           </div>
 
-          <div
-            v-if="previewReasonMessages.length"
-            class="compare-role-config__advanced-block"
-          >
+          <div v-if="previewReasonMessages.length" class="compare-role-config__advanced-block">
             <NText depth="3">{{ t('evaluation.compareConfig.previewReasonsLabel') }}</NText>
             <div
               v-for="reason in previewReasonMessages"
@@ -216,10 +182,7 @@
             </div>
           </div>
 
-          <div
-            v-if="blockingConflictMessages.length"
-            class="compare-role-config__advanced-block"
-          >
+          <div v-if="blockingConflictMessages.length" class="compare-role-config__advanced-block">
             <NText depth="3">{{ t('evaluation.compareConfig.advancedConflictTitle') }}</NText>
             <div
               v-for="message in blockingConflictMessages"
@@ -252,16 +215,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { NAlert, NButton, NCard, NFlex, NModal, NTag, NText } from 'naive-ui'
 import {
-  NAlert,
-  NButton,
-  NCard,
-  NFlex,
-  NModal,
-  NTag,
-  NText,
-} from 'naive-ui'
-import { decodeTextModelSelection, type EvaluationSnapshot, type StructuredCompareRole } from '@prompt-optimizer/core'
+  decodeTextModelSelection,
+  type EvaluationSnapshot,
+  type StructuredCompareRole,
+} from '@prompt-optimizer/core'
 import type { PersistedCompareSnapshotRoles } from '../../types/evaluation'
 import {
   analyzeStructuredComparePlan,
@@ -334,7 +293,7 @@ const snapshotInputs = computed(() =>
     promptRef: entry.promptRef,
     promptText: entry.promptText,
     modelKey: entry.modelKey,
-  }))
+  })),
 )
 
 const createLocalEntries = (): LocalEntry[] =>
@@ -360,22 +319,18 @@ const localManualRoles = computed<PersistedCompareSnapshotRoles>(() =>
     localEntries.value
       .filter((entry) => !!entry.selectedRole)
       .map((entry) => [entry.id, entry.selectedRole as StructuredCompareRole]),
-  )
+  ),
 )
 
-const hasManualOverrides = computed(() =>
-  localEntries.value.some((entry) => !!entry.selectedRole)
-)
+const hasManualOverrides = computed(() => localEntries.value.some((entry) => !!entry.selectedRole))
 
 const inferRoles = (manualRoles: PersistedCompareSnapshotRoles) =>
   inferCompareSnapshotRoles(snapshotInputs.value, manualRoles)
 
-const localEffectiveRoles = computed<PersistedCompareSnapshotRoles>(() =>
-  inferRoles(localManualRoles.value)
-)
+const localEffectiveRoles = computed<PersistedCompareSnapshotRoles>(() => inferRoles(localManualRoles.value))
 
 const localPlanAnalysis = computed(() =>
-  analyzeStructuredComparePlan(localEffectiveRoles.value as Record<string, StructuredCompareRole>)
+  analyzeStructuredComparePlan(localEffectiveRoles.value as Record<string, StructuredCompareRole>),
 )
 
 const workspaceEntryCount = computed(
@@ -397,41 +352,39 @@ const workspaceChangedManualRoleCount = computed(
 
 const previewMode = computed(() => localPlanAnalysis.value.mode)
 const previewModeLabel = computed(() => getCompareModeLabel(t, previewMode.value))
-const showAdvancedSection = computed(() =>
-  previewReasonMessages.value.length > 0 || blockingConflictMessages.value.length > 0
+const showAdvancedSection = computed(
+  () => previewReasonMessages.value.length > 0 || blockingConflictMessages.value.length > 0,
 )
 
 const currentTargetEntry = computed(() =>
-  localEntries.value.find((entry) => localEffectiveRoles.value[entry.id] === 'target')
+  localEntries.value.find((entry) => localEffectiveRoles.value[entry.id] === 'target'),
 )
 
 const currentTargetDisplay = computed(() =>
   currentTargetEntry.value
     ? formatEntryDisplay(currentTargetEntry.value)
-    : t('evaluation.compareConfig.currentTargetMissing')
+    : t('evaluation.compareConfig.currentTargetMissing'),
 )
 
 const enabledPairPreviewEntries = computed(() =>
   buildComparePairPreviewEntries(t, localPlanAnalysis.value.executablePairs)
     .filter((entry) => entry.key !== 'referenceBaseline')
-    .filter((entry) => entry.enabled)
+    .filter((entry) => entry.enabled),
 )
 
 const unresolvedEntries = computed(() =>
   localEntries.value.filter((entry) => {
     const role = localEffectiveRoles.value[entry.id]
     return !role || role === 'auxiliary'
-  })
+  }),
 )
 
-const unresolvedEntryLabels = computed(() =>
-  unresolvedEntries.value.map((entry) => entry.label).join('、')
-)
+const unresolvedEntryLabels = computed(() => unresolvedEntries.value.map((entry) => entry.label).join('、'))
 
 const blockingConflictMessages = computed(() =>
   localPlanAnalysis.value.blockingReasons
     .filter((reason) => reason.startsWith('duplicate'))
-    .map((reason) => getReasonLabel(reason as StructuredCompareBlockingReason))
+    .map((reason) => getReasonLabel(reason as StructuredCompareBlockingReason)),
 )
 
 const previewReasonMessages = computed(() => {
@@ -502,23 +455,19 @@ const topStatusAlert = computed(() => {
   return null
 })
 
-const confirmDisabled = computed(() =>
-  blockingConflictMessages.value.length > 0 || needsExplicitTargetSelection.value
+const confirmDisabled = computed(
+  () => blockingConflictMessages.value.length > 0 || needsExplicitTargetSelection.value,
 )
 
 function roleLabel(role: StructuredCompareRole): string {
   return getCompareRoleLabel(t, role)
 }
 
-function normalizeManualRole(
-  role?: StructuredCompareRole
-): StructuredCompareRole | undefined {
+function normalizeManualRole(role?: StructuredCompareRole): StructuredCompareRole | undefined {
   return role && primaryRoleSet.has(role) ? role : undefined
 }
 
-function getRoleTagType(
-  role?: StructuredCompareRole
-): 'success' | 'warning' | 'error' | 'info' | 'default' {
+function getRoleTagType(role?: StructuredCompareRole): 'success' | 'warning' | 'error' | 'info' | 'default' {
   return getCompareRoleTagType(role)
 }
 
@@ -623,9 +572,7 @@ function getPrimaryHint(entry: LocalEntry): string {
   return getAssignedHint(entry) || getSuggestedReason(entry)
 }
 
-function getHeaderStatus(entry: LocalEntry):
-  | { label: string; type: 'warning' | 'default' }
-  | null {
+function getHeaderStatus(entry: LocalEntry): { label: string; type: 'warning' | 'default' } | null {
   if (isWorkspaceChangedPending(entry)) {
     return {
       label: t('evaluation.compareConfig.workspaceChangedTag'),
@@ -834,7 +781,7 @@ function handleConfirm() {
   background: var(--ui-surface-hover);
 }
 
-.compare-role-config__role-segment-button[aria-pressed="true"] {
+.compare-role-config__role-segment-button[aria-pressed='true'] {
   border-color: var(--ui-border-strong);
   background: var(--ui-surface);
   box-shadow: var(--ui-shadow-control);

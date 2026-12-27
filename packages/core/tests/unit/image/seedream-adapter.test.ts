@@ -41,7 +41,7 @@ describe('SeedreamImageAdapter', () => {
       expect(Array.isArray(models)).toBe(true)
       expect(models.length).toBeGreaterThan(0)
 
-      const seedreamModel = models.find(m => m.id.includes('seedream') || m.id.includes('doubao'))
+      const seedreamModel = models.find((m) => m.id.includes('seedream') || m.id.includes('doubao'))
       expect(seedreamModel).toBeDefined()
       expect(seedreamModel).toMatchObject({
         id: expect.any(String),
@@ -50,19 +50,19 @@ describe('SeedreamImageAdapter', () => {
         capabilities: {
           text2image: true,
           image2image: expect.any(Boolean),
-          multiImage: expect.any(Boolean)
+          multiImage: expect.any(Boolean),
         },
-        parameterDefinitions: expect.any(Array)
+        parameterDefinitions: expect.any(Array),
       })
     })
 
     test('should expose current Seedream 5.5, 5.0 Pro, and 5.0 Flash model ids', () => {
-      const modelIds = adapter.getModels().map(model => model.id)
+      const modelIds = adapter.getModels().map((model) => model.id)
 
       expect(modelIds).toEqual([
         'doubao-seedream-5-5-261028',
         'doubao-seedream-5-0-pro-260628',
-        'doubao-seedream-5-0-flash-260915'
+        'doubao-seedream-5-0-flash-260915',
       ])
     })
 
@@ -80,10 +80,10 @@ describe('SeedreamImageAdapter', () => {
 
       expect(model.id).toBe('doubao-seedream-5-5-261028')
       expect(model.parameterDefinitions).toBeDefined()
-      const watermarkParam = model.parameterDefinitions?.find(p => p.name === 'watermark')
-      const sizeParam = model.parameterDefinitions?.find(p => p.name === 'size')
-      const outputFormatParam = model.parameterDefinitions?.find(p => p.name === 'output_format')
-      const backgroundParam = model.parameterDefinitions?.find(p => p.name === 'background')
+      const watermarkParam = model.parameterDefinitions?.find((p) => p.name === 'watermark')
+      const sizeParam = model.parameterDefinitions?.find((p) => p.name === 'size')
+      const outputFormatParam = model.parameterDefinitions?.find((p) => p.name === 'output_format')
+      const backgroundParam = model.parameterDefinitions?.find((p) => p.name === 'background')
 
       expect(watermarkParam).toBeDefined()
       expect(watermarkParam?.type).toBe('boolean')
@@ -114,12 +114,12 @@ describe('SeedreamImageAdapter', () => {
         enabled: true,
         connectionConfig: {
           apiKey: 'test-api-key',
-          baseURL: 'https://ark.cn-beijing.volces.com/api/v3'
+          baseURL: 'https://ark.cn-beijing.volces.com/api/v3',
         },
         paramOverrides: {
           size: '1024x1024',
-          watermark: false
-        }
+          watermark: false,
+        },
       }
 
       const request: ImageRequest = {
@@ -127,24 +127,24 @@ describe('SeedreamImageAdapter', () => {
         configId: config.id,
         count: 1,
         paramOverrides: {
-          outputMimeType: 'image/png'
-        }
+          outputMimeType: 'image/png',
+        },
       }
 
       const mockResponse = {
         code: 0,
         data: [
           {
-            url: 'https://example.com/seedream-generated-image.png'
-          }
+            url: 'https://example.com/seedream-generated-image.png',
+          },
         ],
         task_id: 'task-123456',
-        created_at: Date.now()
+        created_at: Date.now(),
       }
 
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve(mockResponse)
+        json: () => Promise.resolve(mockResponse),
       })
 
       const result = await adapter.generate(request, config)
@@ -152,7 +152,7 @@ describe('SeedreamImageAdapter', () => {
       expect(result).toBeDefined()
       expect(result.images).toHaveLength(1)
       expect(result.images[0]).toMatchObject({
-        url: expect.any(String)
+        url: expect.any(String),
       })
       expect(result.metadata).toBeDefined()
       expect(result.metadata?.configId).toBe(config.id)
@@ -167,24 +167,25 @@ describe('SeedreamImageAdapter', () => {
         modelId,
         enabled: true,
         connectionConfig: {
-          apiKey: 'test-api-key'
+          apiKey: 'test-api-key',
         },
-        paramOverrides: {}
+        paramOverrides: {},
       }
 
       const request: ImageRequest = {
         prompt: 'test prompt',
         configId: config.id,
-        count: 1
+        count: 1,
       }
 
       global.fetch = vi.fn().mockResolvedValue({
         ok: false,
         status: 400,
-        json: () => Promise.resolve({
-          code: 400,
-          message: 'Invalid request parameters'
-        })
+        json: () =>
+          Promise.resolve({
+            code: 400,
+            message: 'Invalid request parameters',
+          }),
       })
 
       await expect(adapter.generate(request, config)).rejects.toThrow()
@@ -200,17 +201,18 @@ describe('SeedreamImageAdapter', () => {
         connectionConfig: {
           // Missing apiKey
         },
-        paramOverrides: {}
+        paramOverrides: {},
       }
 
       const request: ImageRequest = {
         prompt: 'test prompt',
         configId: config.id,
-        count: 1
+        count: 1,
       }
 
-      await expect(adapter.generate(request, config))
-        .rejects.toMatchObject({ code: IMAGE_ERROR_CODES.API_KEY_REQUIRED })
+      await expect(adapter.generate(request, config)).rejects.toMatchObject({
+        code: IMAGE_ERROR_CODES.API_KEY_REQUIRED,
+      })
     })
 
     test('should handle Chinese prompts correctly', async () => {
@@ -221,27 +223,25 @@ describe('SeedreamImageAdapter', () => {
         modelId,
         enabled: true,
         connectionConfig: {
-          apiKey: 'test-api-key'
+          apiKey: 'test-api-key',
         },
-        paramOverrides: {}
+        paramOverrides: {},
       }
 
       const request: ImageRequest = {
         prompt: '古代中国山水画，水墨画风格，朦胧意境',
         configId: config.id,
-        count: 1
+        count: 1,
       }
 
       const mockResponse = {
         code: 0,
-        data: [
-          { url: 'https://example.com/chinese-landscape.png' }
-        ]
+        data: [{ url: 'https://example.com/chinese-landscape.png' }],
       }
 
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve(mockResponse)
+        json: () => Promise.resolve(mockResponse),
       })
 
       const result = await adapter.generate(request, config)
@@ -252,8 +252,8 @@ describe('SeedreamImageAdapter', () => {
       expect(fetch).toHaveBeenCalledWith(
         expect.any(String),
         expect.objectContaining({
-          body: expect.stringContaining('古代中国山水画')
-        })
+          body: expect.stringContaining('古代中国山水画'),
+        }),
       )
     })
 
@@ -266,9 +266,9 @@ describe('SeedreamImageAdapter', () => {
         enabled: true,
         connectionConfig: {
           apiKey: 'test-api-key',
-          baseURL: 'https://ark.cn-beijing.volces.com/api/v3'
+          baseURL: 'https://ark.cn-beijing.volces.com/api/v3',
         },
-        paramOverrides: {}
+        paramOverrides: {},
       }
 
       const request: ImageRequest = {
@@ -277,16 +277,17 @@ describe('SeedreamImageAdapter', () => {
         count: 1,
         inputImages: [
           { b64: 'AAAA', mimeType: 'image/png' },
-          { b64: 'BBBB', mimeType: 'image/jpeg' }
-        ]
+          { b64: 'BBBB', mimeType: 'image/jpeg' },
+        ],
       }
 
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve({
-          code: 0,
-          data: [{ url: 'https://example.com/multi-image.png' }]
-        })
+        json: () =>
+          Promise.resolve({
+            code: 0,
+            data: [{ url: 'https://example.com/multi-image.png' }],
+          }),
       })
 
       await adapter.generate(request, config)
@@ -294,8 +295,10 @@ describe('SeedreamImageAdapter', () => {
       expect(fetch).toHaveBeenCalledWith(
         expect.any(String),
         expect.objectContaining({
-          body: expect.stringContaining('"image":["data:image/png;base64,AAAA","data:image/jpeg;base64,BBBB"]')
-        })
+          body: expect.stringContaining(
+            '"image":["data:image/png;base64,AAAA","data:image/jpeg;base64,BBBB"]',
+          ),
+        }),
       )
     })
 
@@ -308,12 +311,12 @@ describe('SeedreamImageAdapter', () => {
         enabled: true,
         connectionConfig: {
           apiKey: 'test-api-key',
-          baseURL: 'https://ark.cn-beijing.volces.com/api/v3'
+          baseURL: 'https://ark.cn-beijing.volces.com/api/v3',
         },
         paramOverrides: {
           response_format: 'url',
-          size: '2K'
-        }
+          size: '2K',
+        },
       }
 
       const request: ImageRequest = {
@@ -321,16 +324,17 @@ describe('SeedreamImageAdapter', () => {
         configId: config.id,
         count: 1,
         paramOverrides: {
-          response_format: 'url'
-        }
+          response_format: 'url',
+        },
       }
 
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve({
-          code: 0,
-          data: [{ b64_json: 'aGVsbG8=' }]
-        })
+        json: () =>
+          Promise.resolve({
+            code: 0,
+            data: [{ b64_json: 'aGVsbG8=' }],
+          }),
       })
 
       await adapter.generate(request, config)
@@ -350,7 +354,7 @@ describe('SeedreamImageAdapter', () => {
         enabled: true,
         connectionConfig: {
           apiKey: 'test-api-key',
-          baseURL: 'https://ark.cn-beijing.volces.com/api/v3'
+          baseURL: 'https://ark.cn-beijing.volces.com/api/v3',
         },
         paramOverrides: {
           output_format: 'jpeg',
@@ -358,22 +362,23 @@ describe('SeedreamImageAdapter', () => {
           watermark: false,
           sequential_image_generation: 'disabled',
           tools: [],
-          outputMimeType: 'image/png'
-        }
+          outputMimeType: 'image/png',
+        },
       }
 
       const request: ImageRequest = {
         prompt: '生成一张极简海报',
         configId: config.id,
-        count: 1
+        count: 1,
       }
 
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve({
-          code: 0,
-          data: [{ b64_json: 'aGVsbG8=' }]
-        })
+        json: () =>
+          Promise.resolve({
+            code: 0,
+            data: [{ b64_json: 'aGVsbG8=' }],
+          }),
       })
 
       const result = await adapter.generate(request, config)
@@ -401,28 +406,32 @@ describe('SeedreamImageAdapter', () => {
         enabled: true,
         connectionConfig: {
           apiKey: 'test-api-key',
-          baseURL: 'https://ark.cn-beijing.volces.com/api/v3'
+          baseURL: 'https://ark.cn-beijing.volces.com/api/v3',
         },
         paramOverrides: {
           background: 'transparent',
           output_format: 'jpeg',
-          size: '2K'
-        }
+          size: '2K',
+        },
       }
 
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve({
-          code: 0,
-          data: [{ b64_json: 'aGVsbG8=' }]
-        })
+        json: () =>
+          Promise.resolve({
+            code: 0,
+            data: [{ b64_json: 'aGVsbG8=' }],
+          }),
       })
 
-      const result = await adapter.generate({
-        prompt: '透明背景白兔贴纸',
-        configId: config.id,
-        count: 1
-      }, config)
+      const result = await adapter.generate(
+        {
+          prompt: '透明背景白兔贴纸',
+          configId: config.id,
+          count: 1,
+        },
+        config,
+      )
 
       const [, init] = vi.mocked(fetch).mock.calls[0]!
       const body = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>
@@ -454,7 +463,7 @@ describe('SeedreamImageAdapter', () => {
   describe('Parameter Validation', () => {
     test('should expose documented 5.x size values for Seedream 5.5, 5.0 Pro, and 5.0 Flash', () => {
       for (const model of adapter.getModels()) {
-        const sizeParam = model.parameterDefinitions?.find(p => p.name === 'size')
+        const sizeParam = model.parameterDefinitions?.find((p) => p.name === 'size')
         expect(sizeParam?.defaultValue).toBe('2K')
         expect(sizeParam?.allowedValues).toEqual(['1K', '1.5K', '2K', '2048x2048'])
       }
@@ -462,8 +471,8 @@ describe('SeedreamImageAdapter', () => {
 
     test('should expose Seedream 5.0 Pro and Flash parameters without deprecated 4.x fields', () => {
       for (const id of ['doubao-seedream-5-0-pro-260628', 'doubao-seedream-5-0-flash-260915']) {
-        const model = adapter.getModels().find(item => item.id === id)
-        const parameterNames = model?.parameterDefinitions.map(p => p.name) || []
+        const model = adapter.getModels().find((item) => item.id === id)
+        const parameterNames = model?.parameterDefinitions.map((p) => p.name) || []
 
         expect(parameterNames).toEqual(['size', 'output_format', 'watermark'])
         expect(parameterNames).not.toContain('sequential_image_generation')
@@ -475,7 +484,7 @@ describe('SeedreamImageAdapter', () => {
     test('should validate watermark parameter', () => {
       const models = adapter.getModels()
       const model = models[0]
-      const watermarkParam = model.parameterDefinitions?.find(p => p.name === 'watermark')
+      const watermarkParam = model.parameterDefinitions?.find((p) => p.name === 'watermark')
 
       expect(watermarkParam?.type).toBe('boolean')
       expect(watermarkParam?.defaultValue).toBe(false)
@@ -487,9 +496,13 @@ describe('SeedreamImageAdapter', () => {
       expect(customModel.capabilities).toEqual({
         text2image: true,
         image2image: true,
-        multiImage: true
+        multiImage: true,
       })
-      expect(customModel.parameterDefinitions.map(p => p.name)).toEqual(['size', 'output_format', 'watermark'])
+      expect(customModel.parameterDefinitions.map((p) => p.name)).toEqual([
+        'size',
+        'output_format',
+        'watermark',
+      ])
     })
   })
 
@@ -508,18 +521,21 @@ describe('SeedreamImageAdapter', () => {
         enabled: true,
         connectionConfig: {
           apiKey: apiKey,
-          baseURL: process.env.VITE_SEEDREAM_BASE_URL || process.env.VITE_ARK_BASE_URL || 'https://ark.cn-beijing.volces.com/api/v3'
+          baseURL:
+            process.env.VITE_SEEDREAM_BASE_URL ||
+            process.env.VITE_ARK_BASE_URL ||
+            'https://ark.cn-beijing.volces.com/api/v3',
         },
         paramOverrides: {
           size: '2K',
-          watermark: false
-        }
+          watermark: false,
+        },
       }
 
       const request: ImageRequest = {
         prompt: '中国传统山水画，水墨画风格，远山如黛，云雾缭绕',
         configId: config.id,
-        count: 1
+        count: 1,
       }
 
       const result = await adapter.generate(request, config)

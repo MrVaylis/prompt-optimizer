@@ -28,15 +28,14 @@ export const TEXT_SELECTION_ERRORS = {
   crossesVariableBoundary: 'Selection cannot cross variable boundaries',
 } as const
 
-export type TextSelectionInvalidReason =
-  (typeof TEXT_SELECTION_ERRORS)[keyof typeof TEXT_SELECTION_ERRORS]
+export type TextSelectionInvalidReason = (typeof TEXT_SELECTION_ERRORS)[keyof typeof TEXT_SELECTION_ERRORS]
 
 export function useTextSelection(inputRef: Ref<HTMLInputElement | HTMLTextAreaElement | null>) {
   const selection = ref<TextSelection>({
     text: '',
     start: 0,
     end: 0,
-    isValid: false
+    isValid: false,
   })
 
   /**
@@ -50,7 +49,7 @@ export function useTextSelection(inputRef: Ref<HTMLInputElement | HTMLTextAreaEl
         start: 0,
         end: 0,
         isValid: false,
-        invalidReason: TEXT_SELECTION_ERRORS.inputNotReady
+        invalidReason: TEXT_SELECTION_ERRORS.inputNotReady,
       }
     }
 
@@ -66,7 +65,7 @@ export function useTextSelection(inputRef: Ref<HTMLInputElement | HTMLTextAreaEl
       start,
       end,
       isValid: validation.isValid,
-      invalidReason: validation.reason
+      invalidReason: validation.reason,
     }
 
     return selection.value
@@ -79,7 +78,7 @@ export function useTextSelection(inputRef: Ref<HTMLInputElement | HTMLTextAreaEl
     fullText: string,
     start: number,
     end: number,
-    selectedText: string
+    selectedText: string,
   ): { isValid: boolean; reason?: TextSelectionInvalidReason } => {
     // 检查是否有选中文本
     if (start === end || !selectedText.trim()) {
@@ -153,11 +152,7 @@ export function useTextSelection(inputRef: Ref<HTMLInputElement | HTMLTextAreaEl
   /**
    * 替换文本中的所有匹配项
    */
-  const replaceAllOccurrences = (
-    fullText: string,
-    searchText: string,
-    replaceWith: string
-  ): string => {
+  const replaceAllOccurrences = (fullText: string, searchText: string, replaceWith: string): string => {
     if (!searchText) return fullText
 
     const trimmedSearch = searchText.trim()
@@ -177,10 +172,7 @@ export function useTextSelection(inputRef: Ref<HTMLInputElement | HTMLTextAreaEl
 
       // 如果不在变量内部,则替换
       if (openBraces === closeBraces) {
-        result =
-          result.substring(0, index) +
-          replaceWith +
-          result.substring(index + trimmedSearch.length)
+        result = result.substring(0, index) + replaceWith + result.substring(index + trimmedSearch.length)
         position = index + replaceWith.length
       } else {
         position = index + 1
@@ -195,6 +187,6 @@ export function useTextSelection(inputRef: Ref<HTMLInputElement | HTMLTextAreaEl
     getSelection,
     validateSelection,
     countOccurrences,
-    replaceAllOccurrences
+    replaceAllOccurrences,
   }
 }

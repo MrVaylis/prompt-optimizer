@@ -118,7 +118,10 @@
                   <NText depth="3">{{ t('favorites.manager.importDialog.resultHintSkip') }}</NText>
                 </label>
                 <label class="favorite-import-panel__strategy-option">
-                  <NRadio value="overwrite">{{ t('favorites.manager.importDialog.overwriteDuplicate') }}</NRadio>
+                  <NRadio
+                    value="overwrite"
+                    >{{ t('favorites.manager.importDialog.overwriteDuplicate') }}</NRadio
+                  >
                   <NText depth="3">{{ t('favorites.manager.importDialog.resultHintOverwrite') }}</NText>
                 </label>
                 <label class="favorite-import-panel__strategy-option">
@@ -273,41 +276,48 @@ const buildErrorMessage = (summary: string, error: unknown) => {
 const buildPackageImportWarning = (result: FavoriteResourcePackageImportResult): string => {
   const warnings: string[] = []
   if (result.resources.missing.length > 0) {
-    warnings.push(t('favorites.manager.importDialog.resourcesMissing', {
-      count: result.resources.missing.length,
-    }))
+    warnings.push(
+      t('favorites.manager.importDialog.resourcesMissing', {
+        count: result.resources.missing.length,
+      }),
+    )
   }
   if (result.resources.corrupt.length > 0) {
-    warnings.push(t('favorites.manager.importDialog.resourcesCorrupt', {
-      count: result.resources.corrupt.length,
-    }))
+    warnings.push(
+      t('favorites.manager.importDialog.resourcesCorrupt', {
+        count: result.resources.corrupt.length,
+      }),
+    )
   }
   if (result.resources.errors.length > 0) {
-    warnings.push(t('favorites.manager.importDialog.resourcesFailed', {
-      count: result.resources.errors.length,
-    }))
+    warnings.push(
+      t('favorites.manager.importDialog.resourcesFailed', {
+        count: result.resources.errors.length,
+      }),
+    )
   }
   if (result.favorites.errors.length > 0) {
-    warnings.push(`${t('favorites.manager.importDialog.importPartialFailed')}:\n${result.favorites.errors.join('\n')}`)
+    warnings.push(
+      `${t('favorites.manager.importDialog.importPartialFailed')}:\n${result.favorites.errors.join('\n')}`,
+    )
   }
   return warnings.join('\n')
 }
 
-const importPackageBuffer = async (
-  buffer: ArrayBuffer | Uint8Array,
-  servicesValue: AppServices,
-) => {
+const importPackageBuffer = async (buffer: ArrayBuffer | Uint8Array, servicesValue: AppServices) => {
   const result = await importFavoriteResourcePackage(buffer, {
     favoriteManager: servicesValue.favoriteManager,
     imageStorageService: servicesValue.favoriteImageStorageService || servicesValue.imageStorageService,
     mergeStrategy: mergeStrategy.value,
   })
-  message.success(t('favorites.manager.importDialog.packageImportSuccess', {
-    imported: result.favorites.imported,
-    skipped: result.favorites.skipped,
-    restored: result.resources.restored,
-    resourceSkipped: result.resources.skipped,
-  }))
+  message.success(
+    t('favorites.manager.importDialog.packageImportSuccess', {
+      imported: result.favorites.imported,
+      skipped: result.favorites.skipped,
+      restored: result.resources.restored,
+      resourceSkipped: result.resources.skipped,
+    }),
+  )
 
   const warning = buildPackageImportWarning(result)
   if (warning) {
@@ -406,9 +416,16 @@ const handleImportConfirm = async () => {
       const result = await servicesValue.favoriteManager.importFavorites(payload, {
         mergeStrategy: mergeStrategy.value,
       })
-      message.success(t('favorites.manager.importDialog.importSuccess', { imported: result.imported, skipped: result.skipped }))
+      message.success(
+        t('favorites.manager.importDialog.importSuccess', {
+          imported: result.imported,
+          skipped: result.skipped,
+        }),
+      )
       if (result.errors.length > 0) {
-        message.warning(`${t('favorites.manager.importDialog.importPartialFailed')}:\n${result.errors.join('\n')}`)
+        message.warning(
+          `${t('favorites.manager.importDialog.importPartialFailed')}:\n${result.errors.join('\n')}`,
+        )
       }
       emit('imported')
       return
@@ -417,9 +434,16 @@ const handleImportConfirm = async () => {
     const result = await servicesValue.favoriteManager.importFavorites(rawJson.value.trim(), {
       mergeStrategy: mergeStrategy.value,
     })
-    message.success(t('favorites.manager.importDialog.importSuccess', { imported: result.imported, skipped: result.skipped }))
+    message.success(
+      t('favorites.manager.importDialog.importSuccess', {
+        imported: result.imported,
+        skipped: result.skipped,
+      }),
+    )
     if (result.errors.length > 0) {
-      message.warning(`${t('favorites.manager.importDialog.importPartialFailed')}:\n${result.errors.join('\n')}`)
+      message.warning(
+        `${t('favorites.manager.importDialog.importPartialFailed')}:\n${result.errors.join('\n')}`,
+      )
     }
     emit('imported')
   } catch (error) {

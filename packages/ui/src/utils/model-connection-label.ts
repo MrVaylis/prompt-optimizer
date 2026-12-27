@@ -1,7 +1,4 @@
-export function resolveTextConnectionFieldLabel(
-  fieldName: string,
-  t: (key: string) => string
-): string {
+export function resolveTextConnectionFieldLabel(fieldName: string, t: (key: string) => string): string {
   if (fieldName === 'apiKey') {
     return t('modelManager.apiKey')
   }

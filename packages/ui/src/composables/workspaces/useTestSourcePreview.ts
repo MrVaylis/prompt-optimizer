@@ -23,9 +23,9 @@ export function useTestSourcePreview(options: TestSourcePreviewOptions) {
   const show = ref(false)
   const selectedId = ref<TestVariantId>('a')
   const snapshot = shallowRef<TestSourcePreview>({ content: '', editable: false, view: 'original' })
-  const source = computed(() => options.mode === 'live'
-    ? options.readSource(selectedId.value)
-    : snapshot.value)
+  const source = computed(() =>
+    options.mode === 'live' ? options.readSource(selectedId.value) : snapshot.value,
+  )
 
   const preview = (id: TestVariantId) => {
     selectedId.value = id
@@ -39,7 +39,11 @@ export function useTestSourcePreview(options: TestSourcePreviewOptions) {
   }
 
   return {
-    show, selectedId, preview, edit, read: options.readSource,
+    show,
+    selectedId,
+    preview,
+    edit,
+    read: options.readSource,
     content: computed(() => source.value.content),
     editable: computed(() => source.value.editable),
     title: computed(() => source.value.title ?? ''),

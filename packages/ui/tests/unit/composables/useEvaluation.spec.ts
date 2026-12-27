@@ -3,7 +3,10 @@ import { ref } from 'vue'
 import { flushPromises } from '@vue/test-utils'
 
 import { evaluationTargetFingerprint, useEvaluation } from '../../../src/composables/prompt/useEvaluation'
-import { resetFunctionModelManagerSingleton, useFunctionModelManager } from '../../../src/composables/model/useFunctionModelManager'
+import {
+  resetFunctionModelManagerSingleton,
+  useFunctionModelManager,
+} from '../../../src/composables/model/useFunctionModelManager'
 import { FUNCTION_MODEL_KEYS } from '@prompt-optimizer/core'
 import type { AppServices } from '../../../src/types/services'
 
@@ -17,20 +20,32 @@ vi.mock('../../../src/composables/ui/useToast', () => ({
   useToast: () => toast,
 }))
 
-const createServices = (evaluateStream: ReturnType<typeof vi.fn>, savedEvaluationModel = '') => ref({
-  evaluationService: { evaluateStream },
-  modelManager: {
-    getAllModels: vi.fn().mockResolvedValue([
-      'first-enabled-model', 'explicit-evaluation', 'global-optimizer', 'test-model',
-      'optimizer-a', 'optimizer-b', 'eval-model', 'fallback-eval-model',
-    ].map(id => ({ id, enabled: true }))),
-  },
-  preferenceService: {
-    get: vi.fn(async (key, defaultValue) =>
-      key === FUNCTION_MODEL_KEYS.EVALUATION_MODEL ? savedEvaluationModel : defaultValue),
-    set: vi.fn().mockResolvedValue(undefined),
-  },
-} as unknown as AppServices)
+const createServices = (evaluateStream: ReturnType<typeof vi.fn>, savedEvaluationModel = '') =>
+  ref({
+    evaluationService: { evaluateStream },
+    modelManager: {
+      getAllModels: vi
+        .fn()
+        .mockResolvedValue(
+          [
+            'first-enabled-model',
+            'explicit-evaluation',
+            'global-optimizer',
+            'test-model',
+            'optimizer-a',
+            'optimizer-b',
+            'eval-model',
+            'fallback-eval-model',
+          ].map((id) => ({ id, enabled: true })),
+        ),
+    },
+    preferenceService: {
+      get: vi.fn(async (key, defaultValue) =>
+        key === FUNCTION_MODEL_KEYS.EVALUATION_MODEL ? savedEvaluationModel : defaultValue,
+      ),
+      set: vi.fn().mockResolvedValue(undefined),
+    },
+  } as unknown as AppServices)
 
 vi.mock('vue-i18n', async (importOriginal) => {
   const actual = await importOriginal<typeof import('vue-i18n')>()
@@ -57,7 +72,9 @@ describe('useEvaluation model selection', () => {
   it('passes the current interface locale independently of prompt/template language', async () => {
     const evaluateStream = vi.fn(async (_request, handlers) => handlers.onComplete({ summary: 'done' }))
     const evaluation = useEvaluation(createServices(evaluateStream), {
-      functionMode: ref('basic'), subMode: ref('user'), language: ref('en'),
+      functionMode: ref('basic'),
+      subMode: ref('user'),
+      language: ref('en'),
     })
     selectedLocale.value = 'ru-RU'
     await evaluation.evaluatePromptOnly({ target: { workspacePrompt: 'An English prompt' } })
@@ -73,17 +90,30 @@ describe('useEvaluation model selection', () => {
 
   it('binds auto-analysis to its exact completed target and ignores a replaced callback', async () => {
     const pending: { handlers: any; finish: () => void }[] = []
-    const evaluateStream = vi.fn((_request, handlers) => new Promise<void>(resolve => {
-      pending.push({ handlers, finish: resolve })
-    }))
+    const evaluateStream = vi.fn(
+      (_request, handlers) =>
+        new Promise<void>((resolve) => {
+          pending.push({ handlers, finish: resolve })
+        }),
+    )
     const evaluation = useEvaluation(createServices(evaluateStream), {
-      functionMode: ref('basic'), subMode: ref('user'),
+      functionMode: ref('basic'),
+      subMode: ref('user'),
     })
-    const stale = vi.fn(), accepted = vi.fn()
-    const old = evaluation.evaluatePromptOnly({ target: { workspacePrompt: 'old' }, openPanel: false, onResult: stale })
+    const stale = vi.fn(),
+      accepted = vi.fn()
+    const old = evaluation.evaluatePromptOnly({
+      target: { workspacePrompt: 'old' },
+      openPanel: false,
+      onResult: stale,
+    })
     await flushPromises()
     evaluation.clearResult('prompt-only')
-    const next = evaluation.evaluatePromptOnly({ target: { workspacePrompt: 'new\n' }, openPanel: false, onResult: accepted })
+    const next = evaluation.evaluatePromptOnly({
+      target: { workspacePrompt: 'new\n' },
+      openPanel: false,
+      onResult: accepted,
+    })
     await flushPromises()
     pending[0].handlers.onComplete({ summary: 'stale' })
     pending[0].finish()
@@ -100,47 +130,67 @@ describe('useEvaluation model selection', () => {
     expect(evaluation.state['prompt-only'].targetFingerprint).toBeUndefined()
   })
 
-  it.each(['complete', 'error', 'reject'])('ignores stale %s callbacks after clearing and restarting evaluation', async (outcome) => {
-    const pending: { handlers: any; resolve: () => void; reject: (error: Error) => void }[] = []
-    const evaluateStream = vi.fn((_request, handlers) => new Promise<void>((resolve, reject) => {
-      pending.push({ handlers, resolve, reject })
-    }))
-    const evaluation = useEvaluation(createServices(evaluateStream), {
-      evaluationModelKey: ref('eval-model'), functionMode: ref('basic'), subMode: ref('system'),
-    })
-    const first = evaluation.evaluatePromptOnly({ target: { workspacePrompt: 'old prompt' } })
-    await flushPromises()
-    evaluation.clearResult('prompt-only')
-    const second = evaluation.evaluatePromptOnly({ target: { workspacePrompt: 'new prompt' } })
-    await flushPromises()
-    pending[0].handlers.onToken('old text')
-    if (outcome === 'complete') pending[0].handlers.onComplete({ summary: 'old result' })
-    if (outcome === 'error') pending[0].handlers.onError(new Error('old failure'))
-    if (outcome === 'reject') pending[0].reject(new Error('old rejection'))
-    else pending[0].resolve()
-    await first
-    expect(evaluation.state['prompt-only'].isEvaluating).toBe(true)
-    expect(evaluation.state['prompt-only'].streamContent).toBe('')
-    expect(toast.error).not.toHaveBeenCalled()
-    pending[1].handlers.onToken('new text')
-    pending[1].handlers.onComplete({ summary: 'new result' })
-    pending[1].resolve()
-    await second
-    expect(evaluation.state['prompt-only'].result?.summary).toBe('new result')
-    expect(evaluation.state['prompt-only'].streamContent).toBe('new text')
-  })
+  it.each(['complete', 'error', 'reject'])(
+    'ignores stale %s callbacks after clearing and restarting evaluation',
+    async (outcome) => {
+      const pending: { handlers: any; resolve: () => void; reject: (error: Error) => void }[] = []
+      const evaluateStream = vi.fn(
+        (_request, handlers) =>
+          new Promise<void>((resolve, reject) => {
+            pending.push({ handlers, resolve, reject })
+          }),
+      )
+      const evaluation = useEvaluation(createServices(evaluateStream), {
+        evaluationModelKey: ref('eval-model'),
+        functionMode: ref('basic'),
+        subMode: ref('system'),
+      })
+      const first = evaluation.evaluatePromptOnly({ target: { workspacePrompt: 'old prompt' } })
+      await flushPromises()
+      evaluation.clearResult('prompt-only')
+      const second = evaluation.evaluatePromptOnly({ target: { workspacePrompt: 'new prompt' } })
+      await flushPromises()
+      pending[0].handlers.onToken('old text')
+      if (outcome === 'complete') pending[0].handlers.onComplete({ summary: 'old result' })
+      if (outcome === 'error') pending[0].handlers.onError(new Error('old failure'))
+      if (outcome === 'reject') pending[0].reject(new Error('old rejection'))
+      else pending[0].resolve()
+      await first
+      expect(evaluation.state['prompt-only'].isEvaluating).toBe(true)
+      expect(evaluation.state['prompt-only'].streamContent).toBe('')
+      expect(toast.error).not.toHaveBeenCalled()
+      pending[1].handlers.onToken('new text')
+      pending[1].handlers.onComplete({ summary: 'new result' })
+      pending[1].resolve()
+      await second
+      expect(evaluation.state['prompt-only'].result?.summary).toBe('new result')
+      expect(evaluation.state['prompt-only'].streamContent).toBe('new text')
+    },
+  )
 
   it('preserves the open prompt drawer when invalidating its contents and ignores a callback after direct interruption', async () => {
     let finish!: () => void, callbacks: any
-    const response = vi.fn((_request, handlers) => new Promise<void>(resolve => { callbacks = handlers; finish = resolve }))
-    const e = useEvaluation(createServices(response), { evaluationModelKey: ref('eval-model'), functionMode: ref('basic'), subMode: ref('user') })
+    const response = vi.fn(
+      (_request, handlers) =>
+        new Promise<void>((resolve) => {
+          callbacks = handlers
+          finish = resolve
+        }),
+    )
+    const e = useEvaluation(createServices(response), {
+      evaluationModelKey: ref('eval-model'),
+      functionMode: ref('basic'),
+      subMode: ref('user'),
+    })
     const request = e.evaluatePromptOnly({ target: { workspacePrompt: 'one' } })
     await flushPromises()
     expect(e.isPanelVisible.value).toBe(true)
     e.clearResult('prompt-only', undefined, true)
     expect(e.isPanelVisible.value).toBe(true)
     expect(e.state.activeDetail?.type).toBe('prompt-only')
-    callbacks.onComplete({ summary: 'stale' }); finish(); await request
+    callbacks.onComplete({ summary: 'stale' })
+    finish()
+    await request
     expect(e.state['prompt-only'].result).toBeNull()
 
     const next = e.evaluatePromptOnly({ target: { workspacePrompt: 'two' } })
@@ -148,7 +198,9 @@ describe('useEvaluation model selection', () => {
     const { getOutputDocument } = await import('../../../src/utils/output-document')
     getOutputDocument(e.state['prompt-only'].outputRecord)?.interrupt()
     expect(e.state['prompt-only'].isEvaluating).toBe(false)
-    callbacks.onComplete({ summary: 'obsolete' }); finish(); await next
+    callbacks.onComplete({ summary: 'obsolete' })
+    finish()
+    await next
     expect(e.state['prompt-only'].result).toBeNull()
   })
 
@@ -156,8 +208,12 @@ describe('useEvaluation model selection', () => {
     let resolveModel!: (key: string) => void
     const evaluateStream = vi.fn()
     const evaluation = useEvaluation(createServices(evaluateStream), {
-      functionMode: ref('basic'), subMode: ref('system'),
-      resolveEvaluationModelKey: () => new Promise<string>(resolve => { resolveModel = resolve }),
+      functionMode: ref('basic'),
+      subMode: ref('system'),
+      resolveEvaluationModelKey: () =>
+        new Promise<string>((resolve) => {
+          resolveModel = resolve
+        }),
     })
     const request = evaluation.evaluatePromptOnly({ target: { workspacePrompt: 'prompt' } })
     evaluation.clearResult('prompt-only')
@@ -168,7 +224,9 @@ describe('useEvaluation model selection', () => {
 
   it('can resolve evaluation models per evaluation type', async () => {
     const evaluateStream = vi.fn(async (_request, handlers) => {
-      handlers.onToken('{"score":{"overall":92,"dimensions":[{"key":"overall","label":"Overall","score":92}]},"summary":"done","improvements":[],"patchPlan":[]}')
+      handlers.onToken(
+        '{"score":{"overall":92,"dimensions":[{"key":"overall","label":"Overall","score":92}]},"summary":"done","improvements":[],"patchPlan":[]}',
+      )
       handlers.onComplete({
         type: 'result',
         score: {
@@ -188,9 +246,7 @@ describe('useEvaluation model selection', () => {
       functionMode: ref('image'),
       subMode: ref('text2image'),
       resolveEvaluationModelKey: async (type) =>
-        type === 'result' || type === 'compare'
-          ? 'image-recognition-model'
-          : 'text-evaluation-model',
+        type === 'result' || type === 'compare' ? 'image-recognition-model' : 'text-evaluation-model',
     })
 
     await evaluation.evaluatePromptOnly({
@@ -353,8 +409,11 @@ describe('useEvaluation model selection', () => {
       await evaluation.evaluatePromptOnly({ target: { workspacePrompt: 'Analyze this prompt' } })
     }
 
-    expect(evaluateStream.mock.calls.map(([request]) => request.evaluationModelKey))
-      .toEqual(['optimizer-a', 'optimizer-b', 'test-model'])
+    expect(evaluateStream.mock.calls.map(([request]) => request.evaluationModelKey)).toEqual([
+      'optimizer-a',
+      'optimizer-b',
+      'test-model',
+    ])
   })
 
   it('shows initialization errors and allows the next prompt analysis to retry', async () => {
@@ -364,11 +423,17 @@ describe('useEvaluation model selection', () => {
     const services = createServices(evaluateStream)
     const manager = useFunctionModelManager(services, ref('global-optimizer'))
     await manager.initialize()
-    vi.mocked(services.value.modelManager.getAllModels).mockRejectedValueOnce(new Error('temporary model read failure'))
+    vi.mocked(services.value.modelManager.getAllModels).mockRejectedValueOnce(
+      new Error('temporary model read failure'),
+    )
     const evaluation = useEvaluation(services, {
-      evaluationModelKey: ref('test-model'), functionMode: ref('basic'), subMode: ref('system'),
+      evaluationModelKey: ref('test-model'),
+      functionMode: ref('basic'),
+      subMode: ref('system'),
     })
-    await expect(evaluation.evaluatePromptOnly({ target: { workspacePrompt: 'prompt' } })).resolves.toBeUndefined()
+    await expect(
+      evaluation.evaluatePromptOnly({ target: { workspacePrompt: 'prompt' } }),
+    ).resolves.toBeUndefined()
     expect(evaluateStream).not.toHaveBeenCalled()
     expect(toast.error).toHaveBeenCalledTimes(1)
     expect(evaluation.state['prompt-only'].isEvaluating).toBe(false)

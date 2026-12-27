@@ -16,11 +16,16 @@ const select = async (page: Page, testId: string, label: string | RegExp) => {
 test.describe('video model labels', () => {
   test.use({ locale: 'zh-CN' })
 
-  test('distinguishes saved connection names, localized provider labels and model names', async ({ page }) => {
+  test('distinguishes saved connection names, localized provider labels and model names', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.route('**/config.js', route => route.fulfill({
-      contentType: 'application/javascript', body: 'window.runtime_config={SEEDANCE_API_KEY:"fixture-ark"};',
-    }))
+    await page.route('**/config.js', (route) =>
+      route.fulfill({
+        contentType: 'application/javascript',
+        body: 'window.runtime_config={SEEDANCE_API_KEY:"fixture-ark"};',
+      }),
+    )
     await page.goto('/#/video/create')
     const arkLabel = 'Volcengine Ark (Китай)'
     const defaultConnection = 'Volcengine Ark'
@@ -34,7 +39,11 @@ test.describe('video model labels', () => {
     await defaultGroup.getByRole('button', { name: 'Seedance 2.5', exact: true }).click()
     await expect(pickerB).toHaveAttribute('title', `Seedance 2.5 · ${defaultConnection}`)
 
-    await page.getByRole('button', { name: /^(Model Connections|模型连接|模型連線|Подключения к моделям|Подключения моделей)$/i }).click()
+    await page
+      .getByRole('button', {
+        name: /^(Model Connections|模型连接|模型連線|Подключения к моделям|Подключения моделей)$/i,
+      })
+      .click()
     await page.getByTestId('add-video-model').click()
     const name = page.getByTestId('video-config-name').locator('input')
     await expect(name).toHaveValue(arkLabel)
@@ -75,20 +84,28 @@ test.describe('video model labels', () => {
   })
 })
 
-test('mixes providers, splits and merges parameters, and preserves input modes and model selections', async ({ page }) => {
+test('mixes providers, splits and merges parameters, and preserves input modes and model selections', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
-  await page.route('**/config.js', route => route.fulfill({
-    contentType: 'application/javascript', body: 'window.runtime_config={SEEDANCE_API_KEY:"fixture-ark"};',
-  }))
-  await page.route(/\/(?:contents\/generations\/tasks|video_generation|files\/(?:list|retrieve))(?:[/?]|$)/, route => route.abort())
+  await page.route('**/config.js', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: 'window.runtime_config={SEEDANCE_API_KEY:"fixture-ark"};',
+    }),
+  )
+  await page.route(
+    /\/(?:contents\/generations\/tasks|video_generation|files\/(?:list|retrieve))(?:[/?]|$)/,
+    (route) => route.abort(),
+  )
   const requests: { method: string; url: string; body?: Record<string, unknown> }[] = []
-  await page.route(ark + '/**', route => {
+  await page.route(ark + '/**', (route) => {
     const request = route.request()
     requests.push({ method: request.method(), url: request.url(), body: request.postDataJSON() })
     if (request.method() === 'POST') return route.fulfill({ json: { id: 'ark-test' } })
     return route.fulfill({ json: { id: 'ark-test', status: 'failed' } })
   })
-  await page.route(minimax + '/**', route => {
+  await page.route(minimax + '/**', (route) => {
     const request = route.request()
     requests.push({ method: request.method(), url: request.url(), body: request.postDataJSON() })
     if (request.url().endsWith('/v1/files/list')) {
@@ -96,18 +113,37 @@ test('mixes providers, splits and merges parameters, and preserves input modes a
       return route.fulfill({ json: { base_resp: { status_code: 0 }, files: [] } })
     }
     if (request.method() === 'POST') return route.fulfill({ json: { task: { id: 'mini-test' } } })
-    return route.fulfill({ json: { task: { id: 'mini-test', status: 'succeeded', content: { url: 'https://video-test.invalid/h3.mp4' } } } })
+    return route.fulfill({
+      json: {
+        task: { id: 'mini-test', status: 'succeeded', content: { url: 'https://video-test.invalid/h3.mp4' } },
+      },
+    })
   })
-  await page.route('https://video-test.invalid/h3.mp4', route => route.fulfill({ status: 200, contentType: 'video/mp4', body: Buffer.alloc(0) }))
+  await page.route('https://video-test.invalid/h3.mp4', (route) =>
+    route.fulfill({ status: 200, contentType: 'video/mp4', body: Buffer.alloc(0) }),
+  )
   await page.goto('/#/video/create')
-  const manage = page.getByRole('button', { name: /^(Model Connections|模型连接|模型連線|Подключения к моделям|Подключения моделей)$/i })
+  const manage = page.getByRole('button', {
+    name: /^(Model Connections|模型连接|模型連線|Подключения к моделям|Подключения моделей)$/i,
+  })
   const manager = page.getByTestId('video-model-manager')
   await manage.click()
   const add = async (name: string, intl: boolean, model?: RegExp) => {
     await page.getByTestId('add-video-model').click()
-    await select(page, 'video-config-provider', intl ? /MiniMax.*(?:International|国际站|國際站|международный)/i : /MiniMax.*(?:China|中国站|中國站|Китай)/i)
-    await expect(page.getByTestId('video-config-url').locator('input')).toHaveValue(intl ? minimax : 'https://api.minimax.cn')
-    await expect(page.getByTestId('video-config-key-link')).toHaveAttribute('href', intl ? /^https:\/\/platform\.minimax\.io\// : /^https:\/\/platform\.minimax\.cn\//)
+    await select(
+      page,
+      'video-config-provider',
+      intl
+        ? /MiniMax.*(?:International|国际站|國際站|международный)/i
+        : /MiniMax.*(?:China|中国站|中國站|Китай)/i,
+    )
+    await expect(page.getByTestId('video-config-url').locator('input')).toHaveValue(
+      intl ? minimax : 'https://api.minimax.cn',
+    )
+    await expect(page.getByTestId('video-config-key-link')).toHaveAttribute(
+      'href',
+      intl ? /^https:\/\/platform\.minimax\.io\// : /^https:\/\/platform\.minimax\.cn\//,
+    )
     await expect(page.getByTestId('video-config-model')).toContainText('MiniMax H3 Lite')
     if (model) {
       await page.getByTestId('video-config-model').click()
@@ -124,7 +160,9 @@ test('mixes providers, splits and merges parameters, and preserves input modes a
   }
   const h3 = await add('INTL H3', true, /^MiniMax H3 ·/)
   await h3.getByRole('button', { name: /Test Connection|测试连接|測試連線|Проверить подключение/i }).click()
-  await expect.poll(() => requests.map(({ method, url }) => [method, url])).toEqual([['GET', minimax + '/v1/files/list']])
+  await expect
+    .poll(() => requests.map(({ method, url }) => [method, url]))
+    .toEqual([['GET', minimax + '/v1/files/list']])
   await add('CN Lite', false)
   await page.keyboard.press('Escape')
   await expect(manager).toBeHidden()
@@ -132,7 +170,10 @@ test('mixes providers, splits and merges parameters, and preserves input modes a
   const picker = page.getByTestId('video-model-b')
   const chooseB = async (account: string, name: string) => {
     await picker.click()
-    await page.getByRole('region', { name: new RegExp(account) }).getByRole('button', { name, exact: true }).click()
+    await page
+      .getByRole('region', { name: new RegExp(account) })
+      .getByRole('button', { name, exact: true })
+      .click()
   }
   await chooseB('INTL H3', 'MiniMax H3')
   const duration = page.getByTestId('video-param-shared-duration')
@@ -201,16 +242,20 @@ test('mixes providers, splits and merges parameters, and preserves input modes a
   await page.getByTestId('video-run-all').first().click()
   const dialog = page.getByRole('alertdialog').or(page.getByRole('dialog')).last()
   await expect(dialog).toContainText(/¥\d+(?:[.,]\d+)? \+ \$\d+(?:[.,]\d+)?/)
-  await dialog.getByRole('button', { name: /Confirm and generate|确认并生成|確認並產生|Подтвердить и сгенерировать/i }).click()
-  await expect.poll(() => requests.filter(request => request.method === 'POST').length).toBe(2)
-  const [arkTask, h3Task] = requests.filter(request => request.method === 'POST')
+  await dialog
+    .getByRole('button', { name: /Confirm and generate|确认并生成|確認並產生|Подтвердить и сгенерировать/i })
+    .click()
+  await expect.poll(() => requests.filter((request) => request.method === 'POST').length).toBe(2)
+  const [arkTask, h3Task] = requests.filter((request) => request.method === 'POST')
   expect(arkTask.url).toContain('/contents/generations/tasks')
   expect(arkTask.body?.duration).toBe(9)
   expect(h3Task.url).toBe(minimax + '/v2/video_generation')
   expect(h3Task.body).toMatchObject({ model: 'MiniMax-H3-Lite', resolution: '480P', duration: 9 })
   expect(arkTask.body?.content).toEqual([{ type: 'text', text: 'Original sailboat' }])
   expect(h3Task.body?.content).toEqual([{ type: 'text', text: 'A narrow sailboat turns.' }])
-  await expect(page.getByTestId('video-status-a')).toContainText(/Failed|失败|失敗|Не удалось/i, { timeout: 10000 })
+  await expect(page.getByTestId('video-status-a')).toContainText(/Failed|失败|失敗|Не удалось/i, {
+    timeout: 10000,
+  })
   await expect(page.getByTestId('video-usage-a')).toHaveCount(0)
   const usage = page.getByTestId('video-usage-b')
   await expect(usage).toContainText('$', { timeout: 10000 })

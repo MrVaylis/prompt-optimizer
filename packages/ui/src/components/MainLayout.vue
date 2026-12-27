@@ -1,63 +1,78 @@
 <template>
   <ToastUI>
-    <NLayout ref="layoutRoot" class="compact-viewport-frame" :style="{ height: isCompact ? '100dvh' : '100vh', maxHeight: isCompact ? '100dvh' : '100vh' }" style="position: fixed; inset: 0; width: 100vw;
+    <NLayout
+      ref="layoutRoot"
+      class="compact-viewport-frame"
+      :style="{ height: isCompact ? '100dvh' : '100vh', maxHeight: isCompact ? '100dvh' : '100vh' }"
+      style="position: fixed; inset: 0; width: 100vw;
     overflow: hidden; display: flex; min-height: 0;"
-    content-style="height: 100%; max-height: 100%; min-height: 0; overflow: hidden;"
+      content-style="height: 100%; max-height: 100%; min-height: 0; overflow: hidden;"
     >
-
-      <NFlex vertical class="compact-viewport-frame" :style="{ height: isCompact ? '100dvh' : '100vh', maxHeight: isCompact ? '100dvh' : '100vh' }" style="position: fixed; inset: 0; width: 100vw; min-height: 0;">
-      <NLayoutHeader v-show="isCompact" class="compact-header"><slot name="mobile-nav" /></NLayoutHeader>
-      <NLayoutHeader v-show="!isCompact" class="theme-header nav-header-enhanced">
-        <NFlex justify="space-between" align="center" class="w-full nav-content" :lang="locale" :wrap="false" :size="8">
-          <NFlex align="center" :size="0" :wrap="false" class="nav-primary">
-            <NButton
-              text
-              class="brand-link"
-              :aria-label="t('common.appName')"
-              :title="t('common.appName')"
-              @click="openBrandWebsite"
-            >
-              <NFlex align="center" :size="8" :wrap="false">
-                <AppPreviewImage
-                  :src="logoSrc"
-                  alt=""
-                  :width="logoSize"
-                  :height="logoSize"
-                  object-fit="cover"
-                  class="logo-image"
-                  :show-toolbar="false"
-                  :preview-disabled="true"
-                  :fallback-src="fallbackLogoSrc"
-                />
-                <NText class="theme-title" tag="h2">
-                  <slot name="title">{{ t('common.appName') }}</slot>
-                </NText>
-              </NFlex>
-            </NButton>
-
-            <div class="core-navigation">
-              <slot name="core-nav"></slot>
-            </div>
-          </NFlex>
-
-          <NFlex align="center" :size="8" :wrap="false" justify="end" class="nav-actions" :lang="locale">
-            <slot name="actions"></slot>
-          </NFlex>
-        </NFlex>
-      </NLayoutHeader>
-
-      <NLayoutContent has-sider
-        style="flex: 1; min-height: 0; overflow: hidden;"
-        :content-style="isCompact ? 'height: 100%; min-height: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden;' : 'height: 100%; max-height: 100%; min-height: 0; box-sizing: border-box; padding: 16px clamp(16px, 2vw, 32px) 20px; display: flex; flex-direction: column; align-items: stretch; overflow: hidden;'"
+      <NFlex
+        vertical
+        class="compact-viewport-frame"
+        :style="{ height: isCompact ? '100dvh' : '100vh', maxHeight: isCompact ? '100dvh' : '100vh' }"
+        style="position: fixed; inset: 0; width: 100vw; min-height: 0;"
       >
-        <div ref="contentRoot" class="main-content-wrapper">
-          <slot name="main"></slot>
-        </div>
-      </NLayoutContent>
+        <NLayoutHeader v-show="isCompact" class="compact-header"><slot name="mobile-nav" /></NLayoutHeader>
+        <NLayoutHeader v-show="!isCompact" class="theme-header nav-header-enhanced">
+          <NFlex
+            justify="space-between"
+            align="center"
+            class="w-full nav-content"
+            :lang="locale"
+            :wrap="false"
+            :size="8"
+          >
+            <NFlex align="center" :size="0" :wrap="false" class="nav-primary">
+              <NButton
+                text
+                class="brand-link"
+                :aria-label="t('common.appName')"
+                :title="t('common.appName')"
+                @click="openBrandWebsite"
+              >
+                <NFlex align="center" :size="8" :wrap="false">
+                  <AppPreviewImage
+                    :src="logoSrc"
+                    alt=""
+                    :width="logoSize"
+                    :height="logoSize"
+                    object-fit="cover"
+                    class="logo-image"
+                    :show-toolbar="false"
+                    :preview-disabled="true"
+                    :fallback-src="fallbackLogoSrc"
+                  />
+                  <NText class="theme-title" tag="h2">
+                    <slot name="title">{{ t('common.appName') }}</slot>
+                  </NText>
+                </NFlex>
+              </NButton>
+
+              <div class="core-navigation">
+                <slot name="core-nav"></slot>
+              </div>
+            </NFlex>
+
+            <NFlex align="center" :size="8" :wrap="false" justify="end" class="nav-actions" :lang="locale">
+              <slot name="actions"></slot>
+            </NFlex>
+          </NFlex>
+        </NLayoutHeader>
+
+        <NLayoutContent
+          has-sider
+          style="flex: 1; min-height: 0; overflow: hidden;"
+          :content-style="isCompact ? 'height: 100%; min-height: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden;' : 'height: 100%; max-height: 100%; min-height: 0; box-sizing: border-box; padding: 16px clamp(16px, 2vw, 32px) 20px; display: flex; flex-direction: column; align-items: stretch; overflow: hidden;'"
+        >
+          <div ref="contentRoot" class="main-content-wrapper">
+            <slot name="main"></slot>
+          </div>
+        </NLayoutContent>
       </NFlex>
 
       <slot name="modals"></slot>
-
     </NLayout>
   </ToastUI>
 </template>
@@ -322,85 +337,97 @@ const openBrandWebsite = async () => {
 }
 
 /* Desktop Electron integrated titlebar (titleBarStyle: 'hidden' + titleBarOverlay / traffic lights) */
-html[data-desktop-titlebar="integrated"] .theme-header.nav-header-enhanced {
+html[data-desktop-titlebar='integrated'] .theme-header.nav-header-enhanced {
   box-sizing: border-box;
   -webkit-app-region: drag;
   user-select: none;
 }
 
-html[data-desktop-titlebar="integrated"] .theme-header.nav-header-enhanced :where(
-  .brand-link,
-  .core-navigation,
-  .nav-actions > *,
-  button,
-  a,
-  input,
-  select,
-  textarea,
-  [role="button"],
-  [role="tab"],
-  [role="menuitem"],
-  .n-button,
-  .n-badge
-) {
+html[data-desktop-titlebar='integrated']
+  .theme-header.nav-header-enhanced
+  :where(
+    .brand-link,
+    .core-navigation,
+    .nav-actions > *,
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    [role='button'],
+    [role='tab'],
+    [role='menuitem'],
+    .n-button,
+    .n-badge
+  ) {
   -webkit-app-region: no-drag;
 }
 
-html[data-desktop-titlebar="integrated"]:not([data-desktop-platform="darwin"]):not([data-desktop-fullscreen="true"]) .theme-header.nav-header-enhanced {
-  padding-right: max(148px, calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 138px)) + 10px));
+html[data-desktop-titlebar='integrated']:not([data-desktop-platform='darwin']):not(
+    [data-desktop-fullscreen='true']
+  )
+  .theme-header.nav-header-enhanced {
+  padding-right: max(
+    148px,
+    calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 138px)) + 10px)
+  );
 }
 
-html[data-desktop-titlebar="integrated"][data-desktop-platform="darwin"]:not([data-desktop-fullscreen="true"]) .theme-header.nav-header-enhanced {
+html[data-desktop-titlebar='integrated'][data-desktop-platform='darwin']:not([data-desktop-fullscreen='true'])
+  .theme-header.nav-header-enhanced {
   padding-left: max(84px, env(titlebar-area-x, 84px));
 }
 
 @media (max-width: 1420px) {
-  html[data-desktop-titlebar="integrated"] .nav-content:lang(en) .theme-title {
+  html[data-desktop-titlebar='integrated'] .nav-content:lang(en) .theme-title {
     display: none;
   }
 }
 
 @media (max-width: 1220px) {
-  html[data-desktop-titlebar="integrated"] .theme-header.nav-header-enhanced {
+  html[data-desktop-titlebar='integrated'] .theme-header.nav-header-enhanced {
     padding-top: var(--ui-space-2);
     padding-bottom: var(--ui-space-2);
     padding-left: var(--ui-space-3);
   }
 
-  html[data-desktop-titlebar="integrated"][data-desktop-platform="darwin"]:not([data-desktop-fullscreen="true"]) .theme-header.nav-header-enhanced {
+  html[data-desktop-titlebar='integrated'][data-desktop-platform='darwin']:not(
+      [data-desktop-fullscreen='true']
+    )
+    .theme-header.nav-header-enhanced {
     padding-left: max(84px, env(titlebar-area-x, 84px));
   }
 
-  html[data-desktop-titlebar="integrated"] .core-navigation {
+  html[data-desktop-titlebar='integrated'] .core-navigation {
     margin-left: var(--ui-space-2);
     padding-left: var(--ui-space-2);
   }
 
-  html[data-desktop-titlebar="integrated"] .app-core-nav {
+  html[data-desktop-titlebar='integrated'] .app-core-nav {
     gap: 4px;
   }
 
-  html[data-desktop-titlebar="integrated"] .app-core-nav .nav-mode-selector .n-radio-button {
+  html[data-desktop-titlebar='integrated'] .app-core-nav .nav-mode-selector .n-radio-button {
     padding-inline: 5px;
     font-size: 12px;
   }
 
-  html[data-desktop-titlebar="integrated"] .nav-header-enhanced .nav-actions,
-  html[data-desktop-titlebar="integrated"] .nav-header-enhanced .nav-actions .n-flex {
+  html[data-desktop-titlebar='integrated'] .nav-header-enhanced .nav-actions,
+  html[data-desktop-titlebar='integrated'] .nav-header-enhanced .nav-actions .n-flex {
     gap: 4px !important;
   }
 
-  html[data-desktop-titlebar="integrated"] .nav-header-enhanced .nav-actions .page-destination-group {
+  html[data-desktop-titlebar='integrated'] .nav-header-enhanced .nav-actions .page-destination-group {
     padding-right: 4px;
   }
 
-  html[data-desktop-titlebar="integrated"] .nav-header-enhanced .nav-actions .aux-icon-group {
+  html[data-desktop-titlebar='integrated'] .nav-header-enhanced .nav-actions .aux-icon-group {
     padding-left: 4px;
   }
 }
 
 @media (max-width: 1120px) {
-  html[data-desktop-titlebar="integrated"]:not([data-desktop-fullscreen="true"]) .theme-title {
+  html[data-desktop-titlebar='integrated']:not([data-desktop-fullscreen='true']) .theme-title {
     display: none;
   }
 }

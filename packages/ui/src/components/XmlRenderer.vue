@@ -1,9 +1,5 @@
 <template>
-  <NScrollbar
-    v-if="!disableInternalScroll"
-    style="height: 100%; max-height: 100%"
-    :bordered="false"
-  >
+  <NScrollbar v-if="!disableInternalScroll" style="height: 100%; max-height: 100%" :bordered="false">
     <div class="xml-renderer xml-renderer--scrollable">
       <template v-if="parsedTree.rootNodes.length > 0 && !parsedTree.error">
         <XmlTreeNode
@@ -19,11 +15,7 @@
     </div>
   </NScrollbar>
 
-  <div
-    v-else
-    class="xml-renderer"
-    style="height: 100%; max-height: 100%; overflow-y: auto"
-  >
+  <div v-else class="xml-renderer" style="height: 100%; max-height: 100%; overflow-y: auto">
     <template v-if="parsedTree.rootNodes.length > 0 && !parsedTree.error">
       <XmlTreeNode
         v-for="(node, index) in parsedTree.rootNodes"

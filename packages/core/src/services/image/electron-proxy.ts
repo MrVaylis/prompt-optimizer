@@ -49,7 +49,10 @@ export class ElectronImageServiceProxy implements IImageService {
 
   constructor() {
     if (typeof window === 'undefined' || !window.electronAPI) {
-      throw new BaseError(IMAGE_ERROR_CODES.GENERATION_FAILED, 'ElectronImageServiceProxy can only be used in Electron renderer process')
+      throw new BaseError(
+        IMAGE_ERROR_CODES.GENERATION_FAILED,
+        'ElectronImageServiceProxy can only be used in Electron renderer process',
+      )
     }
     this.electronAPI = (window as unknown as { electronAPI: ElectronAPI }).electronAPI
   }
@@ -110,7 +113,10 @@ export class ElectronImageModelManagerProxy implements IImageModelManager {
 
   constructor() {
     if (typeof window === 'undefined' || !window.electronAPI) {
-      throw new BaseError(IMAGE_ERROR_CODES.CONFIG_INVALID, 'ElectronImageModelManagerProxy can only be used in Electron renderer process')
+      throw new BaseError(
+        IMAGE_ERROR_CODES.CONFIG_INVALID,
+        'ElectronImageModelManagerProxy can only be used in Electron renderer process',
+      )
     }
     this.electronAPI = (window as unknown as { electronAPI: ElectronAPI }).electronAPI
   }

@@ -28,7 +28,9 @@ const hasConnectionConfigValue = (value: unknown): boolean => {
   return value !== undefined && value !== null && value !== false
 }
 
-export const canAutoEnableChromeBuiltInConfig = (config: TextModelConfig | undefined): config is TextModelConfig => {
+export const canAutoEnableChromeBuiltInConfig = (
+  config: TextModelConfig | undefined,
+): config is TextModelConfig => {
   if (!config) return false
   if (config.id !== CHROME_BUILT_IN_PROVIDER_ID) return false
   if (config.providerMeta?.id !== CHROME_BUILT_IN_PROVIDER_ID) return false
@@ -43,33 +45,33 @@ export const markChromeBuiltInAutoEnabled = (config: TextModelConfig): Partial<T
   activationState: {
     ...(config.activationState || {}),
     userConfigured: false,
-    autoEnabledBy: CHROME_BUILT_IN_AUTO_ENABLE_SOURCE
-  }
+    autoEnabledBy: CHROME_BUILT_IN_AUTO_ENABLE_SOURCE,
+  },
 })
 
 export const markChromeBuiltInUserConfigured = (
   config: TextModelConfig | undefined,
-  enabled: boolean
+  enabled: boolean,
 ): Partial<TextModelConfig> => ({
   enabled,
   activationState: {
     ...(config?.activationState || {}),
     userConfigured: true,
-    autoEnabledBy: undefined
-  }
+    autoEnabledBy: undefined,
+  },
 })
 
 export interface ChromeLanguageModelSession {
   prompt(input: ChromeLanguageModelPromptInput): Promise<string>
-  promptStreaming(input: ChromeLanguageModelPromptInput, options?: { signal?: AbortSignal }): AsyncIterable<string> | Promise<AsyncIterable<string>>
+  promptStreaming(
+    input: ChromeLanguageModelPromptInput,
+    options?: { signal?: AbortSignal },
+  ): AsyncIterable<string> | Promise<AsyncIterable<string>>
   destroy?: () => void
 }
 
 export interface ChromeLanguageModelMonitor {
-  addEventListener(
-    type: 'downloadprogress',
-    listener: (event: ChromeBuiltInDownloadProgress) => void
-  ): void
+  addEventListener(type: 'downloadprogress', listener: (event: ChromeBuiltInDownloadProgress) => void): void
 }
 
 export type ChromeLanguageModelPromptRole = 'system' | 'user' | 'assistant'
@@ -98,13 +100,15 @@ export interface ChromeLanguageModelCreateOptions extends ChromeLanguageModelLan
 }
 
 export interface ChromeLanguageModelGlobal {
-  availability(options?: ChromeLanguageModelLanguageOptions): Promise<Exclude<ChromeBuiltInAvailability, 'api-missing'>>
+  availability(
+    options?: ChromeLanguageModelLanguageOptions,
+  ): Promise<Exclude<ChromeBuiltInAvailability, 'api-missing'>>
   create(options?: ChromeLanguageModelCreateOptions): Promise<ChromeLanguageModelSession>
 }
 
 export const CHROME_BUILT_IN_DEFAULT_LANGUAGE_OPTIONS: ChromeLanguageModelLanguageOptions = {
   expectedInputs: [{ type: 'text', languages: ['en'] }],
-  expectedOutputs: [{ type: 'text', languages: ['en'] }]
+  expectedOutputs: [{ type: 'text', languages: ['en'] }],
 }
 
 declare global {
@@ -118,7 +122,7 @@ const getLanguageModel = (): ChromeLanguageModelGlobal | undefined => {
 }
 
 export const checkChromeBuiltInAvailability = async (
-  options?: ChromeLanguageModelLanguageOptions
+  options?: ChromeLanguageModelLanguageOptions,
 ): Promise<ChromeBuiltInStatus> => {
   const languageModel = getLanguageModel()
   if (!languageModel) {
@@ -128,19 +132,19 @@ export const checkChromeBuiltInAvailability = async (
   try {
     const availability = await languageModel.availability({
       ...CHROME_BUILT_IN_DEFAULT_LANGUAGE_OPTIONS,
-      ...options
+      ...options,
     })
     return { availability }
   } catch (error) {
     return {
       availability: 'unavailable',
-      error: error instanceof Error ? error.message : String(error)
+      error: error instanceof Error ? error.message : String(error),
     }
   }
 }
 
 export const createChromeBuiltInSession = async (
-  options: ChromeLanguageModelCreateOptions = {}
+  options: ChromeLanguageModelCreateOptions = {},
 ): Promise<ChromeLanguageModelSession> => {
   const languageModel = getLanguageModel()
   if (!languageModel) {
@@ -149,12 +153,12 @@ export const createChromeBuiltInSession = async (
 
   return await languageModel.create({
     ...CHROME_BUILT_IN_DEFAULT_LANGUAGE_OPTIONS,
-    ...options
+    ...options,
   })
 }
 
 export const prepareChromeBuiltInModel = async (
-  onDownloadProgress?: (progress: ChromeBuiltInDownloadProgress) => void
+  onDownloadProgress?: (progress: ChromeBuiltInDownloadProgress) => void,
 ): Promise<ChromeBuiltInStatus> => {
   const status = await checkChromeBuiltInAvailability()
   if (status.availability === 'api-missing' || status.availability === 'unavailable') {
@@ -166,7 +170,7 @@ export const prepareChromeBuiltInModel = async (
       ? (monitor) => {
           monitor.addEventListener('downloadprogress', onDownloadProgress)
         }
-      : undefined
+      : undefined,
   })
 
   session.destroy?.()

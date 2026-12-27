@@ -7,10 +7,20 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 const sourceDir = path.join(root, 'images/product/2026-11')
 const check = process.argv.includes('--check')
 const scenariosWithoutDocs = ['system-workspace', 'variable-workspace', 'variable-workspace-low-offer']
-const scenarios = ['basic-workspace', ...scenariosWithoutDocs, 'arena-comparison', 'model-parameters', 'model-manager', 'model-form']
+const scenarios = [
+  'basic-workspace',
+  ...scenariosWithoutDocs,
+  'arena-comparison',
+  'model-parameters',
+  'model-manager',
+  'model-form',
+]
 let different = 0
 
-for (const [locale, docsLocale] of [['zh-CN', 'zh'], ['en', 'en']]) {
+for (const [locale, docsLocale] of [
+  ['zh-CN', 'zh'],
+  ['en', 'en'],
+]) {
   for (const scenario of scenarios) {
     const name = `${scenario}-${locale}.jpg`
     const source = path.join(sourceDir, name)

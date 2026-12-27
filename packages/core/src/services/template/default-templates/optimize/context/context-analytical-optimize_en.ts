@@ -1,4 +1,4 @@
-import type { Template } from '../../../types';
+import type { Template } from '../../../types'
 
 export const template: Template = {
   id: 'context-analytical-optimize-en',
@@ -76,11 +76,12 @@ def process_data(data):
     version: '3.0.0',
     lastModified: Date.now(),
     author: 'System',
-    description: "Усиливает логику технического сообщения, вводит критерии оценки и проверяемые контрольные точки.",
+    description:
+      'Усиливает логику технического сообщения, вводит критерии оценки и проверяемые контрольные точки.',
     templateType: 'conversationMessageOptimize',
     language: 'en',
     variant: 'context',
-    tags: ['context', 'message', 'optimize', 'analytical', 'english']
+    tags: ['context', 'message', 'optimize', 'analytical', 'english'],
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

@@ -14,23 +14,35 @@ const source = [
 async function expectWrapped(output: Locator) {
   const scroller = output.locator('.cm-scroller')
   await expect(scroller).toBeVisible()
-  await expect.poll(() => scroller.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
+  await expect
+    .poll(() => scroller.evaluate((element) => element.scrollWidth - element.clientWidth))
+    .toBeLessThanOrEqual(1)
   const firstLine = output.locator('.cm-line').first()
-  await expect.poll(() => firstLine.evaluate(element =>
-    element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).lineHeight),
-  )).toBeGreaterThan(2)
+  await expect
+    .poll(() =>
+      firstLine.evaluate(
+        (element) =>
+          element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).lineHeight),
+      ),
+    )
+    .toBeGreaterThan(2)
 }
 
 for (const width of [1440, 390]) {
-  test(`wraps streamed and completed source at ${width}px without changing copied text`, async ({ page, context }) => {
+  test(`wraps streamed and completed source at ${width}px without changing copied text`, async ({
+    page,
+    context,
+  }) => {
     await page.setViewportSize({ width, height: 1000 })
-    await context.addInitScript(name => {
+    await context.addInitScript((name) => {
       const state = window as any
       state.__TEST_DB_NAME__ = name
       Object.defineProperty(navigator, 'clipboard', {
         configurable: true,
         value: {
-          writeText: async (text: string) => { state.__copiedOutput = text },
+          writeText: async (text: string) => {
+            state.__copiedOutput = text
+          },
           readText: async () => state.__copiedOutput || '',
         },
       })
@@ -38,24 +50,39 @@ for (const width of [1440, 390]) {
     await page.goto('/#/basic/user')
     await expect(page.getByTestId('workspace')).toBeVisible({ timeout: 25000 })
     const modelKey = await addTextConnectionFixture(page)
-    await page.evaluate(async ({ source, modelKey }) => {
-      const session = (document.querySelector('#app') as any).__vue_app__.config.globalProperties.$pinia._s.get('basicUserSession')
-      const services = (document.querySelector('[data-testid="workspace"]') as any).__vueParentComponent.provides.services.value
-      session.prompt = 'Generate readable long output'
-      session.testContent = 'Generate readable long output'
-      await new Promise(resolve => setTimeout(resolve, 20))
-      session.optimizedPrompt = 'Generate readable long output'
-      session.setTestColumnCount(2)
-      session.testVariants = session.testVariants.map((variant: any) => ({ ...variant, modelKey, version: 0 }))
-      const state = window as any
-      state.__resumeWrapping = []
-      services.promptService.testPromptStream = async (_system: string, _user: string, _model: string, callbacks: any) => {
-        callbacks.onToken(source.slice(0, 2000))
-        await new Promise<void>(resolve => state.__resumeWrapping.push(resolve))
-        callbacks.onToken(source.slice(2000))
-        await callbacks.onComplete()
-      }
-    }, { source, modelKey })
+    await page.evaluate(
+      async ({ source, modelKey }) => {
+        const session = (
+          document.querySelector('#app') as any
+        ).__vue_app__.config.globalProperties.$pinia._s.get('basicUserSession')
+        const services = (document.querySelector('[data-testid="workspace"]') as any).__vueParentComponent
+          .provides.services.value
+        session.prompt = 'Generate readable long output'
+        session.testContent = 'Generate readable long output'
+        await new Promise((resolve) => setTimeout(resolve, 20))
+        session.optimizedPrompt = 'Generate readable long output'
+        session.setTestColumnCount(2)
+        session.testVariants = session.testVariants.map((variant: any) => ({
+          ...variant,
+          modelKey,
+          version: 0,
+        }))
+        const state = window as any
+        state.__resumeWrapping = []
+        services.promptService.testPromptStream = async (
+          _system: string,
+          _user: string,
+          _model: string,
+          callbacks: any,
+        ) => {
+          callbacks.onToken(source.slice(0, 2000))
+          await new Promise<void>((resolve) => state.__resumeWrapping.push(resolve))
+          callbacks.onToken(source.slice(2000))
+          await callbacks.onComplete()
+        }
+      },
+      { source, modelKey },
+    )
     if (width < 768) await page.getByTestId('workspace-region-test').click()
     await page.getByTestId('basic-user-test-run-all').click()
     const output = page.getByTestId('basic-user-test-original-output')
@@ -68,22 +95,36 @@ for (const width of [1440, 390]) {
     const menu = output.getByTestId('output-view-menu')
     if (await menu.isVisible()) {
       await menu.click()
-      await page.locator('.n-dropdown-option').filter({ hasText: /^(Source|原文|Исходный текст)$/ }).click()
+      await page
+        .locator('.n-dropdown-option')
+        .filter({ hasText: /^(Source|原文|Исходный текст)$/ })
+        .click()
     } else {
       await output.locator('[data-testid$="-view-source"]').click()
     }
     await expectWrapped(output)
     // Virtualized long lines refine their estimated heights as they enter view.
-    await expect.poll(async () => {
-      await output.locator('.cm-scroller').evaluate(element => { element.scrollTop = element.scrollHeight })
-      return output.locator('.cm-line').last().textContent()
-    }).toBe('FINAL LINE')
-    await expect.poll(() => output.locator('.cm-scroller').evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
+    await expect
+      .poll(async () => {
+        await output.locator('.cm-scroller').evaluate((element) => {
+          element.scrollTop = element.scrollHeight
+        })
+        return output.locator('.cm-line').last().textContent()
+      })
+      .toBe('FINAL LINE')
+    await expect
+      .poll(() =>
+        output.locator('.cm-scroller').evaluate((element) => element.scrollWidth - element.clientWidth),
+      )
+      .toBeLessThanOrEqual(1)
     const copy = output.locator('.output-copy-split-primary')
     if (await copy.isVisible()) await copy.click()
     else {
       await output.getByTestId('output-compact-actions').click()
-      await page.locator('.n-dropdown-option').filter({ hasText: /^(Copy only|仅复制|僅複製|Только скопировать)$/ }).click()
+      await page
+        .locator('.n-dropdown-option')
+        .filter({ hasText: /^(Copy only|仅复制|僅複製|Только скопировать)$/ })
+        .click()
     }
     await expect.poll(() => page.evaluate(() => (window as any).__copiedOutput)).toBe(source)
   })

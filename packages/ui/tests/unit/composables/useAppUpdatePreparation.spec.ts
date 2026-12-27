@@ -3,7 +3,9 @@ import { createAppUpdatePreparation } from '../../../src/composables/ui/useAppUp
 
 const deferred = <T>() => {
   let resolve!: (value: T) => void
-  const promise = new Promise<T>(done => { resolve = done })
+  const promise = new Promise<T>((done) => {
+    resolve = done
+  })
   return { promise, resolve }
 }
 
@@ -14,7 +16,10 @@ describe('application update checkpoint', () => {
     const stop = vi.fn()
     const prepare = createAppUpdatePreparation({
       isBusy: () => false,
-      subscribeToChanges: callback => { changed = callback; return stop },
+      subscribeToChanges: (callback) => {
+        changed = callback
+        return stop
+      },
       flush: () => write.promise,
     })
     const result = prepare()
@@ -53,7 +58,7 @@ describe('application update checkpoint', () => {
     expect(await result).toBe('busy')
   })
 
-  it.each(['reported', 'rejected'])('blocks a %s storage failure and allows a later retry', async kind => {
+  it.each(['reported', 'rejected'])('blocks a %s storage failure and allows a later retry', async (kind) => {
     const flush = vi.fn(async () => true)
     if (kind === 'reported') flush.mockResolvedValueOnce(false)
     else flush.mockRejectedValueOnce(new Error('quota exceeded'))

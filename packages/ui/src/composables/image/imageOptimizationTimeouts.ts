@@ -16,6 +16,9 @@ export function createImageOptimizationTimeouts(
   const totalTimer = setTimeout(() => abort('total-timeout'), totalMs)
   const received = () => clearTimeout(firstTimer)
   const complete = () => clearTimeout(totalTimer)
-  const dispose = () => { received(); complete() }
+  const dispose = () => {
+    received()
+    complete()
+  }
   return { abort, received, complete, dispose }
 }

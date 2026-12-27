@@ -1,14 +1,25 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { prepareUpdate, requestWorkerUpdate } from '../../src/pwa/update'
 
-afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
 describe('explicit PWA update preparation', () => {
   it('waits for the shared UI to finish saving before it allows an update', async () => {
     let finish: (value: 'ready') => void = () => {}
-    const prepare = vi.fn(() => new Promise<'ready'>(resolve => { finish = resolve }))
+    const prepare = vi.fn(
+      () =>
+        new Promise<'ready'>((resolve) => {
+          finish = resolve
+        }),
+    )
     let completed = false
-    const result = prepareUpdate(prepare).then(value => { completed = true; return value })
+    const result = prepareUpdate(prepare).then((value) => {
+      completed = true
+      return value
+    })
     await Promise.resolve()
     expect(completed).toBe(false)
     finish('ready')
@@ -17,7 +28,11 @@ describe('explicit PWA update preparation', () => {
   it('preserves busy and failed states, and fails closed without the UI adapter', async () => {
     expect(await prepareUpdate(async () => 'busy')).toBe('busy')
     expect(await prepareUpdate(async () => 'save-failed')).toBe('save-failed')
-    expect(await prepareUpdate(async () => { throw new Error('fixture storage failure') })).toBe('save-failed')
+    expect(
+      await prepareUpdate(async () => {
+        throw new Error('fixture storage failure')
+      }),
+    ).toBe('save-failed')
     expect(await prepareUpdate(undefined)).toBe('save-failed')
   })
   it('releases the update attempt when local persistence stalls', async () => {
@@ -32,11 +47,21 @@ describe('PWA worker update handshake', () => {
   function messageWorker(reply?: unknown) {
     let receiver: ((event: { data: unknown }) => void) | undefined
     const close = vi.fn()
-    vi.stubGlobal('MessageChannel', class {
-      port1 = { close, set onmessage(listener: typeof receiver) { receiver = listener } }
-      port2 = {}
+    vi.stubGlobal(
+      'MessageChannel',
+      class {
+        port1 = {
+          close,
+          set onmessage(listener: typeof receiver) {
+            receiver = listener
+          },
+        }
+        port2 = {}
+      },
+    )
+    const postMessage = vi.fn(() => {
+      if (reply !== undefined) receiver?.({ data: reply })
     })
-    const postMessage = vi.fn(() => { if (reply !== undefined) receiver?.({ data: reply }) })
     return { worker: { postMessage } as unknown as ServiceWorker, postMessage, close }
   }
   it('requests explicit activation and accepts a confirmed response', async () => {

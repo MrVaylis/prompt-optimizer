@@ -1,28 +1,67 @@
 <template>
-  <NCard size="small" class="video-result-card" :data-testid="'video-result-' + group"
-    header-style="padding: 12px 12px 4px;" content-style="padding: 8px 12px 12px; overflow: auto;">
+  <NCard
+    size="small"
+    class="video-result-card"
+    :data-testid="'video-result-' + group"
+    header-style="padding: 12px 12px 4px;"
+    content-style="padding: 8px 12px 12px; overflow: auto;"
+  >
     <template #header><slot name="header" /></template>
-    <StudioEmptyState v-if="!run" :icon="Film" surface="canvas" :title="t('imageWorkspace.results.noGenerationResult')" />
+    <StudioEmptyState
+      v-if="!run"
+      :icon="Film"
+      surface="canvas"
+      :title="t('imageWorkspace.results.noGenerationResult')"
+    />
     <template v-else>
       <div class="result-meta">
-        <NText v-if="!hasPlayableVideo" :data-testid="'video-status-' + group" role="status">{{ t('video.status.' + status) }}</NText>
+        <NText
+          v-if="!hasPlayableVideo"
+          :data-testid="'video-status-' + group"
+          role="status"
+          >{{ t('video.status.' + status) }}</NText
+        >
         <ThemedTooltip v-if="elapsed" :label="t('video.taskElapsedHint')">
-          <span class="task-elapsed" :data-testid="'video-elapsed-' + group">{{ t('video.taskElapsed', { time: elapsed }) }}</span>
+          <span
+            class="task-elapsed"
+            :data-testid="'video-elapsed-' + group"
+            >{{ t('video.taskElapsed', { time: elapsed }) }}</span
+          >
         </ThemedTooltip>
         <span v-if="specsLabel">{{ specsLabel }}</span>
       </div>
-      <video v-if="hasPlayableVideo" :key="videoRunKey(run)" controls playsinline preload="metadata"
-        :aria-label="group.toUpperCase() + ' · ' + sourceLabel" :src="run.videoUrl" />
+      <video
+        v-if="hasPlayableVideo"
+        :key="videoRunKey(run)"
+        controls
+        playsinline
+        preload="metadata"
+        :aria-label="group.toUpperCase() + ' · ' + sourceLabel"
+        :src="run.videoUrl"
+      />
       <p v-if="expired">{{ t('video.linkExpired') }}</p>
       <p v-if="status === 'unknown'">{{ t('video.unknownHint') }}</p>
       <p v-if="run.error">{{ run.error.startsWith('video.error.') ? t(run.error) : run.error }}</p>
       <p v-if="pollError" role="alert">{{ pollError }}</p>
       <div class="result-footer">
         <template v-if="run.usage || status === 'succeeded'">
-          <ThemedTooltip v-if="usageTooltip" v-model:show="showUsage" :label="usageTooltip"
-            :trigger="canHover ? 'hover' : 'click'" placement="top-start">
-            <button type="button" class="usage" :data-testid="'video-usage-' + group" :aria-label="costLabel + ' · ' + usageTooltip"
-              @focus="canHover && (showUsage = true)" @blur="showUsage = false" @keydown.esc="showUsage = false">{{ costLabel }}</button>
+          <ThemedTooltip
+            v-if="usageTooltip"
+            v-model:show="showUsage"
+            :label="usageTooltip"
+            :trigger="canHover ? 'hover' : 'click'"
+            placement="top-start"
+          >
+            <button
+              type="button"
+              class="usage"
+              :data-testid="'video-usage-' + group"
+              :aria-label="costLabel + ' · ' + usageTooltip"
+              @focus="canHover && (showUsage = true)"
+              @blur="showUsage = false"
+              @keydown.esc="showUsage = false"
+              >{{ costLabel }}</button
+            >
           </ThemedTooltip>
           <span v-else class="usage" :data-testid="'video-usage-' + group">{{ costLabel }}</span>
         </template>
@@ -33,15 +72,39 @@
               {{ t('video.download') }}
             </NButton>
             <ThemedTooltip :label="t('video.open')">
-              <NButton size="tiny" quaternary tag="a" :href="run.videoUrl" rel="noopener noreferrer" target="_blank" :aria-label="t('video.open')">
+              <NButton
+                size="tiny"
+                quaternary
+                tag="a"
+                :href="run.videoUrl"
+                rel="noopener noreferrer"
+                target="_blank"
+                :aria-label="t('video.open')"
+              >
                 <template #icon><ExternalLink :size="13" /></template>
               </NButton>
             </ThemedTooltip>
           </template>
-          <NButton v-if="!extension && status !== 'untracked' && run.id && (['queued', 'running'].includes(status) || expired || missingUsage)"
-            size="tiny" :loading="querying" @click="emit('refresh', run)">{{ t(missingUsage && !expired ? 'video.refreshUsage' : 'video.refresh') }}</NButton>
-          <NButton v-if="!extension && status === 'queued' && supportsCancel" size="tiny" :disabled="querying" @click="emit('cancel', run)">{{ t('video.cancel') }}</NButton>
-          <NButton v-if="canAcknowledge" size="tiny" @click="emit('acknowledge', run)">{{ t('video.acknowledge') }}</NButton>
+          <NButton
+            v-if="!extension && status !== 'untracked' && run.id && (['queued', 'running'].includes(status) || expired || missingUsage)"
+            size="tiny"
+            :loading="querying"
+            @click="emit('refresh', run)"
+            >{{ t(missingUsage && !expired ? 'video.refreshUsage' : 'video.refresh') }}</NButton
+          >
+          <NButton
+            v-if="!extension && status === 'queued' && supportsCancel"
+            size="tiny"
+            :disabled="querying"
+            @click="emit('cancel', run)"
+            >{{ t('video.cancel') }}</NButton
+          >
+          <NButton
+            v-if="canAcknowledge"
+            size="tiny"
+            @click="emit('acknowledge', run)"
+            >{{ t('video.acknowledge') }}</NButton
+          >
         </NFlex>
       </div>
     </template>
@@ -54,8 +117,7 @@ import { useMediaQuery } from '@vueuse/core'
 import { NButton, NCard, NFlex, NText, useThemeVars } from 'naive-ui'
 import { Download, ExternalLink, Film } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
-import { getVideoModelSpec, videoRunKey,
-  type VideoRun, type VideoVariantId } from '@prompt-optimizer/core'
+import { getVideoModelSpec, videoRunKey, type VideoRun, type VideoVariantId } from '@prompt-optimizer/core'
 import { useVideoSettings } from './useVideoSettings'
 import { useToast } from '../../composables/ui/useToast'
 import { videoModelLabel } from '../../utils/video-model-label'
@@ -63,12 +125,22 @@ import StudioEmptyState from '../common/StudioEmptyState.vue'
 import ThemedTooltip from '../common/ThemedTooltip.vue'
 
 const props = defineProps<{
-  group: VideoVariantId; run?: VideoRun
-  extension: boolean; querying: boolean; headerModelName?: string
-  sourceLabel: string; specs: string; status: string; now: number; pollError?: string; canAcknowledge?: boolean
+  group: VideoVariantId
+  run?: VideoRun
+  extension: boolean
+  querying: boolean
+  headerModelName?: string
+  sourceLabel: string
+  specs: string
+  status: string
+  now: number
+  pollError?: string
+  canAcknowledge?: boolean
 }>()
 const emit = defineEmits<{
-  refresh: [run: VideoRun]; cancel: [run: VideoRun]; acknowledge: [run: VideoRun]
+  refresh: [run: VideoRun]
+  cancel: [run: VideoRun]
+  acknowledge: [run: VideoRun]
 }>()
 const { t, locale } = useI18n()
 const { formatMoney } = useVideoSettings()
@@ -84,7 +156,10 @@ const elapsed = computed(() => {
   return minutes + ':' + String(seconds % 60).padStart(2, '0')
 })
 const spec = computed(() => props.run && getVideoModelSpec(props.run.modelId, props.run.providerId))
-const showCost = computed(() => !!props.run?.cost && (props.status === 'succeeded' || (!props.run.cost.estimated && !!props.run.usage)))
+const showCost = computed(
+  () =>
+    !!props.run?.cost && (props.status === 'succeeded' || (!props.run.cost.estimated && !!props.run.usage)),
+)
 const costLabel = computed(() => {
   const cost = props.run?.cost
   if (!showCost.value || !cost) return t('video.billAtProvider')
@@ -99,10 +174,19 @@ const usageTooltip = computed(() => {
   return [
     usage?.outputTokens != null && t('video.outputTokens', { n: tokenCount(usage.outputTokens) }),
     usage?.totalTokens != null && t('video.totalTokens', { n: tokenCount(usage.totalTokens) }),
-    showCost.value && cost && t('video.costBasis.' + cost.basis) + ' · ' + formatMoney(cost.amount, cost.currency, 6),
-  ].filter(Boolean).join('\n')
+    showCost.value &&
+      cost &&
+      t('video.costBasis.' + cost.basis) + ' · ' + formatMoney(cost.amount, cost.currency, 6),
+  ]
+    .filter(Boolean)
+    .join('\n')
 })
-const missingUsage = computed(() => props.status === 'succeeded' && !!spec.value?.pricing.actual && (props.run?.usage?.outputTokens == null || props.run?.usage?.totalTokens == null))
+const missingUsage = computed(
+  () =>
+    props.status === 'succeeded' &&
+    !!spec.value?.pricing.actual &&
+    (props.run?.usage?.outputTokens == null || props.run?.usage?.totalTokens == null),
+)
 const supportsCancel = computed(() => spec.value?.capabilities.supportsCancel)
 const modelName = computed(() => {
   const run = props.run
@@ -111,7 +195,9 @@ const modelName = computed(() => {
   const customModel = run.model !== run.modelId || run.modelName === run.model ? run.model : undefined
   return videoModelLabel({ modelId: run.modelId, providerId: run.providerId, customModel })
 })
-const specsLabel = computed(() => [props.specs, modelName.value !== props.headerModelName && modelName.value].filter(Boolean).join(' · '))
+const specsLabel = computed(() =>
+  [props.specs, modelName.value !== props.headerModelName && modelName.value].filter(Boolean).join(' · '),
+)
 const downloading = ref(false)
 const clickDownloadLink = (url: string, filename: string, external = false) => {
   const link = document.createElement('a')
@@ -149,19 +235,68 @@ const download = async () => {
       clickDownloadLink(videoUrl, filename, true)
       toast.info(t('video.downloadFallback'))
     }
-  } finally { downloading.value = false }
+  } finally {
+    downloading.value = false
+  }
 }
 </script>
 
 <style scoped>
-.video-result-card { min-width: 0; min-height: 0; height: 100%; }
-.result-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-block: 8px; }
-.usage { font: inherit; font-size: 12px; color: v-bind('theme.textColor2'); font-variant-numeric: tabular-nums; }
-button.usage { padding: 2px 0; background: none; border: 0; cursor: pointer; }
-.usage:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.result-meta, p { margin-block: 6px; font-size: 12px; overflow-wrap: anywhere; }
-.result-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: v-bind('theme.textColor3'); }
-.task-elapsed { font-variant-numeric: tabular-nums; white-space: nowrap; }
-video { display: block; width: 100%; max-height: 50vh; object-fit: contain; background: #000; border-radius: v-bind('theme.borderRadius'); }
-.result-actions:empty { display: none; }
+.video-result-card {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.result-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-block: 8px;
+}
+.usage {
+  font: inherit;
+  font-size: 12px;
+  color: v-bind('theme.textColor2');
+  font-variant-numeric: tabular-nums;
+}
+button.usage {
+  padding: 2px 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.usage:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.result-meta,
+p {
+  margin-block: 6px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: v-bind('theme.textColor3');
+}
+.task-elapsed {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+video {
+  display: block;
+  width: 100%;
+  max-height: 50vh;
+  object-fit: contain;
+  background: #000;
+  border-radius: v-bind('theme.borderRadius');
+}
+.result-actions:empty {
+  display: none;
+}
 </style>

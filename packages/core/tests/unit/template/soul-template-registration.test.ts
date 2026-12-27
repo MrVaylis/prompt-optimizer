@@ -43,19 +43,31 @@ describe('SOUL template registration', () => {
       expect(contents).toContain('----- FILE: SOUL.md -----')
       expect(contents).toContain('----- END FILE -----')
       expect(contents).toContain('USER.md')
-      expectContainsOneOf(contents, ['先判断输入里的信息属于哪一类', 'Различай сведения о личности помощника и о пользователе'])
-      expectContainsOneOf(contents, ['通用示例，不要逐字照抄', 'Примеры разделения, не для буквального копирования'])
+      expectContainsOneOf(contents, [
+        '先判断输入里的信息属于哪一类',
+        'Различай сведения о личности помощника и о пользователе',
+      ])
+      expectContainsOneOf(contents, [
+        '通用示例，不要逐字照抄',
+        'Примеры разделения, не для буквального копирования',
+      ])
       expectContainsOneOf(contents, ['不要把“输出规则”', 'Не вноси инструкции о выдаче'])
       expectContainsOneOf(contents, [
         '不要为了“完整”而补齐通用模块',
         '不要为了看起来标准而补齐空模块',
         'omit it instead of padding with generic filler',
-        'пустые опускай'
+        'пустые опускай',
       ])
-      expectContainsOneOf(contents, ['不要默认生成专门的规则/界限小节', 'оставляй лишь разделы, подкреплённые запросом'])
+      expectContainsOneOf(contents, [
+        '不要默认生成专门的规则/界限小节',
+        'оставляй лишь разделы, подкреплённые запросом',
+      ])
       expectContainsOneOf(contents, ['不要默认补行为限制', 'без незапрошенных отказов и широких ограничений'])
       expectContainsOneOf(contents, ['不要写 # SOUL.md', 'без заголовка «# SOUL.md»'])
-      expectContainsOneOf(contents, ['参考骨架示例（仅示意，不要逐字照抄，也不是硬性要求）', 'Каркас для ориентира (не копировать целиком)'])
+      expectContainsOneOf(contents, [
+        '参考骨架示例（仅示意，不要逐字照抄，也不是硬性要求）',
+        'Каркас для ориентира (не копировать целиком)',
+      ])
       expectContainsOneOf(contents, ['# Core Identity', '# Default Behavior', 'Поведение по умолчанию'])
       expectContainsOneOf(contents, ['# Speaking Style', '# Task Behavior', 'Работа над задачами'])
       expectContainsOneOf(contents, ['# Example Lines', 'Example Lines', 'Примеры реплик'])
@@ -74,15 +86,24 @@ describe('SOUL template registration', () => {
       expectContainsOneOf(contents, ['要叫我', 'Зови меня Сяое'])
       expect(contents).toContain('----- FILE: SOUL.md -----')
       expect(contents).toContain('USER.md')
-      expectContainsOneOf(contents, ['先判断修改要求里哪些属于人格侧改动', 'Сначала отличи изменения персонажа'])
+      expectContainsOneOf(contents, [
+        '先判断修改要求里哪些属于人格侧改动',
+        'Сначала отличи изменения персонажа',
+      ])
       expectContainsOneOf(contents, ['通用示例，不要逐字照抄', 'Это не готовая заготовка'])
       expectContainsOneOf(contents, ['不要把“输出规则”', 'Не помещай правила вывода'])
       expectContainsOneOf(contents, ['只改动与用户要求直接相关的章节', 'Изменяй только затронутые места'])
-      expectContainsOneOf(contents, ['不要默认补出专门的规则/界限小节', 'Не заводи раздел правил по умолчанию'])
+      expectContainsOneOf(contents, [
+        '不要默认补出专门的规则/界限小节',
+        'Не заводи раздел правил по умолчанию',
+      ])
       expectContainsOneOf(contents, ['不要把界限改写成宽泛的拒绝规则', 'вместо общих отказов'])
       expectContainsOneOf(contents, ['不要写 # SOUL.md', 'без заголовка с именем файла'])
       expectContainsOneOf(contents, ['可参考的轻结构示意', 'Ориентиры, если нужны новые разделы'])
-      expectContainsOneOf(contents, ['不要把示意骨架原样贴回去', 'предпочитай структуру исходника и точечную правку'])
+      expectContainsOneOf(contents, [
+        '不要把示意骨架原样贴回去',
+        'предпочитай структуру исходника и точечную правку',
+      ])
       expectContainsOneOf(contents, ['角色落地原则', 'Границы и убедительность образа'])
       expectContainsOneOf(contents, ['默认自称、默认称呼', 'устойчивые самоназвание, обращение'])
       expectContainsOneOf(contents, ['Task Behavior', '# Task Behavior'])

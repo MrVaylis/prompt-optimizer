@@ -8,7 +8,8 @@ import EvaluationScoreBadge from '../../../src/components/evaluation/EvaluationS
 
 const evaluationResult = {
   score: { overall: 80, dimensions: [] },
-  summary: '', improvements: [],
+  summary: '',
+  improvements: [],
 }
 
 function mountPanel(prompt: string, type: 'prompt-only' | 'prompt-iterate', note?: string) {
@@ -19,7 +20,8 @@ function mountPanel(prompt: string, type: 'prompt-only' | 'prompt-iterate', note
     },
     'prompt-iterate': {
       result: evaluationResult,
-      targetFingerprint: type === 'prompt-iterate' ? evaluationTargetFingerprint(prompt, note?.trim()) : undefined,
+      targetFingerprint:
+        type === 'prompt-iterate' ? evaluationTargetFingerprint(prompt, note?.trim()) : undefined,
     },
   })
   const wrapper = mount(PromptPanel, {
@@ -27,17 +29,23 @@ function mountPanel(prompt: string, type: 'prompt-only' | 'prompt-iterate', note
       originalPrompt: 'original',
       optimizedPrompt: prompt,
       optimizationMode: 'user',
-      versions: note ? [{ id: 'v1', version: 1, originalPrompt: 'original', optimizedPrompt: prompt, iterationNote: note }] : [],
+      versions: note
+        ? [{ id: 'v1', version: 1, originalPrompt: 'original', optimizedPrompt: prompt, iterationNote: note }]
+        : [],
       currentVersionId: note ? 'v1' : '',
     },
     global: {
       provide: {
         [EvaluationKey]: {
           state,
-          isEvaluatingPromptOnly: ref(false), isEvaluatingPromptIterate: ref(false),
-          promptOnlyScore: ref(80), promptIterateScore: ref(80),
-          promptOnlyLevel: ref('good'), promptIterateLevel: ref('good'),
-          hasPromptOnlyResult: ref(true), hasPromptIterateResult: ref(true),
+          isEvaluatingPromptOnly: ref(false),
+          isEvaluatingPromptIterate: ref(false),
+          promptOnlyScore: ref(80),
+          promptIterateScore: ref(80),
+          promptOnlyLevel: ref('good'),
+          promptIterateLevel: ref('good'),
+          hasPromptOnlyResult: ref(true),
+          hasPromptIterateResult: ref(true),
         },
       },
       stubs: {
@@ -46,7 +54,10 @@ function mountPanel(prompt: string, type: 'prompt-only' | 'prompt-iterate', note
           template: '<div />',
           methods: { forceRefreshContent() {}, forceExitEditing() {} },
         },
-        Modal: true, TemplateSelect: true, FocusAnalyzeButton: true, AnalyzeActionIcon: true,
+        Modal: true,
+        TemplateSelect: true,
+        FocusAnalyzeButton: true,
+        AnalyzeActionIcon: true,
       },
     },
   })
@@ -70,7 +81,9 @@ describe('prompt score badge request-target freshness', () => {
       state['prompt-only'].targetFingerprint = evaluationTargetFingerprint(prompt)
       await wrapper.vm.$nextTick()
       expect(stale()).toBe(false)
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('includes the transmitted iteration requirement in the target fingerprint', async () => {
@@ -78,9 +91,19 @@ describe('prompt score badge request-target freshness', () => {
     try {
       expect(stale()).toBe(false)
       await wrapper.setProps({
-        versions: [{ id: 'v1', version: 1, originalPrompt: 'original', optimizedPrompt: 'prompt', iterationNote: 'other note' }],
+        versions: [
+          {
+            id: 'v1',
+            version: 1,
+            originalPrompt: 'original',
+            optimizedPrompt: 'prompt',
+            iterationNote: 'other note',
+          },
+        ],
       })
       expect(stale()).toBe(true)
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 })

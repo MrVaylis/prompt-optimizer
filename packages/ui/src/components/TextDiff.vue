@@ -1,6 +1,9 @@
 <template>
   <div class="text-diff">
-    <div v-if="compareResult && (compareResult.summary.additions || compareResult.summary.deletions)" class="text-diff__summary">
+    <div
+      v-if="compareResult && (compareResult.summary.additions || compareResult.summary.deletions)"
+      class="text-diff__summary"
+    >
       <span v-if="compareResult.summary.additions > 0" class="text-diff__count diff-added">
         +{{ compareResult.summary.additions }}
       </span>
@@ -16,7 +19,8 @@
           :key="fragment.index"
           :class="getFragmentClass(fragment.type)"
           class="text-fragment"
-        >{{ fragment.text }}</span>
+          >{{ fragment.text }}</span
+        >
       </div>
     </NScrollbar>
   </div>
@@ -102,7 +106,8 @@ const getFragmentClass = (type: ChangeType): string => {
   background: var(--ui-error-soft);
 }
 
-.diff-added, .diff-removed {
+.diff-added,
+.diff-removed {
   color: color-mix(in srgb, var(--diff-color) 62%, var(--ui-text-1));
 }
 

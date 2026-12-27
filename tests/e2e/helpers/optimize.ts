@@ -37,15 +37,21 @@ export async function fillOriginalPrompt(page: Page, mode: OptimizeWorkspaceMode
 /** Historical recorded workflows test a fixed manual optimize/evaluate sequence.
  * Opt out explicitly in that isolated test profile rather than rewriting provider recordings. */
 export async function setFixtureAutoAnalyze(page: Page, enabled: boolean) {
-  await page.evaluate(async value => {
-    const root = document.querySelector('[data-testid="workspace"], [data-testid="video-workspace"], [data-testid="arena-workspace"]') as any
+  await page.evaluate(async (value) => {
+    const root = document.querySelector(
+      '[data-testid="workspace"], [data-testid="video-workspace"], [data-testid="arena-workspace"]',
+    ) as any
     const service = root?.__vueParentComponent?.provides?.services?.value?.preferenceService
     if (!service) throw new Error('Isolated workspace preference service is unavailable')
     await service.set('app:settings:ui:auto-analyze-optimized-prompt', value ? 'true' : 'false')
   }, enabled)
 }
 
-export async function clickOptimizeButton(page: Page, mode: OptimizeWorkspaceMode, options?: { autoAnalyze: boolean }) {
+export async function clickOptimizeButton(
+  page: Page,
+  mode: OptimizeWorkspaceMode,
+  options?: { autoAnalyze: boolean },
+) {
   if (options) await setFixtureAutoAnalyze(page, options.autoAnalyze)
   const workspace = getWorkspace(page, mode)
 
@@ -128,7 +134,11 @@ export async function readOutputByTestIdText(page: Page, testId: string): Promis
   return text
 }
 
-export async function expectOutputByTestIdNotEmpty(page: Page, testId: string, opts?: { timeoutMs?: number }) {
+export async function expectOutputByTestIdNotEmpty(
+  page: Page,
+  testId: string,
+  opts?: { timeoutMs?: number },
+) {
   const output = page.locator(`[data-testid="${testId}"]:visible`)
   const timeoutMs = opts?.timeoutMs ?? 120000
 
@@ -144,7 +154,7 @@ export async function expectOutputByTestIdNotEmpty(page: Page, testId: string, o
       timeoutMs,
       intervalMs: 120,
       description: `output ${testId} should become non-empty`,
-    }
+    },
   )
 }
 
@@ -168,7 +178,7 @@ export async function expectOptimizedResultNotEmpty(page: Page, mode: OptimizeWo
         timeoutMs,
         intervalMs: 120,
         description: `${mode} optimized output should become non-empty`,
-      }
+      },
     )
 
     // 文本开始流出并不代表优化已完成；尤其是 pro-multi 左侧分析会在流式收尾阶段重建按钮节点。
@@ -192,15 +202,27 @@ export async function expectOptimizedResultNotEmpty(page: Page, mode: OptimizeWo
       try {
         const out = await readOutputSourceText(output)
         const readonly =
-          out.kind === 'textarea' ? await output.locator('textarea').first().isDisabled().catch(() => false) : false
+          out.kind === 'textarea'
+            ? await output
+                .locator('textarea')
+                .first()
+                .isDisabled()
+                .catch(() => false)
+            : false
         return { ...out, readonly }
       } catch {
         return { kind: 'unknown', text: '', readonly: false }
       }
     })()
 
-    const alertText = await page.locator('.n-alert').allInnerTexts().catch(() => [])
-    const messageText = await page.locator('.n-message').allInnerTexts().catch(() => [])
+    const alertText = await page
+      .locator('.n-alert')
+      .allInnerTexts()
+      .catch(() => [])
+    const messageText = await page
+      .locator('.n-message')
+      .allInnerTexts()
+      .catch(() => [])
 
     const debugPayload = {
       mode,

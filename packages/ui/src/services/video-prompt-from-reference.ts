@@ -49,7 +49,9 @@ function withoutPromptHeading(content: string): string {
   if (!heading) return text
   const label = heading[1].trim()
   const isChineseIntro = /^(?:(?:[这這]是|以下是|下面是).*)?提示[词詞]$/u.test(label)
-  const isEnglishIntro = /^(?:(?:here(?:['’]s| is)|below is)\b.*\bprompt\b.*|(?:video )?prompt)$/iu.test(label)
+  const isEnglishIntro = /^(?:(?:here(?:['’]s| is)|below is)\b.*\bprompt\b.*|(?:video )?prompt)$/iu.test(
+    label,
+  )
   return isChineseIntro || isEnglishIntro ? text.slice(heading[0].length).trimStart() : text
 }
 
@@ -59,7 +61,11 @@ export function readReferenceVideo(file: Blob): Promise<VideoUnderstandingSource
     reader.onerror = () => reject(reader.error)
     reader.onload = () => {
       const dataUrl = String(reader.result)
-      resolve({ kind: 'inline', mimeType: file.type || 'application/octet-stream', data: dataUrl.slice(dataUrl.indexOf(',') + 1) })
+      resolve({
+        kind: 'inline',
+        mimeType: file.type || 'application/octet-stream',
+        data: dataUrl.slice(dataUrl.indexOf(',') + 1),
+      })
     }
     reader.readAsDataURL(file)
   })
@@ -156,10 +162,7 @@ export function normalizeClipRange(
   }
 }
 
-export function computeSampleTimestamps(
-  duration: number,
-  range?: VideoClipRange | null,
-): number[] {
+export function computeSampleTimestamps(duration: number, range?: VideoClipRange | null): number[] {
   if (!Number.isFinite(duration) || duration <= 0) return []
   const normalized = normalizeClipRange(range, duration)
   const start = normalized?.start ?? 0
@@ -183,10 +186,7 @@ export function computeSampleTimestamps(
   return timestamps
 }
 
-export function estimateSampleFrameCount(
-  duration: number | null,
-  range?: VideoClipRange | null,
-): number {
+export function estimateSampleFrameCount(duration: number | null, range?: VideoClipRange | null): number {
   if (!duration || !Number.isFinite(duration) || duration <= 0) {
     return 8
   }

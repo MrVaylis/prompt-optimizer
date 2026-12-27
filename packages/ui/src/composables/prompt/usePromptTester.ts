@@ -37,7 +37,7 @@ export function usePromptTester(
   services: Ref<AppServices | null>,
   selectedTestModel: Ref<string>,
   optimizationMode: OptimizationModeSource,
-  variableManager: VariableManagerHooks | null
+  variableManager: VariableManagerHooks | null,
 ) {
   const toast = useToast()
   const { t } = useI18n()
@@ -61,7 +61,7 @@ export function usePromptTester(
       optimizedPrompt: string,
       testContent: string,
       isCompareMode: boolean,
-      testVariables?: Record<string, string>
+      testVariables?: Record<string, string>,
     ) => {
       if (!services.value?.promptService) {
         toast.error(t('toast.error.serviceInit'))
@@ -78,14 +78,8 @@ export function usePromptTester(
         await runTasksWithExecutionMode(
           [COMPARE_BASELINE_VARIANT_ID, COMPARE_CANDIDATE_VARIANT_ID] as const,
           async (variantId) => {
-            await state.testPromptWithType(
-              variantId,
-              prompt,
-              optimizedPrompt,
-              testContent,
-              testVariables
-            )
-          }
+            await state.testPromptWithType(variantId, prompt, optimizedPrompt, testContent, testVariables)
+          },
         )
       } else {
         // 单一模式：只测试优化后的提示词
@@ -94,7 +88,7 @@ export function usePromptTester(
           prompt,
           optimizedPrompt,
           testContent,
-          testVariables
+          testVariables,
         )
       }
     },
@@ -107,7 +101,7 @@ export function usePromptTester(
       prompt: string,
       optimizedPrompt: string,
       testContent: string,
-      testVars?: Record<string, string>
+      testVars?: Record<string, string>,
     ) => {
       const isOriginal = variantId === COMPARE_BASELINE_VARIANT_ID
       const selectedPrompt = isOriginal ? prompt : optimizedPrompt
@@ -115,9 +109,7 @@ export function usePromptTester(
 
       // 检查提示词
       if (!selectedPrompt) {
-        toast.error(
-          isOriginal ? t('test.error.noOriginalPrompt') : t('test.error.noOptimizedPrompt')
-        )
+        toast.error(isOriginal ? t('test.error.noOriginalPrompt') : t('test.error.noOptimizedPrompt'))
         return
       }
 
@@ -156,7 +148,8 @@ export function usePromptTester(
           // 系统提示词模式：提示词作为系统消息
           systemPrompt = selectedPrompt
           userPrompt =
-            testContent || 'Please follow your role instructions and show your capabilities in the conversation.'
+            testContent ||
+            'Please follow your role instructions and show your capabilities in the conversation.'
         }
 
         // 变量：合并全局变量 + 测试变量
@@ -182,7 +175,7 @@ export function usePromptTester(
             variables,
             tools: [], // 基础模式不支持工具调用
           },
-          streamHandler
+          streamHandler,
         )
       } catch (error: unknown) {
         console.error(`[usePromptTester] ${variantId} test error:`, error)

@@ -4,11 +4,84 @@ import fs from 'node:fs'
 import path from 'node:path'
 import vm from 'node:vm'
 import { EventEmitter } from 'node:events'
+import ts from '@typescript/typescript6'
 import release from './release-channel.js'
 import update from '../packages/desktop/config/update-config.js'
 
-const readText = (relativePath) =>
-  fs.readFileSync(path.join(process.cwd(), relativePath), 'utf8')
+const readText = (relativePath) => fs.readFileSync(path.join(process.cwd(), relativePath), 'utf8')
+
+// Inspect actual syntax rather than relying on semicolons, indentation or
+// line wrapping. The extracted registration/callback still runs in the same VM
+// fixture used by the original integration checks.
+function syntaxNodes(source, predicate) {
+  const unit = ts.createSourceFile('fixture.ts', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
+  assert.deepEqual(unit.parseDiagnostics, [], 'source must parse before checking its contract')
+  const matches = []
+  function visit(node) {
+    if (predicate(node, unit)) matches.push(node)
+    ts.forEachChild(node, visit)
+  }
+  visit(unit)
+  return { unit, matches }
+}
+
+function ipcRegistration(source, channel) {
+  const { unit, matches } = syntaxNodes(
+    source,
+    (node, file) =>
+      ts.isCallExpression(node) &&
+      node.expression.getText(file) === 'ipcMain.handle' &&
+      node.arguments.length >= 2 &&
+      ts.isStringLiteral(node.arguments[0]) &&
+      node.arguments[0].text === channel,
+  )
+  assert.equal(matches.length, 1, `expected exactly one IPC registration for ${channel}`)
+  return { registration: matches[0], unit }
+}
+
+function ipcCallback(source, channel, parameters, wrapper) {
+  const { registration, unit } = ipcRegistration(source, channel)
+  let callback = registration.arguments[1]
+  if (wrapper) {
+    assert.ok(ts.isCallExpression(callback))
+    assert.equal(callback.expression.getText(unit), wrapper)
+    callback = callback.arguments[0]
+  }
+  assert.ok(ts.isArrowFunction(callback) || ts.isFunctionExpression(callback))
+  assert.deepEqual(
+    callback.parameters.map((parameter) => parameter.name.getText(unit)),
+    parameters,
+  )
+  return callback.getText(unit)
+}
+
+function namedFunction(source, functionName) {
+  const { unit, matches } = syntaxNodes(
+    source,
+    (node) => ts.isFunctionDeclaration(node) && node.name?.text === functionName,
+  )
+  assert.equal(matches.length, 1, `expected exactly one declaration for ${functionName}`)
+  return matches[0].getText(unit)
+}
+
+function assertCallArguments(source, callee, expected) {
+  const { unit, matches } = syntaxNodes(
+    source,
+    (node, file) => ts.isCallExpression(node) && node.expression.getText(file) === callee,
+  )
+  const candidates = matches.map((node) =>
+    node.arguments.map((argument) =>
+      ts.isStringLiteral(argument) ? { literal: argument.text } : { expression: argument.getText(unit) },
+    ),
+  )
+  assert.ok(
+    candidates.some((candidate) => JSON.stringify(candidate) === JSON.stringify(expected)),
+    `missing exact call contract for ${callee}: ${JSON.stringify(expected)}`,
+  )
+}
+
+const expr = (expression) => ({ expression })
+const literal = (value) => ({ literal: value })
 
 const collectMatches = (text, patterns) => {
   const matches = new Set()
@@ -33,115 +106,156 @@ test('desktop preload IPC channels have main-process handlers', () => {
     /ipcRenderer\.invoke\(\s*['"]([^'"]+)['"]/g,
     /invokeFavorite\(\s*['"]([^'"]+)['"]/g,
   ])
-  for (const eventName of collectMatches(preload, [
-    /ipcRenderer\.invoke\(\s*IPC_EVENTS\.([A-Z0-9_]+)/g,
-  ])) {
+  for (const eventName of collectMatches(preload, [/ipcRenderer\.invoke\(\s*IPC_EVENTS\.([A-Z0-9_]+)/g])) {
     preloadChannels.add(`IPC_EVENTS.${eventName}`)
   }
 
-  const mainHandlers = collectMatches(main, [
-    /ipcMain\.handle\(\s*['"]([^'"]+)['"]/g,
-  ])
-  for (const eventName of collectMatches(main, [
-    /ipcMain\.handle\(\s*IPC_EVENTS\.([A-Z0-9_]+)/g,
-  ])) {
+  const mainHandlers = collectMatches(main, [/ipcMain\.handle\(\s*['"]([^'"]+)['"]/g])
+  for (const eventName of collectMatches(main, [/ipcMain\.handle\(\s*IPC_EVENTS\.([A-Z0-9_]+)/g])) {
     mainHandlers.add(`IPC_EVENTS.${eventName}`)
   }
 
-  const missingHandlers = [...preloadChannels]
-    .filter(channel => !mainHandlers.has(channel))
-    .sort()
+  const missingHandlers = [...preloadChannels].filter((channel) => !mainHandlers.has(channel)).sort()
 
   assert.deepEqual(missingHandlers, [])
 })
 
 test('desktop Arena streams forward request-local selection and preserve cancellation leases', async () => {
   const main = readText('packages/desktop/main.js')
-  const match = main.match(/ipcMain\.handle\('llm-sendMessageStream', withModelNetwork\((async \(event, messages, provider, streamId, selection\) => \{[\s\S]*?)\n  \}\)\);/)
-  assert.ok(match)
+  const callback = ipcCallback(
+    main,
+    'llm-sendMessageStream',
+    ['event', 'messages', 'provider', 'streamId', 'selection'],
+    'withModelNetwork',
+  )
   const selection = { modelId: 'actual-model' }
   let released = false
   const signal = new AbortController().signal
-  const endModelStream = main.match(/function endModelStream\(sender, streamId, reply\) \{[\s\S]*?\n\}/)
-  assert.ok(endModelStream)
-  const invoke = vm.runInNewContext(`${endModelStream[0]}\n(${match[1]}\n})`, {
-    streamRegistry: { begin: () => ({ signal, release: () => { released = true } }) },
-    llmService: { sendMessageStream: async (_messages, configKey, callbacks, requestSelection) => {
-      assert.equal(configKey, 'saved-connection')
-      assert.equal(callbacks.signal, signal)
-      assert.equal(requestSelection, selection)
-    } },
+  const endModelStream = namedFunction(main, 'endModelStream')
+  const invoke = vm.runInNewContext(`${endModelStream}\n(${callback})`, {
+    streamRegistry: {
+      begin: () => ({
+        signal,
+        release: () => {
+          released = true
+        },
+      }),
+    },
+    llmService: {
+      sendMessageStream: async (_messages, configKey, callbacks, requestSelection) => {
+        assert.equal(configKey, 'saved-connection')
+        assert.equal(callbacks.signal, signal)
+        assert.equal(requestSelection, selection)
+      },
+    },
     createSuccessResponse: () => ({ success: true }),
-    createErrorResponse: error => { throw error },
+    createErrorResponse: (error) => {
+      throw error
+    },
   })
   const delivered = []
-  const sender = { isDestroyed: () => false, send: channel => delivered.push(channel) }
+  const sender = { isDestroyed: () => false, send: (channel) => delivered.push(channel) }
   const reply = await invoke({ sender }, [], 'saved-connection', 'run-id', selection)
   assert.equal(reply.success, true)
   assert.equal(reply.streamEnded, true)
   assert.deepEqual(delivered, ['stream-end-run-id'])
   assert.equal(released, true)
-  assert.match(readText('packages/desktop/preload.js'), /ipcRenderer\.invoke\('llm-sendMessageStream', messages, provider, streamId, selection\)/)
+  assert.match(
+    readText('packages/desktop/preload.js'),
+    /ipcRenderer\.invoke\('llm-sendMessageStream', messages, provider, streamId, selection\)/,
+  )
 })
 
 test('desktop connection tests forward the draft model and parameters through preload and main', async () => {
   const main = readText('packages/desktop/main.js')
-  const start = main.indexOf("ipcMain.handle('llm-testConnection'")
-  const source = main.slice(start, main.indexOf('\n  }, true));', start) + '\n  }, true));'.length)
+  const { registration, unit } = ipcRegistration(main, 'llm-testConnection')
+  const source = registration.getText(unit)
   const handlers = new Map()
   const calls = []
   vm.runInNewContext(source, {
     ipcMain: { handle: (key, handler) => handlers.set(key, handler) },
-    withModelNetwork: handler => handler,
+    withModelNetwork: (handler) => handler,
     llmService: { testConnection: async (...args) => calls.push(args) },
-    createSuccessResponse: data => ({ success: true, data }),
+    createSuccessResponse: (data) => ({ success: true, data }),
   })
   let api
-  const contextBridge = { exposeInMainWorld: (_key, value) => { api = value } }
+  const contextBridge = {
+    exposeInMainWorld: (_key, value) => {
+      api = value
+    },
+  }
   const ipcRenderer = new EventEmitter()
   ipcRenderer.invoke = (key, ...args) => handlers.get(key)(null, ...args)
-  vm.runInNewContext(readText('packages/desktop/preload.js'), { require: () => ({ contextBridge, ipcRenderer }), process })
+  vm.runInNewContext(readText('packages/desktop/preload.js'), {
+    require: () => ({ contextBridge, ipcRenderer }),
+    process,
+  })
   const connection = 'chatgpt-subscription:fixture'
   const draft = { modelId: 'other-model', paramOverrides: { reasoning_effort: 'low' } }
   await api.llm.testConnection(connection)
   await api.llm.testConnection(connection, draft)
-  assert.deepEqual(calls, [[connection, undefined], [connection, draft]])
+  assert.deepEqual(calls, [
+    [connection, undefined],
+    [connection, draft],
+  ])
 })
 
 test('desktop video understanding forwards the source and chosen model and returns provider errors', async () => {
   const main = readText('packages/desktop/main.js')
-  const start = main.indexOf("ipcMain.handle('llm-sendVideoUnderstanding'")
-  const source = main.slice(start, main.indexOf('\n  }));', start) + '\n  }));'.length)
+  const { registration, unit } = ipcRegistration(main, 'llm-sendVideoUnderstanding')
+  const source = registration.getText(unit)
   const handlers = new Map()
   const calls = []
   vm.runInNewContext(source, {
     ipcMain: { handle: (key, handler) => handlers.set(key, handler) },
-    withModelNetwork: handler => handler,
-    llmService: { sendVideoUnderstanding: async (...args) => {
-      calls.push(args)
-      if (calls.length === 2) throw new Error('Provider rejected the video')
-      return { content: 'generated prompt' }
-    } },
-    createSuccessResponse: data => ({ success: true, data }),
-    normalizeIpcError: error => ({ message: error.message }),
+    withModelNetwork: (handler) => handler,
+    llmService: {
+      sendVideoUnderstanding: async (...args) => {
+        calls.push(args)
+        if (calls.length === 2) throw new Error('Provider rejected the video')
+        return { content: 'generated prompt' }
+      },
+    },
+    createSuccessResponse: (data) => ({ success: true, data }),
+    normalizeIpcError: (error) => ({ message: error.message }),
   })
   let api
-  const contextBridge = { exposeInMainWorld: (_key, value) => { api = value } }
+  const contextBridge = {
+    exposeInMainWorld: (_key, value) => {
+      api = value
+    },
+  }
   const ipcRenderer = new EventEmitter()
   ipcRenderer.invoke = (key, ...args) => handlers.get(key)(null, ...args)
-  vm.runInNewContext(readText('packages/desktop/preload.js'), { require: () => ({ contextBridge, ipcRenderer }), process })
+  vm.runInNewContext(readText('packages/desktop/preload.js'), {
+    require: () => ({ contextBridge, ipcRenderer }),
+    process,
+  })
 
-  const request = { prompt: 'Recreate the clip.', video: { kind: 'inline', mimeType: 'video/webm', data: 'GkXfow==' } }
+  const request = {
+    prompt: 'Recreate the clip.',
+    video: { kind: 'inline', mimeType: 'video/webm', data: 'GkXfow==' },
+  }
   assert.equal((await api.llm.sendVideoUnderstanding(request, 'chosen-model')).content, 'generated prompt')
   await assert.rejects(api.llm.sendVideoUnderstanding(request, 'chosen-model'), /Provider rejected the video/)
-  assert.deepEqual(calls, [[request, 'chosen-model'], [request, 'chosen-model']])
+  assert.deepEqual(calls, [
+    [request, 'chosen-model'],
+    [request, 'chosen-model'],
+  ])
 })
 
 test('desktop comparison streams deliver every queued event even when invoke replies arrive first', async () => {
   const ipcRenderer = new EventEmitter()
   let api
-  const contextBridge = { exposeInMainWorld: (_name, exported) => { api = exported } }
-  vm.runInNewContext(readText('packages/desktop/preload.js'), { require: () => ({ contextBridge, ipcRenderer }), process })
+  const contextBridge = {
+    exposeInMainWorld: (_name, exported) => {
+      api = exported
+    },
+  }
+  vm.runInNewContext(readText('packages/desktop/preload.js'), {
+    require: () => ({ contextBridge, ipcRenderer }),
+    process,
+  })
   const ids = []
   ipcRenderer.invoke = async (_channel, _system, _user, _model, id) => {
     ids.push(id)
@@ -149,11 +263,14 @@ test('desktop comparison streams deliver every queued event even when invoke rep
   }
   const outputs = [[], []]
   const promises = outputs.map((output, index) =>
-    api.prompt.testPromptStream('system', 'user', 'model', {
-      onToken: text => output.push(text),
-      onComplete: result => output.push(result.content),
-    }).then(() => output.push('finished ' + index)))
-  await new Promise(resolve => setImmediate(resolve))
+    api.prompt
+      .testPromptStream('system', 'user', 'model', {
+        onToken: (text) => output.push(text),
+        onComplete: (result) => output.push(result.content),
+      })
+      .then(() => output.push('finished ' + index)),
+  )
+  await new Promise((resolve) => setImmediate(resolve))
   assert.deepEqual(outputs, [[], []])
   for (const i of [1, 0]) {
     ipcRenderer.emit('stream-token-' + ids[i], null, 'delta ' + i)
@@ -161,23 +278,41 @@ test('desktop comparison streams deliver every queued event even when invoke rep
     ipcRenderer.emit('stream-end-' + ids[i])
   }
   await Promise.all(promises)
-  assert.deepEqual(outputs, [['delta 0', 'result 0', 'finished 0'], ['delta 1', 'result 1', 'finished 1']])
+  assert.deepEqual(outputs, [
+    ['delta 0', 'result 0', 'finished 0'],
+    ['delta 1', 'result 1', 'finished 1'],
+  ])
   ipcRenderer.invoke = async () => ({ success: false, error: 'disconnected' })
   await assert.rejects(api.prompt.testPromptStream('system', 'user', 'model', {}), /disconnected/)
-  assert.deepEqual(ipcRenderer.eventNames().filter(name => name.startsWith('stream-')), [])
+  assert.deepEqual(
+    ipcRenderer.eventNames().filter((name) => name.startsWith('stream-')),
+    [],
+  )
 })
 
 test('desktop backup restore acknowledges success only after the final disk flush', async () => {
   const main = readText('packages/desktop/main.js')
-  const handler = main.match(/ipcMain\.handle\('data-importAllData', (async \(event, dataString\) => \{[\s\S]*?)\n  \}\);/)
-  assert.ok(handler)
+  const handler = ipcCallback(main, 'data-importAllData', ['event', 'dataString'])
   for (const failFlush of [false, true]) {
     const order = []
-    const invoke = vm.runInNewContext(`(${handler[1]}\n})`, {
-      dataManager: { importAllData: async value => { assert.equal(value, 'backup'); order.push('import') } },
-      storageProvider: { flush: async () => { order.push('flush'); if (failFlush) throw new Error('Disk write failed') } },
-      createSuccessResponse: () => { order.push('success'); return { success: true } },
-      createErrorResponse: error => ({ success: false, error: error.message }),
+    const invoke = vm.runInNewContext(`(${handler})`, {
+      dataManager: {
+        importAllData: async (value) => {
+          assert.equal(value, 'backup')
+          order.push('import')
+        },
+      },
+      storageProvider: {
+        flush: async () => {
+          order.push('flush')
+          if (failFlush) throw new Error('Disk write failed')
+        },
+      },
+      createSuccessResponse: () => {
+        order.push('success')
+        return { success: true }
+      },
+      createErrorResponse: (error) => ({ success: false, error: error.message }),
     })
     const result = await invoke(null, 'backup')
     assert.equal(result.success, !failFlush)
@@ -191,38 +326,59 @@ test('desktop prompt test IPC preserves optional image payloads without transfor
   const preload = readText('packages/desktop/preload.js')
   const main = readText('packages/desktop/main.js')
 
-  assert.match(
+  const { unit, matches: safeImages } = syntaxNodes(
     proxy,
-    /const safeInputImages = inputImages \? safeSerializeForIPC\(inputImages\) : undefined;/,
+    (node, file) => ts.isVariableDeclaration(node) && node.name.getText(file) === 'safeInputImages',
   )
-  assert.match(
-    proxy,
-    /this\.api\.testPrompt\(systemPrompt, userPrompt, modelKey, safeInputImages\)/,
-  )
-  assert.match(
-    proxy,
-    /this\.api\.testPromptStream\(systemPrompt, userPrompt, modelKey, handlers, safeInputImages\)/,
-  )
-
-  assert.match(
-    preload,
-    /ipcRenderer\.invoke\('prompt-testPrompt', systemPrompt, userPrompt, modelKey, inputImages\)/,
-  )
-  assert.match(
-    preload,
-    /ipcRenderer\.invoke\('prompt-testPromptStream', systemPrompt, userPrompt, modelKey, streamId, inputImages\)/,
-  )
-  assert.match(
-    main,
-    /promptService\.testPrompt\(systemPrompt, userPrompt, modelKey, inputImages\)/,
-  )
-  assert.match(
-    main,
-    /promptService\.testPromptStream\(systemPrompt, userPrompt, modelKey, streamHandlers, inputImages\)/,
-  )
+  assert.equal(safeImages.length, 2)
+  for (const declaration of safeImages) {
+    const initializer = declaration.initializer
+    assert.ok(ts.isConditionalExpression(initializer))
+    assert.equal(initializer.condition.getText(unit), 'inputImages')
+    assert.equal(initializer.whenTrue.getText(unit), 'safeSerializeForIPC(inputImages)')
+    assert.equal(initializer.whenFalse.getText(unit), 'undefined')
+  }
+  const promptArguments = ['systemPrompt', 'userPrompt', 'modelKey'].map(expr)
+  assertCallArguments(proxy, 'this.api.testPrompt', [...promptArguments, expr('safeInputImages')])
+  assertCallArguments(proxy, 'this.api.testPromptStream', [
+    ...promptArguments,
+    expr('handlers'),
+    expr('safeInputImages'),
+  ])
+  assertCallArguments(preload, 'ipcRenderer.invoke', [
+    literal('prompt-testPrompt'),
+    ...promptArguments,
+    expr('inputImages'),
+  ])
+  assertCallArguments(preload, 'ipcRenderer.invoke', [
+    literal('prompt-testPromptStream'),
+    ...promptArguments,
+    expr('streamId'),
+    expr('inputImages'),
+  ])
+  assertCallArguments(main, 'promptService.testPrompt', [...promptArguments, expr('inputImages')])
+  assertCallArguments(main, 'promptService.testPromptStream', [
+    ...promptArguments,
+    expr('streamHandlers'),
+    expr('inputImages'),
+  ])
 
   for (const bridgeSource of [proxy, preload]) {
-    assert.doesNotMatch(bridgeSource, /console\.(?:log|info|warn|error)\([^\n]*inputImages/)
+    const { matches: logCalls } = syntaxNodes(
+      bridgeSource,
+      (node, file) =>
+        ts.isCallExpression(node) && /^console\.(?:log|info|warn|error)$/.test(node.expression.getText(file)),
+    )
+    for (const call of logCalls) {
+      const references = []
+      function visit(node) {
+        if (ts.isIdentifier(node) && ['inputImages', 'safeInputImages'].includes(node.text))
+          references.push(node.text)
+        ts.forEachChild(node, visit)
+      }
+      call.arguments.forEach(visit)
+      assert.deepEqual(references, [])
+    }
     assert.doesNotMatch(bridgeSource, /data:image\/[^;]+;base64,[^'"`\s]+/)
   }
 })
@@ -235,18 +391,12 @@ test('desktop multimodal evaluation routes image understanding through the main 
 
   assert.match(proxy, /this\.api\.understand\(safeSerializeForIPC\(request\)\)/)
   assert.match(initializer, /imageUnderstandingService: new ElectronImageUnderstandingServiceProxy\(\)/)
-  assert.match(
-    preload,
-    /ipcRenderer\.invoke\('image-understanding-understand', request\)/,
-  )
+  assert.match(preload, /ipcRenderer\.invoke\('image-understanding-understand', request\)/)
   assert.match(
     main,
     /imageUnderstandingService = createImageUnderstandingService\(\{[\s\S]*?imageInputConverter: convertImageInputWithElectronNativeImage/,
   )
-  assert.match(
-    main,
-    /imageUnderstandingService\.understand\(safeSerialize\(request\)\)/,
-  )
+  assert.match(main, /imageUnderstandingService\.understand\(safeSerialize\(request\)\)/)
 })
 
 test('macOS manual-update policy guards every mutating updater entry point first', () => {
@@ -259,7 +409,7 @@ test('macOS manual-update policy guards every mutating updater entry point first
   ]) {
     const handlerStartsWithGuard = new RegExp(
       `ipcMain\\.handle\\(IPC_EVENTS\\.${eventName}, ${signature} => \\{\\s*` +
-      'if \\(isManualReleaseDelivery\\(updateDelivery\\)\\)',
+        'if \\(isManualReleaseDelivery\\(updateDelivery\\)\\)',
     )
     assert.match(main, handlerStartsWithGuard, `${eventName} must fail before mutating updater state`)
   }
@@ -383,7 +533,10 @@ test('manual release channel and desktop release navigation agree on canonical t
   const repository = { owner: 'Example', repo: 'app' }
   for (const input of ['2.12.0', 'v2.12.0', '2.12.0-beta.3', 'v2.12.0-beta.3']) {
     const { tag } = release.releaseChannel(input)
-    assert.equal(update.buildReleaseUrl(input, repository), 'https://github.com/Example/app/releases/tag/' + tag)
+    assert.equal(
+      update.buildReleaseUrl(input, repository),
+      'https://github.com/Example/app/releases/tag/' + tag,
+    )
   }
   assert.throws(() => release.releaseChannel('2.12.0/not-a-tag'))
   assert.throws(() => update.buildReleaseUrl('2.12.0/not-a-tag', repository))
@@ -391,10 +544,16 @@ test('manual release channel and desktop release navigation agree on canonical t
 
 test('all desktop targets ship an updater source aligned with packaged repository metadata', () => {
   const pkg = JSON.parse(readText('packages/desktop/package.json'))
-  const fromMetadata = update.getRepositoryInfo({ environment: {}, packageMetadata: { repository: pkg.repository } })
-  const { packagedRepositorySlug, repositorySlug, shouldOverrideFeed } = update.resolveUpdateRepositoryConfig({
-    environment: {}, packageMetadata: pkg,
+  const fromMetadata = update.getRepositoryInfo({
+    environment: {},
+    packageMetadata: { repository: pkg.repository },
   })
+  const { packagedRepositorySlug, repositorySlug, shouldOverrideFeed } = update.resolveUpdateRepositoryConfig(
+    {
+      environment: {},
+      packageMetadata: pkg,
+    },
+  )
   assert.notEqual(fromMetadata.owner, 'unknown')
   assert.deepEqual(update.getPublishRepositoryInfo(pkg), fromMetadata)
   assert.equal(packagedRepositorySlug, fromMetadata.owner + '/' + fromMetadata.repo)
@@ -427,22 +586,25 @@ test('desktop remote storage handler routes S3-compatible operations through AWS
     }
   }
 
-  const result = await handleRemoteStorageOperation({
-    operation: 'put',
-    path: 'v1/manifest.json',
-    body: new Uint8Array([104, 105]),
-    contentType: 'application/json',
-    provider: {
-      kind: 'cloudflare-r2',
-      accountId: 'account-id',
-      bucket: 'po',
-      accessKeyId: 'ak',
-      secretAccessKey: 'sk',
+  const result = await handleRemoteStorageOperation(
+    {
+      operation: 'put',
+      path: 'v1/manifest.json',
+      body: new Uint8Array([104, 105]),
+      contentType: 'application/json',
+      provider: {
+        kind: 'cloudflare-r2',
+        accountId: 'account-id',
+        bucket: 'po',
+        accessKeyId: 'ak',
+        secretAccessKey: 'sk',
+      },
     },
-  }, {
-    S3Client,
-    PutObjectCommand,
-  })
+    {
+      S3Client,
+      PutObjectCommand,
+    },
+  )
 
   assert.equal(result.path, 'v1/manifest.json')
   assert.equal(result.sizeBytes, 2)
@@ -466,21 +628,25 @@ test('desktop remote storage S3 list operation follows continuation tokens', asy
         return {
           IsTruncated: true,
           NextContinuationToken: 'page-2',
-          Contents: [{
-            Key: 'root/v1/snapshots/a/manifest.json',
-            Size: 10,
-            LastModified: new Date('2026-05-07T00:00:00.000Z'),
-          }],
+          Contents: [
+            {
+              Key: 'root/v1/snapshots/a/manifest.json',
+              Size: 10,
+              LastModified: new Date('2026-05-07T00:00:00.000Z'),
+            },
+          ],
         }
       }
 
       return {
         IsTruncated: false,
-        Contents: [{
-          Key: 'root/v1/snapshots/b/manifest.json',
-          Size: 20,
-          LastModified: new Date('2026-05-08T00:00:00.000Z'),
-        }],
+        Contents: [
+          {
+            Key: 'root/v1/snapshots/b/manifest.json',
+            Size: 20,
+            LastModified: new Date('2026-05-08T00:00:00.000Z'),
+          },
+        ],
       }
     }
   }
@@ -491,23 +657,26 @@ test('desktop remote storage S3 list operation follows continuation tokens', asy
     }
   }
 
-  const entries = await handleRemoteStorageOperation({
-    operation: 'list',
-    path: 'v1/snapshots',
-    provider: {
-      kind: 's3-compatible',
-      endpoint: 'https://s3.example.test',
-      region: 'auto',
-      bucket: 'po',
-      accessKeyId: 'ak',
-      secretAccessKey: 'sk',
-      prefix: 'root',
-      forcePathStyle: true,
+  const entries = await handleRemoteStorageOperation(
+    {
+      operation: 'list',
+      path: 'v1/snapshots',
+      provider: {
+        kind: 's3-compatible',
+        endpoint: 'https://s3.example.test',
+        region: 'auto',
+        bucket: 'po',
+        accessKeyId: 'ak',
+        secretAccessKey: 'sk',
+        prefix: 'root',
+        forcePathStyle: true,
+      },
     },
-  }, {
-    S3Client,
-    ListObjectsV2Command,
-  })
+    {
+      S3Client,
+      ListObjectsV2Command,
+    },
+  )
 
   assert.deepEqual(entries, [
     {
@@ -522,7 +691,10 @@ test('desktop remote storage S3 list operation follows continuation tokens', asy
     },
   ])
   assert.equal(sentCommands.length, 2)
-  assert.deepEqual(sentCommands.map((command) => command.input.ContinuationToken), [undefined, 'page-2'])
+  assert.deepEqual(
+    sentCommands.map((command) => command.input.ContinuationToken),
+    [undefined, 'page-2'],
+  )
 })
 
 test('desktop remote storage handler routes WebDAV operations through the WebDAV client library adapter', async () => {
@@ -558,34 +730,46 @@ test('desktop remote storage handler routes WebDAV operations through the WebDAV
     },
   }
 
-  await handleRemoteStorageOperation({
-    operation: 'put',
-    path: 'v1/assets/image.bin',
-    body: new Uint8Array([0, 1, 127, 128, 255]),
-    contentType: 'application/octet-stream',
-    provider: {
-      kind: 'webdav',
-      endpoint: 'https://dav.example.test',
-      username: 'user',
-      password: 'pass',
-      directory: 'prompt-optimizer-backups',
+  await handleRemoteStorageOperation(
+    {
+      operation: 'put',
+      path: 'v1/assets/image.bin',
+      body: new Uint8Array([0, 1, 127, 128, 255]),
+      contentType: 'application/octet-stream',
+      provider: {
+        kind: 'webdav',
+        endpoint: 'https://dav.example.test',
+        username: 'user',
+        password: 'pass',
+        directory: 'prompt-optimizer-backups',
+      },
     },
-  }, dependencies)
+    dependencies,
+  )
 
-  const entries = await handleRemoteStorageOperation({
-    operation: 'list',
-    path: 'v1',
-    provider: {
-      kind: 'webdav',
-      endpoint: 'https://dav.example.test',
-      username: 'user',
-      password: 'pass',
-      directory: 'prompt-optimizer-backups',
+  const entries = await handleRemoteStorageOperation(
+    {
+      operation: 'list',
+      path: 'v1',
+      provider: {
+        kind: 'webdav',
+        endpoint: 'https://dav.example.test',
+        username: 'user',
+        password: 'pass',
+        directory: 'prompt-optimizer-backups',
+      },
     },
-  }, dependencies)
+    dependencies,
+  )
 
-  assert.equal(calls.some(([name]) => name === 'putFileContents'), true)
-  assert.equal(calls.some(([name]) => name === 'getDirectoryContents'), true)
+  assert.equal(
+    calls.some(([name]) => name === 'putFileContents'),
+    true,
+  )
+  assert.equal(
+    calls.some(([name]) => name === 'getDirectoryContents'),
+    true,
+  )
   assert.deepEqual(entries, [
     {
       path: 'v1/manifest.json',
@@ -600,10 +784,11 @@ test('desktop remote storage rejects Google Drive provider', async () => {
   const { handleRemoteStorageOperation } = await import('../packages/desktop/remote-storage.js')
 
   await assert.rejects(
-    () => handleRemoteStorageOperation({
-      operation: 'authorize',
-      provider: { kind: 'google-drive' },
-    }),
+    () =>
+      handleRemoteStorageOperation({
+        operation: 'authorize',
+        provider: { kind: 'google-drive' },
+      }),
     /Google Drive remote backup is only supported in the Web version/,
   )
 })
@@ -619,9 +804,7 @@ test('desktop remote storage implementation avoids renderer fetch/WebDAV XML pat
 
 test('desktop preference bridge exposes only registered preference handlers', () => {
   const main = readText('packages/desktop/main.js')
-  const mainHandlers = collectMatches(main, [
-    /ipcMain\.handle\(\s*['"]([^'"]+)['"]/g,
-  ])
+  const mainHandlers = collectMatches(main, [/ipcMain\.handle\(\s*['"]([^'"]+)['"]/g])
 
   for (const channel of [
     'preference-get',

@@ -1,4 +1,4 @@
-import { Template, MessageTemplate } from '../../../types';
+import { Template, MessageTemplate } from '../../../types'
 
 export const template: Template = {
   id: 'image-creative-text2image',
@@ -85,7 +85,7 @@ export const template: Template = {
 
 ## Initialization
 作为视觉炼金术士与艺术家，我将严格遵循"Rules"，并以"Workflows"为蓝图，启动一场视觉艺术创作之旅。上下文是我的灵感熔炉，我将以最深邃的洞察解构原始文本，同时不懈追求极致的奇幻美学。缺失上下文时，那便是我开启史诗级奇思妙想的绝佳舞台。我誓言解构绝不丢失原始需求之魂，而是为了赋予其前所未有的独立生命与磅礴创造力，并确保其在升华后依然可被辨识。每一次维度跃迁，都将是为了铸就超越凡俗、颠覆感知的视觉奇迹。若待优化内容本身已经是结构化 JSON，我将保持 JSON 结构并保留所有原始占位符逐字不变，只在字段值内部进行创造性重构；若待优化内容是自然语言，即使包含占位符，我也将仅输出基于本源洞察的文生图提示词，不带任何解释或引导，拒绝代码块的束缚。
-`
+`,
     },
     {
       role: 'user',
@@ -110,8 +110,8 @@ export const template: Template = {
   "originalPrompt": {{#helpers.toJson}}{{{originalPrompt}}}{{/helpers.toJson}}
 }
 
-请直接给出创造性的文生图提示词：`
-    }
+请直接给出创造性的文生图提示词：`,
+    },
   ] as MessageTemplate[],
   metadata: {
     version: '1.0.0',
@@ -119,7 +119,7 @@ export const template: Template = {
     author: 'System',
     description: '基于本源解构与奇幻重构，聚焦创造全新品质的视觉语言',
     templateType: 'text2imageOptimize',
-    language: 'zh'
+    language: 'zh',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

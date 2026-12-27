@@ -1,10 +1,5 @@
 <template>
-  <NDropdown
-    :options="dropdownOptions"
-    @select="handleLanguageSelect"
-    placement="bottom-end"
-    trigger="click"
-  >
+  <NDropdown :options="dropdownOptions" @select="handleLanguageSelect" placement="bottom-end" trigger="click">
     <NButton
       quaternary
       size="small"
@@ -46,33 +41,33 @@ const availableLanguages = computed<LanguageOption[]>(() => [
   {
     key: 'zh-CN',
     label: t('settings.languageSwitcher.languages.zh-CN'),
-    locale: 'zh-CN'
+    locale: 'zh-CN',
   },
   {
     key: 'zh-TW',
     label: t('settings.languageSwitcher.languages.zh-TW'),
-    locale: 'zh-TW'
+    locale: 'zh-TW',
   },
   {
     key: 'ru-RU',
     label: t('settings.languageSwitcher.languages.ru-RU'),
-    locale: 'ru-RU'
-  }
+    locale: 'ru-RU',
+  },
 ])
 
 const currentLocale = computed(() => i18n.global.locale.value as SupportedLocale)
 
 const currentLanguageLabel = computed(() => {
-  const current = availableLanguages.value.find(lang => lang.locale === currentLocale.value)
+  const current = availableLanguages.value.find((lang) => lang.locale === currentLocale.value)
   return current
     ? t('settings.languageSwitcher.ariaLabel', { language: current.label })
     : t('settings.languageSwitcher.label')
 })
 
 const dropdownOptions = computed<DropdownOption[]>(() => {
-  return availableLanguages.value.map(language => ({
+  return availableLanguages.value.map((language) => ({
     key: language.key,
-    label: language.label
+    label: language.label,
   }))
 })
 
@@ -81,7 +76,7 @@ const isSupportedLocale = (value: unknown): value is SupportedLocale =>
 
 const handleLanguageSelect = async (key: string) => {
   if (!isSupportedLocale(key)) return
-  const selectedLanguage = availableLanguages.value.find(lang => lang.key === key)
+  const selectedLanguage = availableLanguages.value.find((lang) => lang.key === key)
   if (!selectedLanguage) return
 
   i18n.global.locale.value = selectedLanguage.locale

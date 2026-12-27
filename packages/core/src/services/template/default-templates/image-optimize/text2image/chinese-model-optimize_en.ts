@@ -1,4 +1,4 @@
-import type { Template } from '../../../types';
+import type { Template } from '../../../types'
 
 export const template: Template = {
   id: 'image-chinese-optimize-en',
@@ -45,9 +45,10 @@ JSON ниже — обёртка запроса, а не схема резуль
     version: '1.0.0',
     lastModified: 1704067200000, // 2024-01-01 00:00:00 UTC (fixed value, built-in template cannot be modified)
     author: 'System',
-    description: "Передаёт китайскую эстетику через композицию, пустое пространство, палитру и материалы, сохраняя исходный замысел.",
+    description:
+      'Передаёт китайскую эстетику через композицию, пустое пространство, палитру и материалы, сохраняя исходный замысел.',
     templateType: 'text2imageOptimize',
-    language: 'en'
+    language: 'en',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

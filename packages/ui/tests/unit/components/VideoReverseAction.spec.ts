@@ -20,14 +20,18 @@ const {
   effectiveImageModel: { value: '' },
   initModelsMock: vi.fn(async () => {}),
   refreshModelsMock: vi.fn(async () => {}),
-  extractSampledVideoFramesMock: vi.fn(async (_file: File, options?: { range?: { start: number; end: number } | null }) => ({
-    frames: [
-      { b64: 'frame-1', mimeType: 'image/jpeg', timestamp: options?.range?.start ?? 0 },
-      { b64: 'frame-2', mimeType: 'image/jpeg', timestamp: options?.range?.end ?? 5 },
-    ],
-    effectiveRange: options?.range ?? { start: 0, end: 5 },
-  })),
-  fetchReferenceVideoFileMock: vi.fn(async () => new File([new Uint8Array(64)], 'remote.mp4', { type: 'video/mp4' })),
+  extractSampledVideoFramesMock: vi.fn(
+    async (_file: File, options?: { range?: { start: number; end: number } | null }) => ({
+      frames: [
+        { b64: 'frame-1', mimeType: 'image/jpeg', timestamp: options?.range?.start ?? 0 },
+        { b64: 'frame-2', mimeType: 'image/jpeg', timestamp: options?.range?.end ?? 5 },
+      ],
+      effectiveRange: options?.range ?? { start: 0, end: 5 },
+    }),
+  ),
+  fetchReferenceVideoFileMock: vi.fn(
+    async () => new File([new Uint8Array(64)], 'remote.mp4', { type: 'video/mp4' }),
+  ),
   readOrTrimReferenceVideoMock: vi.fn(async (file: File) => ({
     kind: 'inline' as const,
     mimeType: file.type || 'video/mp4',
@@ -101,17 +105,23 @@ describe('VideoReverseAction', () => {
     vi.unstubAllGlobals()
   })
 
-  function mountComponent(overrides: {
-    sendVideoUnderstanding?: ReturnType<typeof vi.fn>
-    understandImages?: ReturnType<typeof vi.fn>
-    openModels?: ReturnType<typeof vi.fn>
-  } = {}) {
-    const sendVideoUnderstanding = overrides.sendVideoUnderstanding ?? vi.fn(async () => ({
-      content: JSON.stringify({ prompt: 'A steady close-up of a sailboat.' }),
-    }))
-    const understandImages = overrides.understandImages ?? vi.fn(async () => ({
-      content: JSON.stringify({ prompt: 'A sampled-frame dolly shot along the pier.' }),
-    }))
+  function mountComponent(
+    overrides: {
+      sendVideoUnderstanding?: ReturnType<typeof vi.fn>
+      understandImages?: ReturnType<typeof vi.fn>
+      openModels?: ReturnType<typeof vi.fn>
+    } = {},
+  ) {
+    const sendVideoUnderstanding =
+      overrides.sendVideoUnderstanding ??
+      vi.fn(async () => ({
+        content: JSON.stringify({ prompt: 'A steady close-up of a sailboat.' }),
+      }))
+    const understandImages =
+      overrides.understandImages ??
+      vi.fn(async () => ({
+        content: JSON.stringify({ prompt: 'A sampled-frame dolly shot along the pier.' }),
+      }))
     const openModels = overrides.openModels ?? vi.fn()
     const services = ref({
       modelManager: {
@@ -179,7 +189,12 @@ describe('VideoReverseAction', () => {
     effectiveVideoModel.value = ''
     effectiveImageModel.value = ''
     let finishCheck!: () => void
-    initModelsMock.mockImplementationOnce(() => new Promise<void>(resolve => { finishCheck = resolve }))
+    initModelsMock.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finishCheck = resolve
+        }),
+    )
     const { wrapper, openModels } = mountComponent()
     const trigger = wrapper.get('[data-testid="video-reverse-open"]')
     await trigger.trigger('click')
@@ -220,9 +235,9 @@ describe('VideoReverseAction', () => {
     await wrapper.get('[data-testid="video-reverse-frames-mode"] input').setValue(true)
     await flushPromises()
     const clip = new File([new Uint8Array(1024)], 'dolly.mp4', { type: 'video/mp4' })
-    wrapper.get('[data-testid="video-reverse-dropzone"]').element.dispatchEvent(
-      createDragEvent('drop', { files: [clip], types: ['Files'] }),
-    )
+    wrapper
+      .get('[data-testid="video-reverse-dropzone"]')
+      .element.dispatchEvent(createDragEvent('drop', { files: [clip], types: ['Files'] }))
     await flushPromises()
 
     await wrapper.get('[data-testid="video-reverse-generate"]').trigger('click')
@@ -294,9 +309,9 @@ describe('VideoReverseAction', () => {
 
     const bigFile = new File(['x'], 'large-clip.mp4', { type: 'video/mp4' })
     Object.defineProperty(bigFile, 'size', { value: 25 * 1024 * 1024 })
-    wrapper.get('[data-testid="video-reverse-dropzone"]').element.dispatchEvent(
-      createDragEvent('drop', { files: [bigFile], types: ['Files'] }),
-    )
+    wrapper
+      .get('[data-testid="video-reverse-dropzone"]')
+      .element.dispatchEvent(createDragEvent('drop', { files: [bigFile], types: ['Files'] }))
     await flushPromises()
 
     const videoEl = wrapper.get('video').element as HTMLVideoElement
@@ -330,16 +345,22 @@ describe('VideoReverseAction', () => {
     await wrapper.get('[data-testid="video-reverse-url-mode"] input').setValue(true)
     await wrapper.get('[data-testid="video-reverse-frames-mode"] input').setValue(true)
     await flushPromises()
-    expect(wrapper.get('[data-testid="video-reverse-frames-mode"] input').attributes('disabled')).toBeUndefined()
+    expect(
+      wrapper.get('[data-testid="video-reverse-frames-mode"] input').attributes('disabled'),
+    ).toBeUndefined()
     expect(wrapper.get('[data-testid="video-reverse-mode-hint"]').text()).toBe('video.reverse.modeFramesHint')
 
     fetchReferenceVideoFileMock.mockRejectedValueOnce(new Error('video.reverse.urlCorsBlocked'))
-    await wrapper.get('[data-testid="video-reverse-url"] input').setValue('https://blocked.example.invalid/clip.mp4')
+    await wrapper
+      .get('[data-testid="video-reverse-url"] input')
+      .setValue('https://blocked.example.invalid/clip.mp4')
     await wrapper.get('[data-testid="video-reverse-generate"]').trigger('click')
     await flushPromises()
     expect(wrapper.get('[data-testid="video-reverse-error"]').text()).toBe('video.reverse.urlCorsBlocked')
 
-    await wrapper.get('[data-testid="video-reverse-url"] input').setValue('https://cdn.example.invalid/clip.mp4')
+    await wrapper
+      .get('[data-testid="video-reverse-url"] input')
+      .setValue('https://cdn.example.invalid/clip.mp4')
     await wrapper.get('[data-testid="video-reverse-generate"]').trigger('click')
     await flushPromises()
     expect(fetchReferenceVideoFileMock).toHaveBeenCalledWith(
@@ -355,7 +376,9 @@ describe('VideoReverseAction', () => {
 
   it('warns on large video files without blocking, validates URLs, and allows cancelling while analyzing', async () => {
     let resolveCall!: (value: { content: string }) => void
-    const pendingCall = new Promise<{ content: string }>(resolve => { resolveCall = resolve })
+    const pendingCall = new Promise<{ content: string }>((resolve) => {
+      resolveCall = resolve
+    })
     const sendVideoUnderstanding = vi.fn(() => pendingCall)
     const openModels = vi.fn()
     const { wrapper, session } = mountComponent({ sendVideoUnderstanding, openModels })
@@ -366,9 +389,9 @@ describe('VideoReverseAction', () => {
 
     const bigFile = new File(['x'], 'large.mov', { type: 'video/quicktime' })
     Object.defineProperty(bigFile, 'size', { value: 25 * 1024 * 1024 })
-    wrapper.get('[data-testid="video-reverse-dropzone"]').element.dispatchEvent(
-      createDragEvent('drop', { files: [bigFile], types: ['Files'] }),
-    )
+    wrapper
+      .get('[data-testid="video-reverse-dropzone"]')
+      .element.dispatchEvent(createDragEvent('drop', { files: [bigFile], types: ['Files'] }))
     await flushPromises()
     expect(wrapper.get('[data-testid="video-reverse-size-warning"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="video-reverse-generate"]').attributes('disabled')).toBeUndefined()
@@ -400,9 +423,9 @@ describe('VideoReverseAction', () => {
     await wrapper.get('[data-testid="video-reverse-file-mode"] input').setValue(true)
     await flushPromises()
     const clip = new File([new Uint8Array(1024)], 'keep-me.mp4', { type: 'video/mp4' })
-    wrapper.get('[data-testid="video-reverse-dropzone"]').element.dispatchEvent(
-      createDragEvent('drop', { files: [clip], types: ['Files'] }),
-    )
+    wrapper
+      .get('[data-testid="video-reverse-dropzone"]')
+      .element.dispatchEvent(createDragEvent('drop', { files: [clip], types: ['Files'] }))
     await flushPromises()
     await wrapper.get('[data-testid="video-reverse-change-model"]').trigger('click')
     expect(openModels).toHaveBeenCalledWith('function')

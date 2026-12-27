@@ -16,7 +16,7 @@ const IMAGE_PROVIDER_ENV_KEYS = {
   modelscope: ['VITE_MODELSCOPE_API_KEY'],
   ollama: [],
   cloudflare: ['VITE_CF_API_TOKEN'],
-  grok: ['VITE_GROK_API_KEY', 'VITE_XAI_API_KEY']
+  grok: ['VITE_GROK_API_KEY', 'VITE_XAI_API_KEY'],
 } as const
 
 type BuiltinImageConfigSpec = {
@@ -40,7 +40,7 @@ const IMAGE_BUILTIN_CONFIGS: readonly BuiltinImageConfigSpec[] = [
   { providerId: 'modelscope', configId: 'image-modelscope' },
   { providerId: 'ollama', configId: 'image-ollama' },
   { providerId: 'cloudflare', configId: 'image-cloudflare-flux-klein' },
-  { providerId: 'grok', configId: 'image-grok-imagine' }
+  { providerId: 'grok', configId: 'image-grok-imagine' },
 ] as const
 
 /**
@@ -48,7 +48,7 @@ const IMAGE_BUILTIN_CONFIGS: readonly BuiltinImageConfigSpec[] = [
  */
 const IMAGE_BASE_URL_ENV_KEYS: Record<string, string> = {
   openai: 'VITE_OPENAI_BASE_URL',
-  seedream: 'VITE_SEEDREAM_BASE_URL'
+  seedream: 'VITE_SEEDREAM_BASE_URL',
 }
 
 /**
@@ -56,8 +56,8 @@ const IMAGE_BASE_URL_ENV_KEYS: Record<string, string> = {
  */
 const IMAGE_EXTRA_CONNECTION_ENV_KEYS: Record<string, Record<string, string[]>> = {
   cloudflare: {
-    accountId: ['VITE_CF_ACCOUNT_ID']
-  }
+    accountId: ['VITE_CF_ACCOUNT_ID'],
+  },
 }
 
 /**
@@ -65,7 +65,7 @@ const IMAGE_EXTRA_CONNECTION_ENV_KEYS: Record<string, Record<string, string[]>> 
  */
 const IMAGE_REQUIRED_CONNECTION_FIELDS: Record<string, string[]> = {
   ollama: [],
-  cloudflare: ['apiKey', 'accountId']
+  cloudflare: ['apiKey', 'accountId'],
 }
 
 function getFirstEnvValue(envKeys: readonly string[], readEnv: typeof getEnvVar): string {
@@ -82,10 +82,12 @@ function hasConnectionValue(value: unknown): boolean {
 
 function shouldEnableFromRequiredFields(
   connectionConfig: Record<string, unknown>,
-  requiredConnectionFields: readonly string[]
+  requiredConnectionFields: readonly string[],
 ): boolean {
-  return requiredConnectionFields.length > 0
-    && requiredConnectionFields.every(field => hasConnectionValue(connectionConfig[field]))
+  return (
+    requiredConnectionFields.length > 0 &&
+    requiredConnectionFields.every((field) => hasConnectionValue(connectionConfig[field]))
+  )
 }
 
 /**
@@ -97,7 +99,10 @@ function shouldEnableFromRequiredFields(
  *
  * @param registry 可选，图像适配器注册表（用于依赖注入和测试）
  */
-export function getDefaultImageModels(registry?: IImageAdapterRegistry, readEnv = getEnvVar): Record<string, ImageModelConfig> {
+export function getDefaultImageModels(
+  registry?: IImageAdapterRegistry,
+  readEnv = getEnvVar,
+): Record<string, ImageModelConfig> {
   const adapterRegistry = registry || new ImageAdapterRegistry()
   const result: Record<string, ImageModelConfig> = {}
 
@@ -108,9 +113,10 @@ export function getDefaultImageModels(registry?: IImageAdapterRegistry, readEnv 
     const adapter = adapterRegistry.getAdapter(providerId)
     const provider = adapter.getProvider()
     const models = adapterRegistry.getStaticModels(providerId)
-    const defaultModel = models.find(model => model.id === builtinConfig.modelId)
-      || models[0]
-      || adapter.buildDefaultModel(builtinConfig.modelId || providerId)
+    const defaultModel =
+      models.find((model) => model.id === builtinConfig.modelId) ||
+      models[0] ||
+      adapter.buildDefaultModel(builtinConfig.modelId || providerId)
 
     // 获取 API Key（支持备选环境变量）
     const apiKey = getFirstEnvValue(envKeys, readEnv)
@@ -149,7 +155,7 @@ export function getDefaultImageModels(registry?: IImageAdapterRegistry, readEnv 
       paramOverrides: { ...defaultParamValues },
       customParamOverrides: {},
       provider,
-      model: defaultModel
+      model: defaultModel,
     }
   }
 
@@ -161,7 +167,7 @@ export function getDefaultImageModels(registry?: IImageAdapterRegistry, readEnv 
  * 用于判断某个配置是否为内置模型（而非用户自定义）
  */
 export function getBuiltinImageConfigIds(): string[] {
-  return IMAGE_BUILTIN_CONFIGS.map(config => config.configId)
+  return IMAGE_BUILTIN_CONFIGS.map((config) => config.configId)
 }
 
 // 直接导出所有图像模型配置（保持向后兼容，与文本模型风格一致）

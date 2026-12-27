@@ -184,16 +184,11 @@ function normalizePromptObject(
   knownVariableNames: string[] = [],
 ): Record<string, unknown> {
   const knownVariableSet = new Set(
-    knownVariableNames
-      .map((name) => name.trim())
-      .filter((name) => isValidVariableName(name)),
+    knownVariableNames.map((name) => name.trim()).filter((name) => isValidVariableName(name)),
   )
 
   const normalizeString = (content: string): string => {
-    let normalized = content.replace(
-      /(?<!\{)\{([a-zA-Z0-9_\-\u4e00-\u9fa5]+)\}(?!\})/g,
-      '{{$1}}',
-    )
+    let normalized = content.replace(/(?<!\{)\{([a-zA-Z0-9_\-\u4e00-\u9fa5]+)\}(?!\})/g, '{{$1}}')
 
     if (knownVariableSet.size === 0) {
       return normalized
@@ -228,9 +223,7 @@ function normalizePromptObject(
     }
 
     if (isRecord(current)) {
-      return Object.fromEntries(
-        Object.entries(current).map(([key, child]) => [key, normalize(child)]),
-      )
+      return Object.fromEntries(Object.entries(current).map(([key, child]) => [key, normalize(child)]))
     }
 
     return current
@@ -277,22 +270,19 @@ function replacePlaceholdersInValue(
   if (typeof value === 'string') {
     VARIABLE_VALIDATION.VARIABLE_SCAN_PATTERN.lastIndex = 0
 
-    return value.replace(
-      VARIABLE_VALIDATION.VARIABLE_SCAN_PATTERN,
-      (match, rawVariableName: string) => {
-        const variableName = rawVariableName.trim()
+    return value.replace(VARIABLE_VALIDATION.VARIABLE_SCAN_PATTERN, (match, rawVariableName: string) => {
+      const variableName = rawVariableName.trim()
 
-        if (!isValidVariableName(variableName)) {
-          return match
-        }
+      if (!isValidVariableName(variableName)) {
+        return match
+      }
 
-        if (keptNames.has(variableName)) {
-          return `{{${variableName}}}`
-        }
+      if (keptNames.has(variableName)) {
+        return `{{${variableName}}}`
+      }
 
-        return defaults[variableName] ?? match
-      },
-    )
+      return defaults[variableName] ?? match
+    })
   }
 
   if (Array.isArray(value)) {

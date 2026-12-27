@@ -1,4 +1,4 @@
-import { createStructuredCompareTemplate } from './builders';
+import { createStructuredCompareTemplate } from './builders'
 
 export const template = createStructuredCompareTemplate(
   {
@@ -8,5 +8,5 @@ export const template = createStructuredCompareTemplate(
     language: 'zh',
     tags: ['evaluation', 'structured-compare', 'synthesis'],
   },
-  'synthesis'
-);
+  'synthesis',
+)

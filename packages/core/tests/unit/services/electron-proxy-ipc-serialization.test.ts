@@ -75,8 +75,7 @@ describe('Electron proxy IPC serialization guard', () => {
       onError: vi.fn(),
     }
 
-    await expect(proxy.testPrompt('system', 'question', 'model', inputImages))
-      .resolves.toBe('answer')
+    await expect(proxy.testPrompt('system', 'question', 'model', inputImages)).resolves.toBe('answer')
     await proxy.testPromptStream('system', 'question', 'model', callbacks, inputImages)
 
     const serializedNonStream = testPrompt.mock.calls[0][3] as Array<{ b64: string; mimeType?: string }>

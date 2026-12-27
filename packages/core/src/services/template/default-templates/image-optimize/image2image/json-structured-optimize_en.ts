@@ -1,4 +1,4 @@
-import type { Template } from '../../../types';
+import type { Template } from '../../../types'
 
 export const template: Template = {
   id: 'image2image-json-structured-optimize-en',
@@ -37,9 +37,10 @@ export const template: Template = {
     version: '1.1.0',
     lastModified: 1792972800000,
     author: 'System',
-    description: "Формирует строгий JSON для правки изображения, сохраняя исходную схему, невизуальные значения и область изменения.",
+    description:
+      'Формирует строгий JSON для правки изображения, сохраняя исходную схему, невизуальные значения и область изменения.',
     templateType: 'image2imageOptimize',
-    language: 'en'
+    language: 'en',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

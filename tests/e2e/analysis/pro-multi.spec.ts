@@ -47,19 +47,30 @@ async function triggerPromptPanelAnalyze(page: Page): Promise<void> {
 
 async function expectPromptAnalysisStarted(page: Page): Promise<void> {
   const dialog = page.getByRole('dialog', { name: 'Анализ качества промпта' })
-  const badge = page.locator('[data-testid="score-badge-prompt-only"], [data-testid="score-badge-prompt-iterate"]').first()
+  const badge = page
+    .locator('[data-testid="score-badge-prompt-only"], [data-testid="score-badge-prompt-iterate"]')
+    .first()
 
   try {
     await expect
-      .poll(async () => {
-        const dialogVisible = await dialog.isVisible().catch(() => false)
-        const badgeCount = await badge.count().catch(() => 0)
-        return dialogVisible || badgeCount > 0
-      }, { timeout: 30000 })
+      .poll(
+        async () => {
+          const dialogVisible = await dialog.isVisible().catch(() => false)
+          const badgeCount = await badge.count().catch(() => 0)
+          return dialogVisible || badgeCount > 0
+        },
+        { timeout: 30000 },
+      )
       .toBe(true)
   } catch (error) {
-    const messages = await page.locator('.n-message').allInnerTexts().catch(() => [])
-    const alerts = await page.locator('.n-alert').allInnerTexts().catch(() => [])
+    const messages = await page
+      .locator('.n-message')
+      .allInnerTexts()
+      .catch(() => [])
+    const alerts = await page
+      .locator('.n-alert')
+      .allInnerTexts()
+      .catch(() => [])
     throw new Error(
       `Prompt analysis did not start.\nMessages: ${JSON.stringify(messages)}\nAlerts: ${JSON.stringify(alerts)}\nOriginal error: ${error instanceof Error ? error.message : String(error)}`,
     )
@@ -74,7 +85,7 @@ test.describe('Pro Multi-Message - 提示词分析', () => {
 
     await addProMultiUserMessage(
       page,
-      '请把下面的产品周会信息整理成适合团队同步的更新摘要，要求按进展、风险、下一步三个部分输出。'
+      '请把下面的产品周会信息整理成适合团队同步的更新摘要，要求按进展、风险、下一步三个部分输出。',
     )
     await selectProMultiMessageForOptimization(page, 0)
 

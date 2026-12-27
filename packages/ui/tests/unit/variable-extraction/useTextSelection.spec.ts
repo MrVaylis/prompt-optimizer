@@ -27,11 +27,7 @@ describe('useTextSelection', () => {
 
     const { getSelection, validateSelection } = useTextSelection(ref(element))
 
-    expect(getSelection().invalidReason).toBe(
-      TEXT_SELECTION_ERRORS.crossesVariableBoundary
-    )
-    expect(validateSelection(element.value, 5, 5, '').reason).toBe(
-      TEXT_SELECTION_ERRORS.emptySelection
-    )
+    expect(getSelection().invalidReason).toBe(TEXT_SELECTION_ERRORS.crossesVariableBoundary)
+    expect(validateSelection(element.value, 5, 5, '').reason).toBe(TEXT_SELECTION_ERRORS.emptySelection)
   })
 })

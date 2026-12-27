@@ -1,4 +1,4 @@
-import { Template, MessageTemplate } from '../../types';
+import { Template, MessageTemplate } from '../../types'
 
 export const template: Template = {
   id: 'soul-iterate',
@@ -93,7 +93,7 @@ export const template: Template = {
 - 可以在必要时补一小节 Task Behavior，说明做技术、执行、分析任务时如何保持角色感但不影响结论
 - 可以在必要时补 2 到 4 句 Example Lines，帮助固定语言肌理；没有必要时不要硬加
 - 不要只把“更像某个角色”改成一堆抽象形容词，应该落到具体说法和默认行为
-`
+`,
     },
     {
       role: 'user',
@@ -105,8 +105,8 @@ export const template: Template = {
   "iterateInput": {{#helpers.toJson}}{{{iterateInput}}}{{/helpers.toJson}}
 }
 
-请根据用户要求对原内容做定向迭代，默认保留结构与核心人格，仅修改必要部分：`
-    }
+请根据用户要求对原内容做定向迭代，默认保留结构与核心人格，仅修改必要部分：`,
+    },
   ] as MessageTemplate[],
   metadata: {
     version: '1.1.0',
@@ -115,7 +115,7 @@ export const template: Template = {
     description: '根据一句自然语言要求定向修改 SOUL.md，默认单文件输出，必要时可拆出 USER.md',
     templateType: 'iterate',
     language: 'zh',
-    tags: ['iterate', 'soul', 'personality']
+    tags: ['iterate', 'soul', 'personality'],
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

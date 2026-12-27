@@ -1,25 +1,24 @@
-import { describe, it, expect } from 'vitest';
-import { TemplateProcessor, type TemplateContext } from '../../../src/services/template/processor';
-import { template as analyticalOptimizeZh } from '../../../src/services/template/default-templates/optimize/analytical-optimize';
-import { template as contextMessageOptimizeZh } from '../../../src/services/template/default-templates/optimize/context/context-message-optimize';
-import { template as contextAnalyticalOptimizeZh } from '../../../src/services/template/default-templates/optimize/context/context-analytical-optimize';
-import { template as contextOutputFormatOptimizeZh } from '../../../src/services/template/default-templates/optimize/context/context-output-format-optimize';
-import { template as contextMessageOptimizeEn } from '../../../src/services/template/default-templates/optimize/context/context-message-optimize_en';
-import { template as contextAnalyticalOptimizeEn } from '../../../src/services/template/default-templates/optimize/context/context-analytical-optimize_en';
-import { template as contextOutputFormatOptimizeEn } from '../../../src/services/template/default-templates/optimize/context/context-output-format-optimize_en';
+import { describe, it, expect } from 'vitest'
+import { TemplateProcessor, type TemplateContext } from '../../../src/services/template/processor'
+import { template as analyticalOptimizeZh } from '../../../src/services/template/default-templates/optimize/analytical-optimize'
+import { template as contextMessageOptimizeZh } from '../../../src/services/template/default-templates/optimize/context/context-message-optimize'
+import { template as contextAnalyticalOptimizeZh } from '../../../src/services/template/default-templates/optimize/context/context-analytical-optimize'
+import { template as contextOutputFormatOptimizeZh } from '../../../src/services/template/default-templates/optimize/context/context-output-format-optimize'
+import { template as contextMessageOptimizeEn } from '../../../src/services/template/default-templates/optimize/context/context-message-optimize_en'
+import { template as contextAnalyticalOptimizeEn } from '../../../src/services/template/default-templates/optimize/context/context-analytical-optimize_en'
+import { template as contextOutputFormatOptimizeEn } from '../../../src/services/template/default-templates/optimize/context/context-output-format-optimize_en'
 
 describe('advanced optimize templates JSON evidence injection', () => {
   it('should render analytical-optimize with original prompt wrapped as JSON evidence', () => {
-    const messages = TemplateProcessor.processTemplate(
-      analyticalOptimizeZh,
-      {
-        originalPrompt: '保留变量 {{draft_text}}，并保留 JSON:\n```json\n{"tone":"direct"}\n```',
-      },
-    );
+    const messages = TemplateProcessor.processTemplate(analyticalOptimizeZh, {
+      originalPrompt: '保留变量 {{draft_text}}，并保留 JSON:\n```json\n{"tone":"direct"}\n```',
+    })
 
-    expect(messages[1].content).toContain('"originalPrompt": ');
-    expect(messages[1].content).toContain('"保留变量 {{draft_text}}，并保留 JSON:\\n```json\\n{\\"tone\\":\\"direct\\"}\\n```"');
-  });
+    expect(messages[1].content).toContain('"originalPrompt": ')
+    expect(messages[1].content).toContain(
+      '"保留变量 {{draft_text}}，并保留 JSON:\\n```json\\n{\\"tone\\":\\"direct\\"}\\n```"',
+    )
+  })
 
   const baseContext: TemplateContext = {
     conversationMessages: [
@@ -43,7 +42,7 @@ describe('advanced optimize templates JSON evidence injection', () => {
       contentTooLong: false,
     },
     toolsContext: '工具名称: validator\n描述: 校验 JSON "schema"',
-  };
+  }
 
   it.each([
     ['zh-general', contextMessageOptimizeZh],
@@ -53,12 +52,12 @@ describe('advanced optimize templates JSON evidence injection', () => {
     ['en-analytical', contextAnalyticalOptimizeEn],
     ['en-format', contextOutputFormatOptimizeEn],
   ])('should render %s context optimize template with JSON-wrapped evidence strings', (_label, template) => {
-    const messages = TemplateProcessor.processTemplate(template, baseContext);
+    const messages = TemplateProcessor.processTemplate(template, baseContext)
 
-    expect(messages[1].content).toContain('"content": ');
-    expect(messages[1].content).toContain('{{focus_area}}');
-    expect(messages[1].content).toContain('\\"demo\\"');
-    expect(messages[1].content).toContain('"toolsContext": ');
-    expect(messages[1].content).toContain('schema');
-  });
-});
+    expect(messages[1].content).toContain('"content": ')
+    expect(messages[1].content).toContain('{{focus_area}}')
+    expect(messages[1].content).toContain('\\"demo\\"')
+    expect(messages[1].content).toContain('"toolsContext": ')
+    expect(messages[1].content).toContain('schema')
+  })
+})

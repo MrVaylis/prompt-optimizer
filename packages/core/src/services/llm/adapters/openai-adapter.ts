@@ -16,7 +16,7 @@ import type {
   LLMTokenUsage,
   StreamHandlers,
   ToolDefinition,
-  ParameterDefinition
+  ParameterDefinition,
 } from '../types'
 
 interface ModelOverride {
@@ -38,11 +38,11 @@ const OPENAI_STATIC_MODELS: ModelOverride[] = [
     capabilities: {
       supportsTools: true,
       supportsReasoning: true,
-      maxContextLength: 1050000
+      maxContextLength: 1050000,
     },
     defaultParameterValues: {
-      reasoning_effort: 'none'
-    }
+      reasoning_effort: 'none',
+    },
   },
   {
     id: 'gpt-6-astra',
@@ -51,11 +51,11 @@ const OPENAI_STATIC_MODELS: ModelOverride[] = [
     capabilities: {
       supportsTools: true,
       supportsReasoning: true,
-      maxContextLength: 1050000
+      maxContextLength: 1050000,
     },
     defaultParameterValues: {
-      reasoning_effort: 'low'
-    }
+      reasoning_effort: 'low',
+    },
   },
   {
     id: 'gpt-5.6-luna',
@@ -64,12 +64,12 @@ const OPENAI_STATIC_MODELS: ModelOverride[] = [
     capabilities: {
       supportsTools: true,
       supportsReasoning: true,
-      maxContextLength: 1050000
+      maxContextLength: 1050000,
     },
     defaultParameterValues: {
-      reasoning_effort: 'none'
-    }
-  }
+      reasoning_effort: 'none',
+    },
+  },
 ]
 
 type OpenAIRequestStyle = 'chat_completions' | 'responses'
@@ -86,7 +86,9 @@ type OpenAIRequestStyle = 'chat_completions' | 'responses'
  * - 保留SDK原始错误堆栈
  */
 const actualTier = (raw: unknown): NonNullable<LLMResponse['metadata']>['serviceTier'] =>
-  raw==='priority'||raw==='fast'||raw==='default'||raw==='auto'||raw==='scale'||raw==='flex' ? raw : undefined
+  raw === 'priority' || raw === 'fast' || raw === 'default' || raw === 'auto' || raw === 'scale' || raw === 'flex'
+    ? raw
+    : undefined
 
 export class OpenAIAdapter extends AbstractTextProviderAdapter {
   // ===== Provider元数据 =====
@@ -109,9 +111,9 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         fieldTypes: {
           apiKey: 'string',
           baseURL: 'string',
-          requestStyle: 'string'
-        }
-      }
+          requestStyle: 'string',
+        },
+      },
     }
   }
 
@@ -128,14 +130,14 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         description: definition.description,
         capabilities: {
           ...baseModel.capabilities,
-          ...(definition.capabilities ?? {})
+          ...(definition.capabilities ?? {}),
         },
         defaultParameterValues: definition.defaultParameterValues
           ? {
               ...(baseModel.defaultParameterValues ?? {}),
-              ...definition.defaultParameterValues
+              ...definition.defaultParameterValues,
             }
-          : baseModel.defaultParameterValues
+          : baseModel.defaultParameterValues,
       }
     })
   }
@@ -175,8 +177,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       console.error('[OpenAIAdapter] Failed to fetch models:', error)
 
       // 连接错误处理（包括跨域检测）
-      if (error.message && (error.message.includes('Failed to fetch') ||
-          error.message.includes('Connection error'))) {
+      if (error.message && (error.message.includes('Failed to fetch') || error.message.includes('Connection error'))) {
         const isCrossOriginError = this.detectCrossOriginError(error, baseURL)
 
         if (isCrossOriginError) {
@@ -205,11 +206,18 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
   protected getParameterDefinitions(modelId: string): readonly ParameterDefinition[] {
     const isAstra = modelId === 'gpt-6-astra'
     return [
-      ...(['openai','openai-compatible'].includes(this.getProvider().id) ? [{
-        name: 'service_tier', labelKey:'params.service_tier.label', descriptionKey:'params.service_tier.description',
-        description:'Optional OpenAI processing tier. Fast may cost more; it does not change reasoning effort.',
-        type:'string' as const, allowedValues:['auto','default','fast','flex','priority'],
-      }] : []),
+      ...(['openai', 'openai-compatible'].includes(this.getProvider().id)
+        ? [
+            {
+              name: 'service_tier',
+              labelKey: 'params.service_tier.label',
+              descriptionKey: 'params.service_tier.description',
+              description: 'Optional OpenAI processing tier. Fast may cost more; it does not change reasoning effort.',
+              type: 'string' as const,
+              allowedValues: ['auto', 'default', 'fast', 'flex', 'priority'],
+            },
+          ]
+        : []),
       {
         name: 'reasoning_effort',
         labelKey: 'params.reasoning_effort.label',
@@ -220,7 +228,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         default: isAstra ? 'low' : 'none',
         allowedValues: isAstra
           ? ['low', 'medium', 'high', 'xhigh', 'max']
-          : ['none', 'low', 'medium', 'high', 'xhigh', 'max']
+          : ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
       },
       {
         name: 'temperature',
@@ -234,7 +242,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         maxValue: 2,
         min: 0,
         max: 2,
-        step: 0.1
+        step: 0.1,
       },
       {
         name: 'top_p',
@@ -248,7 +256,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         maxValue: 1,
         min: 0,
         max: 1,
-        step: 0.01
+        step: 0.01,
       },
       {
         name: 'max_completion_tokens',
@@ -261,7 +269,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         min: 1,
         max: 1000000,
         step: 1,
-        unitKey: 'params.tokens.unit'
+        unitKey: 'params.tokens.unit',
       },
       {
         name: 'max_tokens',
@@ -274,7 +282,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         min: 1,
         max: 1000000,
         step: 1,
-        unitKey: 'params.tokens.unit'
+        unitKey: 'params.tokens.unit',
       },
       {
         name: 'presence_penalty',
@@ -288,7 +296,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         maxValue: 2,
         min: -2,
         max: 2,
-        step: 0.1
+        step: 0.1,
       },
       {
         name: 'frequency_penalty',
@@ -302,7 +310,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         maxValue: 2,
         min: -2,
         max: 2,
-        step: 0.1
+        step: 0.1,
       },
       {
         name: 'logprobs',
@@ -311,7 +319,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         description: 'Return log probabilities of output tokens',
         type: 'boolean',
         defaultValue: false,
-        default: false
+        default: false,
       },
       {
         name: 'top_logprobs',
@@ -323,7 +331,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         maxValue: 20,
         min: 0,
         max: 20,
-        step: 1
+        step: 1,
       },
       {
         name: 'seed',
@@ -335,7 +343,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         maxValue: 2147483647,
         min: 0,
         max: 2147483647,
-        step: 1
+        step: 1,
       },
       {
         name: 'n',
@@ -349,7 +357,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         maxValue: 10,
         min: 1,
         max: 10,
-        step: 1
+        step: 1,
       },
       {
         name: 'timeout',
@@ -364,8 +372,8 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         min: 1000,
         max: 600000,
         step: 1000,
-        unit: 'ms'
-      }
+        unit: 'ms',
+      },
     ]
   }
 
@@ -378,14 +386,13 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
   }
 
   protected getRequestStyle(config: TextModelConfig): OpenAIRequestStyle {
-    const rawRequestStyle = String(config.connectionConfig.requestStyle || '').trim().toLowerCase()
+    const rawRequestStyle = String(config.connectionConfig.requestStyle || '')
+      .trim()
+      .toLowerCase()
     return rawRequestStyle === 'responses' ? 'responses' : 'chat_completions'
   }
 
-  private shouldIncludeStreamUsage(
-    config: TextModelConfig,
-    restParams: Record<string, unknown>
-  ): boolean {
+  private shouldIncludeStreamUsage(config: TextModelConfig, restParams: Record<string, unknown>): boolean {
     if (restParams.stream_options !== undefined) {
       return false
     }
@@ -408,15 +415,19 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
   }
 
   private buildChatStreamRequest(messages: Message[], config: TextModelConfig) {
-    const { timeout: _timeout, model: _model, messages: _messages, stream: _stream, ...parameters } = config.paramOverrides ?? {}
+    const {
+      timeout: _timeout,
+      model: _model,
+      messages: _messages,
+      stream: _stream,
+      ...parameters
+    } = config.paramOverrides ?? {}
     return {
       model: config.modelMeta.id,
       messages: messages.map(({ role, content }) => ({ role, content })),
       stream: true as const,
-      ...(this.shouldIncludeStreamUsage(config, parameters)
-        ? { stream_options: { include_usage: true } }
-        : {}),
-      ...parameters
+      ...(this.shouldIncludeStreamUsage(config, parameters) ? { stream_options: { include_usage: true } } : {}),
+      ...parameters,
     }
   }
 
@@ -426,13 +437,13 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         return {
           type: 'function_call_output',
           call_id: message.tool_call_id || message.name || `tool_call_${index}`,
-          output: message.content
+          output: message.content,
         }
       }
 
       return {
         role: message.role,
-        content: message.content
+        content: message.content,
       }
     })
   }
@@ -446,9 +457,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
     return `data:${image.mimeType || 'image/png'};base64,${imageData}`
   }
 
-  protected buildResponsesImageUnderstandingInput(
-    request: ImageUnderstandingRequest
-  ): any[] {
+  protected buildResponsesImageUnderstandingInput(request: ImageUnderstandingRequest): any[] {
     const input: any[] = []
 
     if (request.systemPrompt?.trim()) {
@@ -457,9 +466,9 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         content: [
           {
             type: 'input_text',
-            text: request.systemPrompt
-          }
-        ]
+            text: request.systemPrompt,
+          },
+        ],
       })
     }
 
@@ -468,13 +477,13 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       content: [
         {
           type: 'input_text',
-          text: request.userPrompt
+          text: request.userPrompt,
         },
         ...request.images.map((image) => ({
           type: 'input_image',
-          image_url: this.buildImageDataUrl(image)
-        }))
-      ]
+          image_url: this.buildImageDataUrl(image),
+        })),
+      ],
     })
 
     return input
@@ -485,12 +494,12 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
     messages: Message[],
     config: TextModelConfig,
     inputOverride?: any[],
-    paramOverrides?: Record<string, unknown>
+    paramOverrides?: Record<string, unknown>,
   ): Promise<LLMResponse> {
     const responsesConfig: any = {
       model: config.modelMeta.id,
       input: inputOverride ?? this.buildResponsesInput(messages),
-      ...normalizeResponsesParams(paramOverrides ?? config.paramOverrides)
+      ...normalizeResponsesParams(paramOverrides ?? config.paramOverrides),
     }
 
     const response: any = await openai.responses.create(responsesConfig)
@@ -501,13 +510,13 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
     messages: Message[],
     config: TextModelConfig,
     inputOverride?: any[],
-    paramOverrides?: Record<string, unknown>
+    paramOverrides?: Record<string, unknown>,
   ) {
     return {
       model: config.modelMeta.id,
       input: inputOverride ?? this.buildResponsesInput(messages),
       stream: true as const,
-      ...normalizeResponsesParams(paramOverrides ?? config.paramOverrides)
+      ...normalizeResponsesParams(paramOverrides ?? config.paramOverrides),
     }
   }
 
@@ -518,21 +527,24 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
     callbacks: StreamHandlers,
     tools?: ToolDefinition[],
     inputOverride?: any[],
-    paramOverrides?: Record<string, unknown>
+    paramOverrides?: Record<string, unknown>,
   ): Promise<void> {
     const responsesConfig = {
       ...this.buildResponsesStreamRequest(messages, config, inputOverride, paramOverrides),
-      ...(tools?.length ? { tools } : {})
+      ...(tools?.length ? { tools } : {}),
     } as unknown as OpenAI.Responses.ResponseCreateParamsStreaming & { model: string }
 
     const stream = callbacks.signal
-        ? await openai.responses.create(responsesConfig, { signal: callbacks.signal })
-        : await openai.responses.create(responsesConfig)
+      ? await openai.responses.create(responsesConfig, { signal: callbacks.signal })
+      : await openai.responses.create(responsesConfig)
     await this.consumeResponsesStream(stream, config.modelMeta.id, callbacks)
   }
 
   protected async consumeResponsesStream(
-    stream: AsyncIterable<any>, modelId: string, callbacks: StreamHandlers, requireCompleted = false
+    stream: AsyncIterable<any>,
+    modelId: string,
+    callbacks: StreamHandlers,
+    requireCompleted = false,
   ): Promise<void> {
     let completed = false
     let accumulatedContent = ''
@@ -543,16 +555,9 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
     const toolCalls = new Map<number, any>()
 
     for await (const event of stream) {
-      if (
-        event &&
-        typeof event === 'object' &&
-        !('type' in event) &&
-        typeof event.message === 'string'
-      ) {
+      if (event && typeof event === 'object' && !('type' in event) && typeof event.message === 'string') {
         if (requireCompleted) throw Object.assign(new Error('Response failed'), { code: event.code })
-        const providerErrorMessage = typeof event.code === 'string'
-          ? `${event.code}: ${event.message}`
-          : event.message
+        const providerErrorMessage = typeof event.code === 'string' ? `${event.code}: ${event.message}` : event.message
         throw new APIError(providerErrorMessage)
       }
 
@@ -582,8 +587,8 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
               type: 'function',
               function: {
                 name: item.name || '',
-                arguments: item.arguments || ''
-              }
+                arguments: item.arguments || '',
+              },
             })
           }
           break
@@ -594,8 +599,8 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
             type: 'function',
             function: {
               name: '',
-              arguments: ''
-            }
+              arguments: '',
+            },
           }
 
           currentToolCall.function.arguments += event.delta || ''
@@ -632,7 +637,8 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
           if (requireCompleted) throw new Error('chatgptSubscription.incomplete')
           break
         case 'error':
-          if (requireCompleted) throw Object.assign(new Error('Response failed'), { code: event.code || event.error?.code })
+          if (requireCompleted)
+            throw Object.assign(new Error('Response failed'), { code: event.code || event.error?.code })
           break
         case 'response.error': {
           if (requireCompleted) throw Object.assign(new Error('Response failed'), { code: event.error?.code })
@@ -652,8 +658,8 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       metadata: {
         model: modelId,
         ...(serviceTier ? { serviceTier } : {}),
-        ...(usage ? { usage } : {})
-      }
+        ...(usage ? { usage } : {}),
+      },
     })
   }
 
@@ -719,17 +725,16 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         type: 'function' as const,
         function: {
           name: item.name || '',
-          arguments: item.arguments || ''
-        }
+          arguments: item.arguments || '',
+        },
       }))
 
     return toolCalls.length > 0 ? toolCalls : undefined
   }
 
   private parseResponsesResponse(response: any, modelId: string): LLMResponse {
-    const content = typeof response?.output_text === 'string'
-      ? response.output_text
-      : this.extractResponsesText(response?.output)
+    const content =
+      typeof response?.output_text === 'string' ? response.output_text : this.extractResponsesText(response?.output)
     const reasoning = this.extractResponsesReasoning(response?.output)
     const serviceTier = actualTier(response?.service_tier)
     const usage = normalizeResponsesUsage(response?.usage)
@@ -741,8 +746,8 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       metadata: {
         model: modelId,
         ...(serviceTier ? { serviceTier } : {}),
-        ...(usage ? { usage } : {})
-      }
+        ...(usage ? { usage } : {}),
+      },
     }
   }
 
@@ -871,8 +876,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
 
   private getCustomDefaultHeaders(config: TextModelConfig): Record<string, string> | undefined {
     const isCustomOpenAICompatible =
-      this.getProvider().id === 'openai-compatible' ||
-      config.providerMeta?.id === 'openai-compatible'
+      this.getProvider().id === 'openai-compatible' || config.providerMeta?.id === 'openai-compatible'
 
     if (!isCustomOpenAICompatible) {
       return undefined
@@ -906,9 +910,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
     // 创建OpenAI实例配置
     const defaultTimeout = isStream ? 90000 : 60000
     const timeout =
-      config.paramOverrides?.timeout !== undefined
-        ? (config.paramOverrides.timeout as number)
-        : defaultTimeout
+      config.paramOverrides?.timeout !== undefined ? (config.paramOverrides.timeout as number) : defaultTimeout
 
     const sdkConfig: any = {
       // The SDK rejects empty credentials before fetch. Optional-key providers
@@ -917,7 +919,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       apiKey: hasApiKey || this.getProvider().requiresApiKey ? apiKey : 'not-required',
       baseURL: processedBaseURL,
       timeout: timeout,
-      maxRetries: isStream ? 2 : 3
+      maxRetries: isStream ? 2 : 3,
     }
 
     const customDefaultHeaders = this.getCustomDefaultHeaders(config)
@@ -925,8 +927,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       sdkConfig.defaultHeaders = customDefaultHeaders
     }
 
-    const runtimeFetch =
-      typeof globalThis.fetch === 'function' ? globalThis.fetch.bind(globalThis) : undefined
+    const runtimeFetch = typeof globalThis.fetch === 'function' ? globalThis.fetch.bind(globalThis) : undefined
 
     if (runtimeFetch && (!hasApiKey || typeof window !== 'undefined')) {
       sdkConfig.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
@@ -943,14 +944,14 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
             ...(init ?? {}),
             ...(sanitizedHeaders ? { headers: sanitizedHeaders } : {}),
             mode: init?.mode ?? 'cors',
-            credentials: 'omit'
+            credentials: 'omit',
           })
         }
 
         if (headers !== init?.headers) {
           return runtimeFetch(input, {
             ...(init ?? {}),
-            ...(headers ? { headers } : {})
+            ...(headers ? { headers } : {}),
           })
         }
 
@@ -995,7 +996,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
     // 格式化消息
     const formattedMessages = messages.map((msg) => ({
       role: msg.role,
-      content: msg.content
+      content: msg.content,
     }))
 
     // 从paramOverrides提取参数，排除特殊字段
@@ -1009,7 +1010,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
     const completionConfig: any = {
       model: config.modelMeta.id,
       messages: formattedMessages,
-      ...restParams // 展开其他参数
+      ...restParams, // 展开其他参数
     }
 
     try {
@@ -1022,13 +1023,15 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
   }
 
   protected buildResponsesVideoInput(request: VideoUnderstandingRequest) {
-    return [{
-      role: 'user',
-      content: [
-        { type: 'input_text', text: request.prompt },
-        { type: 'input_video', video_url: this.videoUrl(request.video) }
-      ]
-    }]
+    return [
+      {
+        role: 'user',
+        content: [
+          { type: 'input_text', text: request.prompt },
+          { type: 'input_video', video_url: this.videoUrl(request.video) },
+        ],
+      },
+    ]
   }
 
   private videoUrl(video: VideoUnderstandingRequest['video']): string {
@@ -1040,28 +1043,35 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
     if (this.getRequestStyle(config) === 'responses') {
       return this.sendResponsesMessage(client, [], config, this.buildResponsesVideoInput(request))
     }
-    const { timeout: _timeout, model: _model, messages: _messages, stream: _stream,
-      responseMimeType: _responseMimeType, ...params } = config.paramOverrides ?? {}
+    const {
+      timeout: _timeout,
+      model: _model,
+      messages: _messages,
+      stream: _stream,
+      responseMimeType: _responseMimeType,
+      ...params
+    } = config.paramOverrides ?? {}
     // Compatible endpoints extend Chat Completions with video_url.
     const content = [
       { type: 'text' as const, text: request.prompt },
-      { type: 'video_url' as const, video_url: { url: this.videoUrl(request.video) } }
+      { type: 'video_url' as const, video_url: { url: this.videoUrl(request.video) } },
     ]
     const response = await client.chat.completions.create({
-      ...params, model: config.modelMeta.id,
-      messages: [{ role: 'user', content: content as OpenAI.ChatCompletionContentPart[] }]
+      ...params,
+      model: config.modelMeta.id,
+      messages: [{ role: 'user', content: content as OpenAI.ChatCompletionContentPart[] }],
     })
     return this.parseCompletionResponse(response, config.modelMeta.id)
   }
 
   protected async doSendImageUnderstanding(
     request: ImageUnderstandingRequest,
-    config: TextModelConfig
+    config: TextModelConfig,
   ): Promise<LLMResponse> {
     const openai = this.createOpenAIInstance(config, false)
     const mergedParams = {
       ...(config.paramOverrides || {}),
-      ...(request.paramOverrides || {})
+      ...(request.paramOverrides || {}),
     } as Record<string, unknown>
 
     if (this.getRequestStyle(config) === 'responses') {
@@ -1070,7 +1080,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         [],
         config,
         this.buildResponsesImageUnderstandingInput(request),
-        mergedParams
+        mergedParams,
       )
     }
 
@@ -1086,33 +1096,33 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
     const content = [
       {
         type: 'text',
-        text: request.userPrompt
+        text: request.userPrompt,
       },
       ...request.images.map((image) => ({
         type: 'image_url',
         image_url: {
-          url: this.buildImageDataUrl(image)
-        }
-      }))
+          url: this.buildImageDataUrl(image),
+        },
+      })),
     ]
 
     const messages: any[] = []
     if (request.systemPrompt?.trim()) {
       messages.push({
         role: 'system',
-        content: request.systemPrompt
+        content: request.systemPrompt,
       })
     }
 
     messages.push({
       role: 'user',
-      content
+      content,
     })
 
     const completionConfig: any = {
       model: config.modelMeta.id,
       messages,
-      ...restParams
+      ...restParams,
     }
 
     const response: any = await openai.chat.completions.create(completionConfig)
@@ -1122,13 +1132,13 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
   protected async doSendImageUnderstandingStream(
     request: ImageUnderstandingRequest,
     config: TextModelConfig,
-    callbacks: StreamHandlers
+    callbacks: StreamHandlers,
   ): Promise<void> {
     try {
       const openai = this.createOpenAIInstance(config, true)
       const mergedParams = {
         ...(config.paramOverrides || {}),
-        ...(request.paramOverrides || {})
+        ...(request.paramOverrides || {}),
       } as Record<string, unknown>
 
       if (this.getRequestStyle(config) === 'responses') {
@@ -1139,7 +1149,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
           callbacks,
           undefined,
           this.buildResponsesImageUnderstandingInput(request),
-          mergedParams
+          mergedParams,
         )
         return
       }
@@ -1156,37 +1166,35 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       const content = [
         {
           type: 'text',
-          text: request.userPrompt
+          text: request.userPrompt,
         },
         ...request.images.map((image) => ({
           type: 'image_url',
           image_url: {
-            url: this.buildImageDataUrl(image)
-          }
-        }))
+            url: this.buildImageDataUrl(image),
+          },
+        })),
       ]
 
       const messages: any[] = []
       if (request.systemPrompt?.trim()) {
         messages.push({
           role: 'system',
-          content: request.systemPrompt
+          content: request.systemPrompt,
         })
       }
 
       messages.push({
         role: 'user',
-        content
+        content,
       })
 
       const completionConfig: any = {
         model: config.modelMeta.id,
         messages,
         stream: true,
-        ...(this.shouldIncludeStreamUsage(config, restParams)
-          ? { stream_options: { include_usage: true } }
-          : {}),
-        ...restParams
+        ...(this.shouldIncludeStreamUsage(config, restParams) ? { stream_options: { include_usage: true } } : {}),
+        ...restParams,
       }
 
       const stream = callbacks.signal
@@ -1196,7 +1204,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       let accumulatedReasoning = ''
       let accumulatedContent = ''
       let serviceTier: ReturnType<typeof actualTier>
-    let usage: LLMTokenUsage | undefined
+      let usage: LLMTokenUsage | undefined
       const thinkState = { isInThinkMode: false, buffer: '' }
 
       for await (const chunk of stream as any) {
@@ -1221,8 +1229,8 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         metadata: {
           model: config.modelMeta.id,
           ...(serviceTier ? { serviceTier } : {}),
-          ...(usage ? { usage } : {})
-        }
+          ...(usage ? { usage } : {}),
+        },
       })
     } catch (error) {
       callbacks.onError(error instanceof Error ? error : new Error(String(error)))
@@ -1275,8 +1283,8 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         model: modelId,
         finishReason: choice.finish_reason || undefined,
         ...(serviceTier ? { serviceTier } : {}),
-        ...(usage ? { usage } : {})
-      }
+        ...(usage ? { usage } : {}),
+      },
     }
   }
 
@@ -1356,9 +1364,9 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
             metadata: {
               model: modelId,
               finishReason: fallbackJson.choices?.[0]?.finish_reason,
-              ...(actualTier(fallbackJson.service_tier) ? {serviceTier:actualTier(fallbackJson.service_tier)} : {}),
-              ...(fallbackUsage ? { usage: fallbackUsage } : {})
-            }
+              ...(actualTier(fallbackJson.service_tier) ? { serviceTier: actualTier(fallbackJson.service_tier) } : {}),
+              ...(fallbackUsage ? { usage: fallbackUsage } : {}),
+            },
           }
         }
       } catch {
@@ -1366,7 +1374,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       }
       // SSE 和 JSON 解析都失败，抛出明确错误
       throw new APIError(
-        `SSE response parsing failed: unable to extract any content from response. First 200 chars: ${sseString.slice(0, 200)}`
+        `SSE response parsing failed: unable to extract any content from response. First 200 chars: ${sseString.slice(0, 200)}`,
       )
     }
 
@@ -1380,8 +1388,8 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         model: modelId,
         finishReason,
         ...(serviceTier ? { serviceTier } : {}),
-        ...(usage ? { usage } : {})
-      }
+        ...(usage ? { usage } : {}),
+      },
     }
   }
 
@@ -1450,8 +1458,8 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         model: modelId,
         finishReason,
         ...(serviceTier ? { serviceTier } : {}),
-        ...(usage ? { usage } : {})
-      }
+        ...(usage ? { usage } : {}),
+      },
     }
   }
 
@@ -1467,7 +1475,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
   protected async doSendMessageStream(
     messages: Message[],
     config: TextModelConfig,
-    callbacks: StreamHandlers
+    callbacks: StreamHandlers,
   ): Promise<void> {
     try {
       // 获取流式OpenAI实例
@@ -1477,7 +1485,10 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         return
       }
 
-      const completionConfig = this.buildChatStreamRequest(messages, config) as OpenAI.Chat.ChatCompletionCreateParamsStreaming
+      const completionConfig = this.buildChatStreamRequest(
+        messages,
+        config,
+      ) as OpenAI.Chat.ChatCompletionCreateParamsStreaming
 
       // 直接使用流式响应
       const stream = callbacks.signal
@@ -1488,7 +1499,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       let accumulatedReasoning = ''
       let accumulatedContent = ''
       let serviceTier: ReturnType<typeof actualTier>
-    let usage: LLMTokenUsage | undefined
+      let usage: LLMTokenUsage | undefined
 
       // think标签状态跟踪
       const thinkState = { isInThinkMode: false, buffer: '' }
@@ -1524,8 +1535,8 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         metadata: {
           model: config.modelMeta.id,
           ...(serviceTier ? { serviceTier } : {}),
-          ...(usage ? { usage } : {})
-        }
+          ...(usage ? { usage } : {}),
+        },
       }
 
       await callbacks.onComplete(response)
@@ -1551,7 +1562,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
     messages: Message[],
     config: TextModelConfig,
     tools: ToolDefinition[],
-    callbacks: StreamHandlers
+    callbacks: StreamHandlers,
   ): Promise<void> {
     try {
       // 获取流式OpenAI实例
@@ -1563,7 +1574,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
 
       const formattedMessages = messages.map((msg) => ({
         role: msg.role,
-        content: msg.content
+        content: msg.content,
       }))
 
       const {
@@ -1581,10 +1592,8 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         tools: tools,
         tool_choice: 'auto',
         stream: true,
-        ...(this.shouldIncludeStreamUsage(config, restParams)
-          ? { stream_options: { include_usage: true } }
-          : {}),
-        ...restParams
+        ...(this.shouldIncludeStreamUsage(config, restParams) ? { stream_options: { include_usage: true } } : {}),
+        ...restParams,
       }
 
       const stream = callbacks.signal
@@ -1594,7 +1603,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       let accumulatedReasoning = ''
       let accumulatedContent = ''
       let serviceTier: ReturnType<typeof actualTier>
-    let usage: LLMTokenUsage | undefined
+      let usage: LLMTokenUsage | undefined
       const toolCalls: any[] = []
       const thinkState = { isInThinkMode: false, buffer: '' }
 
@@ -1619,7 +1628,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
                 toolCalls.push({
                   id: '',
                   type: 'function' as const,
-                  function: { name: '', arguments: '' }
+                  function: { name: '', arguments: '' },
                 })
               }
 
@@ -1669,8 +1678,8 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
         metadata: {
           model: config.modelMeta.id,
           ...(serviceTier ? { serviceTier } : {}),
-          ...(usage ? { usage } : {})
-        }
+          ...(usage ? { usage } : {}),
+        },
       }
 
       await callbacks.onComplete(response)

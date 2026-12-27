@@ -27,10 +27,7 @@ import { collectBackupImageReferences, findMissingBackupImageReferences } from '
 export const DATA_MANAGER_RESOURCE_PACKAGE_SCHEMA_VERSION = 'prompt-optimizer/app-backup/v1' as const
 
 export type DataManagerImageStoreKey = 'imageCache' | 'favoriteImages'
-export type DataManagerPackageSection =
-  | 'appData'
-  | 'favorites'
-  | DataManagerImageStoreKey
+export type DataManagerPackageSection = 'appData' | 'favorites' | DataManagerImageStoreKey
 
 export type DataManagerPackageSectionSelection = Record<DataManagerPackageSection, boolean>
 export type DataManagerFavoritesMergeStrategy = 'skip' | 'overwrite' | 'merge'
@@ -90,7 +87,8 @@ type ExportDataManagerResourcePackageOptions = {
 export type BackupImportDataManager = Pick<IDataManager, 'importAllData'> &
   Partial<Pick<IDataManager, 'validateImportData'>>
 export type BackupImportFavoriteManager = Pick<IFavoriteManager, 'importFavorites' | 'validateImportData'>
-export type BackupImageRestoreStorage = ImageResourceStorage & Partial<Pick<IImageStorageService, 'deleteImage'>>
+export type BackupImageRestoreStorage = ImageResourceStorage &
+  Partial<Pick<IImageStorageService, 'deleteImage'>>
 
 type ImportDataManagerResourcePackageOptions = {
   dataManager: BackupImportDataManager
@@ -123,7 +121,11 @@ export const DEFAULT_DATA_MANAGER_PACKAGE_SECTIONS: DataManagerPackageSectionSel
 }
 
 const EMPTY_APP_DATA_JSON = JSON.stringify({ version: 1, data: {} }, null, 2)
-const EMPTY_FAVORITES_JSON = JSON.stringify({ version: '1.0', favorites: [], categories: [], tags: [] }, null, 2)
+const EMPTY_FAVORITES_JSON = JSON.stringify(
+  { version: '1.0', favorites: [], categories: [], tags: [] },
+  null,
+  2,
+)
 
 const resolveSectionSelection = (
   sections?: Partial<DataManagerPackageSectionSelection>,
@@ -136,20 +138,26 @@ export const getIncludedDataManagerPackageSections = (
   manifest: DataManagerResourcePackageManifest,
 ): DataManagerPackageSection[] => {
   if (Array.isArray(manifest.includedSections) && manifest.includedSections.length > 0) {
-    return manifest.includedSections.filter((section): section is DataManagerPackageSection =>
-      section === 'appData' ||
-      section === 'favorites' ||
-      section === 'imageCache' ||
-      section === 'favoriteImages',
+    return manifest.includedSections.filter(
+      (section): section is DataManagerPackageSection =>
+        section === 'appData' ||
+        section === 'favorites' ||
+        section === 'imageCache' ||
+        section === 'favoriteImages',
     )
   }
 
   return [
     'appData',
     'favorites',
-    ...(manifest.resources.some(resource => resource.store === 'imageCache') || manifest.missingResources.some(resource => resource.store === 'imageCache') ? ['imageCache' as const] : []),
+    ...(manifest.resources.some((resource) => resource.store === 'imageCache') ||
+    manifest.missingResources.some((resource) => resource.store === 'imageCache')
+      ? ['imageCache' as const]
+      : []),
     // Old favorites could reference the session library; restore can copy those assets into the favorite library.
-    ...(manifest.resources.length > 0 || manifest.missingResources.length > 0 ? ['favoriteImages' as const] : []),
+    ...(manifest.resources.length > 0 || manifest.missingResources.length > 0
+      ? ['favoriteImages' as const]
+      : []),
   ]
 }
 
@@ -172,10 +180,15 @@ const parseManifest = (json: string): DataManagerResourcePackageManifest => {
   }
   const identities = new Set<string>()
   for (const resource of parsed.resources) {
-    if (!isRecord(resource) || resource.kind !== 'image' ||
+    if (
+      !isRecord(resource) ||
+      resource.kind !== 'image' ||
       (resource.store !== 'imageCache' && resource.store !== 'favoriteImages') ||
-      typeof resource.id !== 'string' || !resource.id.trim() ||
-      typeof resource.path !== 'string' || !resource.path.startsWith(IMAGE_STORE_ROOTS[resource.store])) {
+      typeof resource.id !== 'string' ||
+      !resource.id.trim() ||
+      typeof resource.path !== 'string' ||
+      !resource.path.startsWith(IMAGE_STORE_ROOTS[resource.store])
+    ) {
       throw new Error('Invalid app backup image resource')
     }
     const identity = `${resource.store}:${resource.id}`
@@ -183,18 +196,32 @@ const parseManifest = (json: string): DataManagerResourcePackageManifest => {
     identities.add(identity)
   }
   for (const missing of parsed.missingResources) {
-    if (!isRecord(missing) || (missing.store !== 'imageCache' && missing.store !== 'favoriteImages') ||
-      typeof missing.id !== 'string' || !missing.id.trim()) throw new Error('Invalid missing image resource')
+    if (
+      !isRecord(missing) ||
+      (missing.store !== 'imageCache' && missing.store !== 'favoriteImages') ||
+      typeof missing.id !== 'string' ||
+      !missing.id.trim()
+    )
+      throw new Error('Invalid missing image resource')
   }
-  if (parsed.includedSections !== undefined && (!Array.isArray(parsed.includedSections) ||
-    !parsed.includedSections.every(section => ['appData', 'favorites', 'imageCache', 'favoriteImages'].includes(section)))) {
+  if (
+    parsed.includedSections !== undefined &&
+    (!Array.isArray(parsed.includedSections) ||
+      !parsed.includedSections.every((section) =>
+        ['appData', 'favorites', 'imageCache', 'favoriteImages'].includes(section),
+      ))
+  ) {
     throw new Error('Invalid app backup included sections')
   }
   if (parsed.resourceCounts !== undefined) {
     const counts = parsed.resourceCounts
     const resources = parsed.resources
-    if (!isRecord(counts) || ['imageCache', 'favoriteImages'].some(store =>
-      counts[store] !== resources.filter(resource => resource.store === store).length)) {
+    if (
+      !isRecord(counts) ||
+      ['imageCache', 'favoriteImages'].some(
+        (store) => counts[store] !== resources.filter((resource) => resource.store === store).length,
+      )
+    ) {
       throw new Error('App backup resource counts do not match its manifest')
     }
   }
@@ -210,8 +237,8 @@ const collectStoreResources = async (
   resources: DataManagerResourceManifestEntry[]
   missing: Array<{ store: DataManagerImageStoreKey; id: string }>
 }> => {
-  const metadataList = await config.service?.listAllMetadata() ?? []
-  const metadataById = new Map(metadataList.map(metadata => [metadata.id, metadata]))
+  const metadataList = (await config.service?.listAllMetadata()) ?? []
+  const metadataById = new Map(metadataList.map((metadata) => [metadata.id, metadata]))
   const resources: DataManagerResourceManifestEntry[] = []
   const missing: Array<{ store: DataManagerImageStoreKey; id: string }> = []
 
@@ -225,10 +252,7 @@ const collectStoreResources = async (
     const metadata = metadataById.get(id) ?? image.metadata
 
     const bytes = base64ToBytes(image.data)
-    const mimeType = resolveResourceMimeType(
-      image.metadata.mimeType || metadata.mimeType,
-      bytes,
-    )
+    const mimeType = resolveResourceMimeType(image.metadata.mimeType || metadata.mimeType, bytes)
     const path = `${config.root}${safeImageResourceFileName(metadata.id, mimeType)}`
     files[path] = copyBytes(bytes)
     resources.push({
@@ -253,12 +277,11 @@ export const createDataManagerResourcePackage = async (
   options: ExportDataManagerResourcePackageOptions,
 ): Promise<DataManagerResourcePackageExportResult> => {
   const sections = resolveSectionSelection(options.sections)
-  const appDataJson = sections.appData
-    ? await options.dataManager.exportAllData()
-    : EMPTY_APP_DATA_JSON
-  const favoritesJson = sections.favorites && options.favoriteManager
-    ? await options.favoriteManager.exportFavorites()
-    : EMPTY_FAVORITES_JSON
+  const appDataJson = sections.appData ? await options.dataManager.exportAllData() : EMPTY_APP_DATA_JSON
+  const favoritesJson =
+    sections.favorites && options.favoriteManager
+      ? await options.favoriteManager.exportFavorites()
+      : EMPTY_FAVORITES_JSON
 
   const files: Record<string, Uint8Array> = {
     [APP_DATA_JSON_PATH]: textToZipBytes(appDataJson),
@@ -285,13 +308,20 @@ export const createDataManagerResourcePackage = async (
 
   for (const config of storeConfigs) {
     if (!sections[config.key]) continue
-    const result = await collectStoreResources(config, files, references[config.key],
-      config.key === 'favoriteImages' ? options.imageStorageService : undefined)
+    const result = await collectStoreResources(
+      config,
+      files,
+      references[config.key],
+      config.key === 'favoriteImages' ? options.imageStorageService : undefined,
+    )
     resources.push(...result.resources)
     missingResources.push(...result.missing)
   }
   for (const missing of findMissingBackupImageReferences(references, resources)) {
-    if (sections[missing.store] && !missingResources.some(item => item.store === missing.store && item.id === missing.id)) {
+    if (
+      sections[missing.store] &&
+      !missingResources.some((item) => item.store === missing.store && item.id === missing.id)
+    ) {
       missingResources.push(missing)
     }
   }
@@ -307,8 +337,9 @@ export const createDataManagerResourcePackage = async (
       imageCache: resources.filter((resource) => resource.store === 'imageCache').length,
       favoriteImages: resources.filter((resource) => resource.store === 'favoriteImages').length,
     },
-    includedSections: (Object.keys(sections) as DataManagerPackageSection[])
-      .filter((section) => sections[section]),
+    includedSections: (Object.keys(sections) as DataManagerPackageSection[]).filter(
+      (section) => sections[section],
+    ),
   }
 
   files['manifest.json'] = textToZipBytes(JSON.stringify(manifest, null, 2))
@@ -356,9 +387,7 @@ const getImportStorageService = (
   store: DataManagerImageStoreKey,
   options: ImportDataManagerResourcePackageOptions,
 ): BackupImageRestoreStorage | null | undefined =>
-  store === 'favoriteImages'
-    ? options.favoriteImageStorageService
-    : options.imageStorageService
+  store === 'favoriteImages' ? options.favoriteImageStorageService : options.imageStorageService
 
 type PreparedPackageImage = {
   store: DataManagerImageStoreKey
@@ -367,15 +396,25 @@ type PreparedPackageImage = {
 type PreparedPackageImageCheck = { store: DataManagerImageStoreKey; id: string; bytes: Uint8Array }
 
 /** Older full backups could keep favorite assets in the session image library. */
-export const includeLegacyFavoriteImageResources = <T extends { store: DataManagerImageStoreKey; id: string }>(
+export const includeLegacyFavoriteImageResources = <
+  T extends { store: DataManagerImageStoreKey; id: string },
+>(
   resources: T[],
   favoriteImageIds: Set<string>,
   restoreFavoriteImages: boolean,
 ): T[] => {
   if (!restoreFavoriteImages) return resources
-  const favoriteIds = new Set(resources.filter(item => item.store === 'favoriteImages').map(item => item.id))
-  return [...resources, ...resources.filter(item => item.store === 'imageCache' && favoriteImageIds.has(item.id) && !favoriteIds.has(item.id))
-    .map(item => ({ ...item, store: 'favoriteImages' as const }))]
+  const favoriteIds = new Set(
+    resources.filter((item) => item.store === 'favoriteImages').map((item) => item.id),
+  )
+  return [
+    ...resources,
+    ...resources
+      .filter(
+        (item) => item.store === 'imageCache' && favoriteImageIds.has(item.id) && !favoriteIds.has(item.id),
+      )
+      .map((item) => ({ ...item, store: 'favoriteImages' as const })),
+  ]
 }
 
 export const preflightBackupData = async (
@@ -391,9 +430,13 @@ export const preflightBackupData = async (
   }
   if (favoritesJson !== null) {
     const favorites = JSON.parse(favoritesJson)
-    if (!isRecord(favorites) || !Array.isArray(favorites.favorites)) throw new Error('Invalid favorites JSON payload')
+    if (!isRecord(favorites) || !Array.isArray(favorites.favorites))
+      throw new Error('Invalid favorites JSON payload')
     if (!favoriteManager && favorites.favorites.length) throw new Error('Favorite manager is unavailable')
-    await favoriteManager?.validateImportData?.(favoritesJson, { mergeStrategy: favoriteMergeStrategy, matchBy: 'id' })
+    await favoriteManager?.validateImportData?.(favoritesJson, {
+      mergeStrategy: favoriteMergeStrategy,
+      matchBy: 'id',
+    })
   }
 }
 
@@ -403,12 +446,17 @@ export const rollbackAddedBackupImages = async (
 ): Promise<void> => {
   const failures: string[] = []
   for (const { storage, image } of [...written].reverse()) {
-    if (!storage.deleteImage) { failures.push(image.metadata.id); continue }
+    if (!storage.deleteImage) {
+      failures.push(image.metadata.id)
+      continue
+    }
     try {
       if (await hasMatchingImageResource(image.metadata, base64ToBytes(image.data), storage)) {
         await storage.deleteImage(image.metadata.id)
       }
-    } catch { failures.push(image.metadata.id) }
+    } catch {
+      failures.push(image.metadata.id)
+    }
   }
   if (failures.length) throw new Error(`Image restore rollback incomplete: ${failures.join(', ')}`)
 }
@@ -419,7 +467,11 @@ const preparePackageResources = async (
   options: ImportDataManagerResourcePackageOptions,
   appDataJson: string,
   favoritesJson: string,
-): Promise<{ report: DataManagerResourceRestoreReport; images: PreparedPackageImage[]; checks: PreparedPackageImageCheck[] }> => {
+): Promise<{
+  report: DataManagerResourceRestoreReport
+  images: PreparedPackageImage[]
+  checks: PreparedPackageImageCheck[]
+}> => {
   const report: DataManagerResourceRestoreReport = {
     restored: 0,
     skipped: 0,
@@ -436,10 +488,20 @@ const preparePackageResources = async (
     ...(sections.favoriteImages ? ['favoriteImages' as const] : []),
   ])
   report.missing.push(...manifest.missingResources.filter((resource) => selectedStores.has(resource.store)))
-  const references = collectBackupImageReferences(sections.appData ? appDataJson : null, sections.favorites ? favoritesJson : null)
-  const restoreResources = includeLegacyFavoriteImageResources(manifest.resources, references.favoriteImages, sections.favoriteImages)
+  const references = collectBackupImageReferences(
+    sections.appData ? appDataJson : null,
+    sections.favorites ? favoritesJson : null,
+  )
+  const restoreResources = includeLegacyFavoriteImageResources(
+    manifest.resources,
+    references.favoriteImages,
+    sections.favoriteImages,
+  )
   for (const missing of findMissingBackupImageReferences(references, restoreResources)) {
-    if (selectedStores.has(missing.store) && !report.missing.some(item => item.store === missing.store && item.id === missing.id)) {
+    if (
+      selectedStores.has(missing.store) &&
+      !report.missing.some((item) => item.store === missing.store && item.id === missing.id)
+    ) {
       report.missing.push(missing)
     }
   }
@@ -484,7 +546,11 @@ const preparePackageResources = async (
   assertImageResourceRestoreReportSafe(report, 'App backup package')
   for (const store of selectedStores) {
     const storage = getImportStorageService(store, options)
-    if (storage) await assertImageRestoreCapacity(images.filter(item => item.store === store).map(item => item.image), storage)
+    if (storage)
+      await assertImageRestoreCapacity(
+        images.filter((item) => item.store === store).map((item) => item.image),
+        storage,
+      )
   }
   return { report, images, checks }
 }
@@ -496,11 +562,25 @@ export const importDataManagerResourcePackage = async (
   const { manifest, appDataJson, favoritesJson, files } = readDataManagerResourcePackage(input)
   const included = new Set(getIncludedDataManagerPackageSections(manifest))
   const requested = resolveSectionSelection(options.sections)
-  const sections = Object.fromEntries(Object.entries(requested).map(([key, value]) => [key, value && included.has(key as DataManagerPackageSection)])) as DataManagerPackageSectionSelection
+  const sections = Object.fromEntries(
+    Object.entries(requested).map(([key, value]) => [
+      key,
+      value && included.has(key as DataManagerPackageSection),
+    ]),
+  ) as DataManagerPackageSectionSelection
   const effectiveOptions = { ...options, sections }
-  await preflightBackupData(sections.appData ? appDataJson : null, sections.favorites ? favoritesJson : null,
-    options.dataManager, options.favoriteManager, options.favoriteMergeStrategy)
-  const { report: resources, images, checks } = await preparePackageResources(manifest, files, effectiveOptions, appDataJson, favoritesJson)
+  await preflightBackupData(
+    sections.appData ? appDataJson : null,
+    sections.favorites ? favoritesJson : null,
+    options.dataManager,
+    options.favoriteManager,
+    options.favoriteMergeStrategy,
+  )
+  const {
+    report: resources,
+    images,
+    checks,
+  } = await preparePackageResources(manifest, files, effectiveOptions, appDataJson, favoritesJson)
   const written: Array<{ storage: BackupImageRestoreStorage; image: FullImageData }> = []
   let publishingReferences = false
   try {
@@ -513,12 +593,14 @@ export const importDataManagerResourcePackage = async (
     // Check durable images before publishing any new business references.
     for (const check of checks) {
       const storage = getImportStorageService(check.store, options)!
-      if (!await hasMatchingImageResource(check, check.bytes, storage)) throw new Error(`Restored image is missing: ${check.id}`)
+      if (!(await hasMatchingImageResource(check, check.bytes, storage)))
+        throw new Error(`Restored image is missing: ${check.id}`)
     }
     if (sections.favorites && options.favoriteManager) {
       publishingReferences = true
       const result = await options.favoriteManager.importFavorites(favoritesJson, {
-        mergeStrategy: options.favoriteMergeStrategy ?? 'overwrite', matchBy: 'id',
+        mergeStrategy: options.favoriteMergeStrategy ?? 'overwrite',
+        matchBy: 'id',
       })
       if (result.errors.length > 0) throw new Error(`Favorites import failed: ${result.errors.join('; ')}`)
     }
@@ -529,8 +611,14 @@ export const importDataManagerResourcePackage = async (
     }
   } catch (error) {
     // A service may have published references before a storage error. Keep their images alive.
-    try { if (!publishingReferences) await rollbackAddedBackupImages(written) } catch (rollbackError) {
-      throw new AggregateError([error, rollbackError], `${error instanceof Error ? error.message : String(error)}; ${(rollbackError as Error).message}`, { cause: rollbackError })
+    try {
+      if (!publishingReferences) await rollbackAddedBackupImages(written)
+    } catch (rollbackError) {
+      throw new AggregateError(
+        [error, rollbackError],
+        `${error instanceof Error ? error.message : String(error)}; ${(rollbackError as Error).message}`,
+        { cause: rollbackError },
+      )
     }
     throw error
   }
@@ -544,20 +632,11 @@ export const importDataManagerResourcePackage = async (
   }
 }
 
-export const looksLikeDataManagerZipPackage = (
-  fileName: string | undefined,
-  bytes: Uint8Array,
-): boolean => {
+export const looksLikeDataManagerZipPackage = (fileName: string | undefined, bytes: Uint8Array): boolean => {
   const normalizedName = String(fileName || '').toLowerCase()
   if (normalizedName.endsWith('.zip') || normalizedName.endsWith('.po-backup.zip')) {
     return true
   }
 
-  return (
-    bytes.length >= 4 &&
-    bytes[0] === 0x50 &&
-    bytes[1] === 0x4b &&
-    bytes[2] === 0x03 &&
-    bytes[3] === 0x04
-  )
+  return bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04
 }

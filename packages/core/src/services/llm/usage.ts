@@ -1,7 +1,7 @@
 import type { LLMTokenUsage } from './types'
 
 function asRecord(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null ? value as Record<string, unknown> : undefined
+  return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : undefined
 }
 
 function readTokenCount(value: unknown): number | null {
@@ -9,7 +9,7 @@ function readTokenCount(value: unknown): number | null {
 }
 
 function finalizeUsage(usage: LLMTokenUsage): LLMTokenUsage | undefined {
-  return Object.values(usage).some(count => count !== null) ? usage : undefined
+  return Object.values(usage).some((count) => count !== null) ? usage : undefined
 }
 
 function addTokenCounts(...counts: Array<number | null>): number | null {
@@ -28,9 +28,9 @@ export function normalizeChatCompletionUsage(rawUsage: unknown): LLMTokenUsage |
   return finalizeUsage({
     inputTokens: readTokenCount(usage?.prompt_tokens),
     outputTokens: readTokenCount(usage?.completion_tokens),
-    cachedInputTokens: readTokenCount(promptDetails?.cached_tokens)
-      ?? readTokenCount(usage?.prompt_cache_hit_tokens),
-    totalTokens: readTokenCount(usage?.total_tokens)
+    cachedInputTokens:
+      readTokenCount(promptDetails?.cached_tokens) ?? readTokenCount(usage?.prompt_cache_hit_tokens),
+    totalTokens: readTokenCount(usage?.total_tokens),
   })
 }
 
@@ -41,7 +41,7 @@ export function normalizeResponsesUsage(rawUsage: unknown): LLMTokenUsage | unde
     inputTokens: readTokenCount(usage?.input_tokens),
     outputTokens: readTokenCount(usage?.output_tokens),
     cachedInputTokens: readTokenCount(inputDetails?.cached_tokens),
-    totalTokens: readTokenCount(usage?.total_tokens)
+    totalTokens: readTokenCount(usage?.total_tokens),
   })
 }
 
@@ -55,10 +55,10 @@ export function normalizeGeminiUsage(rawUsage: unknown): LLMTokenUsage | undefin
     inputTokens: readTokenCount(usage?.promptTokenCount),
     outputTokens: addTokenCounts(
       readTokenCount(usage?.candidatesTokenCount),
-      readTokenCount(usage?.thoughtsTokenCount)
+      readTokenCount(usage?.thoughtsTokenCount),
     ),
     cachedInputTokens: readTokenCount(usage?.cachedContentTokenCount),
-    totalTokens: readTokenCount(usage?.totalTokenCount)
+    totalTokens: readTokenCount(usage?.totalTokenCount),
   })
 }
 
@@ -74,6 +74,7 @@ export function normalizeAnthropicUsage(rawUsage: unknown): LLMTokenUsage | unde
     inputTokens,
     outputTokens,
     cachedInputTokens: cacheRead,
-    totalTokens: inputTokens === null || outputTokens === null ? null : addTokenCounts(inputTokens, outputTokens)
+    totalTokens:
+      inputTokens === null || outputTokens === null ? null : addTokenCounts(inputTokens, outputTokens),
   })
 }

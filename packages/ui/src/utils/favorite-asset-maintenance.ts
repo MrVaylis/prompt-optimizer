@@ -1,8 +1,4 @@
-import type {
-  FavoritePrompt,
-  IFavoriteManager,
-  IImageStorageService,
-} from '@prompt-optimizer/core'
+import type { FavoritePrompt, IFavoriteManager, IImageStorageService } from '@prompt-optimizer/core'
 
 import { collectFavoriteAssetIds } from './favorite-asset-refs'
 
@@ -38,7 +34,10 @@ const safeGetFavorite = async (
 
 export const runFavoriteAssetGc = async (
   favoriteManager: Pick<IFavoriteManager, 'getFavorites'>,
-  favoriteImageStorageService: Pick<IImageStorageService, 'listAllMetadata' | 'deleteImages'> | null | undefined,
+  favoriteImageStorageService:
+    | Pick<IImageStorageService, 'listAllMetadata' | 'deleteImages'>
+    | null
+    | undefined,
   canDelete: () => boolean = () => true,
 ): Promise<FavoriteAssetGcResult> => {
   if (!favoriteImageStorageService) {
@@ -55,9 +54,7 @@ export const runFavoriteAssetGc = async (
   })
 
   const allMetadata = await favoriteImageStorageService.listAllMetadata()
-  const orphanIds = allMetadata
-    .map((metadata) => metadata.id)
-    .filter((id) => !referencedIds.has(id))
+  const orphanIds = allMetadata.map((metadata) => metadata.id).filter((id) => !referencedIds.has(id))
 
   const deletedIds = canDelete() ? orphanIds : []
   if (deletedIds.length > 0) await favoriteImageStorageService.deleteImages(deletedIds)
@@ -70,7 +67,10 @@ export const runFavoriteAssetGc = async (
 
 export const attachFavoriteAssetGc = (
   favoriteManager: FavoriteManagerForGc,
-  favoriteImageStorageService: Pick<IImageStorageService, 'listAllMetadata' | 'deleteImages'> | null | undefined,
+  favoriteImageStorageService:
+    | Pick<IImageStorageService, 'listAllMetadata' | 'deleteImages'>
+    | null
+    | undefined,
 ): IFavoriteManager => {
   if (!favoriteImageStorageService) {
     return favoriteManager

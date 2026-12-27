@@ -23,8 +23,7 @@ type RealVisionProvider = {
 }
 
 function pickRealVisionProvider(): RealVisionProvider | null {
-  const dashscopeApiKey =
-    process.env.DASHSCOPE_API_KEY || process.env.VITE_DASHSCOPE_API_KEY
+  const dashscopeApiKey = process.env.DASHSCOPE_API_KEY || process.env.VITE_DASHSCOPE_API_KEY
 
   if (dashscopeApiKey) {
     const adapter = new DashScopeAdapter()
@@ -207,65 +206,51 @@ describe.skipIf(!RUN_REAL_API || !REAL_PROVIDER)(
   () => {
     const promptService = createPromptServiceHarness(REAL_PROVIDER!)
 
-    it(
-      `streams single-image optimize through real multimodal provider (${REAL_PROVIDER?.label})`,
-      async () => {
-        const result = await collectStreamResult(promptService, {
-          optimizationMode: 'user',
-          targetPrompt: '让这张图的编辑指令更清晰，并强调主体视觉特征',
-          templateId: 'multimodal-single-image-test-template',
-          modelKey: REAL_PROVIDER!.modelKey,
-          inputImages: [
-            {
-              b64: RED_SQUARE_PNG_BASE64,
-              mimeType: 'image/png',
-            },
-          ],
-        })
+    it(`streams single-image optimize through real multimodal provider (${REAL_PROVIDER?.label})`, async () => {
+      const result = await collectStreamResult(promptService, {
+        optimizationMode: 'user',
+        targetPrompt: '让这张图的编辑指令更清晰，并强调主体视觉特征',
+        templateId: 'multimodal-single-image-test-template',
+        modelKey: REAL_PROVIDER!.modelKey,
+        inputImages: [
+          {
+            b64: RED_SQUARE_PNG_BASE64,
+            mimeType: 'image/png',
+          },
+        ],
+      })
 
-        const finalContent = result.finalResponse?.content || result.content
-        expect(result.tokenCount).toBeGreaterThan(0)
-        expect(finalContent.length).toBeGreaterThan(0)
-        expect(
-          includesAny(finalContent, [/红/i, /red/i, /方块/i, /正方形/i, /square/i]),
-        ).toBe(true)
-      },
-      120000,
-    )
+      const finalContent = result.finalResponse?.content || result.content
+      expect(result.tokenCount).toBeGreaterThan(0)
+      expect(finalContent.length).toBeGreaterThan(0)
+      expect(includesAny(finalContent, [/红/i, /red/i, /方块/i, /正方形/i, /square/i])).toBe(true)
+    }, 120000)
 
-    it(
-      `streams multi-image optimize through real multimodal provider (${REAL_PROVIDER?.label})`,
-      async () => {
-        const result = await collectStreamResult(promptService, {
-          optimizationMode: 'user',
-          targetPrompt: '把图1的主体融合到图2的画面气质里，同时保留主体识别度',
-          templateId: 'multimodal-multiimage-test-template',
-          modelKey: REAL_PROVIDER!.modelKey,
-          inputImages: [
-            {
-              b64: RED_SQUARE_PNG_BASE64,
-              mimeType: 'image/png',
-            },
-            {
-              b64: BLUE_CIRCLE_PNG_BASE64,
-              mimeType: 'image/png',
-            },
-          ],
-        })
+    it(`streams multi-image optimize through real multimodal provider (${REAL_PROVIDER?.label})`, async () => {
+      const result = await collectStreamResult(promptService, {
+        optimizationMode: 'user',
+        targetPrompt: '把图1的主体融合到图2的画面气质里，同时保留主体识别度',
+        templateId: 'multimodal-multiimage-test-template',
+        modelKey: REAL_PROVIDER!.modelKey,
+        inputImages: [
+          {
+            b64: RED_SQUARE_PNG_BASE64,
+            mimeType: 'image/png',
+          },
+          {
+            b64: BLUE_CIRCLE_PNG_BASE64,
+            mimeType: 'image/png',
+          },
+        ],
+      })
 
-        const finalContent = result.finalResponse?.content || result.content
-        expect(result.tokenCount).toBeGreaterThan(0)
-        expect(finalContent.length).toBeGreaterThan(0)
-        expect(finalContent).toContain('图1')
-        expect(finalContent).toContain('图2')
-        expect(
-          includesAny(finalContent, [/红/i, /red/i, /方块/i, /正方形/i, /square/i]),
-        ).toBe(true)
-        expect(
-          includesAny(finalContent, [/蓝/i, /blue/i, /圆/i, /圆形/i, /circle/i]),
-        ).toBe(true)
-      },
-      120000,
-    )
+      const finalContent = result.finalResponse?.content || result.content
+      expect(result.tokenCount).toBeGreaterThan(0)
+      expect(finalContent.length).toBeGreaterThan(0)
+      expect(finalContent).toContain('图1')
+      expect(finalContent).toContain('图2')
+      expect(includesAny(finalContent, [/红/i, /red/i, /方块/i, /正方形/i, /square/i])).toBe(true)
+      expect(includesAny(finalContent, [/蓝/i, /blue/i, /圆/i, /圆形/i, /circle/i])).toBe(true)
+    }, 120000)
   },
 )

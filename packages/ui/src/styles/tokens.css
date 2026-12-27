@@ -13,8 +13,11 @@
   --ui-radius-pill: 9999px;
 
   /* Typography */
-  --ui-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
-  --ui-font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --ui-font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --ui-font-mono:
+    'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --ui-text-xs: 12px;
   --ui-text-sm: 13px;
   --ui-text-base: 14px;
@@ -78,7 +81,7 @@
   --ui-info-soft: #e8f1fe;
 
   /* Elevation & Depth */
-  --ui-card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.50);
+  --ui-card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.5);
   --ui-shadow-panel: 0 1px 2px rgba(15, 23, 42, 0.045), 0 4px 12px rgba(15, 23, 42, 0.03);
   --ui-shadow-control: 0 1px 2px rgba(15, 23, 42, 0.05);
   --ui-shadow-popover: 0 8px 24px rgba(15, 23, 42, 0.09), 0 1px 3px rgba(15, 23, 42, 0.05);
@@ -86,7 +89,7 @@
 
   /* Scrollbars */
   --ui-scrollbar-thumb: rgba(17, 20, 32, 0.16);
-  --ui-scrollbar-thumb-hover: rgba(17, 20, 32, 0.30);
+  --ui-scrollbar-thumb-hover: rgba(17, 20, 32, 0.3);
 
   /* Compatibility aliases for tailwind.config.js */
   --color-primary: var(--ui-accent);
@@ -98,7 +101,7 @@
 }
 
 /* Theme 2 — Dark: Obsidian Studio (3-tier obsidian depth + luminous soft-tinted violet) */
-:root[data-ui-theme="dark"],
+:root[data-ui-theme='dark'],
 :root.dark {
   --ui-bg: #0a0c11;
   --ui-surface: #12151e;
@@ -143,11 +146,11 @@
   --ui-shadow-modal: 0 24px 56px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.06);
 
   --ui-scrollbar-thumb: rgba(255, 255, 255, 0.16);
-  --ui-scrollbar-thumb-hover: rgba(255, 255, 255, 0.30);
+  --ui-scrollbar-thumb-hover: rgba(255, 255, 255, 0.3);
 }
 
 /* Theme 3 — Classic: Warm Parchment (low-glare archival linen + soft warm paper + terracotta tint) */
-:root[data-ui-theme="classic"] {
+:root[data-ui-theme='classic'] {
   --ui-bg: #ebe3d5;
   --ui-surface: #f4eee3;
   --ui-surface-subtle: #ede6d9;
@@ -187,7 +190,7 @@
 }
 
 /* Theme 4 — Blue: Nordic Cobalt (low-glare arctic mist + soft porcelain + Swiss cobalt tint) */
-:root[data-ui-theme="blue"] {
+:root[data-ui-theme='blue'] {
   --ui-bg: #e2ebf6;
   --ui-surface: #eff4fb;
   --ui-surface-subtle: #e7eef8;
@@ -220,14 +223,14 @@
   --ui-error-soft: #fae8e8;
   --ui-info-soft: #e4eefc;
 
-  --ui-card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.50);
+  --ui-card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.5);
   --ui-shadow-panel: 0 1px 2px rgba(15, 35, 70, 0.05), 0 4px 12px rgba(15, 35, 70, 0.035);
-  --ui-scrollbar-thumb: rgba(29, 95, 209, 0.20);
+  --ui-scrollbar-thumb: rgba(29, 95, 209, 0.2);
   --ui-scrollbar-thumb-hover: rgba(29, 95, 209, 0.36);
 }
 
 /* Theme 5 — Green: Botanical Night (deep pine midnight + moss panels + mint emerald tint) */
-:root[data-ui-theme="green"] {
+:root[data-ui-theme='green'] {
   --ui-bg: #07120e;
   --ui-surface: #0e1d18;
   --ui-surface-subtle: #132620;
@@ -262,7 +265,7 @@
 }
 
 /* Theme 6 — Purple: Cosmic Amethyst (midnight plum + velvet panels + amethyst tint) */
-:root[data-ui-theme="purple"] {
+:root[data-ui-theme='purple'] {
   --ui-bg: #0c0916;
   --ui-surface: #141024;
   --ui-surface-subtle: #1c1632;

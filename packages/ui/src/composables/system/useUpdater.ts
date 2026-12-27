@@ -38,7 +38,7 @@ export interface UpdaterState {
   currentVersion: string | null
   isDownloadingStable: boolean
   isDownloadingPrerelease: boolean
-  downloadMessage: { type: 'error' | 'warning' | 'info', content: string } | null
+  downloadMessage: { type: 'error' | 'warning' | 'info'; content: string } | null
   lastDownloadAttempt: 'stable' | 'prerelease' | null
   // 忽略状态
   isStableVersionIgnored: boolean
@@ -85,7 +85,7 @@ export function useUpdater() {
 
   // 环境检测 - 仅在Electron环境中启用功能
   const isElectronEnvironment = isRunningInElectron()
-  
+
   if (!isElectronEnvironment) {
     // 非Electron环境返回空实现，保持API一致性
     return {
@@ -112,7 +112,7 @@ export function useUpdater() {
         downloadMessage: null,
         lastDownloadAttempt: null,
         isStableVersionIgnored: false,
-        isPrereleaseVersionIgnored: false
+        isPrereleaseVersionIgnored: false,
       } as UpdaterState),
       checkUpdate: () => Promise.resolve(),
       startDownload: () => Promise.resolve(),
@@ -121,7 +121,7 @@ export function useUpdater() {
       unignoreUpdate: () => Promise.resolve(),
       openVersionReleaseUrl: () => Promise.resolve(false),
       downloadStableVersion: () => Promise.resolve(),
-      downloadPrereleaseVersion: () => Promise.resolve()
+      downloadPrereleaseVersion: () => Promise.resolve(),
     }
   }
 
@@ -158,10 +158,8 @@ export function useUpdater() {
     downloadMessage: null,
     lastDownloadAttempt: null,
     isStableVersionIgnored: false,
-    isPrereleaseVersionIgnored: false
+    isPrereleaseVersionIgnored: false,
   })
-
-
 
   // IPC事件监听器引用，用于清理
   let updateAvailableListener: ((info: UpdateInfo) => void) | null = null
@@ -245,7 +243,9 @@ export function useUpdater() {
         state.stableVersion = newStableVersion
         state.stableReleaseUrl = results.stable.remoteReleaseUrl || null
         state.hasStableUpdate = hasUpdate(state.currentVersion || '0.0.0', state.stableVersion || '0.0.0')
-        console.log(`[useUpdater] Stable version: current=${state.currentVersion}, remote=${state.stableVersion}, hasUpdate=${state.hasStableUpdate}`)
+        console.log(
+          `[useUpdater] Stable version: current=${state.currentVersion}, remote=${state.stableVersion}, hasUpdate=${state.hasStableUpdate}`,
+        )
       } else {
         state.stableVersion = null
         state.stableReleaseUrl = null
@@ -268,7 +268,9 @@ export function useUpdater() {
         state.prereleaseVersion = newPrereleaseVersion || null
         state.prereleaseReleaseUrl = results.prerelease.remoteReleaseUrl || null
         state.hasPrereleaseUpdate = hasUpdate(state.currentVersion || '0.0.0', state.prereleaseVersion || '0.0.0')
-        console.log(`[useUpdater] Prerelease version: current=${state.currentVersion}, remote=${state.prereleaseVersion}, hasUpdate=${state.hasPrereleaseUpdate}`)
+        console.log(
+          `[useUpdater] Prerelease version: current=${state.currentVersion}, remote=${state.prereleaseVersion}, hasUpdate=${state.hasPrereleaseUpdate}`,
+        )
       } else {
         state.prereleaseVersion = null
         state.prereleaseReleaseUrl = null
@@ -318,7 +320,6 @@ export function useUpdater() {
           state.lastCheckMessage = 'Unable to check for updates'
         }
       }
-
     } catch (error) {
       console.error('[useUpdater] Error checking all versions:', error)
       invalidateActionableCheckState(state)
@@ -339,12 +340,10 @@ export function useUpdater() {
         hasUpdate: state.hasUpdate,
         lastCheckResult: state.lastCheckResult,
         isStableVersionIgnored: state.isStableVersionIgnored,
-        isPrereleaseVersionIgnored: state.isPrereleaseVersionIgnored
+        isPrereleaseVersionIgnored: state.isPrereleaseVersionIgnored,
       })
     }
   }
-
-
 
   // 获取当前应用版本
   const getCurrentVersion = async (): Promise<string | null> => {
@@ -372,14 +371,14 @@ export function useUpdater() {
       const mainVersion = parts[0]
       const prerelease = parts[1] || null
 
-      const [major, minor, patch] = mainVersion.split('.').map(num => parseInt(num) || 0)
+      const [major, minor, patch] = mainVersion.split('.').map((num) => parseInt(num) || 0)
 
       return {
         major,
         minor,
         patch,
         prerelease,
-        original: version
+        original: version,
       }
     }
 
@@ -442,7 +441,7 @@ export function useUpdater() {
         hasPrereleaseUpdate: state.hasPrereleaseUpdate,
         isPrereleaseVersionIgnored: state.isPrereleaseVersionIgnored,
         prereleaseUpdateAvailable,
-        result
+        result,
       })
     } else {
       // 当前是正式版：只有正式版更新才提示（且未被忽略）
@@ -451,7 +450,7 @@ export function useUpdater() {
       console.log('[calculateHasUpdate] Stable user:', {
         hasStableUpdate: state.hasStableUpdate,
         isStableVersionIgnored: state.isStableVersionIgnored,
-        result
+        result,
       })
     }
 
@@ -519,7 +518,7 @@ export function useUpdater() {
           message: extendedError.message,
           detailedMessage: extendedError.detailedMessage,
           originalError: extendedError.originalError,
-          stack: extendedError.stack
+          stack: extendedError.stack,
         })
       }
 
@@ -596,7 +595,11 @@ export function useUpdater() {
 
       // 根据当前版本和后端忽略状态计算前端忽略状态
       state.isStableVersionIgnored = !!(ignoredVersions.stable && state.stableVersion && ignoredVersions.stable === state.stableVersion)
-      state.isPrereleaseVersionIgnored = !!(ignoredVersions.prerelease && state.prereleaseVersion && ignoredVersions.prerelease === state.prereleaseVersion)
+      state.isPrereleaseVersionIgnored = !!(
+        ignoredVersions.prerelease &&
+        state.prereleaseVersion &&
+        ignoredVersions.prerelease === state.prereleaseVersion
+      )
 
       console.log('[useUpdater] Synced ignore states:', {
         stableVersion: state.stableVersion,
@@ -604,7 +607,7 @@ export function useUpdater() {
         isStableVersionIgnored: state.isStableVersionIgnored,
         prereleaseVersion: state.prereleaseVersion,
         ignoredPrereleaseVersion: ignoredVersions.prerelease,
-        isPrereleaseVersionIgnored: state.isPrereleaseVersionIgnored
+        isPrereleaseVersionIgnored: state.isPrereleaseVersionIgnored,
       })
 
       // 重新计算总体更新状态
@@ -629,7 +632,14 @@ export function useUpdater() {
       // 如果没有指定类型，根据版本号自动判断
       const actualVersionType = versionType || (versionToIgnore.includes('-') ? 'prerelease' : 'stable')
 
-      console.log('[useUpdater] Before ignore - hasUpdate:', state.hasUpdate, 'isStableVersionIgnored:', state.isStableVersionIgnored, 'isPrereleaseVersionIgnored:', state.isPrereleaseVersionIgnored)
+      console.log(
+        '[useUpdater] Before ignore - hasUpdate:',
+        state.hasUpdate,
+        'isStableVersionIgnored:',
+        state.isStableVersionIgnored,
+        'isPrereleaseVersionIgnored:',
+        state.isPrereleaseVersionIgnored,
+      )
 
       // ignoreVersion 成功时返回 null (data)，失败时抛出异常
       await window.electronAPI.updater.ignoreVersion(versionToIgnore, actualVersionType)
@@ -658,7 +668,7 @@ export function useUpdater() {
       await nextTick()
 
       // 异步同步后端状态（用于验证一致性）
-      syncIgnoredStates().catch(error => {
+      syncIgnoredStates().catch((error) => {
         console.error('[useUpdater] Failed to sync ignored states after ignore:', error)
       })
 
@@ -676,7 +686,14 @@ export function useUpdater() {
     }
 
     try {
-      console.log('[useUpdater] Before unignore - hasUpdate:', state.hasUpdate, 'isStableVersionIgnored:', state.isStableVersionIgnored, 'isPrereleaseVersionIgnored:', state.isPrereleaseVersionIgnored)
+      console.log(
+        '[useUpdater] Before unignore - hasUpdate:',
+        state.hasUpdate,
+        'isStableVersionIgnored:',
+        state.isStableVersionIgnored,
+        'isPrereleaseVersionIgnored:',
+        state.isPrereleaseVersionIgnored,
+      )
 
       // 调用后端API取消忽略
       await window.electronAPI.updater.unignoreVersion(versionType)
@@ -699,7 +716,7 @@ export function useUpdater() {
       await nextTick()
 
       // 异步同步后端状态（用于验证一致性）
-      syncIgnoredStates().catch(error => {
+      syncIgnoredStates().catch((error) => {
         console.error('[useUpdater] Failed to sync ignored states after unignore:', error)
       })
 
@@ -709,12 +726,8 @@ export function useUpdater() {
     }
   }
 
-
-
   const openVersionReleaseUrl = async (versionType: 'stable' | 'prerelease'): Promise<boolean> => {
-    const version = versionType === 'stable'
-      ? state.stableVersion
-      : state.prereleaseVersion
+    const version = versionType === 'stable' ? state.stableVersion : state.prereleaseVersion
 
     state.releasePageError = null
 
@@ -791,10 +804,9 @@ export function useUpdater() {
 
         state.downloadMessage = {
           type: 'info',
-          content
+          content,
         }
       }
-
     } catch (error) {
       console.error('[useUpdater] Atomic stable download error:', error)
 
@@ -806,7 +818,7 @@ export function useUpdater() {
 
       state.downloadMessage = {
         type: 'error',
-        content: t('updater.stableDownloadFailed', { error: errorMessage })
+        content: t('updater.stableDownloadFailed', { error: errorMessage }),
       }
       // 确保下载状态被重置
       state.isDownloading = false
@@ -872,10 +884,9 @@ export function useUpdater() {
 
         state.downloadMessage = {
           type: 'info',
-          content
+          content,
         }
       }
-
     } catch (error) {
       console.error('[useUpdater] Atomic prerelease download error:', error)
 
@@ -887,7 +898,7 @@ export function useUpdater() {
 
       state.downloadMessage = {
         type: 'error',
-        content: t('updater.prereleaseDownloadFailed', { error: errorMessage })
+        content: t('updater.prereleaseDownloadFailed', { error: errorMessage }),
       }
       // 确保下载状态被重置
       state.isDownloading = false
@@ -962,7 +973,7 @@ export function useUpdater() {
         const versionType = state.lastDownloadAttempt === 'stable' ? t('updater.stable') : t('updater.prerelease')
         state.downloadMessage = {
           type: 'error',
-          content: t('updater.downloadFailedGeneric', { type: versionType, error: errorMessage })
+          content: t('updater.downloadFailedGeneric', { type: versionType, error: errorMessage }),
         }
       }
 
@@ -1034,7 +1045,7 @@ export function useUpdater() {
       console.log('[useUpdater] Performing automatic update check on startup')
       // 延迟3秒后自动检测，避免影响应用启动速度
       setTimeout(() => {
-        checkUpdate().catch(error => {
+        checkUpdate().catch((error) => {
           console.warn('[useUpdater] Automatic update check failed:', error)
         })
       }, 3000)
@@ -1059,7 +1070,7 @@ export function useUpdater() {
     unignoreUpdate,
     openVersionReleaseUrl,
     downloadStableVersion,
-    downloadPrereleaseVersion
+    downloadPrereleaseVersion,
   }
 
   // 缓存实例，确保单例

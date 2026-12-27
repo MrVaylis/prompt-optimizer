@@ -14,7 +14,7 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--ui-scrollbar-thumb-hover, rgba(17, 19, 24, 0.30));
+  background: var(--ui-scrollbar-thumb-hover, rgba(17, 19, 24, 0.3));
 }
 
 ::-webkit-scrollbar-corner {

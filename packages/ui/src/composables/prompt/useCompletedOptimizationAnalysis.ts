@@ -36,16 +36,24 @@ export function useCompletedOptimizationAnalysis(options: CompletionAnalysisOpti
     if (previous && options.reviewIdentity() === previous.owner) options.cancelReview()
   }
 
-  watch(() => [options.prompt(), ...options.dependencies()], () => {
-    ++stateEpoch
-    cancelOwned()
-  }, { flush: 'sync' })
-  watch(() => preference.enabled.value, value => {
-    if (!value) {
+  watch(
+    () => [options.prompt(), ...options.dependencies()],
+    () => {
       ++stateEpoch
-      if (active?.running) cancelOwned()
-    }
-  }, { flush: 'sync' })
+      cancelOwned()
+    },
+    { flush: 'sync' },
+  )
+  watch(
+    () => preference.enabled.value,
+    (value) => {
+      if (!value) {
+        ++stateEpoch
+        if (active?.running) cancelOwned()
+      }
+    },
+    { flush: 'sync' },
+  )
 
   onScopeDispose(() => {
     disposed = true
@@ -62,8 +70,15 @@ export function useCompletedOptimizationAnalysis(options: CompletionAnalysisOpti
   }
 
   const complete = async (ticket: number, completedPrompt: string | null | undefined) => {
-    if (disposed || ticket !== run || ticket === consumed ||
-        !completedPrompt?.trim() || completedPrompt !== options.prompt() || options.reviewIdentity() !== expectedReview) return
+    if (
+      disposed ||
+      ticket !== run ||
+      ticket === consumed ||
+      !completedPrompt?.trim() ||
+      completedPrompt !== options.prompt() ||
+      options.reviewIdentity() !== expectedReview
+    )
+      return
     consumed = ticket
     const epoch = stateEpoch
     try {
@@ -72,9 +87,17 @@ export function useCompletedOptimizationAnalysis(options: CompletionAnalysisOpti
       if (!disposed && ticket === run && epoch === stateEpoch) toast.warning(t('autoAnalyze.unavailable'))
       return
     }
-    if (disposed || ticket !== run || epoch !== stateEpoch ||
-        completedPrompt !== options.prompt() || !preference.ready.value ||
-        !preference.enabled.value || options.isBusy() || options.reviewIdentity() !== expectedReview) return
+    if (
+      disposed ||
+      ticket !== run ||
+      epoch !== stateEpoch ||
+      completedPrompt !== options.prompt() ||
+      !preference.ready.value ||
+      !preference.enabled.value ||
+      options.isBusy() ||
+      options.reviewIdentity() !== expectedReview
+    )
+      return
 
     const current = { owner: options.reviewIdentity(), running: true }
     active = current
@@ -107,7 +130,9 @@ export function useWorkspaceCompletedAnalysis(
   }
 
   return useCompletedOptimizationAnalysis({
-    services, prompt, dependencies,
+    services,
+    prompt,
+    dependencies,
     isBusy: () => evaluation.isAnyEvaluating.value,
     clearPrevious: clearPrompt,
     reviewIdentity: () => evaluation.state['prompt-only'].outputRecord,

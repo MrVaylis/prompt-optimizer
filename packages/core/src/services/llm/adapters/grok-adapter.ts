@@ -1,9 +1,4 @@
-import type {
-  TextModel,
-  TextModelConfig,
-  TextProvider,
-  ParameterDefinition
-} from '../types'
+import type { TextModel, TextModelConfig, TextProvider, ParameterDefinition } from '../types'
 import { OpenAIAdapter } from './openai-adapter'
 
 interface ModelOverride {
@@ -22,11 +17,11 @@ const GROK_STATIC_MODELS: ModelOverride[] = [
     capabilities: {
       supportsTools: true,
       supportsReasoning: true,
-      maxContextLength: 500000
+      maxContextLength: 500000,
     },
     defaultParameterValues: {
-      reasoning_effort: 'high'
-    }
+      reasoning_effort: 'high',
+    },
   },
   {
     id: 'grok-4.6',
@@ -35,12 +30,12 @@ const GROK_STATIC_MODELS: ModelOverride[] = [
     capabilities: {
       supportsTools: true,
       supportsReasoning: true,
-      maxContextLength: 500000
+      maxContextLength: 500000,
     },
     defaultParameterValues: {
-      reasoning_effort: 'high'
-    }
-  }
+      reasoning_effort: 'high',
+    },
+  },
 ]
 
 type GrokReasoningEffort = 'low' | 'medium' | 'high' | 'xhigh'
@@ -60,9 +55,9 @@ export class GrokAdapter extends OpenAIAdapter {
         optional: ['baseURL'],
         fieldTypes: {
           apiKey: 'string',
-          baseURL: 'string'
-        }
-      }
+          baseURL: 'string',
+        },
+      },
     }
   }
 
@@ -76,19 +71,19 @@ export class GrokAdapter extends OpenAIAdapter {
         description: definition.description,
         capabilities: {
           ...baseModel.capabilities,
-          ...(definition.capabilities ?? {})
+          ...(definition.capabilities ?? {}),
         },
         defaultParameterValues: {
           ...(baseModel.defaultParameterValues ?? {}),
-          ...(definition.defaultParameterValues ?? {})
-        }
+          ...(definition.defaultParameterValues ?? {}),
+        },
       }
     })
   }
 
   public async getModelsAsync(config: TextModelConfig): Promise<TextModel[]> {
     const baseURL = this.normalizeBaseUrl(
-      config.connectionConfig.baseURL || this.getProvider().defaultBaseURL
+      config.connectionConfig.baseURL || this.getProvider().defaultBaseURL,
     )
     const apiKey = config.connectionConfig.apiKey
 
@@ -97,8 +92,8 @@ export class GrokAdapter extends OpenAIAdapter {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
-          ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {})
-        }
+          ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
+        },
       })
 
       if (!response.ok) {
@@ -107,11 +102,7 @@ export class GrokAdapter extends OpenAIAdapter {
       }
 
       const data = await response.json()
-      const rawModels = Array.isArray(data?.models)
-        ? data.models
-        : Array.isArray(data?.data)
-          ? data.data
-          : []
+      const rawModels = Array.isArray(data?.models) ? data.models : Array.isArray(data?.data) ? data.data : []
 
       const models = rawModels
         .map((model: any) => {
@@ -142,7 +133,7 @@ export class GrokAdapter extends OpenAIAdapter {
         type: 'string',
         defaultValue: 'high',
         default: 'high',
-        allowedValues: ['low', 'medium', 'high', 'xhigh']
+        allowedValues: ['low', 'medium', 'high', 'xhigh'],
       },
       {
         name: 'temperature',
@@ -156,7 +147,7 @@ export class GrokAdapter extends OpenAIAdapter {
         maxValue: 2,
         min: 0,
         max: 2,
-        step: 0.1
+        step: 0.1,
       },
       {
         name: 'top_p',
@@ -170,7 +161,7 @@ export class GrokAdapter extends OpenAIAdapter {
         maxValue: 1,
         min: 0,
         max: 1,
-        step: 0.01
+        step: 0.01,
       },
       {
         name: 'max_completion_tokens',
@@ -183,7 +174,7 @@ export class GrokAdapter extends OpenAIAdapter {
         min: 1,
         max: 1000000,
         step: 1,
-        unitKey: 'params.tokens.unit'
+        unitKey: 'params.tokens.unit',
       },
       {
         name: 'timeout',
@@ -198,14 +189,14 @@ export class GrokAdapter extends OpenAIAdapter {
         min: 1000,
         max: 600000,
         step: 1000,
-        unit: 'ms'
-      }
+        unit: 'ms',
+      },
     ]
   }
 
   protected getDefaultParameterValues(_modelId: string): Record<string, unknown> {
     return {
-      reasoning_effort: 'high'
+      reasoning_effort: 'high',
     }
   }
 
@@ -222,14 +213,12 @@ export class GrokAdapter extends OpenAIAdapter {
       ...model,
       defaultParameterValues: {
         ...(model.defaultParameterValues || {}),
-        reasoning_effort: effort ?? 'high'
-      }
+        reasoning_effort: effort ?? 'high',
+      },
     }
   }
 
   private normalizeReasoningEffort(value: unknown): GrokReasoningEffort | undefined {
-    return value === 'low' || value === 'medium' || value === 'high' || value === 'xhigh'
-      ? value
-      : undefined
+    return value === 'low' || value === 'medium' || value === 'high' || value === 'xhigh' ? value : undefined
   }
 }

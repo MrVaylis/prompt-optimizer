@@ -120,14 +120,21 @@ const parseManifest = (json: string): FavoriteResourcePackageManifest => {
   }
   const identities = new Set<string>()
   for (const resource of parsed.resources) {
-    if (!isRecord(resource) || resource.kind !== 'image' || typeof resource.id !== 'string' || !resource.id.trim() ||
-      typeof resource.path !== 'string' || !resource.path.startsWith(IMAGE_RESOURCE_ROOT)) {
+    if (
+      !isRecord(resource) ||
+      resource.kind !== 'image' ||
+      typeof resource.id !== 'string' ||
+      !resource.id.trim() ||
+      typeof resource.path !== 'string' ||
+      !resource.path.startsWith(IMAGE_RESOURCE_ROOT)
+    ) {
       throw new Error('Invalid favorite image resource')
     }
     if (identities.has(resource.id)) throw new Error(`Duplicate favorite image resource: ${resource.id}`)
     identities.add(resource.id)
   }
-  if (!parsed.missingResourceIds.every(id => typeof id === 'string' && id.trim())) throw new Error('Invalid missing favorite image resource')
+  if (!parsed.missingResourceIds.every((id) => typeof id === 'string' && id.trim()))
+    throw new Error('Invalid missing favorite image resource')
   return parsed as FavoriteResourcePackageManifest
 }
 
@@ -254,7 +261,11 @@ const prepareFavoritePackageResources = async (
   files: Record<string, Uint8Array>,
   imageStorageService: ImportFavoriteResourcePackageOptions['imageStorageService'],
   favorites: FavoritePrompt[],
-): Promise<{ report: FavoriteResourceRestoreReport; images: FullImageData[]; checks: Array<{ id: string; bytes: Uint8Array }> }> => {
+): Promise<{
+  report: FavoriteResourceRestoreReport
+  images: FullImageData[]
+  checks: Array<{ id: string; bytes: Uint8Array }>
+}> => {
   const report: FavoriteResourceRestoreReport = {
     restored: 0,
     skipped: 0,
@@ -264,7 +275,7 @@ const prepareFavoritePackageResources = async (
   }
   const images: FullImageData[] = []
   const checks: Array<{ id: string; bytes: Uint8Array }> = []
-  const providedIds = new Set(manifest.resources.map(resource => resource.id))
+  const providedIds = new Set(manifest.resources.map((resource) => resource.id))
   for (const id of collectFavoritesAssetIds(favorites)) {
     if (!providedIds.has(id) && !report.missing.includes(id)) report.missing.push(id)
   }
@@ -315,12 +326,11 @@ export const importFavoriteResourcePackage = async (
   const { manifest, favoritesJson, files } = readFavoriteResourcePackage(input)
   const payload = parseFavoriteExportJson(favoritesJson)
   await options.favoriteManager.validateImportData?.(favoritesJson, { mergeStrategy: options.mergeStrategy })
-  const { report: resources, images, checks } = await prepareFavoritePackageResources(
-    manifest,
-    files,
-    options.imageStorageService,
-    payload.favorites,
-  )
+  const {
+    report: resources,
+    images,
+    checks,
+  } = await prepareFavoritePackageResources(manifest, files, options.imageStorageService, payload.favorites)
   assertImageResourceRestoreReportSafe(resources, 'Favorite package')
   const written: Array<{ storage: BackupImageRestoreStorage; image: FullImageData }> = []
   let publishingReferences = false
@@ -332,7 +342,8 @@ export const importFavoriteResourcePackage = async (
       resources.restored += 1
     }
     for (const check of checks) {
-      if (!await hasMatchingImageResource(check, check.bytes, options.imageStorageService!)) throw new Error(`Restored image is missing: ${check.id}`)
+      if (!(await hasMatchingImageResource(check, check.bytes, options.imageStorageService!)))
+        throw new Error(`Restored image is missing: ${check.id}`)
     }
     publishingReferences = true
     const favorites = await options.favoriteManager.importFavorites(favoritesJson, {
@@ -340,27 +351,24 @@ export const importFavoriteResourcePackage = async (
     })
     return { resources, favorites }
   } catch (error) {
-    try { if (!publishingReferences) await rollbackAddedBackupImages(written) } catch (rollbackError) {
-      throw new AggregateError([error, rollbackError], `${error instanceof Error ? error.message : String(error)}; ${(rollbackError as Error).message}`, { cause: rollbackError })
+    try {
+      if (!publishingReferences) await rollbackAddedBackupImages(written)
+    } catch (rollbackError) {
+      throw new AggregateError(
+        [error, rollbackError],
+        `${error instanceof Error ? error.message : String(error)}; ${(rollbackError as Error).message}`,
+        { cause: rollbackError },
+      )
     }
     throw error
   }
 }
 
-export const looksLikeFavoriteZipPackage = (
-  fileName: string | undefined,
-  bytes: Uint8Array,
-): boolean => {
+export const looksLikeFavoriteZipPackage = (fileName: string | undefined, bytes: Uint8Array): boolean => {
   const normalizedName = String(fileName || '').toLowerCase()
   if (normalizedName.endsWith('.zip') || normalizedName.endsWith('.po-favorites.zip')) {
     return true
   }
 
-  return (
-    bytes.length >= 4 &&
-    bytes[0] === 0x50 &&
-    bytes[1] === 0x4b &&
-    bytes[2] === 0x03 &&
-    bytes[3] === 0x04
-  )
+  return bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04
 }

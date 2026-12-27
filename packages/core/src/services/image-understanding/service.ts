@@ -1,6 +1,10 @@
 import { TextAdapterRegistry } from '../llm/adapters/registry'
 import { RequestConfigError } from '../llm/errors'
-import type { IImageUnderstandingService, ImageUnderstandingExecutionRequest, CreateImageUnderstandingServiceOptions } from './types'
+import type {
+  IImageUnderstandingService,
+  ImageUnderstandingExecutionRequest,
+  CreateImageUnderstandingServiceOptions,
+} from './types'
 import type { ITextAdapterRegistry, StreamHandlers } from '../llm/types'
 import type { ImageInputCompatibilityOptions } from '../image/types'
 import { normalizeImageInputsForLlm } from '../image/input-normalizer'
@@ -24,10 +28,7 @@ export class ImageUnderstandingService implements IImageUnderstandingService {
     return await adapter.sendImageUnderstanding(runtimeRequest, request.modelConfig)
   }
 
-  async understandStream(
-    request: ImageUnderstandingExecutionRequest,
-    callbacks: StreamHandlers
-  ) {
+  async understandStream(request: ImageUnderstandingExecutionRequest, callbacks: StreamHandlers) {
     if (callbacks.signal?.aborted) return
     this.validateRequest(request)
 
@@ -36,7 +37,11 @@ export class ImageUnderstandingService implements IImageUnderstandingService {
     const runtimeRequest = await this.prepareRuntimeRequest(request)
 
     if (callbacks.signal?.aborted) return
-    try { callbacks.onProviderDispatch?.() } catch { /* Observation must not affect the request. */ }
+    try {
+      callbacks.onProviderDispatch?.()
+    } catch {
+      /* Observation must not affect the request. */
+    }
     await adapter.sendImageUnderstandingStream(runtimeRequest, request.modelConfig, callbacks)
   }
 
@@ -64,7 +69,7 @@ export class ImageUnderstandingService implements IImageUnderstandingService {
   }
 
   private async prepareRuntimeRequest(
-    request: ImageUnderstandingExecutionRequest
+    request: ImageUnderstandingExecutionRequest,
   ): Promise<ImageUnderstandingExecutionRequest> {
     const images = await normalizeImageInputsForLlm(request.images, this.imageInputOptions)
     return {
@@ -75,7 +80,7 @@ export class ImageUnderstandingService implements IImageUnderstandingService {
 }
 
 export function createImageUnderstandingService(
-  options: CreateImageUnderstandingServiceOptions = {}
+  options: CreateImageUnderstandingServiceOptions = {},
 ): IImageUnderstandingService {
   return new ImageUnderstandingService(options)
 }

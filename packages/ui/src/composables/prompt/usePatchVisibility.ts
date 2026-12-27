@@ -23,6 +23,6 @@ export function usePendingDiagnosticPatches(getOperations: () => readonly PatchO
       if (existing) existing.applied ||= isPatchApplied(operation)
       else groups.set(key, { operation, key, applied: isPatchApplied(operation) })
     }
-    return [...groups.values()].filter(item => !item.applied)
+    return [...groups.values()].filter((item) => !item.applied)
   })
 }

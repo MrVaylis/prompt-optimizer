@@ -22,8 +22,7 @@ vi.mock('vue-i18n', async (importOriginal) => {
   return {
     ...actual,
     useI18n: () => ({
-      t: (key: string, params?: Record<string, unknown>) =>
-        params?.model ? `${key}:${params.model}` : key,
+      t: (key: string, params?: Record<string, unknown>) => (params?.model ? `${key}:${params.model}` : key),
     }),
   }
 })
@@ -122,9 +121,7 @@ const createOption = (config: TextModelConfig): ModelSelectOption => ({
 
 const mountComponent = (config = createConfig()) => {
   const updateModel = vi.fn().mockResolvedValue(undefined)
-  const fetchModelList = vi.fn().mockResolvedValue([
-    { value: 'model-b', label: 'Model B' },
-  ])
+  const fetchModelList = vi.fn().mockResolvedValue([{ value: 'model-b', label: 'Model B' }])
   const refreshModels = vi.fn().mockResolvedValue(undefined)
 
   const services = ref({
@@ -209,14 +206,17 @@ describe('TextModelQuickSwitch', () => {
     await wrapper.get('[data-testid="quick-switch-trigger"]').trigger('click')
     await flushPromises()
 
-    expect(fetchModelList).toHaveBeenCalledWith('custom', expect.objectContaining({
-      id: 'config-1',
-      connectionConfig: expect.objectContaining({
-        customHeaders: expect.objectContaining({
-          'x-auth-token': 'token',
+    expect(fetchModelList).toHaveBeenCalledWith(
+      'custom',
+      expect.objectContaining({
+        id: 'config-1',
+        connectionConfig: expect.objectContaining({
+          customHeaders: expect.objectContaining({
+            'x-auth-token': 'token',
+          }),
         }),
       }),
-    }))
+    )
 
     await wrapper.get('[data-testid="quick-switch-select"]').setValue('model-b')
     await flushPromises()

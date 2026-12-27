@@ -14,11 +14,11 @@ export interface PersistedEvaluationResults {
   'prompt-iterate': EvaluationResponse | null
 }
 
-export type PersistedCompareSnapshotRoles<Id extends string = string> =
-  Partial<Record<Id, StructuredCompareRole>>
+export type PersistedCompareSnapshotRoles<Id extends string = string> = Partial<
+  Record<Id, StructuredCompareRole>
+>
 
-export type PersistedCompareSnapshotRoleSignatures<Id extends string = string> =
-  Partial<Record<Id, string>>
+export type PersistedCompareSnapshotRoleSignatures<Id extends string = string> = Partial<Record<Id, string>>
 
 export const createDefaultEvaluationResults = (): PersistedEvaluationResults => ({
   result: {},
@@ -27,11 +27,13 @@ export const createDefaultEvaluationResults = (): PersistedEvaluationResults => 
   'prompt-iterate': null,
 })
 
-export const createDefaultCompareSnapshotRoles = <Id extends string = string>():
-PersistedCompareSnapshotRoles<Id> => ({})
+export const createDefaultCompareSnapshotRoles = <
+  Id extends string = string,
+>(): PersistedCompareSnapshotRoles<Id> => ({})
 
-export const createDefaultCompareSnapshotRoleSignatures = <Id extends string = string>():
-PersistedCompareSnapshotRoleSignatures<Id> => ({})
+export const createDefaultCompareSnapshotRoleSignatures = <
+  Id extends string = string,
+>(): PersistedCompareSnapshotRoleSignatures<Id> => ({})
 
 export const sanitizeCompareSnapshotRoles = <Id extends string>(
   value: unknown,
@@ -43,16 +45,15 @@ export const sanitizeCompareSnapshotRoles = <Id extends string>(
 
   const validIdSet = new Set(validIds)
   const normalizedEntries = Object.entries(value as Record<string, unknown>)
-    .filter(([snapshotId, role]) =>
-      validIdSet.has(snapshotId as Id) &&
-      (
-        role === 'target' ||
-        role === 'baseline' ||
-        role === 'reference' ||
-        role === 'referenceBaseline' ||
-        role === 'replica' ||
-        role === 'auxiliary'
-      )
+    .filter(
+      ([snapshotId, role]) =>
+        validIdSet.has(snapshotId as Id) &&
+        (role === 'target' ||
+          role === 'baseline' ||
+          role === 'reference' ||
+          role === 'referenceBaseline' ||
+          role === 'replica' ||
+          role === 'auxiliary'),
     )
     .map(([snapshotId, role]) => [snapshotId as Id, role as StructuredCompareRole] as const)
 
@@ -69,19 +70,13 @@ export const sanitizeCompareSnapshotRoleSignatures = <Id extends string>(
 
   const validIdSet = new Set(validIds)
   const normalizedEntries = Object.entries(value as Record<string, unknown>)
-    .filter(([snapshotId, signature]) =>
-      validIdSet.has(snapshotId as Id) &&
-      typeof signature === 'string' &&
-      signature.trim().length > 0
+    .filter(
+      ([snapshotId, signature]) =>
+        validIdSet.has(snapshotId as Id) && typeof signature === 'string' && signature.trim().length > 0,
     )
     .map(([snapshotId, signature]) => [snapshotId as Id, (signature as string).trim()] as const)
 
   return Object.fromEntries(normalizedEntries) as PersistedCompareSnapshotRoleSignatures<Id>
 }
 
-export const EVALUATION_TYPES: EvaluationType[] = [
-  'result',
-  'compare',
-  'prompt-only',
-  'prompt-iterate',
-]
+export const EVALUATION_TYPES: EvaluationType[] = ['result', 'compare', 'prompt-only', 'prompt-iterate']

@@ -47,10 +47,7 @@ vi.mock('vue-i18n', async (importOriginal) => {
   }
 })
 
-const createEvaluationResponse = (
-  overall: number,
-  type: EvaluationType = 'result'
-): EvaluationResponse => ({
+const createEvaluationResponse = (overall: number, type: EvaluationType = 'result'): EvaluationResponse => ({
   type,
   score: {
     overall,
@@ -194,7 +191,7 @@ const stringifyContext = (context: ProEvaluationContext | undefined): string =>
 
 const createDesignContext = (
   context: ProEvaluationContext | undefined,
-  label: string
+  label: string,
 ): EvaluationContentBlock | undefined => {
   const content = stringifyContext(context)
   if (!content) return undefined
@@ -205,9 +202,7 @@ const createDesignContext = (
   }
 }
 
-const createVariableDesignContext = (
-  names: string[],
-): EvaluationContentBlock | undefined => {
+const createVariableDesignContext = (names: string[]): EvaluationContentBlock | undefined => {
   const normalized = Array.from(new Set(names.map((name) => name.trim()).filter(Boolean)))
   if (!normalized.length) return undefined
   return {
@@ -636,7 +631,11 @@ describe('useEvaluationHandler', () => {
       conversationMessages: [
         { role: 'system', content: 'Ask clarifying questions first', isTarget: true },
         { role: 'user', content: 'I need a team wiki for a fast-growing startup team.', isTarget: false },
-        { role: 'assistant', content: 'You should first clarify team size and collaboration style.', isTarget: false },
+        {
+          role: 'assistant',
+          content: 'You should first clarify team size and collaboration style.',
+          isTarget: false,
+        },
       ],
     }
 
@@ -1023,9 +1022,7 @@ describe('useEvaluationHandler', () => {
     })
 
     expect(handler.panelProps.value.rewriteRecommendation).toBe('skip')
-    expect(handler.panelProps.value.rewriteReasons).toEqual([
-      'Keep the current structure stable first.',
-    ])
+    expect(handler.panelProps.value.rewriteReasons).toEqual(['Keep the current structure stable first.'])
     expect(buildRewritePayload).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'compare',
@@ -1106,14 +1103,8 @@ describe('useEvaluationHandler', () => {
                 analysis: '当前版本结构更清晰，漏项更少。',
               },
             ],
-            learnableSignals: [
-              '保留显式步骤结构。',
-              '保留显式步骤结构。',
-            ],
-            overfitWarnings: [
-              '不要为了这条样例单独添加领域规则。',
-              '不要为了这条样例单独添加领域规则。',
-            ],
+            learnableSignals: ['保留显式步骤结构。', '保留显式步骤结构。'],
+            overfitWarnings: ['不要为了这条样例单独添加领域规则。', '不要为了这条样例单独添加领域规则。'],
           },
         },
       },

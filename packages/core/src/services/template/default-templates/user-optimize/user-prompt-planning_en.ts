@@ -1,4 +1,4 @@
-import type { Template } from '../../types';
+import type { Template } from '../../types'
 
 export const user_prompt_planning_en: Template = {
   id: 'user-prompt-planning',
@@ -76,9 +76,10 @@ export const user_prompt_planning_en: Template = {
     version: '2.3.0',
     lastModified: 1704067200000, // 2024-01-01 00:00:00 UTC (fixed value, built-in templates are immutable)
     author: 'System',
-    description: "Преобразует требования пользователя в промпт с выполнимым планом, порядком шагов и ясным результатом.",
+    description:
+      'Преобразует требования пользователя в промпт с выполнимым планом, порядком шагов и ясным результатом.',
     templateType: 'userOptimize',
-    language: 'en'
+    language: 'en',
   },
-  isBuiltin: true
-}; 
+  isBuiltin: true,
+}

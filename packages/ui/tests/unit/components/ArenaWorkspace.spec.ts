@@ -19,41 +19,68 @@ vi.mock('../../../src/composables/variable/useTemporaryVariables', () => ({
 }))
 vi.mock('../../../src/components/arena-mode/useArenaModels', () => ({
   useArenaModels: () => ({
-    textOptions: ref([]), selection: () => '', select: vi.fn(), compatible: () => true,
-    imageGroups: () => [], loadImages: async () => [],
+    textOptions: ref([]),
+    selection: () => '',
+    select: vi.fn(),
+    compatible: () => true,
+    imageGroups: () => [],
+    loadImages: async () => [],
   }),
 }))
-vi.mock('vue-i18n', async importOriginal => ({
-  ...await importOriginal<typeof import('vue-i18n')>(),
+vi.mock('vue-i18n', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('vue-i18n')>()),
   useI18n: () => ({ t: (key: string) => key, locale: ref('ru-RU') }),
 }))
 
 const Button = defineComponent({
-  name: 'NButton', props: { disabled: Boolean, loading: Boolean }, emits: ['click'],
-  template: '<button :disabled="disabled" :data-loading="loading" @click="$emit(\'click\')"><slot name="icon" /><slot /></button>',
+  name: 'NButton',
+  props: { disabled: Boolean, loading: Boolean },
+  emits: ['click'],
+  template:
+    '<button :disabled="disabled" :data-loading="loading" @click="$emit(\'click\')"><slot name="icon" /><slot /></button>',
 })
 const Output = defineComponent({
   name: 'OutputDisplay',
-  props: { content: String, outputRecord: Object, loading: Boolean, streaming: Boolean, enableStop: Boolean, reasoningMode: String },
+  props: {
+    content: String,
+    outputRecord: Object,
+    loading: Boolean,
+    streaming: Boolean,
+    enableStop: Boolean,
+    reasoningMode: String,
+  },
   template: '<div class="shared-output" />',
 })
 const Input = defineComponent({
-  name: 'TestInputSection', setup: () => ({ open: vi.fn() }),
+  name: 'TestInputSection',
+  setup: () => ({ open: vi.fn() }),
   template: '<div><slot name="footer" :open-fullscreen="open" /></div>',
 })
 const routePush = vi.fn()
-const render = (realOutput = false) => mount(ArenaWorkspace, {
-  global: { provide: { [routerKey as symbol]: { push: routePush }, services: ref({ compareService: new CompareService() }) }, stubs: {
-    NButton: Button, NCard: { template: '<div><slot /></div>' },
-    NScrollbar: { template: '<div class="arena-scroll-container"><slot /></div>' },
-    NText: { template: '<span><slot /></span>' }, NAlert: { template: '<div role="alert"><slot /></div>' },
-    TextModelSelector: { template: '<button class="text-model-selector" />' },
-    TestInputSection: Input, OutputDisplay: realOutput ? false : Output,
-    OutputDisplayFullscreen: true,
-    PromptGardenInspirationPopover: true, PromptGardenImportDialog: true,
-    AppPreviewImageGroup: { template: '<div><slot /></div>' }, ArenaImage: true,
-  } },
-})
+const render = (realOutput = false) =>
+  mount(ArenaWorkspace, {
+    global: {
+      provide: {
+        [routerKey as symbol]: { push: routePush },
+        services: ref({ compareService: new CompareService() }),
+      },
+      stubs: {
+        NButton: Button,
+        NCard: { template: '<div><slot /></div>' },
+        NScrollbar: { template: '<div class="arena-scroll-container"><slot /></div>' },
+        NText: { template: '<span><slot /></span>' },
+        NAlert: { template: '<div role="alert"><slot /></div>' },
+        TextModelSelector: { template: '<button class="text-model-selector" />' },
+        TestInputSection: Input,
+        OutputDisplay: realOutput ? false : Output,
+        OutputDisplayFullscreen: true,
+        PromptGardenInspirationPopover: true,
+        PromptGardenImportDialog: true,
+        AppPreviewImageGroup: { template: '<div><slot /></div>' },
+        ArenaImage: true,
+      },
+    },
+  })
 
 describe('Arena shared workspace presentation', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -62,17 +89,27 @@ describe('Arena shared workspace presentation', () => {
     installMarkdownWorker(vi, prepareMarkdownOutput)
     const state = reactive(createArenaState())
     state.prompt = 'Local task'
-    state.contestants.forEach(column => { column.configKey = 'local'; column.modelId = 'local-model' })
+    state.contestants.forEach((column) => {
+      column.configKey = 'local'
+      column.modelId = 'local-model'
+    })
     current.store = reactive({
-      state, configurations: { image: [], text: [] }, saveError: '',
-      get running() { return Object.values(state.results).some(result => result.status === 'running') },
+      state,
+      configurations: { image: [], text: [] },
+      saveError: '',
+      get running() {
+        return Object.values(state.results).some((result) => result.status === 'running')
+      },
       busy: (id: string) => state.results[id]?.status === 'running',
       cancellable: (id: string) => state.results[id]?.model.kind === 'text',
       isStale: () => false,
       resolveConfig: () => undefined,
-      refreshConfigs: vi.fn(async () => {}), saveSession: vi.fn(async () => {}),
-      run: vi.fn(async () => {}), runAll: vi.fn(async () => {}),
-      addContestant: vi.fn(), removeContestant: vi.fn(),
+      refreshConfigs: vi.fn(async () => {}),
+      saveSession: vi.fn(async () => {}),
+      run: vi.fn(async () => {}),
+      runAll: vi.fn(async () => {}),
+      addContestant: vi.fn(),
+      removeContestant: vi.fn(),
     })
   })
 
@@ -80,7 +117,11 @@ describe('Arena shared workspace presentation', () => {
     const column = current.store.state.contestants[0]
     column.kind = kind
     current.store.state.results[column.id] = {
-      model: { ...column }, status, error, output: { result: error ? 'partial output' : '', reasoning: '' }, images: [],
+      model: { ...column },
+      status,
+      error,
+      output: { result: error ? 'partial output' : '', reasoning: '' },
+      images: [],
     }
     return column.id
   }
@@ -90,9 +131,13 @@ describe('Arena shared workspace presentation', () => {
     const garden = wrapper.findComponent({ name: 'PromptGardenInspirationPopover' })
     expect(garden.props('mode')).toBe('arena')
     garden.vm.$emit('apply', { importCode: 'ZH-BM-001', exampleId: null, subModeKey: 'basic-user' })
-    expect(routePush).toHaveBeenCalledWith({ path: '/arena', query: { importCode: 'ZH-BM-001', subModeKey: 'arena' } })
+    expect(routePush).toHaveBeenCalledWith({
+      path: '/arena',
+      query: { importCode: 'ZH-BM-001', subModeKey: 'arena' },
+    })
     expect(current.store.runAll).not.toHaveBeenCalled()
-    setResult('text'); await wrapper.vm.$nextTick()
+    setResult('text')
+    await wrapper.vm.$nextTick()
     expect(garden.props('disabled')).toBe(true)
     garden.vm.$emit('apply', { importCode: 'ZH-BM-002' })
     expect(routePush).toHaveBeenCalledTimes(1)
@@ -133,7 +178,9 @@ describe('Arena shared workspace presentation', () => {
       await restored.get('.n-collapse-item__header-main').trigger('click')
       await flushPromises()
       expect(restored.get('.reasoning-content .markdown-content').text()).toContain('Preparing the SVG')
-    } finally { restored.unmount() }
+    } finally {
+      restored.unmount()
+    }
   })
 
   it('keeps the run action loading while the shared result owns text-stream cancellation', () => {
@@ -141,14 +188,22 @@ describe('Arena shared workspace presentation', () => {
     const wrapper = render()
     expect(wrapper.find('.column-run').attributes('disabled')).toBeDefined()
     expect(wrapper.findComponent('.column-run').props('loading')).toBe(true)
-    expect(wrapper.findComponent(Output).props()).toMatchObject({ loading: true, streaming: true, enableStop: true })
+    expect(wrapper.findComponent(Output).props()).toMatchObject({
+      loading: true,
+      streaming: true,
+      enableStop: true,
+    })
     wrapper.unmount()
   })
 
   it('shows the shared loading state for image generation without offering unsupported cancellation', () => {
     setResult('image')
     const wrapper = render()
-    expect(wrapper.findComponent(Output).props()).toMatchObject({ loading: true, streaming: false, enableStop: false })
+    expect(wrapper.findComponent(Output).props()).toMatchObject({
+      loading: true,
+      streaming: false,
+      enableStop: false,
+    })
     expect(wrapper.findComponent('.column-run').props('loading')).toBe(true)
     wrapper.unmount()
   })

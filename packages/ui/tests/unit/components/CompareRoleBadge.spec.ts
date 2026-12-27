@@ -6,8 +6,10 @@ vi.mock('vue-i18n', () => ({
   useI18n: () => ({
     t: (key: string, params?: Record<string, unknown>) => {
       if (key === 'evaluation.compareShared.unresolved.label') return '未明确'
-      if (key === 'evaluation.compareShared.unresolved.description') return '这列还没有被明确归到核心比较角色里。'
-      if (key === 'evaluation.compareShared.unresolved.source') return '系统暂时无法把它判断为优化目标、上一版、教师或复测。'
+      if (key === 'evaluation.compareShared.unresolved.description')
+        return '这列还没有被明确归到核心比较角色里。'
+      if (key === 'evaluation.compareShared.unresolved.source')
+        return '系统暂时无法把它判断为优化目标、上一版、教师或复测。'
       if (key === 'evaluation.compareShared.roleAction') return '点击这个标签即可修改比较角色。'
       return params ? `${key}:${JSON.stringify(params)}` : key
     },

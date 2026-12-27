@@ -1,23 +1,21 @@
-import type { MessageTemplate, Template } from '../../types';
-import { buildRewriteUserPrompt } from './content';
+import type { MessageTemplate, Template } from '../../types'
+import { buildRewriteUserPrompt } from './content'
 
-type Language = 'zh' | 'en';
+type Language = 'zh' | 'en'
 
 interface TemplateIdentity {
-  id: string;
-  name: string;
-  description: string;
-  language: Language;
-  tags: string[];
+  id: string
+  name: string
+  description: string
+  language: Language
+  tags: string[]
 }
 
 interface SubjectConfig {
-  subjectLabel: string;
+  subjectLabel: string
 }
 
-const buildMetadata = (
-  identity: TemplateIdentity,
-): Template['metadata'] => ({
+const buildMetadata = (identity: TemplateIdentity): Template['metadata'] => ({
   version: '1.0.0',
   lastModified: Date.now(),
   author: 'System',
@@ -25,7 +23,7 @@ const buildMetadata = (
   templateType: 'evaluation',
   language: identity.language,
   tags: identity.tags,
-});
+})
 
 export const createEvaluationRewriteTemplate = (
   identity: TemplateIdentity,
@@ -41,4 +39,4 @@ export const createEvaluationRewriteTemplate = (
   ] as MessageTemplate[],
   metadata: buildMetadata(identity),
   isBuiltin: true,
-});
+})

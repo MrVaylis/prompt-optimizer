@@ -62,13 +62,15 @@ const naiveStubs = {
   },
   NButton: {
     name: 'NButton',
-    template: '<button class="n-button" :disabled="disabled" @click="$emit(\'click\', $event)"><slot /></button>',
+    template:
+      '<button class="n-button" :disabled="disabled" @click="$emit(\'click\', $event)"><slot /></button>',
     props: ['disabled', 'loading', 'type', 'secondary', 'size', 'quaternary'],
     emits: ['click'],
   },
   NCard: {
     name: 'NCard',
-    template: '<section class="n-card"><header>{{ title }}</header><slot /><footer><slot name="footer" /></footer></section>',
+    template:
+      '<section class="n-card"><header>{{ title }}</header><slot /><footer><slot name="footer" /></footer></section>',
     props: ['title', 'size', 'segmented', 'class', 'bordered', 'role', 'ariaModal'],
   },
   NModal: {
@@ -98,7 +100,8 @@ const naiveStubs = {
   },
   NInput: {
     name: 'NInput',
-    template: '<textarea v-if="type === \'textarea\'" class="n-input" :value="value" :readonly="readonly">{{ value }}</textarea><input v-else class="n-input" :value="value" :readonly="readonly" />',
+    template:
+      '<textarea v-if="type === \'textarea\'" class="n-input" :value="value" :readonly="readonly">{{ value }}</textarea><input v-else class="n-input" :value="value" :readonly="readonly" />',
     props: ['value', 'type', 'placeholder', 'autosize', 'maxlength', 'showCount', 'readonly'],
   },
   NScrollbar: {
@@ -128,7 +131,8 @@ const naiveStubs = {
   },
   NUpload: {
     name: 'NUpload',
-    template: '<div class="n-upload" @click="onBeforeUpload && onBeforeUpload({ file: { file: testBlob } })"><slot /></div>',
+    template:
+      '<div class="n-upload" @click="onBeforeUpload && onBeforeUpload({ file: { file: testBlob } })"><slot /></div>',
     props: ['accept', 'multiple', 'defaultUpload', 'showFileList', 'disabled', 'onBeforeUpload'],
     emits: ['before-upload'],
     data: () => ({
@@ -137,7 +141,8 @@ const naiveStubs = {
   },
   Upload: {
     name: 'Upload',
-    template: '<div class="n-upload" @click="onBeforeUpload && onBeforeUpload({ file: { file: testBlob } })"><slot /></div>',
+    template:
+      '<div class="n-upload" @click="onBeforeUpload && onBeforeUpload({ file: { file: testBlob } })"><slot /></div>',
     props: ['accept', 'multiple', 'defaultUpload', 'showFileList', 'disabled', 'onBeforeUpload'],
     emits: ['before-upload'],
     data: () => ({
@@ -298,19 +303,27 @@ describe('FavoriteEditorForm', () => {
     await flushPromises()
 
     expect(addCategory).toHaveBeenCalledTimes(2)
-    expect(addCategory).toHaveBeenNthCalledWith(1, expect.objectContaining({
-      name: '图像创作',
-      parentId: undefined,
-    }))
-    expect(addCategory).toHaveBeenNthCalledWith(2, expect.objectContaining({
-      name: '海报',
-      parentId: 'cat-图像创作',
-    }))
-    expect(addFavorite).toHaveBeenCalledWith(expect.objectContaining({
-      title: 'Garden Favorite',
-      content: 'Imported content',
-      category: 'cat-海报',
-    }))
+    expect(addCategory).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        name: '图像创作',
+        parentId: undefined,
+      }),
+    )
+    expect(addCategory).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        name: '海报',
+        parentId: 'cat-图像创作',
+      }),
+    )
+    expect(addFavorite).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Garden Favorite',
+        content: 'Imported content',
+        category: 'cat-海报',
+      }),
+    )
     expect(getCategories).toHaveBeenCalled()
   })
 
@@ -363,20 +376,26 @@ describe('FavoriteEditorForm', () => {
     await wrapper.findAll('button').at(-1)?.trigger('click')
     await flushPromises()
 
-    expect(updateFavorite).toHaveBeenCalledWith('second', expect.objectContaining({
-      metadata: expect.objectContaining({
-        media: expect.objectContaining({
-          coverAssetId: 'persisted-second',
+    expect(updateFavorite).toHaveBeenCalledWith(
+      'second',
+      expect.objectContaining({
+        metadata: expect.objectContaining({
+          media: expect.objectContaining({
+            coverAssetId: 'persisted-second',
+          }),
         }),
       }),
-    }))
-    expect(updateFavorite).not.toHaveBeenCalledWith('second', expect.objectContaining({
-      metadata: expect.objectContaining({
-        media: expect.objectContaining({
-          coverAssetId: 'persisted-first',
+    )
+    expect(updateFavorite).not.toHaveBeenCalledWith(
+      'second',
+      expect.objectContaining({
+        metadata: expect.objectContaining({
+          media: expect.objectContaining({
+            coverAssetId: 'persisted-first',
+          }),
         }),
       }),
-    }))
+    )
   })
 
   it('ignores stale image uploads after switching edited favorites', async () => {
@@ -449,17 +468,22 @@ describe('FavoriteEditorForm', () => {
     await wrapper.findAll('button').at(-1)?.trigger('click')
     await flushPromises()
 
-    expect(persistImageSourceAsAssetIdMock).not.toHaveBeenCalledWith(expect.objectContaining({
-      source: 'data:image/png;base64,stale-upload',
-    }))
-    expect(updateFavorite).toHaveBeenCalledWith('second', expect.objectContaining({
-      metadata: expect.objectContaining({
-        media: expect.objectContaining({
-          coverAssetId: 'persisted-second',
-          assetIds: ['persisted-second'],
+    expect(persistImageSourceAsAssetIdMock).not.toHaveBeenCalledWith(
+      expect.objectContaining({
+        source: 'data:image/png;base64,stale-upload',
+      }),
+    )
+    expect(updateFavorite).toHaveBeenCalledWith(
+      'second',
+      expect.objectContaining({
+        metadata: expect.objectContaining({
+          media: expect.objectContaining({
+            coverAssetId: 'persisted-second',
+            assetIds: ['persisted-second'],
+          }),
         }),
       }),
-    }))
+    )
   })
 
   it('persists reproducibility example images as favorite asset ids on save', async () => {
@@ -767,11 +791,11 @@ describe('FavoriteEditorForm', () => {
           services: ref({
             favoriteImageStorageService: {},
             imageStorageService: {},
-              favoriteManager: {
-                getAllTags: vi.fn(async () => []),
-                addTag: vi.fn(async () => {}),
-                updateFavorite: vi.fn(async () => {}),
-              },
+            favoriteManager: {
+              getAllTags: vi.fn(async () => []),
+              addTag: vi.fn(async () => {}),
+              updateFavorite: vi.fn(async () => {}),
+            },
           } as any),
         },
       },
@@ -779,9 +803,13 @@ describe('FavoriteEditorForm', () => {
 
     await flushPromises()
 
-    expect(wrapper.get('[data-testid="favorite-prompt-asset-version-list"]').text()).toContain('Historical content')
+    expect(wrapper.get('[data-testid="favorite-prompt-asset-version-list"]').text()).toContain(
+      'Historical content',
+    )
     expect(wrapper.find('[data-testid="favorite-prompt-asset-version-restore"]').exists()).toBe(false)
-    expect(wrapper.findComponent('[data-testid="favorite-editor-content"]').props('value')).toBe('Current favorite content')
+    expect(wrapper.findComponent('[data-testid="favorite-editor-content"]').props('value')).toBe(
+      'Current favorite content',
+    )
   })
 
   it('opens selected versions in a modal without writing or changing the draft content', async () => {
@@ -851,8 +879,12 @@ describe('FavoriteEditorForm', () => {
     await wrapper.get('[data-testid="favorite-prompt-asset-version-view-1"]').trigger('click')
     await flushPromises()
 
-    expect(wrapper.get('[data-testid="favorite-prompt-asset-version-modal-content"]').text()).toContain('Historical content')
-    expect(wrapper.findComponent('[data-testid="favorite-editor-content"]').props('value')).toBe('Current favorite content')
+    expect(wrapper.get('[data-testid="favorite-prompt-asset-version-modal-content"]').text()).toContain(
+      'Historical content',
+    )
+    expect(wrapper.findComponent('[data-testid="favorite-editor-content"]').props('value')).toBe(
+      'Current favorite content',
+    )
     expect(favoriteManager.updateFavorite).not.toHaveBeenCalled()
     expect(favoriteManager.setFavoritePromptAssetCurrentVersion).not.toHaveBeenCalled()
     expect(favoriteManager.deleteFavoritePromptAssetVersion).not.toHaveBeenCalled()
@@ -922,7 +954,10 @@ describe('FavoriteEditorForm', () => {
     await wrapper.get('[data-testid="favorite-prompt-asset-version-set-current"]').trigger('click')
     await flushPromises()
 
-    expect(favoriteManager.setFavoritePromptAssetCurrentVersion).toHaveBeenCalledWith('set-current-version', 'version-1')
+    expect(favoriteManager.setFavoritePromptAssetCurrentVersion).toHaveBeenCalledWith(
+      'set-current-version',
+      'version-1',
+    )
     expect(favoriteManager.updateFavorite).not.toHaveBeenCalled()
     expect(favoriteManager.deleteFavoritePromptAssetVersion).not.toHaveBeenCalled()
     expect(wrapper.emitted('saved')).toEqual([['set-current-version']])
@@ -995,7 +1030,10 @@ describe('FavoriteEditorForm', () => {
     await deletableButton?.trigger('click')
     await flushPromises()
 
-    expect(favoriteManager.deleteFavoritePromptAssetVersion).toHaveBeenCalledWith('delete-version', 'version-1')
+    expect(favoriteManager.deleteFavoritePromptAssetVersion).toHaveBeenCalledWith(
+      'delete-version',
+      'version-1',
+    )
     expect(favoriteManager.updateFavorite).not.toHaveBeenCalled()
     expect(favoriteManager.setFavoritePromptAssetCurrentVersion).not.toHaveBeenCalled()
     expect(wrapper.emitted('saved')).toEqual([['delete-version']])
@@ -1166,11 +1204,14 @@ describe('FavoriteEditorForm', () => {
     await wrapper.findAll('button').at(-1)?.trigger('click')
     await flushPromises()
 
-    expect(updateFavorite).toHaveBeenCalledWith('append-example-only', expect.objectContaining({
-      content: 'Existing favorite content',
-      functionMode: 'context',
-      optimizationMode: 'user',
-    }))
+    expect(updateFavorite).toHaveBeenCalledWith(
+      'append-example-only',
+      expect.objectContaining({
+        content: 'Existing favorite content',
+        functionMode: 'context',
+        optimizationMode: 'user',
+      }),
+    )
     const savedMetadata = updateFavorite.mock.calls[0]?.[1]?.metadata as Record<string, any>
     expect(savedMetadata.media).toEqual({
       coverAssetId: 'existing-cover',
@@ -1322,11 +1363,16 @@ describe('FavoriteEditorForm', () => {
     await wrapper.findAll('button').at(-1)?.trigger('click')
     await flushPromises()
 
-    expect(updateFavorite).toHaveBeenCalledWith('append-example-batch', expect.objectContaining({
-      content: 'Existing favorite content',
-    }))
+    expect(updateFavorite).toHaveBeenCalledWith(
+      'append-example-batch',
+      expect.objectContaining({
+        content: 'Existing favorite content',
+      }),
+    )
     const savedMetadata = updateFavorite.mock.calls[0]?.[1]?.metadata as Record<string, any>
-    expect(savedMetadata.reproducibility.examples.map((example: any) => [example.id, example.outputText])).toEqual([
+    expect(
+      savedMetadata.reproducibility.examples.map((example: any) => [example.id, example.outputText]),
+    ).toEqual([
       ['existing-example', undefined],
       ['ex-002', 'Output A'],
       ['ex-003', 'Output C'],

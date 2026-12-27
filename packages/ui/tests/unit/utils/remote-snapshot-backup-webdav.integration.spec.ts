@@ -65,8 +65,7 @@ const parentPathOf = (path: string): string => {
   return segments.length ? `/${segments.join('/')}` : '/'
 }
 
-const pathSegments = (path: string): string[] =>
-  normalizePathname(path).split('/').filter(Boolean)
+const pathSegments = (path: string): string[] => normalizePathname(path).split('/').filter(Boolean)
 
 const directChildrenOf = (
   directory: string,
@@ -121,14 +120,15 @@ const createPropfindXml = (
 ): string => {
   const responseFor = (path: string, kind: 'directory' | 'file', file?: StoredWebDavFile) => {
     const href = encodeURI(`${path}${kind === 'directory' ? '/' : ''}`)
-    const props = kind === 'directory'
-      ? '<D:resourcetype><D:collection/></D:resourcetype>'
-      : [
-          '<D:resourcetype/>',
-          `<D:getcontentlength>${file?.bytes.byteLength ?? 0}</D:getcontentlength>`,
-          `<D:getcontenttype>${file?.contentType ?? 'application/octet-stream'}</D:getcontenttype>`,
-          `<D:getlastmodified>${(file?.updatedAt ?? new Date()).toUTCString()}</D:getlastmodified>`,
-        ].join('')
+    const props =
+      kind === 'directory'
+        ? '<D:resourcetype><D:collection/></D:resourcetype>'
+        : [
+            '<D:resourcetype/>',
+            `<D:getcontentlength>${file?.bytes.byteLength ?? 0}</D:getcontentlength>`,
+            `<D:getcontenttype>${file?.contentType ?? 'application/octet-stream'}</D:getcontenttype>`,
+            `<D:getlastmodified>${(file?.updatedAt ?? new Date()).toUTCString()}</D:getlastmodified>`,
+          ].join('')
 
     return [
       '<D:response>',
@@ -253,9 +253,10 @@ const startWebDavServer = async (): Promise<TestWebDavServer> => {
         updatedAt,
       })
     },
-    close: () => new Promise<void>((resolve, reject) => {
-      server.close((error?: Error) => error ? reject(error) : resolve())
-    }),
+    close: () =>
+      new Promise<void>((resolve, reject) => {
+        server.close((error?: Error) => (error ? reject(error) : resolve()))
+      }),
   }
 }
 
@@ -291,9 +292,7 @@ describe('remote snapshot backup with real WebDAV object store', () => {
       favoriteImageStorageService: createStorage([createImage('favorite-1', 'favorite-image')]),
     })
 
-    await expect(listRemoteSnapshotBackups(objectStore)).resolves.toMatchObject([
-      { id: exported.entry.id },
-    ])
+    await expect(listRemoteSnapshotBackups(objectStore)).resolves.toMatchObject([{ id: exported.entry.id }])
 
     const sessionTarget = createStorage([])
     const favoriteTarget = createStorage([])
@@ -352,14 +351,16 @@ describe('remote snapshot backup with real WebDAV object store', () => {
     const importFavorites = vi.fn(async () => ({ imported: 1, skipped: 0, errors: [] }))
     const target = createStorage([])
 
-    await expect(restoreRemoteSnapshotBackup({
-      objectStore,
-      snapshotId: exported.entry.id,
-      dataManager: { importAllData },
-      favoriteManager: { importFavorites },
-      imageStorageService: target,
-      favoriteImageStorageService: createStorage([]),
-    })).rejects.toThrow('Remote snapshot restore validation failed: corrupt=1')
+    await expect(
+      restoreRemoteSnapshotBackup({
+        objectStore,
+        snapshotId: exported.entry.id,
+        dataManager: { importAllData },
+        favoriteManager: { importFavorites },
+        imageStorageService: target,
+        favoriteImageStorageService: createStorage([]),
+      }),
+    ).rejects.toThrow('Remote snapshot restore validation failed: corrupt=1')
 
     expect(target.saveImage).not.toHaveBeenCalled()
     expect(importAllData).not.toHaveBeenCalled()

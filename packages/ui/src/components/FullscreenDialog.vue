@@ -26,16 +26,16 @@ import NModal from './common/AdaptiveModal.vue'
 const props = defineProps({
   modelValue: {
     type: Boolean,
-    required: true
+    required: true,
   },
   title: {
     type: String,
-    default: ''
+    default: '',
   },
   size: {
     type: String as PropType<'small' | 'medium' | 'large' | 'huge'>,
-    default: 'huge'
-  }
+    default: 'huge',
+  },
 })
 
 const emit = defineEmits(['update:modelValue'])
@@ -43,7 +43,7 @@ const emit = defineEmits(['update:modelValue'])
 // 双向绑定
 const localVisible = computed({
   get: () => props.modelValue,
-  set: (value: boolean) => emit('update:modelValue', value)
+  set: (value: boolean) => emit('update:modelValue', value),
 })
 </script>
 <style scoped>

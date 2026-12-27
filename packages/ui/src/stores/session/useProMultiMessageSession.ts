@@ -10,10 +10,20 @@ import { restoreTestVariantMetadata, type TestVariantResult } from '../../utils/
  */
 
 import { defineStore } from 'pinia'
-import { readSessionSnapshot, createSessionSnapshotWriter, runSessionWrite, type SessionWritePermit } from './sessionPersistence'
+import {
+  readSessionSnapshot,
+  createSessionSnapshotWriter,
+  runSessionWrite,
+  type SessionWritePermit,
+} from './sessionPersistence'
 import { ref } from 'vue'
 import { getPiniaServices } from '../../plugins/pinia'
-import { TEMPLATE_SELECTION_KEYS, type ConversationMessage, type PromptAssetBinding, type PromptSessionOrigin } from '@prompt-optimizer/core'
+import {
+  TEMPLATE_SELECTION_KEYS,
+  type ConversationMessage,
+  type PromptAssetBinding,
+  type PromptSessionOrigin,
+} from '@prompt-optimizer/core'
 import { coerceTestPanelVersionValue } from '../../utils/testPanelVersion'
 import { isValidVariableName, sanitizeVariableRecord } from '../../types/variable'
 import { createSessionAssetBindingState } from './sessionAssetBinding'
@@ -190,10 +200,10 @@ export const useProMultiMessageSession = defineStore('proMultiMessageSession', (
   // 评估结果
   const evaluationResults = ref<PersistedEvaluationResults>(createDefaultEvaluationResults())
   const compareSnapshotRoles = ref<PersistedCompareSnapshotRoles<TestVariantId>>(
-    createDefaultCompareSnapshotRoles<TestVariantId>()
+    createDefaultCompareSnapshotRoles<TestVariantId>(),
   )
   const compareSnapshotRoleSignatures = ref<PersistedCompareSnapshotRoleSignatures<TestVariantId>>(
-    createDefaultCompareSnapshotRoleSignatures<TestVariantId>()
+    createDefaultCompareSnapshotRoleSignatures<TestVariantId>(),
   )
 
   // 模型和模板选择（只存 ID/key）
@@ -510,10 +520,7 @@ export const useProMultiMessageSession = defineStore('proMultiMessageSession', (
         lastActiveAt: lastActiveAt.value,
         ...assetBindingState.persistedAssetBinding(),
       }
-      await sessionSnapshot.write($services.preferenceService,
-        'session/v1/pro-multi',
-        sessionState
-      )
+      await sessionSnapshot.write($services.preferenceService, 'session/v1/pro-multi', sessionState)
       return true
     } catch (error) {
       console.error('[ProMultiMessageSession] Failed to save session:', error)
@@ -532,9 +539,10 @@ export const useProMultiMessageSession = defineStore('proMultiMessageSession', (
     }
 
     try {
-      const saved = await readSessionSnapshot<unknown>($services.preferenceService,
+      const saved = await readSessionSnapshot<unknown>(
+        $services.preferenceService,
         'session/v1/pro-multi',
-        null
+        null,
       )
 
       if (saved) {
@@ -552,9 +560,10 @@ export const useProMultiMessageSession = defineStore('proMultiMessageSession', (
         versionId.value = typeof parsed.versionId === 'string' ? parsed.versionId : ''
 
         temporaryVariables.value = sanitizeVariableRecord(parsed.temporaryVariables)
-        messageChainMap.value = (parsed.messageChainMap && typeof parsed.messageChainMap === 'object')
-          ? (parsed.messageChainMap as Record<string, string>)
-          : {}
+        messageChainMap.value =
+          parsed.messageChainMap && typeof parsed.messageChainMap === 'object'
+            ? (parsed.messageChainMap as Record<string, string>)
+            : {}
 
         // ==================== v2: 多列 variants ====================
         // 默认状态
@@ -569,7 +578,10 @@ export const useProMultiMessageSession = defineStore('proMultiMessageSession', (
               ? (layoutRecord['mainSplitLeftPct'] as number)
               : defaultState.layout.mainSplitLeftPct
           const countRaw = layoutRecord['testColumnCount']
-          const count: TestColumnCount = countRaw === 2 || countRaw === 3 || countRaw === 4 ? countRaw : defaultState.layout.testColumnCount
+          const count: TestColumnCount =
+            countRaw === 2 || countRaw === 3 || countRaw === 4
+              ? countRaw
+              : defaultState.layout.testColumnCount
           layout.value = {
             mainSplitLeftPct: Math.min(50, Math.max(25, Math.round(pct))),
             testColumnCount: count,
@@ -614,7 +626,8 @@ export const useProMultiMessageSession = defineStore('proMultiMessageSession', (
             if (!one || typeof one !== 'object') return defaultState.testVariantResults[id]
             const oneRecord = one as Record<string, unknown>
             const r = typeof oneRecord['result'] === 'string' ? (oneRecord['result'] as string) : ''
-            const reasoning = typeof oneRecord['reasoning'] === 'string' ? (oneRecord['reasoning'] as string) : ''
+            const reasoning =
+              typeof oneRecord['reasoning'] === 'string' ? (oneRecord['reasoning'] as string) : ''
             return { result: r, reasoning, ...restoreTestVariantMetadata(oneRecord) }
           }
 
@@ -632,7 +645,8 @@ export const useProMultiMessageSession = defineStore('proMultiMessageSession', (
         const rawFingerprints = parsed.testVariantLastRunFingerprint
         if (rawFingerprints && typeof rawFingerprints === 'object') {
           const fingerprintRecord = rawFingerprints as Record<string, unknown>
-          const pick = (id: TestVariantId) => (typeof fingerprintRecord[id] === 'string' ? (fingerprintRecord[id] as string) : '')
+          const pick = (id: TestVariantId) =>
+            typeof fingerprintRecord[id] === 'string' ? (fingerprintRecord[id] as string) : ''
           testVariantLastRunFingerprint.value = {
             a: pick('a'),
             b: pick('b'),
@@ -651,16 +665,20 @@ export const useProMultiMessageSession = defineStore('proMultiMessageSession', (
         }
         compareSnapshotRoles.value = sanitizeCompareSnapshotRoles(
           (parsed as Partial<ProMultiMessageSessionState>).compareSnapshotRoles,
-          ['a', 'b', 'c', 'd']
+          ['a', 'b', 'c', 'd'],
         )
         compareSnapshotRoleSignatures.value = sanitizeCompareSnapshotRoleSignatures(
           (parsed as Partial<ProMultiMessageSessionState>).compareSnapshotRoleSignatures,
-          ['a', 'b', 'c', 'd']
+          ['a', 'b', 'c', 'd'],
         )
-        selectedOptimizeModelKey.value = typeof parsed.selectedOptimizeModelKey === 'string' ? parsed.selectedOptimizeModelKey : ''
-        selectedTestModelKey.value = typeof parsed.selectedTestModelKey === 'string' ? parsed.selectedTestModelKey : ''
-        selectedTemplateId.value = typeof parsed.selectedTemplateId === 'string' ? parsed.selectedTemplateId : null
-        selectedIterateTemplateId.value = typeof parsed.selectedIterateTemplateId === 'string' ? parsed.selectedIterateTemplateId : null
+        selectedOptimizeModelKey.value =
+          typeof parsed.selectedOptimizeModelKey === 'string' ? parsed.selectedOptimizeModelKey : ''
+        selectedTestModelKey.value =
+          typeof parsed.selectedTestModelKey === 'string' ? parsed.selectedTestModelKey : ''
+        selectedTemplateId.value =
+          typeof parsed.selectedTemplateId === 'string' ? parsed.selectedTemplateId : null
+        selectedIterateTemplateId.value =
+          typeof parsed.selectedIterateTemplateId === 'string' ? parsed.selectedIterateTemplateId : null
         isCompareMode.value = typeof parsed.isCompareMode === 'boolean' ? parsed.isCompareMode : true
         assetBindingState.restoreAssetBinding(parsed)
         lastActiveAt.value = Date.now()
@@ -685,7 +703,7 @@ export const useProMultiMessageSession = defineStore('proMultiMessageSession', (
       if (!selectedTemplateId.value) {
         const legacyTemplateId = await $services.preferenceService.get(
           TEMPLATE_SELECTION_KEYS.CONTEXT_SYSTEM_OPTIMIZE_TEMPLATE,
-          ''
+          '',
         )
         if (legacyTemplateId) {
           selectedTemplateId.value = legacyTemplateId
@@ -694,7 +712,7 @@ export const useProMultiMessageSession = defineStore('proMultiMessageSession', (
       if (!selectedIterateTemplateId.value) {
         const legacyIterateTemplateId = await $services.preferenceService.get(
           TEMPLATE_SELECTION_KEYS.CONTEXT_ITERATE_TEMPLATE,
-          ''
+          '',
         )
         if (legacyIterateTemplateId) {
           selectedIterateTemplateId.value = legacyIterateTemplateId
@@ -732,7 +750,6 @@ export const useProMultiMessageSession = defineStore('proMultiMessageSession', (
     lastActiveAt,
     assetBinding: assetBindingState.assetBinding,
     origin: assetBindingState.origin,
-
   }
 
   return {

@@ -40,7 +40,8 @@
     <template v-if="result && result.values.length > 0" #footer>
       <NSpace justify="space-between" style="width: 100%">
         <NText depth="3">
-          {{ t('test.variableValueGeneration.selected') }}: {{ selectedKeys.length }} / {{ editableValues.length }}
+          {{ t('test.variableValueGeneration.selected') }}: {{ selectedKeys.length }} /
+          {{ editableValues.length }}
         </NText>
       </NSpace>
     </template>
@@ -50,16 +51,7 @@
 <script setup lang="ts">
 import NModal from '../common/AdaptiveModal.vue'
 import { ref, computed, watch, h } from 'vue'
-import {
-  NAlert,
-  NDataTable,
-  NEmpty,
-  NSpace,
-  NText,
-  NInput,
-  NProgress,
-  type DataTableColumns,
-} from 'naive-ui'
+import { NAlert, NDataTable, NEmpty, NSpace, NText, NInput, NProgress, type DataTableColumns } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
 import type { VariableValueGenerationResponse, GeneratedVariableValue } from '@prompt-optimizer/core'
 
@@ -124,7 +116,7 @@ watch(
       selectedKeys.value = []
     }
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 // 表格列定义
@@ -189,9 +181,7 @@ const handleConfirm = () => {
   }
 
   // 获取选中的变量值对象
-  const selectedValues = editableValues.value.filter((v) =>
-    selectedKeys.value.includes(v.name)
-  )
+  const selectedValues = editableValues.value.filter((v) => selectedKeys.value.includes(v.name))
 
   emit('confirm', selectedValues)
 }

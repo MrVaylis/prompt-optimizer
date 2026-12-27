@@ -8,10 +8,7 @@
         <NText depth="3">{{ t('favorites.manager.preview.garden.snapshotHint') }}</NText>
       </NSpace>
 
-      <div
-        v-if="sourceOnly && showBasicInfo"
-        data-testid="favorite-garden-basic-info"
-      >
+      <div v-if="sourceOnly && showBasicInfo" data-testid="favorite-garden-basic-info">
         <NDescriptions :column="1" size="small" bordered label-placement="left">
           <NDescriptionsItem
             v-if="snapshot.importCode"
@@ -27,10 +24,7 @@
             {{ snapshot.gardenBaseUrl }}
           </NDescriptionsItem>
 
-          <NDescriptionsItem
-            v-if="snapshot.schema"
-            :label="t('favorites.manager.preview.garden.schema')"
-          >
+          <NDescriptionsItem v-if="snapshot.schema" :label="t('favorites.manager.preview.garden.schema')">
             {{ snapshot.schema }}
             <NText v-if="snapshot.schemaVersion !== undefined" depth="3">
               v{{ snapshot.schemaVersion }}
@@ -39,11 +33,7 @@
         </NDescriptions>
       </div>
 
-      <NCollapse
-        v-else
-        :expanded-names="expandedSections"
-        @update:expanded-names="handleExpandedNamesUpdate"
-      >
+      <NCollapse v-else :expanded-names="expandedSections" @update:expanded-names="handleExpandedNamesUpdate">
         <NCollapseItem
           v-if="showBasicInfo"
           name="basicInfo"
@@ -65,10 +55,7 @@
                 {{ snapshot.gardenBaseUrl }}
               </NDescriptionsItem>
 
-              <NDescriptionsItem
-                v-if="snapshot.schema"
-                :label="t('favorites.manager.preview.garden.schema')"
-              >
+              <NDescriptionsItem v-if="snapshot.schema" :label="t('favorites.manager.preview.garden.schema')">
                 {{ snapshot.schema }}
                 <NText v-if="snapshot.schemaVersion !== undefined" depth="3">
                   v{{ snapshot.schemaVersion }}
@@ -132,11 +119,7 @@
                 style="max-height: 220px;"
               />
 
-              <NEmpty
-                v-else
-                size="small"
-                :description="t('favorites.manager.preview.garden.noCover')"
-              />
+              <NEmpty v-else size="small" :description="t('favorites.manager.preview.garden.noCover')" />
 
               <NSpace v-if="editable" size="small">
                 <NUpload
@@ -149,12 +132,7 @@
                   :disabled="busy"
                   @change="handleCoverUploadChange"
                 >
-                  <NButton
-                    size="small"
-                    secondary
-                    :loading="busy"
-                    :disabled="busy"
-                  >
+                  <NButton size="small" secondary :loading="busy" :disabled="busy">
                     {{ t('favorites.manager.preview.garden.uploadCover') }}
                   </NButton>
                 </NUpload>
@@ -205,11 +183,7 @@
                 </NCard>
               </template>
 
-              <NEmpty
-                v-else
-                size="small"
-                :description="t('favorites.manager.preview.garden.noShowcases')"
-              />
+              <NEmpty v-else size="small" :description="t('favorites.manager.preview.garden.noShowcases')" />
 
               <NSpace v-if="editable" size="small">
                 <NUpload
@@ -222,12 +196,7 @@
                   :disabled="busy"
                   @change="handleShowcaseUploadChange"
                 >
-                  <NButton
-                    size="small"
-                    secondary
-                    :loading="busy"
-                    :disabled="busy"
-                  >
+                  <NButton size="small" secondary :loading="busy" :disabled="busy">
                     {{ t('favorites.manager.preview.garden.uploadShowcaseImages') }}
                   </NButton>
                 </NUpload>
@@ -377,38 +346,31 @@ import {
   type UploadFileInfo,
 } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
-import type {
-  GardenSnapshotPreview,
-  GardenSnapshotPreviewAsset,
-} from '../utils/garden-snapshot-preview'
+import type { GardenSnapshotPreview, GardenSnapshotPreviewAsset } from '../utils/garden-snapshot-preview'
 import AppPreviewImage from './media/AppPreviewImage.vue'
 import AppPreviewImageGroup from './media/AppPreviewImageGroup.vue'
 
 type SectionKey = 'basicInfo' | 'metaInfo' | 'cover' | 'showcases' | 'examples' | 'variables'
 
-const SECTION_KEYS: SectionKey[] = [
-  'basicInfo',
-  'metaInfo',
-  'cover',
-  'showcases',
-  'examples',
-  'variables',
-]
+const SECTION_KEYS: SectionKey[] = ['basicInfo', 'metaInfo', 'cover', 'showcases', 'examples', 'variables']
 
 const SECTION_KEY_SET = new Set<SectionKey>(SECTION_KEYS)
 
-const props = withDefaults(defineProps<{
-  snapshot: GardenSnapshotPreview
-  editable?: boolean
-  busy?: boolean
-  hiddenSections?: SectionKey[]
-  sourceOnly?: boolean
-}>(), {
-  editable: false,
-  busy: false,
-  hiddenSections: () => [],
-  sourceOnly: false,
-})
+const props = withDefaults(
+  defineProps<{
+    snapshot: GardenSnapshotPreview
+    editable?: boolean
+    busy?: boolean
+    hiddenSections?: SectionKey[]
+    sourceOnly?: boolean
+  }>(),
+  {
+    editable: false,
+    busy: false,
+    hiddenSections: () => [],
+    sourceOnly: false,
+  },
+)
 
 const emit = defineEmits<{
   'upload-cover': [dataUrl: string]
@@ -423,14 +385,18 @@ const hiddenSectionSet = computed(() => new Set(props.hiddenSections))
 const isSectionHidden = (section: SectionKey) => hiddenSectionSet.value.has(section)
 
 const showBasicInfo = computed(() => {
-  return !isSectionHidden('basicInfo') && Boolean(props.snapshot.importCode || props.snapshot.gardenBaseUrl || props.snapshot.schema)
+  return (
+    !isSectionHidden('basicInfo') &&
+    Boolean(props.snapshot.importCode || props.snapshot.gardenBaseUrl || props.snapshot.schema)
+  )
 })
 
 const showMeta = computed(() => {
-  return !isSectionHidden('metaInfo') && Boolean(
-    props.snapshot.meta.title ||
-      props.snapshot.meta.description ||
-      props.snapshot.meta.tags.length > 0,
+  return (
+    !isSectionHidden('metaInfo') &&
+    Boolean(
+      props.snapshot.meta.title || props.snapshot.meta.description || props.snapshot.meta.tags.length > 0,
+    )
   )
 })
 

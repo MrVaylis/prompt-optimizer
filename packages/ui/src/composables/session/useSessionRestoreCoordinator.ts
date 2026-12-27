@@ -35,7 +35,9 @@ export function useSessionRestoreCoordinator(restoreFn: () => Promise<void> | vo
   const executeRestore = async () => {
     // 🔧 互斥检查：如果正在恢复中，设置 pending 标志后返回
     if (isRestoring.value) {
-      console.warn('[SessionRestoreCoordinator] executeRestore is already running; setting the pendingRestore flag')
+      console.warn(
+        '[SessionRestoreCoordinator] executeRestore is already running; setting the pendingRestore flag',
+      )
       pendingRestore.value = true
       return
     }
@@ -55,7 +57,9 @@ export function useSessionRestoreCoordinator(restoreFn: () => Promise<void> | vo
       // 🔧 Codex 建议：使用 queueMicrotask 异步排队，避免递归压力（而非 await 递归）
       if (pendingRestore.value) {
         pendingRestore.value = false
-        console.log('[SessionRestoreCoordinator] Detected pendingRestore; queueing another restore asynchronously')
+        console.log(
+          '[SessionRestoreCoordinator] Detected pendingRestore; queueing another restore asynchronously',
+        )
         queueMicrotask(() => {
           // 🔧 Codex 修复：组件卸载后跳过恢复，避免无意义工作/日志噪声
           if (isUnmounted.value) {
@@ -63,7 +67,7 @@ export function useSessionRestoreCoordinator(restoreFn: () => Promise<void> | vo
             return
           }
           // 🔧 Codex 修复：添加错误处理，避免未处理的 Promise rejection
-          void executeRestore().catch(err => {
+          void executeRestore().catch((err) => {
             console.error('[SessionRestoreCoordinator] pending restore failed', err)
           })
         })
@@ -87,6 +91,6 @@ export function useSessionRestoreCoordinator(restoreFn: () => Promise<void> | vo
 
     // 方法
     executeRestore,
-    markUnmounted
+    markUnmounted,
   }
 }

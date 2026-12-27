@@ -40,7 +40,8 @@ export const template: Template = {
     version: '2.0.1',
     lastModified: 1795770000000,
     author: 'System',
-    description: "Составляет раскадровку с заданным числом планов, связными склейками и постоянством героев, света и реквизита.",
+    description:
+      'Составляет раскадровку с заданным числом планов, связными склейками и постоянством героев, света и реквизита.',
     templateType: 'videoOptimize',
     language: 'en',
   },

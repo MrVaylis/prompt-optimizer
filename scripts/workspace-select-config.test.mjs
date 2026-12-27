@@ -26,10 +26,7 @@ for (const relativePath of workspaceFiles) {
 
     for (const [index, selector] of selectors.entries()) {
       for (const binding of [':show-config-action="true"', ':show-empty-config-c-t-a="true"', '@config=']) {
-        assert.ok(
-          selector.includes(binding),
-          `selector ${index + 1} is missing ${binding}`,
-        )
+        assert.ok(selector.includes(binding), `selector ${index + 1} is missing ${binding}`)
       }
     }
   })

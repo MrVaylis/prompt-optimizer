@@ -1,4 +1,4 @@
-import type { Template } from '../../types';
+import type { Template } from '../../types'
 
 export const template: Template = {
   id: 'iterate',
@@ -41,10 +41,10 @@ export const template: Template = {
     version: '3.0.0',
     lastModified: 1704067200000, // 2024-01-01 00:00:00 UTC (fixed value, built-in templates are immutable)
     author: 'System',
-    description: "Улучшает существующий промпт, точечно встраивая новые требования пользователя.",
+    description: 'Улучшает существующий промпт, точечно встраивая новые требования пользователя.',
     templateType: 'iterate',
     language: 'en',
-    tags: ['iterate', 'optimize']
+    tags: ['iterate', 'optimize'],
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

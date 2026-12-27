@@ -54,9 +54,7 @@ const asTrimmedString = (value: unknown): string | undefined => {
 
 const asStringArray = (value: unknown): string[] => {
   if (!Array.isArray(value)) return []
-  return value
-    .map((item) => asTrimmedString(item))
-    .filter((item): item is string => Boolean(item))
+  return value.map((item) => asTrimmedString(item)).filter((item): item is string => Boolean(item))
 }
 
 const parseParameters = (value: unknown): Record<string, string> => {
@@ -90,10 +88,7 @@ const parseAsset = (value: unknown): GardenSnapshotPreviewAsset | null => {
   if (!isPlainObject(value)) return null
 
   const url = asTrimmedString(value.url)
-  const images = dedupeStrings([
-    ...(url ? [url] : []),
-    ...asStringArray(value.images),
-  ])
+  const images = dedupeStrings([...(url ? [url] : []), ...asStringArray(value.images)])
 
   const asset: GardenSnapshotPreviewAsset = {
     id: asTrimmedString(value.id),
@@ -109,14 +104,14 @@ const parseAsset = (value: unknown): GardenSnapshotPreviewAsset | null => {
 
   const hasData = Boolean(
     asset.id ||
-      asset.text ||
-      asset.description ||
-      asset.url ||
-      asset.images.length > 0 ||
-      asset.imageAssetIds.length > 0 ||
-      asset.inputImages.length > 0 ||
-      asset.inputImageAssetIds.length > 0 ||
-      Object.keys(asset.parameters).length > 0,
+    asset.text ||
+    asset.description ||
+    asset.url ||
+    asset.images.length > 0 ||
+    asset.imageAssetIds.length > 0 ||
+    asset.inputImages.length > 0 ||
+    asset.inputImageAssetIds.length > 0 ||
+    Object.keys(asset.parameters).length > 0,
   )
 
   return hasData ? asset : null
@@ -139,10 +134,7 @@ const parseVariables = (value: unknown): GardenSnapshotPreviewVariable[] => {
       if (!name) return null
 
       const type =
-        item.type === 'string' ||
-        item.type === 'number' ||
-        item.type === 'boolean' ||
-        item.type === 'enum'
+        item.type === 'string' || item.type === 'number' || item.type === 'boolean' || item.type === 'enum'
           ? item.type
           : undefined
 
@@ -186,17 +178,19 @@ export const parseGardenSnapshotPreview = (value: unknown): GardenSnapshotPrevie
 
   const hasMeaningfulContent = Boolean(
     snapshot.importCode ||
-      snapshot.gardenBaseUrl ||
-      snapshot.meta.title ||
-      snapshot.meta.description ||
-      snapshot.meta.tags.length > 0 ||
-      snapshot.coverUrl ||
-      snapshot.coverAssetId ||
-      snapshot.variables.length > 0 ||
-      snapshot.showcases.length > 0 ||
-      snapshot.examples.length > 0 ||
-      snapshot.showcases.some((asset) => asset.imageAssetIds.length > 0 || asset.inputImageAssetIds.length > 0) ||
-      snapshot.examples.some((asset) => asset.imageAssetIds.length > 0 || asset.inputImageAssetIds.length > 0),
+    snapshot.gardenBaseUrl ||
+    snapshot.meta.title ||
+    snapshot.meta.description ||
+    snapshot.meta.tags.length > 0 ||
+    snapshot.coverUrl ||
+    snapshot.coverAssetId ||
+    snapshot.variables.length > 0 ||
+    snapshot.showcases.length > 0 ||
+    snapshot.examples.length > 0 ||
+    snapshot.showcases.some(
+      (asset) => asset.imageAssetIds.length > 0 || asset.inputImageAssetIds.length > 0,
+    ) ||
+    snapshot.examples.some((asset) => asset.imageAssetIds.length > 0 || asset.inputImageAssetIds.length > 0),
   )
 
   return hasMeaningfulContent ? snapshot : null

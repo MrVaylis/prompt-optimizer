@@ -35,8 +35,15 @@ export function assertBridgeJson(value: unknown, depth = 0, budget = { remaining
   if (depth > 32 || --budget.remaining < 0) throw new BrowserBridgeError('INVALID_INPUT')
   if (value === null || typeof value === 'string' || typeof value === 'boolean') return
   if (typeof value === 'number' && Number.isFinite(value)) return
-  if (Array.isArray(value)) { for (const item of value) assertBridgeJson(item, depth + 1, budget); return }
-  if (!value || typeof value !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(value))) {
+  if (Array.isArray(value)) {
+    for (const item of value) assertBridgeJson(item, depth + 1, budget)
+    return
+  }
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    ![Object.prototype, null].includes(Object.getPrototypeOf(value))
+  ) {
     throw new BrowserBridgeError('INVALID_INPUT')
   }
   for (const [key, item] of Object.entries(value)) {

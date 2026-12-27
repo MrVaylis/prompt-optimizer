@@ -18,7 +18,7 @@ export function useDebounceThrottle() {
     fn: (...args: Args) => unknown,
     delay: number = 300,
     immediate: boolean = false,
-    key: string = 'default'
+    key: string = 'default',
   ) => {
     return (...args: Args): void => {
       const timerId = timers.value.get(key)
@@ -51,7 +51,7 @@ export function useDebounceThrottle() {
   const throttle = <Args extends unknown[]>(
     fn: (...args: Args) => unknown,
     delay: number = 100,
-    key: string = 'default'
+    key: string = 'default',
   ) => {
     let lastExecTime = 0
 
@@ -69,10 +69,7 @@ export function useDebounceThrottle() {
    * requestAnimationFrame 节流
    * 适用于动画和频繁的DOM更新
    */
-  const rafThrottle = <Args extends unknown[]>(
-    fn: (...args: Args) => unknown,
-    key: string = 'default'
-  ) => {
+  const rafThrottle = <Args extends unknown[]>(fn: (...args: Args) => unknown, key: string = 'default') => {
     let rafId: number | null = null
 
     return (...args: Args): void => {
@@ -90,19 +87,15 @@ export function useDebounceThrottle() {
   /**
    * 创建一个可取消的延迟执行函数
    */
-  const createCancelableDelay = (
-    fn: () => void,
-    delay: number,
-    key: string = 'default'
-  ) => {
+  const createCancelableDelay = (fn: () => void, delay: number, key: string = 'default') => {
     const timerId = window.setTimeout(fn, delay)
     timers.value.set(key, timerId)
-    
+
     return {
       cancel: () => {
         clearTimeout(timerId)
         timers.value.delete(key)
-      }
+      },
     }
   }
 
@@ -139,7 +132,7 @@ export function useDebounceThrottle() {
     fn: (...args: Args) => unknown,
     minDelay: number = 100,
     maxDelay: number = 1000,
-    key: string = 'default'
+    key: string = 'default',
   ) => {
     let callCount = 0
     let lastCallTime = 0
@@ -150,11 +143,11 @@ export function useDebounceThrottle() {
 
       callCount++
       lastCallTime = now
-      
+
       // 根据调用频率动态调整延迟时间
       const frequency = callCount / Math.max(1, timeSinceLastCall / 1000)
       let adaptiveDelay = minDelay
-      
+
       if (frequency > 10) {
         adaptiveDelay = maxDelay
       } else if (frequency > 5) {
@@ -162,7 +155,7 @@ export function useDebounceThrottle() {
       } else if (frequency > 2) {
         adaptiveDelay = Math.min(maxDelay, minDelay * 2)
       }
-      
+
       // 重置计数器（每10秒）
       if (timeSinceLastCall > 10000) {
         callCount = 0
@@ -175,33 +168,29 @@ export function useDebounceThrottle() {
   /**
    * 批处理执行 - 收集一段时间内的所有调用，然后批量执行
    */
-  const batchExecute = <T>(
-    fn: (batch: T[]) => void,
-    delay: number = 100,
-    key: string = 'default'
-  ) => {
+  const batchExecute = <T>(fn: (batch: T[]) => void, delay: number = 100, key: string = 'default') => {
     const batches = new Map<string, T[]>()
-    
+
     return (item: T) => {
       const batch = batches.get(key) || []
       batch.push(item)
       batches.set(key, batch)
-      
+
       const timerId = timers.value.get(key)
       if (timerId) {
         clearTimeout(timerId)
       }
-      
+
       const newTimerId = window.setTimeout(() => {
         const finalBatch = batches.get(key) || []
         batches.delete(key)
         timers.value.delete(key)
-        
+
         if (finalBatch.length > 0) {
           fn(finalBatch)
         }
       }, delay)
-      
+
       timers.value.set(key, newTimerId)
     }
   }
@@ -220,6 +209,6 @@ export function useDebounceThrottle() {
     createCancelableDelay,
     cancel,
     cancelAll,
-    getActiveTimersCount
+    getActiveTimersCount,
   }
 }

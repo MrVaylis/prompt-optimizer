@@ -4,7 +4,12 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import HtmlPreview from '../../../src/components/HtmlPreview.vue'
-import { buildHtmlPreviewContent, HTML_PREVIEW_ERROR_TYPE, HTML_PREVIEW_HOST_KEY, HTML_PREVIEW_CSP } from '../../../src/utils/html-preview'
+import {
+  buildHtmlPreviewContent,
+  HTML_PREVIEW_ERROR_TYPE,
+  HTML_PREVIEW_HOST_KEY,
+  HTML_PREVIEW_CSP,
+} from '../../../src/utils/html-preview'
 import { MARKDOWN_PREVIEW_INPUT_BUDGET } from '../../../src/utils/markdown-output-limits'
 
 const hostFile = readFileSync(resolve(__dirname, '../../../../extension/public/html-preview.html'), 'utf8')
@@ -17,7 +22,8 @@ describe('packaged HTML preview host', () => {
     web.unmount()
 
     const extension = mount(HtmlPreview, {
-      props: { html: '<h1>Before load</h1>' }, attachTo: document.body,
+      props: { html: '<h1>Before load</h1>' },
+      attachTo: document.body,
       global: { provide: { [HTML_PREVIEW_HOST_KEY as symbol]: 'https://extension.test/html-preview.html' } },
     })
     const frame = extension.get('iframe')
@@ -28,17 +34,29 @@ describe('packaged HTML preview host', () => {
     expect(post).not.toHaveBeenCalled()
     await frame.trigger('load')
     const id = post.mock.calls[0][0].id as string
-    expect(post).toHaveBeenLastCalledWith({ type: 'prompt-optimizer:render-html', html: buildHtmlPreviewContent('<h1>Latest</h1>', id), id }, '*')
+    expect(post).toHaveBeenLastCalledWith(
+      { type: 'prompt-optimizer:render-html', html: buildHtmlPreviewContent('<h1>Latest</h1>', id), id },
+      '*',
+    )
     await extension.setProps({ html: '<h1>Replacement</h1>' })
     const replacementId = post.mock.calls[1][0].id as string
     expect(replacementId).not.toBe(id)
-    expect(post).toHaveBeenLastCalledWith({ type: 'prompt-optimizer:render-html', html: buildHtmlPreviewContent('<h1>Replacement</h1>', replacementId), id: replacementId }, '*')
+    expect(post).toHaveBeenLastCalledWith(
+      {
+        type: 'prompt-optimizer:render-html',
+        html: buildHtmlPreviewContent('<h1>Replacement</h1>', replacementId),
+        id: replacementId,
+      },
+      '*',
+    )
     expect(post).toHaveBeenCalledTimes(2)
     extension.unmount()
   })
 
   it('keeps extension and Web resource restrictions aligned without relaxing extension pages', () => {
-    const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../../../extension/public/manifest.json'), 'utf8'))
+    const manifest = JSON.parse(
+      readFileSync(resolve(__dirname, '../../../../extension/public/manifest.json'), 'utf8'),
+    )
     expect(manifest.sandbox.pages).toContain('html-preview.html')
     expect(manifest.content_security_policy.sandbox).toBe(`sandbox allow-scripts; ${HTML_PREVIEW_CSP}`)
     expect(manifest.content_security_policy.extension_pages).toContain("script-src 'self';")
@@ -50,15 +68,29 @@ describe('packaged HTML preview host', () => {
   it('accepts only bounded parent updates and does not reload identical HTML', () => {
     const doc = new DOMParser().parseFromString(hostFile, 'text/html')
     let content = ''
-    const frame = { contentWindow: {}, get srcdoc() { return content }, set srcdoc(value: string) { content = value } }
+    const frame = {
+      contentWindow: {},
+      get srcdoc() {
+        return content
+      },
+      set srcdoc(value: string) {
+        content = value
+      },
+    }
     const setter = vi.spyOn(frame, 'srcdoc', 'set')
     const parent = { postMessage: vi.fn() }
     let receive: (event: { source: unknown; data: unknown }) => void
     runInNewContext(doc.querySelector('script')!.textContent!, {
-      parent, document: { querySelector: () => frame },
-      window: { addEventListener: (_name: string, handler: typeof receive) => { receive = handler } },
+      parent,
+      document: { querySelector: () => frame },
+      window: {
+        addEventListener: (_name: string, handler: typeof receive) => {
+          receive = handler
+        },
+      },
     })
-    const send = (html: unknown, source: unknown = parent) => receive({ source, data: { type: 'prompt-optimizer:render-html', html, id: 'current' } })
+    const send = (html: unknown, source: unknown = parent) =>
+      receive({ source, data: { type: 'prompt-optimizer:render-html', html, id: 'current' } })
     send('<h1>Original</h1>')
     send('<h1>Original</h1>')
     send('<h1>Forged by child or sibling</h1>', {})
@@ -81,10 +113,18 @@ describe('packaged HTML preview host', () => {
   it('shows only errors from this frame and revision, clears them on replacement, and keeps messages literal', async () => {
     const wrapper = mount(HtmlPreview, { props: { html: '<h1>Page</h1>' }, attachTo: document.body })
     const frame = wrapper.get('iframe').element as HTMLIFrameElement
-    const id = () => new DOMParser().parseFromString(frame.srcdoc, 'text/html').documentElement.getAttribute('data-preview-id')
+    const id = () =>
+      new DOMParser()
+        .parseFromString(frame.srcdoc, 'text/html')
+        .documentElement.getAttribute('data-preview-id')
     const firstId = id()
     const send = (source: unknown, revision: unknown, message = '<img src=x onerror=alert(1)>') => {
-      window.dispatchEvent(new MessageEvent('message', { source: source as Window, data: { type: HTML_PREVIEW_ERROR_TYPE, id: revision, message } }))
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          source: source as Window,
+          data: { type: HTML_PREVIEW_ERROR_TYPE, id: revision, message },
+        }),
+      )
     }
     send(window, firstId)
     send(frame.contentWindow, 'other-preview')

@@ -1,13 +1,5 @@
-export type PromptGardenSuggestionStrategy =
-  | 'mixed'
-  | 'latest'
-  | 'random'
-  | 'featured'
-export type PromptGardenSuggestionSource =
-  | 'latest'
-  | 'random'
-  | 'featured'
-  | 'related'
+export type PromptGardenSuggestionStrategy = 'mixed' | 'latest' | 'random' | 'featured'
+export type PromptGardenSuggestionSource = 'latest' | 'random' | 'featured' | 'related'
 
 export interface PromptGardenSuggestionItem {
   id: string
@@ -43,26 +35,16 @@ export interface FetchPromptGardenSuggestionsOptions {
 
 const DEFAULT_LIMIT = 3
 const DEFAULT_TIMEOUT_MS = 2500
-const SOURCE_VALUES = new Set<PromptGardenSuggestionSource>([
-  'latest',
-  'random',
-  'featured',
-  'related',
-])
+const SOURCE_VALUES = new Set<PromptGardenSuggestionSource>(['latest', 'random', 'featured', 'related'])
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const normalizeBaseUrl = (value: string): string =>
-  value.trim().replace(/\/+$/, '')
+const normalizeBaseUrl = (value: string): string => value.trim().replace(/\/+$/, '')
 
-const normalizeString = (value: unknown): string =>
-  typeof value === 'string' ? value.trim() : ''
+const normalizeString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '')
 
-const resolveGardenUrl = (
-  gardenBaseUrl: string,
-  value: unknown,
-): string | null => {
+const resolveGardenUrl = (gardenBaseUrl: string, value: unknown): string | null => {
   const raw = normalizeString(value)
   if (!raw) return null
 
@@ -87,9 +69,7 @@ const normalizeTags = (value: unknown): string[] => {
 
 const normalizeNextExclude = (value: unknown): string[] => {
   if (!Array.isArray(value)) return []
-  return Array.from(
-    new Set(value.map((item) => normalizeString(item)).filter(Boolean)),
-  )
+  return Array.from(new Set(value.map((item) => normalizeString(item)).filter(Boolean)))
 }
 
 const normalizeSuggestionItem = (
@@ -112,9 +92,7 @@ const normalizeSuggestionItem = (
     id,
     title,
     summary,
-    ...(normalizeString(value.excerpt)
-      ? { excerpt: normalizeString(value.excerpt) }
-      : {}),
+    ...(normalizeString(value.excerpt) ? { excerpt: normalizeString(value.excerpt) } : {}),
     ...(Array.isArray(value.categoryPath)
       ? {
           categoryPath: value.categoryPath.map(normalizeString).filter(Boolean),
@@ -134,10 +112,7 @@ const normalizeSuggestionItem = (
   }
 }
 
-const buildFallbackBrowseUrl = (
-  gardenBaseUrl: string,
-  mode: string,
-): string => {
+const buildFallbackBrowseUrl = (gardenBaseUrl: string, mode: string): string => {
   const url = new URL(`${gardenBaseUrl}/prompts`)
   if (mode) {
     url.searchParams.set('mode', mode)
@@ -145,9 +120,7 @@ const buildFallbackBrowseUrl = (
   return url.toString()
 }
 
-export const buildPromptGardenSuggestionsUrl = (
-  options: FetchPromptGardenSuggestionsOptions,
-): string => {
+export const buildPromptGardenSuggestionsUrl = (options: FetchPromptGardenSuggestionsOptions): string => {
   const gardenBaseUrl = normalizeBaseUrl(options.gardenBaseUrl)
   if (!gardenBaseUrl) {
     throw new Error('Missing Prompt Garden base URL')
@@ -158,9 +131,7 @@ export const buildPromptGardenSuggestionsUrl = (
   url.searchParams.set('limit', String(options.limit ?? DEFAULT_LIMIT))
   url.searchParams.set('strategy', options.strategy ?? 'mixed')
 
-  const exclude = Array.from(
-    new Set((options.exclude ?? []).map((item) => item.trim()).filter(Boolean)),
-  )
+  const exclude = Array.from(new Set((options.exclude ?? []).map((item) => item.trim()).filter(Boolean)))
   if (exclude.length > 0) {
     url.searchParams.set('exclude', exclude.join(','))
   }
@@ -182,10 +153,7 @@ export const fetchPromptGardenSuggestions = async (
     gardenBaseUrl,
   })
 
-  const data = await fetchGardenJson(
-    url,
-    options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
-  )
+  const data = await fetchGardenJson(url, options.timeoutMs ?? DEFAULT_TIMEOUT_MS)
 
   const items = Array.isArray(data.items)
     ? data.items
@@ -194,13 +162,10 @@ export const fetchPromptGardenSuggestions = async (
     : []
 
   const browseUrl =
-    resolveGardenUrl(gardenBaseUrl, data.browseUrl) ||
-    buildFallbackBrowseUrl(gardenBaseUrl, options.mode)
+    resolveGardenUrl(gardenBaseUrl, data.browseUrl) || buildFallbackBrowseUrl(gardenBaseUrl, options.mode)
 
   const ttlSeconds =
-    typeof data.ttlSeconds === 'number' &&
-    Number.isFinite(data.ttlSeconds) &&
-    data.ttlSeconds > 0
+    typeof data.ttlSeconds === 'number' && Number.isFinite(data.ttlSeconds) && data.ttlSeconds > 0
       ? Math.floor(data.ttlSeconds)
       : null
 
@@ -229,10 +194,7 @@ export interface PromptGardenCatalogResponse {
   browseUrl: string
 }
 
-const fetchGardenJson = async (
-  url: string,
-  timeoutMs: number,
-): Promise<Record<string, unknown>> => {
+const fetchGardenJson = async (url: string, timeoutMs: number): Promise<Record<string, unknown>> => {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), timeoutMs)
   try {
@@ -241,8 +203,7 @@ const fetchGardenJson = async (
       headers: { Accept: 'application/json' },
       signal: controller.signal,
     })
-    if (!response.ok)
-      throw new Error(`Garden request failed: ${response.status}`)
+    if (!response.ok) throw new Error(`Garden request failed: ${response.status}`)
     const data: unknown = await response.json()
     if (!isRecord(data)) throw new Error('Garden response must be an object')
     return data
@@ -286,9 +247,7 @@ export const fetchPromptGardenCatalog = async (
       .filter((item): item is PromptGardenSuggestionItem => Boolean(item)),
     total: data.total,
     nextOffset,
-    browseUrl:
-      resolveGardenUrl(baseUrl, data.browseUrl) ||
-      buildFallbackBrowseUrl(baseUrl, options.mode),
+    browseUrl: resolveGardenUrl(baseUrl, data.browseUrl) || buildFallbackBrowseUrl(baseUrl, options.mode),
   }
 }
 
@@ -299,11 +258,7 @@ export const fetchPromptGardenPreview = async (
   const url = `${normalizeBaseUrl(gardenBaseUrl)}/api/public/prompt-source/${encodeURIComponent(importCode)}`
   const data = await fetchGardenJson(url, 8000)
   const prompt = data.prompt
-  if (
-    data.schema !== 'prompt-garden.prompt.v1' ||
-    data.schemaVersion !== 1 ||
-    !isRecord(prompt)
-  ) {
+  if (data.schema !== 'prompt-garden.prompt.v1' || data.schemaVersion !== 1 || !isRecord(prompt)) {
     throw new Error('Invalid Garden prompt source')
   }
   const text =
@@ -311,9 +266,7 @@ export const fetchPromptGardenPreview = async (
       ? normalizeString(prompt.text)
       : prompt.format === 'messages' && Array.isArray(prompt.messages)
         ? prompt.messages
-            .map((message) =>
-              isRecord(message) ? normalizeString(message.content) : '',
-            )
+            .map((message) => (isRecord(message) ? normalizeString(message.content) : ''))
             .filter(Boolean)
             .join('\n\n')
         : ''

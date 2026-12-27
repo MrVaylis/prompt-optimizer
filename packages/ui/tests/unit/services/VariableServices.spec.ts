@@ -42,9 +42,9 @@ describe('Variable validation and replacement safety', () => {
 
     const valueWithDollars = 'Cost is $100 ($& / $$ / $1)'
 
-    expect(
-      extractor.replaceVariables('Price: {{price}}', { price: valueWithDollars }),
-    ).toBe(`Price: ${valueWithDollars}`)
+    expect(extractor.replaceVariables('Price: {{price}}', { price: valueWithDollars })).toBe(
+      `Price: ${valueWithDollars}`,
+    )
 
     const openaiResult = converter.toOpenAI(
       {
@@ -58,9 +58,9 @@ describe('Variable validation and replacement safety', () => {
     expect(openaiResult.success).toBe(true)
     expect(openaiResult.data?.messages[0].content).toBe(`Value: Alice / ${valueWithDollars}`)
 
-    expect(
-      processor.replaceVariables('Price: {{price}}', { price: valueWithDollars }),
-    ).toBe(`Price: ${valueWithDollars}`)
+    expect(processor.replaceVariables('Price: {{price}}', { price: valueWithDollars })).toBe(
+      `Price: ${valueWithDollars}`,
+    )
 
     expect(
       processor.previewReplacement('Price: {{price}}', { price: valueWithDollars }, true).processed,
@@ -71,15 +71,17 @@ describe('Variable validation and replacement safety', () => {
     const manager = new VariableManager(createMockPreferenceService())
     await manager.waitForInitialization()
 
-    manager.importVariables(JSON.stringify({
-      customVariables: {
-        valid_var: 'ok',
-        '中文变量': '值',
-        originalPrompt: 'should not override predefined',
-        too_long: 'x'.repeat(VARIABLE_VALIDATION.MAX_VALUE_LENGTH + 1),
-        '__proto__': 'polluted',
-      },
-    }))
+    manager.importVariables(
+      JSON.stringify({
+        customVariables: {
+          valid_var: 'ok',
+          '中文变量': '值',
+          originalPrompt: 'should not override predefined',
+          too_long: 'x'.repeat(VARIABLE_VALIDATION.MAX_VALUE_LENGTH + 1),
+          '__proto__': 'polluted',
+        },
+      }),
+    )
 
     expect(manager.listVariables()).toEqual({
       valid_var: 'ok',

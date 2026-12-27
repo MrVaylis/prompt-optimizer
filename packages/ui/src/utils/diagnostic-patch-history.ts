@@ -15,7 +15,7 @@ const signature = (op: PatchOperation) =>
 
 function mapReceipts(receipts: readonly Receipt[], changes: ChangeDesc): readonly Receipt[] {
   if (changes.empty || !receipts.length) return receipts
-  return receipts.flatMap(receipt => {
+  return receipts.flatMap((receipt) => {
     let touched = false
     changes.iterChangedRanges((from, to) => {
       // A deletion has an empty post-image. Any edit at that exact site
@@ -29,11 +29,13 @@ function mapReceipts(receipts: readonly Receipt[], changes: ChangeDesc): readonl
       }
     })
     if (touched) return []
-    return [{
-      ...receipt,
-      from: changes.mapPos(receipt.from, 1),
-      to: changes.mapPos(receipt.to, -1),
-    }]
+    return [
+      {
+        ...receipt,
+        from: changes.mapPos(receipt.from, 1),
+        to: changes.mapPos(receipt.to, -1),
+      },
+    ]
   })
 }
 
@@ -53,15 +55,17 @@ export const diagnosticReceiptField = StateField.define<readonly Receipt[]>({
   },
 })
 
-export const diagnosticReceiptHistory = invertedEffects.of(tr => {
+export const diagnosticReceiptHistory = invertedEffects.of((tr) => {
   if (!tr.docChanged) return []
   const before = tr.startState.field(diagnosticReceiptField)
-  if (!before.length && !tr.effects.some(effect => effect.is(setReceipts))) return []
+  if (!before.length && !tr.effects.some((effect) => effect.is(setReceipts))) return []
   return [setReceipts.of(before)]
 })
 
 export const hasDiagnosticReceipt = (receipts: readonly Receipt[], operation: PatchOperation) =>
-  receipts.some(receipt => receipt.operation === toRaw(operation) && receipt.signature === signature(operation))
+  receipts.some(
+    (receipt) => receipt.operation === toRaw(operation) && receipt.signature === signature(operation),
+  )
 
 /**
  * Verify the actual text transaction, replaying only the operations the caller
@@ -90,7 +94,12 @@ export function diagnosticTransaction(
     const step = ChangeSet.of({ ...range, insert }, text.length, '\n')
     receipts = [
       ...mapReceipts(receipts, step),
-      { operation: toRaw(operation), signature: signature(operation), from: range.from, to: range.from + insert.length },
+      {
+        operation: toRaw(operation),
+        signature: signature(operation),
+        from: range.from,
+        to: range.from + insert.length,
+      },
     ]
     changes = changes.compose(step)
     text = result.text

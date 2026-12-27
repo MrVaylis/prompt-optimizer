@@ -5,7 +5,14 @@
         ? t('functionModel.currentModel', { model: label })
         : t(kind === 'image' ? 'functionModel.imageRecognitionModel' : 'functionModel.videoUnderstandingModel') }}
     </NText>
-    <NButton text size="tiny" type="primary" :disabled="disabled" :data-testid="`${testId}-change-model`" @click="openSettings">
+    <NButton
+      text
+      size="tiny"
+      type="primary"
+      :disabled="disabled"
+      :data-testid="`${testId}-change-model`"
+      @click="openSettings"
+    >
       {{ t(key ? 'functionModel.changeModel' : 'model.select.configure') }}
     </NButton>
   </div>
@@ -22,14 +29,17 @@ import { useToast } from '../../composables/ui/useToast'
 import { getI18nErrorMessage } from '../../utils/error'
 import type { AppServices } from '../../types/services'
 
-const props = withDefaults(defineProps<{
-  kind: 'image' | 'video'
-  testId: string
-  disabled: boolean
-  autoPrompt?: boolean
-}>(), {
-  autoPrompt: true,
-})
+const props = withDefaults(
+  defineProps<{
+    kind: 'image' | 'video'
+    testId: string
+    disabled: boolean
+    autoPrompt?: boolean
+  }>(),
+  {
+    autoPrompt: true,
+  },
+)
 const emit = defineEmits<{ change: [] }>()
 const { t } = useI18n()
 const toast = useToast()
@@ -49,12 +59,20 @@ function openSettings() {
   promptOnOpen = false
   emit('change')
 }
-onScopeDispose(() => { promptOnOpen = false })
+onScopeDispose(() => {
+  promptOnOpen = false
+})
 onMounted(async () => {
   try {
     await models.initialize()
     if (props.autoPrompt && promptOnOpen && !key.value && !props.disabled) {
-      toast.info(t(props.kind === 'image' ? 'functionModel.noImageRecognitionModel' : 'functionModel.noVideoUnderstandingModel'))
+      toast.info(
+        t(
+          props.kind === 'image'
+            ? 'functionModel.noImageRecognitionModel'
+            : 'functionModel.noVideoUnderstandingModel',
+        ),
+      )
       openSettings()
     }
   } catch (cause) {
@@ -66,29 +84,50 @@ onMounted(async () => {
 const handleModelRefresh = async () => {
   try {
     await models.refresh()
-  } catch { /* Keep the last selection if settings could not be reloaded. */ }
+  } catch {
+    /* Keep the last selection if settings could not be reloaded. */
+  }
   revision.value++
 }
 useEventListener(defaultWindow, 'image-workspace-refresh-text-models', handleModelRefresh)
 useEventListener(defaultWindow, 'video-workspace-refresh-models', handleModelRefresh)
 
-watch([key, revision], async ([selection], _, onCleanup) => {
-  const decoded = decodeTextModelSelection(selection)
-  label.value = decoded ? `${decoded.configId} · ${decoded.modelId}` : selection
-  if (!selection) return
-  let current = true
-  onCleanup(() => { current = false })
-  try {
-    const config = await services.value?.modelManager?.getModel(selection)
-    if (!current || !config) return
-    const id = decoded?.modelId || config.modelMeta?.id || config.modelId
-    const name = config.name || config.id
-    label.value = id && name && name !== id ? `${name} · ${id}` : (id || name || selection)
-  } catch { /* The selected identity is still visible if metadata is unavailable. */ }
-}, { immediate: true })
+watch(
+  [key, revision],
+  async ([selection], _, onCleanup) => {
+    const decoded = decodeTextModelSelection(selection)
+    label.value = decoded ? `${decoded.configId} · ${decoded.modelId}` : selection
+    if (!selection) return
+    let current = true
+    onCleanup(() => {
+      current = false
+    })
+    try {
+      const config = await services.value?.modelManager?.getModel(selection)
+      if (!current || !config) return
+      const id = decoded?.modelId || config.modelMeta?.id || config.modelId
+      const name = config.name || config.id
+      label.value = id && name && name !== id ? `${name} · ${id}` : id || name || selection
+    } catch {
+      /* The selected identity is still visible if metadata is unavailable. */
+    }
+  },
+  { immediate: true },
+)
 </script>
 
 <style scoped>
-.reference-model-switch { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; font-size: 12px; }
-.model-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reference-model-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 12px;
+}
+.model-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 </style>

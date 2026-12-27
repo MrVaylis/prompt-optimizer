@@ -75,11 +75,7 @@
           ></template>
           {{ t('common.promptGarden.refreshSuggestions') }}
         </NButton>
-        <NText
-          v-else-if="catalogLoaded"
-          depth="3"
-          class="prompt-garden-inspiration-popover__count"
-        >
+        <NText v-else-if="catalogLoaded" depth="3" class="prompt-garden-inspiration-popover__count">
           {{ t('common.promptGarden.itemCount', { count: total }) }}
         </NText>
       </div>
@@ -105,11 +101,7 @@
         class="prompt-garden-inspiration-popover__scroll"
         @scroll="handleScroll"
       >
-        <div
-          v-if="loading && !items.length"
-          class="prompt-garden-inspiration-popover__status"
-          role="status"
-        >
+        <div v-if="loading && !items.length" class="prompt-garden-inspiration-popover__status" role="status">
           <NSpin size="small" /><NText depth="3">{{
             t('common.loading')
           }}</NText>
@@ -137,10 +129,7 @@
               :data-testid="`${rootTestId}-suggestion-${index}`"
             >
               <div class="prompt-garden-inspiration-item__row">
-                <div
-                  v-if="isImageMode"
-                  class="prompt-garden-inspiration-item__media"
-                >
+                <div v-if="isImageMode" class="prompt-garden-inspiration-item__media">
                   <AppPreviewImage
                     v-if="item.thumbnailUrl"
                     class="prompt-garden-inspiration-item__thumb"
@@ -152,20 +141,12 @@
                     object-fit="contain"
                     loading="lazy"
                   >
-                    <template #placeholder
-                      ><NSkeleton width="100%" height="100%"
-                    /></template>
+                    <template #placeholder><NSkeleton width="100%" height="100%" /></template>
                     <template #error
-                      ><NEmpty
-                        size="small"
-                        :description="t('common.promptGarden.imageLoadFailed')"
+                      ><NEmpty size="small" :description="t('common.promptGarden.imageLoadFailed')"
                     /></template>
                   </AppPreviewImage>
-                  <NEmpty
-                    v-else
-                    size="small"
-                    :description="t('common.promptGarden.noExampleImage')"
-                  />
+                  <NEmpty v-else size="small" :description="t('common.promptGarden.noExampleImage')" />
                 </div>
                 <button
                   type="button"
@@ -176,21 +157,10 @@
                   @click="handlePreview(item)"
                 >
                   <span class="prompt-garden-inspiration-item__heading">
-                    <NText
-                      strong
-                      class="prompt-garden-inspiration-item__title"
-                      >{{ item.title }}</NText
-                    >
-                    <NIcon
-                      :size="14"
-                      class="prompt-garden-inspiration-item__chevron"
-                      ><ChevronDown
-                    /></NIcon>
+                    <NText strong class="prompt-garden-inspiration-item__title">{{ item.title }}</NText>
+                    <NIcon :size="14" class="prompt-garden-inspiration-item__chevron"><ChevronDown /></NIcon>
                   </span>
-                  <NText
-                    depth="3"
-                    class="prompt-garden-inspiration-item__summary"
-                  >
+                  <NText depth="3" class="prompt-garden-inspiration-item__summary">
                     {{
                       mode === 'arena'
                         ? item.excerpt || item.summary
@@ -247,18 +217,10 @@
             </component>
           </div>
         </AppPreviewImageGroup>
-        <div
-          v-else-if="!loadError"
-          class="prompt-garden-inspiration-popover__status"
-          role="status"
-        >
+        <div v-else-if="!loadError" class="prompt-garden-inspiration-popover__status" role="status">
           <NText depth="3">{{ t('common.promptGarden.noResults') }}</NText>
         </div>
-        <div
-          v-if="loadError"
-          class="prompt-garden-inspiration-popover__status"
-          role="alert"
-        >
+        <div v-if="loadError" class="prompt-garden-inspiration-popover__status" role="alert">
           <NText depth="3">{{ t('common.promptGarden.loadFailed') }}</NText>
           <NButton size="tiny" @click="retryLoading">{{
             t('common.retry')
@@ -275,23 +237,13 @@
         </div>
       </NScrollbar>
       <div class="prompt-garden-inspiration-popover__footer" data-action>
-        <NButton
-          size="tiny"
-          text
-          :data-testid="`${rootTestId}-browse`"
-          @click="handleBrowseMore"
-        >
+        <NButton size="tiny" text :data-testid="`${rootTestId}-browse`" @click="handleBrowseMore">
           <template #icon
             ><NIcon :size="14"><ExternalLink /></NIcon
           ></template>
           {{ t('common.promptGarden.openGarden') }}
         </NButton>
-        <NButton
-          size="tiny"
-          text
-          :data-testid="`${rootTestId}-import`"
-          @click="handleOpenImport"
-        >
+        <NButton size="tiny" text :data-testid="`${rootTestId}-import`" @click="handleOpenImport">
           <template #icon
             ><NIcon :size="14"><FileImport /></NIcon
           ></template>
@@ -382,12 +334,8 @@ const cacheExpiresAt = ref(0)
 const popoverInstRef = ref<PopoverInst | null>(null)
 const popoverBodyRef = ref<HTMLElement | null>(null)
 const rootTestId = computed(() => props.testId)
-const isImageMode = computed(
-  () => props.mode === 'image-text2image' || props.mode === 'image-image2image',
-)
-const view = ref<'recommended' | 'all'>(
-  props.mode === 'arena' ? 'all' : 'recommended',
-)
+const isImageMode = computed(() => props.mode === 'image-text2image' || props.mode === 'image-image2image')
+const view = ref<'recommended' | 'all'>(props.mode === 'arena' ? 'all' : 'recommended')
 const searchQuery = ref('')
 const catalog = ref<PromptGardenSuggestionItem[]>([])
 const catalogLoaded = ref(false)
@@ -397,17 +345,13 @@ const suggestionsError = ref(false)
 const total = ref(0)
 const nextOffset = ref<number | null>(null)
 const expandedCode = ref('')
-const previews = ref<
-  Record<string, { loading: boolean; text: string; error: boolean }>
->({})
+const previews = ref<Record<string, { loading: boolean; text: string; error: boolean }>>({})
 const scrollbarRef = ref<{
   scrollTo: (options: { top: number }) => void
 } | null>(null)
 const triggerRef = ref<{ $el: HTMLElement } | null>(null)
 const scrollPositions = { recommended: 0, all: 0 }
-const isNarrowViewport = ref(
-  typeof window !== 'undefined' ? window.innerWidth < 640 : false,
-)
+const isNarrowViewport = ref(typeof window !== 'undefined' ? window.innerWidth < 640 : false)
 const syncNarrowViewport = () => {
   if (typeof window !== 'undefined') {
     isNarrowViewport.value = window.innerWidth < 640
@@ -491,15 +435,9 @@ const scrollStyle = computed(() => ({
     ? `${Math.max(40, viewport.layout.value.bodyMaxHeight - 56)}px`
     : 'min(540px, calc(100dvh - 220px))',
 }))
-const items = computed(() =>
-  view.value === 'all' ? catalog.value : suggestions.value,
-)
-const loading = computed(() =>
-  view.value === 'all' ? catalogLoading.value : isLoading.value,
-)
-const loadError = computed(() =>
-  view.value === 'all' ? catalogError.value : suggestionsError.value,
-)
+const items = computed(() => (view.value === 'all' ? catalog.value : suggestions.value))
+const loading = computed(() => (view.value === 'all' ? catalogLoading.value : isLoading.value))
+const loadError = computed(() => (view.value === 'all' ? catalogError.value : suggestionsError.value))
 let catalogSequence = 0
 let previewScope = 0
 let searchTimer: ReturnType<typeof setTimeout> | null = null
@@ -533,15 +471,11 @@ onBeforeUnmount(() => {
 })
 
 const isPromptGardenEnabled = computed(() => {
-  const value = getEnvVar('VITE_ENABLE_PROMPT_GARDEN_IMPORT')
-    .trim()
-    .toLowerCase()
+  const value = getEnvVar('VITE_ENABLE_PROMPT_GARDEN_IMPORT').trim().toLowerCase()
   return value === '1' || value === 'true'
 })
 
-const promptGardenBaseUrl = computed(() =>
-  getEnvVar('VITE_PROMPT_GARDEN_BASE_URL').trim().replace(/\/$/, ''),
-)
+const promptGardenBaseUrl = computed(() => getEnvVar('VITE_PROMPT_GARDEN_BASE_URL').trim().replace(/\/$/, ''))
 
 const fallbackBrowseUrl = computed(() => {
   if (!promptGardenBaseUrl.value) return ''
@@ -598,10 +532,7 @@ watch([() => props.mode, promptGardenLocale], () => {
 const dedupe = (items: string[]): string[] =>
   Array.from(new Set(items.map((item) => item.trim()).filter(Boolean)))
 
-const rememberShown = (
-  items: PromptGardenSuggestionItem[],
-  nextExclude: string[],
-) => {
+const rememberShown = (items: PromptGardenSuggestionItem[], nextExclude: string[]) => {
   shownExclude.value = dedupe([
     ...shownExclude.value,
     ...nextExclude,
@@ -610,19 +541,10 @@ const rememberShown = (
 }
 
 const loadSuggestions = async (options: { force?: boolean } = {}) => {
-  if (
-    props.disabled ||
-    !isPromptGardenEnabled.value ||
-    !promptGardenBaseUrl.value
-  )
-    return
+  if (props.disabled || !isPromptGardenEnabled.value || !promptGardenBaseUrl.value) return
 
   if (isLoading.value && !options.force) return
-  if (
-    !options.force &&
-    suggestions.value.length > 0 &&
-    cacheExpiresAt.value > Date.now()
-  ) {
+  if (!options.force && suggestions.value.length > 0 && cacheExpiresAt.value > Date.now()) {
     return
   }
 
@@ -662,8 +584,7 @@ const loadSuggestions = async (options: { force?: boolean } = {}) => {
   }
 }
 
-const restoreScroll = () =>
-  scrollbarRef.value?.scrollTo({ top: scrollPositions[view.value] })
+const restoreScroll = () => scrollbarRef.value?.scrollTo({ top: scrollPositions[view.value] })
 const handleScroll = (event: Event) => {
   const container = event.target as HTMLElement
   scrollPositions[view.value] = container.scrollTop
@@ -681,11 +602,7 @@ const handleScroll = (event: Event) => {
 }
 
 const loadCatalog = async (reset = false) => {
-  if (
-    props.disabled ||
-    !promptGardenBaseUrl.value ||
-    !isPromptGardenEnabled.value
-  ) {
+  if (props.disabled || !promptGardenBaseUrl.value || !isPromptGardenEnabled.value) {
     catalogLoading.value = false
     return
   }
@@ -712,10 +629,7 @@ const loadCatalog = async (reset = false) => {
     const seen = new Set(catalog.value.map((item) => item.importCode))
     catalog.value = reset
       ? result.items
-      : [
-          ...catalog.value,
-          ...result.items.filter((item) => !seen.has(item.importCode)),
-        ]
+      : [...catalog.value, ...result.items.filter((item) => !seen.has(item.importCode))]
     total.value = result.total
     nextOffset.value = result.nextOffset
     browseUrl.value = result.browseUrl
@@ -771,10 +685,7 @@ watch(
 )
 
 const handlePreview = async (item: PromptGardenSuggestionItem) => {
-  if (
-    expandedCode.value === item.importCode &&
-    !previews.value[item.importCode]?.error
-  ) {
+  if (expandedCode.value === item.importCode && !previews.value[item.importCode]?.error) {
     expandedCode.value = ''
     return
   }
@@ -784,12 +695,8 @@ const handlePreview = async (item: PromptGardenSuggestionItem) => {
   const scope = previewScope
   previews.value[item.importCode] = { loading: true, text: '', error: false }
   try {
-    const text = await fetchPromptGardenPreview(
-      promptGardenBaseUrl.value,
-      item.importCode,
-    )
-    if (scope === previewScope)
-      previews.value[item.importCode] = { loading: false, text, error: false }
+    const text = await fetchPromptGardenPreview(promptGardenBaseUrl.value, item.importCode)
+    if (scope === previewScope) previews.value[item.importCode] = { loading: false, text, error: false }
   } catch {
     if (scope === previewScope)
       previews.value[item.importCode] = {
@@ -803,13 +710,9 @@ const handlePreview = async (item: PromptGardenSuggestionItem) => {
 }
 
 const retryLoading = () =>
-  view.value === 'all'
-    ? loadCatalog(!catalogLoaded.value)
-    : loadSuggestions({ force: true })
+  view.value === 'all' ? loadCatalog(!catalogLoaded.value) : loadSuggestions({ force: true })
 
-const openPopover = (
-  options: { pinned?: boolean; immediate?: boolean } = {},
-) => {
+const openPopover = (options: { pinned?: boolean; immediate?: boolean } = {}) => {
   if (props.disabled) return
 
   clearCloseTimer()
@@ -938,12 +841,9 @@ const handleApply = (item: PromptGardenSuggestionItem) => {
 }
 
 const handleBrowseMore = () => {
-  void openExternalUrl(
-    browseUrl.value || fallbackBrowseUrl.value || promptGardenBaseUrl.value,
-    {
-      logPrefix: 'PromptGarden',
-    },
-  )
+  void openExternalUrl(browseUrl.value || fallbackBrowseUrl.value || promptGardenBaseUrl.value, {
+    logPrefix: 'PromptGarden',
+  })
   closePopover()
 }
 
@@ -1085,8 +985,7 @@ const handleOpenImport = () => {
   flex-shrink: 0;
   margin-top: 3px;
 }
-.prompt-garden-inspiration-item--expanded
-  .prompt-garden-inspiration-item__chevron {
+.prompt-garden-inspiration-item--expanded .prompt-garden-inspiration-item__chevron {
   transform: rotate(180deg);
 }
 @media (max-width: 639px) {
@@ -1109,8 +1008,7 @@ const handleOpenImport = () => {
   text-align: start;
   cursor: pointer;
 }
-.prompt-garden-inspiration-item__body:hover
-  .prompt-garden-inspiration-item__title {
+.prompt-garden-inspiration-item__body:hover .prompt-garden-inspiration-item__title {
   text-decoration: underline;
   text-underline-offset: 3px;
 }

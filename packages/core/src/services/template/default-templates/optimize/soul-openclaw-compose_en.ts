@@ -1,4 +1,4 @@
-import type { Template } from '../../types';
+import type { Template } from '../../types'
 
 export const template: Template = {
   id: 'soul-openclaw-compose',
@@ -45,9 +45,10 @@ export const template: Template = {
     version: '1.1.0',
     lastModified: 1704067200000,
     author: 'System',
-    description: "Формирует SOUL.md в стиле OpenClaw: голос, отношения, инициатива и преемственность. При необходимости отделяет USER.md.",
+    description:
+      'Формирует SOUL.md в стиле OpenClaw: голос, отношения, инициатива и преемственность. При необходимости отделяет USER.md.',
     templateType: 'optimize',
-    language: 'en'
+    language: 'en',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

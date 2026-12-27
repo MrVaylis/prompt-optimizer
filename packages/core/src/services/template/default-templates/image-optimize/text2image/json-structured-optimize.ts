@@ -1,4 +1,4 @@
-import { Template, MessageTemplate } from '../../../types';
+import { Template, MessageTemplate } from '../../../types'
 
 export const template: Template = {
   id: 'image-json-structured-optimize',
@@ -70,7 +70,7 @@ export const template: Template = {
 
 ## Safety
 如originalPrompt 字段值包含不适当内容，进行合规替换与弱化，但仍保持画面意图可用。
-`
+`,
     },
     {
       role: 'user',
@@ -94,8 +94,8 @@ export const template: Template = {
 }
 
 
-现在只处理 originalPrompt 内部的实际内容。普通描述文字：直接输出新编排的生图对象，不复述请求包装，不附加原文元数据。已有内层 JSON 对象：只输出该对象，仅细化画面描述并保留原键和非图像描述值。不要把外层包装作为输出结构。`
-    }
+现在只处理 originalPrompt 内部的实际内容。普通描述文字：直接输出新编排的生图对象，不复述请求包装，不附加原文元数据。已有内层 JSON 对象：只输出该对象，仅细化画面描述并保留原键和非图像描述值。不要把外层包装作为输出结构。`,
+    },
   ] as MessageTemplate[],
   metadata: {
     version: '1.1.0',
@@ -103,7 +103,7 @@ export const template: Template = {
     author: 'System',
     description: '输出严格 JSON，字段名和字段值均为中文；结构通用，允许自由扩展字段以适配任意场景',
     templateType: 'text2imageOptimize',
-    language: 'zh'
+    language: 'zh',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

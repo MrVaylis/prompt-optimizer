@@ -162,7 +162,7 @@ describe('default image models', () => {
     for (const provider of registry.getAllProviders()) {
       expect(
         registry.getStaticModels(provider.id).length,
-        `image provider ${provider.id} should expose at most 3 static models (1 default + up to 2 alternates)`
+        `image provider ${provider.id} should expose at most 3 static models (1 default + up to 2 alternates)`,
       ).toBeLessThanOrEqual(3)
     }
   })

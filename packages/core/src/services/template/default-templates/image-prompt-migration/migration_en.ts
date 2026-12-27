@@ -1,4 +1,4 @@
-import type { MessageTemplate, Template } from '../../types';
+import type { MessageTemplate, Template } from '../../types'
 
 export const template: Template = {
   id: 'image-prompt-migration',
@@ -53,7 +53,7 @@ Core principles:
 26. If no placeholders are embedded, defaults must be {}. If variableization would weaken the integrity of this reference template, prefer fewer variables over forced variables.
 27. Before you return, self-check again: if prompt contains no literal double-brace placeholders, defaults must be {}; delete every defaults entry that does not actually appear in prompt.
 
-Current workflow mode: {{generationGoal}}`
+Current workflow mode: {{generationGoal}}`,
     },
     {
       role: 'user',
@@ -78,8 +78,8 @@ Additional requirements:
 - If the current prompt explicitly replaces something, override the matching slot from the reference image. If it does not explicitly replace a slot, keep the reference image version.
 - If the current prompt explicitly says no anthropomorphism, no clothing, preserve realistic animal form, or do not keep the original costume, follow those limits strictly.
 - The result should read like "reconstruction instructions for the replaced reference image," not like "a style summary of the reference image."
-- If the inserted content is reusable, expose 1 to 5 variables for that inserted content while keeping the template scaffold as fixed as possible.` 
-    }
+- If the inserted content is reusable, expose 1 to 5 variables for that inserted content while keeping the template scaffold as fixed as possible.`,
+    },
   ] as MessageTemplate[],
   metadata: {
     version: '1.0.0',
@@ -91,5 +91,5 @@ Additional requirements:
     tags: ['image', 'json', 'prompt', 'migration', 'internal'],
     internalOnly: true,
   },
-  isBuiltin: true
+  isBuiltin: true,
 }

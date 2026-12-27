@@ -1,19 +1,38 @@
 import { describe, expect, it, vi } from 'vitest'
-import { optimizationStreamHandlers, protectPromptBlocks, restorePromptBlocks } from '../../../src/services/prompt/protected-source'
+import {
+  optimizationStreamHandlers,
+  protectPromptBlocks,
+  restorePromptBlocks,
+} from '../../../src/services/prompt/protected-source'
 
 describe('preserve attached reports and Markdown source blocks', () => {
   it('preserves a report section byte-for-byte, including CRLF, nested headings and fences', () => {
-    const report = [
-      '## Промежуточный отчёт', '', 'Повтор. Повтор.', '### Измерения', '',
-      '| Показатель | Значение |', '|---|---|', '| RAM | 32 ГБ |', '',
-      '~~~~markdown', '## Это заголовок внутри кода', '~~~', '~~~~', '',
-    ].join('\r\n') + '\r\n'
+    const report =
+      [
+        '## Промежуточный отчёт',
+        '',
+        'Повтор. Повтор.',
+        '### Измерения',
+        '',
+        '| Показатель | Значение |',
+        '|---|---|',
+        '| RAM | 32 ГБ |',
+        '',
+        '~~~~markdown',
+        '## Это заголовок внутри кода',
+        '~~~',
+        '~~~~',
+        '',
+      ].join('\r\n') + '\r\n'
     const original = '# Задача\r\nУточни план.\r\n' + report + '## Требования\r\nПроверь результат.'
     const protectedPrompt = protectPromptBlocks(original)!
     expect(protectedPrompt.blocks).toHaveLength(1)
     expect(protectedPrompt.blocks[0]!.content).toBe(report)
     expect(restorePromptBlocks(protectedPrompt.text, protectedPrompt)).toBe(original)
-    const edited = '# Задача\r\nСоставь короткий план.\r\n' + protectedPrompt.blocks[0]!.marker + '\n## Требования\nПроверь два результата.'
+    const edited =
+      '# Задача\r\nСоставь короткий план.\r\n' +
+      protectedPrompt.blocks[0]!.marker +
+      '\n## Требования\nПроверь два результата.'
     expect(restorePromptBlocks(edited, protectedPrompt)).toBe(
       '# Задача\r\nСоставь короткий план.\r\n' + report + '## Требования\nПроверь два результата.',
     )
@@ -27,12 +46,15 @@ describe('preserve attached reports and Markdown source blocks', () => {
     ]
     const original = 'Составь план.\n' + chunks.join('Следующее условие.\n') + 'Готово.'
     const protection = protectPromptBlocks(original)!
-    expect(protection.blocks.map(block => block.content)).toEqual(chunks)
+    expect(protection.blocks.map((block) => block.content)).toEqual(chunks)
     expect(restorePromptBlocks(protection.text, protection)).toBe(original)
   })
 
   it('preserves an unclosed fence and a report with no final newline without adding text', () => {
-    for (const original of ['Сохрани\n~~~md\n- исходная строка', 'Предисловие\n# Отчёт\nТекст без завершающего переноса']) {
+    for (const original of [
+      'Сохрани\n~~~md\n- исходная строка',
+      'Предисловие\n# Отчёт\nТекст без завершающего переноса',
+    ]) {
       const protection = protectPromptBlocks(original)!
       expect(restorePromptBlocks(protection.text, protection)).toBe(original)
     }
@@ -46,13 +68,24 @@ describe('preserve attached reports and Markdown source blocks', () => {
     expect(restorePromptBlocks(protection.text, protection)).toBe(original)
   })
 
-  it.each(['missing', 'duplicate', 'reordered', 'embedded', 'fenced'])('fails closed for %s markers', (variant) => {
-    const protection = protectPromptBlocks('<report>Первый</report>\nИнструкция\n<report>Второй</report>')!
-    const [a, b] = protection.blocks.map(block => block.marker)
-    const edited = variant === 'missing' ? a! : variant === 'duplicate' ? [a,a,b].join('\n')
-      : variant === 'reordered' ? [b,a].join('\n') : variant === 'fenced' ? ['~~~md',a,b,'~~~'].join('\n') : 'Измени ' + a + '\n' + b
-    expect(() => restorePromptBlocks(edited, protection)).toThrow(/сохранить все выделенные блоки/)
-  })
+  it.each(['missing', 'duplicate', 'reordered', 'embedded', 'fenced'])(
+    'fails closed for %s markers',
+    (variant) => {
+      const protection = protectPromptBlocks('<report>Первый</report>\nИнструкция\n<report>Второй</report>')!
+      const [a, b] = protection.blocks.map((block) => block.marker)
+      const edited =
+        variant === 'missing'
+          ? a!
+          : variant === 'duplicate'
+            ? [a, a, b].join('\n')
+            : variant === 'reordered'
+              ? [b, a].join('\n')
+              : variant === 'fenced'
+                ? ['~~~md', a, b, '~~~'].join('\n')
+                : 'Измени ' + a + '\n' + b
+      expect(() => restorePromptBlocks(edited, protection)).toThrow(/сохранить все выделенные блоки/)
+    },
+  )
 
   it('buffers protected partial tokens, restores exact content, and retains final metadata', async () => {
     const original = 'Составь план.\n## Отчёт\nА   Б\nИтог.'
@@ -70,7 +103,10 @@ describe('preserve attached reports and Markdown source blocks', () => {
     const restored = 'Уточни план.\n## Отчёт\nА   Б\nИтог.'
     expect(validate).toHaveBeenCalledWith(restored)
     expect(callbacks.onToken).toHaveBeenCalledExactlyOnceWith(restored)
-    expect(callbacks.onComplete).toHaveBeenCalledExactlyOnceWith({ content: restored, metadata: { model: 'qa' } })
+    expect(callbacks.onComplete).toHaveBeenCalledExactlyOnceWith({
+      content: restored,
+      metadata: { model: 'qa' },
+    })
     expect(callbacks.onError).not.toHaveBeenCalled()
   })
 
@@ -85,11 +121,11 @@ describe('preserve attached reports and Markdown source blocks', () => {
     expect(callbacks.onError).toHaveBeenCalledTimes(1)
   })
 
-
   it('preserves Setext reports and annotated report blockquotes without including later instructions', () => {
-    const original = 'Задача.\nОтчёт\n=====\nТекст.\n\n# Действия\n> **Отчёт:**\n> Прямой текст.\n\nСделай вывод.'
+    const original =
+      'Задача.\nОтчёт\n=====\nТекст.\n\n# Действия\n> **Отчёт:**\n> Прямой текст.\n\nСделай вывод.'
     const protection = protectPromptBlocks(original)!
-    expect(protection.blocks.map(block => block.content)).toEqual([
+    expect(protection.blocks.map((block) => block.content)).toEqual([
       'Отчёт\n=====\nТекст.\n\n',
       '> **Отчёт:**\n> Прямой текст.\n',
     ])
@@ -98,7 +134,9 @@ describe('preserve attached reports and Markdown source blocks', () => {
 
   it('refuses to duplicate a block outside its designated marker', () => {
     const protection = protectPromptBlocks('План\n<report>Дословный отчёт</report>')!
-    expect(() => restorePromptBlocks(protection.text + '\n' + protection.blocks[0]!.content, protection)).toThrow()
+    expect(() =>
+      restorePromptBlocks(protection.text + '\n' + protection.blocks[0]!.content, protection),
+    ).toThrow()
   })
 
   it('keeps the normal unprotected streaming behavior', async () => {

@@ -30,7 +30,7 @@ describe('Basic User Professional streaming request', () => {
     )
     const adapter = new DeepseekAdapter()
     const modelKey = 'qa-basic-user-deepseek'
-    const model = adapter.getModels().find(model => model.id === 'deepseek-flash')!
+    const model = adapter.getModels().find((model) => model.id === 'deepseek-flash')!
     await modelManager.addModel(modelKey, {
       id: modelKey,
       name: modelKey,
@@ -65,17 +65,22 @@ describe('Basic User Professional streaming request', () => {
     const onComplete = vi.fn()
     const onToken = vi.fn()
     const onError = vi.fn()
-    await expect(service.optimizePromptStream({
-      targetPrompt: originalPrompt,
-      optimizationMode: 'user',
-      templateId: 'user-prompt-professional',
-      modelKey,
-    }, {
-      signal: stop.signal,
-      onComplete,
-      onToken,
-      onError,
-    })).resolves.toBeUndefined()
+    await expect(
+      service.optimizePromptStream(
+        {
+          targetPrompt: originalPrompt,
+          optimizationMode: 'user',
+          templateId: 'user-prompt-professional',
+          modelKey,
+        },
+        {
+          signal: stop.signal,
+          onComplete,
+          onToken,
+          onError,
+        },
+      ),
+    ).resolves.toBeUndefined()
     expect(stop.signal.aborted).toBe(true)
 
     expect(modelLookup).toHaveBeenCalledWith(modelKey)

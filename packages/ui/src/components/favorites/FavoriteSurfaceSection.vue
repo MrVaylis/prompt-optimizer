@@ -14,7 +14,10 @@
     ]"
   >
     <template v-if="$slots.headerExtra || collapsible" #header-extra>
-      <div class="favorite-surface-section__extra" :class="{ 'favorite-surface-section__extra--collapsible': collapsible }">
+      <div
+        class="favorite-surface-section__extra"
+        :class="{ 'favorite-surface-section__extra--collapsible': collapsible }"
+      >
         <slot name="headerExtra" />
         <NButton
           v-if="collapsible"
@@ -41,20 +44,23 @@ import { computed, ref } from 'vue'
 import { NButton, NCard, NIcon } from 'naive-ui'
 import { ChevronDown, ChevronUp } from '@lucide/vue'
 
-const props = withDefaults(defineProps<{
-  title?: string
-  changed?: boolean
-  variant?: 'default' | 'identity' | 'media' | 'content'
-  flush?: boolean
-  /** Presentation only: content stays mounted so folding preserves editor drafts. */
-  collapsible?: boolean
-}>(), {
-  title: undefined,
-  changed: false,
-  variant: 'default',
-  flush: false,
-  collapsible: false,
-})
+const props = withDefaults(
+  defineProps<{
+    title?: string
+    changed?: boolean
+    variant?: 'default' | 'identity' | 'media' | 'content'
+    flush?: boolean
+    /** Presentation only: content stays mounted so folding preserves editor drafts. */
+    collapsible?: boolean
+  }>(),
+  {
+    title: undefined,
+    changed: false,
+    variant: 'default',
+    flush: false,
+    collapsible: false,
+  },
+)
 
 const collapsed = ref(true)
 const segmented = computed(() => (props.title ? { content: true } : false))

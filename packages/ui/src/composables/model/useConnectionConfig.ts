@@ -31,11 +31,11 @@ export interface ProviderMeta {
 export function computeConnectionConfig(
   currentConfig: Record<string, unknown> | undefined,
   providerMeta: ProviderMeta | undefined,
-  resetConnectionConfig: boolean
+  resetConnectionConfig: boolean,
 ): Record<string, unknown> {
   const schemaFields = [
     ...(providerMeta?.connectionSchema?.required ?? []),
-    ...(providerMeta?.connectionSchema?.optional ?? [])
+    ...(providerMeta?.connectionSchema?.optional ?? []),
   ]
 
   if (resetConnectionConfig) {
@@ -81,13 +81,15 @@ export interface NormalizedProviderChangeOptions {
 }
 
 export function normalizeProviderChangeOptions(
-  options: boolean | { autoSelectFirstModel?: boolean; resetOverrides?: boolean; resetConnectionConfig?: boolean } = true
+  options:
+    | boolean
+    | { autoSelectFirstModel?: boolean; resetOverrides?: boolean; resetConnectionConfig?: boolean } = true,
 ): NormalizedProviderChangeOptions {
   if (typeof options === 'boolean') {
     return {
       autoSelectFirstModel: options,
       resetOverrides: options,
-      resetConnectionConfig: options
+      resetConnectionConfig: options,
     }
   }
 
@@ -95,6 +97,6 @@ export function normalizeProviderChangeOptions(
   return {
     autoSelectFirstModel,
     resetOverrides: options.resetOverrides ?? autoSelectFirstModel,
-    resetConnectionConfig: options.resetConnectionConfig ?? autoSelectFirstModel
+    resetConnectionConfig: options.resetConnectionConfig ?? autoSelectFirstModel,
   }
 }

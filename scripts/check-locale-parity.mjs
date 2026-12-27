@@ -139,16 +139,7 @@ export function isDirectExecution(importMetaUrl, scriptPath) {
 }
 
 function getLocaleMessage(locale) {
-  const filePath = path.join(
-    process.cwd(),
-    'packages',
-    'ui',
-    'src',
-    'i18n',
-    'locales',
-    locale,
-    'index.ts',
-  )
+  const filePath = path.join(process.cwd(), 'packages', 'ui', 'src', 'i18n', 'locales', locale, 'index.ts')
 
   return loadTsDefaultExport(filePath)
 }

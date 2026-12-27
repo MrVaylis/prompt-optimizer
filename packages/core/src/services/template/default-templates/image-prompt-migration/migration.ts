@@ -1,4 +1,4 @@
-import type { MessageTemplate, Template } from '../../types';
+import type { MessageTemplate, Template } from '../../types'
 
 export const template: Template = {
   id: 'image-prompt-migration',
@@ -53,7 +53,7 @@ export const template: Template = {
 26. 如果没有任何占位，defaults 必须是 {}。如果变量化会损伤这张参考模板的完整性，宁可少提变量，也不要硬提。
 27. 提交前再自检一次：如果 prompt 里没有任何双花括号占位，defaults 必须是 {}；删掉所有没有在 prompt 中实际出现的 defaults。
 
-当前工作模式：{{generationGoal}}`
+当前工作模式：{{generationGoal}}`,
     },
     {
       role: 'user',
@@ -78,8 +78,8 @@ export const template: Template = {
 - 如果当前提示词明确指定了某个内容，就覆盖参考图对应槽位；如果没有明确指定，就尽量沿用参考图。
 - 如果当前提示词明确要求不要拟人化、不要衣服、保留真实动物形态或不要保留原服装，就必须严格遵守。
 - 结果应该像“替换后的参考图重建指令”，而不是“参考图风格总结”。
-- 如果替换后的主体内容适合复用，可以把这些置入内容提成 1 到 5 个变量；模板骨架尽量固定。`
-    }
+- 如果替换后的主体内容适合复用，可以把这些置入内容提成 1 到 5 个变量；模板骨架尽量固定。`,
+    },
   ] as MessageTemplate[],
   metadata: {
     version: '1.0.0',
@@ -91,5 +91,5 @@ export const template: Template = {
     tags: ['image', 'json', 'prompt', 'migration', 'internal'],
     internalOnly: true,
   },
-  isBuiltin: true
+  isBuiltin: true,
 }

@@ -17,17 +17,11 @@ const labels = {
 
 describe('testPanelVersion', () => {
   it('resolves the selectable previous version as the saved version before head', () => {
-    expect(getSelectablePreviousSavedVersionNumber([
-      { version: 1 },
-      { version: 2 },
-      { version: 3 },
-    ])).toBe(2)
+    expect(getSelectablePreviousSavedVersionNumber([{ version: 1 }, { version: 2 }, { version: 3 }])).toBe(2)
   })
 
   it('falls back to original when resolving previous for a single saved version chain', () => {
-    expect(resolvePreviousSavedVersionNumber([
-      { version: 1 },
-    ])).toBe(0)
+    expect(resolvePreviousSavedVersionNumber([{ version: 1 }])).toBe(0)
   })
 
   it('always keeps the previous alias in version options', () => {
@@ -39,11 +33,7 @@ describe('testPanelVersion', () => {
   })
 
   it('builds version options with a dynamic previous alias ahead of fixed versions', () => {
-    expect(buildTestPanelVersionOptions([
-      { version: 1 },
-      { version: 2 },
-      { version: 3 },
-    ], labels)).toEqual([
+    expect(buildTestPanelVersionOptions([{ version: 1 }, { version: 2 }, { version: 3 }], labels)).toEqual([
       { label: 'Workspace', fullLabel: 'Workspace', value: 'workspace' },
       { label: 'Previous', fullLabel: 'Previous (v2)', value: 'previous' },
       { label: 'Original', fullLabel: 'Original', value: 0 },
@@ -54,15 +44,19 @@ describe('testPanelVersion', () => {
   })
 
   it('attaches dynamic previous resolution metadata when context is available', () => {
-    const options = buildTestPanelVersionOptions([
-      { id: 'v1', version: 1, optimizedPrompt: 'Prompt v1' },
-      { id: 'v2', version: 2, optimizedPrompt: 'Prompt v2' },
-      { id: 'v3', version: 3, optimizedPrompt: 'Prompt v3' },
-    ], labels, {
-      currentVersionId: 'v3',
-      workspacePrompt: 'Prompt v3 plus local edits',
-      originalPrompt: 'Prompt v0',
-    })
+    const options = buildTestPanelVersionOptions(
+      [
+        { id: 'v1', version: 1, optimizedPrompt: 'Prompt v1' },
+        { id: 'v2', version: 2, optimizedPrompt: 'Prompt v2' },
+        { id: 'v3', version: 3, optimizedPrompt: 'Prompt v3' },
+      ],
+      labels,
+      {
+        currentVersionId: 'v3',
+        workspacePrompt: 'Prompt v3 plus local edits',
+        originalPrompt: 'Prompt v0',
+      },
+    )
 
     expect(options[1]).toMatchObject({
       label: 'Previous',
@@ -115,17 +109,19 @@ describe('testPanelVersion', () => {
   })
 
   it('resolves previous to the current saved version when the workspace has unsaved edits', () => {
-    expect(resolveTestPanelVersionSelection({
-      selection: 'previous',
-      versions: [
-        { id: 'v1', version: 1, optimizedPrompt: 'Prompt v1' },
-        { id: 'v2', version: 2, optimizedPrompt: 'Prompt v2' },
-        { id: 'v3', version: 3, optimizedPrompt: 'Prompt v3' },
-      ],
-      currentVersionId: 'v3',
-      workspacePrompt: 'Prompt v3 plus local edits',
-      originalPrompt: 'Prompt v0',
-    })).toEqual({
+    expect(
+      resolveTestPanelVersionSelection({
+        selection: 'previous',
+        versions: [
+          { id: 'v1', version: 1, optimizedPrompt: 'Prompt v1' },
+          { id: 'v2', version: 2, optimizedPrompt: 'Prompt v2' },
+          { id: 'v3', version: 3, optimizedPrompt: 'Prompt v3' },
+        ],
+        currentVersionId: 'v3',
+        workspacePrompt: 'Prompt v3 plus local edits',
+        originalPrompt: 'Prompt v0',
+      }),
+    ).toEqual({
       selection: 'previous',
       text: 'Prompt v3',
       resolvedVersion: 3,
@@ -137,17 +133,19 @@ describe('testPanelVersion', () => {
   })
 
   it('resolves previous to the earlier saved version when the workspace is clean', () => {
-    expect(resolveTestPanelVersionSelection({
-      selection: 'previous',
-      versions: [
-        { id: 'v1', version: 1, optimizedPrompt: 'Prompt v1' },
-        { id: 'v2', version: 2, optimizedPrompt: 'Prompt v2' },
-        { id: 'v3', version: 3, optimizedPrompt: 'Prompt v3' },
-      ],
-      currentVersionId: 'v3',
-      workspacePrompt: 'Prompt v3',
-      originalPrompt: 'Prompt v0',
-    })).toEqual({
+    expect(
+      resolveTestPanelVersionSelection({
+        selection: 'previous',
+        versions: [
+          { id: 'v1', version: 1, optimizedPrompt: 'Prompt v1' },
+          { id: 'v2', version: 2, optimizedPrompt: 'Prompt v2' },
+          { id: 'v3', version: 3, optimizedPrompt: 'Prompt v3' },
+        ],
+        currentVersionId: 'v3',
+        workspacePrompt: 'Prompt v3',
+        originalPrompt: 'Prompt v0',
+      }),
+    ).toEqual({
       selection: 'previous',
       text: 'Prompt v2',
       resolvedVersion: 2,
@@ -159,13 +157,15 @@ describe('testPanelVersion', () => {
   })
 
   it('resolves previous to original when only v0 exists and the workspace is unchanged', () => {
-    expect(resolveTestPanelVersionSelection({
-      selection: 'previous',
-      versions: [],
-      currentVersionId: '',
-      workspacePrompt: 'Prompt v0',
-      originalPrompt: 'Prompt v0',
-    })).toEqual({
+    expect(
+      resolveTestPanelVersionSelection({
+        selection: 'previous',
+        versions: [],
+        currentVersionId: '',
+        workspacePrompt: 'Prompt v0',
+        originalPrompt: 'Prompt v0',
+      }),
+    ).toEqual({
       selection: 'previous',
       text: 'Prompt v0',
       resolvedVersion: 0,

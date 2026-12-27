@@ -1,12 +1,12 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { effectScope, ref } from 'vue'
+import type { LocationQuery, RouteLocationNormalizedLoaded, RouteLocationRaw, Router } from 'vue-router'
 import type {
-  LocationQuery,
-  RouteLocationNormalizedLoaded,
-  RouteLocationRaw,
-  Router,
-} from 'vue-router'
-import type { ConversationMessage, FavoritePrompt, PromptRecord, PromptRecordChain } from '@prompt-optimizer/core'
+  ConversationMessage,
+  FavoritePrompt,
+  PromptRecord,
+  PromptRecordChain,
+} from '@prompt-optimizer/core'
 import type { MessageReactive } from 'naive-ui'
 
 import { createTestPinia } from '../../utils/pinia-test-helpers'
@@ -66,10 +66,7 @@ const makeDummyRecord = (): PromptRecord => {
   }
 }
 
-const applyNavigation = (
-  currentRoute: { value: RouteLocationNormalizedLoaded },
-  to: RouteLocationRaw
-) => {
+const applyNavigation = (currentRoute: { value: RouteLocationNormalizedLoaded }, to: RouteLocationRaw) => {
   if (typeof to === 'string') {
     currentRoute.value = makeRoute(to, {})
     return
@@ -77,7 +74,7 @@ const applyNavigation = (
 
   if (to && typeof to === 'object' && 'path' in to && typeof to.path === 'string') {
     const nextQuery = (to as { query?: unknown }).query
-    const query = (nextQuery && typeof nextQuery === 'object' ? (nextQuery as LocationQuery) : {})
+    const query = nextQuery && typeof nextQuery === 'object' ? (nextQuery as LocationQuery) : {}
     currentRoute.value = makeRoute(to.path, query)
     return
   }
@@ -96,63 +93,109 @@ const waitForCondition = async (predicate: () => boolean, timeoutMs = 1500) => {
 }
 
 describe('Garden Arena imports', () => {
-  it.each(['example', 'explicit-target', 'missing-variable', 'busy', 'image-favorite'])('%s preserves the import contract', async scenario => {
-    const { pinia } = createTestPinia()
-    const message = () => ({ destroy: () => {} } as unknown as MessageReactive)
-    const error = vi.fn(message)
-    setGlobalMessageApi({ info: vi.fn(message), success: vi.fn(message), error, warning: vi.fn(message) })
-    const query: LocationQuery = { importCode: 'BM-009', ...(scenario === 'explicit-target' ? { subModeKey: 'arena' } : {}), ...(scenario === 'image-favorite' ? { saveToFavorites: 'confirm' } : {}) }
-    const currentRoute = ref(makeRoute('/arena', query))
-    const router = {
-      currentRoute,
-      push: vi.fn(async (to: RouteLocationRaw) => { applyNavigation(currentRoute, to); return undefined }),
-      replace: vi.fn(async (to: RouteLocationRaw) => { applyNavigation(currentRoute, to); return undefined }),
-    }
-    const replaceInput = vi.fn(async () => true)
-    const openSaveFavoriteDialog = vi.fn()
-    const basicUserSession = useBasicUserSession(pinia)
-    basicUserSession.updatePrompt('Keep existing workspace')
-    const missing = scenario === 'missing-variable'
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({
-      schema: 'prompt-garden.prompt.v1', schemaVersion: 1,
-      optimizerTarget: { subModeKey: scenario === 'explicit-target' ? 'basic-user' : 'arena' },
-      prompt: { format: 'text', text: scenario === 'image-favorite' ? 'Draw a scene' : 'Draw {{USER_INPUT}}' },
-      variables: scenario === 'image-favorite' ? [] : [{ name: 'USER_INPUT', defaultValue: missing ? undefined : 'default article' }],
-      assets: { examples: missing ? [] : [{ id: 'ex-001', parameters: { USER_INPUT: 'fixed article' } }] },
-      meta: { type: scenario === 'image-favorite' ? 'image' : 'text' },
-    }), { status: 200, headers: { 'content-type': 'application/json' } })))
-    const isLoadingExternalData = ref(false)
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const scope = effectScope()
-    try {
-      scope.run(() => useAppPromptGardenImport({
-        router, hasRestoredInitialState: ref(true), isLoadingExternalData,
-        gardenBaseUrl: 'http://garden.local', arenaSession: { running: scenario === 'busy', replaceInput },
-        basicSystemSession: useBasicSystemSession(pinia), basicUserSession,
-        proMultiMessageSession: useProMultiMessageSession(pinia), proVariableSession: useProVariableSession(pinia),
-        imageText2ImageSession: useImageText2ImageSession(pinia), imageImage2ImageSession: useImageImage2ImageSession(pinia),
-        imageMultiImageSession: useImageMultiImageSession(pinia), optimizerCurrentVersions: ref([]), openSaveFavoriteDialog,
-      }))
-      await waitForCondition(() => router.replace.mock.calls.length > 0 || error.mock.calls.length > 0)
-      if (missing || scenario === 'busy') {
-        expect(replaceInput).not.toHaveBeenCalled()
-        expect(currentRoute.value.query.importCode).toBe('BM-009')
-        expect(error).toHaveBeenCalledTimes(1)
-      } else if (scenario === 'image-favorite') {
-        expect(replaceInput).not.toHaveBeenCalled()
-        expect(openSaveFavoriteDialog.mock.calls[0][0].prefill).toMatchObject({ functionMode: 'image', imageSubMode: 'text2image' })
-      } else {
-        expect(replaceInput).toHaveBeenCalledWith('Draw fixed article', [])
-        expect(currentRoute.value.path).toBe('/arena')
-        expect(currentRoute.value.query.importCode).toBeUndefined()
-        expect(error).not.toHaveBeenCalled()
+  it.each(['example', 'explicit-target', 'missing-variable', 'busy', 'image-favorite'])(
+    '%s preserves the import contract',
+    async (scenario) => {
+      const { pinia } = createTestPinia()
+      const message = () => ({ destroy: () => {} }) as unknown as MessageReactive
+      const error = vi.fn(message)
+      setGlobalMessageApi({ info: vi.fn(message), success: vi.fn(message), error, warning: vi.fn(message) })
+      const query: LocationQuery = {
+        importCode: 'BM-009',
+        ...(scenario === 'explicit-target' ? { subModeKey: 'arena' } : {}),
+        ...(scenario === 'image-favorite' ? { saveToFavorites: 'confirm' } : {}),
       }
-      expect(basicUserSession.prompt).toBe('Keep existing workspace')
-      await waitForCondition(() => !isLoadingExternalData.value)
-    } finally {
-      scope.stop(); consoleError.mockRestore(); vi.unstubAllGlobals()
-    }
-  })
+      const currentRoute = ref(makeRoute('/arena', query))
+      const router = {
+        currentRoute,
+        push: vi.fn(async (to: RouteLocationRaw) => {
+          applyNavigation(currentRoute, to)
+          return undefined
+        }),
+        replace: vi.fn(async (to: RouteLocationRaw) => {
+          applyNavigation(currentRoute, to)
+          return undefined
+        }),
+      }
+      const replaceInput = vi.fn(async () => true)
+      const openSaveFavoriteDialog = vi.fn()
+      const basicUserSession = useBasicUserSession(pinia)
+      basicUserSession.updatePrompt('Keep existing workspace')
+      const missing = scenario === 'missing-variable'
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(
+          async () =>
+            new Response(
+              JSON.stringify({
+                schema: 'prompt-garden.prompt.v1',
+                schemaVersion: 1,
+                optimizerTarget: { subModeKey: scenario === 'explicit-target' ? 'basic-user' : 'arena' },
+                prompt: {
+                  format: 'text',
+                  text: scenario === 'image-favorite' ? 'Draw a scene' : 'Draw {{USER_INPUT}}',
+                },
+                variables:
+                  scenario === 'image-favorite'
+                    ? []
+                    : [{ name: 'USER_INPUT', defaultValue: missing ? undefined : 'default article' }],
+                assets: {
+                  examples: missing ? [] : [{ id: 'ex-001', parameters: { USER_INPUT: 'fixed article' } }],
+                },
+                meta: { type: scenario === 'image-favorite' ? 'image' : 'text' },
+              }),
+              { status: 200, headers: { 'content-type': 'application/json' } },
+            ),
+        ),
+      )
+      const isLoadingExternalData = ref(false)
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+      const scope = effectScope()
+      try {
+        scope.run(() =>
+          useAppPromptGardenImport({
+            router,
+            hasRestoredInitialState: ref(true),
+            isLoadingExternalData,
+            gardenBaseUrl: 'http://garden.local',
+            arenaSession: { running: scenario === 'busy', replaceInput },
+            basicSystemSession: useBasicSystemSession(pinia),
+            basicUserSession,
+            proMultiMessageSession: useProMultiMessageSession(pinia),
+            proVariableSession: useProVariableSession(pinia),
+            imageText2ImageSession: useImageText2ImageSession(pinia),
+            imageImage2ImageSession: useImageImage2ImageSession(pinia),
+            imageMultiImageSession: useImageMultiImageSession(pinia),
+            optimizerCurrentVersions: ref([]),
+            openSaveFavoriteDialog,
+          }),
+        )
+        await waitForCondition(() => router.replace.mock.calls.length > 0 || error.mock.calls.length > 0)
+        if (missing || scenario === 'busy') {
+          expect(replaceInput).not.toHaveBeenCalled()
+          expect(currentRoute.value.query.importCode).toBe('BM-009')
+          expect(error).toHaveBeenCalledTimes(1)
+        } else if (scenario === 'image-favorite') {
+          expect(replaceInput).not.toHaveBeenCalled()
+          expect(openSaveFavoriteDialog.mock.calls[0][0].prefill).toMatchObject({
+            functionMode: 'image',
+            imageSubMode: 'text2image',
+          })
+        } else {
+          expect(replaceInput).toHaveBeenCalledWith('Draw fixed article', [])
+          expect(currentRoute.value.path).toBe('/arena')
+          expect(currentRoute.value.query.importCode).toBeUndefined()
+          expect(error).not.toHaveBeenCalled()
+        }
+        expect(basicUserSession.prompt).toBe('Keep existing workspace')
+        await waitForCondition(() => !isLoadingExternalData.value)
+      } finally {
+        scope.stop()
+        consoleError.mockRestore()
+        vi.unstubAllGlobals()
+      }
+    },
+  )
 })
 
 describe('useAppPromptGardenImport', () => {
@@ -164,9 +207,10 @@ describe('useAppPromptGardenImport', () => {
     const { pinia } = createTestPinia()
 
     // Avoid console.warn from useToast (tests fail on console.warn).
-    const createReactive = (): MessageReactive => ({
-      destroy: () => {},
-    } as unknown as MessageReactive)
+    const createReactive = (): MessageReactive =>
+      ({
+        destroy: () => {},
+      }) as unknown as MessageReactive
     setGlobalMessageApi({
       success: vi.fn(() => createReactive()),
       error: vi.fn(() => createReactive()),
@@ -230,9 +274,7 @@ describe('useAppPromptGardenImport', () => {
       replace,
     }
 
-    const fetchMock = vi.fn<
-      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
-    >(async () => {
+    const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () => {
       return new Response(
         JSON.stringify({
           schema: 'prompt-garden.prompt.v1',
@@ -244,7 +286,7 @@ describe('useAppPromptGardenImport', () => {
         {
           status: 200,
           headers: { 'content-type': 'application/json' },
-        }
+        },
       )
     })
     vi.stubGlobal('fetch', fetchMock)
@@ -308,9 +350,10 @@ describe('useAppPromptGardenImport', () => {
     const { pinia } = createTestPinia()
 
     // Avoid console.warn from useToast (tests fail on console.warn).
-    const createReactive = (): MessageReactive => ({
-      destroy: () => {},
-    } as unknown as MessageReactive)
+    const createReactive = (): MessageReactive =>
+      ({
+        destroy: () => {},
+      }) as unknown as MessageReactive
     setGlobalMessageApi({
       success: vi.fn(() => createReactive()),
       error: vi.fn(() => createReactive()),
@@ -409,9 +452,7 @@ describe('useAppPromptGardenImport', () => {
       ],
     }
 
-    const fetchMock = vi.fn<
-      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
-    >(async () => {
+    const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () => {
       return new Response(JSON.stringify(v1Payload), {
         status: 200,
         headers: { 'content-type': 'application/json' },
@@ -506,9 +547,10 @@ describe('useAppPromptGardenImport', () => {
     const { pinia } = createTestPinia()
 
     // Avoid console.warn from useToast (tests fail on console.warn).
-    const createReactive = (): MessageReactive => ({
-      destroy: () => {},
-    } as unknown as MessageReactive)
+    const createReactive = (): MessageReactive =>
+      ({
+        destroy: () => {},
+      }) as unknown as MessageReactive
     setGlobalMessageApi({
       success: vi.fn(() => createReactive()),
       error: vi.fn(() => createReactive()),
@@ -583,15 +625,10 @@ describe('useAppPromptGardenImport', () => {
         format: 'text',
         text: 'Hello {{name}}',
       },
-      variables: [
-        { name: 'name', defaultValue: 'Alice' },
-        { name: 'tone' },
-      ],
+      variables: [{ name: 'name', defaultValue: 'Alice' }, { name: 'tone' }],
     }
 
-    const fetchMock = vi.fn<
-      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
-    >(async () => {
+    const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () => {
       return new Response(JSON.stringify(v1Payload), {
         status: 200,
         headers: { 'content-type': 'application/json' },
@@ -668,9 +705,10 @@ describe('useAppPromptGardenImport', () => {
       } as unknown as never,
     })
 
-    const createReactive = (): MessageReactive => ({
-      destroy: () => {},
-    } as unknown as MessageReactive)
+    const createReactive = (): MessageReactive =>
+      ({
+        destroy: () => {},
+      }) as unknown as MessageReactive
     setGlobalMessageApi({
       success: vi.fn(() => createReactive()),
       error: vi.fn(() => createReactive()),
@@ -731,9 +769,7 @@ describe('useAppPromptGardenImport', () => {
       replace,
     }
 
-    const fetchMock = vi.fn<
-      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
-    >(async () => {
+    const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () => {
       return new Response(
         JSON.stringify({
           schema: 'prompt-garden.prompt.v1',
@@ -802,9 +838,10 @@ describe('useAppPromptGardenImport', () => {
       } as unknown as never,
     })
 
-    const createReactive = (): MessageReactive => ({
-      destroy: () => {},
-    } as unknown as MessageReactive)
+    const createReactive = (): MessageReactive =>
+      ({
+        destroy: () => {},
+      }) as unknown as MessageReactive
     setGlobalMessageApi({
       success: vi.fn(() => createReactive()),
       error: vi.fn(() => createReactive()),
@@ -820,9 +857,7 @@ describe('useAppPromptGardenImport', () => {
     const imageImage2ImageSession = useImageImage2ImageSession(pinia)
     const imageMultiImageSession = useImageMultiImageSession(pinia)
 
-    imageMultiImageSession.replaceInputImages([
-      { b64: 'OLD', mimeType: 'image/png' },
-    ])
+    imageMultiImageSession.replaceInputImages([{ b64: 'OLD', mimeType: 'image/png' }])
 
     const optimizerCurrentVersions = ref<PromptRecordChain['versions']>([makeDummyRecord()])
     const hasRestoredInitialState = ref(false)
@@ -877,30 +912,30 @@ describe('useAppPromptGardenImport', () => {
       },
     }
 
-    const fetchMock = vi.fn<
-      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
-    >(async (input) => {
-      const url = String(input)
-      if (url === 'http://garden.local/api/public/prompt-source/NB-MULTI-EXAMPLE-001') {
-        return new Response(JSON.stringify(v1Payload), {
-          status: 200,
-          headers: { 'content-type': 'application/json' },
-        })
-      }
-      if (url === firstImageUrl) {
-        return new Response(new Uint8Array([0, 1, 2, 3]), {
-          status: 200,
-          headers: { 'content-type': 'image/png' },
-        })
-      }
-      if (url === secondImageUrl) {
-        return new Response(new Uint8Array([4, 5, 6, 7]), {
-          status: 200,
-          headers: { 'content-type': 'image/jpeg' },
-        })
-      }
-      throw new Error(`Unexpected fetch URL: ${url}`)
-    })
+    const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(
+      async (input) => {
+        const url = String(input)
+        if (url === 'http://garden.local/api/public/prompt-source/NB-MULTI-EXAMPLE-001') {
+          return new Response(JSON.stringify(v1Payload), {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+          })
+        }
+        if (url === firstImageUrl) {
+          return new Response(new Uint8Array([0, 1, 2, 3]), {
+            status: 200,
+            headers: { 'content-type': 'image/png' },
+          })
+        }
+        if (url === secondImageUrl) {
+          return new Response(new Uint8Array([4, 5, 6, 7]), {
+            status: 200,
+            headers: { 'content-type': 'image/jpeg' },
+          })
+        }
+        throw new Error(`Unexpected fetch URL: ${url}`)
+      },
+    )
     vi.stubGlobal('fetch', fetchMock)
 
     const scope = effectScope()
@@ -947,9 +982,10 @@ describe('useAppPromptGardenImport', () => {
     const { pinia } = createTestPinia()
 
     // Avoid console.warn from useToast (tests fail on console.warn).
-    const createReactive = (): MessageReactive => ({
-      destroy: () => {},
-    } as unknown as MessageReactive)
+    const createReactive = (): MessageReactive =>
+      ({
+        destroy: () => {},
+      }) as unknown as MessageReactive
     setGlobalMessageApi({
       success: vi.fn(() => createReactive()),
       error: vi.fn(() => createReactive()),
@@ -1021,9 +1057,7 @@ describe('useAppPromptGardenImport', () => {
       },
     }
 
-    const fetchMock = vi.fn<
-      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
-    >(async () => {
+    const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () => {
       return new Response(JSON.stringify(v1Payload), {
         status: 200,
         headers: { 'content-type': 'application/json' },
@@ -1069,9 +1103,10 @@ describe('useAppPromptGardenImport', () => {
     const { pinia } = createTestPinia()
 
     // Avoid console.warn from useToast (tests fail on console.warn).
-    const createReactive = (): MessageReactive => ({
-      destroy: () => {},
-    } as unknown as MessageReactive)
+    const createReactive = (): MessageReactive =>
+      ({
+        destroy: () => {},
+      }) as unknown as MessageReactive
     setGlobalMessageApi({
       success: vi.fn(() => createReactive()),
       error: vi.fn(() => createReactive()),
@@ -1135,9 +1170,7 @@ describe('useAppPromptGardenImport', () => {
       },
     }
 
-    const fetchMock = vi.fn<
-      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
-    >(async () => {
+    const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () => {
       return new Response(JSON.stringify(v1Payload), {
         status: 200,
         headers: { 'content-type': 'application/json' },
@@ -1191,9 +1224,10 @@ describe('useAppPromptGardenImport', () => {
     })
 
     // Avoid console.warn from useToast (tests fail on console.warn).
-    const createReactive = (): MessageReactive => ({
-      destroy: () => {},
-    } as unknown as MessageReactive)
+    const createReactive = (): MessageReactive =>
+      ({
+        destroy: () => {},
+      }) as unknown as MessageReactive
     setGlobalMessageApi({
       success: vi.fn(() => createReactive()),
       error: vi.fn(() => createReactive()),
@@ -1258,9 +1292,7 @@ describe('useAppPromptGardenImport', () => {
       replace,
     }
 
-    const fetchMock = vi.fn<
-      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
-    >(async () => {
+    const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () => {
       return new Response(
         JSON.stringify({
           schema: 'prompt-garden.prompt.v1',
@@ -1272,7 +1304,7 @@ describe('useAppPromptGardenImport', () => {
         {
           status: 200,
           headers: { 'content-type': 'application/json' },
-        }
+        },
       )
     })
     vi.stubGlobal('fetch', fetchMock)
@@ -1338,9 +1370,10 @@ describe('useAppPromptGardenImport', () => {
     })
 
     // Avoid console.warn from useToast (tests fail on console.warn).
-    const createReactive = (): MessageReactive => ({
-      destroy: () => {},
-    } as unknown as MessageReactive)
+    const createReactive = (): MessageReactive =>
+      ({
+        destroy: () => {},
+      }) as unknown as MessageReactive
     setGlobalMessageApi({
       success: vi.fn(() => createReactive()),
       error: vi.fn(() => createReactive()),
@@ -1426,24 +1459,24 @@ describe('useAppPromptGardenImport', () => {
       },
     }
 
-    const fetchMock = vi.fn<
-      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
-    >(async (input) => {
-      const url = String(input)
-      if (url === 'http://garden.local/api/public/prompt-source/NB-I2I-001') {
-        return new Response(JSON.stringify(v1Payload), {
-          status: 200,
-          headers: { 'content-type': 'application/json' },
-        })
-      }
-      if (url === inputAssetUrl) {
-        return new Response(new Uint8Array([0, 1, 2, 3]), {
-          status: 200,
-          headers: { 'content-type': 'image/png' },
-        })
-      }
-      throw new Error(`Unexpected fetch URL: ${url}`)
-    })
+    const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(
+      async (input) => {
+        const url = String(input)
+        if (url === 'http://garden.local/api/public/prompt-source/NB-I2I-001') {
+          return new Response(JSON.stringify(v1Payload), {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+          })
+        }
+        if (url === inputAssetUrl) {
+          return new Response(new Uint8Array([0, 1, 2, 3]), {
+            status: 200,
+            headers: { 'content-type': 'image/png' },
+          })
+        }
+        throw new Error(`Unexpected fetch URL: ${url}`)
+      },
+    )
     vi.stubGlobal('fetch', fetchMock)
 
     const scope = effectScope()
@@ -1493,9 +1526,10 @@ describe('useAppPromptGardenImport', () => {
     const { pinia } = createTestPinia()
 
     // Avoid console.warn from useToast (tests fail on console.warn).
-    const createReactive = (): MessageReactive => ({
-      destroy: () => {},
-    } as unknown as MessageReactive)
+    const createReactive = (): MessageReactive =>
+      ({
+        destroy: () => {},
+      }) as unknown as MessageReactive
     setGlobalMessageApi({
       success: vi.fn(() => createReactive()),
       error: vi.fn(() => createReactive()),
@@ -1557,9 +1591,7 @@ describe('useAppPromptGardenImport', () => {
       variables: [],
     }
 
-    const fetchMock = vi.fn<
-      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
-    >(async () => {
+    const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () => {
       return new Response(JSON.stringify(v1Payload), {
         status: 200,
         headers: { 'content-type': 'application/json' },
@@ -1606,9 +1638,10 @@ describe('useAppPromptGardenImport', () => {
   it('auto-saves imported prompt into favorites when saveToFavorites=1', async () => {
     const { pinia } = createTestPinia()
 
-    const createReactive = (): MessageReactive => ({
-      destroy: () => {},
-    } as unknown as MessageReactive)
+    const createReactive = (): MessageReactive =>
+      ({
+        destroy: () => {},
+      }) as unknown as MessageReactive
     setGlobalMessageApi({
       success: vi.fn(() => createReactive()),
       error: vi.fn(() => createReactive()),
@@ -1660,9 +1693,9 @@ describe('useAppPromptGardenImport', () => {
       getFavorites: vi.fn(async (): Promise<FavoritePrompt[]> => []),
       getCategories: vi.fn(async () => []),
       addCategory: vi.fn(async ({ name }: { name: string }) => `cat-${name}`),
-      addFavorite: vi.fn(async (
-        _favorite: Omit<FavoritePrompt, 'id' | 'createdAt' | 'updatedAt' | 'useCount'>
-      ) => 'fav-new'),
+      addFavorite: vi.fn(
+        async (_favorite: Omit<FavoritePrompt, 'id' | 'createdAt' | 'updatedAt' | 'useCount'>) => 'fav-new',
+      ),
       updateFavorite: vi.fn(async (_id: string, _updates: Partial<FavoritePrompt>) => {}),
     }
 
@@ -1716,9 +1749,7 @@ describe('useAppPromptGardenImport', () => {
       },
     }
 
-    const fetchMock = vi.fn<
-      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
-    >(async () => {
+    const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () => {
       return new Response(JSON.stringify(v1Payload), {
         status: 200,
         headers: { 'content-type': 'application/json' },
@@ -1762,14 +1793,20 @@ describe('useAppPromptGardenImport', () => {
       expect(savedArg.category).toBe('cat-海报')
       expect(savedArg.tags).toEqual(['travel', 'city'])
       expect(favoriteManager.addCategory).toHaveBeenCalledTimes(2)
-      expect(favoriteManager.addCategory).toHaveBeenNthCalledWith(1, expect.objectContaining({
-        name: '图像创作',
-        parentId: undefined,
-      }))
-      expect(favoriteManager.addCategory).toHaveBeenNthCalledWith(2, expect.objectContaining({
-        name: '海报',
-        parentId: 'cat-图像创作',
-      }))
+      expect(favoriteManager.addCategory).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({
+          name: '图像创作',
+          parentId: undefined,
+        }),
+      )
+      expect(favoriteManager.addCategory).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({
+          name: '海报',
+          parentId: 'cat-图像创作',
+        }),
+      )
 
       const metadata = savedArg.metadata as Record<string, unknown>
       const snapshot = metadata.gardenSnapshot as Record<string, unknown>
@@ -1810,9 +1847,10 @@ describe('useAppPromptGardenImport', () => {
     const { pinia } = createTestPinia()
 
     const loadingDestroy = vi.fn()
-    const createReactive = (destroy = vi.fn()): MessageReactive => ({
-      destroy,
-    } as unknown as MessageReactive)
+    const createReactive = (destroy = vi.fn()): MessageReactive =>
+      ({
+        destroy,
+      }) as unknown as MessageReactive
     const messageApi = {
       success: vi.fn(() => createReactive()),
       error: vi.fn(() => createReactive()),
@@ -1881,17 +1919,15 @@ describe('useAppPromptGardenImport', () => {
         },
       ]),
       addCategory: vi.fn(async ({ name }: { name: string }) => `cat-${name}`),
-      addFavorite: vi.fn(async (
-        _favorite: Omit<FavoritePrompt, 'id' | 'createdAt' | 'updatedAt' | 'useCount'>
-      ) => 'fav-new'),
+      addFavorite: vi.fn(
+        async (_favorite: Omit<FavoritePrompt, 'id' | 'createdAt' | 'updatedAt' | 'useCount'>) => 'fav-new',
+      ),
       updateFavorite: vi.fn(async (_id: string, _updates: Partial<FavoritePrompt>) => {}),
     }
 
     const openSaveFavoriteDialog = vi.fn()
 
-    const fetchMock = vi.fn<
-      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
-    >(async () => {
+    const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () => {
       return new Response(
         JSON.stringify({
           id: 'prompt-confirm-1',
@@ -1912,7 +1948,7 @@ describe('useAppPromptGardenImport', () => {
         {
           status: 200,
           headers: { 'content-type': 'application/json' },
-        }
+        },
       )
     })
     vi.stubGlobal('fetch', fetchMock)
@@ -1948,7 +1984,7 @@ describe('useAppPromptGardenImport', () => {
         expect.objectContaining({
           duration: 0,
           closable: false,
-        })
+        }),
       )
       expect(loadingDestroy).toHaveBeenCalledTimes(1)
       expect(basicSystemSession.prompt).toBe('KEEP WORKSPACE')
@@ -1987,9 +2023,10 @@ describe('useAppPromptGardenImport', () => {
   it('auto-saves to favorites with URL media fallback when snapshot image persistence fails', async () => {
     const { pinia } = createTestPinia()
 
-    const createReactive = (): MessageReactive => ({
-      destroy: () => {},
-    } as unknown as MessageReactive)
+    const createReactive = (): MessageReactive =>
+      ({
+        destroy: () => {},
+      }) as unknown as MessageReactive
     setGlobalMessageApi({
       success: vi.fn(() => createReactive()),
       error: vi.fn(() => createReactive()),
@@ -2042,9 +2079,9 @@ describe('useAppPromptGardenImport', () => {
       getFavorites: vi.fn(async (): Promise<FavoritePrompt[]> => []),
       getCategories: vi.fn(async () => []),
       addCategory: vi.fn(async ({ name }: { name: string }) => `cat-${name}`),
-      addFavorite: vi.fn(async (
-        _favorite: Omit<FavoritePrompt, 'id' | 'createdAt' | 'updatedAt' | 'useCount'>
-      ) => 'fav-new'),
+      addFavorite: vi.fn(
+        async (_favorite: Omit<FavoritePrompt, 'id' | 'createdAt' | 'updatedAt' | 'useCount'>) => 'fav-new',
+      ),
       updateFavorite: vi.fn(async (_id: string, _updates: Partial<FavoritePrompt>) => {}),
     }
 
@@ -2055,9 +2092,7 @@ describe('useAppPromptGardenImport', () => {
       }),
     } as any
 
-    const fetchMock = vi.fn<
-      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
-    >(async () => {
+    const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () => {
       return new Response(
         JSON.stringify({
           id: 'prompt-asset-fail-1',
@@ -2082,7 +2117,7 @@ describe('useAppPromptGardenImport', () => {
         {
           status: 200,
           headers: { 'content-type': 'application/json' },
-        }
+        },
       )
     })
     vi.stubGlobal('fetch', fetchMock)
@@ -2131,9 +2166,10 @@ describe('useAppPromptGardenImport', () => {
   it('opens save-favorite dialog with URL media fallback when snapshot image persistence fails', async () => {
     const { pinia } = createTestPinia()
 
-    const createReactive = (): MessageReactive => ({
-      destroy: () => {},
-    } as unknown as MessageReactive)
+    const createReactive = (): MessageReactive =>
+      ({
+        destroy: () => {},
+      }) as unknown as MessageReactive
     setGlobalMessageApi({
       success: vi.fn(() => createReactive()),
       error: vi.fn(() => createReactive()),
@@ -2189,9 +2225,7 @@ describe('useAppPromptGardenImport', () => {
       }),
     } as any
 
-    const fetchMock = vi.fn<
-      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
-    >(async () => {
+    const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () => {
       return new Response(
         JSON.stringify({
           id: 'prompt-confirm-fail-1',
@@ -2219,7 +2253,7 @@ describe('useAppPromptGardenImport', () => {
         {
           status: 200,
           headers: { 'content-type': 'application/json' },
-        }
+        },
       )
     })
     vi.stubGlobal('fetch', fetchMock)
@@ -2270,9 +2304,10 @@ describe('useAppPromptGardenImport', () => {
   it('does not auto-save when saveToFavorites flag is absent', async () => {
     const { pinia } = createTestPinia()
 
-    const createReactive = (): MessageReactive => ({
-      destroy: () => {},
-    } as unknown as MessageReactive)
+    const createReactive = (): MessageReactive =>
+      ({
+        destroy: () => {},
+      }) as unknown as MessageReactive
     setGlobalMessageApi({
       success: vi.fn(() => createReactive()),
       error: vi.fn(() => createReactive()),
@@ -2323,15 +2358,13 @@ describe('useAppPromptGardenImport', () => {
       getFavorites: vi.fn(async (): Promise<FavoritePrompt[]> => []),
       getCategories: vi.fn(async () => []),
       addCategory: vi.fn(async ({ name }: { name: string }) => `cat-${name}`),
-      addFavorite: vi.fn(async (
-        _favorite: Omit<FavoritePrompt, 'id' | 'createdAt' | 'updatedAt' | 'useCount'>
-      ) => 'fav-new'),
+      addFavorite: vi.fn(
+        async (_favorite: Omit<FavoritePrompt, 'id' | 'createdAt' | 'updatedAt' | 'useCount'>) => 'fav-new',
+      ),
       updateFavorite: vi.fn(async (_id: string, _updates: Partial<FavoritePrompt>) => {}),
     }
 
-    const fetchMock = vi.fn<
-      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
-    >(async () => {
+    const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () => {
       return new Response(
         JSON.stringify({
           schema: 'prompt-garden.prompt.v1',
@@ -2343,7 +2376,7 @@ describe('useAppPromptGardenImport', () => {
         {
           status: 200,
           headers: { 'content-type': 'application/json' },
-        }
+        },
       )
     })
     vi.stubGlobal('fetch', fetchMock)
@@ -2383,9 +2416,10 @@ describe('useAppPromptGardenImport', () => {
   it('upserts existing favorite by gardenSnapshot importCode + gardenBaseUrl', async () => {
     const { pinia } = createTestPinia()
 
-    const createReactive = (): MessageReactive => ({
-      destroy: () => {},
-    } as unknown as MessageReactive)
+    const createReactive = (): MessageReactive =>
+      ({
+        destroy: () => {},
+      }) as unknown as MessageReactive
     setGlobalMessageApi({
       success: vi.fn(() => createReactive()),
       error: vi.fn(() => createReactive()),
@@ -2452,20 +2486,16 @@ describe('useAppPromptGardenImport', () => {
     }
 
     const favoriteManager = {
-      getFavorites: vi.fn(async (): Promise<FavoritePrompt[]> => [
-        existingFavorite,
-      ]),
+      getFavorites: vi.fn(async (): Promise<FavoritePrompt[]> => [existingFavorite]),
       getCategories: vi.fn(async () => []),
       addCategory: vi.fn(async ({ name }: { name: string }) => `cat-${name}`),
-      addFavorite: vi.fn(async (
-        _favorite: Omit<FavoritePrompt, 'id' | 'createdAt' | 'updatedAt' | 'useCount'>
-      ) => 'fav-new'),
+      addFavorite: vi.fn(
+        async (_favorite: Omit<FavoritePrompt, 'id' | 'createdAt' | 'updatedAt' | 'useCount'>) => 'fav-new',
+      ),
       updateFavorite: vi.fn(async (_id: string, _updates: Partial<FavoritePrompt>) => {}),
     }
 
-    const fetchMock = vi.fn<
-      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
-    >(async () => {
+    const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () => {
       return new Response(
         JSON.stringify({
           schema: 'prompt-garden.prompt.v1',
@@ -2494,7 +2524,7 @@ describe('useAppPromptGardenImport', () => {
         {
           status: 200,
           headers: { 'content-type': 'application/json' },
-        }
+        },
       )
     })
     vi.stubGlobal('fetch', fetchMock)
@@ -2538,7 +2568,7 @@ describe('useAppPromptGardenImport', () => {
               gardenBaseUrl: 'http://garden.local',
             }),
           }),
-        })
+        }),
       )
     } finally {
       scope.stop()
@@ -2548,9 +2578,10 @@ describe('useAppPromptGardenImport', () => {
   it('shows a warning when Prompt Garden auto-save to favorites fails', async () => {
     const { pinia } = createTestPinia()
 
-    const createReactive = (): MessageReactive => ({
-      destroy: () => {},
-    } as unknown as MessageReactive)
+    const createReactive = (): MessageReactive =>
+      ({
+        destroy: () => {},
+      }) as unknown as MessageReactive
     const successMock = vi.fn(() => createReactive())
     const errorMock = vi.fn(() => createReactive())
     const warningMock = vi.fn(() => createReactive())
@@ -2611,9 +2642,7 @@ describe('useAppPromptGardenImport', () => {
       updateFavorite: vi.fn(async (_id: string, _updates: Partial<FavoritePrompt>) => {}),
     }
 
-    const fetchMock = vi.fn<
-      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
-    >(async () => {
+    const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () => {
       return new Response(
         JSON.stringify({
           schema: 'prompt-garden.prompt.v1',

@@ -63,15 +63,15 @@ import { attachEditorCheckpoint } from '../stores/session/editorCheckpoints'
 import { computed, ref, inject, watch, type Ref } from 'vue'
 
 import { EditorHistory } from '../utils/editor-history'
-import OutputDisplayCore from './OutputDisplayCore.vue';
-import OutputDisplayFullscreen from './OutputDisplayFullscreen.vue';
-import type { LLMTokenUsage, PatchOperation } from '@prompt-optimizer/core';
-import type { AppServices } from '../types/services';
+import OutputDisplayCore from './OutputDisplayCore.vue'
+import OutputDisplayFullscreen from './OutputDisplayFullscreen.vue'
+import type { LLMTokenUsage, PatchOperation } from '@prompt-optimizer/core'
+import type { AppServices } from '../types/services'
 import type { OutputRecord } from '../utils/output-document'
 
 defineOptions({
   inheritAttrs: false,
-});
+})
 
 type ActionName = 'fullscreen' | 'diff' | 'copy' | 'edit' | 'reasoning' | 'favorite'
 
@@ -105,16 +105,16 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-    showToolbar: true,
-    enableStop: true,
-    enableCopy: true,
-    enableFullscreen: true,
-    enableEdit: true,
-    enableDiff: true,
-    enableFavorite: true,
-    tokenUsage: null,
-    testId: undefined,
-});
+  showToolbar: true,
+  enableStop: true,
+  enableCopy: true,
+  enableFullscreen: true,
+  enableEdit: true,
+  enableDiff: true,
+  enableFavorite: true,
+  tokenUsage: null,
+  testId: undefined,
+})
 
 // Emits
 const emit = defineEmits<{
@@ -131,76 +131,90 @@ const emit = defineEmits<{
 }>()
 
 const editHistory = new EditorHistory(props.content)
-attachEditorCheckpoint(editHistory, () => props.mode==='editable' && !props.streaming && !props.loading && props.testId
-  ? props.testId+':'+(props.editScope??'current') : undefined)
-watch(() => [props.editScope, props.streaming, props.loading, props.mode] as const, () => {
-  editHistory.reset(props.content || '')
-})
-watch(() => props.content, value => editHistory.sync(value || ''))
+attachEditorCheckpoint(editHistory, () =>
+  props.mode === 'editable' && !props.streaming && !props.loading && props.testId
+    ? props.testId + ':' + (props.editScope ?? 'current')
+    : undefined,
+)
+watch(
+  () => [props.editScope, props.streaming, props.loading, props.mode] as const,
+  () => {
+    editHistory.reset(props.content || '')
+  },
+)
+watch(
+  () => props.content,
+  (value) => editHistory.sync(value || ''),
+)
 const recordTextReplacement = (before: string, after: string, operations?: readonly PatchOperation[]) => {
   editHistory.record(before, after, { isolated: true, patchOperations: operations })
 }
 const isPatchApplied = (operation: PatchOperation) => editHistory.isPatchApplied(operation)
-const isShowingFullscreen = ref(false);
+const isShowingFullscreen = ref(false)
 const fullscreenViewMode = ref<'render' | 'source' | 'diff'>('render')
 
 const testId = computed(() => props.testId || undefined)
 
 // 注入服务并获取 CompareService
-const services = inject<Ref<AppServices | null>>('services');
+const services = inject<Ref<AppServices | null>>('services')
 if (!services) {
-  throw new Error('[OutputDisplay] Services were not injected correctly. Make sure App provides the services instance.');
+  throw new Error(
+    '[OutputDisplay] Services were not injected correctly. Make sure App provides the services instance.',
+  )
 }
 
 const compareService = computed(() => {
-  const servicesValue = services.value;
+  const servicesValue = services.value
   if (!servicesValue) {
-    throw new Error('[OutputDisplay] Services are not initialized. Make sure the application has started correctly.');
+    throw new Error(
+      '[OutputDisplay] Services are not initialized. Make sure the application has started correctly.',
+    )
   }
 
-  const service = servicesValue.compareService;
+  const service = servicesValue.compareService
   if (!service) {
-    throw new Error('[OutputDisplay] CompareService is not initialized. Make sure the service is configured correctly.');
+    throw new Error(
+      '[OutputDisplay] CompareService is not initialized. Make sure the service is configured correctly.',
+    )
   }
 
-  return service;
-});
+  return service
+})
 
 const enabledActions = computed(() => {
-    const actions: ActionName[] = ['reasoning'];
-    if (props.enableFullscreen) actions.push('fullscreen');
-    if (props.enableDiff) actions.push('diff');
-    if (props.enableCopy) actions.push('copy');
-    if (props.enableEdit) actions.push('edit');
-    if (props.enableFavorite) actions.push('favorite');
-    return actions;
+  const actions: ActionName[] = ['reasoning']
+  if (props.enableFullscreen) actions.push('fullscreen')
+  if (props.enableDiff) actions.push('diff')
+  if (props.enableCopy) actions.push('copy')
+  if (props.enableEdit) actions.push('edit')
+  if (props.enableFavorite) actions.push('favorite')
+  return actions
 })
 
 const handleCopy = (content: string, type: 'content' | 'reasoning' | 'all') => {
-  emit('copy', content, type);
+  emit('copy', content, type)
 }
 
 const handleFullscreen = () => {
   fullscreenViewMode.value = coreDisplayRef.value?.getViewMode() ?? 'render'
-  isShowingFullscreen.value = true;
-  emit('fullscreen');
+  isShowingFullscreen.value = true
+  emit('fullscreen')
 }
 
-const coreDisplayRef = ref<InstanceType<typeof OutputDisplayCore> | null>(null);
+const coreDisplayRef = ref<InstanceType<typeof OutputDisplayCore> | null>(null)
 
 const forceRefreshContent = () => {
-  editHistory.reset(props.content || '');
+  editHistory.reset(props.content || '')
   if (coreDisplayRef.value) {
-    coreDisplayRef.value.forceRefreshContent();
+    coreDisplayRef.value.forceRefreshContent()
   }
 }
 
 const forceExitEditing = () => {
   if (coreDisplayRef.value) {
-    coreDisplayRef.value.forceExitEditing();
+    coreDisplayRef.value.forceExitEditing()
   }
 }
 
-defineExpose({ forceRefreshContent, forceExitEditing, recordTextReplacement, isPatchApplied });
-
+defineExpose({ forceRefreshContent, forceExitEditing, recordTextReplacement, isPatchApplied })
 </script>

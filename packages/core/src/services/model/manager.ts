@@ -1,49 +1,55 @@
-import { IModelManager, ModelConfig, TextModel, TextModelConfig, TextProvider } from './types';
-import { IStorageProvider } from '../storage/types';
-import { decodeTextModelSelection, resolveTextModelSelection } from './selection';
-import { StorageAdapter } from '../storage/adapter';
-import { reconcileConnectionDefaults } from './connection-defaults';
-import { getAllModels, getBuiltinModelIds, getDefaultTextModels } from './defaults';
-import { ModelConfigError } from '../llm/errors';
-import { ChatGPTSubscriptionAdapter, CHATGPT_SUBSCRIPTION_PROVIDER, subscriptionConnectionId, subscriptionModelMetadata, type SubscriptionModel } from '../llm/adapters/chatgpt-subscription-adapter';
-import { compatibleParameterOverrides } from './parameter-utils';
-import { validateTextModelConfig as validateTextModelDraftConfig } from './validation';
-import { ElectronConfigManager, isElectronRenderer } from './electron-config';
-import { CORE_SERVICE_KEYS } from '../../constants/storage-keys';
-import { ImportExportError } from '../../interfaces/import-export';
-import { IMPORT_EXPORT_ERROR_CODES } from '../../constants/error-codes';
+import { IModelManager, ModelConfig, TextModel, TextModelConfig, TextProvider } from './types'
+import { IStorageProvider } from '../storage/types'
+import { decodeTextModelSelection, resolveTextModelSelection } from './selection'
+import { StorageAdapter } from '../storage/adapter'
+import { reconcileConnectionDefaults } from './connection-defaults'
+import { getAllModels, getBuiltinModelIds, getDefaultTextModels } from './defaults'
+import { ModelConfigError } from '../llm/errors'
+import {
+  ChatGPTSubscriptionAdapter,
+  CHATGPT_SUBSCRIPTION_PROVIDER,
+  subscriptionConnectionId,
+  subscriptionModelMetadata,
+  type SubscriptionModel,
+} from '../llm/adapters/chatgpt-subscription-adapter'
+import { compatibleParameterOverrides } from './parameter-utils'
+import { validateTextModelConfig as validateTextModelDraftConfig } from './validation'
+import { ElectronConfigManager, isElectronRenderer } from './electron-config'
+import { CORE_SERVICE_KEYS } from '../../constants/storage-keys'
+import { ImportExportError } from '../../interfaces/import-export'
+import { IMPORT_EXPORT_ERROR_CODES } from '../../constants/error-codes'
 import {
   convertLegacyToTextModelConfig,
   convertLegacyToTextModelConfigWithRegistry,
   isLegacyConfig,
-  isTextModelConfig
-} from './converter';
-import type { ITextAdapterRegistry } from '../llm/types';
+  isTextModelConfig,
+} from './converter'
+import type { ITextAdapterRegistry } from '../llm/types'
 import {
   getTextModelConfigIdentity,
   hasExplicitTextModelIdentity,
   hasTextModelMetadataIdentityMismatch,
-  resolveTextModelMetadata
-} from './metadata-resolver';
+  resolveTextModelMetadata,
+} from './metadata-resolver'
 
 /**
  * 模型管理器实现
  */
 export class ModelManager implements IModelManager {
-  private readonly storageKey = CORE_SERVICE_KEYS.MODELS;
-  private readonly storage: IStorageProvider;
-  private initPromise: Promise<void>;
-  private registry?: ITextAdapterRegistry;
-  private activeSubscriptionId?: string;
+  private readonly storageKey = CORE_SERVICE_KEYS.MODELS
+  private readonly storage: IStorageProvider
+  private initPromise: Promise<void>
+  private registry?: ITextAdapterRegistry
+  private activeSubscriptionId?: string
 
   constructor(storageProvider: IStorageProvider, registry?: ITextAdapterRegistry) {
     // 使用适配器确保所有存储提供者都支持高级方法
-    this.storage = new StorageAdapter(storageProvider);
-    this.registry = registry;
-    this.initPromise = this.init().catch(err => {
-      console.error('Model manager initialization failed:', err);
-      throw err;
-    });
+    this.storage = new StorageAdapter(storageProvider)
+    this.registry = registry
+    this.initPromise = this.init().catch((err) => {
+      console.error('Model manager initialization failed:', err)
+      throw err
+    })
   }
 
   /**
@@ -54,111 +60,98 @@ export class ModelManager implements IModelManager {
     if (!this.registry) {
       try {
         // 动态导入避免循环依赖
-        const { TextAdapterRegistry } = await import('../llm/adapters/registry');
-        this.registry = new TextAdapterRegistry();
-        console.log('[ModelManager] Lazy-loaded TextAdapterRegistry');
+        const { TextAdapterRegistry } = await import('../llm/adapters/registry')
+        this.registry = new TextAdapterRegistry()
+        console.log('[ModelManager] Lazy-loaded TextAdapterRegistry')
       } catch (error) {
-        console.error('[ModelManager] Failed to load TextAdapterRegistry:', error);
-        throw new ModelConfigError('Failed to load model adapter registry');
+        console.error('[ModelManager] Failed to load TextAdapterRegistry:', error)
+        throw new ModelConfigError('Failed to load model adapter registry')
       }
     }
-    return this.registry;
+    return this.registry
   }
 
   /**
    * 确保初始化完成
    */
   public async ensureInitialized(): Promise<void> {
-    await this.initPromise;
+    await this.initPromise
   }
 
   /**
    * 检查管理器是否已初始化
    */
   public async isInitialized(): Promise<boolean> {
-    const storedData = await this.storage.getItem(this.storageKey);
-    return !!storedData;
+    const storedData = await this.storage.getItem(this.storageKey)
+    return !!storedData
   }
 
   /**
    * 初始化模型管理器
    */
   private async init(): Promise<void> {
-    if (isElectronRenderer()) await ElectronConfigManager.getInstance().syncFromMainProcess();
-    const defaults = this.getDefaultModels();
-    await this.reconcileDefaults(defaults);
-    const storedModels = await this.getModelsFromStorage();
-    const updatedModels = { ...storedModels };
-    let hasUpdates = false;
+    if (isElectronRenderer()) await ElectronConfigManager.getInstance().syncFromMainProcess()
+    const defaults = this.getDefaultModels()
+    await this.reconcileDefaults(defaults)
+    const storedModels = await this.getModelsFromStorage()
+    const updatedModels = { ...storedModels }
+    let hasUpdates = false
 
     for (const [key, defaultConfig] of Object.entries(defaults)) {
-      if (!updatedModels[key]) continue;
+      if (!updatedModels[key]) continue
       // 检查现有模型是否为新格式
-      const existingModel = updatedModels[key];
+      const existingModel = updatedModels[key]
 
       if (isTextModelConfig(existingModel)) {
         // 已经是新格式，保留用户配置，仅在缺失关键字段时补齐默认值
-        const copiedExistingModel = { ...existingModel } as TextModelConfig;
-        let updatedModel = this.patchBuiltinModelUpgrade(
-          key,
-          copiedExistingModel,
-          defaultConfig
-        );
-        let patched = false;
+        const copiedExistingModel = { ...existingModel } as TextModelConfig
+        let updatedModel = this.patchBuiltinModelUpgrade(key, copiedExistingModel, defaultConfig)
+        let patched = false
 
         if (updatedModel !== copiedExistingModel) {
-          updatedModels[key] = updatedModel;
-          hasUpdates = true;
-          console.log(`[ModelManager] Migrated legacy builtin model: ${key}`);
+          updatedModels[key] = updatedModel
+          hasUpdates = true
+          console.log(`[ModelManager] Migrated legacy builtin model: ${key}`)
         }
 
         if (!updatedModel.providerMeta && defaultConfig.providerMeta) {
-          updatedModel.providerMeta = defaultConfig.providerMeta;
-          patched = true;
+          updatedModel.providerMeta = defaultConfig.providerMeta
+          patched = true
         }
 
         if (!updatedModel.modelMeta && defaultConfig.modelMeta) {
-          updatedModel.modelMeta = defaultConfig.modelMeta;
-          patched = true;
+          updatedModel.modelMeta = defaultConfig.modelMeta
+          patched = true
         }
 
         if (patched) {
-          updatedModels[key] = updatedModel;
-          hasUpdates = true;
-          console.log(`[ModelManager] Patched missing metadata for model: ${key}`);
+          updatedModels[key] = updatedModel
+          hasUpdates = true
+          console.log(`[ModelManager] Patched missing metadata for model: ${key}`)
         }
 
         if (this.isDeepseekConfig(updatedModel)) {
           try {
-            await this.getRegistry();
-            const patchedDeepseekModel = this.patchDeepseekConfig(updatedModel, defaultConfig);
+            await this.getRegistry()
+            const patchedDeepseekModel = this.patchDeepseekConfig(updatedModel, defaultConfig)
             if (patchedDeepseekModel !== updatedModel) {
-              updatedModel = patchedDeepseekModel;
-              updatedModels[key] = updatedModel;
-              hasUpdates = true;
-              console.log(`[ModelManager] Patched DeepSeek metadata for model: ${key}`);
+              updatedModel = patchedDeepseekModel
+              updatedModels[key] = updatedModel
+              hasUpdates = true
+              console.log(`[ModelManager] Patched DeepSeek metadata for model: ${key}`)
             }
           } catch (error) {
-            console.warn(`[ModelManager] Failed to patch DeepSeek metadata for ${key}:`, error);
+            console.warn(`[ModelManager] Failed to patch DeepSeek metadata for ${key}:`, error)
           }
         }
 
-        const backfillableFields = this.getBackfillableBuiltinConnectionFields(
-          key,
-          updatedModel,
-          defaultConfig
-        );
-        const shouldAutoEnable = this.shouldAutoEnableBuiltinModel(
-          key,
-          updatedModel,
-          defaultConfig,
-          backfillableFields
-        );
+        const backfillableFields = this.getBackfillableBuiltinConnectionFields(key, updatedModel, defaultConfig)
+        const shouldAutoEnable = this.shouldAutoEnableBuiltinModel(key, updatedModel, defaultConfig, backfillableFields)
 
         // 内置模型在环境变量新增后，需要把缺失的必填连接字段回填到已有存储配置中。
         if (backfillableFields.length > 0 || shouldAutoEnable) {
           const nextConnectionConfig = {
-            ...(updatedModel.connectionConfig || {})
+            ...(updatedModel.connectionConfig || {}),
           }
           for (const field of backfillableFields) {
             nextConnectionConfig[field] = defaultConfig.connectionConfig?.[field]
@@ -167,64 +160,71 @@ export class ModelManager implements IModelManager {
           updatedModel = {
             ...updatedModel,
             connectionConfig: nextConnectionConfig,
-            enabled: shouldAutoEnable ? true : updatedModel.enabled
-          };
-          updatedModels[key] = updatedModel;
-          hasUpdates = true;
+            enabled: shouldAutoEnable ? true : updatedModel.enabled,
+          }
+          updatedModels[key] = updatedModel
+          hasUpdates = true
           if (shouldAutoEnable) {
-            console.log(`[ModelManager] Auto-enabled builtin model with new connection fields: ${key}`);
+            console.log(`[ModelManager] Auto-enabled builtin model with new connection fields: ${key}`)
           } else {
-            console.log(`[ModelManager] Backfilled missing connection fields for builtin model: ${key}`);
+            console.log(`[ModelManager] Backfilled missing connection fields for builtin model: ${key}`)
           }
         }
       } else if (isLegacyConfig(existingModel)) {
         // 旧格式，尝试使用 Registry 转换为新格式
         try {
-          const registry = await this.getRegistry();
+          const registry = await this.getRegistry()
           const convertedModel = this.patchDeepseekConfig(
             await convertLegacyToTextModelConfigWithRegistry(key, existingModel, registry),
-            defaultConfig
-          );
-          updatedModels[key] = convertedModel;
-          hasUpdates = true;
-          console.log(`[ModelManager] Converted legacy model to new format (via Registry): ${key}`);
+            defaultConfig,
+          )
+          updatedModels[key] = convertedModel
+          hasUpdates = true
+          console.log(`[ModelManager] Converted legacy model to new format (via Registry): ${key}`)
         } catch (error) {
           // Fallback 到硬编码转换
-          console.warn(`[ModelManager] Registry conversion failed for ${key}, using fallback:`, error);
+          console.warn(`[ModelManager] Registry conversion failed for ${key}, using fallback:`, error)
           const convertedModel = this.patchDeepseekConfig(
             convertLegacyToTextModelConfig(key, existingModel),
-            defaultConfig
-          );
-          updatedModels[key] = convertedModel;
-          hasUpdates = true;
-          console.log(`[ModelManager] Converted legacy model to new format (via fallback): ${key}`);
+            defaultConfig,
+          )
+          updatedModels[key] = convertedModel
+          hasUpdates = true
+          console.log(`[ModelManager] Converted legacy model to new format (via fallback): ${key}`)
         }
       }
     }
     if (hasUpdates) {
-      await this.storage.updateData<Record<string, unknown>>(this.storageKey, current => {
-        const next = { ...current };
+      await this.storage.updateData<Record<string, unknown>>(this.storageKey, (current) => {
+        const next = { ...current }
         for (const [key, value] of Object.entries(updatedModels)) {
-          if (value !== storedModels[key] && JSON.stringify(next[key]) === JSON.stringify(storedModels[key])) next[key] = value;
+          if (value !== storedModels[key] && JSON.stringify(next[key]) === JSON.stringify(storedModels[key]))
+            next[key] = value
         }
-        return next;
-      });
+        return next
+      })
     }
   }
 
   private reconcileDefaults(defaults: Record<string, TextModelConfig>, references?: unknown) {
-    return reconcileConnectionDefaults(this.storage, this.storageKey, defaults, () => getDefaultTextModels(undefined, () => ''), references);
+    return reconcileConnectionDefaults(
+      this.storage,
+      this.storageKey,
+      defaults,
+      () => getDefaultTextModels(undefined, () => ''),
+      references,
+    )
   }
 
   async cleanupUnusedDefaults(references?: unknown): Promise<void> {
-    await this.ensureInitialized();
-    await this.reconcileDefaults(this.getDefaultModels(), references);
+    await this.ensureInitialized()
+    await this.reconcileDefaults(this.getDefaultModels(), references)
   }
 
   private patchBuiltinModelUpgrade(
     key: string,
     config: TextModelConfig,
-    defaultConfig: TextModelConfig
+    defaultConfig: TextModelConfig,
   ): TextModelConfig {
     const legacyDefaultIds: Record<string, readonly string[]> = {
       openai: ['gpt-5-mini'],
@@ -235,40 +235,40 @@ export class ModelManager implements IModelManager {
       grok: ['grok-4.3', 'grok-4.5', 'grok-4.6'],
       cloudflare: ['@cf/qwen/qwen3-30b-a3b-fp8'],
       minimax: ['MiniMax-M2.7', 'MiniMax-M3'],
-      'xiaomi-mimo-token-plan': ['mimo-v2.5-pro']
-    };
-    const currentModelId = config.modelId || config.modelMeta?.id;
+      'xiaomi-mimo-token-plan': ['mimo-v2.5-pro'],
+    }
+    const currentModelId = config.modelId || config.modelMeta?.id
     if (!currentModelId || !legacyDefaultIds[key]?.includes(currentModelId)) {
-      return config;
+      return config
     }
 
     const paramOverrides = {
       ...(defaultConfig.paramOverrides || {}),
-      ...(config.paramOverrides || {})
-    } as Record<string, unknown>;
+      ...(config.paramOverrides || {}),
+    } as Record<string, unknown>
 
     if (key === 'anthropic') {
-      delete paramOverrides.thinking_budget_tokens;
-      delete paramOverrides.temperature;
-      delete paramOverrides.top_p;
-      delete paramOverrides.top_k;
-      paramOverrides.effort = paramOverrides.effort || 'high';
+      delete paramOverrides.thinking_budget_tokens
+      delete paramOverrides.temperature
+      delete paramOverrides.top_p
+      delete paramOverrides.top_k
+      paramOverrides.effort = paramOverrides.effort || 'high'
     } else if (key === 'gemini') {
-      delete paramOverrides.temperature;
-      delete paramOverrides.topP;
-      delete paramOverrides.topK;
-      delete paramOverrides.candidateCount;
-      delete paramOverrides.thinkingBudget;
+      delete paramOverrides.temperature
+      delete paramOverrides.topP
+      delete paramOverrides.topK
+      delete paramOverrides.candidateCount
+      delete paramOverrides.thinkingBudget
     } else if (key === 'grok' && paramOverrides.reasoning_effort === 'none') {
-      paramOverrides.reasoning_effort = 'high';
+      paramOverrides.reasoning_effort = 'high'
     }
 
     return {
       ...config,
       modelId: defaultConfig.modelId,
       modelMeta: defaultConfig.modelMeta,
-      paramOverrides
-    };
+      paramOverrides,
+    }
   }
 
   /**
@@ -278,15 +278,15 @@ export class ModelManager implements IModelManager {
   private getDefaultModels(): Record<string, TextModelConfig> {
     // 在Electron环境下使用配置管理器生成配置
     if (isElectronRenderer()) {
-      const configManager = ElectronConfigManager.getInstance();
+      const configManager = ElectronConfigManager.getInstance()
       if (configManager.isInitialized()) {
         // ElectronConfigManager 已支持 getAllModels()
-        return configManager.generateDefaultModels();
+        return configManager.generateDefaultModels()
       }
     }
 
     // 调用函数重新计算（而非使用静态常量），确保环境变量变化能被感知
-    return getAllModels();
+    return getAllModels()
   }
 
   /**
@@ -302,7 +302,7 @@ export class ModelManager implements IModelManager {
     // 添加迁移日志
     console.warn(
       `[ModelManager] Migrating customParamOverrides to paramOverrides for model '${config.id}'. ` +
-      `The 'customParamOverrides' field is deprecated and will be removed in v3.0.`
+        `The 'customParamOverrides' field is deprecated and will be removed in v3.0.`,
     )
 
     // 合并 customParamOverrides 到 paramOverrides
@@ -310,8 +310,8 @@ export class ModelManager implements IModelManager {
       ...config,
       paramOverrides: {
         ...(config.paramOverrides || {}),
-        ...(config.customParamOverrides || {})
-      }
+        ...(config.customParamOverrides || {}),
+      },
       // 保留 customParamOverrides 字段以防版本回退，但新代码不再使用
     }
   }
@@ -325,38 +325,38 @@ export class ModelManager implements IModelManager {
   }
 
   private getProviderIdFromRaw(raw: Record<string, any>): string | undefined {
-    const providerId = this.toOptionalString(raw.providerId)
-      || this.toOptionalString(raw.providerMeta?.id)
-      || this.toOptionalString(raw.modelMeta?.providerId)
-      || this.toOptionalString(raw.provider)
+    const providerId =
+      this.toOptionalString(raw.providerId) ||
+      this.toOptionalString(raw.providerMeta?.id) ||
+      this.toOptionalString(raw.modelMeta?.providerId) ||
+      this.toOptionalString(raw.provider)
 
     return providerId === 'custom' ? 'openai-compatible' : providerId
   }
 
   private getModelIdFromRaw(raw: Record<string, any>): string | undefined {
-    return this.toOptionalString(raw.modelId)
-      || this.toOptionalString(raw.modelMeta?.id)
-      || this.toOptionalString(raw.defaultModel)
+    return (
+      this.toOptionalString(raw.modelId) ||
+      this.toOptionalString(raw.modelMeta?.id) ||
+      this.toOptionalString(raw.defaultModel)
+    )
   }
 
-  private createDisabledPlaceholderConfig(
-    key: string,
-    rawConfig: unknown,
-    error?: unknown
-  ): TextModelConfig {
+  private createDisabledPlaceholderConfig(key: string, rawConfig: unknown, error?: unknown): TextModelConfig {
     const raw = this.isRecord(rawConfig) ? rawConfig : {}
     const providerId = this.getProviderIdFromRaw(raw) || 'unknown'
-    const modelId = this.toOptionalString(raw.modelId)
-      || this.toOptionalString(raw.modelMeta?.id)
-      || this.toOptionalString(raw.defaultModel)
-      || 'unknown'
+    const modelId =
+      this.toOptionalString(raw.modelId) ||
+      this.toOptionalString(raw.modelMeta?.id) ||
+      this.toOptionalString(raw.defaultModel) ||
+      'unknown'
     const providerMeta = this.resolvePlaceholderProviderMeta(providerId, raw.providerMeta)
     const modelMeta = this.resolvePlaceholderModelMeta(providerId, modelId, raw.modelMeta)
     const connectionConfig = this.isRecord(raw.connectionConfig)
       ? { ...raw.connectionConfig }
       : {
           ...(this.toOptionalString(raw.apiKey) ? { apiKey: raw.apiKey } : {}),
-          ...(this.toOptionalString(raw.baseURL) ? { baseURL: raw.baseURL } : {})
+          ...(this.toOptionalString(raw.baseURL) ? { baseURL: raw.baseURL } : {}),
         }
     const paramOverrides = this.isRecord(raw.paramOverrides)
       ? { ...raw.paramOverrides }
@@ -364,10 +364,7 @@ export class ModelManager implements IModelManager {
         ? { ...raw.llmParams }
         : {}
 
-    console.warn(
-      `[ModelManager] Failed to normalize model config ${key}, returning disabled placeholder:`,
-      error
-    )
+    console.warn(`[ModelManager] Failed to normalize model config ${key}, returning disabled placeholder:`, error)
 
     return {
       id: this.toOptionalString(raw.id) || key,
@@ -378,14 +375,11 @@ export class ModelManager implements IModelManager {
       providerMeta,
       modelMeta,
       connectionConfig,
-      paramOverrides
+      paramOverrides,
     }
   }
 
-  private buildDefaultBackfilledConfig(
-    key: string,
-    rawConfig: unknown
-  ): TextModelConfig | null {
+  private buildDefaultBackfilledConfig(key: string, rawConfig: unknown): TextModelConfig | null {
     if (!this.isRecord(rawConfig)) {
       return null
     }
@@ -395,12 +389,8 @@ export class ModelManager implements IModelManager {
       return null
     }
 
-    const providerId = this.getProviderIdFromRaw(rawConfig)
-      || defaultConfig.providerId
-      || defaultConfig.providerMeta.id
-    const modelId = this.getModelIdFromRaw(rawConfig)
-      || defaultConfig.modelId
-      || defaultConfig.modelMeta.id
+    const providerId = this.getProviderIdFromRaw(rawConfig) || defaultConfig.providerId || defaultConfig.providerMeta.id
+    const modelId = this.getModelIdFromRaw(rawConfig) || defaultConfig.modelId || defaultConfig.modelMeta.id
     const repairedConfig = {
       ...defaultConfig,
       ...rawConfig,
@@ -409,12 +399,16 @@ export class ModelManager implements IModelManager {
       enabled: typeof rawConfig.enabled === 'boolean' ? rawConfig.enabled : defaultConfig.enabled,
       providerId,
       modelId,
-      providerMeta: this.isRecord(rawConfig.providerMeta) && rawConfig.providerMeta.id === providerId
-        ? rawConfig.providerMeta as TextProvider
-        : defaultConfig.providerMeta,
-      modelMeta: this.isRecord(rawConfig.modelMeta) && rawConfig.modelMeta.id === modelId && rawConfig.modelMeta.providerId === providerId
-        ? rawConfig.modelMeta as TextModel
-        : defaultConfig.modelMeta,
+      providerMeta:
+        this.isRecord(rawConfig.providerMeta) && rawConfig.providerMeta.id === providerId
+          ? (rawConfig.providerMeta as TextProvider)
+          : defaultConfig.providerMeta,
+      modelMeta:
+        this.isRecord(rawConfig.modelMeta) &&
+        rawConfig.modelMeta.id === modelId &&
+        rawConfig.modelMeta.providerId === providerId
+          ? (rawConfig.modelMeta as TextModel)
+          : defaultConfig.modelMeta,
       connectionConfig: this.isRecord(rawConfig.connectionConfig)
         ? { ...defaultConfig.connectionConfig, ...rawConfig.connectionConfig }
         : { ...defaultConfig.connectionConfig },
@@ -423,16 +417,13 @@ export class ModelManager implements IModelManager {
         : defaultConfig.paramOverrides,
       customParamOverrides: this.isRecord(rawConfig.customParamOverrides)
         ? { ...rawConfig.customParamOverrides }
-        : defaultConfig.customParamOverrides
+        : defaultConfig.customParamOverrides,
     }
 
     return this.migrateConfig(repairedConfig)
   }
 
-  private resolvePlaceholderProviderMeta(
-    providerId: string,
-    existingProviderMeta: unknown
-  ): TextProvider {
+  private resolvePlaceholderProviderMeta(providerId: string, existingProviderMeta: unknown): TextProvider {
     if (this.isRecord(existingProviderMeta) && existingProviderMeta.id === providerId) {
       return {
         id: providerId,
@@ -443,9 +434,9 @@ export class ModelManager implements IModelManager {
         defaultBaseURL: this.toOptionalString(existingProviderMeta.defaultBaseURL) || '',
         supportsDynamicModels: !!existingProviderMeta.supportsDynamicModels,
         connectionSchema: this.isRecord(existingProviderMeta.connectionSchema)
-          ? existingProviderMeta.connectionSchema as TextProvider['connectionSchema']
+          ? (existingProviderMeta.connectionSchema as TextProvider['connectionSchema'])
           : { required: [], optional: [], fieldTypes: {} },
-        apiKeyUrl: this.toOptionalString(existingProviderMeta.apiKeyUrl)
+        apiKeyUrl: this.toOptionalString(existingProviderMeta.apiKeyUrl),
       }
     }
 
@@ -456,11 +447,7 @@ export class ModelManager implements IModelManager {
     }
   }
 
-  private resolvePlaceholderModelMeta(
-    providerId: string,
-    modelId: string,
-    existingModelMeta: unknown
-  ): TextModel {
+  private resolvePlaceholderModelMeta(providerId: string, modelId: string, existingModelMeta: unknown): TextModel {
     if (
       this.isRecord(existingModelMeta) &&
       existingModelMeta.id === modelId &&
@@ -472,22 +459,24 @@ export class ModelManager implements IModelManager {
         description: this.toOptionalString(existingModelMeta.description),
         providerId,
         capabilities: this.isRecord(existingModelMeta.capabilities)
-          ? existingModelMeta.capabilities as TextModel['capabilities']
+          ? (existingModelMeta.capabilities as TextModel['capabilities'])
           : { supportsTools: false },
         parameterDefinitions: Array.isArray(existingModelMeta.parameterDefinitions)
           ? existingModelMeta.parameterDefinitions
           : [],
         defaultParameterValues: this.isRecord(existingModelMeta.defaultParameterValues)
           ? existingModelMeta.defaultParameterValues
-          : {}
+          : {},
       }
     }
 
     try {
       const adapter = this.registry?.getAdapter(providerId)
-      return adapter?.getModels().find((model) => model.id === modelId)
-        || adapter?.buildDefaultModel(modelId)
-        || this.getUnknownModelMeta(providerId, modelId)
+      return (
+        adapter?.getModels().find((model) => model.id === modelId) ||
+        adapter?.buildDefaultModel(modelId) ||
+        this.getUnknownModelMeta(providerId, modelId)
+      )
     } catch {
       return this.getUnknownModelMeta(providerId, modelId)
     }
@@ -501,7 +490,7 @@ export class ModelManager implements IModelManager {
       requiresApiKey: false,
       defaultBaseURL: '',
       supportsDynamicModels: false,
-      connectionSchema: { required: [], optional: [], fieldTypes: {} }
+      connectionSchema: { required: [], optional: [], fieldTypes: {} },
     }
   }
 
@@ -512,10 +501,10 @@ export class ModelManager implements IModelManager {
       description: 'This configuration could not be normalized. Please edit or delete it.',
       providerId,
       capabilities: {
-        supportsTools: false
+        supportsTools: false,
       },
       parameterDefinitions: [],
-      defaultParameterValues: {}
+      defaultParameterValues: {},
     }
   }
 
@@ -523,26 +512,30 @@ export class ModelManager implements IModelManager {
     key: string,
     rawConfig: unknown,
     registry: ITextAdapterRegistry,
-    applyAvailability = true
+    applyAvailability = true,
   ): TextModelConfig {
     try {
       let textConfig: TextModelConfig
 
       if (isTextModelConfig(rawConfig)) {
-        textConfig = rawConfig as TextModelConfig;
+        textConfig = rawConfig as TextModelConfig
       } else if (isLegacyConfig(rawConfig)) {
-        textConfig = convertLegacyToTextModelConfig(key, rawConfig);
+        textConfig = convertLegacyToTextModelConfig(key, rawConfig)
       } else {
-        textConfig = convertLegacyToTextModelConfig(key, rawConfig as ModelConfig);
+        textConfig = convertLegacyToTextModelConfig(key, rawConfig as ModelConfig)
       }
 
       const migrated = this.migrateConfig(textConfig)
       const normalized = this.normalizeTextModelConfig(
         this.patchProviderMeta(this.patchDeepseekConfig(migrated)),
         registry,
-        { allowLegacyMetadataMismatch: true }
+        { allowLegacyMetadataMismatch: true },
       )
-      if (applyAvailability && normalized.providerId === CHATGPT_SUBSCRIPTION_PROVIDER && key !== this.activeSubscriptionId) {
+      if (
+        applyAvailability &&
+        normalized.providerId === CHATGPT_SUBSCRIPTION_PROVIDER &&
+        key !== this.activeSubscriptionId
+      ) {
         return { ...normalized, enabled: false }
       }
       return normalized
@@ -553,12 +546,12 @@ export class ModelManager implements IModelManager {
           return this.normalizeTextModelConfig(
             this.patchProviderMeta(this.patchDeepseekConfig(defaultBackfilledConfig)),
             registry,
-            { allowLegacyMetadataMismatch: true }
+            { allowLegacyMetadataMismatch: true },
           )
         } catch (repairError) {
           console.warn(
             `[ModelManager] Failed to repair default model config ${key}, returning disabled placeholder:`,
-            repairError
+            repairError,
           )
         }
       }
@@ -570,7 +563,7 @@ export class ModelManager implements IModelManager {
   private normalizeTextModelConfig(
     config: Partial<TextModelConfig> & Pick<TextModelConfig, 'id' | 'name' | 'enabled'>,
     registry: ITextAdapterRegistry,
-    options: { allowLegacyMetadataMismatch?: boolean } = {}
+    options: { allowLegacyMetadataMismatch?: boolean } = {},
   ): TextModelConfig {
     const identity = getTextModelConfigIdentity(config)
 
@@ -585,28 +578,33 @@ export class ModelManager implements IModelManager {
       }
       // Backups can be opened by a runtime without a desktop session.
       const adapter = new ChatGPTSubscriptionAdapter()
-      const catalogModel = config.availableModels?.find(model => model.id === identity.modelId)
+      const catalogModel = config.availableModels?.find((model) => model.id === identity.modelId)
       if (config.availableModels && !catalogModel) {
         const code = 'chatgptSubscription.modelUnavailable'
         throw Object.assign(new Error(code), { code })
       }
-      const modelMeta = catalogModel ?? (config.modelMeta?.providerId === identity.providerId && config.modelMeta.id === identity.modelId
-        ? config.modelMeta : adapter.buildDefaultModel(identity.modelId))
-      return { id: config.id, name: config.name, enabled: config.enabled, ...identity,
-        providerMeta: adapter.getProvider(), modelMeta, availableModels: config.availableModels, connectionConfig: { subscriptionRef: ref }, paramOverrides: config.paramOverrides }
+      const modelMeta =
+        catalogModel ??
+        (config.modelMeta?.providerId === identity.providerId && config.modelMeta.id === identity.modelId
+          ? config.modelMeta
+          : adapter.buildDefaultModel(identity.modelId))
+      return {
+        id: config.id,
+        name: config.name,
+        enabled: config.enabled,
+        ...identity,
+        providerMeta: adapter.getProvider(),
+        modelMeta,
+        availableModels: config.availableModels,
+        connectionConfig: { subscriptionRef: ref },
+        paramOverrides: config.paramOverrides,
+      }
     }
 
-    const hasIncomingMismatch = hasTextModelMetadataIdentityMismatch(
-      config.providerMeta,
-      config.modelMeta
-    )
-    if (
-      hasIncomingMismatch &&
-      !hasExplicitTextModelIdentity(config) &&
-      !options.allowLegacyMetadataMismatch
-    ) {
+    const hasIncomingMismatch = hasTextModelMetadataIdentityMismatch(config.providerMeta, config.modelMeta)
+    if (hasIncomingMismatch && !hasExplicitTextModelIdentity(config) && !options.allowLegacyMetadataMismatch) {
       throw new ModelConfigError(
-        `Provider/model metadata mismatch: providerMeta.id '${config.providerMeta?.id}' does not match modelMeta.providerId '${config.modelMeta?.providerId}'`
+        `Provider/model metadata mismatch: providerMeta.id '${config.providerMeta?.id}' does not match modelMeta.providerId '${config.modelMeta?.providerId}'`,
       )
     }
 
@@ -615,7 +613,7 @@ export class ModelManager implements IModelManager {
       modelId: identity.modelId,
       registry,
       existingProviderMeta: config.providerMeta,
-      existingModelMeta: config.modelMeta
+      existingModelMeta: config.modelMeta,
     })
 
     return {
@@ -625,7 +623,7 @@ export class ModelManager implements IModelManager {
       providerMeta,
       modelMeta,
       connectionConfig: config.connectionConfig || {},
-      paramOverrides: config.paramOverrides
+      paramOverrides: config.paramOverrides,
     }
   }
 
@@ -652,8 +650,8 @@ export class ModelManager implements IModelManager {
         ...config,
         providerMeta: {
           ...providerMeta,
-          corsRestricted: false
-        }
+          corsRestricted: false,
+        },
       }
     }
 
@@ -675,8 +673,8 @@ export class ModelManager implements IModelManager {
         ...config,
         providerMeta: {
           ...providerMeta,
-          corsRestricted: latestProvider.corsRestricted
-        }
+          corsRestricted: latestProvider.corsRestricted,
+        },
       }
     } catch {
       return config
@@ -694,19 +692,14 @@ export class ModelManager implements IModelManager {
     return providerId === 'deepseek'
   }
 
-  private patchDeepseekConfig(
-    config: TextModelConfig,
-    defaultConfig?: TextModelConfig
-  ): TextModelConfig {
+  private patchDeepseekConfig(config: TextModelConfig, defaultConfig?: TextModelConfig): TextModelConfig {
     if (!this.isDeepseekConfig(config)) {
       return config
     }
 
     const isBuiltinDeepseek = config.id === 'deepseek'
     const currentModelId = config.modelMeta?.id
-    const migratedModelId = isBuiltinDeepseek
-      ? this.getMigratedDeepseekModelId(currentModelId)
-      : currentModelId
+    const migratedModelId = isBuiltinDeepseek ? this.getMigratedDeepseekModelId(currentModelId) : currentModelId
 
     const modelMeta = this.getDeepseekModelMeta(migratedModelId, defaultConfig)
     if (!modelMeta) {
@@ -716,23 +709,21 @@ export class ModelManager implements IModelManager {
     const nextParamOverrides = this.patchDeepseekParamOverrides(
       config.paramOverrides,
       isBuiltinDeepseek,
-      currentModelId
+      currentModelId,
     )
 
     const currentParameterNames = (config.modelMeta?.parameterDefinitions || [])
       .map((definition) => definition.name)
       .join(',')
-    const nextParameterNames = modelMeta.parameterDefinitions
-      .map((definition) => definition.name)
-      .join(',')
+    const nextParameterNames = modelMeta.parameterDefinitions.map((definition) => definition.name).join(',')
 
     const shouldUpdateModelMeta =
       !config.modelMeta ||
       config.modelMeta.id !== modelMeta.id ||
       currentParameterNames !== nextParameterNames ||
-      JSON.stringify(config.modelMeta.defaultParameterValues || {}) !== JSON.stringify(modelMeta.defaultParameterValues || {})
-    const shouldUpdateParams =
-      JSON.stringify(config.paramOverrides || {}) !== JSON.stringify(nextParamOverrides)
+      JSON.stringify(config.modelMeta.defaultParameterValues || {}) !==
+        JSON.stringify(modelMeta.defaultParameterValues || {})
+    const shouldUpdateParams = JSON.stringify(config.paramOverrides || {}) !== JSON.stringify(nextParamOverrides)
 
     if (!shouldUpdateModelMeta && !shouldUpdateParams) {
       return config
@@ -741,15 +732,15 @@ export class ModelManager implements IModelManager {
     return {
       ...config,
       providerId: 'deepseek',
-      modelId: isBuiltinDeepseek ? modelMeta.id : (config.modelId || config.modelMeta?.id),
+      modelId: isBuiltinDeepseek ? modelMeta.id : config.modelId || config.modelMeta?.id,
       modelMeta: isBuiltinDeepseek
         ? modelMeta
         : {
             ...config.modelMeta,
             parameterDefinitions: modelMeta.parameterDefinitions,
-            defaultParameterValues: modelMeta.defaultParameterValues
+            defaultParameterValues: modelMeta.defaultParameterValues,
           },
-      paramOverrides: nextParamOverrides
+      paramOverrides: nextParamOverrides,
     }
   }
 
@@ -767,24 +758,22 @@ export class ModelManager implements IModelManager {
 
   private getDeepseekModelMeta(
     modelId: string | undefined,
-    defaultConfig?: TextModelConfig
+    defaultConfig?: TextModelConfig,
   ): TextModelConfig['modelMeta'] | undefined {
     const targetModelId = modelId || 'deepseek-flash'
 
     try {
       const adapter = this.registry?.getAdapter('deepseek')
       if (adapter) {
-        return adapter.getModels().find((model) => model.id === targetModelId)
-          || adapter.buildDefaultModel(targetModelId)
+        return (
+          adapter.getModels().find((model) => model.id === targetModelId) || adapter.buildDefaultModel(targetModelId)
+        )
       }
     } catch {
       // Fall through to the default metadata snapshot.
     }
 
-    if (
-      defaultConfig?.providerMeta?.id === 'deepseek' &&
-      defaultConfig.modelMeta.id === targetModelId
-    ) {
+    if (defaultConfig?.providerMeta?.id === 'deepseek' && defaultConfig.modelMeta.id === targetModelId) {
       return defaultConfig.modelMeta
     }
 
@@ -794,15 +783,13 @@ export class ModelManager implements IModelManager {
   private patchDeepseekParamOverrides(
     paramOverrides: Record<string, unknown> | undefined,
     isBuiltinDeepseek: boolean,
-    currentModelId: string | undefined
+    currentModelId: string | undefined,
   ): Record<string, unknown> {
     const nextParamOverrides = { ...(paramOverrides || {}) }
 
     if (nextParamOverrides.thinking_type === undefined) {
       nextParamOverrides.thinking_type =
-        isBuiltinDeepseek && currentModelId === 'deepseek-reasoner'
-          ? 'enabled'
-          : 'disabled'
+        isBuiltinDeepseek && currentModelId === 'deepseek-reasoner' ? 'enabled' : 'disabled'
     }
 
     if (
@@ -821,49 +808,57 @@ export class ModelManager implements IModelManager {
    * 返回any类型以兼容新旧格式
    */
   private async getModelsFromStorage(): Promise<Record<string, any>> {
-    const storedData = await this.storage.getItem(this.storageKey);
+    const storedData = await this.storage.getItem(this.storageKey)
     if (storedData) {
       try {
-        return Object.fromEntries(Object.entries(JSON.parse(storedData)).filter(([, config]) => config !== null));
+        return Object.fromEntries(Object.entries(JSON.parse(storedData)).filter(([, config]) => config !== null))
       } catch (error) {
-        console.error('[ModelManager] Failed to parse stored models, using defaults:', error);
+        console.error('[ModelManager] Failed to parse stored models, using defaults:', error)
       }
     }
-    return {};
+    return {}
   }
 
   /**
    * 获取所有模型配置（返回 TextModelConfig）
    */
   async syncSubscriptionModels(ref: string | null, catalog: SubscriptionModel[]): Promise<void> {
-    await this.ensureInitialized();
-    const id = ref ? subscriptionConnectionId(ref) : undefined;
-    const availableModels = catalog.map(subscriptionModelMetadata);
-    await this.storage.updateData<Record<string, TextModelConfig | null>>(this.storageKey, current => {
-      const models = Object.fromEntries(Object.entries(current ?? {}).filter(([, config]) =>
-        config?.providerId !== CHATGPT_SUBSCRIPTION_PROVIDER));
+    await this.ensureInitialized()
+    const id = ref ? subscriptionConnectionId(ref) : undefined
+    const availableModels = catalog.map(subscriptionModelMetadata)
+    await this.storage.updateData<Record<string, TextModelConfig | null>>(this.storageKey, (current) => {
+      const models = Object.fromEntries(
+        Object.entries(current ?? {}).filter(([, config]) => config?.providerId !== CHATGPT_SUBSCRIPTION_PROVIDER),
+      )
       if (id && availableModels.length) {
-        const existing = current?.[id];
-        const modelMeta = availableModels.find(model => model.id === existing?.modelId) ?? availableModels[0];
-        const providerMeta = new ChatGPTSubscriptionAdapter().getProvider();
+        const existing = current?.[id]
+        const modelMeta = availableModels.find((model) => model.id === existing?.modelId) ?? availableModels[0]
+        const providerMeta = new ChatGPTSubscriptionAdapter().getProvider()
         models[id] = {
-          id, name: existing?.name ?? 'ChatGPT', enabled: existing?.enabled ?? true, providerId: providerMeta.id,
-          modelId: modelMeta.id, modelMeta, providerMeta, availableModels, connectionConfig: { subscriptionRef: ref },
+          id,
+          name: existing?.name ?? 'ChatGPT',
+          enabled: existing?.enabled ?? true,
+          providerId: providerMeta.id,
+          modelId: modelMeta.id,
+          modelMeta,
+          providerMeta,
+          availableModels,
+          connectionConfig: { subscriptionRef: ref },
           paramOverrides: compatibleParameterOverrides(modelMeta.parameterDefinitions, existing?.paramOverrides),
-        };
+        }
       }
-      return models;
-    });
-    this.activeSubscriptionId = id;
+      return models
+    })
+    this.activeSubscriptionId = id
   }
 
   async getAllModels(applyAvailability = true): Promise<TextModelConfig[]> {
-    await this.ensureInitialized();
-    const models = await this.getModelsFromStorage();
+    await this.ensureInitialized()
+    const models = await this.getModelsFromStorage()
     const registry = await this.getRegistry()
 
     return Object.entries(models).map(([key, config]) =>
-      this.normalizeStoredTextModelConfig(key, config, registry, applyAvailability)
+      this.normalizeStoredTextModelConfig(key, config, registry, applyAvailability),
     )
   }
 
@@ -871,14 +866,14 @@ export class ModelManager implements IModelManager {
    * 获取指定模型配置（返回 TextModelConfig）
    */
   async getModel(key: string): Promise<TextModelConfig | undefined> {
-    await this.ensureInitialized();
-    const models = await this.getModelsFromStorage();
-    const selection = models[key] ? null : decodeTextModelSelection(key);
-    const configKey = selection?.configId ?? key;
-    const config = models[configKey];
+    await this.ensureInitialized()
+    const models = await this.getModelsFromStorage()
+    const selection = models[key] ? null : decodeTextModelSelection(key)
+    const configKey = selection?.configId ?? key
+    const config = models[configKey]
 
     if (!config) {
-      return undefined;
+      return undefined
     }
 
     const registry = await this.getRegistry()
@@ -890,17 +885,20 @@ export class ModelManager implements IModelManager {
     key: string,
     config: TextModelConfig,
     registry: ITextAdapterRegistry,
-    importing: boolean
+    importing: boolean,
   ) {
-    const normalizedConfig = this.normalizeTextModelConfig(config, registry);
-    this.validateTextModelConfig(normalizedConfig);
+    const normalizedConfig = this.normalizeTextModelConfig(config, registry)
+    this.validateTextModelConfig(normalizedConfig)
 
     // 保存时移除 customParamOverrides（已合并到 paramOverrides）
     return {
       ...normalizedConfig,
-      ...(!importing && getBuiltinModelIds().includes(key) && { activationState: { ...normalizedConfig.activationState, userConfigured: true } }),
-      customParamOverrides: undefined
-    };
+      ...(!importing &&
+        getBuiltinModelIds().includes(key) && {
+          activationState: { ...normalizedConfig.activationState, userConfigured: true },
+        }),
+      customParamOverrides: undefined,
+    }
   }
 
   private prepareUpdatedModelForStorage(
@@ -908,31 +906,31 @@ export class ModelManager implements IModelManager {
     key: string,
     config: Partial<TextModelConfig>,
     registry: ITextAdapterRegistry,
-    importing: boolean
+    importing: boolean,
   ) {
     // 如果模型不存在，检查是否是内置模型
-    let existingConfig = models[key];
+    let existingConfig = models[key]
     if (!existingConfig) {
-      const defaults = this.getDefaultModels();
+      const defaults = this.getDefaultModels()
       if (!defaults[key]) {
-        throw new ModelConfigError(`Model ${key} does not exist`);
+        throw new ModelConfigError(`Model ${key} does not exist`)
       }
       // 如果是内置模型但尚未配置，使用初始配置作为基线
-      existingConfig = defaults[key];
+      existingConfig = defaults[key]
     }
 
     // 获取现有配置并转换为 TextModelConfig
-    let existingTextModelConfig: TextModelConfig;
+    let existingTextModelConfig: TextModelConfig
 
     if (isTextModelConfig(existingConfig)) {
-      existingTextModelConfig = existingConfig as TextModelConfig;
+      existingTextModelConfig = existingConfig as TextModelConfig
     } else if (isLegacyConfig(existingConfig)) {
-      existingTextModelConfig = convertLegacyToTextModelConfig(key, existingConfig);
+      existingTextModelConfig = convertLegacyToTextModelConfig(key, existingConfig)
     } else {
-      existingTextModelConfig = convertLegacyToTextModelConfig(key, existingConfig as ModelConfig);
+      existingTextModelConfig = convertLegacyToTextModelConfig(key, existingConfig as ModelConfig)
     }
 
-    existingTextModelConfig = this.migrateConfig(existingTextModelConfig);
+    existingTextModelConfig = this.migrateConfig(existingTextModelConfig)
 
     if (
       !hasExplicitTextModelIdentity(config) &&
@@ -941,25 +939,34 @@ export class ModelManager implements IModelManager {
       hasTextModelMetadataIdentityMismatch(config.providerMeta, existingTextModelConfig.modelMeta)
     ) {
       throw new ModelConfigError(
-        `Provider/model metadata mismatch: providerMeta.id '${config.providerMeta.id}' does not match modelMeta.providerId '${existingTextModelConfig.modelMeta?.providerId}'`
-      );
+        `Provider/model metadata mismatch: providerMeta.id '${config.providerMeta.id}' does not match modelMeta.providerId '${existingTextModelConfig.modelMeta?.providerId}'`,
+      )
     }
 
     // 合并配置
     const updatedConfig: TextModelConfig = {
       ...existingTextModelConfig,
       ...config,
-      ...(!importing && getBuiltinModelIds().includes(key) && { activationState: { ...existingTextModelConfig.activationState, ...config.activationState, userConfigured: true } }),
-      providerId: config.providerId
-        ?? config.providerMeta?.id
-        ?? config.modelMeta?.providerId
-        ?? existingTextModelConfig.providerId
-        ?? existingTextModelConfig.providerMeta?.id
-        ?? existingTextModelConfig.modelMeta?.providerId,
-      modelId: config.modelId
-        ?? config.modelMeta?.id
-        ?? existingTextModelConfig.modelId
-        ?? existingTextModelConfig.modelMeta?.id,
+      ...(!importing &&
+        getBuiltinModelIds().includes(key) && {
+          activationState: {
+            ...existingTextModelConfig.activationState,
+            ...config.activationState,
+            userConfigured: true,
+          },
+        }),
+      providerId:
+        config.providerId ??
+        config.providerMeta?.id ??
+        config.modelMeta?.providerId ??
+        existingTextModelConfig.providerId ??
+        existingTextModelConfig.providerMeta?.id ??
+        existingTextModelConfig.modelMeta?.providerId,
+      modelId:
+        config.modelId ??
+        config.modelMeta?.id ??
+        existingTextModelConfig.modelId ??
+        existingTextModelConfig.modelMeta?.id,
       // 确保 enabled 属性存在
       enabled: config.enabled !== undefined ? config.enabled : existingTextModelConfig.enabled,
       // Deep merge connectionConfig; keys explicitly set to undefined are stripped
@@ -967,17 +974,16 @@ export class ModelManager implements IModelManager {
       connectionConfig: Object.fromEntries(
         Object.entries({
           ...existingTextModelConfig.connectionConfig,
-          ...(config.connectionConfig || {})
-        }).filter(([, value]) => value !== undefined)
+          ...(config.connectionConfig || {}),
+        }).filter(([, value]) => value !== undefined),
       ),
       // 处理 paramOverrides：如果明确传入了 paramOverrides，则直接替换而不是合并
       // 这样可以确保用户删除的参数不会被错误地保留
-      paramOverrides: config.paramOverrides !== undefined
-        ? config.paramOverrides
-        : existingTextModelConfig.paramOverrides || {}
-    };
+      paramOverrides:
+        config.paramOverrides !== undefined ? config.paramOverrides : existingTextModelConfig.paramOverrides || {},
+    }
 
-    const normalizedConfig = this.normalizeTextModelConfig(updatedConfig, registry);
+    const normalizedConfig = this.normalizeTextModelConfig(updatedConfig, registry)
 
     // 如果更新了关键字段，需要验证配置
     if (
@@ -990,181 +996,160 @@ export class ModelManager implements IModelManager {
       config.paramOverrides !== undefined ||
       config.enabled
     ) {
-      this.validateTextModelConfig(normalizedConfig, existingTextModelConfig);
+      this.validateTextModelConfig(normalizedConfig, existingTextModelConfig)
     }
 
     // 保存时移除 customParamOverrides（已合并到 paramOverrides）
     return {
       ...normalizedConfig,
-      customParamOverrides: undefined
-    };
+      customParamOverrides: undefined,
+    }
   }
 
   /**
    * 添加模型配置（接受 TextModelConfig）
    */
   async addModel(key: string, config: TextModelConfig, importing = false): Promise<void> {
-    await this.ensureInitialized();
-    const registry = await this.getRegistry();
-    const toStore = this.prepareAddedModelForStorage(key, config, registry, importing);
+    await this.ensureInitialized()
+    const registry = await this.getRegistry()
+    const toStore = this.prepareAddedModelForStorage(key, config, registry, importing)
 
-    await this.storage.updateData<Record<string, any>>(
-      this.storageKey,
-      (currentModels) => {
-        // 使用存储中的数据，如果不存在则使用默认配置
-        const models = currentModels || {};
+    await this.storage.updateData<Record<string, any>>(this.storageKey, (currentModels) => {
+      // 使用存储中的数据，如果不存在则使用默认配置
+      const models = currentModels || {}
 
-        if (models[key]) {
-          throw new ModelConfigError(`Model ${key} already exists`);
-        }
-
-        return {
-          ...models,
-          [key]: toStore // 存储清理后的配置
-        };
+      if (models[key]) {
+        throw new ModelConfigError(`Model ${key} already exists`)
       }
-    );
+
+      return {
+        ...models,
+        [key]: toStore, // 存储清理后的配置
+      }
+    })
   }
 
   /**
    * 更新模型配置（接受部分 TextModelConfig）
    */
   async updateModel(key: string, config: Partial<TextModelConfig>, importing = false): Promise<void> {
-    await this.ensureInitialized();
-    const registry = await this.getRegistry();
+    await this.ensureInitialized()
+    const registry = await this.getRegistry()
 
-    await this.storage.updateData<Record<string, any>>(
-      this.storageKey,
-      (currentModels) => {
-        // 使用存储中的数据，如果不存在则使用默认配置
-        const models = currentModels || {};
-        const toStore = this.prepareUpdatedModelForStorage(models, key, config, registry, importing);
+    await this.storage.updateData<Record<string, any>>(this.storageKey, (currentModels) => {
+      // 使用存储中的数据，如果不存在则使用默认配置
+      const models = currentModels || {}
+      const toStore = this.prepareUpdatedModelForStorage(models, key, config, registry, importing)
 
-        // 返回完整的模型数据，确保所有模型都被保留
-        return {
-          ...models,
-          [key]: toStore
-        };
+      // 返回完整的模型数据，确保所有模型都被保留
+      return {
+        ...models,
+        [key]: toStore,
       }
-    );
+    })
   }
 
   /**
    * 删除模型配置
    */
   async deleteModel(key: string): Promise<void> {
-    await this.ensureInitialized();
-    await this.storage.updateData<Record<string, any>>(
-      this.storageKey,
-      (currentModels) => {
-        // 使用存储中的数据，如果不存在则使用默认配置
-        const models = currentModels || {};
+    await this.ensureInitialized()
+    await this.storage.updateData<Record<string, any>>(this.storageKey, (currentModels) => {
+      // 使用存储中的数据，如果不存在则使用默认配置
+      const models = currentModels || {}
 
-        if (!models[key]) {
-          throw new ModelConfigError(`Model ${key} does not exist`);
-        }
-        // Keep explicit deletions of generated connections in the same atomic write.
-        if (getBuiltinModelIds().includes(key) || key.startsWith('custom_')) return { ...models, [key]: null };
-        const { [key]: removed, ...remaining } = models;
-        return remaining;
+      if (!models[key]) {
+        throw new ModelConfigError(`Model ${key} does not exist`)
       }
-    );
+      // Keep explicit deletions of generated connections in the same atomic write.
+      if (getBuiltinModelIds().includes(key) || key.startsWith('custom_')) return { ...models, [key]: null }
+      const { [key]: removed, ...remaining } = models
+      return remaining
+    })
   }
 
   /**
    * 启用模型
    */
   async enableModel(key: string): Promise<void> {
-    await this.ensureInitialized();
-    const registry = await this.getRegistry();
-    await this.storage.updateData<Record<string, any>>(
-      this.storageKey,
-      (currentModels) => {
-        // 使用存储中的数据，如果不存在则使用默认配置
-        const models = currentModels || {};
+    await this.ensureInitialized()
+    const registry = await this.getRegistry()
+    await this.storage.updateData<Record<string, any>>(this.storageKey, (currentModels) => {
+      // 使用存储中的数据，如果不存在则使用默认配置
+      const models = currentModels || {}
 
-        if (!models[key]) {
-          throw new ModelConfigError(`Unknown model: ${key}`);
-        }
-
-        // 获取现有配置并转换为 TextModelConfig
-        const existingConfig = models[key];
-        if (existingConfig.providerId === CHATGPT_SUBSCRIPTION_PROVIDER && key !== this.activeSubscriptionId) {
-          const code = 'chatgptSubscription.modelUnavailable';
-          throw Object.assign(new Error(code), { code });
-        }
-        let textModelConfig: TextModelConfig;
-
-        if (isTextModelConfig(existingConfig)) {
-          textModelConfig = existingConfig as TextModelConfig;
-        } else if (isLegacyConfig(existingConfig)) {
-          textModelConfig = convertLegacyToTextModelConfig(key, existingConfig);
-        } else {
-          textModelConfig = convertLegacyToTextModelConfig(key, existingConfig as ModelConfig);
-        }
-
-        textModelConfig = this.normalizeTextModelConfig(
-          textModelConfig,
-          registry,
-          { allowLegacyMetadataMismatch: true }
-        );
-        // 使用完整验证
-        this.validateTextModelConfig(textModelConfig);
-
-        return {
-          ...models,
-          [key]: {
-            ...textModelConfig,
-            enabled: true
-          }
-        };
+      if (!models[key]) {
+        throw new ModelConfigError(`Unknown model: ${key}`)
       }
-    );
+
+      // 获取现有配置并转换为 TextModelConfig
+      const existingConfig = models[key]
+      if (existingConfig.providerId === CHATGPT_SUBSCRIPTION_PROVIDER && key !== this.activeSubscriptionId) {
+        const code = 'chatgptSubscription.modelUnavailable'
+        throw Object.assign(new Error(code), { code })
+      }
+      let textModelConfig: TextModelConfig
+
+      if (isTextModelConfig(existingConfig)) {
+        textModelConfig = existingConfig as TextModelConfig
+      } else if (isLegacyConfig(existingConfig)) {
+        textModelConfig = convertLegacyToTextModelConfig(key, existingConfig)
+      } else {
+        textModelConfig = convertLegacyToTextModelConfig(key, existingConfig as ModelConfig)
+      }
+
+      textModelConfig = this.normalizeTextModelConfig(textModelConfig, registry, { allowLegacyMetadataMismatch: true })
+      // 使用完整验证
+      this.validateTextModelConfig(textModelConfig)
+
+      return {
+        ...models,
+        [key]: {
+          ...textModelConfig,
+          enabled: true,
+        },
+      }
+    })
   }
 
   /**
    * 禁用模型
    */
   async disableModel(key: string): Promise<void> {
-    await this.ensureInitialized();
-    const registry = await this.getRegistry();
-    await this.storage.updateData<Record<string, any>>(
-      this.storageKey,
-      (currentModels) => {
-        // 使用存储中的数据，如果不存在则使用默认配置
-        const models = currentModels || {};
+    await this.ensureInitialized()
+    const registry = await this.getRegistry()
+    await this.storage.updateData<Record<string, any>>(this.storageKey, (currentModels) => {
+      // 使用存储中的数据，如果不存在则使用默认配置
+      const models = currentModels || {}
 
-        if (!models[key]) {
-          throw new ModelConfigError(`Unknown model: ${key}`);
-        }
-
-        // 获取现有配置并转换为 TextModelConfig
-        const existingConfig = models[key];
-        let textModelConfig: TextModelConfig;
-
-        if (isTextModelConfig(existingConfig)) {
-          textModelConfig = existingConfig as TextModelConfig;
-        } else if (isLegacyConfig(existingConfig)) {
-          textModelConfig = convertLegacyToTextModelConfig(key, existingConfig);
-        } else {
-          textModelConfig = convertLegacyToTextModelConfig(key, existingConfig as ModelConfig);
-        }
-        textModelConfig = this.normalizeTextModelConfig(
-          textModelConfig,
-          registry,
-          { allowLegacyMetadataMismatch: true }
-        );
-
-        return {
-          ...models,
-          [key]: {
-            ...textModelConfig,
-            ...(getBuiltinModelIds().includes(key) && { activationState: { ...textModelConfig.activationState, userConfigured: true } }),
-            enabled: false
-          }
-        };
+      if (!models[key]) {
+        throw new ModelConfigError(`Unknown model: ${key}`)
       }
-    );
+
+      // 获取现有配置并转换为 TextModelConfig
+      const existingConfig = models[key]
+      let textModelConfig: TextModelConfig
+
+      if (isTextModelConfig(existingConfig)) {
+        textModelConfig = existingConfig as TextModelConfig
+      } else if (isLegacyConfig(existingConfig)) {
+        textModelConfig = convertLegacyToTextModelConfig(key, existingConfig)
+      } else {
+        textModelConfig = convertLegacyToTextModelConfig(key, existingConfig as ModelConfig)
+      }
+      textModelConfig = this.normalizeTextModelConfig(textModelConfig, registry, { allowLegacyMetadataMismatch: true })
+
+      return {
+        ...models,
+        [key]: {
+          ...textModelConfig,
+          ...(getBuiltinModelIds().includes(key) && {
+            activationState: { ...textModelConfig.activationState, userConfigured: true },
+          }),
+          enabled: false,
+        },
+      }
+    })
   }
 
   /**
@@ -1173,19 +1158,19 @@ export class ModelManager implements IModelManager {
   private getBackfillableBuiltinConnectionFields(
     modelId: string,
     storedConfig: TextModelConfig,
-    defaultConfig: TextModelConfig
+    defaultConfig: TextModelConfig,
   ): string[] {
-    const builtinIds = getBuiltinModelIds();
+    const builtinIds = getBuiltinModelIds()
     if (!builtinIds.includes(modelId)) {
-      return [];
+      return []
     }
 
-    const requiredFields = defaultConfig.providerMeta.connectionSchema?.required || ['apiKey'];
+    const requiredFields = defaultConfig.providerMeta.connectionSchema?.required || ['apiKey']
     return requiredFields.filter((field) => {
-      const storedValue = storedConfig.connectionConfig?.[field];
-      const defaultValue = defaultConfig.connectionConfig?.[field];
-      return !this.hasConnectionValue(storedValue) && this.hasConnectionValue(defaultValue);
-    });
+      const storedValue = storedConfig.connectionConfig?.[field]
+      const defaultValue = defaultConfig.connectionConfig?.[field]
+      return !this.hasConnectionValue(storedValue) && this.hasConnectionValue(defaultValue)
+    })
   }
 
   /**
@@ -1196,35 +1181,36 @@ export class ModelManager implements IModelManager {
     modelId: string,
     storedConfig: TextModelConfig,
     defaultConfig: TextModelConfig,
-    backfillableFields?: string[]
+    backfillableFields?: string[],
   ): boolean {
-    const builtinIds = getBuiltinModelIds();
+    const builtinIds = getBuiltinModelIds()
     if (!builtinIds.includes(modelId)) {
-      return false;
+      return false
     }
 
     if (storedConfig.enabled !== false || storedConfig.activationState?.userConfigured) {
-      return false;
+      return false
     }
 
-    const fieldsToBackfill = backfillableFields ?? this.getBackfillableBuiltinConnectionFields(modelId, storedConfig, defaultConfig);
+    const fieldsToBackfill =
+      backfillableFields ?? this.getBackfillableBuiltinConnectionFields(modelId, storedConfig, defaultConfig)
     if (fieldsToBackfill.length === 0) {
-      return false;
+      return false
     }
 
-    const requiredFields = defaultConfig.providerMeta.connectionSchema?.required || ['apiKey'];
+    const requiredFields = defaultConfig.providerMeta.connectionSchema?.required || ['apiKey']
     const mergedConnectionConfig: Record<string, unknown> = {
-      ...(storedConfig.connectionConfig || {})
-    };
+      ...(storedConfig.connectionConfig || {}),
+    }
     for (const field of fieldsToBackfill) {
-      mergedConnectionConfig[field] = defaultConfig.connectionConfig?.[field];
+      mergedConnectionConfig[field] = defaultConfig.connectionConfig?.[field]
     }
 
-    return requiredFields.every((field) => this.hasConnectionValue(mergedConnectionConfig[field]));
+    return requiredFields.every((field) => this.hasConnectionValue(mergedConnectionConfig[field]))
   }
 
   private hasConnectionValue(value: unknown): boolean {
-    return typeof value === 'string' ? value.trim().length > 0 : !!value;
+    return typeof value === 'string' ? value.trim().length > 0 : !!value
   }
 
   /**
@@ -1233,19 +1219,17 @@ export class ModelManager implements IModelManager {
   private validateTextModelConfig(config: TextModelConfig, previousConfig?: TextModelConfig): void {
     validateTextModelDraftConfig(config, {
       previousConfig,
-      registry: this.registry
-    });
+      registry: this.registry,
+    })
   }
-
-
 
   /**
    * 获取所有已启用的模型配置（返回 TextModelConfig）
    */
   async getEnabledModels(): Promise<TextModelConfig[]> {
-    await this.ensureInitialized();
-    const allModels = await this.getAllModels();
-    return allModels.filter(model => model.enabled);
+    await this.ensureInitialized()
+    const allModels = await this.getAllModels()
+    return allModels.filter((model) => model.enabled)
   }
 
   // 实现 IImportExportable 接口
@@ -1255,14 +1239,14 @@ export class ModelManager implements IModelManager {
    */
   async exportData(): Promise<TextModelConfig[]> {
     try {
-      return await this.getAllModels(false);
+      return await this.getAllModels(false)
     } catch (error) {
       throw new ImportExportError(
         'Failed to export model data',
         await this.getDataType(),
         error as Error,
         IMPORT_EXPORT_ERROR_CODES.EXPORT_FAILED,
-      );
+      )
     }
   }
 
@@ -1277,62 +1261,46 @@ export class ModelManager implements IModelManager {
         await this.getDataType(),
         undefined,
         IMPORT_EXPORT_ERROR_CODES.VALIDATION_ERROR,
-      );
+      )
     }
 
     // Normalize and validate the whole input before updating the first model.
-    const models: TextModelConfig[] = [];
+    const models: TextModelConfig[] = []
     for (const [index, model] of data.entries()) {
       try {
-        models.push(await this.prepareImportedModel(model));
+        models.push(await this.prepareImportedModel(model))
       } catch (error) {
         throw new ImportExportError(
           `Invalid model configuration at index ${index}`,
-          await this.getDataType(), error as Error, IMPORT_EXPORT_ERROR_CODES.VALIDATION_ERROR,
-        );
+          await this.getDataType(),
+          error as Error,
+          IMPORT_EXPORT_ERROR_CODES.VALIDATION_ERROR,
+        )
       }
     }
-    if (models.length === 0) return;
+    if (models.length === 0) return
 
-    await this.ensureInitialized();
-    const registry = await this.getRegistry();
+    await this.ensureInitialized()
+    const registry = await this.getRegistry()
 
     // All models live under one storage key, so apply the full import in a single atomic update.
     try {
-      await this.storage.updateData<Record<string, any>>(
-        this.storageKey,
-        (currentModels) => {
-          const nextModels: Record<string, any> = { ...(currentModels || {}) };
+      await this.storage.updateData<Record<string, any>>(this.storageKey, (currentModels) => {
+        const nextModels: Record<string, any> = { ...(currentModels || {}) }
 
-          for (const textModelConfig of models) {
-            const key = textModelConfig.id;
-            if (nextModels[key]) {
-              nextModels[key] = this.prepareUpdatedModelForStorage(
-                nextModels,
-                key,
-                textModelConfig,
-                registry,
-                true
-              );
-            } else {
-              nextModels[key] = this.prepareAddedModelForStorage(
-                key,
-                textModelConfig,
-                registry,
-                true
-              );
-            }
+        for (const textModelConfig of models) {
+          const key = textModelConfig.id
+          if (nextModels[key]) {
+            nextModels[key] = this.prepareUpdatedModelForStorage(nextModels, key, textModelConfig, registry, true)
+          } else {
+            nextModels[key] = this.prepareAddedModelForStorage(key, textModelConfig, registry, true)
           }
-
-          return nextModels;
         }
-      );
+
+        return nextModels
+      })
     } catch (error) {
-      throw new ImportExportError(
-        `Failed to import ${models.length} models`,
-        await this.getDataType(),
-        error as Error,
-      );
+      throw new ImportExportError(`Failed to import ${models.length} models`, await this.getDataType(), error as Error)
     }
   }
 
@@ -1340,7 +1308,7 @@ export class ModelManager implements IModelManager {
    * 获取数据类型标识
    */
   async getDataType(): Promise<string> {
-    return 'models';
+    return 'models'
   }
 
   /**
@@ -1348,70 +1316,73 @@ export class ModelManager implements IModelManager {
    */
   async validateData(data: any): Promise<boolean> {
     if (!Array.isArray(data)) {
-      return false;
+      return false
     }
 
     try {
-      for (const item of data) await this.prepareImportedModel(item);
-      return true;
+      for (const item of data) await this.prepareImportedModel(item)
+      return true
     } catch {
-      return false;
+      return false
     }
   }
 
   private async prepareImportedModel(item: unknown): Promise<TextModelConfig> {
-    let config: TextModelConfig;
+    let config: TextModelConfig
     if (this.validateSingleTextModel(item)) {
-      config = item as TextModelConfig;
+      config = item as TextModelConfig
     } else if (this.validateSingleModel(item)) {
-      const legacy = item as ModelConfig & { key: string };
-      config = convertLegacyToTextModelConfig(legacy.key, legacy);
+      const legacy = item as ModelConfig & { key: string }
+      config = convertLegacyToTextModelConfig(legacy.key, legacy)
     } else {
-      throw new ModelConfigError('Invalid model configuration');
+      throw new ModelConfigError('Invalid model configuration')
     }
-    const registry = await this.getRegistry();
-    const normalized = this.normalizeTextModelConfig(config, registry);
-    this.validateTextModelConfig(normalized);
-    return normalized;
+    const registry = await this.getRegistry()
+    const normalized = this.normalizeTextModelConfig(config, registry)
+    this.validateTextModelConfig(normalized)
+    return normalized
   }
 
   /**
    * 验证单个 TextModelConfig 配置
    */
   private validateSingleTextModel(item: any): boolean {
-    if (typeof item !== 'object' || item === null || Array.isArray(item)) return false;
+    if (typeof item !== 'object' || item === null || Array.isArray(item)) return false
     const hasMetadata =
       item.providerMeta !== undefined &&
       typeof item.providerMeta === 'object' &&
       item.modelMeta !== undefined &&
-      typeof item.modelMeta === 'object';
-    const hasIdentity =
-      typeof item.providerId === 'string' &&
-      typeof item.modelId === 'string';
+      typeof item.modelMeta === 'object'
+    const hasIdentity = typeof item.providerId === 'string' && typeof item.modelId === 'string'
 
-    return typeof item === 'object' &&
+    return (
+      typeof item === 'object' &&
       item !== null &&
       typeof item.id === 'string' &&
       typeof item.name === 'string' &&
       typeof item.enabled === 'boolean' &&
       (hasMetadata || hasIdentity) &&
       item.connectionConfig !== undefined &&
-      typeof item.connectionConfig === 'object' && item.connectionConfig !== null &&
-      !Array.isArray(item.connectionConfig);
+      typeof item.connectionConfig === 'object' &&
+      item.connectionConfig !== null &&
+      !Array.isArray(item.connectionConfig)
+    )
   }
 
   /**
    * 验证单个传统模型配置
    */
   private validateSingleModel(item: any): boolean {
-    return typeof item === 'object' &&
+    return (
+      typeof item === 'object' &&
       item !== null &&
       typeof item.key === 'string' && // 导入数据必须包含key
       typeof item.name === 'string' &&
       typeof item.baseURL === 'string' &&
       typeof item.defaultModel === 'string' &&
       typeof item.enabled === 'boolean' &&
-      typeof item.provider === 'string';
+      typeof item.provider === 'string'
+    )
   }
 }
 
@@ -1421,5 +1392,5 @@ export class ModelManager implements IModelManager {
  * @returns 模型管理器实例
  */
 export function createModelManager(storageProvider: IStorageProvider, registry?: ITextAdapterRegistry): ModelManager {
-  return new ModelManager(storageProvider, registry);
+  return new ModelManager(storageProvider, registry)
 }

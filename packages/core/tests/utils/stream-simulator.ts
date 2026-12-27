@@ -48,10 +48,7 @@ export class StreamSimulator {
   private jitterProbability: number
   private jitterMaxDelay: number
 
-  constructor(
-    chunks: StreamChunk[],
-    options: StreamSimulatorOptions = {}
-  ) {
+  constructor(chunks: StreamChunk[], options: StreamSimulatorOptions = {}) {
     this.chunks = chunks
     this.timeScale = options.timeScale ?? 1.0
     this.jitterProbability = options.jitterProbability ?? 0
@@ -106,7 +103,7 @@ export class StreamSimulator {
   async generateCallback(
     callback: (chunk: StreamChunk) => void,
     onComplete?: () => void,
-    onError?: (error: Error) => void
+    onError?: (error: Error) => void,
   ): Promise<void> {
     try {
       for await (const chunk of this.generate()) {
@@ -140,7 +137,7 @@ export class StreamSimulator {
         } catch (error) {
           controller.error(error)
         }
-      }
+      },
     })
   }
 
@@ -159,7 +156,7 @@ export class StreamSimulator {
         }
 
         this.push(JSON.stringify(value) + '\n')
-      }
+      },
     })
   }
 
@@ -169,14 +166,14 @@ export class StreamSimulator {
   private sleep(ms: number): Promise<void> {
     if (ms <= 0) return Promise.resolve()
     if (ms < 1) return Promise.resolve()
-    return new Promise(resolve => setTimeout(resolve, ms))
+    return new Promise((resolve) => setTimeout(resolve, ms))
   }
 
   /**
    * 获取完整内容（所有 chunks 拼接）
    */
   getFullContent(): string {
-    return this.chunks.map(chunk => chunk.content).join('')
+    return this.chunks.map((chunk) => chunk.content).join('')
   }
 
   /**
@@ -208,7 +205,7 @@ export class StreamSimulator {
  */
 export function createStreamSimulator(
   chunks: StreamChunk[],
-  options?: StreamSimulatorOptions
+  options?: StreamSimulatorOptions,
 ): StreamSimulator {
   return new StreamSimulator(chunks, options)
 }
@@ -228,7 +225,7 @@ export function createStreamFromFixture(
   fixture:
     | { response: { type: 'streaming'; chunks?: StreamChunk[] } }
     | { type: 'streaming'; chunks?: StreamChunk[] },
-  options?: StreamSimulatorOptions
+  options?: StreamSimulatorOptions,
 ): StreamSimulator | null {
   const response = 'response' in fixture ? fixture.response : fixture
   if (response.type !== 'streaming' || !response.chunks) return null
@@ -249,7 +246,7 @@ export function createStreamFromFixture(
 export async function validateStreamResponse(
   chunks: StreamChunk[],
   expectedContent: string,
-  options?: StreamSimulatorOptions
+  options?: StreamSimulatorOptions,
 ): Promise<boolean> {
   const simulator = new StreamSimulator(chunks, options)
   const actualContent = simulator.getFullContent()
@@ -269,7 +266,7 @@ export async function validateStreamResponse(
  */
 export async function measureStreamPerformance(
   chunks: StreamChunk[],
-  options?: StreamSimulatorOptions
+  options?: StreamSimulatorOptions,
 ): Promise<{
   actualDuration: number
   expectedDuration: number
@@ -291,6 +288,6 @@ export async function measureStreamPerformance(
     actualDuration,
     expectedDuration,
     chunksPerSecond: (chunkCount / actualDuration) * 1000,
-    averageChunkDelay: actualDuration / chunkCount
+    averageChunkDelay: actualDuration / chunkCount,
   }
 }

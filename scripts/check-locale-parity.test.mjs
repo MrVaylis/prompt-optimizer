@@ -62,9 +62,9 @@ test('isDirectExecution works with Windows-style script paths', () => {
   assert.equal(
     isDirectExecution(
       'file:///C:/repo/scripts/check-locale-parity.mjs',
-      'C:\\repo\\scripts\\check-locale-parity.mjs'
+      'C:\\repo\\scripts\\check-locale-parity.mjs',
     ),
-    true
+    true,
   )
 })
 
@@ -72,7 +72,7 @@ test('toComparableFileUrl normalizes Windows absolute paths for direct-execution
   assert.equal(typeof toComparableFileUrl, 'function')
   assert.equal(
     toComparableFileUrl('C:\\repo\\scripts\\check-locale-parity.mjs'),
-    'file:///C:/repo/scripts/check-locale-parity.mjs'
+    'file:///C:/repo/scripts/check-locale-parity.mjs',
   )
 })
 
@@ -92,7 +92,7 @@ test('loadTsDefaultExport resolves relative imports for locale index modules', (
       'export default core;',
       '',
     ].join('\n'),
-    'utf8'
+    'utf8',
   )
 
   fs.writeFileSync(
@@ -105,7 +105,7 @@ test('loadTsDefaultExport resolves relative imports for locale index modules', (
       'export default messages;',
       '',
     ].join('\n'),
-    'utf8'
+    'utf8',
   )
 
   const loaded = JSON.parse(JSON.stringify(loadTsDefaultExport(indexFile)))

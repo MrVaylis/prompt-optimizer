@@ -37,11 +37,7 @@
               size="small"
               filterable
             />
-            <NAlert
-              v-if="!selectedFavorite"
-              type="warning"
-              :show-icon="false"
-            >
+            <NAlert v-if="!selectedFavorite" type="warning" :show-icon="false">
               {{ t('favorites.dialog.saveTarget.targetMissing') }}
             </NAlert>
           </div>
@@ -66,20 +62,17 @@
 </template>
 
 <script setup lang="ts">
-import NModal from "./common/AdaptiveModal.vue"
+import NModal from './common/AdaptiveModal.vue'
 import { computed, inject, ref, watch, type Ref } from 'vue'
 
-import { NAlert, NButton, NButtonGroup,  NSelect, NSpace } from 'naive-ui'
+import { NAlert, NButton, NButtonGroup, NSelect, NSpace } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
 import type { FavoritePrompt } from '@prompt-optimizer/core'
 
 import FavoriteEditorForm from './FavoriteEditorForm.vue'
 import FavoritePanelShell from './favorites/FavoritePanelShell.vue'
 import type { FavoriteReproducibilityDraft } from '../utils/favorite-reproducibility'
-import {
-  findFavoriteBySourceAssetRef,
-  type SourceAssetRef,
-} from '../utils/source-asset'
+import { findFavoriteBySourceAssetRef, type SourceAssetRef } from '../utils/source-asset'
 import type { AppServices } from '../types/services'
 
 const { t } = useI18n()

@@ -90,9 +90,7 @@ describe('prompt-garden-suggestions', () => {
       importCode: 'NB-002',
       source: 'featured',
     })
-    expect(result.browseUrl).toBe(
-      'https://garden.always200.com/prompts?mode=image-image2image',
-    )
+    expect(result.browseUrl).toBe('https://garden.always200.com/prompts?mode=image-image2image')
     expect(result.nextExclude).toEqual(['NB-001', 'NB-002'])
     expect(result.ttlSeconds).toBe(120)
   })
@@ -112,9 +110,7 @@ describe('prompt-garden-suggestions', () => {
     })
 
     expect(result.items).toEqual([])
-    expect(result.browseUrl).toBe(
-      'https://garden.always200.com/prompts?mode=image-text2image',
-    )
+    expect(result.browseUrl).toBe('https://garden.always200.com/prompts?mode=image-text2image')
   })
   it('requests a stable catalog page with an encoded search, and normalizes image and text metadata', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
@@ -170,10 +166,7 @@ describe('prompt-garden-suggestions', () => {
           schemaVersion: 1,
           prompt: {
             format: 'messages',
-            messages: [
-              { content: 'System instructions' },
-              { content: '<script>source only</script>' },
-            ],
+            messages: [{ content: 'System instructions' }, { content: '<script>source only</script>' }],
           },
         }),
       })
@@ -185,11 +178,9 @@ describe('prompt-garden-suggestions', () => {
         mode: 'arena',
       }),
     ).rejects.toThrow('pagination')
-    await expect(
-      fetchPromptGardenPreview('https://garden.example', 'ZH-BM-1'),
-    ).resolves.toBe('System instructions\n\n<script>source only</script>')
-    await expect(
-      fetchPromptGardenPreview('https://garden.example', 'ZH-BM-2'),
-    ).rejects.toThrow('503')
+    await expect(fetchPromptGardenPreview('https://garden.example', 'ZH-BM-1')).resolves.toBe(
+      'System instructions\n\n<script>source only</script>',
+    )
+    await expect(fetchPromptGardenPreview('https://garden.example', 'ZH-BM-2')).rejects.toThrow('503')
   })
 })

@@ -21,17 +21,22 @@
         class="advanced-form"
       >
         <!-- 已定义的参数（schema中存在） -->
-        <NFormItem
-          v-for="entry in definedEntries"
-          :key="`defined-${entry.key}`"
-          class="advanced-form-item"
-        >
+        <NFormItem v-for="entry in definedEntries" :key="`defined-${entry.key}`" class="advanced-form-item">
           <template #label>
             <NSpace align="center" :size="8" :wrap="showDescriptions" class="parameter-label">
-              <span :title="showDescriptions ? undefined : [entry.description, entry.unitLabel, entry.helpText].filter(Boolean).join('\n')">{{ entry.label }}</span>
-              <NButton size="tiny" :type="embedded ? 'default' : 'error'" quaternary circle
+              <span
+                :title="showDescriptions ? undefined : [entry.description, entry.unitLabel, entry.helpText].filter(Boolean).join('\n')"
+                >{{ entry.label }}</span
+              >
+              <NButton
+                size="tiny"
+                :type="embedded ? 'default' : 'error'"
+                quaternary
+                circle
                 :title="t(embedded ? 'localParameters.resetParameter' : 'common.delete')"
-                :aria-label="t(embedded ? 'localParameters.resetParameter' : 'common.delete') + ' ' + entry.key" @click="handleRemove(entry.key)">
+                :aria-label="t(embedded ? 'localParameters.resetParameter' : 'common.delete') + ' ' + entry.key"
+                @click="handleRemove(entry.key)"
+              >
                 <RotateCcw v-if="embedded" :size="14" aria-hidden="true" /><span v-else>×</span>
               </NButton>
             </NSpace>
@@ -106,20 +111,22 @@
         </NFormItem>
 
         <!-- 自定义参数（schema中不存在） -->
-        <NFormItem
-          v-for="entry in customEntries"
-          :key="`custom-${entry.key}`"
-          class="advanced-form-item"
-        >
+        <NFormItem v-for="entry in customEntries" :key="`custom-${entry.key}`" class="advanced-form-item">
           <template #label>
             <NSpace align="center" :size="8" :wrap="showDescriptions" class="parameter-label">
               <span>{{ entry.key }}</span>
               <NTag type="info" size="small">
                 {{ t('modelManager.advancedParameters.customParam') }}
               </NTag>
-              <NButton size="tiny" :type="embedded ? 'default' : 'error'" quaternary circle
+              <NButton
+                size="tiny"
+                :type="embedded ? 'default' : 'error'"
+                quaternary
+                circle
                 :title="t(embedded ? 'localParameters.resetParameter' : 'common.delete')"
-                :aria-label="t(embedded ? 'localParameters.resetParameter' : 'common.delete') + ' ' + entry.key" @click="handleRemove(entry.key)">
+                :aria-label="t(embedded ? 'localParameters.resetParameter' : 'common.delete') + ' ' + entry.key"
+                @click="handleRemove(entry.key)"
+              >
                 <RotateCcw v-if="embedded" :size="14" aria-hidden="true" /><span v-else>×</span>
               </NButton>
             </NSpace>
@@ -182,17 +189,22 @@
         class="advanced-form"
       >
         <!-- 已定义的参数 -->
-        <NFormItem
-          v-for="entry in definedEntries"
-          :key="`defined-${entry.key}`"
-          class="advanced-form-item"
-        >
+        <NFormItem v-for="entry in definedEntries" :key="`defined-${entry.key}`" class="advanced-form-item">
           <template #label>
             <NSpace align="center" :size="8" :wrap="showDescriptions" class="parameter-label">
-              <span :title="showDescriptions ? undefined : [entry.description, entry.unitLabel, entry.helpText].filter(Boolean).join('\n')">{{ entry.label }}</span>
-              <NButton size="tiny" :type="embedded ? 'default' : 'error'" quaternary circle
+              <span
+                :title="showDescriptions ? undefined : [entry.description, entry.unitLabel, entry.helpText].filter(Boolean).join('\n')"
+                >{{ entry.label }}</span
+              >
+              <NButton
+                size="tiny"
+                :type="embedded ? 'default' : 'error'"
+                quaternary
+                circle
                 :title="t(embedded ? 'localParameters.resetParameter' : 'common.delete')"
-                :aria-label="t(embedded ? 'localParameters.resetParameter' : 'common.delete') + ' ' + entry.key" @click="handleRemove(entry.key)">
+                :aria-label="t(embedded ? 'localParameters.resetParameter' : 'common.delete') + ' ' + entry.key"
+                @click="handleRemove(entry.key)"
+              >
                 <RotateCcw v-if="embedded" :size="14" aria-hidden="true" /><span v-else>×</span>
               </NButton>
             </NSpace>
@@ -263,20 +275,22 @@
         </NFormItem>
 
         <!-- 自定义参数（schema中不存在） -->
-        <NFormItem
-          v-for="entry in customEntries"
-          :key="`custom-${entry.key}`"
-          class="advanced-form-item"
-        >
+        <NFormItem v-for="entry in customEntries" :key="`custom-${entry.key}`" class="advanced-form-item">
           <template #label>
             <NSpace align="center" :size="8" :wrap="showDescriptions" class="parameter-label">
               <span>{{ entry.key }}</span>
               <NTag type="info" size="small">
                 {{ t('modelManager.advancedParameters.customParam') }}
               </NTag>
-              <NButton size="tiny" :type="embedded ? 'default' : 'error'" quaternary circle
+              <NButton
+                size="tiny"
+                :type="embedded ? 'default' : 'error'"
+                quaternary
+                circle
                 :title="t(embedded ? 'localParameters.resetParameter' : 'common.delete')"
-                :aria-label="t(embedded ? 'localParameters.resetParameter' : 'common.delete') + ' ' + entry.key" @click="handleRemove(entry.key)">
+                :aria-label="t(embedded ? 'localParameters.resetParameter' : 'common.delete') + ' ' + entry.key"
+                @click="handleRemove(entry.key)"
+              >
                 <RotateCcw v-if="embedded" :size="14" aria-hidden="true" /><span v-else>×</span>
               </NButton>
             </NSpace>
@@ -332,7 +346,21 @@ import { RotateCcw } from '@lucide/vue'
 
 import { useI18n } from 'vue-i18n'
 import { useWorkspaceLayout } from '../composables/ui/useWorkspaceLayout'
-import { useMessage, createDiscreteApi, NAlert, NButton, NCheckbox, NForm, NFormItem, NInput, NInputNumber, NSelect, NSpace, NTag, NText } from 'naive-ui'
+import {
+  useMessage,
+  createDiscreteApi,
+  NAlert,
+  NButton,
+  NCheckbox,
+  NForm,
+  NFormItem,
+  NInput,
+  NInputNumber,
+  NSelect,
+  NSpace,
+  NTag,
+  NText,
+} from 'naive-ui'
 import { parseCustomValue, type UnifiedParameterDefinition } from '@prompt-optimizer/core'
 
 const props = defineProps({
@@ -340,20 +368,20 @@ const props = defineProps({
   showDescriptions: { type: Boolean, default: true },
   schema: {
     type: Array as PropType<readonly UnifiedParameterDefinition[]>,
-    default: () => []
+    default: () => [],
   },
   paramOverrides: {
     type: Object as PropType<Record<string, unknown>>,
-    default: () => ({})
+    default: () => ({}),
   },
   mode: {
     type: String as PropType<'text' | 'image'>,
-    default: 'text'
+    default: 'text',
   },
   allowCustom: {
     type: Boolean,
-    default: true
-  }
+    default: true,
+  },
 })
 
 const emit = defineEmits<{
@@ -380,11 +408,11 @@ watch(
     for (const key of Object.keys(overrides)) {
       if (!schemaMap.value.has(key) && !(key in customParamFormats.value)) {
         const val = overrides[key]
-        customParamFormats.value[key] = (val !== null && typeof val === 'object') ? 'json' : 'string'
+        customParamFormats.value[key] = val !== null && typeof val === 'object' ? 'json' : 'string'
       }
     }
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 // 区分已定义参数和自定义参数
@@ -406,7 +434,9 @@ const definedEntries = computed(() => {
         label: translateLabel(def),
         description: translateDescription(def),
         unitLabel: getUnitLabel(def),
-        helpText: def.tags?.includes('string-array') ? t('modelManager.advancedParameters.stopSequencesPlaceholder') : undefined
+        helpText: def.tags?.includes('string-array')
+          ? t('modelManager.advancedParameters.stopSequencesPlaceholder')
+          : undefined,
       })
     }
   }
@@ -430,18 +460,25 @@ const customEntries = computed(() => {
 const handleAddDefinition = (name: string) => {
   const definition = schemaMap.value.get(name)
   if (!definition) {
-    message.error(withFallback('modelManager.advancedParameters.validation.unknownParam', 'Parameter definition not found'))
+    message.error(
+      withFallback(
+        'modelManager.advancedParameters.validation.unknownParam',
+        'Parameter definition not found',
+      ),
+    )
     return
   }
 
   if (Object.prototype.hasOwnProperty.call(props.paramOverrides, name)) {
-    message.warning(withFallback('modelManager.advancedParameters.validation.duplicateParam', 'Parameter already exists'))
+    message.warning(
+      withFallback('modelManager.advancedParameters.validation.duplicateParam', 'Parameter already exists'),
+    )
     return
   }
 
   const next = {
     ...props.paramOverrides,
-    [definition.name]: cloneDefaultValue(definition)
+    [definition.name]: cloneDefaultValue(definition),
   }
   emit('update:paramOverrides', next)
 }
@@ -519,7 +556,7 @@ defineExpose({
   handleAddDefinition,
   handleValueChange,
   handleCustomValueChange,
-  handleCustomFormatToggle
+  handleCustomFormatToggle,
 })
 
 function normalizeValue(definition: UnifiedParameterDefinition, rawValue: unknown): unknown {
@@ -601,10 +638,8 @@ function getUnitLabel(definition: UnifiedParameterDefinition): string | undefine
 function getSelectOptions(definition: UnifiedParameterDefinition) {
   if (!definition.allowedValues) return []
   return definition.allowedValues.map((value, index) => ({
-    label: definition.allowedValueLabelKeys?.[index]
-      ? t(definition.allowedValueLabelKeys[index])
-      : value,
-    value
+    label: definition.allowedValueLabelKeys?.[index] ? t(definition.allowedValueLabelKeys[index]) : value,
+    value,
   }))
 }
 
@@ -642,7 +677,7 @@ function resolveMessageApi(): ReturnType<typeof useMessage> {
       return message as ReturnType<typeof useMessage>
     }
     const stub = () => ({
-      destroy: () => {}
+      destroy: () => {},
     })
     return {
       create: (...args: unknown[]) => {
@@ -669,11 +704,10 @@ function resolveMessageApi(): ReturnType<typeof useMessage> {
         console.log(...args)
         return stub()
       },
-      destroyAll: () => {}
+      destroyAll: () => {},
     } as ReturnType<typeof useMessage>
   }
 }
-
 </script>
 
 <style scoped>
@@ -715,5 +749,8 @@ function resolveMessageApi(): ReturnType<typeof useMessage> {
   --n-label-text-align: left;
   align-items: stretch;
 }
-.model-parameter-editor--compact .advanced-control { min-width: 0; max-width: none; }
+.model-parameter-editor--compact .advanced-control {
+  min-width: 0;
+  max-width: none;
+}
 </style>

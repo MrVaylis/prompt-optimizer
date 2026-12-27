@@ -4,7 +4,11 @@ import webConfig from './vite.config'
 
 export default defineConfig((environment) => {
   // This key is server-only. Never use a VITE_ prefix or expose it in define.
-  const previewKey = loadEnv(environment.mode, resolve(__dirname, '../..'), 'MAGPIE_WORKSPACE_PREVIEW_').MAGPIE_WORKSPACE_PREVIEW_KEY
+  const previewKey = loadEnv(
+    environment.mode,
+    resolve(__dirname, '../..'),
+    'MAGPIE_WORKSPACE_PREVIEW_',
+  ).MAGPIE_WORKSPACE_PREVIEW_KEY
   const baseConfig = webConfig(environment)
   const legacyPreviewEnv = {
     VITE_CUSTOM_API_KEY_mobile_preview: '',
@@ -20,7 +24,10 @@ export default defineConfig((environment) => {
       changeOrigin: true,
       configure(proxy) {
         proxy.on('proxyReq', (request) => {
-          if (previewKey && (/^\/v1\/images\//.test(request.path) || request.path === '/v1/chat/completions')) {
+          if (
+            previewKey &&
+            (/^\/v1\/images\//.test(request.path) || request.path === '/v1/chat/completions')
+          ) {
             request.setHeader('Authorization', `Bearer ${previewKey}`)
           }
         })
@@ -35,18 +42,26 @@ export default defineConfig((environment) => {
       'import.meta.env.VITE_WORKSPACE_PREVIEW': JSON.stringify('1'),
       // The historical dev-only preset must not enter an installable bundle.
       // Clear its metadata too, so discovery cannot create a keyless preset.
-      ...(environment.command === 'build' ? {
-        ...Object.fromEntries(Object.entries(legacyPreviewEnv).map(([key, value]) => [
-          `import.meta.env.${key}`, JSON.stringify(value),
-        ])),
-        'process.env': { ...baseConfig.define?.['process.env'], ...legacyPreviewEnv },
-      } : {}),
+      ...(environment.command === 'build'
+        ? {
+            ...Object.fromEntries(
+              Object.entries(legacyPreviewEnv).map(([key, value]) => [
+                `import.meta.env.${key}`,
+                JSON.stringify(value),
+              ]),
+            ),
+            'process.env': { ...baseConfig.define?.['process.env'], ...legacyPreviewEnv },
+          }
+        : {}),
     },
     resolve: {
       preserveSymlinks: false,
       dedupe: ['vue'],
       alias: [
-        { find: '@prompt-optimizer/ui/dist/style.css', replacement: resolve(__dirname, '../ui/src/styles/index.css') },
+        {
+          find: '@prompt-optimizer/ui/dist/style.css',
+          replacement: resolve(__dirname, '../ui/src/styles/index.css'),
+        },
         { find: /^@prompt-optimizer\/ui$/, replacement: resolve(__dirname, '../ui/src/index.ts') },
       ],
     },

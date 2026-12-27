@@ -3,10 +3,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const readWorkspaceSource = () =>
-  readFileSync(
-    resolve(process.cwd(), 'src/components/image-mode/ImageMultiImageWorkspace.vue'),
-    'utf8',
-  )
+  readFileSync(resolve(process.cwd(), 'src/components/image-mode/ImageMultiImageWorkspace.vue'), 'utf8')
 
 describe('image multiimage workspace guards', () => {
   it('uses the standard variant test area controls', () => {

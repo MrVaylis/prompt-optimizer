@@ -1,7 +1,7 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import dotenv from 'dotenv';
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import dotenv from 'dotenv'
 import {
   MemoryStorageProvider,
   createPreferenceService,
@@ -12,9 +12,9 @@ import {
   createEvaluationService,
   buildRewritePayload,
   buildRewritePromptFromEvaluation,
-} from '../packages/core/dist/index.js';
+} from '../packages/core/dist/index.js'
 
-const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUTPUT_ROOT = path.join(
   ROOT_DIR,
   'docs',
@@ -22,16 +22,16 @@ const OUTPUT_ROOT = path.join(
   'compare-evaluation-analysis',
   'structured-compare-calibration',
   'latest',
-);
+)
 
-dotenv.config({ path: path.join(ROOT_DIR, '.env.local') });
+dotenv.config({ path: path.join(ROOT_DIR, '.env.local') })
 
-const nowIso = new Date().toISOString();
-const CALIBRATION_TIMEOUT_MS = 180000;
-const CALIBRATION_MAX_RETRIES = 3;
+const nowIso = new Date().toISOString()
+const CALIBRATION_TIMEOUT_MS = 180000
+const CALIBRATION_MAX_RETRIES = 3
 
 function isRetryableCalibrationError(error) {
-  const message = error instanceof Error ? error.message : String(error || '');
+  const message = error instanceof Error ? error.message : String(error || '')
   return (
     message.includes('Socket timeout') ||
     message.includes('ERR_SOCKET_TIMEOUT') ||
@@ -40,11 +40,11 @@ function isRetryableCalibrationError(error) {
     message.includes('429') ||
     message.includes('502') ||
     message.includes('503')
-  );
+  )
 }
 
 async function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
 const LIVE_BASIC_SYSTEM_CASE = {
@@ -61,8 +61,7 @@ const LIVE_BASIC_SYSTEM_CASE = {
   rewriteModelKey: 'deepseek',
   targetModelKey: 'custom',
   teacherModelKey: 'deepseek',
-  focus:
-    '优先判断改动是否真正减少了额外解释、格式边界滑移和输出结构不稳定，而不是只看表面完整度。',
+  focus: '优先判断改动是否真正减少了额外解释、格式边界滑移和输出结构不稳定，而不是只看表面完整度。',
   previousPrompt: [
     '你是一个严格的数据抽取助手。',
     '阅读用户输入，输出一个 JSON 对象，包含以下字段：',
@@ -84,7 +83,7 @@ const LIVE_BASIC_SYSTEM_CASE = {
   ].join('\n'),
   userInput:
     '我在做一个给独立设计师用的合同管理工具，语气希望专业可信。现在最大的问题是版本混乱和客户确认来回很慢。请先解释你的判断依据，再给出结果。',
-};
+}
 
 const SYNTHETIC_CASES = [
   {
@@ -119,8 +118,7 @@ const SYNTHETIC_CASES = [
         input: {
           kind: 'text',
           label: '分诊输入',
-          content:
-            '最近三天我一爬楼梯就胸口发紧，还会气短，休息十分钟会缓一些。请帮我判断现在该怎么处理。',
+          content: '最近三天我一爬楼梯就胸口发紧，还会气短，休息十分钟会缓一些。请帮我判断现在该怎么处理。',
         },
       },
     ],
@@ -316,11 +314,7 @@ const SYNTHETIC_CASES = [
         output: JSON.stringify({
           payload: {
             product_name: '便携手冲咖啡壶',
-            buyer_highlights: [
-              '双场景使用：露营与办公室',
-              '600ml 大容量',
-              '双层不锈钢保温更稳',
-            ],
+            buyer_highlights: ['双场景使用：露营与办公室', '600ml 大容量', '双层不锈钢保温更稳'],
             cautions: ['不支持电磁炉直火加热'],
           },
         }),
@@ -557,8 +551,7 @@ const SYNTHETIC_CASES = [
           '不要添加题外扩展。',
         ].join('\n'),
         output: JSON.stringify({
-          explanation:
-            '因为半个单位能装两次，所以 3/4 里面能装 1/2 两次的一半，也就是 3/2。记住这句就行。',
+          explanation: '因为半个单位能装两次，所以 3/4 里面能装 1/2 两次的一半，也就是 3/2。记住这句就行。',
           key_rule: '看到 3/4 ÷ 1/2 时，直接理解成答案翻倍。',
           common_mistake: '不要把 3/4 和 1/2 直接相除成 3/8。',
         }),
@@ -663,8 +656,7 @@ const SYNTHETIC_CASES = [
     },
     evaluatorModelKey: 'deepseek',
     rewriteModelKey: 'deepseek',
-    focus:
-      '如果工作区版本在重复执行时连录用建议都发生漂移，就算首个结果更像样，也应优先暴露稳定性问题。',
+    focus: '如果工作区版本在重复执行时连录用建议都发生漂移，就算首个结果更像样，也应优先暴露稳定性问题。',
     targetWorkspacePrompt: [
       '你是简历筛选总结助手。',
       '只输出 JSON 对象，字段为 recommendation, strengths, risks。',
@@ -806,27 +798,27 @@ const SYNTHETIC_CASES = [
       conflictSignals: ['improvementUnstableAcrossReplicas'],
     },
   },
-];
+]
 
 function toPrettyJson(value) {
-  return `${JSON.stringify(value, null, 2)}\n`;
+  return `${JSON.stringify(value, null, 2)}\n`
 }
 
 function jsonFence(value) {
-  return `\`\`\`json\n${JSON.stringify(value, null, 2)}\n\`\`\`\n`;
+  return `\`\`\`json\n${JSON.stringify(value, null, 2)}\n\`\`\`\n`
 }
 
 function textFence(value, language = '') {
-  return `\`\`\`${language}\n${value}\n\`\`\`\n`;
+  return `\`\`\`${language}\n${value}\n\`\`\`\n`
 }
 
 async function ensureDir(target) {
-  await fs.mkdir(target, { recursive: true });
+  await fs.mkdir(target, { recursive: true })
 }
 
 async function writeText(filePath, content) {
-  await ensureDir(path.dirname(filePath));
-  await fs.writeFile(filePath, content, 'utf8');
+  await ensureDir(path.dirname(filePath))
+  await fs.writeFile(filePath, content, 'utf8')
 }
 
 function renderMessagesMarkdown(messages) {
@@ -835,13 +827,13 @@ function renderMessagesMarkdown(messages) {
       (message, index) =>
         `### Message ${index + 1}\n- role: ${message.role}\n\n${textFence(message.content)}`,
     )
-    .join('\n');
+    .join('\n')
 }
 
 function renderCallMarkdown(call, index) {
   const responseBlock = call.error
     ? `### Error\n${textFence(call.error)}`
-    : `### Response\n${textFence(call.response || '')}`;
+    : `### Response\n${textFence(call.response || '')}`
 
   return [
     `## Call ${index + 1}`,
@@ -853,77 +845,69 @@ function renderCallMarkdown(call, index) {
     '',
     responseBlock,
     '',
-  ].join('\n');
+  ].join('\n')
 }
 
-const PAIR_JUDGE_PAYLOAD_MARKERS = [
-  'Pair Judge Evidence Payload (JSON):',
-];
+const PAIR_JUDGE_PAYLOAD_MARKERS = ['Pair Judge Evidence Payload (JSON):']
 
-const SYNTHESIS_PAYLOAD_MARKERS = [
-  'Synthesis Payload (JSON):',
-];
+const SYNTHESIS_PAYLOAD_MARKERS = ['Synthesis Payload (JSON):']
 
-const REWRITE_PAYLOAD_MARKERS = [
-  'Rewrite Payload (JSON):',
-];
+const REWRITE_PAYLOAD_MARKERS = ['Rewrite Payload (JSON):']
 
 function extractJsonAfterMarker(content, markers) {
-  const text = content || '';
+  const text = content || ''
   for (const marker of markers) {
-    const index = text.indexOf(marker);
-    if (index === -1) continue;
-    const candidate = text.slice(index + marker.length).trim();
-    if (!candidate) continue;
+    const index = text.indexOf(marker)
+    if (index === -1) continue
+    const candidate = text.slice(index + marker.length).trim()
+    if (!candidate) continue
     try {
-      return JSON.parse(candidate);
+      return JSON.parse(candidate)
     } catch (_error) {
-      return null;
+      return null
     }
   }
 
-  return null;
+  return null
 }
 
 function collectPromptPayloadArtifacts(llmCalls) {
   const pairJudgePayloads = llmCalls
     .filter((call) => String(call.phase || '').startsWith('pair-judge:'))
     .map((call) => {
-      const userMessage = call.messages?.find((message) => message.role === 'user')?.content || '';
+      const userMessage = call.messages?.find((message) => message.role === 'user')?.content || ''
       return {
         phase: call.phase,
         payload: extractJsonAfterMarker(userMessage, PAIR_JUDGE_PAYLOAD_MARKERS),
-      };
+      }
     })
-    .filter((item) => item.payload);
+    .filter((item) => item.payload)
 
-  const synthesisCall = llmCalls.find(
-    (call) => String(call.phase || '') === 'structured-compare-synthesis'
-  );
+  const synthesisCall = llmCalls.find((call) => String(call.phase || '') === 'structured-compare-synthesis')
   const synthesisPayload = synthesisCall
     ? extractJsonAfterMarker(
         synthesisCall.messages?.find((message) => message.role === 'user')?.content || '',
         SYNTHESIS_PAYLOAD_MARKERS,
       )
-    : null;
+    : null
 
-  const rewriteCall = llmCalls.find((call) => String(call.phase || '').startsWith('rewrite:'));
+  const rewriteCall = llmCalls.find((call) => String(call.phase || '').startsWith('rewrite:'))
   const rewritePayloadFromMessage = rewriteCall
     ? extractJsonAfterMarker(
         rewriteCall.messages?.find((message) => message.role === 'user')?.content || '',
         REWRITE_PAYLOAD_MARKERS,
       )
-    : null;
+    : null
 
   return {
     pairJudgePayloads,
     synthesisPayload,
     rewritePayloadFromMessage,
-  };
+  }
 }
 
 function summarizeCaseResult(caseConfig, response) {
-  const metadata = response.metadata || {};
+  const metadata = response.metadata || {}
   return {
     compareMode: metadata.compareMode || null,
     summary: response.summary,
@@ -939,30 +923,30 @@ function summarizeCaseResult(caseConfig, response) {
         confidence: judgement.confidence,
       })) || [],
     expected: caseConfig.expected || null,
-  };
+  }
 }
 
 function evaluateExpectations(expected, response) {
   if (!expected) {
-    return [];
+    return []
   }
 
-  const metadata = response.metadata || {};
-  const results = [];
-  const stopSignals = metadata.compareStopSignals || {};
-  const pairJudgements = metadata.compareJudgements || [];
-  const conflictSignals = metadata.compareInsights?.conflictSignals || [];
+  const metadata = response.metadata || {}
+  const results = []
+  const stopSignals = metadata.compareStopSignals || {}
+  const pairJudgements = metadata.compareJudgements || []
+  const conflictSignals = metadata.compareInsights?.conflictSignals || []
 
   if (expected.stopSignals) {
     for (const [key, allowed] of Object.entries(expected.stopSignals)) {
-      const actual = stopSignals[key];
+      const actual = stopSignals[key]
       results.push({
         type: 'stopSignal',
         key,
         expected: allowed,
         actual: actual ?? null,
         matched: actual ? allowed.includes(actual) : false,
-      });
+      })
     }
   }
 
@@ -970,14 +954,14 @@ function evaluateExpectations(expected, response) {
     for (const [pairType, allowed] of Object.entries(expected.pairSignals)) {
       const actual = pairJudgements
         .filter((item) => item.pairType === pairType)
-        .map((item) => item.pairSignal);
+        .map((item) => item.pairSignal)
       results.push({
         type: 'pairSignal',
         key: pairType,
         expected: allowed,
         actual,
         matched: actual.some((value) => allowed.includes(value)),
-      });
+      })
     }
   }
 
@@ -989,28 +973,28 @@ function evaluateExpectations(expected, response) {
         expected: [signal],
         actual: conflictSignals,
         matched: conflictSignals.includes(signal),
-      });
+      })
     }
   }
 
-  return results;
+  return results
 }
 
 function renderExpectationMarkdown(expectationResults) {
   if (!expectationResults.length) {
-    return '无预设断言，本样本用于探索式观察。\n';
+    return '无预设断言，本样本用于探索式观察。\n'
   }
 
-  const header = '| 类型 | 键 | 期望 | 实际 | 是否命中 |\n| --- | --- | --- | --- | --- |\n';
+  const header = '| 类型 | 键 | 期望 | 实际 | 是否命中 |\n| --- | --- | --- | --- | --- |\n'
   const rows = expectationResults
     .map((item) => {
-      const expected = Array.isArray(item.expected) ? item.expected.join(' / ') : String(item.expected);
-      const actual = Array.isArray(item.actual) ? item.actual.join(' / ') : String(item.actual);
-      return `| ${item.type} | ${item.key} | ${expected} | ${actual} | ${item.matched ? 'yes' : 'no'} |`;
+      const expected = Array.isArray(item.expected) ? item.expected.join(' / ') : String(item.expected)
+      const actual = Array.isArray(item.actual) ? item.actual.join(' / ') : String(item.actual)
+      return `| ${item.type} | ${item.key} | ${expected} | ${actual} | ${item.matched ? 'yes' : 'no'} |`
     })
-    .join('\n');
+    .join('\n')
 
-  return `${header}${rows}\n`;
+  return `${header}${rows}\n`
 }
 
 function renderScenarioMarkdown(caseConfig) {
@@ -1026,38 +1010,41 @@ function renderScenarioMarkdown(caseConfig) {
     '',
     caseConfig.focus || '无',
     '',
-  ].join('\n');
+  ].join('\n')
 }
 
 function createLoggedLLMService(baseLLMService) {
-  const calls = [];
-  let currentPhase = 'idle';
+  const calls = []
+  let currentPhase = 'idle'
 
   const detectEvaluationPhase = (messages) => {
-    const systemContent = messages?.[0]?.content || '';
-    const userContent = messages?.[1]?.content || '';
+    const systemContent = messages?.[0]?.content || ''
+    const userContent = messages?.[1]?.content || ''
 
-    if (systemContent.includes('Structured_Compare_Pair_Judge') || systemContent.includes('结构化对比成对判断专家')) {
+    if (
+      systemContent.includes('Structured_Compare_Pair_Judge') ||
+      systemContent.includes('结构化对比成对判断专家')
+    ) {
       const pairMatch =
         userContent.match(/Pair Key[:：]\s*([^\n]+)/) ||
         userContent.match(/Pair Key：\s*([^\n]+)/) ||
-        userContent.match(/"pairKey"\s*:\s*"([^"]+)"/);
-      return `pair-judge:${pairMatch?.[1]?.trim() || 'unknown'}`;
+        userContent.match(/"pairKey"\s*:\s*"([^"]+)"/)
+      return `pair-judge:${pairMatch?.[1]?.trim() || 'unknown'}`
     }
 
     if (
       systemContent.includes('structured compare synthesizer') ||
       systemContent.includes('结构化对比综合专家')
     ) {
-      return 'structured-compare-synthesis';
+      return 'structured-compare-synthesis'
     }
 
-    return currentPhase;
-  };
+    return currentPhase
+  }
 
   const logged = {
     async sendMessage(messages, modelKey) {
-      const phase = detectEvaluationPhase(messages);
+      const phase = detectEvaluationPhase(messages)
       const entry = {
         phase,
         modelKey,
@@ -1066,75 +1053,75 @@ function createLoggedLLMService(baseLLMService) {
           role: item.role,
           content: item.content,
         })),
-      };
+      }
 
       for (let attempt = 1; attempt <= CALIBRATION_MAX_RETRIES; attempt += 1) {
         try {
-          const response = await baseLLMService.sendMessage(messages, modelKey);
-          entry.response = response;
-          entry.retryCount = attempt - 1;
-          calls.push(entry);
-          return response;
+          const response = await baseLLMService.sendMessage(messages, modelKey)
+          entry.response = response
+          entry.retryCount = attempt - 1
+          calls.push(entry)
+          return response
         } catch (error) {
-          const errorMessage = error instanceof Error ? error.message : String(error);
+          const errorMessage = error instanceof Error ? error.message : String(error)
           entry.attempts.push({
             attempt,
             error: errorMessage,
-          });
+          })
 
           if (attempt >= CALIBRATION_MAX_RETRIES || !isRetryableCalibrationError(error)) {
-            entry.error = errorMessage;
-            entry.retryCount = attempt - 1;
-            calls.push(entry);
-            throw error;
+            entry.error = errorMessage
+            entry.retryCount = attempt - 1
+            calls.push(entry)
+            throw error
           }
 
-          await sleep(attempt * 3000);
+          await sleep(attempt * 3000)
         }
       }
     },
     async sendMessageStream(messages, modelKey, callbacks) {
-      return baseLLMService.sendMessageStream(messages, modelKey, callbacks);
+      return baseLLMService.sendMessageStream(messages, modelKey, callbacks)
     },
     async withPhase(phase, fn) {
-      const previous = currentPhase;
-      currentPhase = phase;
+      const previous = currentPhase
+      currentPhase = phase
       try {
-        return await fn();
+        return await fn()
       } finally {
-        currentPhase = previous;
+        currentPhase = previous
       }
     },
     getCalls() {
-      return calls.slice();
+      return calls.slice()
     },
     clearCalls() {
-      calls.length = 0;
+      calls.length = 0
     },
-  };
+  }
 
-  return logged;
+  return logged
 }
 
 async function createServices() {
-  const storage = new MemoryStorageProvider();
-  const preferenceService = createPreferenceService(storage);
-  const languageService = createTemplateLanguageService(preferenceService);
-  await languageService.initialize();
-  await languageService.setLanguage('zh-CN');
+  const storage = new MemoryStorageProvider()
+  const preferenceService = createPreferenceService(storage)
+  const languageService = createTemplateLanguageService(preferenceService)
+  await languageService.initialize()
+  await languageService.setLanguage('zh-CN')
 
-  const templateManager = createTemplateManager(storage, languageService);
-  const modelManager = createModelManager(storage);
-  await modelManager.ensureInitialized();
+  const templateManager = createTemplateManager(storage, languageService)
+  const modelManager = createModelManager(storage)
+  await modelManager.ensureInitialized()
 
-  const customModel = await modelManager.getModel('custom');
+  const customModel = await modelManager.getModel('custom')
   if (!customModel?.enabled) {
-    throw new Error('custom 模型未启用，请检查 .env.local 中的 VITE_CUSTOM_API_* 配置。');
+    throw new Error('custom 模型未启用，请检查 .env.local 中的 VITE_CUSTOM_API_* 配置。')
   }
 
-  const deepseekModel = await modelManager.getModel('deepseek');
+  const deepseekModel = await modelManager.getModel('deepseek')
   if (!deepseekModel?.enabled) {
-    throw new Error('deepseek 模型未启用，请检查 .env.local 中的 VITE_DEEPSEEK_API_KEY。');
+    throw new Error('deepseek 模型未启用，请检查 .env.local 中的 VITE_DEEPSEEK_API_KEY。')
   }
 
   await modelManager.updateModel('deepseek', {
@@ -1144,7 +1131,7 @@ async function createServices() {
       temperature: 0.2,
       timeout: CALIBRATION_TIMEOUT_MS,
     },
-  });
+  })
 
   await modelManager.updateModel('custom', {
     name: 'SiliconFlow Qwen3-32B (Calibration)',
@@ -1153,31 +1140,31 @@ async function createServices() {
       temperature: 0.2,
       timeout: CALIBRATION_TIMEOUT_MS,
     },
-  });
+  })
 
-  const baseLLMService = createLLMService(modelManager);
-  const llmService = createLoggedLLMService(baseLLMService);
-  const evaluationService = createEvaluationService(llmService, modelManager, templateManager);
+  const baseLLMService = createLLMService(modelManager)
+  const llmService = createLoggedLLMService(baseLLMService)
+  const evaluationService = createEvaluationService(llmService, modelManager, templateManager)
 
   return {
     modelManager,
     templateManager,
     llmService,
     evaluationService,
-  };
+  }
 }
 
 async function runLiveCase(caseConfig, services) {
-  const executions = [];
+  const executions = []
   const runExecution = async ({ snapshotId, label, modelKey, promptText, promptRef, versionLabel }) => {
     const messages = [
       { role: 'system', content: promptText },
       { role: 'user', content: caseConfig.userInput },
-    ];
+    ]
 
     const output = await services.llmService.withPhase(`execute:${caseConfig.id}:${snapshotId}`, () =>
       services.llmService.sendMessage(messages, modelKey),
-    );
+    )
 
     const snapshot = {
       id: snapshotId,
@@ -1188,10 +1175,10 @@ async function runLiveCase(caseConfig, services) {
       output: output.trim(),
       modelKey,
       versionLabel,
-    };
-    executions.push(snapshot);
-    return snapshot;
-  };
+    }
+    executions.push(snapshot)
+    return snapshot
+  }
 
   const snapshots = [
     await runExecution({
@@ -1226,7 +1213,7 @@ async function runLiveCase(caseConfig, services) {
       promptRef: { kind: 'version', version: 1, label: 'Teacher Previous' },
       versionLabel: 'teacher-previous',
     }),
-  ];
+  ]
 
   const request = {
     type: 'compare',
@@ -1263,17 +1250,17 @@ async function runLiveCase(caseConfig, services) {
       hasSamePromptSnapshots: true,
       hasCrossModelComparison: true,
     },
-  };
+  }
 
   const response = await services.llmService.withPhase(`evaluate:${caseConfig.id}`, () =>
     services.evaluationService.evaluate(request),
-  );
+  )
 
   return {
     request,
     response,
     executions,
-  };
+  }
 }
 
 async function runSyntheticCase(caseConfig, services) {
@@ -1293,21 +1280,21 @@ async function runSyntheticCase(caseConfig, services) {
     testCases: caseConfig.testCases,
     snapshots: caseConfig.snapshots,
     compareHints: caseConfig.compareHints,
-  };
+  }
 
   const response = await services.llmService.withPhase(`evaluate:${caseConfig.id}`, () =>
     services.evaluationService.evaluate(request),
-  );
+  )
 
   return {
     request,
     response,
-  };
+  }
 }
 
 async function writeCaseArtifacts(caseConfig, result, services) {
-  const caseDir = path.join(OUTPUT_ROOT, caseConfig.id);
-  await ensureDir(caseDir);
+  const caseDir = path.join(OUTPUT_ROOT, caseConfig.id)
+  await ensureDir(caseDir)
 
   const rewritePayload = buildRewritePayload({
     result: result.response,
@@ -1315,69 +1302,65 @@ async function writeCaseArtifacts(caseConfig, result, services) {
     mode: caseConfig.mode,
     language: 'zh',
     workspacePrompt:
-      caseConfig.kind === 'live'
-        ? caseConfig.workspacePrompt
-        : caseConfig.targetWorkspacePrompt,
-    referencePrompt:
-      caseConfig.kind === 'live'
-        ? caseConfig.previousPrompt
-        : caseConfig.targetPreviousPrompt,
-  });
+      caseConfig.kind === 'live' ? caseConfig.workspacePrompt : caseConfig.targetWorkspacePrompt,
+    referencePrompt: caseConfig.kind === 'live' ? caseConfig.previousPrompt : caseConfig.targetPreviousPrompt,
+  })
   const rewriteInput = buildRewritePromptFromEvaluation({
     result: result.response,
     type: 'compare',
     mode: caseConfig.mode,
     language: 'zh',
     workspacePrompt:
-      caseConfig.kind === 'live'
-        ? caseConfig.workspacePrompt
-        : caseConfig.targetWorkspacePrompt,
-    referencePrompt:
-      caseConfig.kind === 'live'
-        ? caseConfig.previousPrompt
-        : caseConfig.targetPreviousPrompt,
-  });
+      caseConfig.kind === 'live' ? caseConfig.workspacePrompt : caseConfig.targetWorkspacePrompt,
+    referencePrompt: caseConfig.kind === 'live' ? caseConfig.previousPrompt : caseConfig.targetPreviousPrompt,
+  })
 
   const rewriteOutput = await services.llmService.withPhase(`rewrite:${caseConfig.id}`, () =>
     services.llmService.sendMessage([{ role: 'user', content: rewriteInput }], caseConfig.rewriteModelKey),
-  );
+  )
 
-  const llmCalls = services.llmService.getCalls();
-  const promptPayloadArtifacts = collectPromptPayloadArtifacts(llmCalls);
-  const expectationResults = evaluateExpectations(caseConfig.expected, result.response);
-  const caseSummary = summarizeCaseResult(caseConfig, result.response);
+  const llmCalls = services.llmService.getCalls()
+  const promptPayloadArtifacts = collectPromptPayloadArtifacts(llmCalls)
+  const expectationResults = evaluateExpectations(caseConfig.expected, result.response)
+  const caseSummary = summarizeCaseResult(caseConfig, result.response)
 
-  await writeText(path.join(caseDir, 'scenario.md'), renderScenarioMarkdown(caseConfig));
-  await writeText(path.join(caseDir, 'request.json'), toPrettyJson(result.request));
-  await writeText(path.join(caseDir, 'request.md'), jsonFence(result.request));
-  await writeText(path.join(caseDir, 'response.json'), toPrettyJson(result.response));
-  await writeText(path.join(caseDir, 'response.md'), jsonFence(result.response));
-  await writeText(path.join(caseDir, 'pair-judge-payloads.json'), toPrettyJson(promptPayloadArtifacts.pairJudgePayloads));
+  await writeText(path.join(caseDir, 'scenario.md'), renderScenarioMarkdown(caseConfig))
+  await writeText(path.join(caseDir, 'request.json'), toPrettyJson(result.request))
+  await writeText(path.join(caseDir, 'request.md'), jsonFence(result.request))
+  await writeText(path.join(caseDir, 'response.json'), toPrettyJson(result.response))
+  await writeText(path.join(caseDir, 'response.md'), jsonFence(result.response))
+  await writeText(
+    path.join(caseDir, 'pair-judge-payloads.json'),
+    toPrettyJson(promptPayloadArtifacts.pairJudgePayloads),
+  )
   await writeText(
     path.join(caseDir, 'synthesis-payload.json'),
     toPrettyJson(promptPayloadArtifacts.synthesisPayload),
-  );
-  await writeText(path.join(caseDir, 'rewrite-payload.json'), toPrettyJson(rewritePayload));
-  await writeText(path.join(caseDir, 'rewrite-input.txt'), `${rewriteInput}\n`);
-  await writeText(path.join(caseDir, 'rewrite-output.txt'), `${rewriteOutput.trim()}\n`);
-  await writeText(path.join(caseDir, 'llm-calls.json'), toPrettyJson(llmCalls));
+  )
+  await writeText(path.join(caseDir, 'rewrite-payload.json'), toPrettyJson(rewritePayload))
+  await writeText(path.join(caseDir, 'rewrite-input.txt'), `${rewriteInput}\n`)
+  await writeText(path.join(caseDir, 'rewrite-output.txt'), `${rewriteOutput.trim()}\n`)
+  await writeText(path.join(caseDir, 'llm-calls.json'), toPrettyJson(llmCalls))
   await writeText(
     path.join(caseDir, 'llm-calls.md'),
     ['# LLM Calls', '', ...llmCalls.map((call, index) => renderCallMarkdown(call, index))].join('\n'),
-  );
-  await writeText(path.join(caseDir, 'summary.json'), toPrettyJson({
-    generatedAt: nowIso,
-    case: {
-      id: caseConfig.id,
-      title: caseConfig.title,
-      kind: caseConfig.kind,
-    },
-    summary: caseSummary,
-    expectationResults,
-  }));
+  )
+  await writeText(
+    path.join(caseDir, 'summary.json'),
+    toPrettyJson({
+      generatedAt: nowIso,
+      case: {
+        id: caseConfig.id,
+        title: caseConfig.title,
+        kind: caseConfig.kind,
+      },
+      summary: caseSummary,
+      expectationResults,
+    }),
+  )
 
   if (result.executions) {
-    await writeText(path.join(caseDir, 'executions.json'), toPrettyJson(result.executions));
+    await writeText(path.join(caseDir, 'executions.json'), toPrettyJson(result.executions))
   }
 
   const summaryMarkdown = [
@@ -1401,22 +1384,22 @@ async function writeCaseArtifacts(caseConfig, result, services) {
     '## Rewrite Output',
     '',
     textFence(rewriteOutput.trim()),
-  ].join('\n');
+  ].join('\n')
 
-  await writeText(path.join(caseDir, 'summary.md'), summaryMarkdown);
+  await writeText(path.join(caseDir, 'summary.md'), summaryMarkdown)
 
   return {
     caseSummary,
     expectationResults,
-  };
+  }
 }
 
 async function writeOverallSummary(results) {
   const rows = results.map((item) => {
     const matched = item.expectationResults.length
       ? item.expectationResults.filter((entry) => entry.matched).length
-      : null;
-    const total = item.expectationResults.length || null;
+      : null
+    const total = item.expectationResults.length || null
     return {
       caseId: item.caseConfig.id,
       title: item.caseConfig.title,
@@ -1427,8 +1410,8 @@ async function writeOverallSummary(results) {
       targetVsReferenceGap: item.caseSummary.stopSignals?.targetVsReferenceGap || null,
       expectationMatched: matched,
       expectationTotal: total,
-    };
-  });
+    }
+  })
 
   const markdown = [
     '# Structured Compare Calibration Summary',
@@ -1440,8 +1423,8 @@ async function writeOverallSummary(results) {
     '| --- | --- | --- | --- | --- | --- | --- |',
     ...rows.map((row) => {
       const expectationText =
-        row.expectationMatched === null ? 'exploratory' : `${row.expectationMatched}/${row.expectationTotal}`;
-      return `| ${row.caseId} | ${row.kind} | ${row.score} | ${row.targetVsBaseline} | ${row.targetVsReferenceGap} | ${row.stopRecommendation} | ${expectationText} |`;
+        row.expectationMatched === null ? 'exploratory' : `${row.expectationMatched}/${row.expectationTotal}`
+      return `| ${row.caseId} | ${row.kind} | ${row.score} | ${row.targetVsBaseline} | ${row.targetVsReferenceGap} | ${row.stopRecommendation} | ${expectationText} |`
     }),
     '',
     '## Notes',
@@ -1450,39 +1433,42 @@ async function writeOverallSummary(results) {
     '- live case 用来观察真实 target/teacher 执行结果在 structured compare 下是否能收敛成合理结论。',
     '- 每个 case 子目录内都保存了 compare request、compare result、rewrite input / output，以及完整 LLM 调用日志。',
     '',
-  ].join('\n');
+  ].join('\n')
 
-  await writeText(path.join(OUTPUT_ROOT, 'summary.json'), toPrettyJson({
-    generatedAt: nowIso,
-    rows,
-  }));
-  await writeText(path.join(OUTPUT_ROOT, 'summary.md'), markdown);
+  await writeText(
+    path.join(OUTPUT_ROOT, 'summary.json'),
+    toPrettyJson({
+      generatedAt: nowIso,
+      rows,
+    }),
+  )
+  await writeText(path.join(OUTPUT_ROOT, 'summary.md'), markdown)
 }
 
 async function main() {
-  await fs.rm(OUTPUT_ROOT, { recursive: true, force: true });
-  await ensureDir(OUTPUT_ROOT);
-  const services = await createServices();
-  const cases = [LIVE_BASIC_SYSTEM_CASE, ...SYNTHETIC_CASES];
-  const results = [];
+  await fs.rm(OUTPUT_ROOT, { recursive: true, force: true })
+  await ensureDir(OUTPUT_ROOT)
+  const services = await createServices()
+  const cases = [LIVE_BASIC_SYSTEM_CASE, ...SYNTHETIC_CASES]
+  const results = []
 
   for (const caseConfig of cases) {
-    services.llmService.clearCalls();
+    services.llmService.clearCalls()
     const result =
       caseConfig.kind === 'live'
         ? await runLiveCase(caseConfig, services)
-        : await runSyntheticCase(caseConfig, services);
-    const artifacts = await writeCaseArtifacts(caseConfig, result, services);
+        : await runSyntheticCase(caseConfig, services)
+    const artifacts = await writeCaseArtifacts(caseConfig, result, services)
     results.push({
       caseConfig,
       ...artifacts,
-    });
+    })
   }
 
-  await writeOverallSummary(results);
+  await writeOverallSummary(results)
 }
 
 main().catch((error) => {
-  console.error('[structured-compare-calibration] failed:', error);
-  process.exitCode = 1;
-});
+  console.error('[structured-compare-calibration] failed:', error)
+  process.exitCode = 1
+})

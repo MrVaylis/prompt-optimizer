@@ -23,13 +23,18 @@ import {
   normalizeCustomRequestHeaders,
   prepareChromeBuiltInModel,
   resolveTextModelMetadata,
-  validateCustomRequestHeaders
+  validateCustomRequestHeaders,
 } from '@prompt-optimizer/core'
 import { formatErrorSummary, getI18nErrorMessage } from '../../utils/error'
 import { useModelAdvancedParameters } from './useModelAdvancedParameters'
 import { computeConnectionConfig } from './useConnectionConfig'
 import type { AppServices } from '../../types/services'
-import { hasDiscoveredService, isChromeBuiltInPlaceholder, normalizeLocalServiceAddress, type DiscoveredLocalService } from '../../utils/local-model-discovery'
+import {
+  hasDiscoveredService,
+  isChromeBuiltInPlaceholder,
+  normalizeLocalServiceAddress,
+  type DiscoveredLocalService,
+} from '../../utils/local-model-discovery'
 
 type CustomHeaderRow = { key?: unknown; name?: unknown; value?: unknown }
 type TextConnectionValue = string | number | boolean | Record<string, string> | CustomHeaderRow[] | undefined
@@ -73,12 +78,7 @@ export function useTextModelManager() {
     return getI18nErrorMessage(error, fallback)
   }
 
-  const withLocalizedError = (
-    key: string,
-    error: unknown,
-    params: Record<string, unknown> = {},
-    fallback = t('common.error')
-  ) => {
+  const withLocalizedError = (key: string, error: unknown, params: Record<string, unknown> = {}, fallback = t('common.error')) => {
     return t(key, {
       ...params,
       error: getErrorDetail(error, fallback),
@@ -113,7 +113,7 @@ export function useTextModelManager() {
     modelId: '',
     connectionConfig: {},
     paramOverrides: {},
-    displayMaskedKey: false
+    displayMaskedKey: false,
   })
 
   const editingModelId = ref<string | null>(null)
@@ -123,15 +123,22 @@ export function useTextModelManager() {
   const localServiceApiKeyRequired = ref(false)
   const localServiceDraft = ref<LocalServiceResult | null>(null)
   let localModelRequest: AbortController | undefined
-  const localApiKeyHint = computed(() => form.value.providerId === 'magpie' || localServiceDraft.value?.kind === 'magpie'
-    ? t('localDiscovery.magpieApiKeyHint') : localServiceDraft.value?.kind === 'cliproxyapi'
-      ? t('localDiscovery.cliproxyapiApiKeyHint') : t('localDiscovery.apiKeyHint', { name: localServiceDraft.value?.name ?? '' }))
-  const isLocalAnthropic = computed(() => form.value.providerId === 'anthropic'
-    && isLocalServiceAddress(form.value.connectionConfig.baseURL))
-  const requiresLocalServiceApiKey = computed(() => localServiceApiKeyRequired.value
-    || (form.value.providerId === 'magpie' && !isElectronRenderer()))
-  const missingLocalServiceApiKey = computed(() => requiresLocalServiceApiKey.value
-    && !String(form.value.connectionConfig.apiKey ?? '').trim())
+  const localApiKeyHint = computed(() =>
+    form.value.providerId === 'magpie' || localServiceDraft.value?.kind === 'magpie'
+      ? t('localDiscovery.magpieApiKeyHint')
+      : localServiceDraft.value?.kind === 'cliproxyapi'
+        ? t('localDiscovery.cliproxyapiApiKeyHint')
+        : t('localDiscovery.apiKeyHint', { name: localServiceDraft.value?.name ?? '' }),
+  )
+  const isLocalAnthropic = computed(
+    () => form.value.providerId === 'anthropic' && isLocalServiceAddress(form.value.connectionConfig.baseURL),
+  )
+  const requiresLocalServiceApiKey = computed(
+    () => localServiceApiKeyRequired.value || (form.value.providerId === 'magpie' && !isElectronRenderer()),
+  )
+  const missingLocalServiceApiKey = computed(
+    () => requiresLocalServiceApiKey.value && !String(form.value.connectionConfig.apiKey ?? '').trim(),
+  )
   const isSaving = ref(false)
   const isTestingFormConnection = ref(false)
   const formConnectionStatus = ref<{
@@ -148,19 +155,21 @@ export function useTextModelManager() {
   const currentProviderType = computed(() => form.value.providerId || 'custom')
   const isChromeBuiltInProvider = computed(() => currentProviderType.value === CHROME_BUILT_IN_PROVIDER_ID)
   const isSubscription = computed(() => currentProviderType.value === CHATGPT_SUBSCRIPTION_PROVIDER)
-  const subscriptionSelection = computed(() => subscriptionCatalog.value.find(model => model.id === form.value.modelId))
+  const subscriptionSelection = computed(() => subscriptionCatalog.value.find((model) => model.id === form.value.modelId))
 
   const providerOptions = computed(() =>
-    providers.value.filter(provider => provider.id !== CHATGPT_SUBSCRIPTION_PROVIDER).map(provider => ({
-      label: provider.name,
-      value: provider.id,
-      disabled: false
-    }))
+    providers.value
+      .filter((provider) => provider.id !== CHATGPT_SUBSCRIPTION_PROVIDER)
+      .map((provider) => ({
+        label: provider.name,
+        value: provider.id,
+        disabled: false,
+      })),
   )
 
   const selectedProvider = computed(() => {
     if (!form.value.providerId) return null
-    return providers.value.find(p => p.id === form.value.providerId) || null
+    return providers.value.find((p) => p.id === form.value.providerId) || null
   })
 
   // 简化后的接口:直接传入必要的参数
@@ -169,19 +178,15 @@ export function useTextModelManager() {
     registry: computed(() => textAdapterRegistry),
     providerId: computed(() => form.value.providerId || ''),
     modelId: computed(() => form.value.modelId || ''),
-    savedModelMeta: computed(() => isSubscription.value ? subscriptionSelection.value : editingModelMeta.value || undefined),
+    savedModelMeta: computed(() => (isSubscription.value ? subscriptionSelection.value : editingModelMeta.value || undefined)),
     connectionConfig: computed(() => form.value.connectionConfig),
     getParamOverrides: () => form.value.paramOverrides ?? {},
-    setParamOverrides: value => {
+    setParamOverrides: (value) => {
       form.value.paramOverrides = { ...value }
-    }
+    },
   })
 
-  const {
-    currentParameterDefinitions,
-    availableParameterCount,
-    updateParamOverrides
-  } = advancedParameters
+  const { currentParameterDefinitions, availableParameterCount, updateParamOverrides } = advancedParameters
 
   const connectionFields = computed(() => {
     if (!selectedProvider.value?.connectionSchema) return []
@@ -198,25 +203,31 @@ export function useTextModelManager() {
 
     const buildField = (fieldName: string, required: boolean) => ({
       name: fieldName,
-      required: fieldName === 'apiKey'
-        ? requiresLocalServiceApiKey.value || (required && !isLocalAnthropic.value) : required,
+      required: fieldName === 'apiKey' ? requiresLocalServiceApiKey.value || (required && !isLocalAnthropic.value) : required,
       type: schema.fieldTypes[fieldName] || 'string',
-      placeholder: fieldName === 'baseURL' ? provider.defaultBaseURL
-        : fieldName === 'apiKey' && provider.id === 'magpie' ? t('modelManager.localProviderHelp.magpieKeyPlaceholder')
-          : fieldName === 'apiKey' && provider.id === 'ollama' ? t('modelManager.localProviderHelp.ollamaKeyPlaceholder')
-            : fieldName === 'apiKey' && localServiceDraft.value ? localApiKeyHint.value : '',
-      options: fieldName === 'requestStyle'
-        ? [
-            {
-              label: t('modelManager.connection.requestStyleOptions.chatCompletions'),
-              value: 'chat_completions'
-            },
-            {
-              label: t('modelManager.connection.requestStyleOptions.responses'),
-              value: 'responses'
-            }
-          ]
-        : undefined
+      placeholder:
+        fieldName === 'baseURL'
+          ? provider.defaultBaseURL
+          : fieldName === 'apiKey' && provider.id === 'magpie'
+            ? t('modelManager.localProviderHelp.magpieKeyPlaceholder')
+            : fieldName === 'apiKey' && provider.id === 'ollama'
+              ? t('modelManager.localProviderHelp.ollamaKeyPlaceholder')
+              : fieldName === 'apiKey' && localServiceDraft.value
+                ? localApiKeyHint.value
+                : '',
+      options:
+        fieldName === 'requestStyle'
+          ? [
+              {
+                label: t('modelManager.connection.requestStyleOptions.chatCompletions'),
+                value: 'chat_completions',
+              },
+              {
+                label: t('modelManager.connection.requestStyleOptions.responses'),
+                value: 'responses',
+              },
+            ]
+          : undefined,
     })
 
     for (const fieldName of schema.required) {
@@ -238,7 +249,7 @@ export function useTextModelManager() {
     const schema = selectedProvider.value.connectionSchema!
     const config = form.value.connectionConfig || {}
 
-    return schema.required.every(field => (field === 'apiKey' && isLocalAnthropic.value) || !!config[field])
+    return schema.required.every((field) => (field === 'apiKey' && isLocalAnthropic.value) || !!config[field])
   })
 
   const canTestFormConnection = computed(() => {
@@ -276,9 +287,7 @@ export function useTextModelManager() {
   const getCustomHeaderValidationMessage = () => {
     if (form.value.providerId !== 'openai-compatible') return null
 
-    const validation = validateCustomRequestHeaders(
-      form.value.connectionConfig.customHeaders as CustomRequestHeaderInput
-    )
+    const validation = validateCustomRequestHeaders(form.value.connectionConfig.customHeaders as CustomRequestHeaderInput)
     if (validation.valid) return null
 
     const details = validation.errors
@@ -298,9 +307,7 @@ export function useTextModelManager() {
       return connectionConfig
     }
 
-    const customHeaders = normalizeCustomRequestHeaders(
-      connectionConfig.customHeaders as CustomRequestHeaderInput
-    )
+    const customHeaders = normalizeCustomRequestHeaders(connectionConfig.customHeaders as CustomRequestHeaderInput)
     if (customHeaders) {
       connectionConfig.customHeaders = customHeaders
     } else {
@@ -328,7 +335,7 @@ export function useTextModelManager() {
       modelId: '',
       connectionConfig: {},
       paramOverrides: {},
-      displayMaskedKey: false
+      displayMaskedKey: false,
     }
     editingModelId.value = null
     editingModelMeta.value = null
@@ -364,7 +371,7 @@ export function useTextModelManager() {
       const staticModels = textAdapterRegistry.getStaticModels(providerId)
       modelOptions.value = staticModels.map((model: TextModel) => ({
         value: model.id,
-        label: model.name || model.id
+        label: model.name || model.id,
       }))
     } catch (error) {
       console.error('Failed to load provider models:', error)
@@ -376,9 +383,8 @@ export function useTextModelManager() {
     const modelId = form.value.modelId
     // A list response is discovery, not an instruction to change a saved or
     // manually entered model. It may omit private or older model IDs.
-    modelOptions.value = modelId && !options.some(option => option.value === modelId)
-      ? [...options, { value: modelId, label: modelId }]
-      : [...options]
+    modelOptions.value =
+      modelId && !options.some((option) => option.value === modelId) ? [...options, { value: modelId, label: modelId }] : [...options]
   }
 
   const isUnknownIdentity = (value: unknown) => {
@@ -388,7 +394,7 @@ export function useTextModelManager() {
   const getEditableIdentity = (model: TextModelConfig) => {
     const providerId = model.providerId ?? model.providerMeta?.id ?? ''
     const modelId = model.modelId ?? model.modelMeta?.id ?? ''
-    const providerExists = providers.value.some(provider => provider.id === providerId)
+    const providerExists = providers.value.some((provider) => provider.id === providerId)
 
     if (isUnknownIdentity(providerId) || isUnknownIdentity(modelId) || !providerExists) {
       return { providerId: '', modelId: '' }
@@ -410,7 +416,7 @@ export function useTextModelManager() {
     } catch (error) {
       chromeBuiltInStatus.value = {
         availability: 'unavailable',
-        error: getErrorDetail(error)
+        error: getErrorDetail(error),
       }
     } finally {
       isCheckingChromeBuiltIn.value = false
@@ -437,17 +443,17 @@ export function useTextModelManager() {
       } else {
         formConnectionStatus.value = {
           type: 'warning',
-          message: t(`modelManager.chromeBuiltIn.status.${chromeBuiltInStatus.value.availability}`)
+          message: t(`modelManager.chromeBuiltIn.status.${chromeBuiltInStatus.value.availability}`),
         }
       }
     } catch (error) {
       chromeBuiltInStatus.value = {
         availability: 'unavailable',
-        error: getErrorDetail(error)
+        error: getErrorDetail(error),
       }
       formConnectionStatus.value = {
         type: 'error',
-        message: t('modelManager.chromeBuiltIn.prepareFailed', { error: getErrorDetail(error) })
+        message: t('modelManager.chromeBuiltIn.prepareFailed', { error: getErrorDetail(error) }),
       }
       toast.error(t('modelManager.chromeBuiltIn.prepareFailed', { error: getErrorDetail(error) }))
     } finally {
@@ -494,10 +500,12 @@ export function useTextModelManager() {
       console.error('Connection test failed:', error)
       const model = await modelManager.getModel(id)
       const modelName = model?.name || id
-      toast.error(t('modelManager.testFailed', {
-        provider: modelName,
-        error: getErrorDetail(error)
-      }))
+      toast.error(
+        t('modelManager.testFailed', {
+          provider: modelName,
+          error: getErrorDetail(error),
+        }),
+      )
     } finally {
       delete testingConnections.value[id]
     }
@@ -556,7 +564,7 @@ export function useTextModelManager() {
         paramOverrides: model.paramOverrides ? JSON.parse(JSON.stringify(model.paramOverrides)) : {},
         displayMaskedKey: false,
         originalApiKey: typeof model.connectionConfig?.apiKey === 'string' ? model.connectionConfig.apiKey : undefined,
-        defaultModel: getEditableIdentity(model).modelId
+        defaultModel: getEditableIdentity(model).modelId,
       }
       editingModelMeta.value = form.value.modelId ? model.modelMeta : null
 
@@ -564,7 +572,7 @@ export function useTextModelManager() {
         setProvider(form.value.providerId, {
           autoSelectFirstModel: false,
           resetOverrides: false,
-          resetConnectionConfig: false
+          resetConnectionConfig: false,
         })
       } else {
         modelOptions.value = []
@@ -605,19 +613,15 @@ export function useTextModelManager() {
     cancelLocalModelRequest()
     localServiceDraft.value = null
     localServiceApiKeyRequired.value = false
-    const {
-      autoSelectFirstModel = true,
-      resetOverrides = true,
-      resetConnectionConfig = true
-    } = options
+    const { autoSelectFirstModel = true, resetOverrides = true, resetConnectionConfig = true } = options
 
     const repairingMissingProvider = !form.value.providerId && !!providerId
     const shouldResetOverrides = resetOverrides && !repairingMissingProvider
     const shouldResetConnectionConfig = resetConnectionConfig && !repairingMissingProvider
 
-    const previousProviderName = providers.value.find(entry => entry.id === form.value.providerId)?.name
+    const previousProviderName = providers.value.find((entry) => entry.id === form.value.providerId)?.name
     if (!editingModelId.value && (!form.value.name || form.value.name === previousProviderName)) {
-      form.value.name = providers.value.find(entry => entry.id === providerId)?.name || ''
+      form.value.name = providers.value.find((entry) => entry.id === providerId)?.name || ''
     }
     form.value.providerId = providerId
     formConnectionStatus.value = null
@@ -635,11 +639,11 @@ export function useTextModelManager() {
     loadStaticModelsForProvider(providerId)
 
     // 使用共享函数处理连接配置
-    const providerMeta = providers.value.find(p => p.id === providerId)
+    const providerMeta = providers.value.find((p) => p.id === providerId)
     form.value.connectionConfig = computeConnectionConfig(
       form.value.connectionConfig,
       providerMeta,
-      shouldResetConnectionConfig
+      shouldResetConnectionConfig,
     ) as TextConnectionConfig
 
     if (autoSelectFirstModel && modelOptions.value.length > 0) {
@@ -662,13 +666,11 @@ export function useTextModelManager() {
     await ensureProvidersLoaded()
     formReady.value = false
 
-    const firstProvider = providerId
-      ? providerOptions.value.find(option => option.value === providerId)
-      : providerOptions.value[0]
+    const firstProvider = providerId ? providerOptions.value.find((option) => option.value === providerId) : providerOptions.value[0]
     if (firstProvider) {
       setProvider(firstProvider.value, {
         autoSelectFirstModel: true,
-        resetOverrides: true
+        resetOverrides: true,
       })
       // 创建模式：自动应用第一个模型的默认参数
       if (form.value.modelId && form.value.providerId) {
@@ -700,24 +702,33 @@ export function useTextModelManager() {
     await ensureProvidersLoaded()
     formReady.value = false
     try {
-      setProvider(service.kind === 'chrome-built-in' ? CHROME_BUILT_IN_PROVIDER_ID
-        : service.kind === 'ollama' || service.kind === 'magpie' ? service.kind : service.providerId ?? 'openai-compatible', { autoSelectFirstModel: false })
+      setProvider(
+        service.kind === 'chrome-built-in'
+          ? CHROME_BUILT_IN_PROVIDER_ID
+          : service.kind === 'ollama' || service.kind === 'magpie'
+            ? service.kind
+            : (service.providerId ?? 'openai-compatible'),
+        { autoSelectFirstModel: false },
+      )
       localServiceDraft.value = service.kind === 'chrome-built-in' ? null : service
       form.value.name = service.name
       const discoveredModels = service.kind === 'chrome-built-in' ? service.models : []
       form.value.modelId = discoveredModels[0]?.id ?? ''
       form.value.defaultModel = form.value.modelId
-      form.value.connectionConfig = service.kind === 'chrome-built-in' ? {} : {
-        baseURL: service.baseURL,
-        // Retain the discovery identity for help on later edits; never infer it from a port or name.
-        ...(service.kind !== 'magpie' && service.kind !== 'ollama' ? { localServiceKind: service.kind } : {}),
-        ...(service.requestStyle ? { requestStyle: service.requestStyle } : {}),
-      }
+      form.value.connectionConfig =
+        service.kind === 'chrome-built-in'
+          ? {}
+          : {
+              baseURL: service.baseURL,
+              // Retain the discovery identity for help on later edits; never infer it from a port or name.
+              ...(service.kind !== 'magpie' && service.kind !== 'ollama' ? { localServiceKind: service.kind } : {}),
+              ...(service.requestStyle ? { requestStyle: service.requestStyle } : {}),
+            }
       if (service.kind === 'chrome-built-in') {
         form.value.enabled = service.availability === 'available'
         chromeBuiltInStatus.value = { availability: service.availability }
       }
-      modelOptions.value = discoveredModels.map(model => ({ value: model.id, label: model.name }))
+      modelOptions.value = discoveredModels.map((model) => ({ value: model.id, label: model.name }))
       return true
     } finally {
       formReady.value = true
@@ -726,12 +737,15 @@ export function useTextModelManager() {
 
   const setSubscriptionCatalog = (config: TextModelConfig) => {
     subscriptionCatalog.value = config.availableModels ?? []
-    modelOptions.value = subscriptionCatalog.value.map(model => ({ value: model.id, label: model.name }))
+    modelOptions.value = subscriptionCatalog.value.map((model) => ({ value: model.id, label: model.name }))
     if (!subscriptionSelection.value) {
       form.value.modelId = config.modelMeta.id
       form.value.defaultModel = form.value.modelId
     }
-    form.value.paramOverrides = compatibleParameterOverrides(subscriptionSelection.value?.parameterDefinitions ?? [], form.value.paramOverrides)
+    form.value.paramOverrides = compatibleParameterOverrides(
+      subscriptionSelection.value?.parameterDefinitions ?? [],
+      form.value.paramOverrides,
+    )
   }
 
   const prepareForEdit = async (id: string, forceReload = true) => {
@@ -768,7 +782,7 @@ export function useTextModelManager() {
         paramOverrides: model.paramOverrides ? JSON.parse(JSON.stringify(model.paramOverrides)) : {},
         displayMaskedKey: !!rawApiKey,
         originalApiKey: String(rawApiKey) || undefined,
-        defaultModel: getEditableIdentity(model).modelId
+        defaultModel: getEditableIdentity(model).modelId,
       }
       editingModelMeta.value = form.value.modelId ? model.modelMeta : null
 
@@ -780,7 +794,7 @@ export function useTextModelManager() {
         setProvider(form.value.providerId, {
           autoSelectFirstModel: false,
           resetOverrides: false,
-          resetConnectionConfig: false
+          resetConnectionConfig: false,
         })
       } else {
         modelOptions.value = []
@@ -825,14 +839,21 @@ export function useTextModelManager() {
       localModelRequest?.abort()
       const controller = new AbortController()
       localModelRequest = controller
-      const current = () => localServiceDraft.value === localDraft
-        && localModelRequest === controller && !controller.signal.aborted
-        && String(form.value.connectionConfig.baseURL ?? '').trim() === baseURL
-        && String(form.value.connectionConfig.apiKey ?? '') === key
-        && JSON.stringify(form.value.connectionConfig.customHeaders) === headers
+      const current = () =>
+        localServiceDraft.value === localDraft &&
+        localModelRequest === controller &&
+        !controller.signal.aborted &&
+        String(form.value.connectionConfig.baseURL ?? '').trim() === baseURL &&
+        String(form.value.connectionConfig.apiKey ?? '') === key &&
+        JSON.stringify(form.value.connectionConfig.customHeaders) === headers
       try {
-        const input = { kind: localDraft.kind, baseURL, apiKey: key, providerId: localDraft.providerId,
-          customHeaders: normalizeCustomRequestHeaders(form.value.connectionConfig.customHeaders as CustomRequestHeaderInput) }
+        const input = {
+          kind: localDraft.kind,
+          baseURL,
+          apiKey: key,
+          providerId: localDraft.providerId,
+          customHeaders: normalizeCustomRequestHeaders(form.value.connectionConfig.customHeaders as CustomRequestHeaderInput),
+        }
         const fetched = window.electronAPI?.localServices
           ? await window.electronAPI.localServices.fetchModels(input)
           : await fetchLocalServiceModels(input, { signal: controller.signal })
@@ -864,19 +885,14 @@ export function useTextModelManager() {
       const connectionConfig: TextConnectionConfig = {
         baseURL,
         ...form.value.connectionConfig,
-        apiKey: form.value.displayMaskedKey && form.value.originalApiKey
-          ? form.value.originalApiKey
-          : form.value.connectionConfig.apiKey
+        apiKey:
+          form.value.displayMaskedKey && form.value.originalApiKey ? form.value.originalApiKey : form.value.connectionConfig.apiKey,
       }
       normalizeConnectionCustomHeaders(connectionConfig)
 
       const existingConfig = form.value.originalId ? await modelManager.getModel(form.value.originalId) : undefined
 
-      let { providerMeta, modelMeta } = resolveFormMetadata(
-        providerTemplateId,
-        form.value.modelId,
-        existingConfig
-      )
+      let { providerMeta, modelMeta } = resolveFormMetadata(providerTemplateId, form.value.modelId, existingConfig)
 
       if (textAdapterRegistry && providerTemplateId) {
         try {
@@ -904,7 +920,7 @@ export function useTextModelManager() {
         modelId: form.value.modelId || modelMeta?.id,
         connectionConfig,
         providerMeta,
-        modelMeta: modelMeta ? { ...modelMeta, id: form.value.modelId || modelMeta.id } : undefined
+        modelMeta: modelMeta ? { ...modelMeta, id: form.value.modelId || modelMeta.id } : undefined,
       } as Partial<TextModelConfig>)
 
       setModelOptionsPreservingSelection(fetchedModels)
@@ -951,17 +967,14 @@ export function useTextModelManager() {
     }
   }
 
-  const resolveFormMetadata = (
-    providerId: string,
-    modelId: string,
-    existingConfig?: TextModelConfig
-  ) => resolveTextModelMetadata({
-    providerId,
-    modelId,
-    registry: textAdapterRegistry,
-    existingProviderMeta: existingConfig?.providerMeta,
-    existingModelMeta: existingConfig?.modelMeta
-  })
+  const resolveFormMetadata = (providerId: string, modelId: string, existingConfig?: TextModelConfig) =>
+    resolveTextModelMetadata({
+      providerId,
+      modelId,
+      registry: textAdapterRegistry,
+      existingProviderMeta: existingConfig?.providerMeta,
+      existingModelMeta: existingConfig?.modelMeta,
+    })
 
   const updateExistingModel = async () => {
     if (!form.value.originalId) {
@@ -984,7 +997,7 @@ export function useTextModelManager() {
 
     const connectionConfig: TextConnectionConfig = {
       baseURL: (form.value.connectionConfig.baseURL as string)?.trim() || existingConfig.connectionConfig?.baseURL,
-      ...form.value.connectionConfig
+      ...form.value.connectionConfig,
     }
 
     if (form.value.displayMaskedKey) {
@@ -1000,11 +1013,7 @@ export function useTextModelManager() {
     }
     normalizeConnectionCustomHeaders(connectionConfig)
 
-    const { providerMeta, modelMeta } = resolveFormMetadata(
-      form.value.providerId,
-      form.value.modelId,
-      existingConfig
-    )
+    const { providerMeta, modelMeta } = resolveFormMetadata(form.value.providerId, form.value.modelId, existingConfig)
 
     const updates = {
       name: form.value.name,
@@ -1014,7 +1023,7 @@ export function useTextModelManager() {
       providerMeta,
       modelMeta,
       connectionConfig,
-      paramOverrides: { ...(form.value.paramOverrides || {}) }
+      paramOverrides: { ...(form.value.paramOverrides || {}) },
     } as Partial<TextModelConfig>
     if (form.value.originalId === CHROME_BUILT_IN_PROVIDER_ID || providerMeta.id === CHROME_BUILT_IN_PROVIDER_ID) {
       updates.activationState = markChromeBuiltInUserConfigured(existingConfig, form.value.enabled).activationState
@@ -1043,13 +1052,10 @@ export function useTextModelManager() {
       throw new Error(t('modelManager.modelIdGenerateFailed'))
     }
 
-    const { providerMeta, modelMeta } = resolveFormMetadata(
-      form.value.providerId,
-      form.value.defaultModel || form.value.modelId
-    )
+    const { providerMeta, modelMeta } = resolveFormMetadata(form.value.providerId, form.value.defaultModel || form.value.modelId)
 
     const connectionConfig: TextConnectionConfig = {
-      ...form.value.connectionConfig
+      ...form.value.connectionConfig,
     }
     if (form.value.displayMaskedKey && form.value.originalApiKey) {
       connectionConfig.apiKey = form.value.originalApiKey
@@ -1065,7 +1071,7 @@ export function useTextModelManager() {
       providerMeta,
       modelMeta,
       connectionConfig,
-      paramOverrides: { ...(form.value.paramOverrides ?? {}) }
+      paramOverrides: { ...(form.value.paramOverrides ?? {}) },
     } as TextModelConfig
 
     await modelManager.addModel(modelKey, newConfig)
@@ -1095,23 +1101,16 @@ export function useTextModelManager() {
   const testApiDraft = async () => {
     const existingConfig = editingModelId.value ? await modelManager.getModel(editingModelId.value) : undefined
 
-    const { providerMeta, modelMeta } = resolveFormMetadata(
-      form.value.providerId,
-      form.value.modelId,
-      existingConfig
-    )
+    const { providerMeta, modelMeta } = resolveFormMetadata(form.value.providerId, form.value.modelId, existingConfig)
 
-    const baseURL = typeof form.value.connectionConfig?.baseURL === 'string'
-      ? form.value.connectionConfig.baseURL.trim()
-      : undefined
+    const baseURL = typeof form.value.connectionConfig?.baseURL === 'string' ? form.value.connectionConfig.baseURL.trim() : undefined
 
     const connectionConfig: TextConnectionConfig = {
       baseURL: baseURL || existingConfig?.connectionConfig?.baseURL,
       ...existingConfig?.connectionConfig,
       ...form.value.connectionConfig,
-      apiKey: form.value.displayMaskedKey && form.value.originalApiKey
-        ? form.value.originalApiKey
-        : form.value.connectionConfig.apiKey
+      apiKey:
+        form.value.displayMaskedKey && form.value.originalApiKey ? form.value.originalApiKey : form.value.connectionConfig.apiKey,
     }
     normalizeConnectionCustomHeaders(connectionConfig)
 
@@ -1132,7 +1131,10 @@ export function useTextModelManager() {
       const customHeaderError = getCustomHeaderValidationMessage()
       if (customHeaderError) throw new Error(customHeaderError)
       if (isSubscription.value && editingModelId.value) {
-        await llmService.testConnection(editingModelId.value, { modelId: form.value.modelId, paramOverrides: { ...form.value.paramOverrides } })
+        await llmService.testConnection(editingModelId.value, {
+          modelId: form.value.modelId,
+          paramOverrides: { ...form.value.paramOverrides },
+        })
       } else {
         await testApiDraft()
       }
@@ -1145,7 +1147,7 @@ export function useTextModelManager() {
       const summary = t('modelManager.testConnection')
       formConnectionStatus.value = {
         type: 'error',
-        message: formatErrorSummary(`${summary} (${displayName})`, error)
+        message: formatErrorSummary(`${summary} (${displayName})`, error),
       }
       toast.error(withLocalizedError('modelManager.testFailed', error, { provider: displayName }))
     } finally {
@@ -1153,21 +1155,24 @@ export function useTextModelManager() {
     }
   }
 
-  watch(() => form.value.connectionConfig.apiKey, (newValue) => {
-    if (!editingModelId.value) return
-    const val = newValue ?? ''
-    const isMasked = typeof val === 'string' && val.includes('*')
-    form.value.displayMaskedKey = isMasked
-    if (!isMasked && typeof val === 'string') {
-      form.value.originalApiKey = val
-    }
-  })
+  watch(
+    () => form.value.connectionConfig.apiKey,
+    (newValue) => {
+      if (!editingModelId.value) return
+      const val = newValue ?? ''
+      const isMasked = typeof val === 'string' && val.includes('*')
+      form.value.displayMaskedKey = isMasked
+      if (!isMasked && typeof val === 'string') {
+        form.value.originalApiKey = val
+      }
+    },
+  )
 
   watch(
     () => form.value.providerId,
     () => {
       void refreshChromeBuiltInStatus()
-    }
+    },
   )
 
   const onModelChange = (modelId: string) => {
@@ -1175,7 +1180,10 @@ export function useTextModelManager() {
     form.value.defaultModel = modelId || ''
 
     if (isSubscription.value) {
-      form.value.paramOverrides = compatibleParameterOverrides(subscriptionSelection.value?.parameterDefinitions ?? [], form.value.paramOverrides)
+      form.value.paramOverrides = compatibleParameterOverrides(
+        subscriptionSelection.value?.parameterDefinitions ?? [],
+        form.value.paramOverrides,
+      )
       formConnectionStatus.value = null
       return
     }
@@ -1243,7 +1251,7 @@ export function useTextModelManager() {
     testFormConnection,
     isConnectionConfigured,
     canRefreshModelOptions,
-    formConnectionStatus
+    formConnectionStatus,
   }
 }
 

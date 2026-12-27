@@ -53,7 +53,11 @@ const SHARED_CARD_GEOMETRY = {
 } as const
 
 const SHARED_INPUT_GEOMETRY = { borderRadius: '8px' } as const
-const SHARED_TABS_GEOMETRY = { tabBorderRadius: '7px', tabFontWeight: '500', tabFontWeightActive: '600' } as const
+const SHARED_TABS_GEOMETRY = {
+  tabBorderRadius: '7px',
+  tabFontWeight: '500',
+  tabFontWeightActive: '600',
+} as const
 const SHARED_TAG_GEOMETRY = { borderRadius: '6px' } as const
 const SHARED_OVERLAY_GEOMETRY = { borderRadius: '10px' } as const
 
@@ -72,7 +76,9 @@ interface SelectionPalette {
   optionCheckColor: string
 }
 
-const createSelectionComponents = (p: SelectionPalette): Pick<GlobalThemeOverrides, 'Select' | 'TreeSelect' | 'Cascader'> => {
+const createSelectionComponents = (
+  p: SelectionPalette,
+): Pick<GlobalThemeOverrides, 'Select' | 'TreeSelect' | 'Cascader'> => {
   const internalSelection = {
     borderRadius: '8px',
     color: p.color,
@@ -1227,15 +1233,13 @@ export const naiveThemeConfigs: Record<string, ThemeConfig> = {
 export const availableThemes = Object.values(naiveThemeConfigs)
 
 export const currentThemeConfig = computed(
-  () => naiveThemeConfigs[currentThemeId.value] || naiveThemeConfigs.light
+  () => naiveThemeConfigs[currentThemeId.value] || naiveThemeConfigs.light,
 )
 
-export const currentNaiveTheme = computed<GlobalTheme | null>(
-  () => currentThemeConfig.value.naiveTheme
-)
+export const currentNaiveTheme = computed<GlobalTheme | null>(() => currentThemeConfig.value.naiveTheme)
 
 export const currentThemeOverrides = computed<GlobalThemeOverrides>(
-  () => currentThemeConfig.value.themeOverrides || {}
+  () => currentThemeConfig.value.themeOverrides || {},
 )
 
 const resolveAppliedThemeId = (selectedThemeId: string): string => {
@@ -1382,7 +1386,7 @@ export const initializeNaiveTheme = (): void => {
         if (!selectedId) return
         applyThemeId(selectedId)
       },
-      { immediate: true }
+      { immediate: true },
     )
   } else {
     applyThemeId(settings.state.selectedThemeId)

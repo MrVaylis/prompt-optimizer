@@ -81,7 +81,10 @@ import type { AppServices } from '../types/services'
 import type { SaveFavoritePayload } from '../types/workspace'
 import { getI18nErrorMessage } from '../utils/error'
 import { persistFavoriteExampleImages } from '../utils/favorite-example-images'
-import { applyFavoriteReproducibilityToMetadata, assignSequentialFavoriteExampleIds } from '../utils/favorite-reproducibility'
+import {
+  applyFavoriteReproducibilityToMetadata,
+  assignSequentialFavoriteExampleIds,
+} from '../utils/favorite-reproducibility'
 import { resolveSourceAssetRef } from '../utils/source-asset'
 import {
   buildTestResultExampleDraft,
@@ -92,24 +95,27 @@ import {
 
 const PREVIEW_MAX_LENGTH = 160
 
-const props = withDefaults(defineProps<{
-  subModeKey: SubModeKey
-  /** 可保存的测试列，少于 2 列时不显示批量入口。 */
-  variantIds: readonly string[]
-  content: string
-  originalContent?: string
-  functionMode: 'basic' | 'context' | 'image'
-  optimizationMode?: 'system' | 'user'
-  imageSubMode?: 'text2image' | 'image2image' | 'multiimage'
-  disabled?: boolean
-  testId?: string
-}>(), {
-  originalContent: undefined,
-  optimizationMode: undefined,
-  imageSubMode: undefined,
-  disabled: false,
-  testId: undefined,
-})
+const props = withDefaults(
+  defineProps<{
+    subModeKey: SubModeKey
+    /** 可保存的测试列，少于 2 列时不显示批量入口。 */
+    variantIds: readonly string[]
+    content: string
+    originalContent?: string
+    functionMode: 'basic' | 'context' | 'image'
+    optimizationMode?: 'system' | 'user'
+    imageSubMode?: 'text2image' | 'image2image' | 'multiimage'
+    disabled?: boolean
+    testId?: string
+  }>(),
+  {
+    originalContent: undefined,
+    optimizationMode: undefined,
+    imageSubMode: undefined,
+    disabled: false,
+    testId: undefined,
+  },
+)
 
 const { t } = useI18n()
 const saveAllLabel = computed(() => t('favorites.dialog.reproducibility.saveTestResultExamplesBatch'))
@@ -124,9 +130,12 @@ const saving = ref(false)
 const entries = shallowRef<TestResultExampleEntry[]>([])
 const selectedVariantIds = ref<string[]>([])
 const groups = computed(() => groupTestResultExamples(entries.value, ''))
-const selectedGroups = computed(() => groupTestResultExamples(
-  entries.value.filter((entry) => selectedVariantIds.value.includes(entry.variantId)), '',
-))
+const selectedGroups = computed(() =>
+  groupTestResultExamples(
+    entries.value.filter((entry) => selectedVariantIds.value.includes(entry.variantId)),
+    '',
+  ),
+)
 
 const disabled = computed(() => props.disabled || isPreparing.value || saving.value)
 
@@ -141,14 +150,10 @@ const getModelLabel = (entry: TestResultExampleEntry): string => {
 const getPreview = (entry: TestResultExampleEntry): string => {
   const outputText = entry.example.outputText?.trim()
   if (outputText) {
-    return outputText.length > PREVIEW_MAX_LENGTH
-      ? `${outputText.slice(0, PREVIEW_MAX_LENGTH)}…`
-      : outputText
+    return outputText.length > PREVIEW_MAX_LENGTH ? `${outputText.slice(0, PREVIEW_MAX_LENGTH)}…` : outputText
   }
   const imageCount = entry.example.images.length + entry.example.imageAssetIds.length
-  return imageCount > 0
-    ? t('favorites.dialog.reproducibility.outputImageCount', { count: imageCount })
-    : ''
+  return imageCount > 0 ? t('favorites.dialog.reproducibility.outputImageCount', { count: imageCount }) : ''
 }
 
 const toggleSelection = (variantId: string, checked: boolean) => {
@@ -256,12 +261,38 @@ const handleConfirmSelection = async () => {
 </script>
 
 <style scoped>
-.batch-example-list { display: flex; flex-direction: column; gap: 16px; padding-inline-end: 8px; }
-.batch-example-group { display: grid; gap: 8px; min-width: 0; }
-.batch-example-group + .batch-example-group { border-block-start: 1px solid var(--n-divider-color); padding-block-start: 12px; }
-.batch-example-prompt { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 4.5em; overflow: auto; }
-.batch-example-item { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.batch-example-model { margin-inline-start: 8px; font-size: 12px; }
+.batch-example-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-inline-end: 8px;
+}
+.batch-example-group {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.batch-example-group + .batch-example-group {
+  border-block-start: 1px solid var(--n-divider-color);
+  padding-block-start: 12px;
+}
+.batch-example-prompt {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 4.5em;
+  overflow: auto;
+}
+.batch-example-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.batch-example-model {
+  margin-inline-start: 8px;
+  font-size: 12px;
+}
 .batch-example-preview {
   padding-inline-start: 24px;
   font-size: 12px;
@@ -272,5 +303,9 @@ const handleConfirmSelection = async () => {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.batch-example-count { display: block; margin-top: 12px; font-size: 12px; }
+.batch-example-count {
+  display: block;
+  margin-top: 12px;
+  font-size: 12px;
+}
 </style>

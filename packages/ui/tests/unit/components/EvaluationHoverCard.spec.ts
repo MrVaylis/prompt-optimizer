@@ -139,9 +139,7 @@ describe('EvaluationHoverCard feedback editor interaction', () => {
     const wrapper = createWrapper()
 
     const findReEvaluateButton = () =>
-      wrapper
-        .findAll('button')
-        .find((btn) => btn.text().trim() === 'evaluation.reEvaluate')
+      wrapper.findAll('button').find((btn) => btn.text().trim() === 'evaluation.reEvaluate')
 
     const reEvaluateButton1 = findReEvaluateButton()
     expect(reEvaluateButton1).toBeTruthy()

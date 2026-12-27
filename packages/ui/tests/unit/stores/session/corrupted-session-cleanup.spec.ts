@@ -5,21 +5,28 @@ import { allowConsole } from '../../../utils/error-detection'
 import { useImageMultiImageSession } from '../../../../src/stores/session/useImageMultiImageSession'
 import { useSessionManager } from '../../../../src/stores/session/useSessionManager'
 import {
-  pauseSessionWrites, readSessionSnapshot, withSessionRestoreCheckpoint, writeSessionSnapshot,
+  pauseSessionWrites,
+  readSessionSnapshot,
+  withSessionRestoreCheckpoint,
+  writeSessionSnapshot,
 } from '../../../../src/stores/session/sessionPersistence'
 
 const key = 'session/v1/image-multiimage'
 const broken = { originalPrompt: 'old draft', inputImages: [{ id: 'input-1', assetId: 'missing-image' }] }
 const deferred = <T>() => {
   let resolve!: (value: T) => void
-  const promise = new Promise<T>(done => { resolve = done })
+  const promise = new Promise<T>((done) => {
+    resolve = done
+  })
   return { promise, resolve }
 }
 const setup = (preferences: PreferenceService, getImage = vi.fn(async () => null)) => {
   const { pinia } = createTestPinia({
     preferenceService: preferences,
     imageStorageService: {
-      getImage, listAllMetadata: vi.fn(async () => []), deleteImages: vi.fn(async () => {}),
+      getImage,
+      listAllMetadata: vi.fn(async () => []),
+      deleteImages: vi.fn(async () => {}),
     } as unknown as IImageStorageService,
   })
   return { manager: useSessionManager(pinia), store: useImageMultiImageSession(pinia) }
@@ -75,7 +82,7 @@ describe('corrupted session conditional cleanup', () => {
     expect(await store.saveSession()).toBe(true)
   })
 
-  it.each([false, true])('conditionally cleans oversized snapshots (replaced: %s)', async replaced => {
+  it.each([false, true])('conditionally cleans oversized snapshots (replaced: %s)', async (replaced) => {
     const storage = new MemoryStorageProvider()
     const preferences = new PreferenceService(storage)
     await storage.setItem(`pref:${key}`, JSON.stringify({ originalPrompt: 'x'.repeat(1024 * 1024) }))
@@ -130,7 +137,9 @@ describe('corrupted session conditional cleanup', () => {
       image.resolve(null)
       await restoring
       expect(await preferences.get(key, null)).toEqual(broken)
-    } finally { lease.release() }
+    } finally {
+      lease.release()
+    }
   })
 
   it('rechecks import protection after cleanup waited behind a same-key write', async () => {
@@ -144,7 +153,7 @@ describe('corrupted session conditional cleanup', () => {
       await release.promise
       return compareAndSet(writeKey, expected, value)
     })
-    await withSessionRestoreCheckpoint(preferences, key, async cleanup => {
+    await withSessionRestoreCheckpoint(preferences, key, async (cleanup) => {
       await readSessionSnapshot(preferences, key, null)
       const write = writeSessionSnapshot(preferences, key, { originalPrompt: 'saved before freeze' })
       await entered.promise
@@ -157,7 +166,9 @@ describe('corrupted session conditional cleanup', () => {
         await write
         expect(await cleaning).toBe(false)
         expect(await preferences.get(key, null)).toEqual({ originalPrompt: 'saved before freeze' })
-      } finally { lease.release() }
+      } finally {
+        lease.release()
+      }
     })
   })
 
@@ -166,9 +177,15 @@ describe('corrupted session conditional cleanup', () => {
     const remove = vi.fn(async () => {})
     const { pinia } = createTestPinia({
       preferenceService: createPreferenceServiceStub({
-        get: vi.fn(async () => { throw { code: 'error.storage.read', params: {
-          reason: 'session_snapshot_too_large', key: 'session/v1/basic-user',
-        } } }),
+        get: vi.fn(async () => {
+          throw {
+            code: 'error.storage.read',
+            params: {
+              reason: 'session_snapshot_too_large',
+              key: 'session/v1/basic-user',
+            },
+          }
+        }),
         delete: remove,
       }),
       imageStorageService: { getImage: vi.fn(async () => null) } as unknown as IImageStorageService,
@@ -182,7 +199,9 @@ describe('corrupted session conditional cleanup', () => {
     const storage = new MemoryStorageProvider()
     const preferences = new PreferenceService(storage)
     await preferences.set(key, broken)
-    const remove = vi.spyOn(storage, 'compareAndSetItem').mockRejectedValueOnce(new Error('storage unavailable'))
+    const remove = vi
+      .spyOn(storage, 'compareAndSetItem')
+      .mockRejectedValueOnce(new Error('storage unavailable'))
     const read = vi.spyOn(preferences, 'readSnapshot')
     const { manager } = setup(preferences)
     await manager.restoreSubModeSession('image-multiimage')
@@ -205,13 +224,15 @@ describe('corrupted session conditional cleanup', () => {
       await release.promise
       return compareAndSet(...args)
     })
-    await withSessionRestoreCheckpoint(preferences, key, async cleanup => {
+    await withSessionRestoreCheckpoint(preferences, key, async (cleanup) => {
       await readSessionSnapshot(preferences, key, null)
       const cleaning = cleanup()
       await entered.promise
       const lease = pauseSessionWrites(preferences)
       let drained = false
-      void lease.ready.then(() => { drained = true })
+      void lease.ready.then(() => {
+        drained = true
+      })
       try {
         await Promise.resolve()
         expect(drained).toBe(false)
@@ -220,7 +241,9 @@ describe('corrupted session conditional cleanup', () => {
         await lease.ready
         expect(drained).toBe(true)
         expect(await preferences.get(key, null)).toBeNull()
-      } finally { lease.release() }
+      } finally {
+        lease.release()
+      }
     })
   })
 })

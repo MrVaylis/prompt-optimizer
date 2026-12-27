@@ -1,13 +1,27 @@
 <template>
   <div class="text-model-manager">
-    <ChatGPTSubscriptionConnection ref="subscription" :active="active" :has-connection="!!subscriptionModel" @updated="refreshSubscriptionModels"
-      @availability="onSubscriptionAvailability" />
-    <OfficialProviderConnections v-if="active && modelsReady"
-      :models="manager.models.value" :providers="manager.providers?.value ?? []"
+    <ChatGPTSubscriptionConnection
+      ref="subscription"
+      :active="active"
+      :has-connection="!!subscriptionModel"
+      @updated="refreshSubscriptionModels"
+      @availability="onSubscriptionAvailability"
+    />
+    <OfficialProviderConnections
+      v-if="active && modelsReady"
+      :models="manager.models.value"
+      :providers="manager.providers?.value ?? []"
       :disabled="preparingLocalService || preparingOfficialProvider || showEditModal"
-      :desktop-subscription="!!desktopSubscription" @open="handleOfficialProvider" @subscription="openSubscription" />
-    <LocalServiceDiscovery :active="active && modelsReady" :models="manager.models.value"
-      :disabled="preparingLocalService || preparingOfficialProvider || showEditModal" @select="handleLocalService" />
+      :desktop-subscription="!!desktopSubscription"
+      @open="handleOfficialProvider"
+      @subscription="openSubscription"
+    />
+    <LocalServiceDiscovery
+      :active="active && modelsReady"
+      :models="manager.models.value"
+      :disabled="preparingLocalService || preparingOfficialProvider || showEditModal"
+      @select="handleLocalService"
+    />
     <TextModelList
       :models="visibleModels"
       :subscription-email="subscription?.account?.state.email"
@@ -28,7 +42,11 @@
       @subscription="openSubscription"
     >
       <template #subscription-provider>
-        <ChatGPTSubscriptionAccount v-if="subscription?.account" v-bind="subscription.account" @action="subscription.onAccountAction" />
+        <ChatGPTSubscriptionAccount
+          v-if="subscription?.account"
+          v-bind="subscription.account"
+          @action="subscription.onAccountAction"
+        />
       </template>
     </TextModelEditModal>
   </div>
@@ -70,29 +88,41 @@ function onSubscriptionAvailability(connected: boolean) {
 const subscriptionModel = computed(() => {
   const account = subscription.value?.account?.state
   if (account?.status !== 'connected' || !account.connectionRef) return undefined
-  return manager.models.value.find(model => model.providerId === CHATGPT_SUBSCRIPTION_PROVIDER
-    && model.connectionConfig.subscriptionRef === account.connectionRef)
+  return manager.models.value.find(
+    (model) =>
+      model.providerId === CHATGPT_SUBSCRIPTION_PROVIDER &&
+      model.connectionConfig.subscriptionRef === account.connectionRef,
+  )
 })
-const visibleModels = computed(() => manager.models.value.filter(model => !isChromeBuiltInPlaceholder(model)
-  && (model.providerId !== CHATGPT_SUBSCRIPTION_PROVIDER || model === subscriptionModel.value)))
+const visibleModels = computed(() =>
+  manager.models.value.filter(
+    (model) =>
+      !isChromeBuiltInPlaceholder(model) &&
+      (model.providerId !== CHATGPT_SUBSCRIPTION_PROVIDER || model === subscriptionModel.value),
+  ),
+)
 
 const showEditModal = ref(false)
 const modelsReady = ref(false)
 const preparingLocalService = ref(false)
 const preparingOfficialProvider = ref(false)
 let localDraftGeneration = 0
-watch(() => props.active, active => {
-  if (!active) {
-    localDraftGeneration++
-    manager.cancelLocalModelRequest()
-  }
-})
+watch(
+  () => props.active,
+  (active) => {
+    if (!active) {
+      localDraftGeneration++
+      manager.cancelLocalModelRequest()
+    }
+  },
+)
 onBeforeUnmount(() => {
   localDraftGeneration++
   manager.cancelLocalModelRequest()
 })
 const handleLocalService = async (service: DiscoveredLocalService) => {
-  if (preparingLocalService.value || preparingOfficialProvider.value || showEditModal.value || !props.active) return
+  if (preparingLocalService.value || preparingOfficialProvider.value || showEditModal.value || !props.active)
+    return
   preparingLocalService.value = true
   const current = ++localDraftGeneration
   try {
@@ -107,7 +137,8 @@ const handleLocalService = async (service: DiscoveredLocalService) => {
   }
 }
 async function handleOfficialProvider(providerId: string, modelId?: string) {
-  if (preparingOfficialProvider.value || preparingLocalService.value || showEditModal.value || !props.active) return
+  if (preparingOfficialProvider.value || preparingLocalService.value || showEditModal.value || !props.active)
+    return
   preparingOfficialProvider.value = true
   const current = ++localDraftGeneration
   try {
@@ -161,20 +192,25 @@ const handleTestConnection = async (id: string) => {
   }
 
   if (!isRunningInElectron()) {
-    const model = manager.models.value.find(m => m.id === id)
+    const model = manager.models.value.find((m) => m.id === id)
     if (model) {
       const isCorsRestricted = !!model.providerMeta?.corsRestricted
       if (isCorsRestricted) {
         const providerName = getProviderDisplayName(model.providerMeta, t)
         dialog.warning({
           title: t('modelManager.corsRestrictedTag'),
-          content: () => h('div', { style: 'white-space: pre-line;' }, t('modelManager.corsRestrictedConfirm', { provider: providerName })),
+          content: () =>
+            h(
+              'div',
+              { style: 'white-space: pre-line;' },
+              t('modelManager.corsRestrictedConfirm', { provider: providerName }),
+            ),
           positiveText: t('common.confirm'),
           negativeText: t('common.cancel'),
           // Don't block dialog close while the async test runs.
           onPositiveClick: () => {
             void runTest()
-          }
+          },
         })
         return
       }
@@ -259,9 +295,10 @@ function openSubscription() {
 }
 
 defineExpose({
-  openAddModal, openSubscription,
+  openAddModal,
+  openSubscription,
   openEditModal: handleEditModel,
-  refresh: manager.loadModels
+  refresh: manager.loadModels,
 })
 
 onMounted(async () => {

@@ -35,7 +35,13 @@ function matchesMiddleware(pathname) {
   return new RegExp(`^${config.matcher[0]}$`).test(pathname)
 }
 
-function invokeAuthHandler({ method = 'POST', headers = {}, body = undefined, query = {}, remoteAddress = '127.0.0.1' } = {}) {
+function invokeAuthHandler({
+  method = 'POST',
+  headers = {},
+  body = undefined,
+  query = {},
+  remoteAddress = '127.0.0.1',
+} = {}) {
   const responseHeaders = new Map()
   let statusCode = 200
   let jsonBody = undefined
@@ -68,7 +74,7 @@ function invokeAuthHandler({ method = 'POST', headers = {}, body = undefined, qu
       query,
       socket: { remoteAddress },
     },
-    res
+    res,
   )
 
   return { statusCode, headers: responseHeaders, jsonBody, ended }

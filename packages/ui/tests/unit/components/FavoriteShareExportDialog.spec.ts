@@ -25,18 +25,21 @@ const naiveComponents = vi.hoisted(() => ({
   },
   NButton: {
     name: 'NButton',
-    template: '<button class="n-button" :disabled="disabled" @click="$emit(\'click\', $event)"><slot /></button>',
+    template:
+      '<button class="n-button" :disabled="disabled" @click="$emit(\'click\', $event)"><slot /></button>',
     props: ['disabled', 'type', 'secondary', 'loading'],
     emits: ['click'],
   },
   NCard: {
     name: 'NCard',
-    template: '<section class="n-card"><header><slot name="header" />{{ title }}<slot name="header-extra" /></header><div><slot /></div></section>',
+    template:
+      '<section class="n-card"><header><slot name="header" />{{ title }}<slot name="header-extra" /></header><div><slot /></div></section>',
     props: ['size', 'title', 'segmented', 'class'],
   },
   NCheckbox: {
     name: 'NCheckbox',
-    template: '<label><input type="checkbox" :checked="checked" @change="$emit(\'update:checked\', $event.target.checked)" /><slot /></label>',
+    template:
+      '<label><input type="checkbox" :checked="checked" @change="$emit(\'update:checked\', $event.target.checked)" /><slot /></label>',
     props: ['checked'],
     emits: ['update:checked'],
   },
@@ -47,7 +50,8 @@ const naiveComponents = vi.hoisted(() => ({
   },
   NInput: {
     name: 'NInput',
-    template: '<input class="n-input" :value="value" @input="$emit(\'update:value\', $event.target.value)" />',
+    template:
+      '<input class="n-input" :value="value" @input="$emit(\'update:value\', $event.target.value)" />',
     props: ['value', 'placeholder'],
     emits: ['update:value'],
   },
@@ -125,29 +129,61 @@ vi.mock('vue-i18n', async (importOriginal) => {
           'favorites.share.cancel': 'Cancel',
           'favorites.share.exportHtml': 'Export HTML',
           'favorites.share.exportPng': 'Export PNG',
-          'favorites.share.document.titleSuffix': i18nLocale.value === 'zh-CN' ? 'Prompt Optimizer 收藏分享' : 'Prompt Optimizer Favorite Share',
-          'favorites.share.document.eyebrow': i18nLocale.value === 'zh-CN' ? 'Prompt Optimizer 收藏分享' : 'Prompt Optimizer Favorite Share',
-          'favorites.share.document.metaPrefix': i18nLocale.value === 'zh-CN' ? '收藏分享' : 'Prompt Optimizer favorite share',
-          'favorites.share.document.headerImportNote': i18nLocale.value === 'zh-CN' ? '导入：访问 https://prompt.always200.com/ → 收藏夹 → 导入 → 上传此 HTML 文件。' : 'Import: open https://prompt.always200.com/ -> Favorites -> Import -> upload this HTML file.',
+          'favorites.share.document.titleSuffix':
+            i18nLocale.value === 'zh-CN' ? 'Prompt Optimizer 收藏分享' : 'Prompt Optimizer Favorite Share',
+          'favorites.share.document.eyebrow':
+            i18nLocale.value === 'zh-CN' ? 'Prompt Optimizer 收藏分享' : 'Prompt Optimizer Favorite Share',
+          'favorites.share.document.metaPrefix':
+            i18nLocale.value === 'zh-CN' ? '收藏分享' : 'Prompt Optimizer favorite share',
+          'favorites.share.document.headerImportNote':
+            i18nLocale.value === 'zh-CN'
+              ? '导入：访问 https://prompt.always200.com/ → 收藏夹 → 导入 → 上传此 HTML 文件。'
+              : 'Import: open https://prompt.always200.com/ -> Favorites -> Import -> upload this HTML file.',
           'favorites.share.document.copy': i18nLocale.value === 'zh-CN' ? '复制' : 'Copy',
           'favorites.share.document.copied': i18nLocale.value === 'zh-CN' ? '已复制' : 'Copied',
           'favorites.share.document.copyFailed': i18nLocale.value === 'zh-CN' ? '复制失败' : 'Failed',
           'favorites.share.document.mode': i18nLocale.value === 'zh-CN' ? '模式' : 'Mode',
           'favorites.share.document.input': i18nLocale.value === 'zh-CN' ? '输入' : 'Input',
           'favorites.share.document.output': i18nLocale.value === 'zh-CN' ? '输出' : 'Output',
-          'favorites.share.document.importNoteTitle': i18nLocale.value === 'zh-CN' ? '导入说明' : 'Import Note',
+          'favorites.share.document.importNoteTitle':
+            i18nLocale.value === 'zh-CN' ? '导入说明' : 'Import Note',
           'favorites.share.document.current': i18nLocale.value === 'zh-CN' ? '当前' : 'current',
-          'favorites.share.document.htmlImportNoteBody1': i18nLocale.value === 'zh-CN' ? '导入：访问 https://prompt.always200.com/ → 收藏夹 → 导入 → 上传此 HTML 文件。' : 'Import: open https://prompt.always200.com/ -> Favorites -> Import -> upload this HTML file.',
-          'favorites.share.document.htmlImportNoteBody2': i18nLocale.value === 'zh-CN' ? '请使用原始 HTML 文件恢复数据。' : 'Use the original HTML file to restore data.',
-          'favorites.share.document.pngImportNoteText': i18nLocale.value === 'zh-CN' ? '导入：访问 https://prompt.always200.com/ → 收藏夹 → 导入 → 上传原始 PNG 文件。\n必须使用原图。' : 'Import: open https://prompt.always200.com/ -> Favorites -> Import -> upload the original PNG file.',
-          'favorites.share.document.exampleTitle': i18nLocale.value === 'zh-CN' ? `示例 ${params?.index ?? ''}` : `Example ${params?.index ?? ''}`,
-          'favorites.share.document.exampleOutputAlt': i18nLocale.value === 'zh-CN' ? `示例 ${params?.index ?? ''} 输出` : `Example ${params?.index ?? ''} output`,
-          'favorites.share.document.exampleInputAlt': i18nLocale.value === 'zh-CN' ? `示例 ${params?.index ?? ''} 输入` : `Example ${params?.index ?? ''} input`,
+          'favorites.share.document.htmlImportNoteBody1':
+            i18nLocale.value === 'zh-CN'
+              ? '导入：访问 https://prompt.always200.com/ → 收藏夹 → 导入 → 上传此 HTML 文件。'
+              : 'Import: open https://prompt.always200.com/ -> Favorites -> Import -> upload this HTML file.',
+          'favorites.share.document.htmlImportNoteBody2':
+            i18nLocale.value === 'zh-CN'
+              ? '请使用原始 HTML 文件恢复数据。'
+              : 'Use the original HTML file to restore data.',
+          'favorites.share.document.pngImportNoteText':
+            i18nLocale.value === 'zh-CN'
+              ? '导入：访问 https://prompt.always200.com/ → 收藏夹 → 导入 → 上传原始 PNG 文件。\n必须使用原图。'
+              : 'Import: open https://prompt.always200.com/ -> Favorites -> Import -> upload the original PNG file.',
+          'favorites.share.document.exampleTitle':
+            i18nLocale.value === 'zh-CN' ? `示例 ${params?.index ?? ''}` : `Example ${params?.index ?? ''}`,
+          'favorites.share.document.exampleOutputAlt':
+            i18nLocale.value === 'zh-CN'
+              ? `示例 ${params?.index ?? ''} 输出`
+              : `Example ${params?.index ?? ''} output`,
+          'favorites.share.document.exampleInputAlt':
+            i18nLocale.value === 'zh-CN'
+              ? `示例 ${params?.index ?? ''} 输入`
+              : `Example ${params?.index ?? ''} input`,
           'favorites.share.document.versionTitle': `v${params?.version ?? ''}`,
           'favorites.share.document.versionTitleCurrent': `v${params?.version ?? ''} · ${params?.current ?? ''}`,
-          'favorites.share.document.parameterSummary': i18nLocale.value === 'zh-CN' ? `${params?.count ?? 0} 个参数` : `${params?.count ?? 0} parameter(s)`,
-          'favorites.share.document.outputImageSummary': i18nLocale.value === 'zh-CN' ? `${params?.count ?? 0} 张输出图` : `${params?.count ?? 0} output image(s)`,
-          'favorites.share.document.inputImageSummary': i18nLocale.value === 'zh-CN' ? `${params?.count ?? 0} 张输入图` : `${params?.count ?? 0} input image(s)`,
+          'favorites.share.document.parameterSummary':
+            i18nLocale.value === 'zh-CN'
+              ? `${params?.count ?? 0} 个参数`
+              : `${params?.count ?? 0} parameter(s)`,
+          'favorites.share.document.outputImageSummary':
+            i18nLocale.value === 'zh-CN'
+              ? `${params?.count ?? 0} 张输出图`
+              : `${params?.count ?? 0} output image(s)`,
+          'favorites.share.document.inputImageSummary':
+            i18nLocale.value === 'zh-CN'
+              ? `${params?.count ?? 0} 张输入图`
+              : `${params?.count ?? 0} input image(s)`,
           'favorites.share.sections.description': 'Description',
           'favorites.share.sections.content': 'Prompt content',
           'favorites.share.sections.tags': 'Tags/category',
@@ -249,22 +285,24 @@ describe('FavoriteShareExportDialog', () => {
     expect(wrapper.text()).toContain('Project watermark')
     expect(wrapper.findAll('.n-input')).toHaveLength(0)
     expect(wrapper.findAll('input[type="checkbox"]')).toHaveLength(2)
-    expect(exportMocks.createFavoriteShareHtml).toHaveBeenCalledWith(expect.objectContaining({
-      sections: expect.objectContaining({
-        description: true,
-        content: true,
-        tags: true,
-        media: true,
-        variables: true,
-        examples: true,
-        versions: false,
-        watermark: true,
+    expect(exportMocks.createFavoriteShareHtml).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sections: expect.objectContaining({
+          description: true,
+          content: true,
+          tags: true,
+          media: true,
+          variables: true,
+          examples: true,
+          versions: false,
+          watermark: true,
+        }),
+        branding: {
+          projectName: 'Prompt Optimizer',
+          projectUrl: 'https://prompt.always200.com/',
+        },
       }),
-      branding: {
-        projectName: 'Prompt Optimizer',
-        projectUrl: 'https://prompt.always200.com/',
-      },
-    }))
+    )
     expect(wrapper.find('[data-testid="favorite-share-preview-html"]').exists()).toBe(true)
   })
 
@@ -278,24 +316,27 @@ describe('FavoriteShareExportDialog', () => {
     await vi.advanceTimersByTimeAsync(400)
     await flushPromises()
 
-    expect(exportMocks.createFavoriteShareHtml).toHaveBeenLastCalledWith(expect.objectContaining({
-      sections: expect.objectContaining({
-        examples: true,
-        versions: true,
+    expect(exportMocks.createFavoriteShareHtml).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        sections: expect.objectContaining({
+          examples: true,
+          versions: true,
+        }),
       }),
-    }))
-
+    )
     ;(wrapper.vm as unknown as { previewFormat: 'html' | 'png' }).previewFormat = 'png'
     await nextTick()
     await vi.advanceTimersByTimeAsync(400)
     await flushPromises()
 
-    expect(exportMocks.createFavoriteSharePng).toHaveBeenCalledWith(expect.objectContaining({
-      sections: expect.objectContaining({
-        versions: true,
-        watermark: true,
+    expect(exportMocks.createFavoriteSharePng).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sections: expect.objectContaining({
+          versions: true,
+          watermark: true,
+        }),
       }),
-    }))
+    )
     expect(wrapper.find('[data-testid="favorite-share-preview-png"]').exists()).toBe(true)
   })
 
@@ -305,12 +346,14 @@ describe('FavoriteShareExportDialog', () => {
     await vi.advanceTimersByTimeAsync(400)
     await flushPromises()
 
-    expect(exportMocks.createFavoriteShareHtml).toHaveBeenCalledWith(expect.objectContaining({
-      labels: expect.objectContaining({
-        htmlLang: 'zh-CN',
-        copyButton: '复制',
-        importNoteTitle: '导入说明',
+    expect(exportMocks.createFavoriteShareHtml).toHaveBeenCalledWith(
+      expect.objectContaining({
+        labels: expect.objectContaining({
+          htmlLang: 'zh-CN',
+          copyButton: '复制',
+          importNoteTitle: '导入说明',
+        }),
       }),
-    }))
+    )
   })
 })

@@ -41,7 +41,9 @@ it('starts with the configuration supplied by config.js in a browser', async () 
 it('still opens the workspace if the desktop bridge cannot read the environment', async () => {
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   vi.stubGlobal('runtime_config', {})
-  vi.stubGlobal('electronAPI', { config: { getEnvironmentVariables: vi.fn().mockRejectedValue(new Error('offline')) } })
+  vi.stubGlobal('electronAPI', {
+    config: { getEnvironmentVariables: vi.fn().mockRejectedValue(new Error('offline')) },
+  })
   await import('../../src/bootstrap')
   expect(startApp).toHaveBeenCalledExactlyOnceWith({})
 })

@@ -1,9 +1,4 @@
-import {
-  IImageAdapterRegistry,
-  IImageProviderAdapter,
-  ImageProvider,
-  ImageModel
-} from '../types'
+import { IImageAdapterRegistry, IImageProviderAdapter, ImageProvider, ImageModel } from '../types'
 import { AbstractAdapterRegistry } from '../../adapters/abstract-registry'
 import { ImageError } from '../errors'
 import { IMAGE_ERROR_CODES } from '../../../constants/error-codes'
@@ -23,12 +18,7 @@ import { GrokImageAdapter } from './grok'
  * 继承抽象基类，提供图像模型特定的实现
  */
 export class ImageAdapterRegistry
-  extends AbstractAdapterRegistry<
-    IImageProviderAdapter,
-    ImageProvider,
-    ImageModel,
-    Record<string, unknown>
-  >
+  extends AbstractAdapterRegistry<IImageProviderAdapter, ImageProvider, ImageModel, Record<string, unknown>>
   implements IImageAdapterRegistry
 {
   protected createUnknownProviderError(providerId: string): Error {
@@ -36,7 +26,9 @@ export class ImageAdapterRegistry
   }
 
   protected createDynamicModelUnsupportedError(provider: ImageProvider): Error {
-    return new ImageError(IMAGE_ERROR_CODES.DYNAMIC_MODELS_NOT_SUPPORTED, undefined, { providerName: provider.name })
+    return new ImageError(IMAGE_ERROR_CODES.DYNAMIC_MODELS_NOT_SUPPORTED, undefined, {
+      providerName: provider.name,
+    })
   }
 
   /**
@@ -89,7 +81,7 @@ export class ImageAdapterRegistry
    */
   protected async getModelsAsyncFromAdapter(
     adapter: IImageProviderAdapter,
-    connectionConfig: Record<string, unknown>
+    connectionConfig: Record<string, unknown>,
   ): Promise<ImageModel[]> {
     return await adapter.getModelsAsync(connectionConfig)
   }

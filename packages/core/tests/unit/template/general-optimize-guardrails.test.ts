@@ -62,10 +62,7 @@ describe('general-optimize guardrails', () => {
     ]
 
     for (const { lang, expectedSubstrings } of cases) {
-      const manager = new TemplateManager(
-        new MemoryStorageProvider(),
-        new StubTemplateLanguageService(lang)
-      )
+      const manager = new TemplateManager(new MemoryStorageProvider(), new StubTemplateLanguageService(lang))
       const template = await manager.getTemplate('general-optimize')
       const messages = TemplateProcessor.processTemplate(template, {
         originalPrompt: 'Test prompt',

@@ -1,4 +1,4 @@
-import { createCompareTemplate } from '../../builders';
+import { createCompareTemplate } from '../../builders'
 
 export const template = createCompareTemplate(
   {
@@ -11,5 +11,5 @@ export const template = createCompareTemplate(
   {
     subjectLabel: '上下文消息提示词',
     roleName: '上下文消息对比评估专家',
-  }
-);
+  },
+)

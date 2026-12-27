@@ -14,7 +14,7 @@ import type {
 
 type VariantId = 'a' | 'b'
 
-const createCandidates = (): CompareRoleCandidate<VariantId>[] => ([
+const createCandidates = (): CompareRoleCandidate<VariantId>[] => [
   {
     id: 'a',
     label: 'A',
@@ -31,9 +31,9 @@ const createCandidates = (): CompareRoleCandidate<VariantId>[] => ([
     modelKey: 'qwen3-32b',
     versionLabel: 'workspace',
   },
-])
+]
 
-const createVersionCandidates = (): CompareRoleCandidate<VariantId>[] => ([
+const createVersionCandidates = (): CompareRoleCandidate<VariantId>[] => [
   {
     id: 'a',
     label: 'A',
@@ -50,7 +50,7 @@ const createVersionCandidates = (): CompareRoleCandidate<VariantId>[] => ([
     modelKey: 'qwen3-32b',
     versionLabel: 'v1',
   },
-])
+]
 
 describe('useCompareRoleConfig', () => {
   it('keeps a manual target role only when its persisted signature still matches', () => {
@@ -61,9 +61,7 @@ describe('useCompareRoleConfig', () => {
     const persistedRoleSignatures = ref<PersistedCompareSnapshotRoleSignatures<VariantId>>({
       b: serializeCompareRolePersistedSignature({
         baseSignature: buildCompareRoleCandidateSignature(candidates.value[1]),
-        workspacePromptSignature: buildCompareRoleCandidateWorkspacePromptSignature(
-          candidates.value[1],
-        ),
+        workspacePromptSignature: buildCompareRoleCandidateWorkspacePromptSignature(candidates.value[1]),
       }),
     })
 
@@ -125,9 +123,7 @@ describe('useCompareRoleConfig', () => {
     const persistedRoleSignatures = ref<PersistedCompareSnapshotRoleSignatures<VariantId>>({
       b: serializeCompareRolePersistedSignature({
         baseSignature: buildCompareRoleCandidateSignature(candidates.value[1]),
-        workspacePromptSignature: buildCompareRoleCandidateWorkspacePromptSignature(
-          candidates.value[1],
-        ),
+        workspacePromptSignature: buildCompareRoleCandidateWorkspacePromptSignature(candidates.value[1]),
       }),
     })
 
@@ -154,9 +150,7 @@ describe('useCompareRoleConfig', () => {
       b: 'target',
     })
     expect(config.requiresManualRoleReview.value).toBe(true)
-    expect(
-      config.entries.value.find((entry) => entry.id === 'b')?.workspaceChangedManualRole
-    ).toBe('target')
+    expect(config.entries.value.find((entry) => entry.id === 'b')?.workspaceChangedManualRole).toBe('target')
   })
 
   it('keeps a legacy workspace manual role valid without forcing review', () => {
@@ -244,9 +238,7 @@ describe('useCompareRoleConfig', () => {
       {
         b: serializeCompareRolePersistedSignature({
           baseSignature: buildCompareRoleCandidateSignature(candidates.value[1]),
-          workspacePromptSignature: buildCompareRoleCandidateWorkspacePromptSignature(
-            candidates.value[1],
-          ),
+          workspacePromptSignature: buildCompareRoleCandidateWorkspacePromptSignature(candidates.value[1]),
         }),
       },
     )
@@ -343,9 +335,7 @@ describe('useCompareRoleConfig', () => {
     const persistedRoleSignatures = ref<PersistedCompareSnapshotRoleSignatures<MultiVariantId>>({
       target: serializeCompareRolePersistedSignature({
         baseSignature: buildCompareRoleCandidateSignature(candidates.value[0]),
-        workspacePromptSignature: buildCompareRoleCandidateWorkspacePromptSignature(
-          candidates.value[0],
-        ),
+        workspacePromptSignature: buildCompareRoleCandidateWorkspacePromptSignature(candidates.value[0]),
       }),
     })
 

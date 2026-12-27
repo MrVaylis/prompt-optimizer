@@ -3,16 +3,10 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const readWorkspaceSource = () =>
-  readFileSync(
-    resolve(process.cwd(), 'src/components/image-mode/ImageMultiImageWorkspace.vue'),
-    'utf8',
-  )
+  readFileSync(resolve(process.cwd(), 'src/components/image-mode/ImageMultiImageWorkspace.vue'), 'utf8')
 
 const readPickerSource = () =>
-  readFileSync(
-    resolve(process.cwd(), 'src/components/media/ReferenceImagePicker.vue'),
-    'utf8',
-  )
+  readFileSync(resolve(process.cwd(), 'src/components/media/ReferenceImagePicker.vue'), 'utf8')
 
 describe('image multiimage input UI guards', () => {
   it('reuses the shared WorkspaceSplitShell split workspace skeleton instead of a custom page layout', () => {
@@ -118,7 +112,9 @@ describe('image multiimage input UI guards', () => {
     const source = readWorkspaceSource()
 
     expect(source).toMatch(/toast\.success\(t\('toast\.success\.optimizeSuccess'\)\)/)
-    expect(source).toMatch(/toast\.error\(getI18nErrorMessage\(error, t\('toast\.error\.optimizeFailed'\)\)\)/)
+    expect(source).toMatch(
+      /toast\.error\(getI18nErrorMessage\(error, t\('toast\.error\.optimizeFailed'\)\)\)/,
+    )
     expect(source).not.toMatch(/已生成多图优化提示词/)
     expect(source).not.toMatch(/toast\.error\(error instanceof Error \? error\.message : '优化失败'\)/)
   })

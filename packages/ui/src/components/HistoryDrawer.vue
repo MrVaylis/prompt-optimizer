@@ -33,12 +33,29 @@
 
     <div v-if="isCompact" class="mobile-history" data-testid="mobile-history-list">
       <div class="mobile-history-filters">
-        <NInput v-model:value="searchQuery" :placeholder="t('history.searchPlaceholder')" clearable :aria-label="t('common.search')" />
-        <NSelect v-model:value="mobileModeFilter" :options="mobileModeOptions" :placeholder="t('workspace.switchMode')" clearable :aria-label="t('workspace.switchMode')" />
+        <NInput
+          v-model:value="searchQuery"
+          :placeholder="t('history.searchPlaceholder')"
+          clearable
+          :aria-label="t('common.search')"
+        />
+        <NSelect
+          v-model:value="mobileModeFilter"
+          :options="mobileModeOptions"
+          :placeholder="t('workspace.switchMode')"
+          clearable
+          :aria-label="t('workspace.switchMode')"
+        />
       </div>
       <div class="mobile-history-list-actions">
         <NText depth="3">{{ t('history.title') }} · {{ mobileHistory.length }}</NText>
-        <NButton v-if="sortedHistory.length" quaternary size="small" @click="handleClear">{{ t('common.clear') }}</NButton>
+        <NButton
+          v-if="sortedHistory.length"
+          quaternary
+          size="small"
+          @click="handleClear"
+          >{{ t('common.clear') }}</NButton
+        >
       </div>
       <article v-for="chain in mobileHistory" :key="chain.chainId" class="mobile-history-row">
         <button class="mobile-history-open" type="button" @click="openMobileChain(chain)">
@@ -49,11 +66,22 @@
           <span class="mobile-history-summary">{{ chain.rootRecord.originalPrompt }}</span>
           <time>{{ formatDate(chain.currentRecord.timestamp) }}</time>
         </button>
-        <NDropdown trigger="click" :options="[{ key: 'delete', label: t('common.delete') }]" @select="deleteChain(chain.chainId)">
-          <NButton quaternary size="small" :aria-label="t('common.actions')"><template #icon><Ellipsis /></template></NButton>
+        <NDropdown
+          trigger="click"
+          :options="[{ key: 'delete', label: t('common.delete') }]"
+          @select="deleteChain(chain.chainId)"
+        >
+          <NButton quaternary size="small" :aria-label="t('common.actions')"
+            ><template #icon><Ellipsis /></template
+          ></NButton>
         </NDropdown>
       </article>
-      <StudioEmptyState v-if="!mobileHistory.length" :icon="History" :description="t('history.noHistory')" compact />
+      <StudioEmptyState
+        v-if="!mobileHistory.length"
+        :icon="History"
+        :description="t('history.noHistory')"
+        compact
+      />
     </div>
     <div v-else class="desktop-history-body">
       <template v-if="selectedChain">
@@ -70,13 +98,18 @@
                   <span class="history-chain-meta">
                     <span class="history-mode">
                       {{ getFunctionModeLabel(chain.rootRecord.type) }}
-                      <template v-if="chain.rootRecord.type !== 'videoOptimize'"> · {{ getMobileModeLabel(chain) }}</template>
+                      <template v-if="chain.rootRecord.type !== 'videoOptimize'">
+                        · {{ getMobileModeLabel(chain) }}</template
+                      >
                     </span>
                     <time>{{ formatDate(chain.currentRecord.timestamp) }}</time>
                   </span>
                   <span class="history-excerpt">{{ chain.rootRecord.originalPrompt }}</span>
                   <span class="history-chain-footer">
-                    <span class="history-version">{{ t('common.version', { version: chain.versions.length }) }}</span>
+                    <span
+                      class="history-version"
+                      >{{ t('common.version', { version: chain.versions.length }) }}</span
+                    >
                   </span>
                 </button>
                 <SourceAssetBadge
@@ -99,7 +132,10 @@
                 <NTag v-if="selectedChain.rootRecord.type !== 'videoOptimize'" size="small" :bordered="false">
                   {{ getMobileModeLabel(selectedChain) }}
                 </NTag>
-                <SourceAssetBadge v-if="getChainSource(selectedChain)" :source="getChainSource(selectedChain)!" />
+                <SourceAssetBadge
+                  v-if="getChainSource(selectedChain)"
+                  :source="getChainSource(selectedChain)!"
+                />
                 <time>{{ t('common.createdAt') }} {{ formatDate(selectedChain.rootRecord.timestamp) }}</time>
                 <NButton size="small" type="error" quaternary @click="deleteChain(selectedChain.chainId)">
                   {{ t('common.delete') }}
@@ -125,9 +161,14 @@
                     :type="record.id === selectedChain.currentRecord.id ? 'primary' : 'default'"
                     secondary
                     @click="reuse(record, selectedChain)"
-                  >{{ t('common.use') }}</NButton>
+                    >{{ t('common.use') }}</NButton
+                  >
                 </header>
-                <VersionRating v-if="selectedChain.rootRecord.type === 'userOptimize'" :record="record" :best="record.id === selectedBestId" />
+                <VersionRating
+                  v-if="selectedChain.rootRecord.type === 'userOptimize'"
+                  :record="record"
+                  :best="record.id === selectedBestId"
+                />
                 <div class="history-record-content">
                   <template v-if="record.iterationNote">
                     <h3>{{ t('history.iterationNote') }}</h3>
@@ -156,15 +197,27 @@
         <NButton text @click="mobileChainId = null">‹ {{ t('history.title') }}</NButton>
       </template>
       <template #header-extra>
-        <NSelect v-model:value="mobileVersionId" :options="mobileVersionOptions" :aria-label="t('workspace.promptVersion')" />
+        <NSelect
+          v-model:value="mobileVersionId"
+          :options="mobileVersionOptions"
+          :aria-label="t('workspace.promptVersion')"
+        />
       </template>
-      <div v-if="mobileChain && mobileRecord" class="mobile-history-content" data-testid="mobile-history-detail">
+      <div
+        v-if="mobileChain && mobileRecord"
+        class="mobile-history-content"
+        data-testid="mobile-history-detail"
+      >
         <div class="mobile-history-record-meta">
           <span>{{ mobileRecord.modelName || mobileRecord.modelKey }}</span>
           <time>{{ formatDate(mobileRecord.timestamp) }}</time>
         </div>
-        <VersionRating v-if="mobileChain.rootRecord.type === 'userOptimize'" :record="mobileRecord" :best="mobileRecord.id === mobileBestId" />
-        <SourceAssetBadge v-if="getChainSource(mobileChain)"  :source="getChainSource(mobileChain)!" />
+        <VersionRating
+          v-if="mobileChain.rootRecord.type === 'userOptimize'"
+          :record="mobileRecord"
+          :best="mobileRecord.id === mobileBestId"
+        />
+        <SourceAssetBadge v-if="getChainSource(mobileChain)" :source="getChainSource(mobileChain)!" />
         <details class="mobile-history-original">
           <summary>{{ t('promptOptimizer.originalPrompt') }}</summary>
           <OutputPlainText :content="mobileChain.rootRecord.originalPrompt" />
@@ -178,7 +231,11 @@
       <template #footer>
         <div v-if="mobileChain && mobileRecord" class="mobile-history-restore">
           <span>{{ t('workspace.title') }} · {{ getMobileModeLabel(mobileChain, mobileRecord) }}</span>
-          <NButton type="primary" @click="reuse(mobileRecord, mobileChain)">{{ t('history.useThisVersion') }}</NButton>
+          <NButton
+            type="primary"
+            @click="reuse(mobileRecord, mobileChain)"
+            >{{ t('history.useThisVersion') }}</NButton
+          >
         </div>
       </template>
     </NModal>
@@ -190,15 +247,13 @@ import { Search, History, Ellipsis } from '@lucide/vue'
 import VersionRating from './basic-mode/VersionRating.vue'
 import { bestAssessedVersion, weightedAssessment } from '../utils/version-assessment'
 import OutputPlainText from './OutputPlainText.vue'
-import NModal from "./common/AdaptiveModal.vue"
-import ManagementModalShell from "./common/ManagementModalShell.vue"
-import StudioEmptyState from "./common/StudioEmptyState.vue"
+import NModal from './common/AdaptiveModal.vue'
+import ManagementModalShell from './common/ManagementModalShell.vue'
+import StudioEmptyState from './common/StudioEmptyState.vue'
 import { ref, watch, computed, type PropType } from 'vue'
 
 import { useI18n } from 'vue-i18n'
-import {
-  NScrollbar, NSpace, NText, NTag, NButton, NInput, NSelect, NDropdown
-} from 'naive-ui'
+import { NScrollbar, NSpace, NText, NTag, NButton, NInput, NSelect, NDropdown } from 'naive-ui'
 import type { PromptRecord, PromptRecordChain } from '@prompt-optimizer/core'
 import { useConfirmDialog } from '../composables/ui/useConfirmDialog'
 import { useToast } from '../composables/ui/useToast'
@@ -211,8 +266,8 @@ const props = defineProps({
   show: Boolean,
   history: {
     type: Array as PropType<PromptRecordChain[]>,
-    default: () => []
-  }
+    default: () => [],
+  },
 })
 
 const sortRatings = ref(false)
@@ -221,12 +276,15 @@ const { isCompact } = useWorkspaceLayout()
 
 const emit = defineEmits<{
   (e: 'update:show', value: boolean): void
-  (e: 'reuse', context: {
-    record: PromptRecord,
-    chainId: string,
-    rootPrompt: string,
-    chain: PromptRecordChain
-  }): void
+  (
+    e: 'reuse',
+    context: {
+      record: PromptRecord
+      chainId: string
+      rootPrompt: string
+      chain: PromptRecordChain
+    },
+  ): void
   (e: 'clear'): void
   (e: 'deleteChain', chainId: string): void
 }>()
@@ -239,12 +297,21 @@ const searchQuery = ref('')
 const mobileModeFilter = ref<string | null>(null)
 const mobileChainId = ref<string | null>(null)
 const mobileVersionId = ref<string | null>(null)
-const mobileChain = computed(() => props.history.find(chain => chain.chainId === mobileChainId.value))
-const mobileRecord = computed(() => mobileChain.value?.versions.find(record => record.id === mobileVersionId.value)
-  ?? mobileChain.value?.currentRecord)
-const mobileVersionOptions = computed(() => (mobileChain.value?.versions ?? []).slice().reverse().map(record => ({
-  label: t('common.version', { version: record.version }), value: record.id,
-})))
+const mobileChain = computed(() => props.history.find((chain) => chain.chainId === mobileChainId.value))
+const mobileRecord = computed(
+  () =>
+    mobileChain.value?.versions.find((record) => record.id === mobileVersionId.value) ??
+    mobileChain.value?.currentRecord,
+)
+const mobileVersionOptions = computed(() =>
+  (mobileChain.value?.versions ?? [])
+    .slice()
+    .reverse()
+    .map((record) => ({
+      label: t('common.version', { version: record.version }),
+      value: record.id,
+    })),
+)
 const mobileModeOptions = computed(() => [
   { value: 'system', label: t('workspace.systemMode') },
   { value: 'user', label: t('workspace.userMode') },
@@ -276,9 +343,12 @@ const getMobileMode = (chain: PromptRecordChain, record = chain.currentRecord): 
   return type !== 'optimize' && chain.rootRecord.metadata?.optimizationMode === 'user' ? 'user' : 'system'
 }
 const getMobileModeLabel = (chain: PromptRecordChain, record = chain.currentRecord) =>
-  mobileModeOptions.value.find(option => option.value === getMobileMode(chain, record))?.label ?? ''
-const mobileHistory = computed(() => filteredHistory.value.filter(chain =>
-  !mobileModeFilter.value || getMobileMode(chain) === mobileModeFilter.value))
+  mobileModeOptions.value.find((option) => option.value === getMobileMode(chain, record))?.label ?? ''
+const mobileHistory = computed(() =>
+  filteredHistory.value.filter(
+    (chain) => !mobileModeFilter.value || getMobileMode(chain) === mobileModeFilter.value,
+  ),
+)
 const openMobileChain = (chain: PromptRecordChain) => {
   mobileVersionId.value = chain.currentRecord.id
   mobileChainId.value = chain.chainId
@@ -289,21 +359,22 @@ const close = () => {
   emit('update:show', false)
 }
 
-
 const sortedHistory = computed(() => {
-  return props.history.slice().sort(
-    (a, b) => (b.currentRecord.timestamp - a.currentRecord.timestamp) || a.chainId.localeCompare(b.chainId),
-  )
+  return props.history
+    .slice()
+    .sort(
+      (a, b) => b.currentRecord.timestamp - a.currentRecord.timestamp || a.chainId.localeCompare(b.chainId),
+    )
 })
 
 const filteredHistory = computed(() => {
   if (!searchQuery.value) return sortedHistory.value
-  
+
   const query = searchQuery.value.toLowerCase()
-  return sortedHistory.value.filter(chain => {
+  return sortedHistory.value.filter((chain) => {
     if (chain.rootRecord.originalPrompt.toLowerCase().includes(query)) return true
 
-    return chain.versions.some(record => {
+    return chain.versions.some((record) => {
       if (record.optimizedPrompt.toLowerCase().includes(query)) return true
       if (record.iterationNote && record.iterationNote.toLowerCase().includes(query)) return true
       return false
@@ -311,18 +382,28 @@ const filteredHistory = computed(() => {
   })
 })
 
-const selectedChain = computed(() =>
-  filteredHistory.value.find(chain => chain.chainId === selectedChainId.value) ?? filteredHistory.value[0]
+const selectedChain = computed(
+  () =>
+    filteredHistory.value.find((chain) => chain.chainId === selectedChainId.value) ??
+    filteredHistory.value[0],
 )
 const selectedBestId = computed(() => bestAssessedVersion(selectedChain.value?.versions ?? [])?.id)
 const mobileBestId = computed(() => bestAssessedVersion(mobileChain.value?.versions ?? [])?.id)
 const rankedVersions = computed(() => {
   const versions = [...(selectedChain.value?.versions ?? [])].reverse()
   if (!sortRatings.value) return versions
-  return versions.map(record => ({ record, score: weightedAssessment(record)?.result.score.overall ?? -1 }))
-    .sort((a,b) => b.score - a.score).map(v => v.record)
+  return versions
+    .map((record) => ({ record, score: weightedAssessment(record)?.result.score.overall ?? -1 }))
+    .sort((a, b) => b.score - a.score)
+    .map((v) => v.record)
 })
-watch(selectedChain, chain => { selectedChainId.value = chain?.chainId ?? null }, { immediate: true })
+watch(
+  selectedChain,
+  (chain) => {
+    selectedChainId.value = chain?.chainId ?? null
+  },
+  { immediate: true },
+)
 
 const handleClear = async () => {
   const confirmed = await confirmDialog.warning({
@@ -336,14 +417,17 @@ const handleClear = async () => {
   emit('clear')
 }
 
-watch(() => props.show, (newShow) => {
-  if (!newShow) {
-    searchQuery.value = ''
-    mobileModeFilter.value = null
-    mobileChainId.value = null
-    mobileVersionId.value = null
-  }
-})
+watch(
+  () => props.show,
+  (newShow) => {
+    if (!newShow) {
+      searchQuery.value = ''
+      mobileModeFilter.value = null
+      mobileChainId.value = null
+      mobileVersionId.value = null
+    }
+  },
+)
 
 const formatDate = (timestamp: number) => {
   return new Date(timestamp).toLocaleString()
@@ -354,7 +438,7 @@ const reuse = (record: PromptRecord, chain: PromptRecordChain) => {
     record,
     chainId: chain.chainId,
     rootPrompt: chain.rootRecord.originalPrompt,
-    chain
+    chain,
   })
   emit('update:show', false)
 }
@@ -379,9 +463,21 @@ const getFunctionModeTagType = (recordType: string) => {
 const getFunctionModeLabel = (recordType: string) => {
   if (recordType === 'videoOptimize') return t('nav.videoMode')
 
-  const imageTypes = ['imageOptimize', 'contextImageOptimize', 'imageIterate', 'text2imageOptimize', 'image2imageOptimize', 'multiimageOptimize']
+  const imageTypes = [
+    'imageOptimize',
+    'contextImageOptimize',
+    'imageIterate',
+    'text2imageOptimize',
+    'image2imageOptimize',
+    'multiimageOptimize',
+  ]
 
-  const contextTypes = ['conversationMessageOptimize', 'contextSystemOptimize', 'contextUserOptimize', 'contextIterate']
+  const contextTypes = [
+    'conversationMessageOptimize',
+    'contextSystemOptimize',
+    'contextUserOptimize',
+    'contextIterate',
+  ]
 
   if (imageTypes.includes(recordType)) {
     return t('nav.imageMode')
@@ -428,7 +524,8 @@ const deleteChain = async (chainId: string) => {
   border-radius: var(--ui-radius-lg);
   background: var(--ui-surface-subtle);
 }
-.history-chain-list, .history-detail {
+.history-chain-list,
+.history-detail {
   display: grid;
   gap: var(--ui-space-3);
 }
@@ -455,7 +552,7 @@ const deleteChain = async (chainId: string) => {
 .history-chain:hover {
   background: var(--ui-surface-hover);
 }
-.history-chain[aria-pressed="true"] {
+.history-chain[aria-pressed='true'] {
   border-color: var(--ui-accent-border);
   background: var(--ui-surface-active);
 }
@@ -463,7 +560,10 @@ const deleteChain = async (chainId: string) => {
   outline: 2px solid var(--ui-accent);
   outline-offset: -2px;
 }
-.history-chain-meta, .history-chain-footer, .history-detail-header, .history-record-header {
+.history-chain-meta,
+.history-chain-footer,
+.history-detail-header,
+.history-record-header {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -483,7 +583,8 @@ const deleteChain = async (chainId: string) => {
   inset-inline-end: var(--ui-space-3);
   bottom: var(--ui-space-2);
 }
-.history-mode, .history-version {
+.history-mode,
+.history-version {
   padding: 1px var(--ui-space-1);
   border-radius: var(--ui-radius-xs);
   background: var(--ui-surface-muted);
@@ -504,10 +605,12 @@ const deleteChain = async (chainId: string) => {
   padding-bottom: var(--ui-space-3);
   border-bottom: 1px solid var(--ui-divider);
 }
-.history-detail-header :deep(.n-button), .history-record-header :deep(.n-button) {
+.history-detail-header :deep(.n-button),
+.history-record-header :deep(.n-button) {
   margin-inline-start: auto;
 }
-.history-original, .history-record {
+.history-original,
+.history-record {
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-lg);
 }
@@ -566,7 +669,9 @@ const deleteChain = async (chainId: string) => {
   display: grid;
   gap: 8px;
 }
-.mobile-history-list-actions, .mobile-history-row-meta, .mobile-history-record-meta {
+.mobile-history-list-actions,
+.mobile-history-row-meta,
+.mobile-history-record-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -611,7 +716,8 @@ const deleteChain = async (chainId: string) => {
   margin: 6px 0;
   font-size: 14px;
 }
-.mobile-history-open time, .mobile-history-record-meta {
+.mobile-history-open time,
+.mobile-history-record-meta {
   color: var(--compact-muted);
   font-size: 11px;
 }
@@ -659,4 +765,4 @@ const deleteChain = async (chainId: string) => {
 .mobile-history-restore > :deep(.n-button) {
   flex-shrink: 0;
 }
-</style> 
+</style>

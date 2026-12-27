@@ -9,11 +9,19 @@ describe('Session store (image-multiimage) persistence', () => {
     const store = useImageMultiImageSession(pinia)
 
     store.updatePrompt('prompt')
-    store.updateOptimizedResult({ optimizedPrompt: 'optimized', reasoning: 'reasoning', chainId: 'chain', versionId: 'version' })
+    store.updateOptimizedResult({
+      optimizedPrompt: 'optimized',
+      reasoning: 'reasoning',
+      chainId: 'chain',
+      versionId: 'version',
+    })
     store.setTemporaryVariable('topic', 'pizza')
     store.replaceInputImages([{ b64: 'AAAA', mimeType: 'image/png' }])
     store.updateOriginalImageResult({ images: [{ b64: 'BBBB', mimeType: 'image/png' }], metadata: {} } as any)
-    store.updateOptimizedImageResult({ images: [{ b64: 'CCCC', mimeType: 'image/png' }], metadata: {} } as any)
+    store.updateOptimizedImageResult({
+      images: [{ b64: 'CCCC', mimeType: 'image/png' }],
+      metadata: {},
+    } as any)
     store.updateTextModel('text-model')
     store.updateImageModel('image-model')
     store.updateTemplate('template')
@@ -46,7 +54,7 @@ describe('Session store (image-multiimage) persistence', () => {
 
     const { pinia } = createTestPinia({
       preferenceService: {
-        get: async <T,>(key: string, defaultValue: T) =>
+        get: async <T>(key: string, defaultValue: T) =>
           (savedSnapshots.has(key) ? savedSnapshots.get(key) : defaultValue) as T,
         set: async (key: string, value: unknown) => {
           savedSnapshots.set(key, value)
@@ -115,7 +123,7 @@ describe('Session store (image-multiimage) persistence', () => {
 
     const { pinia } = createTestPinia({
       preferenceService: {
-        get: async <T,>(key: string, defaultValue: T) =>
+        get: async <T>(key: string, defaultValue: T) =>
           (savedSnapshots.has(key) ? savedSnapshots.get(key) : defaultValue) as T,
         set: async (key: string, value: unknown) => {
           savedSnapshots.set(key, value)
@@ -224,7 +232,7 @@ describe('Session store (image-multiimage) persistence', () => {
 
     const { pinia } = createTestPinia({
       preferenceService: {
-        get: async <T,>(key: string, defaultValue: T) =>
+        get: async <T>(key: string, defaultValue: T) =>
           (savedSnapshots.has(key) ? savedSnapshots.get(key) : defaultValue) as T,
         set: async (key: string, value: unknown) => {
           savedSnapshots.set(key, value)
@@ -259,11 +267,26 @@ describe('Session store (image-multiimage) persistence', () => {
 
     const snapshot = savedSnapshots.get(IMAGE_MULTIIMAGE_SESSION_KEY) as Record<string, any>
 
-    expect(snapshot.originalImageResult.images[0]).toMatchObject({ _type: 'image-ref', id: expect.any(String) })
-    expect(snapshot.optimizedImageResult.images[0]).toMatchObject({ _type: 'image-ref', id: expect.any(String) })
-    expect(snapshot.testVariantResults.a.images[0]).toMatchObject({ _type: 'image-ref', id: expect.any(String) })
-    expect(snapshot.testVariantResults.b.images[0]).toMatchObject({ _type: 'image-ref', id: expect.any(String) })
-    expect(snapshot.testVariantResults.c.images[0]).toMatchObject({ _type: 'image-ref', id: expect.any(String) })
+    expect(snapshot.originalImageResult.images[0]).toMatchObject({
+      _type: 'image-ref',
+      id: expect.any(String),
+    })
+    expect(snapshot.optimizedImageResult.images[0]).toMatchObject({
+      _type: 'image-ref',
+      id: expect.any(String),
+    })
+    expect(snapshot.testVariantResults.a.images[0]).toMatchObject({
+      _type: 'image-ref',
+      id: expect.any(String),
+    })
+    expect(snapshot.testVariantResults.b.images[0]).toMatchObject({
+      _type: 'image-ref',
+      id: expect.any(String),
+    })
+    expect(snapshot.testVariantResults.c.images[0]).toMatchObject({
+      _type: 'image-ref',
+      id: expect.any(String),
+    })
     expect(JSON.stringify(snapshot)).not.toContain('ORIGINAL')
     expect(JSON.stringify(snapshot)).not.toContain('OPTIMIZED')
     expect(JSON.stringify(snapshot)).not.toContain('VARIANTC')
@@ -306,7 +329,7 @@ describe('Session store (image-multiimage) persistence', () => {
 
     const { pinia } = createTestPinia({
       preferenceService: {
-        get: async <T,>(key: string, defaultValue: T) =>
+        get: async <T>(key: string, defaultValue: T) =>
           (savedSnapshots.has(key) ? savedSnapshots.get(key) : defaultValue) as T,
         set: async () => {},
         delete: async () => {},
@@ -357,7 +380,7 @@ describe('Session store (image-multiimage) persistence', () => {
 
     const { pinia: missingImageStoragePinia } = createTestPinia({
       preferenceService: {
-        get: async <T,>(_key: string, defaultValue: T) => defaultValue,
+        get: async <T>(_key: string, defaultValue: T) => defaultValue,
         set: async () => {},
         delete: async () => {},
         keys: async () => [],

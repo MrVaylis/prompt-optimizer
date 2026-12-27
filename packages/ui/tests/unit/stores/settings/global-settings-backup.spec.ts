@@ -12,7 +12,10 @@ describe('global settings backup hydration', () => {
     sourceVariables.setVariable('customer', '甲公司')
     sourceVariables.setVariable('instructions', 'line one\n{{customer}}\n' + 'x'.repeat(2000))
     await vi.waitFor(async () => {
-      const stored = await sourcePreferences.get<{ customVariables: Record<string, string> } | null>('variableManager.storage', null)
+      const stored = await sourcePreferences.get<{ customVariables: Record<string, string> } | null>(
+        'variableManager.storage',
+        null,
+      )
       expect(stored?.customVariables).toEqual(sourceVariables.listVariables())
     })
 
@@ -41,9 +44,15 @@ describe('global settings backup hydration', () => {
     const backup = await preferenceService.exportData()
     source.$dispose()
 
-    await preferenceService.set(GLOBAL_SETTINGS_STORAGE_KEY, JSON.stringify({
-      ...expected, selectedThemeId: 'dark', preferredLanguage: 'zh-CN', functionMode: 'basic',
-    }))
+    await preferenceService.set(
+      GLOBAL_SETTINGS_STORAGE_KEY,
+      JSON.stringify({
+        ...expected,
+        selectedThemeId: 'dark',
+        preferredLanguage: 'zh-CN',
+        functionMode: 'basic',
+      }),
+    )
     await preferenceService.importData(backup)
     const restored = useGlobalSettings(createTestPinia({ preferenceService }).pinia)
     await restored.restoreGlobalSettings()

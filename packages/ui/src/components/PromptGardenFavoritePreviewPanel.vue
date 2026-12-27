@@ -23,16 +23,15 @@ import {
   type GardenSnapshotPreview as GardenSnapshotPreviewModel,
   type GardenSnapshotPreviewAsset,
 } from '../utils/garden-snapshot-preview'
-import {
-  persistImageSourceAsAssetId,
-  resolveAssetIdToDataUrl,
-} from '../utils/image-asset-storage'
+import { persistImageSourceAsAssetId, resolveAssetIdToDataUrl } from '../utils/image-asset-storage'
 import { getI18nErrorMessage } from '../utils/error'
 import GardenSnapshotPreview from './GardenSnapshotPreview.vue'
 
 const props = defineProps<{
   favorite: FavoritePrompt
-  gardenSnapshotHiddenSections?: Array<'basicInfo' | 'metaInfo' | 'cover' | 'showcases' | 'examples' | 'variables'>
+  gardenSnapshotHiddenSections?: Array<
+    'basicInfo' | 'metaInfo' | 'cover' | 'showcases' | 'examples' | 'variables'
+  >
   gardenSnapshotSourceOnly?: boolean
 }>()
 
@@ -78,9 +77,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> => {
 
 const asStringArray = (value: unknown): string[] => {
   if (!Array.isArray(value)) return []
-  return value
-    .map((item) => (typeof item === 'string' ? item.trim() : ''))
-    .filter(Boolean)
+  return value.map((item) => (typeof item === 'string' ? item.trim() : '')).filter(Boolean)
 }
 
 const dedupeStrings = (items: string[]): string[] => {
@@ -214,7 +211,9 @@ watch(
   },
 )
 
-const persistSourcesToAssetIdsWithFallback = async (sources: string[]): Promise<{
+const persistSourcesToAssetIdsWithFallback = async (
+  sources: string[],
+): Promise<{
   assetIds: string[]
   fallbackSources: string[]
 }> => {
@@ -255,9 +254,7 @@ const persistSourcesToAssetIdsWithFallback = async (sources: string[]): Promise<
   }
 }
 
-const updateGardenSnapshot = async (
-  updater: (snapshotRecord: Record<string, unknown>) => void,
-) => {
+const updateGardenSnapshot = async (updater: (snapshotRecord: Record<string, unknown>) => void) => {
   if (isSaving.value) return
 
   const favoriteManager = services?.value?.favoriteManager

@@ -143,7 +143,9 @@ describe('runStorageStartupSafetyCheck', () => {
     const repairedFavorites = repairedRaw ? JSON.parse(repairedRaw) : []
 
     expect(repairedFavorites.length).toBeLessThan(favorites.length)
-    expect(repairedFavorites[0].updatedAt).toBeGreaterThan(repairedFavorites[repairedFavorites.length - 1].updatedAt)
+    expect(repairedFavorites[0].updatedAt).toBeGreaterThan(
+      repairedFavorites[repairedFavorites.length - 1].updatedAt,
+    )
     expect(repairedFavorites.some((favorite: { id: string }) => favorite.id === 'fav-20')).toBe(true)
     expect(repairedFavorites.some((favorite: { id: string }) => favorite.id === 'fav-1')).toBe(false)
     expect(report.actions).toEqual(

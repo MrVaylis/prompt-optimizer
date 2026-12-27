@@ -224,7 +224,7 @@ describe('model defaults provider env mapping', () => {
     const models = getDefaultTextModels()
 
     expect(models.custom.connectionConfig.customHeaders).toEqual({
-      'x-auth-token': 'gateway-token'
+      'x-auth-token': 'gateway-token',
     })
   })
 
@@ -234,9 +234,11 @@ describe('model defaults provider env mapping', () => {
     expect(models.deepseek).toBeDefined()
     expect(models.deepseek.providerMeta.id).toBe('deepseek')
     expect(models.deepseek.modelMeta.id).toBe('deepseek-flash')
-    expect(models.deepseek.modelMeta.parameterDefinitions.map((definition) => definition.name)).toContain('thinking_type')
+    expect(models.deepseek.modelMeta.parameterDefinitions.map((definition) => definition.name)).toContain(
+      'thinking_type',
+    )
     expect(models.deepseek.paramOverrides).toEqual({
-      thinking_type: 'disabled'
+      thinking_type: 'disabled',
     })
   })
 
@@ -248,7 +250,7 @@ describe('model defaults provider env mapping', () => {
     expect(models.grok.modelMeta.id).toBe('grok-4.7')
     expect(models.grok.enabled).toBe(false)
     expect(models.grok.paramOverrides).toEqual({
-      reasoning_effort: 'high'
+      reasoning_effort: 'high',
     })
   })
 
@@ -256,8 +258,10 @@ describe('model defaults provider env mapping', () => {
     const models = getDefaultTextModels()
 
     expect(models.zhipu.modelMeta.id).toBe('glm-5.3-flash')
-    expect(models.zhipu.modelMeta.parameterDefinitions.find((definition) => definition.name === 'reasoning_effort')?.allowedValues)
-      .toEqual(['low', 'high', 'max'])
+    expect(
+      models.zhipu.modelMeta.parameterDefinitions.find((definition) => definition.name === 'reasoning_effort')
+        ?.allowedValues,
+    ).toEqual(['low', 'high', 'max'])
   })
 
   it('should enable Grok when VITE_XAI_API_KEY is provided', () => {
@@ -278,7 +282,9 @@ describe('model defaults provider env mapping', () => {
     expect(models['xiaomi-mimo-token-plan']).toBeDefined()
     expect(models['xiaomi-mimo-token-plan'].providerMeta.id).toBe('xiaomi-mimo-token-plan')
     expect(models['xiaomi-mimo-token-plan'].modelMeta.id).toBe('mimo-v2.6-pro')
-    expect(models['xiaomi-mimo-token-plan'].connectionConfig.baseURL).toBe('https://token-plan-cn.xiaomimimo.com/v1')
+    expect(models['xiaomi-mimo-token-plan'].connectionConfig.baseURL).toBe(
+      'https://token-plan-cn.xiaomimimo.com/v1',
+    )
     expect(models['xiaomi-mimo-token-plan'].enabled).toBe(false)
   })
 
@@ -290,7 +296,9 @@ describe('model defaults provider env mapping', () => {
 
     expect(models['xiaomi-mimo-token-plan'].enabled).toBe(true)
     expect(models['xiaomi-mimo-token-plan'].connectionConfig.apiKey).toBe('tp-test-key')
-    expect(models['xiaomi-mimo-token-plan'].connectionConfig.baseURL).toBe('https://token-plan-sgp.xiaomimimo.com/v1')
+    expect(models['xiaomi-mimo-token-plan'].connectionConfig.baseURL).toBe(
+      'https://token-plan-sgp.xiaomimimo.com/v1',
+    )
   })
 
   it('should cap static model presets to at most 3 models per text provider', () => {
@@ -299,7 +307,7 @@ describe('model defaults provider env mapping', () => {
     for (const provider of registry.getAllProviders()) {
       expect(
         registry.getStaticModels(provider.id).length,
-        `provider ${provider.id} should expose at most 3 static models (1 default + up to 2 alternates)`
+        `provider ${provider.id} should expose at most 3 static models (1 default + up to 2 alternates)`,
       ).toBeLessThanOrEqual(3)
     }
   })

@@ -1,7 +1,7 @@
 <template>
-  <NModal 
+  <NModal
     v-model:show="localVisible"
-    preset="card" 
+    preset="card"
     :title="t('variables.importer.title')"
     size="large"
     :segmented="{ content: true }"
@@ -13,7 +13,6 @@
     @mask-click="cancel"
     @esc="cancel"
   >
-
     <!-- 导入方式选择 -->
     <NTabs v-model:value="activeMethod" type="segment">
       <NTabPane name="file" :tab="t('variables.importer.fromFile')">
@@ -92,12 +91,13 @@
 
     <!-- 文件选择反馈 -->
     <NAlert v-if="selectedFile && activeMethod === 'file'" type="success" size="small">
-        <template #icon>
-          <NIcon :size="16">
-            <UiCheck />
-          </NIcon>
-        </template>
-        {{ t('variables.importer.selectedFile') }}: {{ selectedFile.name }} ({{ (selectedFile.size / 1024).toFixed(1) }} KB)
+      <template #icon>
+        <NIcon :size="16">
+          <UiCheck />
+        </NIcon>
+      </template>
+      {{ t('variables.importer.selectedFile') }}:
+      {{ selectedFile.name }} ({{ (selectedFile.size / 1024).toFixed(1) }} KB)
     </NAlert>
 
     <!-- 预览区域 -->
@@ -110,7 +110,11 @@
         </template>
         <NScrollbar class="import-preview-scroll">
           <NList hoverable :show-divider="false">
-            <NListItem v-for="[name, value] in Object.entries(previewVariables)" :key="name" class="import-preview-row">
+            <NListItem
+              v-for="[name, value] in Object.entries(previewVariables)"
+              :key="name"
+              class="import-preview-row"
+            >
               <NSpace size="small">
                 <NText code>{{ formatVariableName(name) }}</NText>
                 <NText depth="2">{{ truncateValue(value) }}</NText>
@@ -125,12 +129,12 @@
 
     <!-- 错误信息 -->
     <NAlert v-if="error" type="error" size="small">
-        <template #icon>
-          <NIcon :size="16">
-            <UiCircleX />
-          </NIcon>
-        </template>
-        {{ error }}
+      <template #icon>
+        <NIcon :size="16">
+          <UiCircleX />
+        </NIcon>
+      </template>
+      {{ error }}
     </NAlert>
 
     <template #footer>
@@ -138,12 +142,7 @@
         <NButton @click="cancel" :disabled="isBusy">
           {{ t('common.cancel') }}
         </NButton>
-        <NButton 
-          type="primary"
-          @click="importVariables"
-          :disabled="!canImport || isBusy"
-          :loading="isBusy"
-        >
+        <NButton type="primary" @click="importVariables" :disabled="!canImport || isBusy" :loading="isBusy">
           {{ t('variables.importer.import') }}
         </NButton>
       </div>
@@ -157,11 +156,27 @@ import NModal from '../common/AdaptiveModal.vue'
 import { ref, computed, watch } from 'vue'
 
 import { useI18n } from 'vue-i18n'
-import { 
-  NButton, NTabs, NTabPane, NUpload, NUploadDragger, NText,
-  NAlert, NUl, NLi, NFormItem, NInput, NSpace,
-  NRadioGroup, NRadio, NCard, NList, NListItem, NScrollbar, NIcon,
-  type UploadFileInfo 
+import {
+  NButton,
+  NTabs,
+  NTabPane,
+  NUpload,
+  NUploadDragger,
+  NText,
+  NAlert,
+  NUl,
+  NLi,
+  NFormItem,
+  NInput,
+  NSpace,
+  NRadioGroup,
+  NRadio,
+  NCard,
+  NList,
+  NListItem,
+  NScrollbar,
+  NIcon,
+  type UploadFileInfo,
 } from 'naive-ui'
 
 import { useWorkspaceLayout } from '../../composables/ui/useWorkspaceLayout'
@@ -186,9 +201,8 @@ const localVisible = computed({
   set: (val: boolean) => {
     if (!val && isCompact.value) void requestClose()
     else emit('update:show', val)
-  }
+  },
 })
-
 
 // 状态管理
 const loading = ref(false)
@@ -225,7 +239,7 @@ const truncateValue = (value: string, maxLength: number = 60): string => {
 const getTextInputLabel = (): string => {
   const labels = {
     csv: t('variables.importer.csvText'),
-    txt: t('variables.importer.txtText')
+    txt: t('variables.importer.txtText'),
   }
   return labels[textFormat.value] || labels.csv
 }
@@ -233,7 +247,7 @@ const getTextInputLabel = (): string => {
 const getTextInputPlaceholder = (): string => {
   const placeholders = {
     csv: 'name,value\nvariable1,value1\nvariable2,value2',
-    txt: 'variable1=value1\nvariable2=value2\nvariable3:value3'
+    txt: 'variable1=value1\nvariable2=value2\nvariable3:value3',
   }
   return placeholders[textFormat.value] || placeholders.csv
 }
@@ -241,7 +255,7 @@ const getTextInputPlaceholder = (): string => {
 const getTextInputHelp = (): string => {
   const helps = {
     csv: t('variables.importer.csvTextHelp'),
-    txt: t('variables.importer.txtTextHelp')
+    txt: t('variables.importer.txtTextHelp'),
   }
   return helps[textFormat.value] || helps.csv
 }
@@ -264,9 +278,9 @@ const parseCsvRows = (content: string): string[][] => {
   let quotedLength: number | null = null
 
   const endCell = () => {
-    row.push(quotedLength === null
-      ? cell.trim()
-      : cell.slice(0, quotedLength) + cell.slice(quotedLength).trimEnd())
+    row.push(
+      quotedLength === null ? cell.trim() : cell.slice(0, quotedLength) + cell.slice(quotedLength).trimEnd(),
+    )
     cell = ''
     quotedLength = null
   }
@@ -312,17 +326,17 @@ const parseCsvVariables = (content: string): Record<string, string> => {
   if (rows.length < 2) {
     throw new Error(t('variables.importer.errors.csvMinRows'))
   }
-  
-  const headers = rows[0].map(h => h.trim().toLowerCase())
-  const nameIndex = headers.findIndex(h => ['name', 'key', 'variable'].includes(h))
-  const valueIndex = headers.findIndex(h => ['value', 'val'].includes(h))
-  
+
+  const headers = rows[0].map((h) => h.trim().toLowerCase())
+  const nameIndex = headers.findIndex((h) => ['name', 'key', 'variable'].includes(h))
+  const valueIndex = headers.findIndex((h) => ['value', 'val'].includes(h))
+
   if (nameIndex === -1 || valueIndex === -1) {
     throw new Error(t('variables.importer.errors.csvRequiredColumns'))
   }
-  
+
   const variables: Record<string, string> = {}
-  
+
   for (const cells of rows.slice(1)) {
     if (cells.length > Math.max(nameIndex, valueIndex)) {
       const name = cells[nameIndex].trim()
@@ -336,24 +350,24 @@ const parseCsvVariables = (content: string): Record<string, string> => {
       }
     }
   }
-  
+
   return variables
 }
 
 const parseTxtVariables = (content: string): Record<string, string> => {
   const variables: Record<string, string> = {}
   const lines = content.trim().split('\n')
-  
+
   for (const line of lines) {
     const trimmedLine = line.trim()
     if (!trimmedLine || trimmedLine.startsWith('#')) continue
-    
+
     const separatorIndex = [
       trimmedLine.indexOf('='),
       trimmedLine.indexOf(':'),
       trimmedLine.indexOf('\t'),
     ].reduce((earliest, idx) => (idx > 0 && (earliest === -1 || idx < earliest) ? idx : earliest), -1)
-    
+
     if (separatorIndex > 0) {
       const name = trimmedLine.substring(0, separatorIndex).trim()
       const value = trimmedLine.substring(separatorIndex + 1).trim()
@@ -366,7 +380,7 @@ const parseTxtVariables = (content: string): Record<string, string> => {
       }
     }
   }
-  
+
   return variables
 }
 
@@ -382,32 +396,33 @@ const handleBeforeUpload = (data: { file: UploadFileInfo }) => {
 const handleFile = (file: File) => {
   const fileExtension = file.name.split('.').pop()?.toLowerCase()
   const supportedTypes = ['csv', 'txt']
-  
+
   if (!supportedTypes.includes(fileExtension || '')) {
     error.value = t('variables.importer.errors.invalidFileType')
     return
   }
-  
-  if (file.size > 10 * 1024 * 1024) { // 10MB
+
+  if (file.size > 10 * 1024 * 1024) {
+    // 10MB
     error.value = t('variables.importer.errors.fileTooLarge')
     return
   }
-  
+
   selectedFile.value = file
   error.value = ''
-  
+
   const reader = new FileReader()
   reader.onload = (e) => {
     const content = e.target?.result as string
     importText.value = content
-    
+
     // 根据文件类型设置文本格式
     if (fileExtension === 'csv') {
       textFormat.value = 'csv'
     } else if (fileExtension === 'txt') {
       textFormat.value = 'txt'
     }
-    
+
     // 立即解析并预览变量
     try {
       const variables = parseVariables(content, textFormat.value)
@@ -455,13 +470,13 @@ const cancel = () => {
 
 const importVariables = () => {
   if (!canImport.value || isBusy.value) return
-  
+
   try {
     loading.value = true
     error.value = ''
-    
+
     let variables: Record<string, string>
-    
+
     if (activeMethod.value === 'file' && Object.keys(previewVariables.value).length > 0) {
       // 使用已预览的变量
       variables = previewVariables.value
@@ -469,17 +484,17 @@ const importVariables = () => {
       // 从文本解析变量
       variables = parseVariables(importText.value, textFormat.value)
     }
-    
+
     // 过滤掉预定义变量
     const predefinedNames: readonly string[] = PREDEFINED_VARIABLES
     const filteredVariables: Record<string, string> = {}
-    
+
     for (const [name, value] of Object.entries(variables)) {
       if (!predefinedNames.includes(name)) {
         filteredVariables[name] = value
       }
     }
-    
+
     emit('import', filteredVariables)
   } catch (err: unknown) {
     error.value = err instanceof Error ? err.message : t('variables.importer.errors.parseError')
@@ -489,13 +504,16 @@ const importVariables = () => {
 }
 
 // Reset only when opening a new mobile import, never on breakpoint changes.
-watch(() => props.show, (show) => {
-  if (!show || !isCompact.value) return
-  importText.value = ''
-  selectedFile.value = null
-  previewVariables.value = {}
-  error.value = ''
-})
+watch(
+  () => props.show,
+  (show) => {
+    if (!show || !isCompact.value) return
+    importText.value = ''
+    selectedFile.value = null
+    previewVariables.value = {}
+    error.value = ''
+  },
+)
 
 // 监听方法切换
 watch(activeMethod, () => {

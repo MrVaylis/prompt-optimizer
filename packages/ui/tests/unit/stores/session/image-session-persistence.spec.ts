@@ -17,10 +17,18 @@ describe('Session stores (image) persistence', () => {
     const store = useImageText2ImageSession(pinia)
 
     store.updatePrompt('prompt')
-    store.updateOptimizedResult({ optimizedPrompt: 'optimized', reasoning: 'reasoning', chainId: 'chain', versionId: 'version' })
+    store.updateOptimizedResult({
+      optimizedPrompt: 'optimized',
+      reasoning: 'reasoning',
+      chainId: 'chain',
+      versionId: 'version',
+    })
     store.setTemporaryVariable('topic', 'pizza')
     store.updateOriginalImageResult({ images: [{ b64: 'AAAA', mimeType: 'image/png' }], metadata: {} } as any)
-    store.updateOptimizedImageResult({ images: [{ b64: 'BBBB', mimeType: 'image/png' }], metadata: {} } as any)
+    store.updateOptimizedImageResult({
+      images: [{ b64: 'BBBB', mimeType: 'image/png' }],
+      metadata: {},
+    } as any)
     store.updateTextModel('text-model')
     store.updateImageModel('image-model')
     store.updateTemplate('template')
@@ -52,7 +60,7 @@ describe('Session stores (image) persistence', () => {
     const set = vi.fn(async () => {})
     const { pinia } = createTestPinia({
       preferenceService: {
-        get: async <T,>(_key: string, defaultValue: T) => defaultValue,
+        get: async <T>(_key: string, defaultValue: T) => defaultValue,
         set,
         delete: async () => {},
         keys: async () => [],
@@ -101,7 +109,7 @@ describe('Session stores (image) persistence', () => {
 
     const { pinia } = createTestPinia({
       preferenceService: {
-        get: async <T,>(_key: string, defaultValue: T) => defaultValue,
+        get: async <T>(_key: string, defaultValue: T) => defaultValue,
         set,
         delete: async () => {},
         keys: async () => [],
@@ -117,15 +125,15 @@ describe('Session stores (image) persistence', () => {
         getMetadata,
         listAllMetadata,
         deleteImages,
-        getImage: vi.fn()
-      } as any
+        getImage: vi.fn(),
+      } as any,
     })
 
     const store = useImageText2ImageSession(pinia)
     store.updatePrompt('p')
     store.updateOriginalImageResult({
       images: [{ b64: 'AAAA', mimeType: 'image/png' }],
-      metadata: { prompt: 'p', configId: 'cfg', modelId: 'm' }
+      metadata: { prompt: 'p', configId: 'cfg', modelId: 'm' },
     } as any)
 
     const runtimeBefore = store.originalImageResult?.images?.[0] as any
@@ -163,7 +171,7 @@ describe('Session stores (image) persistence', () => {
 
     const { pinia } = createTestPinia({
       preferenceService: {
-        get: async <T,>(_key: string, defaultValue: T) => defaultValue,
+        get: async <T>(_key: string, defaultValue: T) => defaultValue,
         set,
         delete: async () => {},
         keys: async () => [],
@@ -214,7 +222,7 @@ describe('Session stores (image) persistence', () => {
 
     const { pinia } = createTestPinia({
       preferenceService: {
-        get: async <T,>(_key: string, defaultValue: T) => defaultValue,
+        get: async <T>(_key: string, defaultValue: T) => defaultValue,
         set,
         delete: async () => {},
         keys: async () => [],
@@ -230,7 +238,7 @@ describe('Session stores (image) persistence', () => {
     const store = useImageText2ImageSession(pinia)
     store.updateOriginalImageResult({
       images: [{ b64: 'AAAA', mimeType: 'image/png' }],
-      metadata: { prompt: 'p', configId: 'cfg', modelId: 'm' }
+      metadata: { prompt: 'p', configId: 'cfg', modelId: 'm' },
     } as any)
 
     await expect(store.saveSession()).rejects.toThrow(/ImageStorageService/)
@@ -248,7 +256,7 @@ describe('Session stores (image) persistence', () => {
 
     const { pinia } = createTestPinia({
       preferenceService: {
-        get: async <T,>(_key: string, defaultValue: T) => defaultValue,
+        get: async <T>(_key: string, defaultValue: T) => defaultValue,
         set,
         delete: async () => {},
         keys: async () => [],
@@ -264,14 +272,14 @@ describe('Session stores (image) persistence', () => {
         getMetadata,
         listAllMetadata,
         deleteImages,
-        getImage: vi.fn()
-      } as any
+        getImage: vi.fn(),
+      } as any,
     })
 
     const store = useImageText2ImageSession(pinia)
     store.updateOriginalImageResult({
       images: [{ b64: 'AAAA', mimeType: 'image/png' }],
-      metadata: { prompt: 'p', configId: 'cfg', modelId: 'm' }
+      metadata: { prompt: 'p', configId: 'cfg', modelId: 'm' },
     } as any)
 
     await expect(store.saveSession()).rejects.toThrow('boom')
@@ -320,8 +328,8 @@ describe('Session stores (image) persistence', () => {
             return { data: 'RESULT_B64', metadata: { mimeType: 'image/png' } }
           }
           return null
-        })
-      } as any
+        }),
+      } as any,
     })
 
     const store = useImageImage2ImageSession(pinia)
@@ -410,7 +418,7 @@ describe('Session stores (image) persistence', () => {
 
     const { pinia } = createTestPinia({
       preferenceService: {
-        get: async <T,>(_key: string, defaultValue: T) => defaultValue,
+        get: async <T>(_key: string, defaultValue: T) => defaultValue,
         set,
         delete: async () => {},
         keys: async () => [],
@@ -521,7 +529,7 @@ describe('Session stores (image) persistence', () => {
 
     const { pinia } = createTestPinia({
       preferenceService: {
-        get: async <T,>(_key: string, defaultValue: T) => defaultValue,
+        get: async <T>(_key: string, defaultValue: T) => defaultValue,
         set,
         delete: async () => {},
         keys: async () => [],
@@ -552,7 +560,7 @@ describe('Session stores (image) persistence', () => {
 
     const { pinia } = createTestPinia({
       preferenceService: {
-        get: async <T,>(_key: string, defaultValue: T) => defaultValue,
+        get: async <T>(_key: string, defaultValue: T) => defaultValue,
         set,
         delete: async () => {},
         keys: async () => [],
@@ -568,8 +576,8 @@ describe('Session stores (image) persistence', () => {
         getMetadata,
         listAllMetadata,
         deleteImages,
-        getImage: vi.fn()
-      } as any
+        getImage: vi.fn(),
+      } as any,
     })
 
     const store = useImageImage2ImageSession(pinia)
@@ -628,7 +636,7 @@ describe('Session stores (image) persistence', () => {
         listAllMetadata: vi.fn(async () => []),
         deleteImages: vi.fn(async () => {}),
         getImage: vi.fn(async () => null),
-      } as any
+      } as any,
     })
 
     const store = useImageText2ImageSession(pinia)

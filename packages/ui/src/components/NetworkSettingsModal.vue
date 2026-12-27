@@ -31,12 +31,20 @@
             </NRadioGroup>
           </NFormItem>
           <NFormItem v-if="draft.mode === 'manual'" :label="t('networkSettings.proxyUrl')">
-            <NInput v-model:value="draft.proxyUrl" placeholder="http://127.0.0.1:7890" data-testid="network-proxy-url" />
-            <template #feedback><span class="network-settings-help">{{ t('networkSettings.proxyHint') }}</span></template>
+            <NInput
+              v-model:value="draft.proxyUrl"
+              placeholder="http://127.0.0.1:7890"
+              data-testid="network-proxy-url"
+            />
+            <template #feedback
+              ><span class="network-settings-help">{{ t('networkSettings.proxyHint') }}</span></template
+            >
           </NFormItem>
           <NCollapse v-if="draft.mode !== 'direct'">
             <NCollapseItem :title="t('networkSettings.advanced')" name="bypass">
-              <template #header><span class="ui-panel-title">{{ t('networkSettings.advanced') }}</span></template>
+              <template #header
+                ><span class="ui-panel-title">{{ t('networkSettings.advanced') }}</span></template
+              >
               <NFormItem :label="t('networkSettings.bypassRules')">
                 <NInput
                   v-model:value="bypassText"
@@ -45,7 +53,9 @@
                   :placeholder="t('networkSettings.bypassPlaceholder')"
                   data-testid="network-bypass-rules"
                 />
-                <template #feedback><span class="network-settings-help">{{ t('networkSettings.bypassHint') }}</span></template>
+                <template #feedback
+                  ><span class="network-settings-help">{{ t('networkSettings.bypassHint') }}</span></template
+                >
               </NFormItem>
             </NCollapseItem>
           </NCollapse>
@@ -64,7 +74,8 @@
           :loading="restarting"
           @click="restart"
           data-testid="network-restart"
-        >{{ t('networkSettings.restartNow') }}</NButton>
+          >{{ t('networkSettings.restartNow') }}</NButton
+        >
         <NButton
           v-else
           type="primary"
@@ -72,7 +83,8 @@
           :disabled="!dirty || loading || !state"
           @click="save"
           data-testid="network-save"
-        >{{ t('common.save') }}</NButton>
+          >{{ t('common.save') }}</NButton
+        >
       </div>
     </template>
   </NModal>
@@ -81,8 +93,21 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NAlert, NButton, NCollapse, NCollapseItem, NForm, NFormItem, NInput, NModal,
-  NRadio, NRadioGroup, NSpace, NSpin, NText } from 'naive-ui'
+import {
+  NAlert,
+  NButton,
+  NCollapse,
+  NCollapseItem,
+  NForm,
+  NFormItem,
+  NInput,
+  NModal,
+  NRadio,
+  NRadioGroup,
+  NSpace,
+  NSpin,
+  NText,
+} from 'naive-ui'
 import type { ModelNetworkSettings, ModelNetworkState } from '../types/model-network'
 import { useConfirmDialog } from '../composables/ui/useConfirmDialog'
 
@@ -101,13 +126,23 @@ const error = ref('')
 const settings = computed<ModelNetworkSettings>(() => ({
   mode: draft.mode,
   proxyUrl: draft.proxyUrl.trim(),
-  bypassRules: bypassText.value.split('\n').map(line => line.trim()).filter(Boolean),
+  bypassRules: bypassText.value
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean),
 }))
-const dirty = computed(() => state.value !== null && JSON.stringify(settings.value) !== JSON.stringify(state.value.saved))
+const dirty = computed(
+  () => state.value !== null && JSON.stringify(settings.value) !== JSON.stringify(state.value.saved),
+)
 const showError = (failure: unknown, fallback: string) => {
-  const payload = failure && typeof failure === 'object' ? failure as { code?: unknown; message?: unknown } : null
-  const code = typeof payload?.code === 'string' ? payload.code
-    : typeof payload?.message === 'string' ? payload.message : ''
+  const payload =
+    failure && typeof failure === 'object' ? (failure as { code?: unknown; message?: unknown }) : null
+  const code =
+    typeof payload?.code === 'string'
+      ? payload.code
+      : typeof payload?.message === 'string'
+        ? payload.message
+        : ''
   error.value = t(code.startsWith('networkSettings.errors.') ? code : fallback)
 }
 const updateState = (next: ModelNetworkState) => {
@@ -120,23 +155,30 @@ const close = () => {
 }
 
 let loadId = 0
-watch(() => props.show, async show => {
-  const id = ++loadId
-  if (!show) return
-  const api = window.electronAPI?.network
-  if (!api) { close(); return }
-  loading.value = true
-  state.value = null
-  error.value = ''
-  try {
-    const next = await api.getSettings()
-    if (id === loadId) updateState(next)
-  } catch (failure) {
-    if (id === loadId) showError(failure, 'networkSettings.errors.loadFailed')
-  } finally {
-    if (id === loadId) loading.value = false
-  }
-}, { immediate: true })
+watch(
+  () => props.show,
+  async (show) => {
+    const id = ++loadId
+    if (!show) return
+    const api = window.electronAPI?.network
+    if (!api) {
+      close()
+      return
+    }
+    loading.value = true
+    state.value = null
+    error.value = ''
+    try {
+      const next = await api.getSettings()
+      if (id === loadId) updateState(next)
+    } catch (failure) {
+      if (id === loadId) showError(failure, 'networkSettings.errors.loadFailed')
+    } finally {
+      if (id === loadId) loading.value = false
+    }
+  },
+  { immediate: true },
+)
 
 const save = async () => {
   if (!window.electronAPI?.network || !dirty.value) return
@@ -157,13 +199,19 @@ const restart = async () => {
   error.value = ''
   try {
     const latest = await api.getSettings()
-    if (latest.busy) { error.value = t('networkSettings.errors.busy'); return }
-    if (!await confirmDialog.warning({
-      title: t('networkSettings.restartNow'),
-      content: t('networkSettings.restartConfirm'),
-      positiveText: t('networkSettings.restartNow'),
-      negativeText: t('networkSettings.restartLater'),
-    })) return
+    if (latest.busy) {
+      error.value = t('networkSettings.errors.busy')
+      return
+    }
+    if (
+      !(await confirmDialog.warning({
+        title: t('networkSettings.restartNow'),
+        content: t('networkSettings.restartConfirm'),
+        positiveText: t('networkSettings.restartNow'),
+        negativeText: t('networkSettings.restartLater'),
+      }))
+    )
+      return
     restarting.value = true
     await api.restart()
   } catch (failure) {

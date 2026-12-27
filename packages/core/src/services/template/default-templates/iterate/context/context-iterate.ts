@@ -1,4 +1,4 @@
-import { Template, MessageTemplate } from '../../../types';
+import { Template, MessageTemplate } from '../../../types'
 
 export const template: Template = {
   id: 'context-iterate',
@@ -38,7 +38,7 @@ export const template: Template = {
 
 ## 输出
 - 直接输出“迭代后的完整提示词文本”
-`
+`,
     },
     {
       role: 'user',
@@ -51,8 +51,8 @@ export const template: Template = {
 }
 
 请基于以上信息，输出迭代后的提示词文本：
-`
-    }
+`,
+    },
   ] as MessageTemplate[],
   metadata: {
     version: '1.0.0',
@@ -62,7 +62,7 @@ export const template: Template = {
     templateType: 'contextIterate',
     language: 'zh',
     variant: 'context',
-    tags: ['context', 'iterate']
+    tags: ['context', 'iterate'],
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

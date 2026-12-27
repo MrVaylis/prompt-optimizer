@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { CORE_SERVICE_KEYS, FUNCTION_MODEL_KEYS, VIDEO_CREATE_SESSION_KEY } from '../../../src/constants/storage-keys'
+import {
+  CORE_SERVICE_KEYS,
+  FUNCTION_MODEL_KEYS,
+  VIDEO_CREATE_SESSION_KEY,
+} from '../../../src/constants/storage-keys'
 import { createContextRepo } from '../../../src/services/context/repo'
 import { DataManager } from '../../../src/services/data/manager'
 import { HistoryManager } from '../../../src/services/history/manager'
@@ -17,15 +21,16 @@ import { TemplateLanguageService } from '../../../src/services/template/language
 import { VideoModelManager } from '../../../src/services/video-model/manager'
 
 const env = vi.hoisted(() => new Map<string, string>())
-vi.mock('../../../src/utils/environment', async original => ({
-  ...await original<typeof import('../../../src/utils/environment')>(),
+vi.mock('../../../src/utils/environment', async (original) => ({
+  ...(await original<typeof import('../../../src/utils/environment')>()),
   getEnvVar: (key: string) => env.get(key) || '',
   scanCustomModelEnvVars: () => ({}),
 }))
 beforeEach(() => env.clear())
 
 const textManager = (storage: MemoryStorageProvider) => new ModelManager(storage, new TextAdapterRegistry())
-const imageManager = (storage: MemoryStorageProvider) => new ImageModelManager(storage, new ImageAdapterRegistry())
+const imageManager = (storage: MemoryStorageProvider) =>
+  new ImageModelManager(storage, new ImageAdapterRegistry())
 
 describe('provider templates and saved connections', () => {
   it('starts empty, requires all provider fields and respects disabling, deleting and adding again', async () => {
@@ -64,25 +69,49 @@ describe('provider templates and saved connections', () => {
     const presets = getDefaultTextModels(undefined, () => '')
     const imagePresets = getDefaultImageModels(undefined, () => '')
     const images = ['image-openai-gpt', 'image-gemini-nanobanana']
-    await storage.setItem(CORE_SERVICE_KEYS.IMAGE_MODELS, JSON.stringify(Object.fromEntries(images.map(id => [id, imagePresets[id]]))))
-    await storage.setItem(CORE_SERVICE_KEYS.MODELS, JSON.stringify({
-      deepseek: presets.deepseek, openai: presets.openai, gemini: presets.gemini, grok: presets.grok,
-      anthropic: { ...presets.anthropic, connectionConfig: { ...presets.anthropic.connectionConfig, baseURL: 'https://gateway.example' } },
-      ollama: { ...presets.ollama, enabled: true }, zhipu: { ...presets.zhipu, activationState: { userConfigured: true } },
-    }))
+    await storage.setItem(
+      CORE_SERVICE_KEYS.IMAGE_MODELS,
+      JSON.stringify(Object.fromEntries(images.map((id) => [id, imagePresets[id]]))),
+    )
+    await storage.setItem(
+      CORE_SERVICE_KEYS.MODELS,
+      JSON.stringify({
+        deepseek: presets.deepseek,
+        openai: presets.openai,
+        gemini: presets.gemini,
+        grok: presets.grok,
+        anthropic: {
+          ...presets.anthropic,
+          connectionConfig: { ...presets.anthropic.connectionConfig, baseURL: 'https://gateway.example' },
+        },
+        ollama: { ...presets.ollama, enabled: true },
+        zhipu: { ...presets.zhipu, activationState: { userConfigured: true } },
+      }),
+    )
     const prefs = new PreferenceService(storage)
-    await prefs.set('session/v1/basic-system', JSON.stringify({ testVariants: [
-      { modelKey: encodeTextModelSelection('openai', 'column-model') },
-      { modelKey: encodeImageModelSelection(images[0], 'image-model') },
-    ] }))
+    await prefs.set(
+      'session/v1/basic-system',
+      JSON.stringify({
+        testVariants: [
+          { modelKey: encodeTextModelSelection('openai', 'column-model') },
+          { modelKey: encodeImageModelSelection(images[0], 'image-model') },
+        ],
+      }),
+    )
     await prefs.set(FUNCTION_MODEL_KEYS.EVALUATION_MODEL, 'gemini')
     await storage.setItem(CORE_SERVICE_KEYS.PROMPT_HISTORY, JSON.stringify([{ modelKey: 'grok' }]))
     for (let boot = 0; boot < 2; boot++) {
-      expect((await textManager(storage).getAllModels()).map(c => c.id).sort()).toEqual(
-        ['anthropic', 'gemini', 'grok', 'ollama', 'openai', 'zhipu'])
+      expect((await textManager(storage).getAllModels()).map((c) => c.id).sort()).toEqual([
+        'anthropic',
+        'gemini',
+        'grok',
+        'ollama',
+        'openai',
+        'zhipu',
+      ])
       const manager = imageManager(storage)
       await manager.ensureInitialized()
-      expect((await manager.getAllConfigs()).map(c => c.id)).toEqual([images[0]])
+      expect((await manager.getAllConfigs()).map((c) => c.id)).toEqual([images[0]])
     }
     env.set('VITE_DEEPSEEK_API_KEY', 'fixture-key')
     expect((await textManager(storage).getModel('deepseek'))?.enabled).toBe(true)
@@ -94,16 +123,26 @@ describe('provider templates and saved connections', () => {
     const images = imageManager(storage)
     const prefs = new PreferenceService(storage)
     await images.ensureInitialized()
-    const data = new DataManager(text, new TemplateManager(storage, new TemplateLanguageService(prefs)),
-      new HistoryManager(storage, text), prefs, createContextRepo(storage), images)
+    const data = new DataManager(
+      text,
+      new TemplateManager(storage, new TemplateLanguageService(prefs)),
+      new HistoryManager(storage, text),
+      prefs,
+      createContextRepo(storage),
+      images,
+    )
     const presets = getDefaultTextModels(undefined, () => '')
     const imagePresets = getDefaultImageModels(undefined, () => '')
-    const backup = JSON.stringify({ models: [presets.deepseek, presets.openai],
+    const backup = JSON.stringify({
+      models: [presets.deepseek, presets.openai],
       imageModels: [imagePresets['image-gemini-nanobanana']],
-      userSettings: { [FUNCTION_MODEL_KEYS.EVALUATION_MODEL]: encodeTextModelSelection('openai', 'saved-choice') } })
+      userSettings: {
+        [FUNCTION_MODEL_KEYS.EVALUATION_MODEL]: encodeTextModelSelection('openai', 'saved-choice'),
+      },
+    })
     for (let attempt = 0; attempt < 2; attempt++) {
       await data.importAllData(backup)
-      expect((await text.getAllModels()).map(c => c.id)).toEqual(['openai'])
+      expect((await text.getAllModels()).map((c) => c.id)).toEqual(['openai'])
       expect(await images.getAllConfigs()).toEqual([])
     }
   })

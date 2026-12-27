@@ -30,7 +30,7 @@ export const template: Template = {
 
 上下文：
 - 当前共有 {{inputImageCount}} 张已附带图片
-- 第一张是图1，第二张是图2，以此类推`
+- 第一张是图1，第二张是图2，以此类推`,
     },
     {
       role: 'user',
@@ -48,8 +48,8 @@ export const template: Template = {
   "originalPrompt": {{#helpers.toJson}}{{{originalPrompt}}}{{/helpers.toJson}}
 }
 
-请先在内部逐项确定：修改对象与范围、参考属性及来源、保留属性及来源。将迁移项与保留项分句写清，检查没有把保留项反而迁移自参考图，再直接输出最终提示词：`
-    }
+请先在内部逐项确定：修改对象与范围、参考属性及来源、保留属性及来源。将迁移项与保留项分句写清，检查没有把保留项反而迁移自参考图，再直接输出最终提示词：`,
+    },
   ] as MessageTemplate[],
   metadata: {
     version: '1.1.0',

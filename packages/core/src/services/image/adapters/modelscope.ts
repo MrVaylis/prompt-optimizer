@@ -6,7 +6,7 @@ import type {
   ImageRequest,
   ImageResult,
   ImageModelConfig,
-  ImageParameterDefinition
+  ImageParameterDefinition,
 } from '../types'
 import { IMAGE_ERROR_CODES } from '../../../constants/error-codes'
 
@@ -48,9 +48,9 @@ export class ModelScopeImageAdapter extends AbstractImageProviderAdapter {
         optional: ['baseURL'],
         fieldTypes: {
           apiKey: 'string',
-          baseURL: 'string'
-        }
-      }
+          baseURL: 'string',
+        },
+      },
     }
   }
 
@@ -59,19 +59,20 @@ export class ModelScopeImageAdapter extends AbstractImageProviderAdapter {
       {
         id: 'Tongyi-MAI/Z-Image-Turbo',
         name: 'Z-Image-Turbo',
-        description: 'Z-Image-Turbo 6B efficient image generation model for portraits and fast generation within about 10 steps',
+        description:
+          'Z-Image-Turbo 6B efficient image generation model for portraits and fast generation within about 10 steps',
         providerId: 'modelscope',
         capabilities: {
           text2image: true,
           image2image: false,
-          multiImage: false
+          multiImage: false,
         },
         parameterDefinitions: this.getDefaultParameterDefinitions(),
         defaultParameterValues: {
           size: '1024x1024',
-          n: 1
-        }
-      }
+          n: 1,
+        },
+      },
     ]
   }
 
@@ -83,7 +84,7 @@ export class ModelScopeImageAdapter extends AbstractImageProviderAdapter {
         descriptionKey: 'image.params.size.description',
         type: 'string',
         defaultValue: '1024x1024',
-        allowedValues: ['1024x1024', '1536x1024', '1024x1536']
+        allowedValues: ['1024x1024', '1536x1024', '1024x1536'],
       },
       {
         name: 'n',
@@ -92,8 +93,8 @@ export class ModelScopeImageAdapter extends AbstractImageProviderAdapter {
         type: 'integer',
         defaultValue: 1,
         minValue: 1,
-        maxValue: 4
-      }
+        maxValue: 4,
+      },
     ]
   }
 
@@ -101,7 +102,7 @@ export class ModelScopeImageAdapter extends AbstractImageProviderAdapter {
     if (testType === 'text2image') {
       return {
         prompt: '一朵简单的红色花朵',
-        count: 1
+        count: 1,
       }
     }
 
@@ -115,14 +116,16 @@ export class ModelScopeImageAdapter extends AbstractImageProviderAdapter {
   protected getDefaultParameterValues(_modelId: string): Record<string, unknown> {
     return {
       size: '1024x1024',
-      n: 1
+      n: 1,
     }
   }
 
   protected async doGenerate(request: ImageRequest, config: ImageModelConfig): Promise<ImageResult> {
     // ModelScope 适配器仅支持文生图
     if (request.inputImage) {
-      throw new ImageError(IMAGE_ERROR_CODES.MODEL_NOT_SUPPORT_IMAGE2IMAGE, undefined, { modelName: config.modelId })
+      throw new ImageError(IMAGE_ERROR_CODES.MODEL_NOT_SUPPORT_IMAGE2IMAGE, undefined, {
+        modelName: config.modelId,
+      })
     }
 
     return await this.generateImage(request, config)
@@ -133,14 +136,14 @@ export class ModelScopeImageAdapter extends AbstractImageProviderAdapter {
 
     const merged: Record<string, any> = {
       ...config.paramOverrides,
-      ...request.paramOverrides
+      ...request.paramOverrides,
     }
 
     const payload = {
       model: config.modelId,
       prompt: request.prompt,
       size: merged.size || '1024x1024',
-      n: merged.n || request.count || 1
+      n: merged.n || request.count || 1,
     }
 
     // 提交异步任务
@@ -149,9 +152,9 @@ export class ModelScopeImageAdapter extends AbstractImageProviderAdapter {
       headers: {
         'Authorization': `Bearer ${config.connectionConfig?.apiKey}`,
         'Content-Type': 'application/json',
-        'X-ModelScope-Async-Mode': 'true' // 异步模式
+        'X-ModelScope-Async-Mode': 'true', // 异步模式
       },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     })
 
     if (!response.ok) {
@@ -185,19 +188,19 @@ export class ModelScopeImageAdapter extends AbstractImageProviderAdapter {
     taskId: string,
     config: ImageModelConfig,
     maxAttempts: number = 60,
-    intervalMs: number = 2000
+    intervalMs: number = 2000,
   ): Promise<ImageResult> {
     const taskUrl = this.resolveEndpointUrl(config, `/tasks/${taskId}`)
 
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
-      await new Promise(resolve => setTimeout(resolve, intervalMs))
+      await new Promise((resolve) => setTimeout(resolve, intervalMs))
 
       const response = await fetch(taskUrl, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${config.connectionConfig?.apiKey}`,
-          'X-ModelScope-Task-Type': 'image_generation'
-        }
+          'X-ModelScope-Task-Type': 'image_generation',
+        },
       })
 
       if (!response.ok) {
@@ -211,7 +214,10 @@ export class ModelScopeImageAdapter extends AbstractImageProviderAdapter {
         } catch {
           // 如果无法解析 JSON，使用默认错误信息
         }
-        throw new ImageError(IMAGE_ERROR_CODES.GENERATION_FAILED, `Failed to poll task status: ${errorMessage}`)
+        throw new ImageError(
+          IMAGE_ERROR_CODES.GENERATION_FAILED,
+          `Failed to poll task status: ${errorMessage}`,
+        )
       }
 
       const data = await response.json()
@@ -226,7 +232,7 @@ export class ModelScopeImageAdapter extends AbstractImageProviderAdapter {
 
         const images = outputImages.map((imageUrl: string) => ({
           url: imageUrl,
-          mimeType: 'image/png'
+          mimeType: 'image/png',
         }))
 
         return {
@@ -235,13 +241,21 @@ export class ModelScopeImageAdapter extends AbstractImageProviderAdapter {
             providerId: 'modelscope',
             modelId: config.modelId,
             configId: config.id,
-            taskId
-          }
+            taskId,
+          },
         }
-      } else if (status === 'FAILED' || status === 'ERROR' || status === 'CANCELLED' || status === 'CANCELED') {
+      } else if (
+        status === 'FAILED' ||
+        status === 'ERROR' ||
+        status === 'CANCELLED' ||
+        status === 'CANCELED'
+      ) {
         // 任务失败或被取消，提取错误信息
         const errorMessage = data.error?.message || data.error || data.message || 'Unknown error'
-        throw new ImageError(IMAGE_ERROR_CODES.GENERATION_FAILED, `Task ${status.toLowerCase()}: ${errorMessage}`)
+        throw new ImageError(
+          IMAGE_ERROR_CODES.GENERATION_FAILED,
+          `Task ${status.toLowerCase()}: ${errorMessage}`,
+        )
       } else if (status !== 'PENDING' && status !== 'RUNNING' && status !== 'PROCESSING') {
         // 未知的终态，视为失败
         throw new ImageError(IMAGE_ERROR_CODES.GENERATION_FAILED, `Unknown task status: ${status}`)
@@ -251,5 +265,4 @@ export class ModelScopeImageAdapter extends AbstractImageProviderAdapter {
 
     throw new ImageError(IMAGE_ERROR_CODES.GENERATION_FAILED, `Task timeout after ${maxAttempts} attempts`)
   }
-
 }

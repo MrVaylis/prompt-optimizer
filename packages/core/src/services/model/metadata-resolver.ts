@@ -19,12 +19,8 @@ export interface ResolvedTextModelMetadata {
   modelMeta: TextModel
 }
 
-export function getTextModelConfigIdentity(
-  config: Partial<TextModelConfig>
-): TextModelIdentity | null {
-  const providerId = config.providerId
-    || config.providerMeta?.id
-    || config.modelMeta?.providerId
+export function getTextModelConfigIdentity(config: Partial<TextModelConfig>): TextModelIdentity | null {
+  const providerId = config.providerId || config.providerMeta?.id || config.modelMeta?.providerId
   const modelId = config.modelId || config.modelMeta?.id
 
   if (!providerId || !modelId) {
@@ -50,9 +46,7 @@ export function resolveTextModelMetadata({
 }: ResolveTextModelMetadataInput): ResolvedTextModelMetadata {
   const adapter = registry.getAdapter(providerId)
 
-  const providerMeta = existingProviderMeta?.id === providerId
-    ? existingProviderMeta
-    : adapter.getProvider()
+  const providerMeta = existingProviderMeta?.id === providerId ? existingProviderMeta : adapter.getProvider()
 
   const modelMeta =
     existingModelMeta?.id === modelId && existingModelMeta.providerId === providerId
@@ -67,7 +61,7 @@ export function resolveTextModelMetadata({
 
 export function hasTextModelMetadataIdentityMismatch(
   providerMeta: Pick<TextProvider, 'id'> | undefined,
-  modelMeta: Pick<TextModel, 'providerId'> | undefined
+  modelMeta: Pick<TextModel, 'providerId'> | undefined,
 ): boolean {
   return !!providerMeta?.id && !!modelMeta?.providerId && providerMeta.id !== modelMeta.providerId
 }
@@ -97,25 +91,30 @@ export function resolveTextModelParameterDefinitions({
     // declaration for an arbitrary gateway, even when model IDs happen to match.
     if (provider.id === 'openai-compatible') return savedDefinitions
 
-    const normalizeEndpoint = (endpoint: string) => endpoint.trim()
-      .replace(/\{(\w+)\}/g, (placeholder, field: string) => String(connectionConfig[field] ?? placeholder))
-      .replace(/\/+$/, '')
+    const normalizeEndpoint = (endpoint: string) =>
+      endpoint
+        .trim()
+        .replace(/\{(\w+)\}/g, (placeholder, field: string) => String(connectionConfig[field] ?? placeholder))
+        .replace(/\/+$/, '')
     const endpoint = connectionConfig.baseURL || provider.defaultBaseURL
     if (typeof endpoint !== 'string' || !endpoint) return savedDefinitions
     const declaredEndpoints = [
       provider.defaultBaseURL,
-      ...(provider.regionalEndpoints ?? []).flatMap(region => [region.openaiBaseURL, region.anthropicBaseURL]),
+      ...(provider.regionalEndpoints ?? []).flatMap((region) => [
+        region.openaiBaseURL,
+        region.anthropicBaseURL,
+      ]),
     ]
-    if (!declaredEndpoints.some(url => url && normalizeEndpoint(url) === normalizeEndpoint(endpoint))) {
+    if (!declaredEndpoints.some((url) => url && normalizeEndpoint(url) === normalizeEndpoint(endpoint))) {
       return savedDefinitions
     }
 
-    const model = adapter.getModels().find(model => model.id === modelId && model.providerId === providerId)
+    const model = adapter.getModels().find((model) => model.id === modelId && model.providerId === providerId)
     if (!model) return savedDefinitions
-    const currentNames = new Set(model.parameterDefinitions.map(definition => definition.name))
+    const currentNames = new Set(model.parameterDefinitions.map((definition) => definition.name))
     return [
       ...model.parameterDefinitions,
-      ...savedDefinitions.filter(definition => !currentNames.has(definition.name)),
+      ...savedDefinitions.filter((definition) => !currentNames.has(definition.name)),
     ]
   } catch {
     // Private/removed models and unavailable registries retain their own rules.

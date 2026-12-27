@@ -1,4 +1,4 @@
-import type { Template } from '../../../types';
+import type { Template } from '../../../types'
 
 export const template: Template = {
   id: 'context-user-prompt-planning',
@@ -56,9 +56,14 @@ export const template: Template = {
     },
   ],
   metadata: {
-    version: '1.0.0', lastModified: 1704067200000, author: 'System',
-    description: "Строит поэтапный план с зависимостями, входами, выходами, приёмкой и откатом.",
-    templateType: 'contextUserOptimize', language: 'en', variant: 'context', tags: ['context','user','optimize','planning']
+    version: '1.0.0',
+    lastModified: 1704067200000,
+    author: 'System',
+    description: 'Строит поэтапный план с зависимостями, входами, выходами, приёмкой и откатом.',
+    templateType: 'contextUserOptimize',
+    language: 'en',
+    variant: 'context',
+    tags: ['context', 'user', 'optimize', 'planning'],
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

@@ -48,11 +48,7 @@ const FORBIDDEN_CUSTOM_REQUEST_HEADERS = new Set([
   'user-agent',
 ])
 
-const FORBIDDEN_CUSTOM_REQUEST_HEADER_PREFIXES = [
-  'proxy-',
-  'sec-',
-  'x-stainless-',
-]
+const FORBIDDEN_CUSTOM_REQUEST_HEADER_PREFIXES = ['proxy-', 'sec-', 'x-stainless-']
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -62,7 +58,7 @@ function isForbiddenHeaderName(name: string): boolean {
   const normalized = name.toLowerCase()
   return (
     FORBIDDEN_CUSTOM_REQUEST_HEADERS.has(normalized) ||
-    FORBIDDEN_CUSTOM_REQUEST_HEADER_PREFIXES.some(prefix => normalized.startsWith(prefix))
+    FORBIDDEN_CUSTOM_REQUEST_HEADER_PREFIXES.some((prefix) => normalized.startsWith(prefix))
   )
 }
 
@@ -72,7 +68,7 @@ function toHeaderEntries(input: CustomRequestHeaderInput): Array<{ key: string; 
   }
 
   if (Array.isArray(input)) {
-    return input.map(row => ({
+    return input.map((row) => ({
       key: String(row.key ?? row.name ?? '').trim(),
       value: row.value,
     }))
@@ -89,13 +85,14 @@ function toHeaderEntries(input: CustomRequestHeaderInput): Array<{ key: string; 
 }
 
 export function validateCustomRequestHeaders(
-  input: CustomRequestHeaderInput
+  input: CustomRequestHeaderInput,
 ): CustomRequestHeaderValidationResult {
   const errors: CustomRequestHeaderValidationError[] = []
 
   for (const { key, value } of toHeaderEntries(input)) {
     const stringValue = typeof value === 'string' ? value.trim() : value
-    const isCompletelyBlank = !key && (stringValue === undefined || stringValue === null || stringValue === '')
+    const isCompletelyBlank =
+      !key && (stringValue === undefined || stringValue === null || stringValue === '')
     if (isCompletelyBlank) {
       continue
     }
@@ -127,7 +124,7 @@ export function validateCustomRequestHeaders(
 }
 
 export function normalizeCustomRequestHeaders(
-  input: CustomRequestHeaderInput
+  input: CustomRequestHeaderInput,
 ): CustomRequestHeaders | undefined {
   const headers: CustomRequestHeaders = {}
 

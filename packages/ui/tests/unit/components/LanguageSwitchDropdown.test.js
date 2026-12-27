@@ -17,12 +17,12 @@ vi.mock('vue-i18n', async (importOriginal) => {
           'settings.languageSwitcher.ariaLabel': `Переключить язык (${params.language ?? ''})`,
           'settings.languageSwitcher.languages.zh-CN': '简体中文',
           'settings.languageSwitcher.languages.zh-TW': '繁體中文',
-          'settings.languageSwitcher.languages.ru-RU': 'Русский'
+          'settings.languageSwitcher.languages.ru-RU': 'Русский',
         }
 
         return dictionary[key] ?? key
-      }
-    })
+      },
+    }),
   }
 })
 
@@ -31,14 +31,14 @@ vi.mock('naive-ui', () => ({
   NButton: {
     name: 'NButton',
     template: '<button><slot name="icon"></slot><slot></slot></button>',
-    props: ['title', 'ariaLabel']
+    props: ['title', 'ariaLabel'],
   },
   NDropdown: {
     name: 'NDropdown',
     template: '<div><slot></slot></div>',
     emits: ['select'],
-    props: ['options', 'placement', 'trigger']
-  }
+    props: ['options', 'placement', 'trigger'],
+  },
 }))
 
 // Mock服务注入
@@ -46,9 +46,9 @@ const mockServices = {
   value: {
     preferenceService: {
       get: vi.fn().mockResolvedValue('zh-CN'),
-      set: vi.fn().mockResolvedValue(true)
-    }
-  }
+      set: vi.fn().mockResolvedValue(true),
+    },
+  },
 }
 
 describe('LanguageSwitchDropdown', () => {
@@ -64,10 +64,10 @@ describe('LanguageSwitchDropdown', () => {
       global: {
         plugins: [pinia],
         provide: {
-          services: mockServices
-        }
+          services: mockServices,
+        },
       },
-      props
+      props,
     })
   }
 

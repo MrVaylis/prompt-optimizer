@@ -114,17 +114,17 @@ describe('OpenRouterImageAdapter', () => {
         modelId,
         enabled: true,
         connectionConfig: {
-          apiKey: 'test-api-key'
+          apiKey: 'test-api-key',
         },
         provider: adapter.getProvider(),
-        model: adapter.getModels()[0]
+        model: adapter.getModels()[0],
       }
     })
 
     it('should validate request without errors', () => {
       const request = {
         prompt: 'test prompt',
-        configId: 'test-config'
+        configId: 'test-config',
       }
 
       expect(() => {
@@ -135,7 +135,7 @@ describe('OpenRouterImageAdapter', () => {
     it('should throw error for empty prompt', () => {
       const request = {
         prompt: '',
-        configId: 'test-config'
+        configId: 'test-config',
       }
 
       try {
@@ -155,7 +155,7 @@ describe('OpenRouterImageAdapter', () => {
     it('should throw error for missing API key', () => {
       const configWithoutKey = {
         ...mockConfig,
-        connectionConfig: {}
+        connectionConfig: {},
       }
 
       try {
@@ -197,10 +197,10 @@ describe('OpenRouterImageAdapter', () => {
         enabled: true,
         connectionConfig: {
           apiKey: 'test-api-key',
-          baseURL: 'https://openrouter.ai/api/v1'
+          baseURL: 'https://openrouter.ai/api/v1',
         },
         provider: adapter.getProvider(),
-        model: adapter.getModels()[0]
+        model: adapter.getModels()[0],
       }
 
       const request: ImageRequest = {
@@ -209,29 +209,30 @@ describe('OpenRouterImageAdapter', () => {
         count: 1,
         inputImages: [
           { b64: 'AAAA', mimeType: 'image/png' },
-          { b64: 'BBBB', mimeType: 'image/jpeg' }
-        ]
+          { b64: 'BBBB', mimeType: 'image/jpeg' },
+        ],
       }
 
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve({
-          choices: [
-            {
-              finish_reason: 'stop',
-              message: {
-                content: 'done',
-                images: [
-                  {
-                    image_url: {
-                      url: 'data:image/png;base64,CCCC'
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        })
+        json: () =>
+          Promise.resolve({
+            choices: [
+              {
+                finish_reason: 'stop',
+                message: {
+                  content: 'done',
+                  images: [
+                    {
+                      image_url: {
+                        url: 'data:image/png;base64,CCCC',
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+          }),
       }) as typeof fetch
 
       await adapter.generate(request, config)
@@ -244,7 +245,7 @@ describe('OpenRouterImageAdapter', () => {
       expect(payload.messages[0].content).toEqual([
         { type: 'text', text: 'combine image 1 and image 2 into one result' },
         { type: 'image_url', image_url: { url: 'data:image/png;base64,AAAA' } },
-        { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,BBBB' } }
+        { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,BBBB' } },
       ])
     })
   })

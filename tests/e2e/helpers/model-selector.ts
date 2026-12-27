@@ -7,9 +7,12 @@ export async function selectModelConfiguration(page: Page, selector: Locator, na
   await selector.click()
   const menu = page.locator('.text-model-menu:visible')
   await expect(menu).toBeVisible()
-  const group = menu.locator('[data-config-id]').filter({
-    has: page.locator('.text-model-menu__heading').filter({ hasText: name }),
-  }).first()
+  const group = menu
+    .locator('[data-config-id]')
+    .filter({
+      has: page.locator('.text-model-menu__heading').filter({ hasText: name }),
+    })
+    .first()
   await expect(group).toBeVisible()
   await group.locator('[data-model-choice]').first().click()
   await expect(menu).toBeHidden()

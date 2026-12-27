@@ -14,7 +14,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = 'Hello {{name}}'
@@ -34,7 +34,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = 'Hello {{name}}, you are {{age}} years old'
@@ -53,14 +53,14 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = 'User: {{user}}\nEmail: {{email}}\nPhone: {{phone}}'
       const variables = extractVariables(text)
 
       expect(variables).toHaveLength(3)
-      expect(variables.map(v => v.name)).toEqual(['user', 'email', 'phone'])
+      expect(variables.map((v) => v.name)).toEqual(['user', 'email', 'phone'])
     })
 
     it('应该正确处理相同变量的多次出现', () => {
@@ -71,7 +71,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = '{{name}} is {{name}}'
@@ -92,7 +92,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = 'Hello {{ name }}'
@@ -111,7 +111,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = 'Hello {{1name}} {{name}}'
@@ -129,7 +129,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = 'Hello {{&foo}} {{bar}}'
@@ -149,7 +149,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = 'Hello {{username}}'
@@ -167,7 +167,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = 'Test {{tempVar}}'
@@ -185,7 +185,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = 'System {{systemVar}}'
@@ -203,7 +203,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = 'Missing {{unknownVar}}'
@@ -221,7 +221,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = '{{var1}} {{var2}} {{var3}} {{var4}}'
@@ -230,7 +230,7 @@ describe('useVariableDetection', () => {
       expect(variables[0].source).toBe('predefined') // var1: 预定义优先
       expect(variables[1].source).toBe('predefined') // var2: 预定义优先
       expect(variables[2].source).toBe('predefined') // var3: 仅预定义
-      expect(variables[3].source).toBe('missing')    // var4: 缺失
+      expect(variables[3].source).toBe('missing') // var4: 缺失
     })
 
     it('应该正确处理空值变量', () => {
@@ -241,7 +241,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = '{{emptyVar}}'
@@ -261,7 +261,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const variables = extractVariables('')
@@ -276,7 +276,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = 'This is plain text without variables'
@@ -293,7 +293,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = '{{incomplete or {{name}}'
@@ -312,7 +312,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = '{{#if}} {{name}} {{/if}} {{^else}} {{!comment}} {{>partial}}'
@@ -331,7 +331,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = '{{user-name}}'
@@ -350,7 +350,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = '{{user.email}}'
@@ -369,7 +369,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = '{{user_id}}'
@@ -388,7 +388,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = '{{用户名}}'
@@ -409,7 +409,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = 'Start {{var1}} middle {{var2}} end'
@@ -433,7 +433,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = '{{name}} and {{name}} and {{name}}'
@@ -459,7 +459,7 @@ describe('useVariableDetection', () => {
       const { missingVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = '{{global1}} {{temp1}} {{predef1}} {{missing1}} {{missing2}}'
@@ -478,7 +478,7 @@ describe('useVariableDetection', () => {
       const { getVariableStats } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = '{{global1}} {{global2}} {{temp1}} {{predef1}} {{missing1}} {{missing2}}'
@@ -499,7 +499,7 @@ describe('useVariableDetection', () => {
       const { getVariableStats } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const stats = getVariableStats('')
@@ -521,7 +521,7 @@ describe('useVariableDetection', () => {
       const { extractVariables } = useVariableDetection(
         globalVariables,
         temporaryVariables,
-        predefinedVariables
+        predefinedVariables,
       )
 
       const text = '{{dynamicVar}}'

@@ -9,25 +9,18 @@ test.describe('image upload compression', () => {
 
     await expect(page.getByText(/Поддерживаются PNG и JPEG до 50 МБ/)).toBeVisible()
 
-    const fixture = readFileSync(resolve(
-      process.cwd(),
-      'tests/e2e/fixtures/images/text2image-output.png',
-    ))
-    const oversizedImage = Buffer.concat([
-      fixture,
-      Buffer.alloc(10 * 1024 * 1024 + 1),
-    ])
+    const fixture = readFileSync(resolve(process.cwd(), 'tests/e2e/fixtures/images/text2image-output.png'))
+    const oversizedImage = Buffer.concat([fixture, Buffer.alloc(10 * 1024 * 1024 + 1)])
 
-    await page
-      .getByTestId('image-image2image-upload')
-      .locator('input[type="file"]')
-      .setInputFiles({
-        name: 'oversized-reference.png',
-        mimeType: 'image/png',
-        buffer: oversizedImage,
-      })
+    await page.getByTestId('image-image2image-upload').locator('input[type="file"]').setInputFiles({
+      name: 'oversized-reference.png',
+      mimeType: 'image/png',
+      buffer: oversizedImage,
+    })
 
-    await expect(page.getByText(/Изображение подготовлено для совместимости с моделью:/)).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByText(/Изображение подготовлено для совместимости с моделью:/)).toBeVisible({
+      timeout: 30_000,
+    })
     await expect(page.getByTestId('image-image2image-input-preview')).toBeVisible({ timeout: 30_000 })
 
     const storedImage = await page.evaluate(() => {

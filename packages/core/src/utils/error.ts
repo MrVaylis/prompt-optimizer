@@ -29,17 +29,17 @@ export function stripErrorCodeMarkers(message: string): string {
  * Normalize unknown values into an Error instance while preserving `{ code, params }`
  * when available (e.g., errors crossing IPC boundaries).
  */
-export function toErrorWithCode(value: unknown, fallbackMessage = 'Unknown error'): Error & Partial<StructuredErrorLike> {
+export function toErrorWithCode(
+  value: unknown,
+  fallbackMessage = 'Unknown error',
+): Error & Partial<StructuredErrorLike> {
   if (value instanceof Error) {
     return value as Error & Partial<StructuredErrorLike>
   }
 
   if (isStructuredErrorLike(value)) {
     const code = value.code
-    const message =
-      typeof value.message === 'string' && value.message.trim()
-        ? value.message
-        : `[${code}]`
+    const message = typeof value.message === 'string' && value.message.trim() ? value.message : `[${code}]`
 
     const err = new Error(message) as Error & Partial<StructuredErrorLike>
     err.name = typeof value.name === 'string' ? value.name : 'Error'
@@ -63,4 +63,3 @@ export function toErrorWithCode(value: unknown, fallbackMessage = 'Unknown error
 
   return new Error(String(value))
 }
-

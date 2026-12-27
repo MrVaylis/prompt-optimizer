@@ -87,7 +87,7 @@ describe('Image JSON structure preservation guardrails', () => {
   it('zh-CN legacy text2image optimize templates preserve JSON mode and placeholders when input is structured', async () => {
     const templateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('zh-CN')
+      new StubTemplateLanguageService('zh-CN'),
     )
 
     for (const templateId of legacyZhTemplateIds) {
@@ -107,7 +107,7 @@ describe('Image JSON structure preservation guardrails', () => {
   it('en-US legacy text2image optimize templates preserve JSON mode and placeholders when input is structured', async () => {
     const templateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('en-US')
+      new StubTemplateLanguageService('en-US'),
     )
 
     for (const templateId of legacyEnTemplateIds) {
@@ -128,11 +128,11 @@ describe('Image JSON structure preservation guardrails', () => {
   it('default text2image optimizer keeps hard-constraint preservation guidance in zh-CN and en-US', async () => {
     const zhTemplateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('zh-CN')
+      new StubTemplateLanguageService('zh-CN'),
     )
     const enTemplateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('en-US')
+      new StubTemplateLanguageService('en-US'),
     )
 
     const zhTemplate = await zhTemplateManager.getTemplate('image-general-optimize')
@@ -155,14 +155,16 @@ describe('Image JSON structure preservation guardrails', () => {
     expect(enSystem).toContain('все ветви «если / когда / иначе»')
     expect(enSystem).toContain('сохраняй проверяемые формулировки')
     expect(enUser).toContain('пропуск недопустим')
-    expect(enUser).toContain('Сохрани ограничения, заголовок, ориентацию и соотношение сторон, условные ветви и запреты')
+    expect(enUser).toContain(
+      'Сохрани ограничения, заголовок, ориентацию и соотношение сторон, условные ветви и запреты',
+    )
     expect(enUser).toContain('{{...}}')
   })
 
   it('zh-CN json-structured optimize template preserves schema and placeholder tokens exactly', async () => {
     const templateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('zh-CN')
+      new StubTemplateLanguageService('zh-CN'),
     )
 
     const template = await templateManager.getTemplate('image-json-structured-optimize')
@@ -182,7 +184,7 @@ describe('Image JSON structure preservation guardrails', () => {
   it('en-US json-structured optimize template preserves schema and placeholder tokens exactly', async () => {
     const templateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('en-US')
+      new StubTemplateLanguageService('en-US'),
     )
 
     const template = await templateManager.getTemplate('image-json-structured-optimize-en')
@@ -202,7 +204,7 @@ describe('Image JSON structure preservation guardrails', () => {
   it('zh-CN image iterate template follows lastOptimizedPrompt structure instead of iterateInput phrasing', async () => {
     const templateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('zh-CN')
+      new StubTemplateLanguageService('zh-CN'),
     )
 
     const template = await templateManager.getTemplate('image-iterate-general')
@@ -216,7 +218,7 @@ describe('Image JSON structure preservation guardrails', () => {
   it('en-US image iterate template follows lastOptimizedPrompt structure instead of iterateInput phrasing', async () => {
     const templateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('en-US')
+      new StubTemplateLanguageService('en-US'),
     )
 
     const template = await templateManager.getTemplate('image-iterate-general-en')
@@ -230,11 +232,11 @@ describe('Image JSON structure preservation guardrails', () => {
   it('image optimize templates render literal double-curly placeholder examples in non-text2image modes', async () => {
     const zhTemplateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('zh-CN')
+      new StubTemplateLanguageService('zh-CN'),
     )
     const enTemplateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('en-US')
+      new StubTemplateLanguageService('en-US'),
     )
 
     const cases = [
@@ -293,7 +295,9 @@ describe('Image JSON structure preservation guardrails', () => {
       const rendered = getRenderedFirstMessageContent(template, role)
 
       expect(rendered).toContain(expected)
-      expect(rendered).toMatch(/缺少任意一个|missing any one|сверь (?:каждый|все)|пропуск (?:любого|или подстановка)|потеря или подстановка/i)
+      expect(rendered).toMatch(
+        /缺少任意一个|missing any one|сверь (?:каждый|все)|пропуск (?:любого|или подстановка)|потеря или подстановка/i,
+      )
       expect(rendered).not.toContain('{{=<% %>=}}')
       expect(rendered).not.toContain('<%={{ }}=%>')
     }
@@ -302,11 +306,11 @@ describe('Image JSON structure preservation guardrails', () => {
   it('context optimize templates render literal double-curly placeholder examples', async () => {
     const zhTemplateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('zh-CN')
+      new StubTemplateLanguageService('zh-CN'),
     )
     const enTemplateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('en-US')
+      new StubTemplateLanguageService('en-US'),
     )
 
     const cases = [
@@ -331,11 +335,11 @@ describe('Image JSON structure preservation guardrails', () => {
   it('variable extraction and contextual user templates render literal double-curly placeholder examples', async () => {
     const zhTemplateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('zh-CN')
+      new StubTemplateLanguageService('zh-CN'),
     )
     const enTemplateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('en-US')
+      new StubTemplateLanguageService('en-US'),
     )
 
     const zhVariableExtraction = await zhTemplateManager.getTemplate('variable-extraction')
@@ -358,7 +362,9 @@ describe('Image JSON structure preservation guardrails', () => {
 
       expect(renderedSystem).toContain('{{location_theme}}')
       expect(renderedSystem).toContain('{{title_text}}')
-      expect(renderedSystem).toMatch(/缺少任意一个|missing any one|сверь (?:каждый|все)|пропуск (?:любого|или подстановка)|потеря или подстановка/i)
+      expect(renderedSystem).toMatch(
+        /缺少任意一个|missing any one|сверь (?:каждый|все)|пропуск (?:любого|или подстановка)|потеря или подстановка/i,
+      )
       expect(renderedSystem).not.toContain('{{=<% %>=}}')
       expect(renderedSystem).not.toContain('<%={{ }}=%>')
     }
@@ -367,11 +373,11 @@ describe('Image JSON structure preservation guardrails', () => {
   it('non-image prompt optimization templates render or retain literal variable placeholder examples', async () => {
     const zhTemplateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('zh-CN')
+      new StubTemplateLanguageService('zh-CN'),
     )
     const enTemplateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('en-US')
+      new StubTemplateLanguageService('en-US'),
     )
 
     const renderedCases = [
@@ -391,7 +397,9 @@ describe('Image JSON structure preservation guardrails', () => {
 
       expect(renderedSystem).toContain(expected)
       if (templateId === 'iterate' || templateId.startsWith('user-prompt-')) {
-        expect(renderedSystem).toMatch(/缺少任意一个|missing any one|сверь (?:каждый|все)|пропуск (?:любого|или подстановка)|потеря или подстановка/i)
+        expect(renderedSystem).toMatch(
+          /缺少任意一个|missing any one|сверь (?:каждый|все)|пропуск (?:любого|или подстановка)|потеря или подстановка/i,
+        )
       }
       expect(renderedSystem).not.toContain('{{=<% %>=}}')
       expect(renderedSystem).not.toContain('<%={{ }}=%>')
@@ -410,11 +418,11 @@ describe('Image JSON structure preservation guardrails', () => {
   it('image2image JSON structured templates preserve input variables without introducing example variables', async () => {
     const zhTemplateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('zh-CN')
+      new StubTemplateLanguageService('zh-CN'),
     )
     const enTemplateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('en-US')
+      new StubTemplateLanguageService('en-US'),
     )
 
     const zhTemplate = await zhTemplateManager.getTemplate('image2image-json-structured-optimize')
@@ -435,7 +443,7 @@ describe('Image JSON structure preservation guardrails', () => {
       expect(JSON.parse(wrappedValue![1])).toBe(originalPrompt)
 
       const renderedVariables = new Set(
-        messages.flatMap((message) => message.content.match(/\{\{[^{}]+\}\}/g) ?? [])
+        messages.flatMap((message) => message.content.match(/\{\{[^{}]+\}\}/g) ?? []),
       )
       expect([...renderedVariables].sort()).toEqual(expectedVariables)
     }

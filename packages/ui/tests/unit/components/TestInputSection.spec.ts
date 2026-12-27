@@ -100,7 +100,8 @@ const commonStubs = {
       type: String,
     },
     emits: ['update:value'],
-    template: '<textarea v-bind="$attrs" :value="value" :disabled="disabled" @input="$emit(\'update:value\', $event.target.value)" />',
+    template:
+      '<textarea v-bind="$attrs" :value="value" :disabled="disabled" @input="$emit(\'update:value\', $event.target.value)" />',
   }),
   Input: defineComponent({
     name: 'Input',
@@ -111,7 +112,8 @@ const commonStubs = {
       type: String,
     },
     emits: ['update:value'],
-    template: '<textarea v-bind="$attrs" :value="value" :disabled="disabled" @input="$emit(\'update:value\', $event.target.value)" />',
+    template:
+      '<textarea v-bind="$attrs" :value="value" :disabled="disabled" @input="$emit(\'update:value\', $event.target.value)" />',
   }),
   FullscreenDialog: defineComponent({
     name: 'FullscreenDialog',
@@ -209,7 +211,8 @@ describe('TestInputSection', () => {
     const wrapper = mountInputSection({
       props: { showHeader: false, testId: 'footer-input' },
       slots: {
-        footer: ({ openFullscreen }) => h('button', { 'data-testid': 'footer-expand', onClick: openFullscreen }, 'Expand'),
+        footer: ({ openFullscreen }) =>
+          h('button', { 'data-testid': 'footer-expand', onClick: openFullscreen }, 'Expand'),
       },
     })
     expect(wrapper.find('.test-input-section__header-actions').exists()).toBe(false)
@@ -225,22 +228,22 @@ describe('TestInputSection', () => {
 describe('TestImageAttachmentControl', () => {
   beforeEach(() => {
     toastError.mockReset()
-    vi.stubGlobal('FileReader', class {
-      result: string | ArrayBuffer | null = null
-      onerror: (() => void) | null = null
-      onload: (() => void) | null = null
+    vi.stubGlobal(
+      'FileReader',
+      class {
+        result: string | ArrayBuffer | null = null
+        onerror: (() => void) | null = null
+        onload: (() => void) | null = null
 
-      readAsDataURL(blob: Blob) {
-        const name = (blob as File).name
-        const content = name === 'sample.png'
-          ? 'png-data'
-          : name === 'replacement.jpg'
-            ? 'new'
-            : 'image-data'
-        this.result = `data:${blob.type};base64,${btoa(content)}`
-        queueMicrotask(() => this.onload?.())
-      }
-    })
+        readAsDataURL(blob: Blob) {
+          const name = (blob as File).name
+          const content =
+            name === 'sample.png' ? 'png-data' : name === 'replacement.jpg' ? 'new' : 'image-data'
+          this.result = `data:${blob.type};base64,${btoa(content)}`
+          queueMicrotask(() => this.onload?.())
+        }
+      },
+    )
   })
 
   it('shows only the compact image action for the pure-text default', () => {
@@ -272,8 +275,9 @@ describe('TestImageAttachmentControl', () => {
       modelValue: { b64: btoa('old'), mimeType: 'image/png' },
     })
 
-    expect(wrapper.get('[data-testid="basic-system-test-image-preview"]').attributes('src'))
-      .toBe(`data:image/png;base64,${btoa('old')}`)
+    expect(wrapper.get('[data-testid="basic-system-test-image-preview"]').attributes('src')).toBe(
+      `data:image/png;base64,${btoa('old')}`,
+    )
     await emitUpload(wrapper, new File(['new'], 'replacement.jpg', { type: 'image/jpeg' }))
 
     expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toEqual({
@@ -301,11 +305,7 @@ describe('TestImageAttachmentControl', () => {
 
   it('rejects images larger than 5 MiB', async () => {
     const wrapper = mountAttachment()
-    const file = new File(
-      [new Uint8Array(5 * 1024 * 1024 + 1)],
-      'large.png',
-      { type: 'image/png' },
-    )
+    const file = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'large.png', { type: 'image/png' })
     await emitUpload(wrapper, file)
 
     expect(toastError).toHaveBeenCalledWith('test.image.tooLarge')
@@ -322,16 +322,19 @@ describe('TestImageAttachmentControl', () => {
 
   it('ignores a file read that finishes after the control becomes disabled', async () => {
     let finishRead: (() => void) | undefined
-    vi.stubGlobal('FileReader', class {
-      result: string | ArrayBuffer | null = null
-      onerror: (() => void) | null = null
-      onload: (() => void) | null = null
+    vi.stubGlobal(
+      'FileReader',
+      class {
+        result: string | ArrayBuffer | null = null
+        onerror: (() => void) | null = null
+        onload: (() => void) | null = null
 
-      readAsDataURL(blob: Blob) {
-        this.result = `data:${blob.type};base64,${btoa('delayed-image')}`
-        finishRead = () => this.onload?.()
-      }
-    })
+        readAsDataURL(blob: Blob) {
+          this.result = `data:${blob.type};base64,${btoa('delayed-image')}`
+          finishRead = () => this.onload?.()
+        }
+      },
+    )
 
     const wrapper = mountAttachment()
     wrapper.findComponent(NUpload).vm.$emit('before-upload', {

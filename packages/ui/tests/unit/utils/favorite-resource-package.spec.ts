@@ -11,8 +11,7 @@ import {
 
 const encode = (value: string): string => globalThis.btoa(value)
 
-const encodeBytes = (bytes: number[]): string =>
-  globalThis.btoa(String.fromCharCode(...bytes))
+const encodeBytes = (bytes: number[]): string => globalThis.btoa(String.fromCharCode(...bytes))
 
 const toZipBytes = (bytes: Uint8Array): Uint8Array => {
   const out = new globalThis.Uint8Array(bytes.byteLength)
@@ -28,11 +27,7 @@ const stubSha256Digest = () => {
   })
 }
 
-const createImage = (
-  id: string,
-  data: string,
-  mimeType = 'image/png',
-): FullImageData => ({
+const createImage = (id: string, data: string, mimeType = 'image/png'): FullImageData => ({
   metadata: {
     id,
     mimeType,
@@ -178,12 +173,14 @@ describe('favoriteResourcePackage', () => {
     ]
     const storage = createStorage(referencedIds.map((id) => createImage(id, `data-${id}`)))
     const favoriteManager = {
-      exportFavorites: vi.fn(async () => JSON.stringify({
-        version: '1.0',
-        favorites: [favorite],
-        categories: [],
-        tags: [],
-      })),
+      exportFavorites: vi.fn(async () =>
+        JSON.stringify({
+          version: '1.0',
+          favorites: [favorite],
+          categories: [],
+          tags: [],
+        }),
+      ),
     }
 
     const result = await createFavoriteResourcePackage({
@@ -197,7 +194,9 @@ describe('favoriteResourcePackage', () => {
     expect(files['manifest.json']).toBeTruthy()
     expect(files['favorites.json']).toBeTruthy()
     expect(packageContent.manifest.schemaVersion).toBe(FAVORITE_RESOURCE_PACKAGE_SCHEMA_VERSION)
-    expect(packageContent.manifest.resources.map((entry) => entry.id)).toEqual(expect.arrayContaining(referencedIds))
+    expect(packageContent.manifest.resources.map((entry) => entry.id)).toEqual(
+      expect.arrayContaining(referencedIds),
+    )
     expect(packageContent.manifest.resources).toHaveLength(referencedIds.length)
     expect(packageContent.manifest.missingResourceIds).toEqual([])
     expect(packageContent.manifest.resources.every((entry) => files[entry.path])).toBe(true)
@@ -208,14 +207,14 @@ describe('favoriteResourcePackage', () => {
 
   it('reports missing export resources without dropping the favorites JSON', async () => {
     const favorite = createFavorite()
-    const storage = createStorage([
-      createImage('cover-asset', 'cover'),
-    ])
+    const storage = createStorage([createImage('cover-asset', 'cover')])
     const favoriteManager = {
-      exportFavorites: vi.fn(async () => JSON.stringify({
-        version: '1.0',
-        favorites: [favorite],
-      })),
+      exportFavorites: vi.fn(async () =>
+        JSON.stringify({
+          version: '1.0',
+          favorites: [favorite],
+        }),
+      ),
     }
 
     const result = await createFavoriteResourcePackage({
@@ -224,24 +223,24 @@ describe('favoriteResourcePackage', () => {
     })
     const packageContent = readFavoriteResourcePackage(new Uint8Array(await result.blob.arrayBuffer()))
 
-    expect(result.missingResourceIds).toEqual(expect.arrayContaining(['version-asset-1', 'example-output-asset']))
+    expect(result.missingResourceIds).toEqual(
+      expect.arrayContaining(['version-asset-1', 'example-output-asset']),
+    )
     expect(packageContent.favoritesJson).toContain('"favorites"')
     expect(packageContent.manifest.resources.map((entry) => entry.id)).toEqual(['cover-asset'])
   })
 
   it('exports resources from fallback image stores when the preferred store misses them', async () => {
     const favorite = createFavorite()
-    const preferredStorage = createStorage([
-      createImage('cover-asset', 'cover'),
-    ])
-    const fallbackStorage = createStorage([
-      createImage('media-asset', 'media-from-legacy-store'),
-    ])
+    const preferredStorage = createStorage([createImage('cover-asset', 'cover')])
+    const fallbackStorage = createStorage([createImage('media-asset', 'media-from-legacy-store')])
     const favoriteManager = {
-      exportFavorites: vi.fn(async () => JSON.stringify({
-        version: '1.0',
-        favorites: [favorite],
-      })),
+      exportFavorites: vi.fn(async () =>
+        JSON.stringify({
+          version: '1.0',
+          favorites: [favorite],
+        }),
+      ),
     }
 
     const result = await createFavoriteResourcePackage({
@@ -250,10 +249,9 @@ describe('favoriteResourcePackage', () => {
     })
     const packageContent = readFavoriteResourcePackage(new Uint8Array(await result.blob.arrayBuffer()))
 
-    expect(packageContent.manifest.resources.map((entry) => entry.id)).toEqual(expect.arrayContaining([
-      'cover-asset',
-      'media-asset',
-    ]))
+    expect(packageContent.manifest.resources.map((entry) => entry.id)).toEqual(
+      expect.arrayContaining(['cover-asset', 'media-asset']),
+    )
     expect(result.missingResourceIds).not.toContain('media-asset')
   })
 
@@ -273,10 +271,12 @@ describe('favoriteResourcePackage', () => {
       },
     ])
     const favoriteManager = {
-      exportFavorites: vi.fn(async () => JSON.stringify({
-        version: '1.0',
-        favorites: [favorite],
-      })),
+      exportFavorites: vi.fn(async () =>
+        JSON.stringify({
+          version: '1.0',
+          favorites: [favorite],
+        }),
+      ),
     }
 
     const result = await createFavoriteResourcePackage({
@@ -298,10 +298,12 @@ describe('favoriteResourcePackage', () => {
       createImage('media-asset', 'media'),
     ])
     const exportManager = {
-      exportFavorites: vi.fn(async () => JSON.stringify({
-        version: '1.0',
-        favorites: [favorite],
-      })),
+      exportFavorites: vi.fn(async () =>
+        JSON.stringify({
+          version: '1.0',
+          favorites: [favorite],
+        }),
+      ),
     }
     const exported = await createFavoriteResourcePackage({
       favoriteManager: exportManager,
@@ -310,9 +312,7 @@ describe('favoriteResourcePackage', () => {
     const packageBytes = await exported.blob.arrayBuffer()
 
     const order: string[] = []
-    const targetStorage = createStorage([
-      createImage('cover-asset', 'cover'),
-    ])
+    const targetStorage = createStorage([createImage('cover-asset', 'cover')])
     targetStorage.saveImage.mockImplementation(async (image: FullImageData) => {
       order.push(`save:${image.metadata.id}`)
       targetStorage.store.set(image.metadata.id, image)
@@ -344,10 +344,12 @@ describe('favoriteResourcePackage', () => {
     const favorite = createMediaOnlyFavorite([])
     const exported = await createFavoriteResourcePackage({
       favoriteManager: {
-        exportFavorites: vi.fn(async () => JSON.stringify({
-          version: '1.0',
-          favorites: [favorite],
-        })),
+        exportFavorites: vi.fn(async () =>
+          JSON.stringify({
+            version: '1.0',
+            favorites: [favorite],
+          }),
+        ),
       },
       imageStorageService: createStorage([createImage('cover-asset', 'cover')]),
     })
@@ -390,17 +392,26 @@ describe('favoriteResourcePackage', () => {
     }
     const packageBytes = zipSync({
       'manifest.json': toZipBytes(strToU8(JSON.stringify(manifest))),
-      'favorites.json': toZipBytes(strToU8(JSON.stringify({ version: '1.0', favorites: [{ ...createFavorite(), metadata: { media: { assetIds: ['bad-asset'] } } }] }))),
+      'favorites.json': toZipBytes(
+        strToU8(
+          JSON.stringify({
+            version: '1.0',
+            favorites: [{ ...createFavorite(), metadata: { media: { assetIds: ['bad-asset'] } } }],
+          }),
+        ),
+      ),
       'resources/images/bad-asset.png': toZipBytes(strToU8('bad')),
     })
     const importManager = {
       importFavorites: vi.fn(async () => ({ imported: 1, skipped: 0, errors: [] })),
     }
 
-    await expect(importFavoriteResourcePackage(packageBytes, {
-      favoriteManager: importManager,
-      imageStorageService: createStorage([]),
-    })).rejects.toThrow('Favorite package resource validation failed: corrupt=1')
+    await expect(
+      importFavoriteResourcePackage(packageBytes, {
+        favoriteManager: importManager,
+        imageStorageService: createStorage([]),
+      }),
+    ).rejects.toThrow('Favorite package resource validation failed: corrupt=1')
 
     expect(importManager.importFavorites).not.toHaveBeenCalled()
   })
@@ -418,13 +429,25 @@ describe('favoriteResourcePackage', () => {
       importFavorites: vi.fn(async () => ({ imported: 1, skipped: 0, errors: [] })),
     }
 
-    await expect(importFavoriteResourcePackage(zipSync({
-      'manifest.json': toZipBytes(strToU8(JSON.stringify(manifest))),
-      'favorites.json': toZipBytes(strToU8(JSON.stringify({ version: '1.0', favorites: [{ ...createFavorite(), metadata: { media: { assetIds: ['missing-cover'] } } }] }))),
-    }), {
-      favoriteManager: importManager,
-      imageStorageService: createStorage([]),
-    })).rejects.toThrow('Favorite package resource validation failed: missing=1')
+    await expect(
+      importFavoriteResourcePackage(
+        zipSync({
+          'manifest.json': toZipBytes(strToU8(JSON.stringify(manifest))),
+          'favorites.json': toZipBytes(
+            strToU8(
+              JSON.stringify({
+                version: '1.0',
+                favorites: [{ ...createFavorite(), metadata: { media: { assetIds: ['missing-cover'] } } }],
+              }),
+            ),
+          ),
+        }),
+        {
+          favoriteManager: importManager,
+          imageStorageService: createStorage([]),
+        },
+      ),
+    ).rejects.toThrow('Favorite package resource validation failed: missing=1')
 
     expect(importManager.importFavorites).not.toHaveBeenCalled()
   })
@@ -434,16 +457,16 @@ describe('favoriteResourcePackage', () => {
 
     const favorite = createMediaOnlyFavorite([])
     const exportManager = {
-      exportFavorites: vi.fn(async () => JSON.stringify({
-        version: '1.0',
-        favorites: [favorite],
-      })),
+      exportFavorites: vi.fn(async () =>
+        JSON.stringify({
+          version: '1.0',
+          favorites: [favorite],
+        }),
+      ),
     }
     const exported = await createFavoriteResourcePackage({
       favoriteManager: exportManager,
-      imageStorageService: createStorage([
-        createImage('cover-asset', 'cover'),
-      ]),
+      imageStorageService: createStorage([createImage('cover-asset', 'cover')]),
     })
     const files = unzipSync(new Uint8Array(await exported.blob.arrayBuffer()))
     const manifest = JSON.parse(String.fromCharCode(...files['manifest.json']))
@@ -492,14 +515,24 @@ describe('favoriteResourcePackage', () => {
       importFavorites: vi.fn(async () => ({ imported: 1, skipped: 0, errors: [] })),
     }
 
-    const result = await importFavoriteResourcePackage(zipSync({
-      'manifest.json': toZipBytes(strToU8(JSON.stringify(manifest))),
-      'favorites.json': toZipBytes(strToU8(JSON.stringify({ version: '1.0', favorites: [{ ...createFavorite(), metadata: { media: { assetIds: ['legacy-jpeg'] } } }] }))),
-      'resources/images/legacy-jpeg.png': toZipBytes(jpegBytes),
-    }), {
-      favoriteManager: importManager,
-      imageStorageService: target,
-    })
+    const result = await importFavoriteResourcePackage(
+      zipSync({
+        'manifest.json': toZipBytes(strToU8(JSON.stringify(manifest))),
+        'favorites.json': toZipBytes(
+          strToU8(
+            JSON.stringify({
+              version: '1.0',
+              favorites: [{ ...createFavorite(), metadata: { media: { assetIds: ['legacy-jpeg'] } } }],
+            }),
+          ),
+        ),
+        'resources/images/legacy-jpeg.png': toZipBytes(jpegBytes),
+      }),
+      {
+        favoriteManager: importManager,
+        imageStorageService: target,
+      },
+    )
 
     expect(result.resources.corrupt).toEqual([])
     expect(target.store.get('legacy-jpeg')?.metadata.mimeType).toBe('image/jpeg')
@@ -507,45 +540,64 @@ describe('favoriteResourcePackage', () => {
 
   it('rejects an existing image ID with different content before importing favorites', async () => {
     const exported = await createFavoriteResourcePackage({
-      favoriteManager: { exportFavorites: async () => JSON.stringify({ favorites: [createMediaOnlyFavorite([])] }) },
+      favoriteManager: {
+        exportFavorites: async () => JSON.stringify({ favorites: [createMediaOnlyFavorite([])] }),
+      },
       imageStorageService: createStorage([createImage('cover-asset', 'backup')]),
     })
     const target = createStorage([createImage('cover-asset', 'target')])
     const importFavorites = vi.fn(async () => ({ imported: 1, skipped: 0, errors: [] }))
-    await expect(importFavoriteResourcePackage(await exported.blob.arrayBuffer(), {
-      favoriteManager: { importFavorites }, imageStorageService: target,
-    })).rejects.toThrow('errors=1')
+    await expect(
+      importFavoriteResourcePackage(await exported.blob.arrayBuffer(), {
+        favoriteManager: { importFavorites },
+        imageStorageService: target,
+      }),
+    ).rejects.toThrow('errors=1')
     expect(target.saveImage).not.toHaveBeenCalled()
     expect(importFavorites).not.toHaveBeenCalled()
   })
 
   it('preflights favorite business data before saving images', async () => {
     const exported = await createFavoriteResourcePackage({
-      favoriteManager: { exportFavorites: async () => JSON.stringify({ favorites: [createMediaOnlyFavorite([])] }) },
+      favoriteManager: {
+        exportFavorites: async () => JSON.stringify({ favorites: [createMediaOnlyFavorite([])] }),
+      },
       imageStorageService: createStorage([createImage('cover-asset', 'cover')]),
     })
     const target = createStorage([])
     const importFavorites = vi.fn(async () => ({ imported: 1, skipped: 0, errors: [] }))
-    await expect(importFavoriteResourcePackage(await exported.blob.arrayBuffer(), {
-      favoriteManager: { importFavorites, validateImportData: async () => { throw new Error('Invalid favorite') } },
-      imageStorageService: target,
-    })).rejects.toThrow('Invalid favorite')
+    await expect(
+      importFavoriteResourcePackage(await exported.blob.arrayBuffer(), {
+        favoriteManager: {
+          importFavorites,
+          validateImportData: async () => {
+            throw new Error('Invalid favorite')
+          },
+        },
+        imageStorageService: target,
+      }),
+    ).rejects.toThrow('Invalid favorite')
     expect(target.saveImage).not.toHaveBeenCalled()
     expect(importFavorites).not.toHaveBeenCalled()
   })
 
   it('detects a referenced asset omitted from the manifest even if the missing list is empty', async () => {
     const exported = await createFavoriteResourcePackage({
-      favoriteManager: { exportFavorites: async () => JSON.stringify({ favorites: [createMediaOnlyFavorite([])] }) },
+      favoriteManager: {
+        exportFavorites: async () => JSON.stringify({ favorites: [createMediaOnlyFavorite([])] }),
+      },
       imageStorageService: createStorage([createImage('cover-asset', 'cover')]),
     })
     const files = unzipSync(new Uint8Array(await exported.blob.arrayBuffer()))
     const manifest = { ...exported.manifest, resources: [], resourceCount: 0, missingResourceIds: [] }
     files['manifest.json'] = toZipBytes(strToU8(JSON.stringify(manifest)))
     const importFavorites = vi.fn(async () => ({ imported: 1, skipped: 0, errors: [] }))
-    await expect(importFavoriteResourcePackage(zipSync(files), {
-      favoriteManager: { importFavorites }, imageStorageService: createStorage([]),
-    })).rejects.toThrow('missing=1')
+    await expect(
+      importFavoriteResourcePackage(zipSync(files), {
+        favoriteManager: { importFavorites },
+        imageStorageService: createStorage([]),
+      }),
+    ).rejects.toThrow('missing=1')
     expect(importFavorites).not.toHaveBeenCalled()
   })
 })

@@ -123,11 +123,7 @@ class RuleBasedEvaluationLLM implements ILLMService {
           { key: 'robustness', label: '稳健性', score: 92 },
         ],
       },
-      improvements: [
-        hasFocusBrief
-          ? '优先围绕聚焦问题收敛输出结构要求。'
-          : '需要显式声明聚焦问题。',
-      ],
+      improvements: [hasFocusBrief ? '优先围绕聚焦问题收敛输出结构要求。' : '需要显式声明聚焦问题。'],
       patchPlan: [],
       summary: hasFocusBrief ? '聚焦结构问题' : '缺少聚焦信息',
     })
@@ -145,7 +141,7 @@ class RuleBasedEvaluationLLM implements ILLMService {
     _messages: Message[],
     _provider: string,
     _tools: ToolDefinition[],
-    callbacks: StreamHandlers
+    callbacks: StreamHandlers,
   ): Promise<void> {
     callbacks.onError(new Error('RuleBasedEvaluationLLM.sendMessageStreamWithTools is not used in this test'))
   }
@@ -163,7 +159,7 @@ describe('Prompt-iterate template behavior', () => {
   it('renders workspace prompt, iterate requirement, and focus brief together', async () => {
     const templateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('zh-CN')
+      new StubTemplateLanguageService('zh-CN'),
     )
 
     const modelKey = 'test-model'
@@ -188,7 +184,7 @@ describe('Prompt-iterate template behavior', () => {
         },
         connectionConfig: {},
         paramOverrides: {},
-      }
+      },
     })
 
     const llm = new RuleBasedEvaluationLLM()

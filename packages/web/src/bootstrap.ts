@@ -6,7 +6,7 @@ const host = window as Window & {
 if (host.electronAPI?.config) {
   try {
     const variables = await host.electronAPI.config.getEnvironmentVariables()
-    const config = host.runtime_config ??= {}
+    const config = (host.runtime_config ??= {})
     for (const [key, value] of Object.entries(variables)) {
       if (value !== '') config[key] = value
     }

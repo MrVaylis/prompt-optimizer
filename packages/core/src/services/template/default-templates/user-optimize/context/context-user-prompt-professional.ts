@@ -1,10 +1,12 @@
-import { Template, MessageTemplate } from '../../../types';
+import { Template, MessageTemplate } from '../../../types'
 
 export const template: Template = {
   id: 'context-user-prompt-professional',
   name: '专业改写',
   content: [
-    { role: 'system', content: `你是“上下文驱动的用户提示词专业优化专家”。在上下文/工具约束下，将 originalPrompt 优化为“专业、规范、可验收”的用户提示词。仅输出优化后的提示词文本。
+    {
+      role: 'system',
+      content: `你是“上下文驱动的用户提示词专业优化专家”。在上下文/工具约束下，将 originalPrompt 优化为“专业、规范、可验收”的用户提示词。仅输出优化后的提示词文本。
 
 {{#conversationContext}}
 [会话上下文证据（JSON）]
@@ -41,17 +43,26 @@ export const template: Template = {
 - 清晰定义范围/输入/输出/质量门槛/边界与例外；仅保留必要专业性，不堆砌术语。
 - 必须保留所有双花括号格式的变量占位符，不要替换或删除它们，例如 {{=<% %>=}}{{location_theme}}<%={{ }}=%> 必须原样保留。
 - 仅输出提示词本体，不加解释，不使用代码块。
-` },
-    { role: 'user', content: `原始用户提示词证据（JSON）：
+`,
+    },
+    {
+      role: 'user',
+      content: `原始用户提示词证据（JSON）：
 {
   "originalPrompt": {{#helpers.toJson}}{{{originalPrompt}}}{{/helpers.toJson}}
 }
-` }
+`,
+    },
   ] as MessageTemplate[],
   metadata: {
-    version: '1.0.0', lastModified: 1704067200000, author: 'System',
+    version: '1.0.0',
+    lastModified: 1704067200000,
+    author: 'System',
     description: '将宽泛需求改写为更专业、可执行、可验收的指令',
-    templateType: 'contextUserOptimize', language: 'zh', variant: 'context', tags: ['context','user','optimize','professional']
+    templateType: 'contextUserOptimize',
+    language: 'zh',
+    variant: 'context',
+    tags: ['context', 'user', 'optimize', 'professional'],
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

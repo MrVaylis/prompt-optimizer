@@ -2,7 +2,7 @@ import { computed } from 'vue'
 import type { DynamicTestPanelVersionValue } from '../../utils/testPanelVersion'
 
 const ALL_VARIANT_IDS = ['a', 'b', 'c', 'd'] as const
-type VariantId = typeof ALL_VARIANT_IDS[number]
+type VariantId = (typeof ALL_VARIANT_IDS)[number]
 type ColumnCount = 2 | 3 | 4
 interface VariantConfig {
   id: VariantId
@@ -22,7 +22,7 @@ interface TestVariantBindingOptions {
 export function useTestVariantBindings(options: TestVariantBindingOptions) {
   const getVariant = (id: VariantId): VariantConfig | undefined => {
     const variants = options.getVariants()
-    return Array.isArray(variants) ? variants.find(variant => variant.id === id) : undefined
+    return Array.isArray(variants) ? variants.find((variant) => variant.id === id) : undefined
   }
   const testColumnCountModel = computed<ColumnCount>({
     get: () => {
@@ -31,20 +31,33 @@ export function useTestVariantBindings(options: TestVariantBindingOptions) {
     },
     set: options.setCount,
   })
-  const versionModel = (id: VariantId) => computed<DynamicTestPanelVersionValue>({
-    get: () => getVariant(id)?.version ?? (id === 'a' ? options.originalVersionFallback ?? 0 : 'workspace'),
-    set: version => options.setVariant(id, { version }),
-  })
-  const modelKeyModel = (id: VariantId) => computed<string>({
-    get: () => getVariant(id)?.modelKey ?? '',
-    set: modelKey => options.setVariant(id, { modelKey }),
-  })
+  const versionModel = (id: VariantId) =>
+    computed<DynamicTestPanelVersionValue>({
+      get: () =>
+        getVariant(id)?.version ?? (id === 'a' ? (options.originalVersionFallback ?? 0) : 'workspace'),
+      set: (version) => options.setVariant(id, { version }),
+    })
+  const modelKeyModel = (id: VariantId) =>
+    computed<string>({
+      get: () => getVariant(id)?.modelKey ?? '',
+      set: (modelKey) => options.setVariant(id, { modelKey }),
+    })
 
   return {
     allVariantIds: ALL_VARIANT_IDS,
     activeVariantIds: computed(() => ALL_VARIANT_IDS.slice(0, testColumnCountModel.value)),
     testColumnCountModel,
-    variantVersionModels: { a: versionModel('a'), b: versionModel('b'), c: versionModel('c'), d: versionModel('d') },
-    variantModelKeyModels: { a: modelKeyModel('a'), b: modelKeyModel('b'), c: modelKeyModel('c'), d: modelKeyModel('d') },
+    variantVersionModels: {
+      a: versionModel('a'),
+      b: versionModel('b'),
+      c: versionModel('c'),
+      d: versionModel('d'),
+    },
+    variantModelKeyModels: {
+      a: modelKeyModel('a'),
+      b: modelKeyModel('b'),
+      c: modelKeyModel('c'),
+      d: modelKeyModel('d'),
+    },
   }
 }

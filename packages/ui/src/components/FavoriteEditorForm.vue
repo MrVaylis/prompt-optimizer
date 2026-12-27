@@ -1,5 +1,8 @@
 <template>
-  <div class="favorite-editor-form" :class="{ 'favorite-editor-form--embedded': embedded, 'favorite-editor-form--compact': isCompact }">
+  <div
+    class="favorite-editor-form"
+    :class="{ 'favorite-editor-form--embedded': embedded, 'favorite-editor-form--compact': isCompact }"
+  >
     <NScrollbar class="favorite-editor-form__scroll">
       <div class="favorite-editor-form__content">
         <NSpace vertical :size="isCompact ? 8 : 12">
@@ -29,7 +32,13 @@
             :changed="isBasicInfoChanged"
           >
             <template #headerExtra>
-              <NButton v-if="isCompact" text size="small" :aria-expanded="metadataExpanded" @click="metadataExpanded = !metadataExpanded">
+              <NButton
+                v-if="isCompact"
+                text
+                size="small"
+                :aria-expanded="metadataExpanded"
+                @click="metadataExpanded = !metadataExpanded"
+              >
                 {{ t('favorites.manager.preview.extraTitle') }}
               </NButton>
               <NTag v-if="isBasicInfoChanged" size="small" type="warning" :bordered="false">
@@ -73,7 +82,8 @@
                 </NGridItem>
 
                 <NGridItem>
-                  <NFormItem :show-feedback="!isCompact"
+                  <NFormItem
+                    :show-feedback="!isCompact"
                     v-if="formData.functionMode === 'basic' || formData.functionMode === 'context'"
                     :label="t('favorites.dialog.optimizationModeLabel')"
                   >
@@ -85,7 +95,8 @@
                     />
                   </NFormItem>
 
-                  <NFormItem :show-feedback="!isCompact"
+                  <NFormItem
+                    :show-feedback="!isCompact"
                     v-else-if="formData.functionMode === 'image'"
                     :label="t('favorites.dialog.imageModeLabel')"
                   >
@@ -99,7 +110,11 @@
                 </NGridItem>
               </NGrid>
 
-              <NFormItem :show-feedback="!isCompact" v-show="!isCompact || metadataExpanded" :label="t('favorites.dialog.descriptionLabel')">
+              <NFormItem
+                :show-feedback="!isCompact"
+                v-show="!isCompact || metadataExpanded"
+                :label="t('favorites.dialog.descriptionLabel')"
+              >
                 <NInput
                   data-testid="favorite-editor-description"
                   v-model:value="formData.description"
@@ -111,7 +126,11 @@
                 />
               </NFormItem>
 
-              <NFormItem :show-feedback="!isCompact" v-show="!isCompact || metadataExpanded" :label="t('favorites.dialog.tagsLabel')">
+              <NFormItem
+                :show-feedback="!isCompact"
+                v-show="!isCompact || metadataExpanded"
+                :label="t('favorites.dialog.tagsLabel')"
+              >
                 <div class="favorite-editor-form__tag-field">
                   <NSpace v-if="formData.tags.length > 0" :size="[8, 8]" class="favorite-editor-form__tag-list">
                     <NTag
@@ -218,13 +237,13 @@
                     </AppPreviewImageGroup>
 
                     <template #footer>
-                      <NSpace justify="space-between" align="center" :wrap="false" class="favorite-editor-form__media-actions">
-                        <NTag
-                          v-if="mediaDraft.coverIndex === index"
-                          size="small"
-                          type="success"
-                          :bordered="false"
-                        >
+                      <NSpace
+                        justify="space-between"
+                        align="center"
+                        :wrap="false"
+                        class="favorite-editor-form__media-actions"
+                      >
+                        <NTag v-if="mediaDraft.coverIndex === index" size="small" type="success" :bordered="false">
                           {{ t('favorites.dialog.coverTag') }}
                         </NTag>
                         <NButton
@@ -273,11 +292,7 @@
             />
           </FavoriteSurfaceSection>
 
-          <FavoriteSurfaceSection
-            v-if="promptAsset"
-            :title="t('favorites.version.title')"
-            :collapsible="isCompact"
-          >
+          <FavoriteSurfaceSection v-if="promptAsset" :title="t('favorites.version.title')" :collapsible="isCompact">
             <template #headerExtra>
               <NSpace :size="6" align="center" wrap>
                 <NTag
@@ -308,12 +323,7 @@
             :changed="isReproducibilityVariablesChanged"
           >
             <template #headerExtra>
-              <NTag
-                v-if="isReproducibilityVariablesChanged"
-                size="small"
-                type="warning"
-                :bordered="false"
-              >
+              <NTag v-if="isReproducibilityVariablesChanged" size="small" type="warning" :bordered="false">
                 {{ t('favorites.dialog.changed') }}
               </NTag>
             </template>
@@ -372,10 +382,7 @@
       </NSpace>
     </div>
 
-    <FavoritePromptAssetVersionPreviewModal
-      v-model:show="showVersionPreview"
-      :version="previewVersion"
-    />
+    <FavoritePromptAssetVersionPreviewModal v-model:show="showVersionPreview" :version="previewVersion" />
   </div>
 </template>
 
@@ -416,10 +423,7 @@ import {
   ensureFavoriteCategoryPath,
   loadFavoriteCategoryPathLeafId,
 } from '../utils/favorite-category-path'
-import {
-  getEmbeddedFavoritePromptAsset,
-  promptContentToEditableText,
-} from '../utils/favorite-prompt-versions'
+import { getEmbeddedFavoritePromptAsset, promptContentToEditableText } from '../utils/favorite-prompt-versions'
 import {
   applyFavoriteReproducibilityToMetadata,
   appendFavoriteReproducibilityDraftToMetadata,
@@ -430,10 +434,7 @@ import {
   type FavoriteReproducibilityExample,
   type FavoriteReproducibilityVariable,
 } from '../utils/favorite-reproducibility'
-import {
-  persistImageSourceAsAssetId,
-  resolveAssetIdToDataUrl,
-} from '../utils/image-asset-storage'
+import { persistImageSourceAsAssetId, resolveAssetIdToDataUrl } from '../utils/image-asset-storage'
 import CategoryTreeSelect from './CategoryTreeSelect.vue'
 import FavoritePromptAssetVersionList from './favorites/FavoritePromptAssetVersionList.vue'
 import FavoritePromptAssetVersionPreviewModal from './favorites/FavoritePromptAssetVersionPreviewModal.vue'
@@ -513,11 +514,9 @@ const reviewAddedExampleIds = ref<string[]>([])
 
 const isMobile = computed(() => viewportWidth.value < 768)
 const isEditingFavorite = computed(() => props.mode === 'edit' && Boolean(props.favorite))
-const promptAsset = computed(() =>
-  props.mode === 'edit' ? getEmbeddedFavoritePromptAsset(props.favorite) : null,
-)
-const currentPromptAssetVersion = computed(() =>
-  promptAsset.value?.versions.find((version) => version.id === promptAsset.value?.currentVersionId) || null,
+const promptAsset = computed(() => (props.mode === 'edit' ? getEmbeddedFavoritePromptAsset(props.favorite) : null))
+const currentPromptAssetVersion = computed(
+  () => promptAsset.value?.versions.find((version) => version.id === promptAsset.value?.currentVersionId) || null,
 )
 
 const formData = reactive({
@@ -542,8 +541,7 @@ type ExampleImageToMediaPayload = {
 }
 
 const normalizeComparableString = (value: unknown) => String(value ?? '').trim()
-const normalizeComparableTags = (tags: unknown) =>
-  Array.isArray(tags) ? tags.map((tag) => String(tag)).sort() : []
+const normalizeComparableTags = (tags: unknown) => (Array.isArray(tags) ? tags.map((tag) => String(tag)).sort() : [])
 const stringifyComparable = (value: unknown) => JSON.stringify(value ?? null)
 
 const isBasicInfoChanged = computed(() => {
@@ -552,9 +550,12 @@ const isBasicInfoChanged = computed(() => {
     normalizeComparableString(formData.title) !== normalizeComparableString(props.favorite.title) ||
     normalizeComparableString(formData.description) !== normalizeComparableString(props.favorite.description) ||
     normalizeComparableString(formData.category) !== normalizeComparableString(props.favorite.category) ||
-    stringifyComparable(normalizeComparableTags(formData.tags)) !== stringifyComparable(normalizeComparableTags(props.favorite.tags)) ||
-    normalizeComparableString(formData.functionMode) !== normalizeComparableString(normalizeFavoriteFunctionMode(props.favorite.functionMode)) ||
-    normalizeComparableString(formData.optimizationMode) !== normalizeComparableString(props.favorite.optimizationMode) ||
+    stringifyComparable(normalizeComparableTags(formData.tags)) !==
+      stringifyComparable(normalizeComparableTags(props.favorite.tags)) ||
+    normalizeComparableString(formData.functionMode) !==
+      normalizeComparableString(normalizeFavoriteFunctionMode(props.favorite.functionMode)) ||
+    normalizeComparableString(formData.optimizationMode) !==
+      normalizeComparableString(props.favorite.optimizationMode) ||
     normalizeComparableString(formData.imageSubMode) !== normalizeComparableString(props.favorite.imageSubMode)
   )
 })
@@ -572,31 +573,37 @@ const favoriteReproducibilityBaseline = computed(() =>
 
 const isReproducibilityVariablesChanged = computed(() => {
   if (!isEditingFavorite.value || !props.favorite) return false
-  return stringifyComparable(reproducibilityVariables.value) !== stringifyComparable(favoriteReproducibilityBaseline.value?.variables || [])
+  return (
+    stringifyComparable(reproducibilityVariables.value) !==
+    stringifyComparable(favoriteReproducibilityBaseline.value?.variables || [])
+  )
 })
 
 const isReproducibilityExamplesChanged = computed(() => {
   if (!isEditingFavorite.value || !props.favorite) return false
-  return stringifyComparable(reproducibilityExamples.value) !== stringifyComparable(favoriteReproducibilityBaseline.value?.examples || [])
+  return (
+    stringifyComparable(reproducibilityExamples.value) !==
+    stringifyComparable(favoriteReproducibilityBaseline.value?.examples || [])
+  )
 })
 
-const isReproducibilityChanged = computed(() =>
-  isReproducibilityVariablesChanged.value || isReproducibilityExamplesChanged.value,
+const isReproducibilityChanged = computed(
+  () => isReproducibilityVariablesChanged.value || isReproducibilityExamplesChanged.value,
 )
 
 const hasAddedReviewExamples = computed(() => reviewAddedExampleIds.value.length > 0)
-const reproducibilityPanelMode = computed<'review' | 'edit'>(() =>
-  props.mode === 'create' ? 'edit' : 'review',
-)
+const reproducibilityPanelMode = computed<'review' | 'edit'>(() => (props.mode === 'create' ? 'edit' : 'review'))
 const pendingChangeMessages = computed(() => {
   const messages: string[] = []
   if (isBasicInfoChanged.value) messages.push(t('favorites.dialog.pendingChanges.basicInfo'))
   if (isMediaChanged.value) messages.push(t('favorites.dialog.pendingChanges.images'))
   if (isContentChanged.value) messages.push(t('favorites.dialog.pendingChanges.content'))
   if (hasAddedReviewExamples.value) {
-    messages.push(t('favorites.dialog.pendingChanges.examplesAdded', {
-      count: reviewAddedExampleIds.value.length,
-    }))
+    messages.push(
+      t('favorites.dialog.pendingChanges.examplesAdded', {
+        count: reviewAddedExampleIds.value.length,
+      }),
+    )
   } else if (isReproducibilityChanged.value) {
     messages.push(t('favorites.dialog.pendingChanges.reproducibility'))
   }
@@ -609,10 +616,16 @@ const hasUnsavedChanges = computed(() => {
     return isBasicInfoChanged.value || isContentChanged.value || isMediaChanged.value || isReproducibilityChanged.value
   }
   return Boolean(
-    formData.title || formData.content || formData.description || formData.category ||
-    formData.tags.length || mediaDraft.sources.length ||
-    reproducibilityVariables.value.length || reproducibilityExamples.value.length ||
-    formData.functionMode !== 'basic' || formData.optimizationMode !== 'system' ||
+    formData.title ||
+    formData.content ||
+    formData.description ||
+    formData.category ||
+    formData.tags.length ||
+    mediaDraft.sources.length ||
+    reproducibilityVariables.value.length ||
+    reproducibilityExamples.value.length ||
+    formData.functionMode !== 'basic' ||
+    formData.optimizationMode !== 'system' ||
     formData.imageSubMode !== undefined,
   )
 })
@@ -688,9 +701,7 @@ const cloneReproducibilityVariables = (
     options: [...variable.options],
   }))
 
-const cloneReproducibilityExamples = (
-  examples: FavoriteReproducibilityExample[],
-): FavoriteReproducibilityExample[] =>
+const cloneReproducibilityExamples = (examples: FavoriteReproducibilityExample[]): FavoriteReproducibilityExample[] =>
   examples.map((example) => ({
     ...example,
     messages: example.messages?.map((message) => ({ ...message })) || [],
@@ -709,10 +720,7 @@ const resetReproducibilityDraft = () => {
   reproducibilityExamplePreviews.value = []
 }
 
-const hydrateReproducibilityDraft = (
-  metadata?: Record<string, unknown>,
-  favorite?: FavoritePrompt,
-) => {
+const hydrateReproducibilityDraft = (metadata?: Record<string, unknown>, favorite?: FavoritePrompt) => {
   const reproducibility = favorite
     ? parseFavoriteReproducibility(favorite)
     : parseFavoriteReproducibilityFromMetadata(metadata)
@@ -731,9 +739,7 @@ const normalizeIncomingReproducibilityDraft = (
 ): FavoriteReproducibilityDraft => {
   const current = parseFavoriteReproducibility(favorite)
   const examples = assignSequentialFavoriteExampleIds(current.examples, draft.examples || [])
-  reviewAddedExampleIds.value = examples
-    .map((example) => example.id)
-    .filter((id): id is string => Boolean(id))
+  reviewAddedExampleIds.value = examples.map((example) => example.id).filter((id): id is string => Boolean(id))
   return {
     variables: draft.variables || [],
     examples,
@@ -793,18 +799,12 @@ const hydrateMediaDraft = async (
       : null
   if (!media) return
 
-  const resolvedCover = media.coverAssetId
-    ? (await resolveAssetIdsToDataUrls([media.coverAssetId]))[0]
-    : undefined
+  const resolvedCover = media.coverAssetId ? (await resolveAssetIdsToDataUrls([media.coverAssetId]))[0] : undefined
   if (isStale()) return
   const resolvedAssets = await resolveAssetIdsToDataUrls(media.assetIds)
   if (isStale()) return
 
-  const sources = dedupeStrings([
-    resolvedCover || media.coverUrl || '',
-    ...resolvedAssets,
-    ...media.urls,
-  ])
+  const sources = dedupeStrings([resolvedCover || media.coverUrl || '', ...resolvedAssets, ...media.urls])
 
   mediaDraft.sources = sources
   if (sources.length === 0) {
@@ -823,20 +823,14 @@ const extractGardenCategoryPathFromMetadata = (metadata: unknown): string[] => {
   return deriveFavoriteCategoryPathFromGardenMeta(gardenSnapshot.meta)
 }
 
-const resolvePrefillCategoryId = async (
-  candidate?: string,
-  metadata?: Record<string, unknown>,
-): Promise<string> => {
+const resolvePrefillCategoryId = async (candidate?: string, metadata?: Record<string, unknown>): Promise<string> => {
   const servicesValue = services?.value
   if (!servicesValue?.favoriteManager) return ''
 
   try {
     const categoryPath = extractGardenCategoryPathFromMetadata(metadata)
     if (categoryPath.length > 0) {
-      const resolvedFromPath = await loadFavoriteCategoryPathLeafId(
-        servicesValue.favoriteManager,
-        categoryPath,
-      )
+      const resolvedFromPath = await loadFavoriteCategoryPathLeafId(servicesValue.favoriteManager, categoryPath)
       if (resolvedFromPath) {
         return resolvedFromPath
       }
@@ -852,7 +846,10 @@ const resolvePrefillCategoryId = async (
 
     const lowered = normalized.toLowerCase()
     const matched = categories.find(
-      (category) => String(category.name || '').trim().toLowerCase() === lowered,
+      (category) =>
+        String(category.name || '')
+          .trim()
+          .toLowerCase() === lowered,
     )
     return matched?.id || ''
   } catch (error) {
@@ -861,9 +858,7 @@ const resolvePrefillCategoryId = async (
   }
 }
 
-const ensureSaveModeCategoryId = async (
-  metadata?: Record<string, unknown>,
-): Promise<string> => {
+const ensureSaveModeCategoryId = async (metadata?: Record<string, unknown>): Promise<string> => {
   const servicesValue = services?.value
   if (!servicesValue?.favoriteManager) return ''
 
@@ -871,7 +866,7 @@ const ensureSaveModeCategoryId = async (
   if (categoryPath.length === 0) return ''
 
   try {
-    return await ensureFavoriteCategoryPath(servicesValue.favoriteManager, categoryPath) || ''
+    return (await ensureFavoriteCategoryPath(servicesValue.favoriteManager, categoryPath)) || ''
   } catch (error) {
     console.warn('[FavoriteEditorForm] Failed to ensure category path from Garden metadata:', error)
     return ''
@@ -879,9 +874,7 @@ const ensureSaveModeCategoryId = async (
 }
 
 const buildMediaMetadataForSave = async () => {
-  const normalizedSources = dedupeStrings(
-    mediaDraft.sources.map((item) => String(item || '').trim()).filter(Boolean),
-  )
+  const normalizedSources = dedupeStrings(mediaDraft.sources.map((item) => String(item || '').trim()).filter(Boolean))
 
   if (normalizedSources.length === 0) return null
 
@@ -931,14 +924,15 @@ const buildMediaMetadataForSave = async () => {
   })
 }
 
-const buildReproducibilityDraftForSave = () => persistFavoriteExampleImages(
-  {
-    examples: toRaw(reproducibilityExamples.value),
-    variables: toRaw(reproducibilityVariables.value),
-  },
-  services?.value?.favoriteImageStorageService,
-  services?.value?.imageStorageService,
-)
+const buildReproducibilityDraftForSave = () =>
+  persistFavoriteExampleImages(
+    {
+      examples: toRaw(reproducibilityExamples.value),
+      variables: toRaw(reproducibilityVariables.value),
+    },
+    services?.value?.favoriteImageStorageService,
+    services?.value?.imageStorageService,
+  )
 
 const handleBeforeImageUpload = async (options: { file: UploadFileInfo }) => {
   const raw = (options.file as unknown as { file?: Blob | null }).file
@@ -1021,15 +1015,11 @@ const optimizationModeOptions = computed(() => {
 
   return [
     {
-      label: isContextMode
-        ? t('contextMode.optimizationMode.message')
-        : t('favorites.dialog.optimizationModes.system'),
+      label: isContextMode ? t('contextMode.optimizationMode.message') : t('favorites.dialog.optimizationModes.system'),
       value: 'system',
     },
     {
-      label: isContextMode
-        ? t('contextMode.optimizationMode.variable')
-        : t('favorites.dialog.optimizationModes.user'),
+      label: isContextMode ? t('contextMode.optimizationMode.variable') : t('favorites.dialog.optimizationModes.user'),
       value: 'user',
     },
   ]
@@ -1169,7 +1159,7 @@ const handleSave = async () => {
         ? (props.prefill.metadata as Record<string, unknown>)
         : undefined
 
-    const resolvedCategoryId = formData.category || await ensureSaveModeCategoryId(prefillMetadata)
+    const resolvedCategoryId = formData.category || (await ensureSaveModeCategoryId(prefillMetadata))
     if (resolvedCategoryId && resolvedCategoryId !== formData.category) {
       formData.category = resolvedCategoryId
     }
@@ -1194,9 +1184,7 @@ const handleSave = async () => {
 
     const isExamplesOnlyUpdate = props.mode === 'edit' && props.prefill?.updateIntent === 'examples'
     const shouldPreserveUntouchedEditMedia = isExamplesOnlyUpdate && !mediaTouched.value
-    const mediaMetadata = shouldPreserveUntouchedEditMedia
-      ? null
-      : await buildMediaMetadataForSave()
+    const mediaMetadata = shouldPreserveUntouchedEditMedia ? null : await buildMediaMetadataForSave()
     const prefillMedia =
       props.mode === 'save' && props.prefill?.metadata && typeof props.prefill.metadata === 'object'
         ? (props.prefill.metadata as Record<string, unknown>).media
@@ -1205,12 +1193,7 @@ const handleSave = async () => {
     if (!shouldPreserveUntouchedEditMedia) {
       if (mediaMetadata) {
         existingMetadata.media = mediaMetadata
-      } else if (
-        props.mode === 'save'
-        && !mediaTouched.value
-        && prefillMedia
-        && typeof prefillMedia === 'object'
-      ) {
+      } else if (props.mode === 'save' && !mediaTouched.value && prefillMedia && typeof prefillMedia === 'object') {
         existingMetadata.media = { ...(prefillMedia as Record<string, unknown>) }
       } else {
         delete existingMetadata.media
@@ -1229,11 +1212,9 @@ const handleSave = async () => {
     const hasReproducibilityDraft =
       reproducibilityDraft.variables.length > 0 || reproducibilityDraft.examples.length > 0
     if (currentReproducibility.hasData || hasReproducibilityDraft) {
-      existingMetadata = applyFavoriteReproducibilityToMetadata(
-        existingMetadata,
-        reproducibilityDraft,
-        { preserveEmpty: currentReproducibility.hasData && !hasReproducibilityDraft },
-      )
+      existingMetadata = applyFavoriteReproducibilityToMetadata(existingMetadata, reproducibilityDraft, {
+        preserveEmpty: currentReproducibility.hasData && !hasReproducibilityDraft,
+      })
     }
 
     const metadata = Object.keys(existingMetadata).length > 0 ? existingMetadata : undefined
@@ -1256,7 +1237,8 @@ const handleSave = async () => {
 
     emit('saved', favoriteId)
   } catch (error) {
-    const failedKey = props.mode === 'edit' ? 'favorites.dialog.messages.editFailed' : 'favorites.dialog.messages.saveFailed'
+    const failedKey =
+      props.mode === 'edit' ? 'favorites.dialog.messages.editFailed' : 'favorites.dialog.messages.saveFailed'
     const errorMessage = getI18nErrorMessage(error, t('common.error'))
     message.error(`${t(failedKey)}: ${errorMessage}`)
   } finally {
@@ -1264,142 +1246,145 @@ const handleSave = async () => {
   }
 }
 
-watch(() => [
-  props.mode,
-  props.content,
-  props.originalContent,
-  props.currentFunctionMode,
-  props.currentOptimizationMode,
-  props.prefill,
-  props.favorite,
-], async (_value, _oldValue, onCleanup) => {
-  const requestId = ++hydrateRequestId
-  let cancelled = false
-  const isStale = () => cancelled || requestId !== hydrateRequestId
-  onCleanup(() => {
-    cancelled = true
-  })
+watch(
+  () => [
+    props.mode,
+    props.content,
+    props.originalContent,
+    props.currentFunctionMode,
+    props.currentOptimizationMode,
+    props.prefill,
+    props.favorite,
+  ],
+  async (_value, _oldValue, onCleanup) => {
+    const requestId = ++hydrateRequestId
+    let cancelled = false
+    const isStale = () => cancelled || requestId !== hydrateRequestId
+    onCleanup(() => {
+      cancelled = true
+    })
 
-  mediaTouched.value = false
-  reviewAddedExampleIds.value = []
-  await loadTags()
-  if (isStale()) return
-
-  if (props.mode === 'create') {
-    formData.title = ''
-    formData.description = ''
-    formData.content = ''
-    formData.category = ''
-    formData.tags = []
-    formData.functionMode = 'basic'
-    formData.optimizationMode = 'system'
-    formData.imageSubMode = undefined
-    resetMediaDraft()
-    resetReproducibilityDraft()
+    mediaTouched.value = false
     reviewAddedExampleIds.value = []
-    return
-  }
-
-  if (props.mode === 'edit' && props.favorite) {
-    const prefill = props.prefill
-    const shouldApplyIncomingContent = props.applyIncomingContentOnEdit && prefill?.updateIntent !== 'examples'
-    formData.title = props.favorite.title
-    formData.description = props.favorite.description || ''
-    formData.content = shouldApplyIncomingContent
-      ? (props.content || props.favorite.content)
-      : props.favorite.content
-    formData.category = props.favorite.category || ''
-    formData.tags = [...(props.favorite.tags || [])]
-    formData.functionMode = shouldApplyIncomingContent && prefill?.functionMode
-      ? normalizeFavoriteFunctionMode(prefill.functionMode)
-      : normalizeFavoriteFunctionMode(props.favorite.functionMode)
-    formData.optimizationMode = shouldApplyIncomingContent && prefill?.optimizationMode
-      ? prefill.optimizationMode
-      : props.favorite.optimizationMode
-    formData.imageSubMode = shouldApplyIncomingContent && prefill?.imageSubMode
-      ? prefill.imageSubMode
-      : props.favorite.imageSubMode
-    await hydrateMediaDraft(undefined, props.favorite, isStale)
+    await loadTags()
     if (isStale()) return
-    const draft = props.applyIncomingContentOnEdit ? props.prefill?.reproducibilityDraft : undefined
-    if (draft && (draft.variables.length > 0 || draft.examples.length > 0)) {
-      const normalizedDraft = normalizeIncomingReproducibilityDraft(props.favorite, draft)
-      const metadata = appendFavoriteReproducibilityDraftToMetadata(props.favorite, normalizedDraft)
-      hydrateReproducibilityDraft(metadata)
-      await hydrateReproducibilityExamplePreviews(metadata, undefined, isStale)
-    } else {
-      hydrateReproducibilityDraft(undefined, props.favorite)
-      await hydrateReproducibilityExamplePreviews(undefined, props.favorite, isStale)
+
+    if (props.mode === 'create') {
+      formData.title = ''
+      formData.description = ''
+      formData.content = ''
+      formData.category = ''
+      formData.tags = []
+      formData.functionMode = 'basic'
+      formData.optimizationMode = 'system'
+      formData.imageSubMode = undefined
+      resetMediaDraft()
+      resetReproducibilityDraft()
+      reviewAddedExampleIds.value = []
+      return
     }
-    return
-  }
 
-  const prefill = props.prefill
-  const prefillMetadata =
-    prefill?.metadata && typeof prefill.metadata === 'object'
-      ? (prefill.metadata as Record<string, unknown>)
-      : undefined
-  const resolvedCategory = await resolvePrefillCategoryId(
-    typeof prefill?.category === 'string' ? prefill.category : '',
-    prefillMetadata,
-  )
-  if (isStale()) return
+    if (props.mode === 'edit' && props.favorite) {
+      const prefill = props.prefill
+      const shouldApplyIncomingContent = props.applyIncomingContentOnEdit && prefill?.updateIntent !== 'examples'
+      formData.title = props.favorite.title
+      formData.description = props.favorite.description || ''
+      formData.content = shouldApplyIncomingContent ? props.content || props.favorite.content : props.favorite.content
+      formData.category = props.favorite.category || ''
+      formData.tags = [...(props.favorite.tags || [])]
+      formData.functionMode =
+        shouldApplyIncomingContent && prefill?.functionMode
+          ? normalizeFavoriteFunctionMode(prefill.functionMode)
+          : normalizeFavoriteFunctionMode(props.favorite.functionMode)
+      formData.optimizationMode =
+        shouldApplyIncomingContent && prefill?.optimizationMode
+          ? prefill.optimizationMode
+          : props.favorite.optimizationMode
+      formData.imageSubMode =
+        shouldApplyIncomingContent && prefill?.imageSubMode ? prefill.imageSubMode : props.favorite.imageSubMode
+      await hydrateMediaDraft(undefined, props.favorite, isStale)
+      if (isStale()) return
+      const draft = props.applyIncomingContentOnEdit ? props.prefill?.reproducibilityDraft : undefined
+      if (draft && (draft.variables.length > 0 || draft.examples.length > 0)) {
+        const normalizedDraft = normalizeIncomingReproducibilityDraft(props.favorite, draft)
+        const metadata = appendFavoriteReproducibilityDraftToMetadata(props.favorite, normalizedDraft)
+        hydrateReproducibilityDraft(metadata)
+        await hydrateReproducibilityExamplePreviews(metadata, undefined, isStale)
+      } else {
+        hydrateReproducibilityDraft(undefined, props.favorite)
+        await hydrateReproducibilityExamplePreviews(undefined, props.favorite, isStale)
+      }
+      return
+    }
 
-  const titleSource = (typeof prefill?.title === 'string' && prefill.title.trim()
-    ? prefill.title
-    : props.originalContent || props.content || '')
-  formData.title = titleSource.replace(/\r?\n/g, ' ').substring(0, 30).trim()
-  formData.content = props.content || ''
-  formData.description = typeof prefill?.description === 'string' ? prefill.description : ''
-  formData.category = resolvedCategory
-  formData.tags = Array.isArray(prefill?.tags)
-    ? dedupeStrings(prefill.tags.map((tag) => String(tag || '').trim()).filter(Boolean))
-    : []
+    const prefill = props.prefill
+    const prefillMetadata =
+      prefill?.metadata && typeof prefill.metadata === 'object'
+        ? (prefill.metadata as Record<string, unknown>)
+        : undefined
+    const resolvedCategory = await resolvePrefillCategoryId(
+      typeof prefill?.category === 'string' ? prefill.category : '',
+      prefillMetadata,
+    )
+    if (isStale()) return
 
-  const prefillFunctionMode = typeof prefill?.functionMode === 'string'
-    ? normalizeFavoriteFunctionMode(prefill.functionMode)
-    : null
+    const titleSource =
+      typeof prefill?.title === 'string' && prefill.title.trim()
+        ? prefill.title
+        : props.originalContent || props.content || ''
+    formData.title = titleSource.replace(/\r?\n/g, ' ').substring(0, 30).trim()
+    formData.content = props.content || ''
+    formData.description = typeof prefill?.description === 'string' ? prefill.description : ''
+    formData.category = resolvedCategory
+    formData.tags = Array.isArray(prefill?.tags)
+      ? dedupeStrings(prefill.tags.map((tag) => String(tag || '').trim()).filter(Boolean))
+      : []
 
-  if (prefillFunctionMode === 'video' || (!prefillFunctionMode && props.currentFunctionMode === 'video')) {
-    handleFunctionModeChange('video')
-  } else if (prefillFunctionMode === 'image') {
-    formData.functionMode = 'image'
-    formData.imageSubMode =
-      prefill?.imageSubMode === 'image2image'
-        ? 'image2image'
-        : prefill?.imageSubMode === 'multiimage'
-          ? 'multiimage'
-          : 'text2image'
-    formData.optimizationMode = undefined
-  } else if (prefillFunctionMode === 'context' || prefillFunctionMode === 'basic') {
-    formData.functionMode = prefillFunctionMode
-    formData.optimizationMode = prefill?.optimizationMode === 'user' ? 'user' : 'system'
-    formData.imageSubMode = undefined
-  } else if (props.currentFunctionMode === 'image') {
-    formData.functionMode = 'image'
-    formData.imageSubMode = 'text2image'
-    formData.optimizationMode = undefined
-  } else if (props.currentFunctionMode === 'context' || props.currentFunctionMode === 'pro') {
-    formData.functionMode = 'context'
-    formData.optimizationMode = props.currentOptimizationMode
-    formData.imageSubMode = undefined
-  } else {
-    formData.functionMode = 'basic'
-    formData.optimizationMode = props.currentOptimizationMode
-    formData.imageSubMode = undefined
-  }
+    const prefillFunctionMode =
+      typeof prefill?.functionMode === 'string' ? normalizeFavoriteFunctionMode(prefill.functionMode) : null
 
-  // Save prefill is normalized by useAppFavorite so create/save and edit hydrate the same metadata source.
-  if (prefill?.reproducibilityDraft && prefill.reproducibilityDraft.examples.length > 0) {
-    reviewAddedExampleIds.value = prefill.reproducibilityDraft.examples
-      .map((example) => example.id)
-      .filter((id): id is string => Boolean(id))
-  }
-  await hydrateMediaDraft(prefillMetadata, undefined, isStale)
-  if (isStale()) return
-  hydrateReproducibilityDraft(prefillMetadata)
-  await hydrateReproducibilityExamplePreviews(prefillMetadata, undefined, isStale)
-}, { immediate: true, deep: true })
+    if (prefillFunctionMode === 'video' || (!prefillFunctionMode && props.currentFunctionMode === 'video')) {
+      handleFunctionModeChange('video')
+    } else if (prefillFunctionMode === 'image') {
+      formData.functionMode = 'image'
+      formData.imageSubMode =
+        prefill?.imageSubMode === 'image2image'
+          ? 'image2image'
+          : prefill?.imageSubMode === 'multiimage'
+            ? 'multiimage'
+            : 'text2image'
+      formData.optimizationMode = undefined
+    } else if (prefillFunctionMode === 'context' || prefillFunctionMode === 'basic') {
+      formData.functionMode = prefillFunctionMode
+      formData.optimizationMode = prefill?.optimizationMode === 'user' ? 'user' : 'system'
+      formData.imageSubMode = undefined
+    } else if (props.currentFunctionMode === 'image') {
+      formData.functionMode = 'image'
+      formData.imageSubMode = 'text2image'
+      formData.optimizationMode = undefined
+    } else if (props.currentFunctionMode === 'context' || props.currentFunctionMode === 'pro') {
+      formData.functionMode = 'context'
+      formData.optimizationMode = props.currentOptimizationMode
+      formData.imageSubMode = undefined
+    } else {
+      formData.functionMode = 'basic'
+      formData.optimizationMode = props.currentOptimizationMode
+      formData.imageSubMode = undefined
+    }
+
+    // Save prefill is normalized by useAppFavorite so create/save and edit hydrate the same metadata source.
+    if (prefill?.reproducibilityDraft && prefill.reproducibilityDraft.examples.length > 0) {
+      reviewAddedExampleIds.value = prefill.reproducibilityDraft.examples
+        .map((example) => example.id)
+        .filter((id): id is string => Boolean(id))
+    }
+    await hydrateMediaDraft(prefillMetadata, undefined, isStale)
+    if (isStale()) return
+    hydrateReproducibilityDraft(prefillMetadata)
+    await hydrateReproducibilityExamplePreviews(prefillMetadata, undefined, isStale)
+  },
+  { immediate: true, deep: true },
+)
 
 const updateViewportWidth = () => {
   if (typeof window !== 'undefined') {
@@ -1584,7 +1569,8 @@ onBeforeUnmount(() => {
   padding: var(--ui-space-2) 10px;
   font-size: var(--ui-text-sm);
 }
-.favorite-editor-form--compact :deep(.favorite-surface-section:not(.favorite-surface-section--flush) > .n-card-content) {
+.favorite-editor-form--compact
+  :deep(.favorite-surface-section:not(.favorite-surface-section--flush) > .n-card-content) {
   padding: 10px;
 }
 .favorite-editor-form--compact :deep(.n-form-item) {

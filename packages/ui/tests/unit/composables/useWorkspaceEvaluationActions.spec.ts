@@ -24,7 +24,16 @@ const createHarness = (refreshActive = false) => {
     onCompareEvaluated,
     onActiveEvaluated: refreshActive ? onActiveEvaluated : undefined,
   })
-  return { state, handler, actions, ensureResultReady, ensureCompareReady, onResultEvaluated, onCompareEvaluated, onActiveEvaluated }
+  return {
+    state,
+    handler,
+    actions,
+    ensureResultReady,
+    ensureCompareReady,
+    onResultEvaluated,
+    onCompareEvaluated,
+    onActiveEvaluated,
+  }
 }
 
 describe('workspace evaluation actions', () => {
@@ -33,7 +42,9 @@ describe('workspace evaluation actions', () => {
     await h.actions.handleEvaluateResult('c')
     expect(h.handler.handleEvaluate).toHaveBeenCalledWith('result', { variantId: 'c' })
     await h.actions.handleResultEvaluateWithFeedbackEvent('d', { feedback: '  preserve whitespace  ' })
-    expect(h.handler.handleEvaluateWithFeedback).toHaveBeenCalledWith('result', '  preserve whitespace  ', { variantId: 'd' })
+    expect(h.handler.handleEvaluateWithFeedback).toHaveBeenCalledWith('result', '  preserve whitespace  ', {
+      variantId: 'd',
+    })
     expect(h.ensureResultReady.mock.calls).toEqual([['c'], ['d']])
     expect(h.onResultEvaluated.mock.calls).toEqual([['c'], ['d']])
     expect(h.onCompareEvaluated).not.toHaveBeenCalled()
@@ -79,7 +90,12 @@ describe('workspace evaluation actions', () => {
     const h = createHarness()
     let finish = () => {}
     let fingerprint = 'before'
-    h.handler.handleEvaluate.mockImplementation(() => new Promise<void>(resolve => { finish = resolve }))
+    h.handler.handleEvaluate.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve
+        }),
+    )
     h.onResultEvaluated.mockImplementation(() => fingerprint)
     const pending = h.actions.handleEvaluateResult('b')
     expect(h.onResultEvaluated).not.toHaveBeenCalled()
@@ -127,22 +143,29 @@ describe('workspace evaluation actions', () => {
     expect(h.onActiveEvaluated).not.toHaveBeenCalled()
   })
 
-  it.each(['re-evaluate', 'feedback'] as const)('captures the original active target for image %s completion', async kind => {
-    const h = createHarness(true)
-    let finish = () => {}
-    const pendingRequest = () => new Promise<void>(resolve => { finish = resolve })
-    h.handler.handleReEvaluate.mockImplementation(pendingRequest)
-    h.handler.handleEvaluateActiveWithFeedback.mockImplementation(pendingRequest)
-    h.state.active = { type: 'result', variantId: 'b' }
-    const startedTarget = h.state.active
-    const pending = kind === 're-evaluate'
-      ? h.actions.handleReEvaluateActive()
-      : h.actions.handleEvaluateActiveWithFeedback({ feedback: 'inspect' })
-    h.state.active = { type: 'compare' }
-    finish()
-    await pending
-    expect(h.onActiveEvaluated).toHaveBeenCalledExactlyOnceWith(startedTarget)
-  })
+  it.each(['re-evaluate', 'feedback'] as const)(
+    'captures the original active target for image %s completion',
+    async (kind) => {
+      const h = createHarness(true)
+      let finish = () => {}
+      const pendingRequest = () =>
+        new Promise<void>((resolve) => {
+          finish = resolve
+        })
+      h.handler.handleReEvaluate.mockImplementation(pendingRequest)
+      h.handler.handleEvaluateActiveWithFeedback.mockImplementation(pendingRequest)
+      h.state.active = { type: 'result', variantId: 'b' }
+      const startedTarget = h.state.active
+      const pending =
+        kind === 're-evaluate'
+          ? h.actions.handleReEvaluateActive()
+          : h.actions.handleEvaluateActiveWithFeedback({ feedback: 'inspect' })
+      h.state.active = { type: 'compare' }
+      finish()
+      await pending
+      expect(h.onActiveEvaluated).toHaveBeenCalledExactlyOnceWith(startedTarget)
+    },
+  )
 
   it('allows active prompt analysis without result or compare gates', async () => {
     const h = createHarness()

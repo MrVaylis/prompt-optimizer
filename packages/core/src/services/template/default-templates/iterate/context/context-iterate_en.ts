@@ -1,4 +1,4 @@
-import type { Template } from '../../../types';
+import type { Template } from '../../../types'
 
 export const template: Template = {
   id: 'context-iterate',
@@ -65,11 +65,12 @@ export const template: Template = {
     version: '1.0.0',
     lastModified: 1704067200000,
     author: 'System',
-    description: "Точечно дорабатывает промпт с учётом разговора и доступных инструментов, не меняя основную цель.",
+    description:
+      'Точечно дорабатывает промпт с учётом разговора и доступных инструментов, не меняя основную цель.',
     templateType: 'contextIterate',
     language: 'en',
     variant: 'context',
-    tags: ['context','iterate']
+    tags: ['context', 'iterate'],
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

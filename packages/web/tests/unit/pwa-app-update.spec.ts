@@ -14,8 +14,8 @@ vi.mock('@prompt-optimizer/ui', async () => {
     }),
   }
 })
-vi.mock('../../src/pwa/update', async importOriginal => ({
-  ...await importOriginal<typeof import('../../src/pwa/update')>(),
+vi.mock('../../src/pwa/update', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../src/pwa/update')>()),
   requestWorkerUpdate: fixture.requestWorker,
 }))
 import WebApp from '../../src/App.vue'
@@ -36,9 +36,17 @@ describe('web shell update boundary', () => {
     vi.stubGlobal('isSecureContext', true)
     vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }))
     const waiting = Object.assign(new EventTarget(), { state: 'installed' })
-    const registration = Object.assign(new EventTarget(), { waiting, installing: null, active: { state: 'activated' }, update: vi.fn().mockResolvedValue(undefined) })
+    const registration = Object.assign(new EventTarget(), {
+      waiting,
+      installing: null,
+      active: { state: 'activated' },
+      update: vi.fn().mockResolvedValue(undefined),
+    })
     oldWorkerDescriptor = Object.getOwnPropertyDescriptor(navigator, 'serviceWorker')
-    Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { register: vi.fn().mockResolvedValue(registration) } })
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: { register: vi.fn().mockResolvedValue(registration) },
+    })
     root = document.createElement('div')
     document.body.append(root)
     app = createApp(WebApp)
@@ -55,7 +63,8 @@ describe('web shell update boundary', () => {
     vi.restoreAllMocks()
   })
 
-  const updateButton = () => document.querySelector<HTMLButtonElement>('[data-testid="pwa-update"] .pwa-notice__primary')!
+  const updateButton = () =>
+    document.querySelector<HTMLButtonElement>('[data-testid="pwa-update"] .pwa-notice__primary')!
 
   it('removes a waiting-at-startup banner when the worker goes away without reloading the draft', async () => {
     const registration = await vi.mocked(navigator.serviceWorker.register).mock.results[0].value
@@ -66,13 +75,20 @@ describe('web shell update boundary', () => {
     worker.dispatchEvent(new Event('statechange'))
     await flush()
     expect(updateButton()).toBeNull()
-    expect(document.querySelector<HTMLTextAreaElement>('[data-testid="draft"]')?.value).toBe('preserved draft')
+    expect(document.querySelector<HTMLTextAreaElement>('[data-testid="draft"]')?.value).toBe(
+      'preserved draft',
+    )
     expect(fixture.requestWorker).not.toHaveBeenCalled()
   })
 
   it('locks workspace interaction while saving, then restores it if the workspace is busy', async () => {
     let resolve: (result: 'busy') => void = () => {}
-    fixture.prepare.mockImplementation(() => new Promise(done => { resolve = done }))
+    fixture.prepare.mockImplementation(
+      () =>
+        new Promise((done) => {
+          resolve = done
+        }),
+    )
     updateButton().click()
     await flush()
     expect(document.querySelector('.web-workspace')?.hasAttribute('inert')).toBe(true)
@@ -82,7 +98,9 @@ describe('web shell update boundary', () => {
     await flush()
     expect(document.querySelector('.web-workspace')?.hasAttribute('inert')).toBe(false)
     expect(document.body.textContent).toContain('请完成当前操作后再更新')
-    expect(document.querySelector<HTMLTextAreaElement>('[data-testid="draft"]')?.value).toBe('preserved draft')
+    expect(document.querySelector<HTMLTextAreaElement>('[data-testid="draft"]')?.value).toBe(
+      'preserved draft',
+    )
   })
 
   it('never requests worker activation after persistence fails', async () => {
@@ -103,19 +121,26 @@ describe('web shell update boundary', () => {
     expect(fixture.requestWorker).toHaveBeenCalledOnce()
     expect(document.querySelector('.web-workspace')?.hasAttribute('inert')).toBe(false)
     expect(document.body.textContent).toContain('其他窗口')
-    expect(document.querySelector<HTMLTextAreaElement>('[data-testid="draft"]')?.value).toBe('preserved draft')
+    expect(document.querySelector<HTMLTextAreaElement>('[data-testid="draft"]')?.value).toBe(
+      'preserved draft',
+    )
   })
 
   it('does not advertise offline readiness after a first installation fails', async () => {
     const installing = Object.assign(new EventTarget(), { state: 'installing' })
     const registration = Object.assign(new EventTarget(), { waiting: null, installing, active: null })
-    vi.mocked(navigator.serviceWorker.register).mockResolvedValueOnce(registration as unknown as ServiceWorkerRegistration)
+    vi.mocked(navigator.serviceWorker.register).mockResolvedValueOnce(
+      registration as unknown as ServiceWorkerRegistration,
+    )
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     app.unmount()
     app = createApp(WebApp)
     app.mount(root)
     await flush()
-    const installEvent = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt: vi.fn(), userChoice: Promise.resolve({ outcome: 'accepted' }) })
+    const installEvent = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+      prompt: vi.fn(),
+      userChoice: Promise.resolve({ outcome: 'accepted' }),
+    })
     window.dispatchEvent(installEvent)
     await flush()
     expect(document.querySelector('[data-testid="pwa-install"]')).toBeNull()
@@ -128,6 +153,8 @@ describe('web shell update boundary', () => {
     expect(document.querySelector('[data-testid="pwa-install"]')).toBeNull()
     expect(document.body.textContent).toContain('部分页面需要联网打开')
     expect(document.body.textContent).not.toContain('可继续编辑本地内容')
-    expect(document.querySelector<HTMLTextAreaElement>('[data-testid="draft"]')?.value).toBe('preserved draft')
+    expect(document.querySelector<HTMLTextAreaElement>('[data-testid="draft"]')?.value).toBe(
+      'preserved draft',
+    )
   })
 })

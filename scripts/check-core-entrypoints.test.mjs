@@ -13,7 +13,7 @@ async function checkEntrypoints(format) {
   assert.ok(subpaths.includes('.'), 'Core must export its root entrypoint')
 
   const require = createRequire(import.meta.url)
-  const load = format === 'import' ? specifier => import(specifier) : require
+  const load = format === 'import' ? (specifier) => import(specifier) : require
   const resolve = format === 'import' ? import.meta.resolve : require.resolve
   const nativeImports = []
   const hooks = registerHooks({
@@ -52,9 +52,11 @@ async function checkEntrypoints(format) {
 for (const format of ['import', 'require']) {
   test(`Core ${format} entrypoints keep the native SQLite driver in the Node subpath`, () => {
     // Use Core's package scope for self-references and separate the module caches by format.
-    const probe = spawnSync(process.execPath, [
-      '--input-type=module', '--eval', `await (${checkEntrypoints})(process.argv[1])`, format,
-    ], { cwd: coreDirectory, encoding: 'utf8' })
+    const probe = spawnSync(
+      process.execPath,
+      ['--input-type=module', '--eval', `await (${checkEntrypoints})(process.argv[1])`, format],
+      { cwd: coreDirectory, encoding: 'utf8' },
+    )
     if (probe.error) throw probe.error
     assert.equal(probe.status, 0, probe.stderr)
   })

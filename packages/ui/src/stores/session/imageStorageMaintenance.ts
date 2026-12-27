@@ -177,15 +177,16 @@ async function collectReferencedImageIds(
 ): Promise<Set<string>> {
   const referenced = new Set<string>()
 
-  const [rawBasicSystem, rawText2Image, rawImage2Image, rawMultiImage, rawFavorites, rawArena, rawVideo] = await Promise.all([
-    preferenceService.get<unknown>(BASIC_SYSTEM_SESSION_KEY, null),
-    preferenceService.get<unknown>(IMAGE_TEXT2IMAGE_SESSION_KEY, null),
-    preferenceService.get<unknown>(IMAGE_IMAGE2IMAGE_SESSION_KEY, null),
-    preferenceService.get<unknown>(IMAGE_MULTIIMAGE_SESSION_KEY, null),
-    preferenceService.get<unknown>(FAVORITES_STORAGE_KEY, null),
-    preferenceService.get<unknown>('session/v1/arena', null),
-    preferenceService.get<unknown>('session/v1/video-create', null),
-  ])
+  const [rawBasicSystem, rawText2Image, rawImage2Image, rawMultiImage, rawFavorites, rawArena, rawVideo] =
+    await Promise.all([
+      preferenceService.get<unknown>(BASIC_SYSTEM_SESSION_KEY, null),
+      preferenceService.get<unknown>(IMAGE_TEXT2IMAGE_SESSION_KEY, null),
+      preferenceService.get<unknown>(IMAGE_IMAGE2IMAGE_SESSION_KEY, null),
+      preferenceService.get<unknown>(IMAGE_MULTIIMAGE_SESSION_KEY, null),
+      preferenceService.get<unknown>(FAVORITES_STORAGE_KEY, null),
+      preferenceService.get<unknown>('session/v1/arena', null),
+      preferenceService.get<unknown>('session/v1/video-create', null),
+    ])
 
   collectImageRefIds(parseSnapshot(rawArena), referenced)
   collectImageRefIds(parseSnapshot(rawVideo), referenced)
@@ -245,9 +246,7 @@ async function runImageStorageGcNow(
 ) {
   const referenced = await collectReferencedImageIds(preferenceService, getFavoritesPayload)
   const allMetadata = await imageStorageService.listAllMetadata()
-  const orphanIds = allMetadata
-    .map((m) => m.id)
-    .filter((id) => !referenced.has(id))
+  const orphanIds = allMetadata.map((m) => m.id).filter((id) => !referenced.has(id))
 
   if (orphanIds.length === 0) return
   await imageStorageService.deleteImages(orphanIds)
@@ -284,22 +283,24 @@ function schedulePendingGc(delayMs: number) {
     pendingGcServices = null
     if (!services) return
 
-    void withSessionMaintenance(() => queueImageStorageMaintenance(async () => {
-      // A GC queued before the lease must not run after import starts either.
-      if (gcPauseCount) {
-        pendingGcServices ??= services
-        return
-      }
-      try {
-        await runImageStorageGcNow(
-          services.preferenceService,
-          services.imageStorageService,
-          services.getFavoritesPayload,
-        )
-      } catch (e) {
-        console.error('[imageStorageMaintenance] GC failed:', e)
-      }
-    })).catch(error => console.error('[imageStorageMaintenance] GC coordination failed:', error))
+    void withSessionMaintenance(() =>
+      queueImageStorageMaintenance(async () => {
+        // A GC queued before the lease must not run after import starts either.
+        if (gcPauseCount) {
+          pendingGcServices ??= services
+          return
+        }
+        try {
+          await runImageStorageGcNow(
+            services.preferenceService,
+            services.imageStorageService,
+            services.getFavoritesPayload,
+          )
+        } catch (e) {
+          console.error('[imageStorageMaintenance] GC failed:', e)
+        }
+      }),
+    ).catch((error) => console.error('[imageStorageMaintenance] GC coordination failed:', error))
   }, delayMs)
 }
 
@@ -320,8 +321,10 @@ export function scheduleImageStorageGc(
   // than race another window importing assets whose references are not saved yet.
   // Explicit storage-management actions remain available; this GC is best-effort.
   // Other server sessions and the preserved legacy workspace may reference this browser asset.
-  if (scopedServerPreferences(preferenceService) || (preferenceService.compareAndSet && !hasSessionLocks())) return
-  const hasFavoritesProviderOverride = !!opts && Object.prototype.hasOwnProperty.call(opts, 'getFavoritesPayload')
+  if (scopedServerPreferences(preferenceService) || (preferenceService.compareAndSet && !hasSessionLocks()))
+    return
+  const hasFavoritesProviderOverride =
+    !!opts && Object.prototype.hasOwnProperty.call(opts, 'getFavoritesPayload')
   if (hasFavoritesProviderOverride) {
     defaultFavoritesPayloadProvider = opts?.getFavoritesPayload ?? null
   }

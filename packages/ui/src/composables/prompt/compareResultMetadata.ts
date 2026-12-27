@@ -5,11 +5,7 @@ import type {
   StructuredCompareRole,
 } from '@prompt-optimizer/core'
 
-export type CompareJudgementVerdict =
-  | 'left-better'
-  | 'right-better'
-  | 'mixed'
-  | 'similar'
+export type CompareJudgementVerdict = 'left-better' | 'right-better' | 'mixed' | 'similar'
 
 export type CompareJudgementConfidence = 'low' | 'medium' | 'high'
 
@@ -99,25 +95,20 @@ export const getCompareEvaluationMetadata = (
 
 export const getCompareMode = (
   result: EvaluationResponse | null | undefined,
-): 'generic' | 'structured' | null =>
-  getCompareEvaluationMetadata(result)?.compareMode ?? null
+): 'generic' | 'structured' | null => getCompareEvaluationMetadata(result)?.compareMode ?? null
 
 export const getCompareStopSignals = (
   result: EvaluationResponse | null | undefined,
-): CompareStopSignals | null =>
-  getCompareEvaluationMetadata(result)?.compareStopSignals ?? null
+): CompareStopSignals | null => getCompareEvaluationMetadata(result)?.compareStopSignals ?? null
 
 export const getCompareSnapshotRoles = (
   result: EvaluationResponse | null | undefined,
-): Record<string, StructuredCompareRole> | null =>
-  getCompareEvaluationMetadata(result)?.snapshotRoles ?? null
+): Record<string, StructuredCompareRole> | null => getCompareEvaluationMetadata(result)?.snapshotRoles ?? null
 
 export const getCompareJudgements = (
   result: EvaluationResponse | null | undefined,
-): CompareJudgementRecord[] =>
-  getCompareEvaluationMetadata(result)?.compareJudgements ?? []
+): CompareJudgementRecord[] => getCompareEvaluationMetadata(result)?.compareJudgements ?? []
 
 export const getCompareInsights = (
   result: EvaluationResponse | null | undefined,
-): CompareInsightRecord | undefined =>
-  getCompareEvaluationMetadata(result)?.compareInsights
+): CompareInsightRecord | undefined => getCompareEvaluationMetadata(result)?.compareInsights

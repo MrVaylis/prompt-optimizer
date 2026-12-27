@@ -51,11 +51,7 @@ export function getWorkspace(page: Page, mode: WorkspaceMode) {
  * await fillOriginalPrompt(page, 'basic-system', '写一个排序算法')
  * ```
  */
-export async function fillOriginalPrompt(
-  page: Page,
-  mode: WorkspaceMode,
-  value: string
-): Promise<void> {
+export async function fillOriginalPrompt(page: Page, mode: WorkspaceMode, value: string): Promise<void> {
   const workspace = getWorkspace(page, mode)
 
   // 使用 testIdPrefix 动态生成的 data-testid 精确定位
@@ -92,10 +88,7 @@ export async function fillOriginalPrompt(
  * await clickAnalyzeButton(page, 'basic-system')
  * ```
  */
-export async function clickAnalyzeButton(
-  page: Page,
-  mode: WorkspaceMode
-): Promise<void> {
+export async function clickAnalyzeButton(page: Page, mode: WorkspaceMode): Promise<void> {
   const workspace = getWorkspace(page, mode)
 
   // 使用 testIdPrefix 动态生成的 data-testid 精确定位
@@ -126,7 +119,7 @@ export async function clickAnalyzeButton(
 export async function getEvaluationScore(
   page: Page,
   mode: WorkspaceMode,
-  evalType: EvaluationType = 'prompt-only'
+  evalType: EvaluationType = 'prompt-only',
 ): Promise<number> {
   throwIfCurrentTestHasVCRFailure()
   const workspace = getWorkspace(page, mode)
@@ -142,7 +135,7 @@ export async function getEvaluationScore(
       timeoutMs: 60000,
       intervalMs: 100,
       description: `evaluation score badge ${evalType} should leave loading state`,
-    }
+    },
   )
 
   // 获取分数值
@@ -187,10 +180,7 @@ export async function closeEvaluationPanelIfOpen(page: Page): Promise<void> {
  * @param page Playwright Page 对象
  * @param mode 工作区模式
  */
-export async function verifyAnalyzeButtonDisabledWhenEmpty(
-  page: Page,
-  mode: WorkspaceMode
-): Promise<void> {
+export async function verifyAnalyzeButtonDisabledWhenEmpty(page: Page, mode: WorkspaceMode): Promise<void> {
   throwIfCurrentTestHasVCRFailure()
   const workspace = getWorkspace(page, mode)
   const button = workspace.locator(`[data-testid="${mode}-analyze-button"]`)

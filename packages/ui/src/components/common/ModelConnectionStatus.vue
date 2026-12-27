@@ -8,7 +8,7 @@ import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{ enabled: boolean; configured: boolean }>()
 const { t } = useI18n()
-const state = computed(() => props.configured ? (props.enabled ? 'enabled' : 'disabled') : 'unconfigured')
+const state = computed(() => (props.configured ? (props.enabled ? 'enabled' : 'disabled') : 'unconfigured'))
 const labels = {
   enabled: 'modelManager.enabled',
   disabled: 'modelManager.disabled',
@@ -27,6 +27,10 @@ const label = computed(() => t(labels[state.value]))
   vertical-align: middle;
   background: var(--ui-border-strong);
 }
-.connection-status-dot.enabled { background: var(--ui-success); }
-.connection-status-dot.disabled { background: var(--ui-warning); }
+.connection-status-dot.enabled {
+  background: var(--ui-success);
+}
+.connection-status-dot.disabled {
+  background: var(--ui-warning);
+}
 </style>

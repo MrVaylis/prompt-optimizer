@@ -1,5 +1,10 @@
 import { defineStore } from 'pinia'
-import { readSessionSnapshot, createSessionSnapshotWriter, runSessionWrite, type SessionWritePermit } from './sessionPersistence'
+import {
+  readSessionSnapshot,
+  createSessionSnapshotWriter,
+  runSessionWrite,
+  type SessionWritePermit,
+} from './sessionPersistence'
 import { ref } from 'vue'
 import { getPiniaServices } from '../../plugins/pinia'
 import { isValidVariableName, sanitizeVariableRecord } from '../../types/variable'
@@ -24,10 +29,7 @@ import {
   scheduleImageStorageGc,
 } from './imageStorageMaintenance'
 import { createSessionAssetBindingState } from './sessionAssetBinding'
-import {
-  createDefaultEvaluationResults,
-  type PersistedEvaluationResults,
-} from '../../types/evaluation'
+import { createDefaultEvaluationResults, type PersistedEvaluationResults } from '../../types/evaluation'
 
 type ImageResultItem = ImageResult['images'][number]
 
@@ -106,24 +108,19 @@ const createDefaultState = (): ImageMultiImageSessionState => ({
   origin: undefined,
 })
 
-const createRuntimeImageId = () =>
-  `multi_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
+const createRuntimeImageId = () => `multi_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
 
 const createMissingInputAssetError = (assetId: string) =>
-  Object.assign(
-    new Error(`[ImageMultiImageSession] Missing input image asset: ${assetId}`),
-    {
-      code: 'error.storage.read',
-      params: {
-        reason: 'session_referenced_image_missing',
-        key: IMAGE_MULTIIMAGE_SESSION_KEY,
-        assetId,
-      },
+  Object.assign(new Error(`[ImageMultiImageSession] Missing input image asset: ${assetId}`), {
+    code: 'error.storage.read',
+    params: {
+      reason: 'session_referenced_image_missing',
+      key: IMAGE_MULTIIMAGE_SESSION_KEY,
+      assetId,
     },
-  )
+  })
 
-const isTestColumnCount = (value: unknown): value is TestColumnCount =>
-  value === 2 || value === 3 || value === 4
+const isTestColumnCount = (value: unknown): value is TestColumnCount => value === 2 || value === 3 || value === 4
 
 const isVariantId = (value: unknown): value is TestVariantId =>
   value === 'a' || value === 'b' || value === 'c' || value === 'd'
@@ -137,9 +134,7 @@ const parseLayout = (value: unknown): ImageWorkspaceLayoutConfig => {
     typeof record.mainSplitLeftPct === 'number' && Number.isFinite(record.mainSplitLeftPct)
       ? Math.min(50, Math.max(25, Math.round(record.mainSplitLeftPct)))
       : defaults.mainSplitLeftPct
-  const testColumnCount = isTestColumnCount(record.testColumnCount)
-    ? record.testColumnCount
-    : defaults.testColumnCount
+  const testColumnCount = isTestColumnCount(record.testColumnCount) ? record.testColumnCount : defaults.testColumnCount
 
   return {
     mainSplitLeftPct,
@@ -163,14 +158,12 @@ const parseTestVariants = (value: unknown): TestVariantConfig[] => {
         item.version === 'previous' ||
         (typeof item.version === 'number' && Number.isFinite(item.version))
           ? (item.version as TestPanelVersionValue)
-          : byId.get(item.id)?.version ?? 'workspace',
-      modelKey: typeof item.modelKey === 'string' ? item.modelKey : byId.get(item.id)?.modelKey ?? '',
+          : (byId.get(item.id)?.version ?? 'workspace'),
+      modelKey: typeof item.modelKey === 'string' ? item.modelKey : (byId.get(item.id)?.modelKey ?? ''),
     })
   }
 
-  return (['a', 'b', 'c', 'd'] as TestVariantId[]).map(
-    (id) => byId.get(id) || defaults.find((item) => item.id === id)!,
-  )
+  return (['a', 'b', 'c', 'd'] as TestVariantId[]).map((id) => byId.get(id) || defaults.find((item) => item.id === id)!)
 }
 
 const parseTestVariantFingerprints = (value: unknown): Record<TestVariantId, string> => {
@@ -190,7 +183,7 @@ const saveInputImage = async (
   image: MultiImageSessionInputItem,
   storageService: IImageStorageService,
 ): Promise<string> => {
-  if (image.assetId && await storageService.getMetadata(image.assetId)) return image.assetId
+  if (image.assetId && (await storageService.getMetadata(image.assetId))) return image.assetId
   const normalizedMime = image.mimeType || 'image/png'
   const stableId = await computeStableImageId(image.b64, normalizedMime)
   const existing = await storageService.getMetadata(stableId)
@@ -339,7 +332,9 @@ export const useImageMultiImageSession = defineStore('imageMultiImageSession', (
   const layout = ref<ImageWorkspaceLayoutConfig>({ mainSplitLeftPct: 50, testColumnCount: 2 })
   const testVariants = ref<TestVariantConfig[]>(createDefaultState().testVariants)
   const testVariantResults = ref<Record<TestVariantId, ImageResult | null>>(createDefaultState().testVariantResults)
-  const testVariantLastRunFingerprint = ref<Record<TestVariantId, string>>(createDefaultState().testVariantLastRunFingerprint)
+  const testVariantLastRunFingerprint = ref<Record<TestVariantId, string>>(
+    createDefaultState().testVariantLastRunFingerprint,
+  )
   const evaluationResults = ref<PersistedEvaluationResults>(createDefaultEvaluationResults())
   const isCompareMode = ref(true)
   const selectedTextModelKey = ref('')
@@ -597,12 +592,14 @@ export const useImageMultiImageSession = defineStore('imageMultiImageSession', (
       // looks like a new edit to autosave and the app-update checkpoint.
       // Match IDs rather than positions: the list may be reordered while the
       // image storage writes are pending.
-      const savedAssetIds = new Map(persistedImages.map(image => [image.id, image.assetId]))
-      if (inputImages.value.some(image => {
-        const assetId = savedAssetIds.get(image.id)
-        return assetId && assetId !== image.assetId
-      })) {
-        inputImages.value = inputImages.value.map(image => {
+      const savedAssetIds = new Map(persistedImages.map((image) => [image.id, image.assetId]))
+      if (
+        inputImages.value.some((image) => {
+          const assetId = savedAssetIds.get(image.id)
+          return assetId && assetId !== image.assetId
+        })
+      ) {
+        inputImages.value = inputImages.value.map((image) => {
           const assetId = savedAssetIds.get(image.id)
           return assetId && assetId !== image.assetId ? { ...image, assetId } : image
         })
@@ -622,29 +619,34 @@ export const useImageMultiImageSession = defineStore('imageMultiImageSession', (
         d: await prepareForSave(baseVariantResults.d, imageStorageService),
       }
 
-      await sessionSnapshot.write($services.preferenceService, IMAGE_MULTIIMAGE_SESSION_KEY, {
-        originalPrompt: originalPrompt.value,
-        optimizedPrompt: optimizedPrompt.value,
-        reasoning: reasoning.value,
-        chainId: chainId.value,
-        versionId: versionId.value,
-        temporaryVariables: sanitizeVariableRecord(temporaryVariables.value),
-        inputImages: persistedImages,
-        originalImageResult: variantResultsToSave.a,
-        optimizedImageResult: variantResultsToSave.b,
-        layout: layout.value,
-        testVariants: testVariants.value,
-        testVariantResults: variantResultsToSave,
-        testVariantLastRunFingerprint: testVariantLastRunFingerprint.value,
-        evaluationResults: evaluationResults.value,
-        isCompareMode: isCompareMode.value,
-        selectedTextModelKey: selectedTextModelKey.value,
-        selectedImageModelKey: selectedImageModelKey.value,
-        selectedTemplateId: selectedTemplateId.value,
-        selectedIterateTemplateId: selectedIterateTemplateId.value,
-        lastActiveAt: lastActiveAt.value,
-        ...assetBindingState.persistedAssetBinding(),
-      }, capturedContent)
+      await sessionSnapshot.write(
+        $services.preferenceService,
+        IMAGE_MULTIIMAGE_SESSION_KEY,
+        {
+          originalPrompt: originalPrompt.value,
+          optimizedPrompt: optimizedPrompt.value,
+          reasoning: reasoning.value,
+          chainId: chainId.value,
+          versionId: versionId.value,
+          temporaryVariables: sanitizeVariableRecord(temporaryVariables.value),
+          inputImages: persistedImages,
+          originalImageResult: variantResultsToSave.a,
+          optimizedImageResult: variantResultsToSave.b,
+          layout: layout.value,
+          testVariants: testVariants.value,
+          testVariantResults: variantResultsToSave,
+          testVariantLastRunFingerprint: testVariantLastRunFingerprint.value,
+          evaluationResults: evaluationResults.value,
+          isCompareMode: isCompareMode.value,
+          selectedTextModelKey: selectedTextModelKey.value,
+          selectedImageModelKey: selectedImageModelKey.value,
+          selectedTemplateId: selectedTemplateId.value,
+          selectedIterateTemplateId: selectedIterateTemplateId.value,
+          lastActiveAt: lastActiveAt.value,
+          ...assetBindingState.persistedAssetBinding(),
+        },
+        capturedContent,
+      )
 
       scheduleImageStorageGc($services.preferenceService, imageStorageService)
     })
@@ -660,16 +662,14 @@ export const useImageMultiImageSession = defineStore('imageMultiImageSession', (
     }
     const imageStorageService = $services.imageStorageService
 
-    const saved = await readSessionSnapshot<unknown>($services.preferenceService,IMAGE_MULTIIMAGE_SESSION_KEY, null)
+    const saved = await readSessionSnapshot<unknown>($services.preferenceService, IMAGE_MULTIIMAGE_SESSION_KEY, null)
     if (!saved) {
       sessionSnapshot.restored($services.preferenceService, IMAGE_MULTIIMAGE_SESSION_KEY)
       return
     }
 
     const parsed =
-      typeof saved === 'string'
-        ? (JSON.parse(saved) as Record<string, unknown>)
-        : (saved as Record<string, unknown>)
+      typeof saved === 'string' ? (JSON.parse(saved) as Record<string, unknown>) : (saved as Record<string, unknown>)
 
     const rawImages = Array.isArray(parsed.inputImages) ? parsed.inputImages : []
     const restoredImages = await Promise.all(
@@ -747,15 +747,15 @@ export const useImageMultiImageSession = defineStore('imageMultiImageSession', (
     layout.value = parseLayout(parsed.layout)
     testVariants.value = parseTestVariants(parsed.testVariants)
     testVariantResults.value = loadedVariantResults
-    testVariantLastRunFingerprint.value = parseTestVariantFingerprints(
-      parsed.testVariantLastRunFingerprint,
-    )
-    evaluationResults.value = (parsed.evaluationResults as PersistedEvaluationResults) ?? createDefaultEvaluationResults()
+    testVariantLastRunFingerprint.value = parseTestVariantFingerprints(parsed.testVariantLastRunFingerprint)
+    evaluationResults.value =
+      (parsed.evaluationResults as PersistedEvaluationResults) ?? createDefaultEvaluationResults()
     isCompareMode.value = typeof parsed.isCompareMode === 'boolean' ? parsed.isCompareMode : true
     selectedTextModelKey.value = typeof parsed.selectedTextModelKey === 'string' ? parsed.selectedTextModelKey : ''
     selectedImageModelKey.value = typeof parsed.selectedImageModelKey === 'string' ? parsed.selectedImageModelKey : ''
     selectedTemplateId.value = typeof parsed.selectedTemplateId === 'string' ? parsed.selectedTemplateId : null
-    selectedIterateTemplateId.value = typeof parsed.selectedIterateTemplateId === 'string' ? parsed.selectedIterateTemplateId : null
+    selectedIterateTemplateId.value =
+      typeof parsed.selectedIterateTemplateId === 'string' ? parsed.selectedIterateTemplateId : null
     assetBindingState.restoreAssetBinding(parsed)
     lastActiveAt.value = Date.now()
     sessionSnapshot.restored($services.preferenceService, IMAGE_MULTIIMAGE_SESSION_KEY)

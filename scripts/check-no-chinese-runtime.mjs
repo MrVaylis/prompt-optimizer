@@ -128,7 +128,7 @@ function isAllowedChineseRuntimeLine(filePath, line) {
   if (
     (normalized === 'packages/core/src/services/template/languageService.ts' ||
       normalized === 'packages/core/src/services/template/electron-language-proxy.ts') &&
-    trimmed === "return '中文';"
+    (trimmed === "return '中文';" || trimmed === "return '中文'")
   ) {
     return true
   }
@@ -138,7 +138,9 @@ function isAllowedChineseRuntimeLine(filePath, line) {
 
 export function isAllowedPath(filePath) {
   const normalized = filePath.replace(/\\/g, '/')
-  return ALLOWED_PREFIXES.some((prefix) => normalized === prefix.slice(0, -1) || normalized.startsWith(prefix))
+  return ALLOWED_PREFIXES.some(
+    (prefix) => normalized === prefix.slice(0, -1) || normalized.startsWith(prefix),
+  )
 }
 
 export function shouldScanPath(filePath) {
@@ -150,7 +152,7 @@ export function shouldScanPath(filePath) {
   }
 
   return ENFORCED_TARGETS.some((target) =>
-    target.endsWith('/') ? normalized.startsWith(target) : normalized === target
+    target.endsWith('/') ? normalized.startsWith(target) : normalized === target,
   )
 }
 
@@ -194,7 +196,7 @@ function stripCommentsFromLine(line, state) {
       continue
     }
 
-    if (char === '\'' || char === '"' || char === '`') {
+    if (char === "'" || char === '"' || char === '`') {
       quote = char
       result += char
       continue

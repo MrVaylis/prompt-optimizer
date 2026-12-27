@@ -32,6 +32,6 @@ const messages = {
   ...image,
   ...errors,
   ...video,
-} as const;
+} as const
 
-export default messages;
+export default messages

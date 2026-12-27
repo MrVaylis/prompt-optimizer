@@ -92,10 +92,12 @@
   grid-row: 1;
 }
 /* Programmatic section focus should not draw a second box around the whole form. */
-:where(.data-manager-modal) :is([data-testid='data-storage-panel'], [data-testid='restore-confirmation']):focus {
+:where(.data-manager-modal)
+  :is([data-testid='data-storage-panel'], [data-testid='restore-confirmation']):focus {
   outline: none;
 }
-:where(.data-manager-modal) :is([data-testid='data-storage-panel'], [data-testid='restore-confirmation']):focus-visible {
+:where(.data-manager-modal)
+  :is([data-testid='data-storage-panel'], [data-testid='restore-confirmation']):focus-visible {
   outline: 2px solid var(--ui-accent);
   outline-offset: 4px;
   border-radius: var(--ui-radius-xs);

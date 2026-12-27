@@ -10,23 +10,52 @@ const apiPath = '/v1/chat/completions'
 const professional = 'Профессиональная оптимизация'
 const professional90 = 'Профессиональная 90+ бальная оптимизация'
 const autoPreference = 'app:settings:ui:auto-analyze-optimized-prompt'
-const dimensions = ['goalClarity', 'instructionCompleteness', 'structuralExecutability', 'ambiguityControl', 'robustness'] as const
+const dimensions = [
+  'goalClarity',
+  'instructionCompleteness',
+  'structuralExecutability',
+  'ambiguityControl',
+  'robustness',
+] as const
 const syntheticUsage = { prompt_tokens: 40, completion_tokens: 30, total_tokens: 70 }
 
 type Patch = { op: 'replace'; oldText: string; newText: string; instruction: string; occurrence?: number }
-type Reply = { stage: 'optimize' | 'evaluate'; evidence: string; response: string; evaluationTarget?: string; protectedReference?: { marker: string; content: string }; gate?: Promise<void>; fail?: boolean }
+type Reply = {
+  stage: 'optimize' | 'evaluate'
+  evidence: string
+  response: string
+  evaluationTarget?: string
+  protectedReference?: { marker: string; content: string }
+  gate?: Promise<void>
+  fail?: boolean
+}
 
-const patch = (oldText: string, newText: string): Patch => ({ op: 'replace', oldText, newText, instruction: 'Точечная правка тестового промпта' })
-const assessment = (values: [number, number, number, number, number], overall: number, patchPlan: Patch[] = []) => JSON.stringify({
-  score: { overall, dimensions: dimensions.map((key, index) => ({ key, label: key, score: values[index] })) },
-  summary: 'Синтетическая оценка только для проверки',
-  improvements: [],
-  patchPlan,
+const patch = (oldText: string, newText: string): Patch => ({
+  op: 'replace',
+  oldText,
+  newText,
+  instruction: 'Точечная правка тестового промпта',
 })
+const assessment = (
+  values: [number, number, number, number, number],
+  overall: number,
+  patchPlan: Patch[] = [],
+) =>
+  JSON.stringify({
+    score: {
+      overall,
+      dimensions: dimensions.map((key, index) => ({ key, label: key, score: values[index] })),
+    },
+    summary: 'Синтетическая оценка только для проверки',
+    improvements: [],
+    patchPlan,
+  })
 
 function deferred() {
   let release!: () => void
-  const promise = new Promise<void>(resolve => { release = resolve })
+  const promise = new Promise<void>((resolve) => {
+    release = resolve
+  })
   return { promise, release }
 }
 
@@ -38,15 +67,22 @@ const cors = {
 
 const chatReply = (content: string, id: number, stream: boolean) => {
   const identity = { id: 'fixture-' + id, model: 'fixture-model', created: 1 }
-  if (!stream) return JSON.stringify({
-    ...identity, object: 'chat.completion', usage: syntheticUsage,
-    choices: [{ index: 0, message: { role: 'assistant', content }, finish_reason: 'stop' }],
-  })
+  if (!stream)
+    return JSON.stringify({
+      ...identity,
+      object: 'chat.completion',
+      usage: syntheticUsage,
+      choices: [{ index: 0, message: { role: 'assistant', content }, finish_reason: 'stop' }],
+    })
   const chunk = { ...identity, object: 'chat.completion.chunk' }
-  return [
-    { ...chunk, choices: [{ index: 0, delta: { role: 'assistant', content }, finish_reason: null }] },
-    { ...chunk, choices: [{ index: 0, delta: {}, finish_reason: 'stop' }], usage: syntheticUsage },
-  ].map(item => 'data: ' + JSON.stringify(item) + '\n\n').join('') + 'data: [DONE]\n\n'
+  return (
+    [
+      { ...chunk, choices: [{ index: 0, delta: { role: 'assistant', content }, finish_reason: null }] },
+      { ...chunk, choices: [{ index: 0, delta: {}, finish_reason: 'stop' }], usage: syntheticUsage },
+    ]
+      .map((item) => 'data: ' + JSON.stringify(item) + '\n\n')
+      .join('') + 'data: [DONE]\n\n'
+  )
 }
 
 /**
@@ -59,28 +95,36 @@ async function installFixture(page: Page, plan: Reply[]) {
   const problems: string[] = []
   const aborted: number[] = []
   const ids = new Map<import('@playwright/test').Request, number>()
-  page.on('requestfailed', request => {
+  page.on('requestfailed', (request) => {
     const id = ids.get(request)
     if (id !== undefined) aborted.push(id)
   })
   // No network access except the local test site and the built-in, already
   // stubbed local discovery probes from ../fixtures. Fail unexpected providers.
   const allowedLocal = new Set([
-    'http://localhost:11434/', 'http://127.0.0.1:3425/api/hello',
-    'http://127.0.0.1:8317/', 'http://127.0.0.1:4000/health/liveliness',
-    'http://127.0.0.1:9931/health', 'http://127.0.0.1:8080/health',
+    'http://localhost:11434/',
+    'http://127.0.0.1:3425/api/hello',
+    'http://127.0.0.1:8317/',
+    'http://127.0.0.1:4000/health/liveliness',
+    'http://127.0.0.1:9931/health',
+    'http://127.0.0.1:8080/health',
   ])
   const port = process.env.E2E_PORT || '15555'
-  await page.route(url => {
-    if (!['http:', 'https:'].includes(url.protocol)) return false
-    return url.origin !== fixtureOrigin
-      && url.origin !== `http://localhost:${port}`
-      && url.origin !== `http://127.0.0.1:${port}`
-      && !allowedLocal.has(url.href)
-  }, async route => {
-    problems.push('Unexpected external request: ' + new URL(route.request().url()).origin)
-    await route.abort('blockedbyclient')
-  })
+  await page.route(
+    (url) => {
+      if (!['http:', 'https:'].includes(url.protocol)) return false
+      return (
+        url.origin !== fixtureOrigin &&
+        url.origin !== `http://localhost:${port}` &&
+        url.origin !== `http://127.0.0.1:${port}` &&
+        !allowedLocal.has(url.href)
+      )
+    },
+    async (route) => {
+      problems.push('Unexpected external request: ' + new URL(route.request().url()).origin)
+      await route.abort('blockedbyclient')
+    },
+  )
 
   async function handleRoute(route: Route) {
     const request = route.request()
@@ -90,9 +134,14 @@ async function installFixture(page: Page, plan: Reply[]) {
       return
     }
     if (request.method() === 'GET' && url.pathname === '/v1/models') {
-      await route.fulfill({ headers: cors, contentType: 'application/json', body: JSON.stringify({
-        object: 'list', data: [{ id: 'fixture-model', object: 'model', owned_by: 'fixture', created: 1 }],
-      }) })
+      await route.fulfill({
+        headers: cors,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          object: 'list',
+          data: [{ id: 'fixture-model', object: 'model', owned_by: 'fixture', created: 1 }],
+        }),
+      })
       return
     }
     const index = requests.length
@@ -102,29 +151,44 @@ async function installFixture(page: Page, plan: Reply[]) {
       await route.abort('blockedbyclient')
       return
     }
-    const json = request.postDataJSON() as { model?: string; stream?: boolean; messages?: { role: string; content: string }[] }
-    const body = (json.messages || []).map(message => message.content).join('\n')
-    const includes = (value: string) => body.includes(value) || body.includes(JSON.stringify(value).slice(1, -1))
-    if (json.model !== 'fixture-model' || json.stream !== true || !json.messages?.some(m => m.role === 'system') || !json.messages?.some(m => m.role === 'user')) {
+    const json = request.postDataJSON() as {
+      model?: string
+      stream?: boolean
+      messages?: { role: string; content: string }[]
+    }
+    const body = (json.messages || []).map((message) => message.content).join('\n')
+    const includes = (value: string) =>
+      body.includes(value) || body.includes(JSON.stringify(value).slice(1, -1))
+    if (
+      json.model !== 'fixture-model' ||
+      json.stream !== true ||
+      !json.messages?.some((m) => m.role === 'system') ||
+      !json.messages?.some((m) => m.role === 'user')
+    ) {
       problems.push('Invalid request model, streaming mode or message roles at index ' + index)
     }
     if (!includes(reply.evidence)) problems.push('Incorrect ' + reply.stage + ' evidence at index ' + index)
     if (reply.evaluationTarget !== undefined) {
-      const user = (json.messages || []).filter(message => message.role === 'user').at(-1)?.content || ''
+      const user = (json.messages || []).filter((message) => message.role === 'user').at(-1)?.content || ''
       const target = user.match(/^\s*"workspacePrompt":\s*("(?:\\.|[^"\\])*")\s*,?$/mu)?.[1]
       if (!target || JSON.parse(target) !== reply.evaluationTarget) {
         problems.push('Evaluation workspacePrompt was not the exact new optimized output at index ' + index)
       }
     }
     if (reply.protectedReference) {
-      const user = (json.messages || []).filter(message => message.role === 'user').at(-1)?.content || ''
+      const user = (json.messages || []).filter((message) => message.role === 'user').at(-1)?.content || ''
       const reference = JSON.stringify([reply.protectedReference])
       const editable = user.slice(0, user.lastIndexOf(reference))
-      if (!user.endsWith(reference) || !editable.includes('только справочные данные')
-          || !editable.includes(reply.protectedReference.marker)
-          || editable.includes(reply.protectedReference.content)
-          || editable.includes(JSON.stringify(reply.protectedReference.content).slice(1, -1))) {
-        problems.push('Protected report is not represented as a marker and exact reference-only JSON at index ' + index)
+      if (
+        !user.endsWith(reference) ||
+        !editable.includes('только справочные данные') ||
+        !editable.includes(reply.protectedReference.marker) ||
+        editable.includes(reply.protectedReference.content) ||
+        editable.includes(JSON.stringify(reply.protectedReference.content).slice(1, -1))
+      ) {
+        problems.push(
+          'Protected report is not represented as a marker and exact reference-only JSON at index ' + index,
+        )
       }
     }
     requests.push(reply.stage)
@@ -132,8 +196,14 @@ async function installFixture(page: Page, plan: Reply[]) {
     if (reply.gate) await reply.gate
     try {
       if (reply.fail) {
-        await route.fulfill({ status: 400, headers: cors, contentType: 'application/json',
-          body: JSON.stringify({ error: { message: 'PO_SYNTHETIC_OPTIMIZE_FAILURE', type: 'invalid_request_error' } }) })
+        await route.fulfill({
+          status: 400,
+          headers: cors,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            error: { message: 'PO_SYNTHETIC_OPTIMIZE_FAILURE', type: 'invalid_request_error' },
+          }),
+        })
         return
       }
       await route.fulfill({
@@ -153,7 +223,7 @@ async function installFixture(page: Page, plan: Reply[]) {
     aborted,
     assertComplete() {
       expect(problems).toEqual([])
-      expect(requests).toEqual(plan.map(reply => reply.stage))
+      expect(requests).toEqual(plan.map((reply) => reply.stage))
     },
   }
 }
@@ -182,13 +252,19 @@ async function expectOutput(page: Page, value: string) {
   const output = page.getByTestId('basic-user-output')
   // Wait for the terminal committed workspace text before selecting an editor
   // view; mounting a newly completed version intentionally resets its view.
-  await expect.poll(() => page.evaluate(() => {
-    const app = (document.querySelector('#app') as any).__vue_app__
-    return app?.config?.globalProperties?.$pinia?._s.get('basicUserSession')?.optimizedPrompt ?? null
-  })).toBe(value)
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const app = (document.querySelector('#app') as any).__vue_app__
+        return app?.config?.globalProperties?.$pinia?._s.get('basicUserSession')?.optimizedPrompt ?? null
+      }),
+    )
+    .toBe(value)
   await expect(page.getByTestId('basic-user-cancel-review')).toHaveCount(0)
   await output.getByTestId('basic-user-output-view-source').click()
-  await expect(output.locator('textarea:visible')).toHaveValue(value.replace(/\r\n?/g, '\n'), { timeout: 15000 })
+  await expect(output.locator('textarea:visible')).toHaveValue(value.replace(/\r\n?/g, '\n'), {
+    timeout: 15000,
+  })
 }
 
 async function chooseBudget(page: Page, count: number) {
@@ -201,17 +277,28 @@ async function chooseBudget(page: Page, count: number) {
 test.describe('Basic User professional quality review with an isolated synthetic provider', () => {
   test.describe.configure({ timeout: 90000 })
 
-  test('uses the five weighted dimensions, patches once, preserves the report, and stops above 90', async ({ page }) => {
+  test('uses the five weighted dimensions, patches once, preserves the report, and stops above 90', async ({
+    page,
+  }) => {
     const report = '## Отчёт\nПроверено: пять макетов.'
     const original = 'Сделай описание выставки {{theme}}.\n\n' + report
     const before = 'Составь короткую заметку о выставке {{theme}}.\n\n' + report
     const after = before.replace('короткую заметку', 'заметку из трёх предложений')
     const fixture = await installFixture(page, [
-      { stage: 'optimize', evidence: '⟦PO_KEEP_0_1⟧', protectedReference: { marker: '⟦PO_KEEP_0_1⟧', content: report }, response: 'Составь короткую заметку о выставке {{theme}}.\n\n⟦PO_KEEP_0_1⟧' },
-      { stage: 'evaluate', evidence: before, response: assessment([78, 81, 82, 85, 85], 99, [
-        patch('Проверено: пять макетов.', 'Проверено: один макет.'),
-        patch('короткую заметку', 'заметку из трёх предложений'),
-      ]) },
+      {
+        stage: 'optimize',
+        evidence: '⟦PO_KEEP_0_1⟧',
+        protectedReference: { marker: '⟦PO_KEEP_0_1⟧', content: report },
+        response: 'Составь короткую заметку о выставке {{theme}}.\n\n⟦PO_KEEP_0_1⟧',
+      },
+      {
+        stage: 'evaluate',
+        evidence: before,
+        response: assessment([78, 81, 82, 85, 85], 99, [
+          patch('Проверено: пять макетов.', 'Проверено: один макет.'),
+          patch('короткую заметку', 'заметку из трёх предложений'),
+        ]),
+      },
       { stage: 'evaluate', evidence: after, response: assessment([96, 94, 92, 88, 86], 12) },
     ])
     await prepare(page)
@@ -227,7 +314,9 @@ test.describe('Basic User professional quality review with an isolated synthetic
     fixture.assertComplete()
   })
 
-  test('honors an explicit three-evaluation budget and never applies an unscored final patch', async ({ page }) => {
+  test('honors an explicit three-evaluation budget and never applies an unscored final patch', async ({
+    page,
+  }) => {
     const original = 'Опиши учебную тренировку.'
     const before = 'Напиши текст.'
     const revised = 'Напиши текст из двух частей.'
@@ -237,56 +326,93 @@ test.describe('Basic User professional quality review with an isolated synthetic
       { stage: 'optimize', evidence: original, response: before },
       { stage: 'evaluate', evidence: before, response: assessment(scores, 99, [patch(before, revised)]) },
       { stage: 'evaluate', evidence: revised, response: assessment(scores, 99, [patch(revised, final)]) },
-      { stage: 'evaluate', evidence: final, response: assessment(scores, 99, [patch(final, 'Напиши текст с двумя примерами.')]) },
+      {
+        stage: 'evaluate',
+        evidence: final,
+        response: assessment(scores, 99, [patch(final, 'Напиши текст с двумя примерами.')]),
+      },
     ])
     await prepare(page)
     await selectTemplate(page, professional90)
     await chooseBudget(page, 8)
     await chooseBudget(page, 3)
     await optimize(page, original)
-    await expect(page.getByTestId('basic-user-quality-review')).toContainText('80/100 · лимит 3 оценок исчерпан', { timeout: 25000 })
+    await expect(page.getByTestId('basic-user-quality-review')).toContainText(
+      '80/100 · лимит 3 оценок исчерпан',
+      { timeout: 25000 },
+    )
     await expectOutput(page, final)
     await expect(page.getByTestId('basic-user-cancel-review')).toHaveCount(0)
     fixture.assertComplete()
   })
 
-  test('extended mode uses targeted diagnosis then a full rewrite, assessing each new exact snapshot', async ({ page }) => {
+  test('extended mode uses targeted diagnosis then a full rewrite, assessing each new exact snapshot', async ({
+    page,
+  }) => {
     const original = 'Prepare a study checklist.'
-    const texts = ['List the reading.', 'List the reading in order.', 'List the ordered reading with completion criteria.']
-    const first = { ...JSON.parse(assessment([71,71,71,71,71], 100)), improvements: ['Clarify order'] }
+    const texts = [
+      'List the reading.',
+      'List the reading in order.',
+      'List the ordered reading with completion criteria.',
+    ]
+    const first = { ...JSON.parse(assessment([71, 71, 71, 71, 71], 100)), improvements: ['Clarify order'] }
     const plan: Reply[] = [
       { stage: 'optimize', evidence: original, response: texts[0] },
       { stage: 'evaluate', evidence: texts[0], evaluationTarget: texts[0], response: JSON.stringify(first) },
       { stage: 'optimize', evidence: 'Clarify order', response: texts[1] },
-      { stage: 'evaluate', evidence: texts[1], evaluationTarget: texts[1], response: assessment([83,83,83,83,83], 100) },
+      {
+        stage: 'evaluate',
+        evidence: texts[1],
+        evaluationTarget: texts[1],
+        response: assessment([83, 83, 83, 83, 83], 100),
+      },
       { stage: 'optimize', evidence: texts[1], response: texts[2] },
-      { stage: 'evaluate', evidence: texts[2], evaluationTarget: texts[2], response: assessment([93,93,93,93,93], 1) },
+      {
+        stage: 'evaluate',
+        evidence: texts[2],
+        evaluationTarget: texts[2],
+        response: assessment([93, 93, 93, 93, 93], 1),
+      },
     ]
     const fixture = await installFixture(page, plan)
     await prepare(page)
     await selectTemplate(page, professional90)
     await page.getByTestId('basic-user-extended-review').check()
     await optimize(page, original)
-    await expect(page.getByTestId('basic-user-quality-review')).toContainText('Цель достигнута: 93/100', { timeout: 25000 })
+    await expect(page.getByTestId('basic-user-quality-review')).toContainText('Цель достигнута: 93/100', {
+      timeout: 25000,
+    })
     await expectOutput(page, texts[2])
     await expect(page.getByTestId('quality-score-timeline')).toContainText('Целевая доработка')
     await expect(page.getByTestId('quality-score-timeline')).toContainText('Переработка по диагностике')
     fixture.assertComplete()
   })
 
-  test('restores the measured best after a regression through History → Use and reload without another call', async ({ page }) => {
+  test('restores the measured best after a regression through History → Use and reload without another call', async ({
+    page,
+  }) => {
     const versions = ['First note.', 'Second note.', 'Third note.']
     const original = 'Prepare a short field note.'
     const plan: Reply[] = [{ stage: 'optimize', evidence: original, response: versions[0] }]
     for (const [i, score] of [85, 88, 82].entries()) {
-      plan.push({ stage: 'evaluate', evidence: versions[i], evaluationTarget: versions[i],
-        response: assessment([score,score,score,score,score], 100, i < 2 ? [patch(versions[i], versions[i + 1])] : []) })
+      plan.push({
+        stage: 'evaluate',
+        evidence: versions[i],
+        evaluationTarget: versions[i],
+        response: assessment(
+          [score, score, score, score, score],
+          100,
+          i < 2 ? [patch(versions[i], versions[i + 1])] : [],
+        ),
+      })
     }
     const fixture = await installFixture(page, plan)
     await prepare(page)
     await selectTemplate(page, professional90)
     await optimize(page, original)
-    await expect(page.getByTestId('basic-user-quality-review')).toContainText('88/100 · цель 90 не достигнута')
+    await expect(page.getByTestId('basic-user-quality-review')).toContainText(
+      '88/100 · цель 90 не достигнута',
+    )
     await expectOutput(page, versions[1])
     const timeline = page.getByTestId('quality-score-timeline')
     await expect(timeline.locator('li')).toHaveCount(3)
@@ -296,7 +422,10 @@ test.describe('Basic User professional quality review with an isolated synthetic
     await expect(badge).toHaveText('88')
     await page.getByTestId('prompt-panel-version-tag-v3').click()
     await expect(badge).toHaveText('82')
-    await page.getByTestId('header-modal-actions').getByRole('button', { name: /История/ }).click()
+    await page
+      .getByTestId('header-modal-actions')
+      .getByRole('button', { name: /История/ })
+      .click()
     const card = page.locator('.history-record').filter({ hasText: versions[1] })
     await expect(card.getByTestId('history-version-rating')).toContainText('Overall: 88/100')
     await expect(card.getByTestId('history-version-rating')).toContainText('Лучшая')
@@ -312,16 +441,31 @@ test.describe('Basic User professional quality review with an isolated synthetic
     fixture.assertComplete()
   })
 
-  test('reload during an unscored candidate restores the exact best version without restarting the provider', async ({ page }) => {
-    const original = 'Prepare a workshop description.', first = 'List activities.', next = 'List activities and deliverables.'
+  test('reload during an unscored candidate restores the exact best version without restarting the provider', async ({
+    page,
+  }) => {
+    const original = 'Prepare a workshop description.',
+      first = 'List activities.',
+      next = 'List activities and deliverables.'
     const delayed = deferred()
     const fixture = await installFixture(page, [
       { stage: 'optimize', evidence: original, response: first },
-      { stage: 'evaluate', evidence: first, response: assessment([87,87,87,87,87], 99, [patch(first,next)]) },
-      { stage: 'evaluate', evidence: next, response: assessment([99,99,99,99,99], 1), gate: delayed.promise },
+      {
+        stage: 'evaluate',
+        evidence: first,
+        response: assessment([87, 87, 87, 87, 87], 99, [patch(first, next)]),
+      },
+      {
+        stage: 'evaluate',
+        evidence: next,
+        response: assessment([99, 99, 99, 99, 99], 1),
+        gate: delayed.promise,
+      },
     ])
     try {
-      await prepare(page); await selectTemplate(page, professional90); await optimize(page, original)
+      await prepare(page)
+      await selectTemplate(page, professional90)
+      await optimize(page, original)
       await expect.poll(() => fixture.requests.length).toBe(3)
       await expect(page.getByTestId('quality-score-timeline').locator('li')).toHaveCount(2)
       await page.reload()
@@ -332,30 +476,46 @@ test.describe('Basic User professional quality review with an isolated synthetic
       await expect(page.getByTestId('basic-user-cancel-review')).toHaveCount(0)
       delayed.release()
       fixture.assertComplete()
-    } finally { delayed.release() }
+    } finally {
+      delayed.release()
+    }
   })
 
-  test('workspace copy passes the exact raw current Markdown to the browser in render, source and diff', async ({ page, context }) => {
-    const source = '\r\n# Selected version\r\n\r\n| key | value |\r\n| --- | --- |\r\n| A | B |\r\n\r\n~~~js\r\nx()\r\n~~~\r\n  '
+  test('workspace copy passes the exact raw current Markdown to the browser in render, source and diff', async ({
+    page,
+    context,
+  }) => {
+    const source =
+      '\r\n# Selected version\r\n\r\n| key | value |\r\n| --- | --- |\r\n| A | B |\r\n\r\n~~~js\r\nx()\r\n~~~\r\n  '
     await installFixture(page, [])
     await prepare(page)
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-    await page.evaluate(raw => {
-      const session = (document.querySelector('#app') as any).__vue_app__.config.globalProperties.$pinia._s.get('basicUserSession')
+    await page.evaluate((raw) => {
+      const session = (
+        document.querySelector('#app') as any
+      ).__vue_app__.config.globalProperties.$pinia._s.get('basicUserSession')
       session.updatePrompt('Different original text')
       session.updateOptimizedResult({ optimizedPrompt: raw, reasoning: '', chainId: '', versionId: '' })
       const write = navigator.clipboard.writeText.bind(navigator.clipboard)
-      Object.defineProperty(navigator.clipboard, 'writeText', { value: (text: string) => {
-        (window as any).__rawClipboard = text
-        return write(text)
-      } })
+      Object.defineProperty(navigator.clipboard, 'writeText', {
+        value: (text: string) => {
+          ;(window as any).__rawClipboard = text
+          return write(text)
+        },
+      })
     }, source)
     const out = page.getByTestId('basic-user-output')
     for (const label of ['Предпросмотр', 'Исходный текст', 'Сравнить']) {
-      const view = label === 'Предпросмотр' ? out.getByTestId('output-view-preview') : label === 'Исходный текст'
-        ? out.getByTestId('basic-user-output-view-source') : out.getByRole('button', { name: 'Сравнить', exact: true })
+      const view =
+        label === 'Предпросмотр'
+          ? out.getByTestId('output-view-preview')
+          : label === 'Исходный текст'
+            ? out.getByTestId('basic-user-output-view-source')
+            : out.getByRole('button', { name: 'Сравнить', exact: true })
       await view.click()
-      await page.evaluate(() => { (window as any).__rawClipboard = '' })
+      await page.evaluate(() => {
+        ;(window as any).__rawClipboard = ''
+      })
       const copy = out.getByTestId('basic-user-output-copy-action')
       await copy.focus()
       await copy.press('Enter')
@@ -364,17 +524,34 @@ test.describe('Basic User professional quality review with an isolated synthetic
     }
   })
 
-  test('deduplicates five identical diagnostics before counting distinct choices and preserves exact occurrences after sequential fixes', async ({ page }) => {
-    const original = 'Prepare a study checklist.', optimized = 'Red. Red. Notes.'
+  test('deduplicates five identical diagnostics before counting distinct choices and preserves exact occurrences after sequential fixes', async ({
+    page,
+  }) => {
+    const original = 'Prepare a study checklist.',
+      optimized = 'Red. Red. Notes.'
     const first = { ...patch('Red.', 'Blue.'), occurrence: 1, instruction: 'Первое совпадение' }
     const repeated = { ...patch('Red.', 'Green.'), occurrence: 2, instruction: 'Второе совпадение' }
     const final = { ...patch('Notes.', 'Examples.'), instruction: 'Пример' }
     const fixture = await installFixture(page, [
       { stage: 'optimize', evidence: original, response: optimized },
-      { stage: 'evaluate', evidence: optimized, evaluationTarget: optimized,
-        response: assessment([82,82,82,82,82], 99, [first, repeated, {...repeated}, {...repeated}, {...repeated}, {...repeated}, final]) },
+      {
+        stage: 'evaluate',
+        evidence: optimized,
+        evaluationTarget: optimized,
+        response: assessment([82, 82, 82, 82, 82], 99, [
+          first,
+          repeated,
+          { ...repeated },
+          { ...repeated },
+          { ...repeated },
+          { ...repeated },
+          final,
+        ]),
+      },
     ])
-    await prepare(page); await selectTemplate(page, professional); await optimize(page, original)
+    await prepare(page)
+    await selectTemplate(page, professional)
+    await optimize(page, original)
     const badge = getWorkspace(page, mode).getByTestId('score-badge-prompt-only')
     await expect(badge.getByTestId('score-value')).toHaveText('82')
     await expect(page.getByTestId('basic-user-cancel-review')).toHaveCount(0)
@@ -403,25 +580,50 @@ test.describe('Basic User professional quality review with an isolated synthetic
     fixture.assertComplete()
   })
 
-  test('legacy diagnostic data with five duplicate rows does not multiply the sidebar after a local patch', async ({ page }) => {
+  test('legacy diagnostic data with five duplicate rows does not multiply the sidebar after a local patch', async ({
+    page,
+  }) => {
     const fixture = await installFixture(page, [])
     await prepare(page)
     await page.evaluate(() => {
       const app = (document.querySelector('#app') as any).__vue_app__
       const session = app.config.globalProperties.$pinia._s.get('basicUserSession')
       session.updatePrompt('Synthetic origin')
-      session.updateOptimizedResult({ optimizedPrompt: 'Begin. Red. Notes.', reasoning: '', chainId: '', versionId: '' })
+      session.updateOptimizedResult({
+        optimizedPrompt: 'Begin. Red. Notes.',
+        reasoning: '',
+        chainId: '',
+        versionId: '',
+      })
       const root = document.querySelector('[data-testid="workspace"]') as any
-      let provides = root.__vueParentComponent.provides, evaluation: any
+      let provides = root.__vueParentComponent.provides,
+        evaluation: any
       while (provides && !evaluation) {
-        evaluation = Object.getOwnPropertySymbols(provides).map(key => provides[key]).find(value => value?.state?.['prompt-only'] && value.showDetail)
+        evaluation = Object.getOwnPropertySymbols(provides)
+          .map((key) => provides[key])
+          .find((value) => value?.state?.['prompt-only'] && value.showDetail)
         provides = Object.getPrototypeOf(provides)
       }
-      const repeat = { op:'replace', oldText:'Red.', newText:'Green.', instruction:'Одинаковая диагностика' }
+      const repeat = {
+        op: 'replace',
+        oldText: 'Red.',
+        newText: 'Green.',
+        instruction: 'Одинаковая диагностика',
+      }
       evaluation.state['prompt-only'].result = {
-        type:'prompt-only', score:{ overall:80, dimensions:[] }, summary:'Synthetic legacy record', improvements:[],
-        patchPlan:[{ op:'replace', oldText:'Begin.', newText:'Start.', instruction:'Первая правка' },
-          repeat, {...repeat}, {...repeat}, {...repeat}, {...repeat}, { op:'replace', oldText:'Notes.', newText:'Examples.', instruction:'Последняя правка' }],
+        type: 'prompt-only',
+        score: { overall: 80, dimensions: [] },
+        summary: 'Synthetic legacy record',
+        improvements: [],
+        patchPlan: [
+          { op: 'replace', oldText: 'Begin.', newText: 'Start.', instruction: 'Первая правка' },
+          repeat,
+          { ...repeat },
+          { ...repeat },
+          { ...repeat },
+          { ...repeat },
+          { op: 'replace', oldText: 'Notes.', newText: 'Examples.', instruction: 'Последняя правка' },
+        ],
       }
       evaluation.showDetail('prompt-only')
     })
@@ -430,10 +632,10 @@ test.describe('Basic User professional quality review with an isolated synthetic
     await rows.filter({ hasText: 'Первая правка' }).locator('.patch-apply-btn').click()
     await expect(drawer.getByTestId('previous-diagnosis-notice')).toBeVisible()
     await expect(rows).toHaveCount(2)
-    await expect(rows.filter({ hasText:'Одинаковая диагностика' })).toHaveCount(1)
-    await rows.filter({ hasText:'Одинаковая диагностика' }).locator('.patch-apply-btn').click()
+    await expect(rows.filter({ hasText: 'Одинаковая диагностика' })).toHaveCount(1)
+    await rows.filter({ hasText: 'Одинаковая диагностика' }).locator('.patch-apply-btn').click()
     await expect(rows).toHaveCount(1)
-    await rows.filter({ hasText:'Последняя правка' }).locator('.patch-apply-btn').click()
+    await rows.filter({ hasText: 'Последняя правка' }).locator('.patch-apply-btn').click()
     await expect(rows).toHaveCount(0)
     await expect(drawer.locator('.score-value')).toHaveCount(0)
     await page.keyboard.press('Escape')
@@ -441,22 +643,43 @@ test.describe('Basic User professional quality review with an isolated synthetic
     fixture.assertComplete()
   })
 
-  test('ordinary Basic User exposes a clickable loading indicator and keeps the remaining diagnosis open after sequential replacements', async ({ page }) => {
-    const original = 'Prepare a study checklist.', optimized = 'List reading. Include notes.', patched = 'List ordered reading. Include notes.', final = 'List ordered reading. Include examples.'
+  test('ordinary Basic User exposes a clickable loading indicator and keeps the remaining diagnosis open after sequential replacements', async ({
+    page,
+  }) => {
+    const original = 'Prepare a study checklist.',
+      optimized = 'List reading. Include notes.',
+      patched = 'List ordered reading. Include notes.',
+      final = 'List ordered reading. Include examples.'
     const delayed = deferred()
     const fixture = await installFixture(page, [
       { stage: 'optimize', evidence: original, response: optimized },
-      { stage: 'evaluate', evidence: optimized, evaluationTarget: optimized, gate: delayed.promise,
-        response: assessment([82,82,82,82,82], 99, [patch('List reading.', 'List ordered reading.'), patch('Include notes.', 'Include examples.')]) },
-      { stage: 'evaluate', evidence: final, evaluationTarget: final, response: assessment([93,93,93,93,93], 1) },
+      {
+        stage: 'evaluate',
+        evidence: optimized,
+        evaluationTarget: optimized,
+        gate: delayed.promise,
+        response: assessment([82, 82, 82, 82, 82], 99, [
+          patch('List reading.', 'List ordered reading.'),
+          patch('Include notes.', 'Include examples.'),
+        ]),
+      },
+      {
+        stage: 'evaluate',
+        evidence: final,
+        evaluationTarget: final,
+        response: assessment([93, 93, 93, 93, 93], 1),
+      },
     ])
     try {
-      await prepare(page); await selectTemplate(page, professional); await optimize(page, original)
+      await prepare(page)
+      await selectTemplate(page, professional)
+      await optimize(page, original)
       await expect.poll(() => fixture.requests).toEqual(['optimize', 'evaluate'])
       const badge = getWorkspace(page, mode).getByTestId('score-badge-prompt-only')
       const drawer = page.getByTestId('evaluation-panel-drawer')
       await expect(badge.getByTestId('score-loading')).toBeVisible()
-      await expect(badge).toBeEnabled(); await expect(badge).toHaveAttribute('aria-busy', 'true')
+      await expect(badge).toBeEnabled()
+      await expect(badge).toHaveAttribute('aria-busy', 'true')
       await badge.click()
       await expect(drawer.locator('.evaluation-loading')).toBeVisible()
       await expect(drawer.locator('.score-value')).toHaveCount(0)
@@ -478,20 +701,29 @@ test.describe('Basic User professional quality review with an isolated synthetic
       await expect(drawer).toBeVisible()
       await expect(drawer.getByTestId('diagnostic-patch-item')).toHaveCount(0)
       await expect(drawer.locator('.score-value')).toHaveCount(0)
-      expect(fixture.requests).toEqual(['optimize','evaluate'])
+      expect(fixture.requests).toEqual(['optimize', 'evaluate'])
       await drawer.getByTestId('evaluation-panel-re-evaluate').click()
       await expect(drawer.locator('.score-value')).toHaveText('93')
       await page.keyboard.press('Escape')
       await expectOutput(page, final)
       fixture.assertComplete()
-    } finally { delayed.release() }
+    } finally {
+      delayed.release()
+    }
   })
 
-  test('cancelled ordinary optimization does not start an evaluation even if its delayed response arrives', async ({ page }) => {
-    const original = 'Prepare another workshop.', delayed = deferred()
-    const fixture = await installFixture(page, [{ stage: 'optimize', evidence: original, response: 'Never use this result.', gate: delayed.promise }])
+  test('cancelled ordinary optimization does not start an evaluation even if its delayed response arrives', async ({
+    page,
+  }) => {
+    const original = 'Prepare another workshop.',
+      delayed = deferred()
+    const fixture = await installFixture(page, [
+      { stage: 'optimize', evidence: original, response: 'Never use this result.', gate: delayed.promise },
+    ])
     try {
-      await prepare(page); await selectTemplate(page, professional); await optimize(page, original)
+      await prepare(page)
+      await selectTemplate(page, professional)
+      await optimize(page, original)
       await expect.poll(() => fixture.requests).toEqual(['optimize'])
       await page.getByTestId('basic-user-cancel-review').click()
       await expect.poll(() => fixture.aborted).toContain(0)
@@ -499,14 +731,20 @@ test.describe('Basic User professional quality review with an isolated synthetic
       await expect(page.getByTestId('basic-user-cancel-review')).toHaveCount(0)
       await expect(page.getByTestId('score-badge-prompt-only')).toHaveCount(0)
       fixture.assertComplete()
-    } finally { delayed.release() }
+    } finally {
+      delayed.release()
+    }
   })
 
   test('an ordinary optimization error does not start an evaluation', async ({ page }, testInfo) => {
     testInfo.annotations.push({ type: 'expected-synthetic-optimizer-error' })
     const original = 'Prepare a short reading plan.'
-    const fixture = await installFixture(page, [{ stage: 'optimize', evidence: original, response: '', fail: true }])
-    await prepare(page); await selectTemplate(page, professional); await optimize(page, original)
+    const fixture = await installFixture(page, [
+      { stage: 'optimize', evidence: original, response: '', fail: true },
+    ])
+    await prepare(page)
+    await selectTemplate(page, professional)
+    await optimize(page, original)
     await expect.poll(() => fixture.requests).toEqual(['optimize'])
     await expect(page.getByText(/PO_SYNTHETIC_OPTIMIZE_FAILURE/).last()).toBeVisible()
     await expect(page.getByTestId('basic-user-optimize-button')).toBeEnabled()
@@ -515,14 +753,22 @@ test.describe('Basic User professional quality review with an isolated synthetic
   })
 
   test('ordinary Basic System also opens the exact automatic analysis during loading', async ({ page }) => {
-    const original = 'You are a reading tutor.', result = 'Guide the reader through two examples.'
+    const original = 'You are a reading tutor.',
+      result = 'Guide the reader through two examples.'
     const delayed = deferred()
     const fixture = await installFixture(page, [
       { stage: 'optimize', evidence: original, response: result },
-      { stage: 'evaluate', evidence: result, evaluationTarget: result, gate: delayed.promise, response: assessment([91,91,91,91,91], 1) },
+      {
+        stage: 'evaluate',
+        evidence: result,
+        evaluationTarget: result,
+        gate: delayed.promise,
+        response: assessment([91, 91, 91, 91, 91], 1),
+      },
     ])
     try {
-      await page.setViewportSize({ width: 1440, height: 1000 }); await page.goto('/#/basic/system')
+      await page.setViewportSize({ width: 1440, height: 1000 })
+      await page.goto('/#/basic/system')
       const system = getWorkspace(page, 'basic-system')
       await expect(system).toBeVisible()
       await addTextConnectionFixture(page)
@@ -538,15 +784,24 @@ test.describe('Basic User professional quality review with an isolated synthetic
       delayed.release()
       await expect(drawer.locator('.score-value')).toHaveText('91')
       fixture.assertComplete()
-    } finally { delayed.release() }
+    } finally {
+      delayed.release()
+    }
   })
 
-  test('ordinary Professional with fresh default auto-analysis evaluates the exact new output only once', async ({ page }) => {
+  test('ordinary Professional with fresh default auto-analysis evaluates the exact new output only once', async ({
+    page,
+  }) => {
     const original = 'Опиши новый школьный плакат.'
     const output = 'Составь краткое описание школьного плаката.\n- Укажи тему и две детали.'
     const fixture = await installFixture(page, [
       { stage: 'optimize', evidence: original, response: output },
-      { stage: 'evaluate', evidence: output, evaluationTarget: output, response: assessment([90, 88, 84, 80, 82], 5) },
+      {
+        stage: 'evaluate',
+        evidence: output,
+        evaluationTarget: output,
+        response: assessment([90, 88, 84, 80, 82], 5),
+      },
     ])
     await prepare(page)
     await page.getByTestId('header-tools-menu-trigger').click()
@@ -557,9 +812,16 @@ test.describe('Basic User professional quality review with an isolated synthetic
     // Seed a prior result, so evaluating either the original or stale optimized
     // version instead of the completed rewrite would fail the wire assertion.
     await page.evaluate(() => {
-      const session = (document.querySelector('#app') as any).__vue_app__.config.globalProperties.$pinia._s.get('basicUserSession')
+      const session = (
+        document.querySelector('#app') as any
+      ).__vue_app__.config.globalProperties.$pinia._s.get('basicUserSession')
       session.updatePrompt('Опиши старый учебный макет.')
-      session.updateOptimizedResult({ optimizedPrompt: 'Предыдущий результат обработки.', reasoning: '', chainId: '', versionId: '' })
+      session.updateOptimizedResult({
+        optimizedPrompt: 'Предыдущий результат обработки.',
+        reasoning: '',
+        chainId: '',
+        versionId: '',
+      })
     })
     await optimize(page, original)
     const badge = getWorkspace(page, mode).getByTestId('score-badge-prompt-only')
@@ -570,7 +832,9 @@ test.describe('Basic User professional quality review with an isolated synthetic
     fixture.assertComplete()
   })
 
-  test('persists opt-out through the real settings control and reload; ordinary optimization sends no evaluation', async ({ page }) => {
+  test('persists opt-out through the real settings control and reload; ordinary optimization sends no evaluation', async ({
+    page,
+  }) => {
     const original = 'Опиши выставочный стенд.'
     const output = 'Составь короткое описание выставочного стенда.'
     const fixture = await installFixture(page, [{ stage: 'optimize', evidence: original, response: output }])
@@ -581,10 +845,14 @@ test.describe('Basic User professional quality review with an isolated synthetic
     await expect(setting).toHaveAttribute('aria-checked', 'true')
     await setting.click()
     await expect(setting).toHaveAttribute('aria-checked', 'false')
-    await expect.poll(() => page.evaluate(async key => {
-      const root = document.querySelector('[data-testid="workspace"]') as any
-      return root.__vueParentComponent.provides.services.value.preferenceService.get(key, null)
-    }, autoPreference)).toBe('false')
+    await expect
+      .poll(() =>
+        page.evaluate(async (key) => {
+          const root = document.querySelector('[data-testid="workspace"]') as any
+          return root.__vueParentComponent.provides.services.value.preferenceService.get(key, null)
+        }, autoPreference),
+      )
+      .toBe('false')
     await page.reload()
     await expect(getWorkspace(page, mode)).toBeVisible({ timeout: 30000 })
     await page.getByTestId('header-tools-menu-trigger').click()
@@ -600,7 +868,9 @@ test.describe('Basic User professional quality review with an isolated synthetic
   })
 
   for (const trigger of ['cancel-button', 'changed-input'] as const) {
-    test(`stops a delayed review after ${trigger}; a new request cannot inherit the stale patch`, async ({ page }) => {
+    test(`stops a delayed review after ${trigger}; a new request cannot inherit the stale patch`, async ({
+      page,
+    }) => {
       const original = 'Опиши старый учебный макет.'
       const before = 'Составь описание старого макета.'
       const newInput = 'Опиши новый учебный постер.'
@@ -608,7 +878,12 @@ test.describe('Basic User professional quality review with an isolated synthetic
       const delayed = deferred()
       const fixture = await installFixture(page, [
         { stage: 'optimize', evidence: original, response: before },
-        { stage: 'evaluate', evidence: before, response: assessment([80, 80, 80, 80, 80], 99, [patch(before, 'Не применять устаревшую правку.')]), gate: delayed.promise },
+        {
+          stage: 'evaluate',
+          evidence: before,
+          response: assessment([80, 80, 80, 80, 80], 99, [patch(before, 'Не применять устаревшую правку.')]),
+          gate: delayed.promise,
+        },
         { stage: 'optimize', evidence: newInput, response: newOutput },
         { stage: 'evaluate', evidence: newOutput, response: assessment([95, 95, 95, 95, 95], 1) },
       ])
@@ -622,7 +897,7 @@ test.describe('Basic User professional quality review with an isolated synthetic
         } else {
           // The source is intentionally disabled during a review, but other
           // workspace actions may restore/update the same real session.
-          await page.evaluate(input => {
+          await page.evaluate((input) => {
             const app = (document.querySelector('#app') as any).__vue_app__
             app.config.globalProperties.$pinia._s.get('basicUserSession').updatePrompt(input)
           }, newInput)
@@ -631,7 +906,9 @@ test.describe('Basic User professional quality review with an isolated synthetic
         await expect.poll(() => fixture.aborted).toContain(1)
         await expectOutput(page, before)
         await optimize(page, newInput)
-        await expect(page.getByTestId('basic-user-quality-review')).toContainText('Цель достигнута: 95/100', { timeout: 25000 })
+        await expect(page.getByTestId('basic-user-quality-review')).toContainText('Цель достигнута: 95/100', {
+          timeout: 25000,
+        })
         delayed.release()
         await expectOutput(page, newOutput)
         await expect(page.getByTestId('basic-user-quality-review')).toContainText('оценок 1/5, исправлений 0')

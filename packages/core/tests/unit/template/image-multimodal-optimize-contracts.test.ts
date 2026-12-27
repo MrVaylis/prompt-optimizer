@@ -11,7 +11,8 @@ describe('image multimodal optimize template contracts', () => {
     originalPrompt: '保留图1中的人物，把他融合到图2的海边场景中',
     hasInputImages: true,
     inputImageCount: 2,
-    inputImagesJson: '[{"index":1,"label":"图1","mimeType":"image/png"},{"index":2,"label":"图2","mimeType":"image/jpeg"}]',
+    inputImagesJson:
+      '[{"index":1,"label":"图1","mimeType":"image/png"},{"index":2,"label":"图2","mimeType":"image/jpeg"}]',
   }
 
   it.each([

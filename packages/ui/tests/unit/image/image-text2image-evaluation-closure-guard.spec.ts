@@ -3,10 +3,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const readWorkspaceSource = () =>
-  readFileSync(
-    resolve(process.cwd(), 'src/components/image-mode/ImageText2ImageWorkspace.vue'),
-    'utf8',
-  )
+  readFileSync(resolve(process.cwd(), 'src/components/image-mode/ImageText2ImageWorkspace.vue'), 'utf8')
 
 describe('image text2image evaluation closure guard', () => {
   it('keeps prompt evaluation scoped to prompt-only and disables panel-side rewrite actions', () => {
@@ -21,7 +18,7 @@ describe('image text2image evaluation closure guard', () => {
 
     expect(source).toContain('@evaluate="handleEvaluateCompare"')
     expect(source).toContain('@evaluate-with-feedback="handleCompareEvaluateWithFeedback"')
-    expect(source).toContain("@evaluate=\"() => handleEvaluateResult(id)\"")
+    expect(source).toContain('@evaluate="() => handleEvaluateResult(id)"')
     expect(source).toContain('@evaluate-with-feedback="handleResultEvaluateWithFeedbackEvent(id, $event)"')
   })
 

@@ -1,6 +1,11 @@
 import type { BrowserAccess } from '@prompt-optimizer/core/bridge-protocol'
 
-export interface PageAuthorization { port: number; ticket: string; access: BrowserAccess; registeredLabel?: string }
+export interface PageAuthorization {
+  port: number
+  ticket: string
+  access: BrowserAccess
+  registeredLabel?: string
+}
 
 function captureAuthorization(): PageAuthorization | undefined {
   if (typeof window === 'undefined') return
@@ -12,11 +17,19 @@ function captureAuthorization(): PageAuthorization | undefined {
   params.delete('poBridge')
   params.delete('poBridgeLabel')
   const rest = params.toString()
-  window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}#${path}${rest ? '?' + rest : ''}`)
+  window.history.replaceState(
+    window.history.state,
+    '',
+    `${window.location.pathname}${window.location.search}#${path}${rest ? '?' + rest : ''}`,
+  )
   const match = /^(\d{1,5})\.([A-Za-z0-9_-]{43})\.(read|compare|business)$/.exec(value)
   if (!match || Number(match[1]) < 1 || Number(match[1]) > 65535) return
-  return { port: Number(match[1]), ticket: match[2], access: match[3] as BrowserAccess,
-    ...(registeredLabel && registeredLabel.length <= 100 ? { registeredLabel } : {}) }
+  return {
+    port: Number(match[1]),
+    ticket: match[2],
+    access: match[3] as BrowserAccess,
+    ...(registeredLabel && registeredLabel.length <= 100 ? { registeredLabel } : {}),
+  }
 }
 
 let initialBrowserAuthorization = captureAuthorization()

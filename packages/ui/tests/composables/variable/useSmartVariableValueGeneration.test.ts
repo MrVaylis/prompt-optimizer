@@ -14,7 +14,7 @@ describe('buildVariableValueGenerationPlan', () => {
     const plan = buildVariableValueGenerationPlan(
       ['topic', 'style', 'length', 'audience'],
       (name) => values[name] ?? '',
-      () => 'test'
+      () => 'test',
     )
 
     expect(plan.variablesToGenerate).toEqual([
@@ -37,12 +37,10 @@ describe('buildVariableValueGenerationPlan', () => {
       ['topic', 'style'],
       (name) => values[name] ?? '',
       () => 'test',
-      'style'
+      'style',
     )
 
-    expect(plan.variablesToGenerate).toEqual([
-      { name: 'style', source: 'test', currentValue: 'explainer' },
-    ])
+    expect(plan.variablesToGenerate).toEqual([{ name: 'style', source: 'test', currentValue: 'explainer' }])
     expect(plan.contextVariables).toEqual([])
   })
 
@@ -57,12 +55,13 @@ describe('buildVariableValueGenerationPlan', () => {
       (name) => values[name] ?? '',
       () => 'test',
       '',
-      (name) => name === 'tone'
-        ? {
-            description: 'Writing tone',
-            defaultValue: 'friendly',
-          }
-        : undefined
+      (name) =>
+        name === 'tone'
+          ? {
+              description: 'Writing tone',
+              defaultValue: 'friendly',
+            }
+          : undefined,
     )
 
     expect(plan.variablesToGenerate).toEqual([

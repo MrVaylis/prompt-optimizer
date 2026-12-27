@@ -1,4 +1,4 @@
-import type { Template } from '../../types';
+import type { Template } from '../../types'
 
 export const template: Template = {
   id: 'soul-hermes-compose',
@@ -43,9 +43,10 @@ export const template: Template = {
     version: '1.1.0',
     lastModified: 1704067200000,
     author: 'System',
-    description: "Готовит долговечный SOUL.md для Hermes с устойчивым тоном и принципами суждения. При необходимости отделяет USER.md.",
+    description:
+      'Готовит долговечный SOUL.md для Hermes с устойчивым тоном и принципами суждения. При необходимости отделяет USER.md.',
     templateType: 'optimize',
-    language: 'en'
+    language: 'en',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

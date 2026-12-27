@@ -2,14 +2,24 @@
   <div class="markdown-renderer">
     <template v-if="suspended" />
     <template v-else-if="sourceMode || streaming">
-      <NText v-if="!streaming" depth="3" class="output-source-notice">{{ t('common.outputSourceFallback') }}</NText>
+      <NText
+        v-if="!streaming"
+        depth="3"
+        class="output-source-notice"
+        >{{ t('common.outputSourceFallback') }}</NText
+      >
       <OutputSourceView :content="content" :fit-content="disableInternalScroll" :wrap-lines="wrapLines" />
     </template>
     <HtmlPreview v-else-if="expandedPreview" :html="expandedPreview" />
     <NScrollbar v-else-if="!disableInternalScroll" class="markdown-scrollbar" :bordered="false">
       <div ref="markdownContainer" @click="copyCode" class="markdown-content markdown-content--scrollable" />
     </NScrollbar>
-    <div v-else ref="markdownContainer" @click="copyCode" class="markdown-content markdown-content--standalone" />
+    <div
+      v-else
+      ref="markdownContainer"
+      @click="copyCode"
+      class="markdown-content markdown-content--standalone"
+    />
     <Teleport v-for="preview in previewTargets" :key="preview.id" :to="preview.target">
       <HtmlPreview :html="preview.html" />
     </Teleport>
@@ -18,13 +28,13 @@
 </template>
 
 <script setup>
-import { ref, shallowRef, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
-import { NScrollbar, NText } from 'naive-ui';
-import { useI18n } from 'vue-i18n';
-import DOMPurify from 'dompurify';
-import OutputSourceView from './OutputSourceView.vue';
-import HtmlPreview from './HtmlPreview.vue';
-import { createMarkdownOutputClient } from '../utils/markdown-output-client';
+import { ref, shallowRef, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { NScrollbar, NText } from 'naive-ui'
+import { useI18n } from 'vue-i18n'
+import DOMPurify from 'dompurify'
+import OutputSourceView from './OutputSourceView.vue'
+import HtmlPreview from './HtmlPreview.vue'
+import { createMarkdownOutputClient } from '../utils/markdown-output-client'
 
 const props = defineProps({
   content: { type: String, default: '' },
@@ -34,172 +44,244 @@ const props = defineProps({
   suspended: { type: Boolean, default: false },
   expandPreview: { type: Boolean, default: false },
   wrapLines: { type: Boolean, default: false },
-});
-const { t, locale } = useI18n();
-const markdownContainer = ref(null);
-const sourceMode = ref(false);
-const previewTargets = shallowRef([]);
-const expandedPreview = ref('');
-const copyStatusMessage = ref('');
-let copyStatusTimer = null;
-let copyStatusSeq = 0;
-let previews = [];
-let client;
-let generation = 0;
-let html = '';
-let cachedContent;
-let cachedHtmlPreviews;
-let cachedExpandPreview;
-let renderedContainer;
-let renderedHtml;
-let renderedPreviews;
-let disposed = false;
+})
+const { t, locale } = useI18n()
+const markdownContainer = ref(null)
+const sourceMode = ref(false)
+const previewTargets = shallowRef([])
+const expandedPreview = ref('')
+const copyStatusMessage = ref('')
+let copyStatusTimer = null
+let copyStatusSeq = 0
+let previews = []
+let client
+let generation = 0
+let html = ''
+let cachedContent
+let cachedHtmlPreviews
+let cachedExpandPreview
+let renderedContainer
+let renderedHtml
+let renderedPreviews
+let disposed = false
 
 // Only buttons created after sanitization can trigger clipboard writes.
-const codeBlocks = new Map();
-const feedbackTimers = new Map();
+const codeBlocks = new Map()
+const feedbackTimers = new Map()
 
 const resetCodeButtons = () => {
-  for (const timer of feedbackTimers.values()) clearTimeout(timer);
-  feedbackTimers.clear();
-  codeBlocks.clear();
-  copyStatusSeq += 1;
+  for (const timer of feedbackTimers.values()) clearTimeout(timer)
+  feedbackTimers.clear()
+  codeBlocks.clear()
+  copyStatusSeq += 1
   if (copyStatusTimer) {
-    clearTimeout(copyStatusTimer);
-    copyStatusTimer = null;
+    clearTimeout(copyStatusTimer)
+    copyStatusTimer = null
   }
-  copyStatusMessage.value = '';
-};
+  copyStatusMessage.value = ''
+}
 
 const labelCopyButton = (button) => {
-  button.setAttribute('aria-label', t('common.copy'));
-  button.textContent = t(button.dataset.copied === 'true' ? 'common.copied'
-    : button.dataset.copied === 'false' ? 'common.copyFailed' : 'common.copy');
-};
+  button.setAttribute('aria-label', t('common.copy'))
+  button.textContent = t(
+    button.dataset.copied === 'true'
+      ? 'common.copied'
+      : button.dataset.copied === 'false'
+        ? 'common.copyFailed'
+        : 'common.copy',
+  )
+}
 
-watch(() => locale?.value, () => {
-  for (const button of codeBlocks.keys()) {
-    labelCopyButton(button);
-    const defaultLabel = button.parentElement?.querySelector('[data-default-code-label]');
-    if (defaultLabel) defaultLabel.textContent = t('common.code');
-  }
-});
+watch(
+  () => locale?.value,
+  () => {
+    for (const button of codeBlocks.keys()) {
+      labelCopyButton(button)
+      const defaultLabel = button.parentElement?.querySelector('[data-default-code-label]')
+      if (defaultLabel) defaultLabel.textContent = t('common.code')
+    }
+  },
+)
 
 const copyCode = async (event) => {
-  const button = event.target.closest?.('.code-copy-button');
-  const pre = codeBlocks.get(button);
-  if (!pre) return;
-  let copied = false;
+  const button = event.target.closest?.('.code-copy-button')
+  const pre = codeBlocks.get(button)
+  if (!pre) return
+  let copied = false
   try {
-    await navigator.clipboard.writeText(pre.textContent);
-    copied = true;
+    await navigator.clipboard.writeText(pre.textContent)
+    copied = true
   } catch {
     // Show the clipboard failure on the control that was activated.
   }
-  if (!codeBlocks.has(button)) return;
-  clearTimeout(feedbackTimers.get(button));
-  button.dataset.copied = String(copied);
-  labelCopyButton(button);
-  const statusSeq = ++copyStatusSeq;
-  if (copyStatusTimer) clearTimeout(copyStatusTimer);
-  copyStatusMessage.value = '';
-  await nextTick();
+  if (!codeBlocks.has(button)) return
+  clearTimeout(feedbackTimers.get(button))
+  button.dataset.copied = String(copied)
+  labelCopyButton(button)
+  const statusSeq = ++copyStatusSeq
+  if (copyStatusTimer) clearTimeout(copyStatusTimer)
+  copyStatusMessage.value = ''
+  await nextTick()
   if (statusSeq === copyStatusSeq && !disposed) {
-    copyStatusMessage.value = t(copied ? 'common.copied' : 'common.copyFailed');
+    copyStatusMessage.value = t(copied ? 'common.copied' : 'common.copyFailed')
     copyStatusTimer = setTimeout(() => {
-      if (statusSeq !== copyStatusSeq) return;
-      copyStatusTimer = null;
-      copyStatusMessage.value = '';
-    }, 1500);
+      if (statusSeq !== copyStatusSeq) return
+      copyStatusTimer = null
+      copyStatusMessage.value = ''
+    }, 1500)
   }
-  feedbackTimers.set(button, setTimeout(() => {
-    feedbackTimers.delete(button);
-    delete button.dataset.copied;
-    labelCopyButton(button);
-  }, 1500));
-};
+  feedbackTimers.set(
+    button,
+    setTimeout(() => {
+      feedbackTimers.delete(button)
+      delete button.dataset.copied
+      labelCopyButton(button)
+    }, 1500),
+  )
+}
 
 const commit = () => {
-  const container = markdownContainer.value;
-  if (!container || disposed || (container === renderedContainer && html === renderedHtml && previews === renderedPreviews)) return;
-  const fragment = DOMPurify.sanitize(html, { RETURN_DOM_FRAGMENT: true });
-  resetCodeButtons();
+  const container = markdownContainer.value
+  if (
+    !container ||
+    disposed ||
+    (container === renderedContainer && html === renderedHtml && previews === renderedPreviews)
+  )
+    return
+  const fragment = DOMPurify.sanitize(html, { RETURN_DOM_FRAGMENT: true })
+  resetCodeButtons()
   for (const pre of fragment.querySelectorAll('pre')) {
-    const language = pre.querySelector('code')?.className.match(/(?:^|\s)language-([^\s]+)/)?.[1];
-    const wrapper = document.createElement('div');
-    wrapper.className = 'pre-wrapper';
-    const header = document.createElement('div');
-    header.className = 'code-block-header';
-    const label = document.createElement('span');
-    label.className = 'code-language-label';
-    label.textContent = language?.toLowerCase() || t('common.code');
-    if (!language) label.setAttribute('data-default-code-label', '');
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'code-copy-button';
-    labelCopyButton(button);
-    codeBlocks.set(button, pre);
-    header.append(label, button);
-    pre.replaceWith(wrapper);
-    wrapper.append(header, pre);
+    const language = pre.querySelector('code')?.className.match(/(?:^|\s)language-([^\s]+)/)?.[1]
+    const wrapper = document.createElement('div')
+    wrapper.className = 'pre-wrapper'
+    const header = document.createElement('div')
+    header.className = 'code-block-header'
+    const label = document.createElement('span')
+    label.className = 'code-language-label'
+    label.textContent = language?.toLowerCase() || t('common.code')
+    if (!language) label.setAttribute('data-default-code-label', '')
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'code-copy-button'
+    labelCopyButton(button)
+    codeBlocks.set(button, pre)
+    header.append(label, button)
+    pre.replaceWith(wrapper)
+    wrapper.append(header, pre)
   }
-  container.replaceChildren(fragment);
-  previewTargets.value = previews.flatMap(preview => {
-    const target = container.querySelector(`[data-html-preview-slot="${preview.id}"]`);
-    if (!target) return [];
-    target.className = 'markdown-html-preview';
-    return [{ ...preview, target }];
-  });
-  renderedContainer = container;
-  renderedHtml = html;
-  renderedPreviews = previews;
-};
+  container.replaceChildren(fragment)
+  previewTargets.value = previews.flatMap((preview) => {
+    const target = container.querySelector(`[data-html-preview-slot="${preview.id}"]`)
+    if (!target) return []
+    target.className = 'markdown-html-preview'
+    return [{ ...preview, target }]
+  })
+  renderedContainer = container
+  renderedHtml = html
+  renderedPreviews = previews
+}
 const render = () => {
-  const current = ++generation;
-  client?.cancel();
+  const current = ++generation
+  client?.cancel()
   if (props.streaming || props.suspended) {
-    resetCodeButtons();
-    expandedPreview.value = '';
-    previewTargets.value = []; previews = []; html = '';
-    renderedContainer = undefined; renderedHtml = undefined; renderedPreviews = undefined; cachedContent = undefined;
-    client?.release();
-    return;
+    resetCodeButtons()
+    expandedPreview.value = ''
+    previewTargets.value = []
+    previews = []
+    html = ''
+    renderedContainer = undefined
+    renderedHtml = undefined
+    renderedPreviews = undefined
+    cachedContent = undefined
+    client?.release()
+    return
   }
-  if (!props.htmlPreviews) { previewTargets.value = []; previews = []; expandedPreview.value = ''; }
-  if (cachedContent === props.content && cachedHtmlPreviews === props.htmlPreviews && cachedExpandPreview === props.expandPreview && !sourceMode.value) { if (!expandedPreview.value) commit(); return; }
-  client?.request(props.content, output => {
-    if (disposed || current !== generation) return;
-    sourceMode.value = output.kind === 'source';
-    cachedContent = props.content;
-    cachedHtmlPreviews = props.htmlPreviews;
-    cachedExpandPreview = props.expandPreview;
-    expandedPreview.value = output.kind === 'html' && props.expandPreview && output.previews?.length === 1 ? output.previews[0].html : '';
-    if (expandedPreview.value) {
-      resetCodeButtons();
-      previewTargets.value = []; previews = []; html = '';
-      renderedContainer = undefined; renderedHtml = undefined; renderedPreviews = undefined;
-      return;
-    }
-    if (output.kind === 'html') {
-      html = output.html;
-      previews = output.previews ?? [];
-      if (markdownContainer.value) commit();
-      else nextTick(() => { if (current === generation) commit(); });
-    } else if (output.kind === 'source') {
-      resetCodeButtons();
-      // The rich-node lease has been released. Do not retain its detached DOM
-      // or cached HTML while this component displays the source fallback.
-      html = '';
-      previews = []; previewTargets.value = [];
-      renderedHtml = undefined;
-      renderedPreviews = undefined;
-      renderedContainer = undefined;
-    }
-  }, undefined, props.htmlPreviews);
-};
-onMounted(() => { client = createMarkdownOutputClient(); render(); });
-watch(() => [props.content, props.streaming, props.disableInternalScroll, props.htmlPreviews, props.suspended, props.expandPreview], render, { flush: 'post' });
-onBeforeUnmount(() => { resetCodeButtons(); disposed = true; generation++; client?.dispose(); previewTargets.value = []; previews = []; renderedPreviews = undefined; renderedContainer = undefined; });
+  if (!props.htmlPreviews) {
+    previewTargets.value = []
+    previews = []
+    expandedPreview.value = ''
+  }
+  if (
+    cachedContent === props.content &&
+    cachedHtmlPreviews === props.htmlPreviews &&
+    cachedExpandPreview === props.expandPreview &&
+    !sourceMode.value
+  ) {
+    if (!expandedPreview.value) commit()
+    return
+  }
+  client?.request(
+    props.content,
+    (output) => {
+      if (disposed || current !== generation) return
+      sourceMode.value = output.kind === 'source'
+      cachedContent = props.content
+      cachedHtmlPreviews = props.htmlPreviews
+      cachedExpandPreview = props.expandPreview
+      expandedPreview.value =
+        output.kind === 'html' && props.expandPreview && output.previews?.length === 1
+          ? output.previews[0].html
+          : ''
+      if (expandedPreview.value) {
+        resetCodeButtons()
+        previewTargets.value = []
+        previews = []
+        html = ''
+        renderedContainer = undefined
+        renderedHtml = undefined
+        renderedPreviews = undefined
+        return
+      }
+      if (output.kind === 'html') {
+        html = output.html
+        previews = output.previews ?? []
+        if (markdownContainer.value) commit()
+        else
+          nextTick(() => {
+            if (current === generation) commit()
+          })
+      } else if (output.kind === 'source') {
+        resetCodeButtons()
+        // The rich-node lease has been released. Do not retain its detached DOM
+        // or cached HTML while this component displays the source fallback.
+        html = ''
+        previews = []
+        previewTargets.value = []
+        renderedHtml = undefined
+        renderedPreviews = undefined
+        renderedContainer = undefined
+      }
+    },
+    undefined,
+    props.htmlPreviews,
+  )
+}
+onMounted(() => {
+  client = createMarkdownOutputClient()
+  render()
+})
+watch(
+  () => [
+    props.content,
+    props.streaming,
+    props.disableInternalScroll,
+    props.htmlPreviews,
+    props.suspended,
+    props.expandPreview,
+  ],
+  render,
+  { flush: 'post' },
+)
+onBeforeUnmount(() => {
+  resetCodeButtons()
+  disposed = true
+  generation++
+  client?.dispose()
+  previewTargets.value = []
+  previews = []
+  renderedPreviews = undefined
+  renderedContainer = undefined
+})
 </script>
 
 <style>
@@ -379,7 +461,7 @@ onBeforeUnmount(() => { resetCodeButtons(); disposed = true; generation++; clien
   outline: 2px solid var(--ui-accent);
 }
 
-.markdown-content .code-copy-button[data-copied="true"] {
+.markdown-content .code-copy-button[data-copied='true'] {
   background: var(--ui-success-soft);
   color: color-mix(in srgb, var(--ui-success) 45%, var(--ui-text-1));
 }
@@ -398,15 +480,28 @@ onBeforeUnmount(() => { resetCodeButtons(); disposed = true; generation++; clien
   white-space: pre;
 }
 
-.markdown-content :is(.hljs-keyword, .hljs-doctag, .hljs-type, .hljs-title, .hljs-template-tag, .hljs-template-variable) {
+.markdown-content
+  :is(.hljs-keyword, .hljs-doctag, .hljs-type, .hljs-title, .hljs-template-tag, .hljs-template-variable) {
   color: var(--ui-accent);
 }
 
-.markdown-content :is(.hljs-attr, .hljs-attribute, .hljs-number, .hljs-literal, .hljs-meta, .hljs-built_in, .hljs-selector-class, .hljs-symbol, .hljs-section) {
+.markdown-content
+  :is(
+    .hljs-attr,
+    .hljs-attribute,
+    .hljs-number,
+    .hljs-literal,
+    .hljs-meta,
+    .hljs-built_in,
+    .hljs-selector-class,
+    .hljs-symbol,
+    .hljs-section
+  ) {
   color: var(--ui-info);
 }
 
-.markdown-content :is(.hljs-string, .hljs-regexp, .hljs-name, .hljs-selector-tag, .hljs-quote, .hljs-addition) {
+.markdown-content
+  :is(.hljs-string, .hljs-regexp, .hljs-name, .hljs-selector-tag, .hljs-quote, .hljs-addition) {
   color: color-mix(in srgb, var(--ui-success) 75%, var(--ui-text-1));
 }
 

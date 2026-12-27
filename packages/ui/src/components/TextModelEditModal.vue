@@ -22,304 +22,298 @@
       </div>
     </template>
     <form v-if="formReady" :class="isCompact ? 'mobile-text-model-form' : 'model-form--desktop'" @submit.prevent="handleSubmit">
-        <NForm :label-placement="isCompact ? 'top' : 'left'" label-width="auto" size="small" :show-feedback="!isCompact">
-          <section class="model-section">
-            <h3 v-if="!isCompact" class="ui-panel-title">{{ t('contextEditor.basicInfo') }}</h3>
-            <div :class="isCompact ? 'mobile-text-model-identity' : 'model-identity-row'">
-              <NFormItem label-placement="top" :label="t('modelManager.displayName')">
-                <NInput
-                  v-model:value="form.name"
-                  data-testid="text-model-name"
-                  :placeholder="t('modelManager.displayNamePlaceholder')"
-                  required
-                />
-              </NFormItem>
+      <NForm :label-placement="isCompact ? 'top' : 'left'" label-width="auto" size="small" :show-feedback="!isCompact">
+        <section class="model-section">
+          <h3 v-if="!isCompact" class="ui-panel-title">{{ t('contextEditor.basicInfo') }}</h3>
+          <div :class="isCompact ? 'mobile-text-model-identity' : 'model-identity-row'">
+            <NFormItem label-placement="top" :label="t('modelManager.displayName')">
+              <NInput
+                v-model:value="form.name"
+                data-testid="text-model-name"
+                :placeholder="t('modelManager.displayNamePlaceholder')"
+                required
+              />
+            </NFormItem>
 
-              <NFormItem label-placement="top" :label="t('modelManager.enabledStatus')">
-                <NCheckbox v-model:checked="form.enabled"></NCheckbox>
-              </NFormItem>
+            <NFormItem label-placement="top" :label="t('modelManager.enabledStatus')">
+              <NCheckbox v-model:checked="form.enabled"></NCheckbox>
+            </NFormItem>
+          </div>
+        </section>
+        <section class="model-section">
+          <h3 v-if="!isCompact" class="ui-panel-title">{{ t('modelManager.provider.section') }}</h3>
+          <NFormItem :label="t('modelManager.provider.label')">
+            <slot v-if="isSubscription" name="subscription-provider">{{ t('chatgptSubscription.title') }}</slot>
+            <NSelect
+              v-else-if="isCompact"
+              :ref="providerMenu.selectRef"
+              v-bind="providerMenu.attrs.value"
+              data-testid="text-model-provider-select"
+              :value="form.providerId"
+              :options="mobileProviderOptions"
+              :loading="isLoadingProviders"
+              :aria-label="t('modelManager.provider.label')"
+              filterable
+              @update:value="onMobileProviderChange"
+              @update:show="providerMenu.onUpdateShow"
+            />
+            <ProviderPillSelect
+              v-else
+              :value="form.providerId"
+              :options="providerOptions"
+              :loading="isLoadingProviders"
+              :aria-label="t('modelManager.provider.label')"
+              :more-label="t('modelManager.provider.more')"
+              :label-overrides="providerLabelOverrides"
+              @update:value="onProviderChange"
+            />
+          </NFormItem>
+
+          <NText v-if="currentProviderHint" depth="3" class="provider-hint">
+            {{ currentProviderHint }}
+          </NText>
+
+          <NAlert v-if="isChromeBuiltInProvider" class="chrome-built-in-status" :type="chromeBuiltInAlertType" :show-icon="true">
+            <div class="chrome-built-in-status__body">
+              <NText strong>{{ chromeBuiltInStatusTitle }}</NText>
+              <NText depth="3" class="chrome-built-in-status__description">
+                {{ chromeBuiltInStatusDescription }}
+              </NText>
+              <a
+                href="https://developer.chrome.com/docs/ai/prompt-api"
+                target="_blank"
+                rel="noopener noreferrer"
+                >{{ t('modelManager.localProviderHelp.docs') }}</a
+              >
+              <NProgress
+                v-if="chromeBuiltInDownloadPercent !== null"
+                type="line"
+                :percentage="chromeBuiltInDownloadPercent"
+                :show-indicator="true"
+              />
+              <NSpace align="center" :size="8">
+                <NButton
+                  v-if="showChromeBuiltInPrepareButton"
+                  size="small"
+                  secondary
+                  type="primary"
+                  :loading="isPreparingChromeBuiltIn"
+                  @click="prepareChromeBuiltInDownload"
+                >
+                  {{ t('modelManager.chromeBuiltIn.downloadAction') }}
+                </NButton>
+                <NButton size="small" quaternary :loading="isCheckingChromeBuiltIn" @click="refreshChromeBuiltInStatus">
+                  {{ t('modelManager.chromeBuiltIn.recheckAction') }}
+                </NButton>
+              </NSpace>
             </div>
-          </section>
-          <section class="model-section">
-            <h3 v-if="!isCompact" class="ui-panel-title">{{ t('modelManager.provider.section') }}</h3>
-            <NFormItem :label="t('modelManager.provider.label')">
-              <slot v-if="isSubscription" name="subscription-provider">{{ t('chatgptSubscription.title') }}</slot>
-              <NSelect
-                v-else-if="isCompact"
-                :ref="providerMenu.selectRef"
-                v-bind="providerMenu.attrs.value"
-                data-testid="text-model-provider-select"
-                :value="form.providerId"
-                :options="mobileProviderOptions"
-                :loading="isLoadingProviders"
-                :aria-label="t('modelManager.provider.label')"
-                filterable
-                @update:value="onMobileProviderChange"
-                @update:show="providerMenu.onUpdateShow"
-              />
-              <ProviderPillSelect
-                v-else
-                :value="form.providerId"
-                :options="providerOptions"
-                :loading="isLoadingProviders"
-                :aria-label="t('modelManager.provider.label')"
-                :more-label="t('modelManager.provider.more')"
-                :label-overrides="providerLabelOverrides"
-                @update:value="onProviderChange"
-              />
-            </NFormItem>
+          </NAlert>
 
-            <NText v-if="currentProviderHint" depth="3" class="provider-hint">
-              {{ currentProviderHint }}
-            </NText>
-
-            <NAlert
-              v-if="isChromeBuiltInProvider"
-              class="chrome-built-in-status"
-              :type="chromeBuiltInAlertType"
-              :show-icon="true"
-            >
-              <div class="chrome-built-in-status__body">
-                <NText strong>{{ chromeBuiltInStatusTitle }}</NText>
-                <NText depth="3" class="chrome-built-in-status__description">
-                  {{ chromeBuiltInStatusDescription }}
-                </NText>
-                <a href="https://developer.chrome.com/docs/ai/prompt-api" target="_blank" rel="noopener noreferrer">{{ t('modelManager.localProviderHelp.docs') }}</a>
-                <NProgress
-                  v-if="chromeBuiltInDownloadPercent !== null"
-                  type="line"
-                  :percentage="chromeBuiltInDownloadPercent"
-                  :show-indicator="true"
-                />
-                <NSpace align="center" :size="8">
-                  <NButton
-                    v-if="showChromeBuiltInPrepareButton"
-                    size="small"
-                    secondary
-                    type="primary"
-                    :loading="isPreparingChromeBuiltIn"
-                    @click="prepareChromeBuiltInDownload"
-                  >
-                    {{ t('modelManager.chromeBuiltIn.downloadAction') }}
+          <NFormItem v-for="field in connectionFields" :key="field.name" :label="resolveConnectionFieldLabel(field.name)">
+            <template v-if="field.name === 'baseURL'" #label>
+              <NSpace align="center" :size="4">
+                <span>{{ t('modelManager.apiUrl') }}</span>
+                <ThemedTooltip :show-arrow="false" placement="top">
+                  <NButton class="api-url-help-button" quaternary circle size="tiny" :aria-label="t('modelManager.apiUrlHintAriaLabel')">
+                    ?
                   </NButton>
-                  <NButton
-                    size="small"
-                    quaternary
-                    :loading="isCheckingChromeBuiltIn"
-                    @click="refreshChromeBuiltInStatus"
-                  >
-                    {{ t('modelManager.chromeBuiltIn.recheckAction') }}
-                  </NButton>
-                </NSpace>
-              </div>
-            </NAlert>
-
-            <NFormItem
-              v-for="field in connectionFields"
-              :key="field.name"
-              :label="resolveConnectionFieldLabel(field.name)"
-            >
-              <template v-if="field.name === 'baseURL'" #label>
-                <NSpace align="center" :size="4">
-                  <span>{{ t('modelManager.apiUrl') }}</span>
-                  <ThemedTooltip :show-arrow="false" placement="top">
-                    <NButton
-                      class="api-url-help-button"
-                      quaternary
-                      circle
-                      size="tiny"
-                      :aria-label="t('modelManager.apiUrlHintAriaLabel')"
-                    >
-                      ?
-                    </NButton>
-                    <template #content>
+                  <template #content>
                     <span class="api-url-help-text">{{ t('modelManager.apiUrlHint') }}</span>
-                    </template>
-                  </ThemedTooltip>
-                </NSpace>
-              </template>
+                  </template>
+                </ThemedTooltip>
+              </NSpace>
+            </template>
 
-              <template v-if="field.name === 'apiKey'" #label>
-                <NSpace align="center" :size="4">
-                  <span>{{ t('modelManager.apiKey') }}</span>
-                  <NButton
-                    v-if="currentProviderApiKeyUrl"
-                    text
-                    size="tiny"
-                    type="primary"
-                    tag="a"
-                    :href="currentProviderApiKeyUrl"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="api-key-link"
-                    :title="t('modelManager.getApiKey')"
-                  >
-                    <template #icon>
-                      <ExternalLinkIcon />
-                    </template>
-                  </NButton>
-                </NSpace>
-              </template>
+            <template v-if="field.name === 'apiKey'" #label>
+              <NSpace align="center" :size="4">
+                <span>{{ t('modelManager.apiKey') }}</span>
+                <NButton
+                  v-if="currentProviderApiKeyUrl"
+                  text
+                  size="tiny"
+                  type="primary"
+                  tag="a"
+                  :href="currentProviderApiKeyUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="api-key-link"
+                  :title="t('modelManager.getApiKey')"
+                >
+                  <template #icon>
+                    <ExternalLinkIcon />
+                  </template>
+                </NButton>
+              </NSpace>
+            </template>
 
-              <template v-if="field.type === 'string' && field.options?.length">
-                <NSelect
+            <template v-if="field.type === 'string' && field.options?.length">
+              <NSelect
+                v-model:value="form.connectionConfig[field.name] as string"
+                :options="field.options"
+                :placeholder="field.placeholder"
+                :required="field.required"
+              />
+            </template>
+            <template v-else-if="field.type === 'string'">
+              <div class="connection-string-field">
+                <NInput
                   v-model:value="form.connectionConfig[field.name] as string"
-                  :options="field.options"
+                  :type="field.name.toLowerCase().includes('key') ? 'password' : 'text'"
                   :placeholder="field.placeholder"
                   :required="field.required"
+                  :autocomplete="field.name.toLowerCase().includes('key') ? 'new-password' : 'on'"
                 />
-              </template>
-              <template v-else-if="field.type === 'string'">
-                <div class="connection-string-field">
-                  <NInput
-                    v-model:value="form.connectionConfig[field.name] as string"
-                    :type="field.name.toLowerCase().includes('key') ? 'password' : 'text'"
-                    :placeholder="field.placeholder"
-                    :required="field.required"
-                    :autocomplete="field.name.toLowerCase().includes('key') ? 'new-password' : 'on'"
-                  />
-                  <LocalProviderHelp v-if="field.name === 'apiKey'" :key="`${form.providerId}:${form.connectionConfig.localServiceKind ?? ''}`" :provider-id="form.providerId" :service-kind="form.connectionConfig.localServiceKind" />
-                </div>
-              </template>
-              <template v-else-if="field.type === 'number'">
-                <NInputNumber
-                  v-model:value="form.connectionConfig[field.name] as number"
-                  :placeholder="field.placeholder"
-                  :required="field.required"
+                <LocalProviderHelp
+                  v-if="field.name === 'apiKey'"
+                  :key="`${form.providerId}:${form.connectionConfig.localServiceKind ?? ''}`"
+                  :provider-id="form.providerId"
+                  :service-kind="form.connectionConfig.localServiceKind"
                 />
-              </template>
-              <template v-else-if="field.type === 'boolean'">
-                <NCheckbox v-model:checked="form.connectionConfig[field.name] as boolean">
-                  {{ field.name }}
-                </NCheckbox>
-              </template>
-            </NFormItem>
+              </div>
+            </template>
+            <template v-else-if="field.type === 'number'">
+              <NInputNumber
+                v-model:value="form.connectionConfig[field.name] as number"
+                :placeholder="field.placeholder"
+                :required="field.required"
+              />
+            </template>
+            <template v-else-if="field.type === 'boolean'">
+              <NCheckbox v-model:checked="form.connectionConfig[field.name] as boolean">
+                {{ field.name }}
+              </NCheckbox>
+            </template>
+          </NFormItem>
 
-            <NFormItem v-if="showCustomHeaders" :label="t('modelManager.customHeaders.label')" :class="{ 'mobile-text-model-headers': isCompact }">
-              <template v-if="isCompact" #label>
-                <button
-                  type="button"
-                  class="mobile-text-model-disclosure"
-                  :aria-expanded="headersExpanded"
-                  aria-controls="text-model-custom-headers"
-                  @click="headersExpanded = !headersExpanded"
+          <NFormItem
+            v-if="showCustomHeaders"
+            :label="t('modelManager.customHeaders.label')"
+            :class="{ 'mobile-text-model-headers': isCompact }"
+          >
+            <template v-if="isCompact" #label>
+              <button
+                type="button"
+                class="mobile-text-model-disclosure"
+                :aria-expanded="headersExpanded"
+                aria-controls="text-model-custom-headers"
+                @click="headersExpanded = !headersExpanded"
+              >
+                <span
+                  >{{ t('modelManager.customHeaders.label')
+
+                  }}<span v-if="customHeaderRows.length"> ({{ customHeaderRows.length }})</span></span
                 >
-                  <span>{{ t('modelManager.customHeaders.label') }}<span v-if="customHeaderRows.length"> ({{ customHeaderRows.length }})</span></span>
-                  <UiChevronRight :class="{ 'is-expanded': headersExpanded }" />
-                </button>
-              </template>
-              <div v-show="!isCompact || headersExpanded" id="text-model-custom-headers" class="custom-headers-editor">
-                <div
-                  v-for="(row, index) in customHeaderRows"
-                  :key="index"
-                  class="custom-header-row"
-                >
-                  <NInput
-                    :value="row.key"
-                    class="custom-header-name"
-                    :placeholder="t('modelManager.customHeaders.namePlaceholder')"
-                    @update:value="updateCustomHeaderRow(index, { key: $event })"
-                  />
-                  <NInput
-                    :value="row.value"
-                    type="password"
-                    show-password-on="click"
-                    :placeholder="t('modelManager.customHeaders.valuePlaceholder')"
-                    @update:value="updateCustomHeaderRow(index, { value: $event })"
-                  />
-                  <NButton
-                    quaternary
-                    type="error"
-                    size="small"
-                    @click="removeCustomHeaderRow(index)"
-                  >
-                    {{ t('common.remove') }}
-                  </NButton>
-                </div>
-
-                <NText v-if="customHeaderValidationMessage" type="error" class="custom-headers-error">
-                  {{ customHeaderValidationMessage }}
-                </NText>
-
-                <NButton secondary size="small" @click="addCustomHeaderRow">
-                  {{ t('modelManager.customHeaders.add') }}
+                <UiChevronRight :class="{ 'is-expanded': headersExpanded }" />
+              </button>
+            </template>
+            <div v-show="!isCompact || headersExpanded" id="text-model-custom-headers" class="custom-headers-editor">
+              <div v-for="(row, index) in customHeaderRows" :key="index" class="custom-header-row">
+                <NInput
+                  :value="row.key"
+                  class="custom-header-name"
+                  :placeholder="t('modelManager.customHeaders.namePlaceholder')"
+                  @update:value="updateCustomHeaderRow(index, { key: $event })"
+                />
+                <NInput
+                  :value="row.value"
+                  type="password"
+                  show-password-on="click"
+                  :placeholder="t('modelManager.customHeaders.valuePlaceholder')"
+                  @update:value="updateCustomHeaderRow(index, { value: $event })"
+                />
+                <NButton quaternary type="error" size="small" @click="removeCustomHeaderRow(index)">
+                  {{ t('common.remove') }}
                 </NButton>
               </div>
-            </NFormItem>
 
-            <NSpace v-if="!isCompact" align="center">
-              <NButton
-                @click="handleTestFormConnection"
-                :loading="isTestingFormConnection"
-                :disabled="!canTestFormConnection"
-                secondary
-                type="info"
-                size="small"
-              >
-                <template #icon>
-                  <UiLink />
-                </template>
-                {{ t('modelManager.testConnection') }}
+              <NText v-if="customHeaderValidationMessage" type="error" class="custom-headers-error">
+                {{ customHeaderValidationMessage }}
+              </NText>
+
+              <NButton secondary size="small" @click="addCustomHeaderRow">
+                {{ t('modelManager.customHeaders.add') }}
               </NButton>
-              <NTag v-if="formConnectionStatus" :type="formConnectionStatus.type" size="small" :bordered="false">
-                {{ formConnectionStatus.message }}
-              </NTag>
-            </NSpace>
-          </section>
-          <section class="model-section">
-            <h3 v-if="!isCompact" class="ui-panel-title">{{ t('modelManager.model.section') }}</h3>
-            <NFormItem :label="t('modelManager.defaultModel')">
-              <component :is="isCompact ? 'div' : NSpace" align="center" class="text-model-picker-row" :class="{ 'mobile-text-model-picker': isCompact }">
-                <ModelIdSelector
-                  data-testid="text-model-id-select"
-                  v-model:value="form.modelId"
-                  :options="modelOptions"
-                  :group-label="manager.selectedProvider.value?.name"
+            </div>
+          </NFormItem>
+
+          <NSpace v-if="!isCompact" align="center">
+            <NButton
+              @click="handleTestFormConnection"
+              :loading="isTestingFormConnection"
+              :disabled="!canTestFormConnection"
+              secondary
+              type="info"
+              size="small"
+            >
+              <template #icon>
+                <UiLink />
+              </template>
+              {{ t('modelManager.testConnection') }}
+            </NButton>
+            <NTag v-if="formConnectionStatus" :type="formConnectionStatus.type" size="small" :bordered="false">
+              {{ formConnectionStatus.message }}
+            </NTag>
+          </NSpace>
+        </section>
+        <section class="model-section">
+          <h3 v-if="!isCompact" class="ui-panel-title">{{ t('modelManager.model.section') }}</h3>
+          <NFormItem :label="t('modelManager.defaultModel')">
+            <component
+              :is="isCompact ? 'div' : NSpace"
+              align="center"
+              class="text-model-picker-row"
+              :class="{ 'mobile-text-model-picker': isCompact }"
+            >
+              <ModelIdSelector
+                data-testid="text-model-id-select"
+                v-model:value="form.modelId"
+                :options="modelOptions"
+                :group-label="manager.selectedProvider.value?.name"
+                :loading="isLoadingModelOptions"
+                :placeholder="t('modelManager.defaultModelPlaceholder')"
+                class="text-model-select"
+                :allow-custom="!isSubscription"
+                :clearable="!isSubscription"
+                @update:value="handleModelChange"
+              />
+
+              <ThemedTooltip
+                v-if="!isSubscription"
+                :label="t('modelManager.clickToFetchModels')"
+                :disabled="!canRefreshModelOptions"
+                :show-arrow="false"
+              >
+                <NButton
+                  @click="refreshModelOptions()"
+                  :aria-label="t('modelManager.clickToFetchModels')"
                   :loading="isLoadingModelOptions"
-                  :placeholder="t('modelManager.defaultModelPlaceholder')"
-                  class="text-model-select"
-                  :allow-custom="!isSubscription"
-                  :clearable="!isSubscription"
-                  @update:value="handleModelChange"
-                />
-
-                <ThemedTooltip
-                  v-if="!isSubscription"
-                  :label="t('modelManager.clickToFetchModels')"
                   :disabled="!canRefreshModelOptions"
-                  :show-arrow="false"
+                  circle
+                  secondary
+                  type="primary"
+                  size="small"
+                  class="refresh-model-button"
                 >
-                  <NButton
-                    @click="refreshModelOptions()"
-                    :aria-label="t('modelManager.clickToFetchModels')"
-                    :loading="isLoadingModelOptions"
-                    :disabled="!canRefreshModelOptions"
-                    circle
-                    secondary
-                    type="primary"
-                    size="small"
-                    class="refresh-model-button"
-                  >
-                    <template #icon>
-                      <UiRefreshCw :size="14" />
-                    </template>
-                  </NButton>
-                </ThemedTooltip>
-              </component>
-            </NFormItem>
-          </section>
-        </NForm>
+                  <template #icon>
+                    <UiRefreshCw :size="14" />
+                  </template>
+                </NButton>
+              </ThemedTooltip>
+            </component>
+          </NFormItem>
+        </section>
+      </NForm>
 
-        <div v-if="!isSubscription || currentParameterDefinitions.length" class="model-section model-section--advanced">
-          <ModelAdvancedSection
-            :allow-custom="!isSubscription"
-            mode="text"
-            :provider-type="currentProviderType"
-            :parameter-definitions="currentParameterDefinitions"
-            :param-overrides="form.paramOverrides"
-            @update:paramOverrides="updateParamOverrides"
-          />
-        </div>
+      <div v-if="!isSubscription || currentParameterDefinitions.length" class="model-section model-section--advanced">
+        <ModelAdvancedSection
+          :allow-custom="!isSubscription"
+          mode="text"
+          :provider-type="currentProviderType"
+          :parameter-definitions="currentParameterDefinitions"
+          :param-overrides="form.paramOverrides"
+          @update:paramOverrides="updateParamOverrides"
+        />
+      </div>
     </form>
 
     <NFlex v-else justify="center" align="center" class="model-loading">
@@ -334,7 +328,8 @@
           :type="formConnectionStatus.type"
           class="mobile-text-model-status"
           role="status"
-        >{{ formConnectionStatus.message }}</NText>
+          >{{ formConnectionStatus.message }}</NText
+        >
         <NText v-if="submitError" type="error" class="mobile-text-model-status" role="alert">{{ submitError }}</NText>
         <div class="mobile-text-model-primary-actions">
           <NButton
@@ -343,14 +338,16 @@
             :disabled="!canTestFormConnection"
             data-testid="text-model-test"
             @click="handleTestFormConnection"
-          >{{ t('modelManager.testConnection') }}</NButton>
+            >{{ t('modelManager.testConnection') }}</NButton
+          >
           <NButton
             type="primary"
             :loading="isSaving"
             :disabled="!canSaveForm"
             data-testid="text-model-save"
             @click="handleSubmit"
-          >{{ isEditing ? t('common.save') : t('common.create') }}</NButton>
+            >{{ isEditing ? t('common.save') : t('common.create') }}</NButton
+          >
         </div>
       </div>
       <NSpace v-else justify="end" align="center">
@@ -366,16 +363,20 @@
 <script setup lang="ts">
 import ModelIdSelector from './ModelIdSelector.vue'
 import { ChevronLeft as UiChevronLeft, ChevronRight as UiChevronRight, RefreshCw as UiRefreshCw, Link as UiLink } from '@lucide/vue'
-import NModal from "./common/AdaptiveModal.vue"
+import NModal from './common/AdaptiveModal.vue'
 import ModelNetworkStatus from './ModelNetworkStatus.vue'
 import { computed, inject, nextTick, h, ref, watch } from 'vue'
 import { useConfirmDialog } from '../composables/ui/useConfirmDialog'
 
 import { useI18n } from 'vue-i18n'
 import { useToast } from '../composables/ui/useToast'
-import { CHATGPT_SUBSCRIPTION_PROVIDER, isRunningInElectron, validateCustomRequestHeaders, type CustomRequestHeaderInput } from '@prompt-optimizer/core'
 import {
-
+  CHATGPT_SUBSCRIPTION_PROVIDER,
+  isRunningInElectron,
+  validateCustomRequestHeaders,
+  type CustomRequestHeaderInput,
+} from '@prompt-optimizer/core'
+import {
   NForm,
   NFormItem,
   NInput,
@@ -390,7 +391,7 @@ import {
   NSpin,
   NAlert,
   NProgress,
-  useDialog
+  useDialog,
 } from 'naive-ui'
 import ModelAdvancedSection from './ModelAdvancedSection.vue'
 import ProviderPillSelect from './ProviderPillSelect.vue'
@@ -406,15 +407,18 @@ import { useCompactSelectMenu } from '../composables/ui/useSelectMenuViewport'
 const { show } = defineProps({
   show: {
     type: Boolean,
-    default: false
-  }
+    default: false,
+  },
 })
 
 const emit = defineEmits(['update:show', 'saved', 'subscription'])
 
 const { t } = useI18n()
 const { isCompact } = useWorkspaceLayout()
-const providerMenu = useCompactSelectMenu(isCompact, computed(() => show))
+const providerMenu = useCompactSelectMenu(
+  isCompact,
+  computed(() => show),
+)
 const headersExpanded = ref(false)
 const submitError = ref('')
 const toast = useToast()
@@ -430,16 +434,22 @@ const formReady = manager.formReady
 const confirmDialog = useConfirmDialog()
 const initialForm = ref('')
 let confirmingClose = false
-watch([() => show, formReady], async ([visible, ready]) => {
-  if (!visible || !ready) return
-  headersExpanded.value = false
-  submitError.value = ''
-  await nextTick()
-  initialForm.value = JSON.stringify(form.value)
-}, { immediate: true })
-const providerOptions = computed(() => !isEditing.value && window.electronAPI?.chatgptSubscription
-  ? [{ label: t('chatgptSubscription.title'), value: CHATGPT_SUBSCRIPTION_PROVIDER, disabled: false }, ...manager.providerOptions.value]
-  : manager.providerOptions.value)
+watch(
+  [() => show, formReady],
+  async ([visible, ready]) => {
+    if (!visible || !ready) return
+    headersExpanded.value = false
+    submitError.value = ''
+    await nextTick()
+    initialForm.value = JSON.stringify(form.value)
+  },
+  { immediate: true },
+)
+const providerOptions = computed(() =>
+  !isEditing.value && window.electronAPI?.chatgptSubscription
+    ? [{ label: t('chatgptSubscription.title'), value: CHATGPT_SUBSCRIPTION_PROVIDER, disabled: false }, ...manager.providerOptions.value]
+    : manager.providerOptions.value,
+)
 const isLoadingProviders = manager.isLoadingProviders
 const connectionFields = manager.connectionFields
 const modelOptions = manager.modelOptions
@@ -468,13 +478,15 @@ const prepareChromeBuiltInDownload = manager.prepareChromeBuiltInDownload
 const isEditing = computed(() => !!manager.editingModelId.value)
 
 const providerLabelOverrides = computed(() => ({
-  'openai-compatible': t('modelManager.provider.openaiCompatibleCustomLabel')
+  'openai-compatible': t('modelManager.provider.openaiCompatibleCustomLabel'),
 }))
 
-const mobileProviderOptions = computed(() => providerOptions.value.map(option => ({
-  ...option,
-  label: providerLabelOverrides.value[option.value as keyof typeof providerLabelOverrides.value] || option.label,
-})))
+const mobileProviderOptions = computed(() =>
+  providerOptions.value.map((option) => ({
+    ...option,
+    label: providerLabelOverrides.value[option.value as keyof typeof providerLabelOverrides.value] || option.label,
+  })),
+)
 
 interface CustomHeaderRow {
   key: string
@@ -489,14 +501,14 @@ const customHeaderRows = computed<CustomHeaderRow[]>(() => {
   if (Array.isArray(raw)) {
     return raw.map((row: { key?: unknown; name?: unknown; value?: unknown }) => ({
       key: String(row?.key ?? row?.name ?? ''),
-      value: String(row?.value ?? '')
+      value: String(row?.value ?? ''),
     }))
   }
 
   if (raw && typeof raw === 'object') {
     return Object.entries(raw as Record<string, unknown>).map(([key, value]) => ({
       key,
-      value: String(value ?? '')
+      value: String(value ?? ''),
     }))
   }
 
@@ -512,10 +524,10 @@ const addCustomHeaderRow = () => {
 }
 
 const updateCustomHeaderRow = (index: number, patch: Partial<CustomHeaderRow>) => {
-  const rows = customHeaderRows.value.map(row => ({ ...row }))
+  const rows = customHeaderRows.value.map((row) => ({ ...row }))
   rows[index] = {
     ...rows[index],
-    ...patch
+    ...patch,
   }
   setCustomHeaderRows(rows)
 }
@@ -525,9 +537,7 @@ const removeCustomHeaderRow = (index: number) => {
 }
 
 const customHeaderValidationMessage = computed(() => {
-  const validation = validateCustomRequestHeaders(
-    form.value.connectionConfig.customHeaders as CustomRequestHeaderInput
-  )
+  const validation = validateCustomRequestHeaders(form.value.connectionConfig.customHeaders as CustomRequestHeaderInput)
   if (validation.valid) return ''
 
   const details = validation.errors
@@ -541,7 +551,7 @@ const customHeaderValidationMessage = computed(() => {
   return t('modelManager.customHeaders.validationError', { details })
 })
 
-watch(customHeaderValidationMessage, message => {
+watch(customHeaderValidationMessage, (message) => {
   if (message) headersExpanded.value = true
 })
 
@@ -604,7 +614,7 @@ const chromeBuiltInStatusDescription = computed(() => {
   if (status?.error) {
     return t('modelManager.chromeBuiltIn.statusWithError', {
       status: t(`modelManager.chromeBuiltIn.status.${status.availability}`),
-      error: status.error
+      error: status.error,
     })
   }
 
@@ -649,7 +659,7 @@ const handleTestFormConnection = async () => {
         // Don't block dialog close while the async test runs.
         onPositiveClick: () => {
           void runTest()
-        }
+        },
       })
       return
     }
@@ -702,10 +712,7 @@ const handleSubmit = async () => {
 
     if (typeof errorCode === 'string') {
       try {
-        const translated = t(
-          errorCode,
-          (typeof errorParams === 'object' && errorParams) ? (errorParams as Record<string, unknown>) : {}
-        )
+        const translated = t(errorCode, typeof errorParams === 'object' && errorParams ? (errorParams as Record<string, unknown>) : {})
         if (translated && translated !== errorCode) {
           submitError.value = translated
           toast.error(translated)
@@ -740,7 +747,7 @@ const onProviderChange = (providerId: string) => {
   manager.selectProvider(providerId, {
     autoSelectFirstModel: true,
     resetOverrides: true,
-    resetConnectionConfig: true
+    resetConnectionConfig: true,
   })
 }
 
@@ -831,7 +838,10 @@ const onMobileProviderChange = (providerId: string) => {
   height: 200px;
 }
 
-.connection-string-field { width: 100%; min-width: 0; }
+.connection-string-field {
+  width: 100%;
+  min-width: 0;
+}
 
 :global(.workspace-compact .text-model-editor--compact.adaptive-modal-page > .n-card-header) {
   padding-top: 6px;

@@ -3,7 +3,7 @@ import {
   mergeOverrides,
   parseCustomValue,
   splitOverridesBySchema,
-  validateOverrides
+  validateOverrides,
 } from '../../src/services/model/parameter-utils'
 import type { UnifiedParameterDefinition } from '../../src/services/model/parameter-schema'
 
@@ -13,24 +13,24 @@ const schema: UnifiedParameterDefinition[] = [
     type: 'number',
     minValue: 0,
     maxValue: 2,
-    defaultValue: 1
+    defaultValue: 1,
   },
   {
     name: 'max_tokens',
     type: 'integer',
     minValue: 1,
-    maxValue: 40000
+    maxValue: 40000,
   },
   {
     name: 'stopSequences',
     type: 'string',
-    tags: ['string-array']
+    tags: ['string-array'],
   },
   {
     name: 'mode',
     type: 'string',
-    allowedValues: ['fast', 'standard']
-  }
+    allowedValues: ['fast', 'standard'],
+  },
 ]
 
 describe('parameter-utils', () => {
@@ -47,7 +47,7 @@ describe('parameter-utils', () => {
       includeDefaults: true,
       customOverrides: { custom_key: 'foo', temperature: 0.4 },
       builtInOverrides: { temperature: 0.7, max_tokens: 1000 },
-      requestOverrides: { temperature: 0.9 }
+      requestOverrides: { temperature: 0.9 },
     })
 
     expect(merged.temperature).toBe(0.9)
@@ -60,7 +60,7 @@ describe('parameter-utils', () => {
     const merged = mergeOverrides({
       schema,
       customOverrides: { '__proto__': 'bad', empty: '' },
-      builtInOverrides: { temperature: '' }
+      builtInOverrides: { temperature: '' },
     })
     expect(merged).toEqual({})
   })
@@ -68,7 +68,7 @@ describe('parameter-utils', () => {
   it('validates overrides against schema', () => {
     const { errors, warnings } = validateOverrides({
       schema,
-      overrides: { temperature: 3, stopSequences: ['ok', 123], unknown: 1 }
+      overrides: { temperature: 3, stopSequences: ['ok', 123], unknown: 1 },
     })
 
     expect(errors.length).toBe(2)
@@ -82,7 +82,7 @@ describe('parameter-utils', () => {
     const { errors } = validateOverrides({
       schema,
       overrides: undefined,
-      customOverrides: { apiKey: 'secret' }
+      customOverrides: { apiKey: 'secret' },
     })
     expect(errors.length).toBe(1)
     expect(errors[0].parameterName).toBe('apiKey')
@@ -101,18 +101,20 @@ describe('parameter-utils', () => {
 
     it('parses mixed Python/JSON literals', () => {
       expect(parseCustomValue('{"a": True, "b": False, "c": None}')).toEqual({
-        a: true, b: false, c: null
+        a: true,
+        b: false,
+        c: null,
       })
     })
 
     it('preserves Python literal words inside strings when normalizing object values', () => {
       expect(parseCustomValue('{"label": "False", "enable_thinking": False}')).toEqual({
         label: 'False',
-        enable_thinking: false
+        enable_thinking: false,
       })
       expect(parseCustomValue('{"escaped": "say \\"True\\"", "value": None}')).toEqual({
         escaped: 'say "True"',
-        value: null
+        value: null,
       })
     })
 

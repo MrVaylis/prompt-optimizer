@@ -98,23 +98,23 @@ const loading = ref(false)
 const modelOptions = ref<SelectOption[]>([])
 const fetchError = ref('')
 
-const selectedConfig = computed(() =>
-  props.options.find((option) => option.value === props.modelKey)?.raw ?? null
+const selectedConfig = computed(
+  () => props.options.find((option) => option.value === props.modelKey)?.raw ?? null,
 )
 
 const providerId = computed(() => selectedConfig.value?.providerMeta?.id ?? '')
 const selectedModelId = computed(() => selectedConfig.value?.modelMeta?.id ?? '')
 const providerLabel = computed(() =>
-  selectedConfig.value ? getProviderDisplayName(selectedConfig.value.providerMeta, t, '') : ''
+  selectedConfig.value ? getProviderDisplayName(selectedConfig.value.providerMeta, t, '') : '',
 )
-const modelLabel = computed(() =>
-  selectedConfig.value?.modelMeta?.name || selectedConfig.value?.modelMeta?.id || ''
+const modelLabel = computed(
+  () => selectedConfig.value?.modelMeta?.name || selectedConfig.value?.modelMeta?.id || '',
 )
 const fullModelTitle = computed(() =>
-  providerLabel.value ? `${providerLabel.value} / ${modelLabel.value}` : modelLabel.value
+  providerLabel.value ? `${providerLabel.value} / ${modelLabel.value}` : modelLabel.value,
 )
-const interactiveModelTitle = computed(() =>
-  `${t('model.quickSwitch.modelTagTitle')} - ${fullModelTitle.value}`
+const interactiveModelTitle = computed(
+  () => `${t('model.quickSwitch.modelTagTitle')} - ${fullModelTitle.value}`,
 )
 
 const normalizeOptions = (items: Array<ModelOption | TextModel>): SelectOption[] => {
@@ -241,9 +241,11 @@ const handleModelSelect = async (value: string | number | Array<string | number>
     popoverVisible.value = false
     toast.success(t('model.quickSwitch.updateSuccess', { model: modelMeta.name || modelMeta.id }))
   } catch (error) {
-    toast.error(t('model.quickSwitch.updateFailed', {
-      error: error instanceof Error ? error.message : String(error),
-    }))
+    toast.error(
+      t('model.quickSwitch.updateFailed', {
+        error: error instanceof Error ? error.message : String(error),
+      }),
+    )
   }
 }
 
@@ -252,7 +254,7 @@ watch(
   () => {
     modelOptions.value = []
     fetchError.value = ''
-  }
+  },
 )
 </script>
 

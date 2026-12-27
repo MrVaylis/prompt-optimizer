@@ -9,8 +9,9 @@ const OPENAI_COMPATIBLE_STATIC_MODELS: Array<{
   {
     id: 'custom-model',
     name: 'Custom Model',
-    description: 'Generic model entry for custom endpoints that support OpenAI-compatible Chat Completions or Responses APIs'
-  }
+    description:
+      'Generic model entry for custom endpoints that support OpenAI-compatible Chat Completions or Responses APIs',
+  },
 ]
 
 export class OpenAICompatibleAdapter extends OpenAIAdapter {
@@ -28,9 +29,9 @@ export class OpenAICompatibleAdapter extends OpenAIAdapter {
         fieldTypes: {
           baseURL: 'string',
           apiKey: 'string',
-          requestStyle: 'string'
-        }
-      }
+          requestStyle: 'string',
+        },
+      },
     }
   }
 
@@ -38,7 +39,7 @@ export class OpenAICompatibleAdapter extends OpenAIAdapter {
     return OPENAI_COMPATIBLE_STATIC_MODELS.map((definition) => ({
       ...this.buildDefaultModel(definition.id),
       name: definition.name,
-      description: definition.description
+      description: definition.description,
     }))
   }
 }

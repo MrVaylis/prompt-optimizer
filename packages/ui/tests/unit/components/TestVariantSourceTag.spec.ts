@@ -33,10 +33,26 @@ describe('TestVariantSourceTag', () => {
   })
 
   it('uses a small semantic tone set instead of per-version colors', () => {
-    expect(mountTag({ selection: 'workspace', resolvedVersion: -1 }).get('.test-variant-source-tag').attributes('data-source-tone')).toBe('workspace')
-    expect(mountTag({ selection: 'previous', resolvedVersion: 1 }).get('.test-variant-source-tag').attributes('data-source-tone')).toBe('previous')
-    expect(mountTag({ selection: 0, resolvedVersion: 0 }).get('.test-variant-source-tag').attributes('data-source-tone')).toBe('original')
-    expect(mountTag({ selection: 3, resolvedVersion: 3 }).get('.test-variant-source-tag').attributes('data-source-tone')).toBe('version')
+    expect(
+      mountTag({ selection: 'workspace', resolvedVersion: -1 })
+        .get('.test-variant-source-tag')
+        .attributes('data-source-tone'),
+    ).toBe('workspace')
+    expect(
+      mountTag({ selection: 'previous', resolvedVersion: 1 })
+        .get('.test-variant-source-tag')
+        .attributes('data-source-tone'),
+    ).toBe('previous')
+    expect(
+      mountTag({ selection: 0, resolvedVersion: 0 })
+        .get('.test-variant-source-tag')
+        .attributes('data-source-tone'),
+    ).toBe('original')
+    expect(
+      mountTag({ selection: 3, resolvedVersion: 3 })
+        .get('.test-variant-source-tag')
+        .attributes('data-source-tone'),
+    ).toBe('version')
   })
 
   it('uses theme error tone only for validation feedback', () => {
@@ -48,7 +64,9 @@ describe('TestVariantSourceTag', () => {
     })
 
     expect(wrapper.get('.test-variant-source-tag').attributes('data-feedback-tone')).toBe('error')
-    expect(wrapper.get('.test-variant-source-tag').classes()).toContain('test-variant-source-tag--feedback-error')
+    expect(wrapper.get('.test-variant-source-tag').classes()).toContain(
+      'test-variant-source-tag--feedback-error',
+    )
   })
 
   it('emits activate when the source tag is clicked or keyboard activated', async () => {

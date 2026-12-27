@@ -10,7 +10,7 @@ export const diagnosticPatchKey = (operation: PatchOperation): string =>
 
 export function uniqueDiagnosticPatches(operations: readonly PatchOperation[]): PatchOperation[] {
   const seen = new Set<string>()
-  return operations.filter(operation => {
+  return operations.filter((operation) => {
     const key = diagnosticPatchKey(operation)
     if (seen.has(key)) return false
     seen.add(key)
@@ -41,11 +41,7 @@ export interface ApplyPatchResult {
  * @param occurrence 第几次出现（从 1 开始）
  * @returns 找到的索引，未找到返回 -1
  */
-function findNthOccurrence(
-  haystack: string,
-  needle: string,
-  occurrence: number,
-): number {
+function findNthOccurrence(haystack: string, needle: string, occurrence: number): number {
   if (!needle) return -1
 
   let fromIndex = 0
@@ -83,10 +79,7 @@ function countOccurrences(haystack: string, needle: string): number {
  * @param operation 单个补丁操作
  * @returns 应用结果
  */
-export function applyPatchOperationsToText(
-  input: string,
-  operation: PatchOperation,
-): ApplyPatchResult {
+export function applyPatchOperationsToText(input: string, operation: PatchOperation): ApplyPatchResult {
   const { oldText, newText, occurrence = 1, op } = operation
 
   if (!oldText) {

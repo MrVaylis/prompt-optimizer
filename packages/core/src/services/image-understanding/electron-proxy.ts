@@ -17,11 +17,14 @@ export class ElectronImageUnderstandingServiceProxy implements IImageUnderstandi
   private readonly api: ElectronImageUnderstandingApi
 
   constructor() {
-    const electronApi = typeof window !== 'undefined'
-      ? (window as unknown as {
-          electronAPI?: { imageUnderstanding?: ElectronImageUnderstandingApi }
-        }).electronAPI
-      : undefined
+    const electronApi =
+      typeof window !== 'undefined'
+        ? (
+            window as unknown as {
+              electronAPI?: { imageUnderstanding?: ElectronImageUnderstandingApi }
+            }
+          ).electronAPI
+        : undefined
 
     if (!electronApi?.imageUnderstanding) {
       throw new InitializationError(

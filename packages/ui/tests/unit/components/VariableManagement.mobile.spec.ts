@@ -16,13 +16,23 @@ vi.mock('../../../src/composables/ui/useConfirmDialog', () => ({
 
 vi.mock('../../../src/composables/ui/useCompactModalBack', () => ({ useCompactModalBack: vi.fn() }))
 
-const Modal = defineComponent({ props: ['show'], emits: ['update:show'], template: '<div><slot/><slot name="footer"/></div>' })
+const Modal = defineComponent({
+  props: ['show'],
+  emits: ['update:show'],
+  template: '<div><slot/><slot name="footer"/></div>',
+})
 const stubs = { NModal: Modal, AdaptiveModal: Modal }
 
-beforeEach(() => { mocks.compact.current = ref(true); mocks.warning.mockReset().mockResolvedValue(false) })
+beforeEach(() => {
+  mocks.compact.current = ref(true)
+  mocks.warning.mockReset().mockResolvedValue(false)
+})
 
 function editor() {
-  return mount(VariableEditor, { props: { show: true, variable: { name: 'project', value: 'original' }, existingNames: ['project'] }, global: { stubs } })
+  return mount(VariableEditor, {
+    props: { show: true, variable: { name: 'project', value: 'original' }, existingNames: ['project'] },
+    global: { stubs },
+  })
 }
 
 describe('mobile variable edit sessions', () => {
@@ -89,10 +99,18 @@ describe('mobile variable edit sessions', () => {
 
 describe('variable management persistence boundary', () => {
   it('keeps the editor open on service failure and never rolls back saved values on parent close', async () => {
-    const addVariable = vi.fn().mockImplementationOnce(() => { throw new Error('Storage unavailable') })
-    const wrapper = shallowMount(VariableManagerModal, { props: { visible: true, variableManager: {
-      variableManager: ref({ resolveAllVariables: () => ({}), getVariableSource: () => 'custom' }), addVariable,
-    } as any } })
+    const addVariable = vi.fn().mockImplementationOnce(() => {
+      throw new Error('Storage unavailable')
+    })
+    const wrapper = shallowMount(VariableManagerModal, {
+      props: {
+        visible: true,
+        variableManager: {
+          variableManager: ref({ resolveAllVariables: () => ({}), getVariableSource: () => 'custom' }),
+          addVariable,
+        } as any,
+      },
+    })
     const vm = wrapper.vm as any
     vm.showAddVariable()
     allowConsole(/Failed to save variable:/)
@@ -109,7 +127,10 @@ describe('variable management persistence boundary', () => {
   })
 
   it('preserves import text on resize and canceled back, then clears it only for a new mobile import', async () => {
-    const wrapper = shallowMount(VariableImporter, { props: { show: true }, global: { stubs: { NModal: Modal, AdaptiveModal: Modal } } })
+    const wrapper = shallowMount(VariableImporter, {
+      props: { show: true },
+      global: { stubs: { NModal: Modal, AdaptiveModal: Modal } },
+    })
     const vm = wrapper.vm as any
     vm.activeMethod = 'text'
     await nextTick()
@@ -131,7 +152,6 @@ describe('variable management persistence boundary', () => {
   })
 })
 
-
 describe('variable import through the real modal hierarchy', () => {
   it('persists imported values and returns to the list without an unsaved confirmation', async () => {
     const values = ref<Record<string, string>>({ existing: 'retained' })
@@ -145,7 +165,10 @@ describe('variable import through the real modal hierarchy', () => {
       props: {
         visible: true,
         variableManager: {
-          variableManager: ref({ resolveAllVariables: () => values.value, getVariableSource: () => 'custom' }),
+          variableManager: ref({
+            resolveAllVariables: () => values.value,
+            getVariableSource: () => 'custom',
+          }),
           addVariable,
         } as any,
       },
@@ -161,7 +184,7 @@ describe('variable import through the real modal hierarchy', () => {
       await surface.get('.n-tabs-tab[data-name="text"]').trigger('click')
       await flushPromises()
       await surface.get('textarea').setValue('name,value\nimported_project,phone value')
-      const submit = surface.findAll('button').find(button => button.text() === "Импорт")!
+      const submit = surface.findAll('button').find((button) => button.text() === 'Импорт')!
       expect(submit).toBeDefined()
       await submit.trigger('click')
       await flushPromises()
@@ -171,7 +194,8 @@ describe('variable import through the real modal hierarchy', () => {
       expect(values.value).toEqual({ existing: 'retained', imported_project: 'phone value' })
       expect(wrapper.findComponent(VariableImporter).props('show')).toBe(false)
       expect(wrapper.emitted('import')?.[0][0]).toMatchObject({
-        version: '1.0', variables: [{ name: 'imported_project', value: 'phone value', type: 'custom', required: false }],
+        version: '1.0',
+        variables: [{ name: 'imported_project', value: 'phone value', type: 'custom', required: false }],
       })
       expect(new DOMWrapper(document.body).get('.mobile-variable-list').text()).toContain('imported_project')
     } finally {

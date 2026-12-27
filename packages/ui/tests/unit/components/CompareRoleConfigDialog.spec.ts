@@ -55,7 +55,7 @@ const naiveStubs = {
   },
 }
 
-const createEntries = () => ([
+const createEntries = () => [
   {
     id: 'a',
     label: 'A',
@@ -85,11 +85,11 @@ const createEntries = () => ([
     modelKey: 'qwen3-32b',
     versionLabel: 'v0',
   },
-])
+]
 
 const createStructuredEntries = () => createEntries().slice(0, 2)
 
-const createTeacherEntries = () => ([
+const createTeacherEntries = () => [
   {
     id: 'a',
     label: 'A',
@@ -117,7 +117,7 @@ const createTeacherEntries = () => ([
     modelKey: 'deepseek-chat',
     versionLabel: 'workspace',
   },
-])
+]
 
 describe('CompareRoleConfigDialog', () => {
   it('shows the current target and active pair summary directly in the overview', () => {

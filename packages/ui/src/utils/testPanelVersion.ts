@@ -49,10 +49,7 @@ export interface ResolvedTestPanelVersionSelection {
   resolutionReason?: PreviousResolutionReason
 }
 
-export type PreviousResolutionReason =
-  | 'currentBase'
-  | 'earlierSaved'
-  | 'originalFallback'
+export type PreviousResolutionReason = 'currentBase' | 'earlierSaved' | 'originalFallback'
 
 interface ResolvedPreviousVersionEntry {
   text: string
@@ -61,17 +58,14 @@ interface ResolvedPreviousVersionEntry {
   resolutionReason: PreviousResolutionReason
 }
 
-const normalizePromptText = (value: string | null | undefined): string =>
-  (value || '').trim()
+const normalizePromptText = (value: string | null | undefined): string => (value || '').trim()
 
 const getSortedSavedVersionEntries = (
   versions: TestPanelVersionEntryLike[] | null | undefined,
 ): TestPanelVersionEntryLike[] =>
   (versions || [])
-    .filter((entry) =>
-      typeof entry?.version === 'number' &&
-      Number.isFinite(entry.version) &&
-      entry.version >= 1
+    .filter(
+      (entry) => typeof entry?.version === 'number' && Number.isFinite(entry.version) && entry.version >= 1,
     )
     .slice()
     .sort((left, right) => (left.version as number) - (right.version as number))
@@ -85,9 +79,7 @@ const findCurrentBaseEntry = (
   const versionEntries = versions || []
 
   if (normalizedCurrentVersionId) {
-    const matchedById = versionEntries.find(
-      (entry) => (entry.id || '').trim() === normalizedCurrentVersionId,
-    )
+    const matchedById = versionEntries.find((entry) => (entry.id || '').trim() === normalizedCurrentVersionId)
     if (matchedById) {
       return matchedById
     }
@@ -115,9 +107,7 @@ const findPreviousSavedEntry = (
 ): TestPanelVersionEntryLike | null => {
   if (!currentEntry || currentEntry.metadata?.iterationBaseVersion === 0) return null
 
-  const currentVersion = typeof currentEntry.version === 'number'
-    ? currentEntry.version
-    : null
+  const currentVersion = typeof currentEntry.version === 'number' ? currentEntry.version : null
   if (currentVersion == null || currentVersion <= 1) {
     return null
   }
@@ -156,9 +146,7 @@ const resolvePreviousVersionEntry = (
   const currentBaseText = currentBaseEntry
     ? normalizePromptText(currentBaseEntry.optimizedPrompt || currentBaseEntry.originalPrompt)
     : originalPrompt
-  const currentBaseVersion = typeof currentBaseEntry?.version === 'number'
-    ? currentBaseEntry.version
-    : 0
+  const currentBaseVersion = typeof currentBaseEntry?.version === 'number' ? currentBaseEntry.version : 0
   const workspaceDirtyAgainstBase = workspacePrompt !== currentBaseText
 
   if (workspaceDirtyAgainstBase) {
@@ -289,9 +277,7 @@ export const resolveTestPanelVersionSelection = (
   }
 }
 
-export const coerceTestPanelVersionValue = (
-  value: unknown,
-): DynamicTestPanelVersionValue | null => {
+export const coerceTestPanelVersionValue = (value: unknown): DynamicTestPanelVersionValue | null => {
   if (value === 'workspace' || value === 'latest') return 'workspace'
   if (value === 'previous') return 'previous'
   if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
@@ -397,11 +383,7 @@ export const buildTestPanelVersionPromptRef = (
   resolved: ResolvedTestPanelVersionSelection,
   labels: TestPanelVersionLabels,
 ): EvaluationPromptRef => {
-  const label = formatTestPanelVersionSelectionLabel(
-    resolved.selection,
-    resolved.resolvedVersion,
-    labels,
-  )
+  const label = formatTestPanelVersionSelectionLabel(resolved.selection, resolved.resolvedVersion, labels)
 
   if (resolved.promptKind === 'workspace') {
     return {

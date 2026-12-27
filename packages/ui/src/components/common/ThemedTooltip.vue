@@ -33,47 +33,48 @@ defineOptions({
   inheritAttrs: false,
 })
 
-const props = withDefaults(defineProps<{
-  label?: string
-  variant?: TooltipVariant
-  trigger?: TooltipProps['trigger']
-  placement?: TooltipProps['placement']
-  disabled?: boolean
-  showArrow?: boolean
-  to?: TooltipProps['to']
-  flip?: boolean
-  keepAliveOnHover?: boolean
-  maxWidth?: CSSProperties['maxWidth']
-  maxHeight?: CSSProperties['maxHeight']
-  whiteSpace?: CSSProperties['whiteSpace']
-  wordBreak?: CSSProperties['wordBreak']
-  overflowWrap?: CSSProperties['overflowWrap']
-  padding?: CSSProperties['padding']
-  overflowY?: CSSProperties['overflowY']
-  overlayStyle?: CSSProperties
-  contentStyle?: CSSProperties
-}>(), {
-  variant: 'auto',
-  trigger: 'hover',
-  placement: 'top',
-  disabled: false,
-})
+const props = withDefaults(
+  defineProps<{
+    label?: string
+    variant?: TooltipVariant
+    trigger?: TooltipProps['trigger']
+    placement?: TooltipProps['placement']
+    disabled?: boolean
+    showArrow?: boolean
+    to?: TooltipProps['to']
+    flip?: boolean
+    keepAliveOnHover?: boolean
+    maxWidth?: CSSProperties['maxWidth']
+    maxHeight?: CSSProperties['maxHeight']
+    whiteSpace?: CSSProperties['whiteSpace']
+    wordBreak?: CSSProperties['wordBreak']
+    overflowWrap?: CSSProperties['overflowWrap']
+    padding?: CSSProperties['padding']
+    overflowY?: CSSProperties['overflowY']
+    overlayStyle?: CSSProperties
+    contentStyle?: CSSProperties
+  }>(),
+  {
+    variant: 'auto',
+    trigger: 'hover',
+    placement: 'top',
+    disabled: false,
+  },
+)
 
 const slots = useSlots()
 
-const resolvedDensity = computed(() => resolveTooltipDensity({
-  variant: props.variant,
-  label: props.label,
-  hasContentSlot: Boolean(slots.content),
-}))
+const resolvedDensity = computed(() =>
+  resolveTooltipDensity({
+    variant: props.variant,
+    label: props.label,
+    hasContentSlot: Boolean(slots.content),
+  }),
+)
 
-const resolvedShowArrow = computed(() => props.showArrow ?? (resolvedDensity.value === 'rich'))
+const resolvedShowArrow = computed(() => props.showArrow ?? resolvedDensity.value === 'rich')
 
-const {
-  tooltipThemeOverrides,
-  tooltipOverlayStyle,
-  tooltipContentStyle,
-} = useTooltipTheme({
+const { tooltipThemeOverrides, tooltipOverlayStyle, tooltipContentStyle } = useTooltipTheme({
   density: resolvedDensity,
   maxWidth: props.maxWidth,
   maxHeight: props.maxHeight,

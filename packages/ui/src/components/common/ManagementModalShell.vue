@@ -75,7 +75,7 @@ const emit = defineEmits<{
 const { isCompact } = useWorkspaceLayout()
 const { t } = useI18n()
 const slots = useSlots()
-const forwardedSlots = computed(() => Object.keys(slots).filter(name => name !== 'header-extra'))
+const forwardedSlots = computed(() => Object.keys(slots).filter((name) => name !== 'header-extra'))
 const closeLabelAnchor = ref<HTMLElement | null>(null)
 
 // Naive UI's BaseClose hardcodes aria-label="close" and exposes no label prop.
@@ -84,15 +84,13 @@ const closeLabelAnchor = ref<HTMLElement | null>(null)
 watchPostEffect(() => {
   const name = t('common.close')
   if (!props.show) return
-  closeLabelAnchor.value?.closest('.n-card-header')
+  closeLabelAnchor.value
+    ?.closest('.n-card-header')
     ?.querySelector(':scope > .n-card-header__close')
     ?.setAttribute('aria-label', name)
 })
 
-
-const resolvedAutoFocus = computed(() =>
-  props.autoFocus !== undefined ? props.autoFocus : !isCompact.value,
-)
+const resolvedAutoFocus = computed(() => (props.autoFocus !== undefined ? props.autoFocus : !isCompact.value))
 
 const resolvedStyle = computed<CSSProperties>(() => {
   if (isCompact.value) {

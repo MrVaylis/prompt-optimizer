@@ -441,7 +441,7 @@ Please output the optimized prompt directly without explaining the process.
 - 🔸 **Длина:** слишком длинные сообщения замедляют обработку.
 - 🔸 **Структура:** организуйте шаблон так, чтобы его было легко читать.
 - 🔸 **Вложенность:** не усложняйте вложенные структуры без необходимости.
-`
+`,
 }
 
 export const syntaxGuideContent = { ...guides, 'en-US': guides['ru-RU'] }

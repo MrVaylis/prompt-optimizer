@@ -22,8 +22,7 @@ vi.mock('vue-i18n', async (importOriginal) => {
   return {
     ...actual,
     useI18n: () => ({
-      t: (key: string, params?: Record<string, unknown>) =>
-        params?.model ? `${key}:${params.model}` : key,
+      t: (key: string, params?: Record<string, unknown>) => (params?.model ? `${key}:${params.model}` : key),
     }),
   }
 })
@@ -216,9 +215,12 @@ describe('ImageModelQuickSwitch', () => {
     await wrapper.get('[data-testid="image-quick-switch-trigger"]').trigger('click')
     await flushPromises()
 
-    expect(getDynamicModels).toHaveBeenCalledWith('openai', expect.objectContaining({
-      baseURL: 'https://api.example.com/v1',
-    }))
+    expect(getDynamicModels).toHaveBeenCalledWith(
+      'openai',
+      expect.objectContaining({
+        baseURL: 'https://api.example.com/v1',
+      }),
+    )
 
     await wrapper.get('[data-testid="image-quick-switch-select"]').setValue('gpt-image-2')
     await flushPromises()

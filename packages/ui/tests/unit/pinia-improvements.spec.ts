@@ -9,7 +9,11 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { setPiniaServices, getPiniaServices } from '../../src/plugins/pinia'
 import { useTemporaryVariables } from '../../src/composables/variable/useTemporaryVariables'
-import { createTestPinia, withMockPiniaServices, createPreferenceServiceStub } from '../utils/pinia-test-helpers'
+import {
+  createTestPinia,
+  withMockPiniaServices,
+  createPreferenceServiceStub,
+} from '../utils/pinia-test-helpers'
 import { useSessionManager } from '../../src/stores/session/useSessionManager'
 import { useImageMultiImageSession } from '../../src/stores/session/useImageMultiImageSession'
 
@@ -89,7 +93,7 @@ describe('Pinia 改进功能测试', () => {
           // 内部应该是新服务
           expect(getPiniaServices()).not.toBe(initialService)
           expect(services.preferenceService).toBeDefined()
-        }
+        },
       )
 
       // 3. 退出后应该恢复到初始服务
@@ -104,25 +108,19 @@ describe('Pinia 改进功能测试', () => {
 
       setPiniaServices(outerService)
 
-      await withMockPiniaServices(
-        { preferenceService: createPreferenceServiceStub() },
-        async () => {
-          const currentOuter = getPiniaServices()
-          expect(currentOuter).not.toBe(outerService)
+      await withMockPiniaServices({ preferenceService: createPreferenceServiceStub() }, async () => {
+        const currentOuter = getPiniaServices()
+        expect(currentOuter).not.toBe(outerService)
 
-          // 嵌套调用
-          await withMockPiniaServices(
-            { preferenceService: createPreferenceServiceStub() },
-            async () => {
-              const currentInner = getPiniaServices()
-              expect(currentInner).not.toBe(currentOuter)
-            }
-          )
+        // 嵌套调用
+        await withMockPiniaServices({ preferenceService: createPreferenceServiceStub() }, async () => {
+          const currentInner = getPiniaServices()
+          expect(currentInner).not.toBe(currentOuter)
+        })
 
-          // 退出内层后应该恢复到外层
-          expect(getPiniaServices()).toBe(currentOuter)
-        }
-      )
+        // 退出内层后应该恢复到外层
+        expect(getPiniaServices()).toBe(currentOuter)
+      })
 
       // 退出外层后应该恢复到最初
       expect(getPiniaServices()).toBe(outerService)
@@ -135,12 +133,9 @@ describe('Pinia 改进功能测试', () => {
       setPiniaServices(initialService)
 
       try {
-        await withMockPiniaServices(
-          { preferenceService: createPreferenceServiceStub() },
-          async () => {
-            throw new Error('测试错误')
-          }
-        )
+        await withMockPiniaServices({ preferenceService: createPreferenceServiceStub() }, async () => {
+          throw new Error('测试错误')
+        })
         expect.fail('应该抛出错误')
       } catch (error: any) {
         expect(error.message).toBe('测试错误')
@@ -155,12 +150,9 @@ describe('Pinia 改进功能测试', () => {
       setPiniaServices(null)
       expect(getPiniaServices()).toBeNull()
 
-      await withMockPiniaServices(
-        { preferenceService: createPreferenceServiceStub() },
-        async () => {
-          expect(getPiniaServices()).not.toBeNull()
-        }
-      )
+      await withMockPiniaServices({ preferenceService: createPreferenceServiceStub() }, async () => {
+        expect(getPiniaServices()).not.toBeNull()
+      })
 
       // 应该恢复到 null
       expect(getPiniaServices()).toBeNull()
@@ -181,8 +173,8 @@ describe('Pinia 改进功能测试', () => {
       const customGet = vi.fn()
       const { services } = createTestPinia({
         preferenceService: createPreferenceServiceStub({
-          get: customGet
-        })
+          get: customGet,
+        }),
       })
 
       expect(services.preferenceService.get).toBe(customGet)

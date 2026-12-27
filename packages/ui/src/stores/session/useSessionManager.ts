@@ -28,7 +28,13 @@ import {
   type PromptSessionProjectionStoreMap,
 } from './promptSessionProjection'
 import { pauseImageStorageGc, queueImageStorageMaintenance } from './imageStorageMaintenance'
-import { hasSessionConflict, observeSessionSaves, pauseSessionWrites, withSessionRestoreCheckpoint, type SessionWritePermit } from './sessionPersistence'
+import {
+  hasSessionConflict,
+  observeSessionSaves,
+  pauseSessionWrites,
+  withSessionRestoreCheckpoint,
+  type SessionWritePermit,
+} from './sessionPersistence'
 import { acquireSessionRestoreLock, type SessionRestoreRelease } from './sessionConcurrency'
 import { SESSION_STORAGE_KEYS, SESSION_SUB_MODE_KEYS, type SubModeKey } from './sessionKeys'
 import type { SessionSaveResult } from './sessionSaveResult'
@@ -73,11 +79,8 @@ const asTrimmedString = (value: unknown): string | undefined => {
   return trimmed ? trimmed : undefined
 }
 
-const readChainIdFromMetadata = (
-  metadata: Record<string, unknown> | undefined,
-): string | undefined =>
-  asTrimmedString(metadata?.legacyChainId) ??
-  asTrimmedString(metadata?.chainId)
+const readChainIdFromMetadata = (metadata: Record<string, unknown> | undefined): string | undefined =>
+  asTrimmedString(metadata?.legacyChainId) ?? asTrimmedString(metadata?.chainId)
 
 const resolveHydratableHistoryChainId = (session: PromptSession): string | undefined => {
   const explicitChainId =
@@ -142,7 +145,8 @@ export const useSessionManager = defineStore('sessionManager', () => {
     let subMode: string
 
     switch (mode) {
-      case 'arena': return 'arena'
+      case 'arena':
+        return 'arena'
       case 'basic':
         subMode = readers.getBasicSubMode()
         break
@@ -170,12 +174,13 @@ export const useSessionManager = defineStore('sessionManager', () => {
     mode: FunctionMode,
     basicSubMode: string,
     proSubMode: string,
-    imageSubMode: string
+    imageSubMode: string,
   ): SubModeKey => {
     let subMode: string
 
     switch (mode) {
-      case 'arena': return 'arena'
+      case 'arena':
+        return 'arena'
       case 'basic':
         subMode = basicSubMode
         break
@@ -196,54 +201,70 @@ export const useSessionManager = defineStore('sessionManager', () => {
   }
 
   let projectionStores: PromptSessionProjectionStoreMap | undefined
-  const getProjectionStoreMap = () => (projectionStores ??= {
-    arena: useArenaSession(pinia),
-    'basic-system': useBasicSystemSession(pinia),
-    'basic-user': useBasicUserSession(pinia),
-    'pro-multi': useProMultiMessageSession(pinia),
-    'pro-variable': useProVariableSession(pinia),
-    'image-text2image': useImageText2ImageSession(pinia),
-    'image-image2image': useImageImage2ImageSession(pinia),
-    'image-multiimage': useImageMultiImageSession(pinia),
-    'video-create': useVideoCreateSession(pinia),
-  })
+  const getProjectionStoreMap = () =>
+    (projectionStores ??= {
+      arena: useArenaSession(pinia),
+      'basic-system': useBasicSystemSession(pinia),
+      'basic-user': useBasicUserSession(pinia),
+      'pro-multi': useProMultiMessageSession(pinia),
+      'pro-variable': useProVariableSession(pinia),
+      'image-text2image': useImageText2ImageSession(pinia),
+      'image-image2image': useImageImage2ImageSession(pinia),
+      'image-multiimage': useImageMultiImageSession(pinia),
+      'video-create': useVideoCreateSession(pinia),
+    })
 
   const stateVersions = shallowReactive(new Map<SubModeKey, number>())
   const savedVersions = shallowReactive(new Map<SubModeKey, string>())
   const saveFailures = shallowReactive(new Map<SubModeKey, 'failed' | 'conflict'>())
   const dirtyStops: Array<() => void> = []
-  onScopeDispose(() => dirtyStops.splice(0).forEach(stop => stop()))
+  onScopeDispose(() => dirtyStops.splice(0).forEach((stop) => stop()))
 
-  const sessionRevision = (key: SubModeKey) => `${stateVersions.get(key) ?? 0}:${getOutputVersion(getProjectionStoreMap()[key])}`
+  const sessionRevision = (key: SubModeKey) =>
+    `${stateVersions.get(key) ?? 0}:${getOutputVersion(getProjectionStoreMap()[key])}`
   const isSessionDirty = (key: SubModeKey) => savedVersions.get(key) !== sessionRevision(key)
   const needsSessionSave = (key: SubModeKey) => saveFailures.has(key) || isSessionDirty(key)
-  const hasUnsavedSessions = computed(() => hasRestoredAllSessions.value &&
-    SESSION_SUB_MODE_KEYS.some(needsSessionSave))
+  const hasUnsavedSessions = computed(
+    () => hasRestoredAllSessions.value && SESSION_SUB_MODE_KEYS.some(needsSessionSave),
+  )
   const sessionHasConflict = (key: SubModeKey) =>
     hasSessionConflict(getPiniaServices()?.preferenceService, SESSION_STORAGE_KEYS[key])
 
   const trackSessionChanges = (onChange: (key: SubModeKey) => void, flush: 'post' | 'sync') => {
     const stores = getProjectionStoreMap()
-    const stops = SESSION_SUB_MODE_KEYS.map(key => key === 'arena'
-      ? watch(() => stores.arena.state, () => onChange(key), { deep: true, flush })
-      : stores[key].$subscribe?.(() => onChange(key), { detached: true, flush }))
-    return () => stops.forEach(stop => stop?.())
+    const stops = SESSION_SUB_MODE_KEYS.map((key) =>
+      key === 'arena'
+        ? watch(
+            () => stores.arena.state,
+            () => onChange(key),
+            { deep: true, flush },
+          )
+        : stores[key].$subscribe?.(() => onChange(key), { detached: true, flush }),
+    )
+    return () => stops.forEach((stop) => stop?.())
   }
 
   const trackSessionSaves = (service: IPreferenceService) => {
     for (const key of SESSION_SUB_MODE_KEYS) savedVersions.set(key, sessionRevision(key))
-    dirtyStops.push(trackSessionChanges(key => stateVersions.set(key, (stateVersions.get(key) ?? 0) + 1), 'sync'))
-    dirtyStops.push(observeSessionSaves(service, key => {
-      const revision = sessionRevision(key)
-      return saved => {
-        if (saved) {
-          savedVersions.set(key, revision)
-          saveFailures.delete(key)
-        } else {
-          saveFailures.set(key, hasSessionConflict(service, SESSION_STORAGE_KEYS[key]) ? 'conflict' : 'failed')
+    dirtyStops.push(
+      trackSessionChanges((key) => stateVersions.set(key, (stateVersions.get(key) ?? 0) + 1), 'sync'),
+    )
+    dirtyStops.push(
+      observeSessionSaves(service, (key) => {
+        const revision = sessionRevision(key)
+        return (saved) => {
+          if (saved) {
+            savedVersions.set(key, revision)
+            saveFailures.delete(key)
+          } else {
+            saveFailures.set(
+              key,
+              hasSessionConflict(service, SESSION_STORAGE_KEYS[key]) ? 'conflict' : 'failed',
+            )
+          }
         }
-      }
-    }))
+      }),
+    )
   }
 
   const getPromptSession = (key: SubModeKey = getActiveSubModeKey()) =>
@@ -264,24 +285,20 @@ export const useSessionManager = defineStore('sessionManager', () => {
 
     try {
       const chain = await historyManager.getChain(chainId)
-      return hydratePromptSessionWithOptimizationChain(
-        session,
-        promptRecordChainToOptimizationChain(chain),
-      )
+      return hydratePromptSessionWithOptimizationChain(session, promptRecordChainToOptimizationChain(chain))
     } catch (error) {
-      console.warn('[SessionManager] Failed to hydrate prompt session history chain; using synchronous projection:', error)
+      console.warn(
+        '[SessionManager] Failed to hydrate prompt session history chain; using synchronous projection:',
+        error,
+      )
       return session
     }
   }
 
-  const getAllPromptSessions = () =>
-    buildPromptSessionsFromStores(getProjectionStoreMap())
+  const getAllPromptSessions = () => buildPromptSessionsFromStores(getProjectionStoreMap())
 
   const getPromptSessionRegistry = () =>
-    buildPromptSessionRegistryFromStores(
-      getProjectionStoreMap(),
-      getActiveSubModeKey(),
-    )
+    buildPromptSessionRegistryFromStores(getProjectionStoreMap(), getActiveSubModeKey())
 
   const persistSession = async (key: SubModeKey, permit?: SessionWritePermit) => {
     try {
@@ -297,7 +314,7 @@ export const useSessionManager = defineStore('sessionManager', () => {
     const deadline = Date.now() + 5000
     while (saveInFlight.value) {
       if (!wait || isRestoring.value || Date.now() >= deadline) return false
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
     }
     if (!hasRestoredAllSessions.value || isRestoring.value) return false
 
@@ -314,8 +331,7 @@ export const useSessionManager = defineStore('sessionManager', () => {
     if (sessionHasConflict(key)) return Promise.resolve(false)
     return needsSessionSave(key) ? persistSession(key) : Promise.resolve(true)
   }
-  const flushSubModeSession = (key: SubModeKey) =>
-    withManagerSave(() => flushSession(key), true)
+  const flushSubModeSession = (key: SubModeKey) => withManagerSave(() => flushSession(key), true)
 
   const saveSubModeSessionWithStatus = async (key: SubModeKey): Promise<SessionSaveResult> => {
     const isBlocked = () => isRestoring.value || !hasRestoredAllSessions.value || sessionHasConflict(key)
@@ -334,60 +350,71 @@ export const useSessionManager = defineStore('sessionManager', () => {
     // A route round-trip must not discard a losing window's unsaved draft.
     // Keep it available for copying; a page reload establishes a fresh baseline.
     if (hasSessionConflict(getPiniaServices()?.preferenceService, SESSION_STORAGE_KEYS[key])) return
-    return withSessionRestoreCheckpoint(getPiniaServices()?.preferenceService, SESSION_STORAGE_KEYS[key], async cleanup => {
-      try {
-        switch (key) {
-          case 'arena':
-            await useArenaSession().restoreSession()
-            break
-          case 'basic-system':
-            await useBasicSystemSession().restoreSession()
-            break
-          case 'basic-user':
-            await useBasicUserSession().restoreSession()
-            break
-          case 'pro-multi':
-            await useProMultiMessageSession().restoreSession()
-            break
-          case 'pro-variable':
-            await useProVariableSession().restoreSession()
-            break
-          case 'image-text2image':
-            await useImageText2ImageSession().restoreSession()
-            break
-          case 'image-image2image':
-            await useImageImage2ImageSession().restoreSession()
-            break
-          case 'image-multiimage':
-            await useImageMultiImageSession().restoreSession()
-            break
-          case 'video-create':
-            await useVideoCreateSession(pinia).restoreSession()
-            break
-        }
-      } catch (error) {
-        const cleanupKey = getSessionCleanupKey(key, error)
-        if (cleanupKey) {
-          console.info(`[SessionManager] Detected a corrupted session snapshot; preparing cleanup: ${cleanupKey}`)
-        } else {
-          console.error(`[SessionManager] Failed to restore ${key} session:`, error)
-        }
-
-        if (!cleanupKey) {
-          return
-        }
-
+    return withSessionRestoreCheckpoint(
+      getPiniaServices()?.preferenceService,
+      SESSION_STORAGE_KEYS[key],
+      async (cleanup) => {
         try {
-          if (await cleanup()) {
-            console.info(`[SessionManager] Removed corrupted session snapshot: ${cleanupKey}`)
-          } else {
-            console.info(`[SessionManager] Preserved session snapshot changed or protected during recovery: ${cleanupKey}`)
+          switch (key) {
+            case 'arena':
+              await useArenaSession().restoreSession()
+              break
+            case 'basic-system':
+              await useBasicSystemSession().restoreSession()
+              break
+            case 'basic-user':
+              await useBasicUserSession().restoreSession()
+              break
+            case 'pro-multi':
+              await useProMultiMessageSession().restoreSession()
+              break
+            case 'pro-variable':
+              await useProVariableSession().restoreSession()
+              break
+            case 'image-text2image':
+              await useImageText2ImageSession().restoreSession()
+              break
+            case 'image-image2image':
+              await useImageImage2ImageSession().restoreSession()
+              break
+            case 'image-multiimage':
+              await useImageMultiImageSession().restoreSession()
+              break
+            case 'video-create':
+              await useVideoCreateSession(pinia).restoreSession()
+              break
           }
-        } catch (cleanupError) {
-          console.error(`[SessionManager] Failed to remove corrupted session snapshot (${cleanupKey}):`, cleanupError)
+        } catch (error) {
+          const cleanupKey = getSessionCleanupKey(key, error)
+          if (cleanupKey) {
+            console.info(
+              `[SessionManager] Detected a corrupted session snapshot; preparing cleanup: ${cleanupKey}`,
+            )
+          } else {
+            console.error(`[SessionManager] Failed to restore ${key} session:`, error)
+          }
+
+          if (!cleanupKey) {
+            return
+          }
+
+          try {
+            if (await cleanup()) {
+              console.info(`[SessionManager] Removed corrupted session snapshot: ${cleanupKey}`)
+            } else {
+              console.info(
+                `[SessionManager] Preserved session snapshot changed or protected during recovery: ${cleanupKey}`,
+              )
+            }
+          } catch (cleanupError) {
+            console.error(
+              `[SessionManager] Failed to remove corrupted session snapshot (${cleanupKey}):`,
+              cleanupError,
+            )
+          }
         }
-      }
-    })
+      },
+    )
   }
 
   /**
@@ -423,7 +450,7 @@ export const useSessionManager = defineStore('sessionManager', () => {
       for (const key of SESSION_SUB_MODE_KEYS) {
         await restoreSubModeSession(key)
         // Yield to the event loop to keep the UI responsive and reduce long-task pressure.
-        await new Promise(resolve => setTimeout(resolve, 0))
+        await new Promise((resolve) => setTimeout(resolve, 0))
       }
       trackSessionSaves(service)
       hasRestoredAllSessions.value = true
@@ -442,13 +469,13 @@ export const useSessionManager = defineStore('sessionManager', () => {
     await restoreAllSessions()
     return withManagerSave(async () => {
       const activeKey = readers ? getActiveSubModeKey() : SESSION_SUB_MODE_KEYS[0]
-      const keys = [activeKey, ...SESSION_SUB_MODE_KEYS.filter(key => key !== activeKey)]
+      const keys = [activeKey, ...SESSION_SUB_MODE_KEYS.filter((key) => key !== activeKey)]
       let saved = true
       for (const key of keys) {
         if (isRestoring.value) return false
         if (!needsSessionSave(key)) continue
-        if (!await flushSession(key)) saved = false
-        await new Promise(resolve => setTimeout(resolve, 0))
+        if (!(await flushSession(key))) saved = false
+        await new Promise((resolve) => setTimeout(resolve, 0))
       }
       return saved
     }, true)
@@ -472,7 +499,10 @@ export const useSessionManager = defineStore('sessionManager', () => {
     let released = false
     const controller = new AbortController()
     let releaseAccess: (() => void) | undefined
-    const complete = () => { releaseAccess?.(); releaseAccess = undefined }
+    const complete = () => {
+      releaseAccess?.()
+      releaseAccess = undefined
+    }
     const resume = () => {
       if (released) return
       released = true
@@ -486,7 +516,7 @@ export const useSessionManager = defineStore('sessionManager', () => {
         (async () => {
           await restoreAllSessions()
           if (!hasRestoredAllSessions.value) throw new Error('Session hydration did not complete')
-          while (saveInFlight.value && !cancelled) await new Promise(resolve => setTimeout(resolve, 50))
+          while (saveInFlight.value && !cancelled) await new Promise((resolve) => setTimeout(resolve, 50))
           if (cancelled) return
           await writes.ready
           if (cancelled) return
@@ -494,7 +524,10 @@ export const useSessionManager = defineStore('sessionManager', () => {
           // New/timer/queued GCs remain paused through import and reload.
           await queueImageStorageMaintenance(async () => {})
           releaseAccess = await acquireSessionRestoreLock(controller.signal)
-          if (cancelled) { complete(); return }
+          if (cancelled) {
+            complete()
+            return
+          }
 
           // Old backups and favorites-only imports have no workspace snapshots.
           // Preserve all current drafts before any import can request a reload.
@@ -506,7 +539,7 @@ export const useSessionManager = defineStore('sessionManager', () => {
             const store = stores[key]
             // Preserve corrupted/oversized stored snapshots untouched without blocking backup recovery.
             if ('hasInvalidSnapshot' in store && store.hasInvalidSnapshot) continue
-            if (!await persistSession(key, writes.permit)) saved = false
+            if (!(await persistSession(key, writes.permit))) saved = false
           }
           if (!saved) throw new Error('Failed to save current workspaces before import')
         })(),
@@ -529,10 +562,17 @@ export const useSessionManager = defineStore('sessionManager', () => {
   const subscribeToSessionChanges = (onChange: (key: SubModeKey) => void) => {
     const stop = trackSessionChanges(onChange, 'post')
     const stores = getProjectionStoreMap()
-    const outputStops = SESSION_SUB_MODE_KEYS.map(key =>
-      watch(() => getOutputVersion(stores[key]), () => onChange(key), { flush: 'post' }),
+    const outputStops = SESSION_SUB_MODE_KEYS.map((key) =>
+      watch(
+        () => getOutputVersion(stores[key]),
+        () => onChange(key),
+        { flush: 'post' },
+      ),
     )
-    return () => { stop(); outputStops.forEach(stopOutput => stopOutput()) }
+    return () => {
+      stop()
+      outputStops.forEach((stopOutput) => stopOutput())
+    }
   }
 
   return {

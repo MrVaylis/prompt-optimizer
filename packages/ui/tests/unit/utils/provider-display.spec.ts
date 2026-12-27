@@ -11,14 +11,16 @@ const t = (key: string) => {
 
 describe('getProviderDisplayName', () => {
   it('localizes a missing provider without changing a supplied display name', () => {
-    const translate = (key: string) => key === 'common.unknown' ? 'Неизвестно' : key
+    const translate = (key: string) => (key === 'common.unknown' ? 'Неизвестно' : key)
     expect(getProviderDisplayName(null, translate)).toBe('Неизвестно')
     expect(getProviderDisplayName({ id: 'my-provider', name: 'My Provider' }, translate)).toBe('My Provider')
     expect(getProviderDisplayName(null, translate, '')).toBe('')
   })
 
   it('localizes OpenAI-compatible legacy provider names', () => {
-    expect(getProviderDisplayName({ id: 'openai-compatible', name: 'Custom API (OpenAI Compatible)' }, t)).toBe('OpenAI 兼容（自定义）')
+    expect(
+      getProviderDisplayName({ id: 'openai-compatible', name: 'Custom API (OpenAI Compatible)' }, t),
+    ).toBe('OpenAI 兼容（自定义）')
   })
 
   it('keeps Seedream concise for legacy Volcano Ark labels', () => {
@@ -26,10 +28,15 @@ describe('getProviderDisplayName', () => {
   })
 
   it('localizes the legacy default custom text model name', () => {
-    expect(getTextModelConfigDisplayName({
-      id: 'custom',
-      name: 'Custom API (OpenAI Compatible)',
-      providerMeta: { id: 'openai-compatible', name: 'Custom API (OpenAI Compatible)' },
-    }, t)).toBe('OpenAI 兼容（自定义）')
+    expect(
+      getTextModelConfigDisplayName(
+        {
+          id: 'custom',
+          name: 'Custom API (OpenAI Compatible)',
+          providerMeta: { id: 'openai-compatible', name: 'Custom API (OpenAI Compatible)' },
+        },
+        t,
+      ),
+    ).toBe('OpenAI 兼容（自定义）')
   })
 })

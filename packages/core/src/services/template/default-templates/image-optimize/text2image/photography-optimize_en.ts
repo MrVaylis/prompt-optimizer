@@ -1,4 +1,4 @@
-import type { Template } from '../../../types';
+import type { Template } from '../../../types'
 
 export const template: Template = {
   id: 'image-photography-optimize-en',
@@ -51,9 +51,10 @@ JSON ниже — обёртка запроса, а не схема резуль
     version: '1.0.0',
     lastModified: 1704067200000,
     author: 'System',
-    description: "Готовит фотографический промпт с композицией, светом, фактурой и настроением без навязанных настроек камеры.",
+    description:
+      'Готовит фотографический промпт с композицией, светом, фактурой и настроением без навязанных настроек камеры.',
     templateType: 'text2imageOptimize',
-    language: 'en'
+    language: 'en',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

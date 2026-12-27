@@ -1,20 +1,20 @@
-import type { MessageTemplate, Template } from '../../types';
+import type { MessageTemplate, Template } from '../../types'
 import {
   buildPairJudgeSystemPrompt,
   buildPairJudgeUserPrompt,
   buildSynthesisSystemPrompt,
   buildSynthesisUserPrompt,
-} from './content';
+} from './content'
 
-type Language = 'zh' | 'en';
-type TemplateKind = 'pair-judge' | 'synthesis';
+type Language = 'zh' | 'en'
+type TemplateKind = 'pair-judge' | 'synthesis'
 
 interface TemplateIdentity {
-  id: string;
-  name: string;
-  description: string;
-  language: Language;
-  tags: string[];
+  id: string
+  name: string
+  description: string
+  language: Language
+  tags: string[]
 }
 
 const buildMetadata = (identity: TemplateIdentity): Template['metadata'] => ({
@@ -25,7 +25,7 @@ const buildMetadata = (identity: TemplateIdentity): Template['metadata'] => ({
   templateType: 'evaluation',
   language: identity.language,
   tags: identity.tags,
-});
+})
 
 export const createStructuredCompareTemplate = (
   identity: TemplateIdentity,
@@ -51,4 +51,4 @@ export const createStructuredCompareTemplate = (
   ] as MessageTemplate[],
   metadata: buildMetadata(identity),
   isBuiltin: true,
-});
+})

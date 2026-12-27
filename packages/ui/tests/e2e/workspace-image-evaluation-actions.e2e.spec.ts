@@ -6,25 +6,32 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import ImageText2ImageWorkspace from '../../src/components/image-mode/ImageText2ImageWorkspace.vue'
 import { useImageText2ImageSession } from '../../src/stores/session/useImageText2ImageSession'
 import { useSessionManager } from '../../src/stores/session/useSessionManager'
-import { useFunctionModelManager, resetFunctionModelManagerSingleton } from '../../src/composables/model/useFunctionModelManager'
+import {
+  useFunctionModelManager,
+  resetFunctionModelManagerSingleton,
+} from '../../src/composables/model/useFunctionModelManager'
 import { createTestPinia } from '../utils/pinia-test-helpers'
 
 vi.mock('vue-i18n', async (importOriginal) => ({
-  ...await importOriginal<typeof import('vue-i18n')>(),
+  ...(await importOriginal<typeof import('vue-i18n')>()),
   useI18n: () => ({ t: (key: string) => key, locale: ref('ru-RU') }),
 }))
 vi.mock('../../src/composables/ui/useToast', () => ({
   useToast: () => ({ error: vi.fn(), warning: vi.fn(), success: vi.fn(), info: vi.fn() }),
 }))
 vi.mock('naive-ui', async (importOriginal) => ({
-  ...await importOriginal<typeof import('naive-ui')>(),
+  ...(await importOriginal<typeof import('naive-ui')>()),
   useMessage: () => ({ error: vi.fn(), warning: vi.fn(), success: vi.fn(), info: vi.fn() }),
 }))
 
 const LayoutStub = defineComponent({
   setup(_props, { slots, expose }) {
     expose({ getScrollTop: () => 0, setScrollTop: () => {}, scrollToSection: () => {} })
-    return () => h('div', Object.values(slots).flatMap(slot => slot?.()))
+    return () =>
+      h(
+        'div',
+        Object.values(slots).flatMap((slot) => slot?.()),
+      )
   },
 })
 
@@ -46,15 +53,20 @@ const createHarness = async () => {
   })
   setActivePinia(pinia)
   useSessionManager().injectSubModeReaders({
-    getFunctionMode: () => 'image', getBasicSubMode: () => 'system',
-    getProSubMode: () => 'variable', getImageSubMode: () => 'text2image',
+    getFunctionMode: () => 'image',
+    getBasicSubMode: () => 'system',
+    getProSubMode: () => 'variable',
+    getImageSubMode: () => 'text2image',
   })
   const store = useImageText2ImageSession(pinia)
   store.originalPrompt = 'original image prompt'
   store.optimizedPrompt = 'workspace image prompt'
   store.selectedTextModelKey = 'vision-model'
   store.saveSession = vi.fn(async () => {}) as typeof store.saveSession
-  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: { template: '<div />' } }] })
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/', component: { template: '<div />' } }],
+  })
   const openModelManager = vi.fn()
   const wrapper = shallowMount(ImageText2ImageWorkspace, {
     global: {
@@ -93,7 +105,9 @@ describe('image workspace evaluation action boundaries', () => {
     await workspace.handleResultEvaluateWithFeedbackEvent('a', { feedback: 'look closely' })
     expect(evaluateStream).toHaveBeenCalledOnce()
     expect(evaluateStream.mock.calls[0]?.[0]).toMatchObject({
-      type: 'result', evaluationModelKey: 'vision-model', focus: { content: 'look closely' },
+      type: 'result',
+      evaluationModelKey: 'vision-model',
+      focus: { content: 'look closely' },
       snapshot: { outputBlock: { kind: 'image' } },
     })
     wrapper.unmount()
@@ -116,7 +130,9 @@ describe('image workspace evaluation action boundaries', () => {
     expect(workspace.isResultEvaluationStale('b')).toBe(false)
     store.optimizedPrompt = 'another workspace image prompt'
     await nextTick()
-    wrapper.getComponent({ name: 'EvaluationPanel' }).vm.$emit('evaluate-with-feedback', { feedback: 'detail check' })
+    wrapper
+      .getComponent({ name: 'EvaluationPanel' })
+      .vm.$emit('evaluate-with-feedback', { feedback: 'detail check' })
     await flushPromises()
     expect(evaluateStream).toHaveBeenCalledTimes(3)
     expect(workspace.isResultEvaluationStale('b')).toBe(false)

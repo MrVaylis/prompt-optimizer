@@ -1,4 +1,4 @@
-import type { MessageTemplate, Template } from '../../../../types';
+import type { MessageTemplate, Template } from '../../../../types'
 
 export const template: Template = {
   id: 'evaluation-image-text2image-result',
@@ -95,10 +95,11 @@ Please use the attached image evidence to evaluate whether this single result fu
     version: '1.0.0',
     lastModified: Date.now(),
     author: 'System',
-    description: 'Оценивает один результат по исходному замыслу, применённому промпту и полученному изображению.',
+    description:
+      'Оценивает один результат по исходному замыслу, применённому промпту и полученному изображению.',
     templateType: 'evaluation',
     language: 'en',
     tags: ['evaluation', 'image', 'text2image', 'result'],
   },
   isBuiltin: true,
-};
+}

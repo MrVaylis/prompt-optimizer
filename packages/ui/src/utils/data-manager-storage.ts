@@ -75,21 +75,16 @@ export async function resolveDataManagerStorageBreakdown(
 ): Promise<StorageBreakdownSummary> {
   const { services, includeBackupData, electronDataApi = null } = options
 
-  const [
-    appMainDataResult,
-    favoritesResult,
-    imageCacheResult,
-    favoriteImagesResult,
-    desktopInfoResult,
-  ] = await Promise.allSettled([
-    estimateAppMainDataBytes(services),
-    services.favoriteManager.exportFavorites().then((data) => textEncoder.encode(data).byteLength),
-    getImageStorageBreakdown(services.imageStorageService),
-    getImageStorageBreakdown(services.favoriteImageStorageService),
-    includeBackupData && electronDataApi?.getStorageInfo
-      ? electronDataApi.getStorageInfo()
-      : Promise.resolve(null),
-  ])
+  const [appMainDataResult, favoritesResult, imageCacheResult, favoriteImagesResult, desktopInfoResult] =
+    await Promise.allSettled([
+      estimateAppMainDataBytes(services),
+      services.favoriteManager.exportFavorites().then((data) => textEncoder.encode(data).byteLength),
+      getImageStorageBreakdown(services.imageStorageService),
+      getImageStorageBreakdown(services.favoriteImageStorageService),
+      includeBackupData && electronDataApi?.getStorageInfo
+        ? electronDataApi.getStorageInfo()
+        : Promise.resolve(null),
+    ])
 
   const desktopInfo = desktopInfoResult.status === 'fulfilled' ? desktopInfoResult.value : null
 

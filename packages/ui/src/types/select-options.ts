@@ -44,4 +44,3 @@ export interface TemplateSelectOption extends SelectOption<import('@prompt-optim
   /** 原始模板配置 */
   raw: import('@prompt-optimizer/core').Template
 }
-

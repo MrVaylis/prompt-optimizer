@@ -49,7 +49,8 @@ export function useStreamedImagePromptOptimization(options: Options) {
     let received = false
     const version = options.version.value
     const current = () => !controller.signal.aborted && guard.isCurrent()
-    const matchesOutput = () => current() && options.prompt.value === output && options.version.value === version
+    const matchesOutput = () =>
+      current() && options.prompt.value === output && options.version.value === version
     options.optimizing.value = true
     options.prompt.value = ''
     options.reasoning.value = ''
@@ -58,16 +59,19 @@ export function useStreamedImagePromptOptimization(options: Options) {
       if (!current()) return null
       await options.service().optimizePromptStream(options.request(), {
         signal: controller.signal,
-        onToken: token => {
+        onToken: (token) => {
           if (!current() || received) return
-          if (!matchesOutput()) { controller.abort(); return }
+          if (!matchesOutput()) {
+            controller.abort()
+            return
+          }
           output += token
           options.prompt.value = output
         },
-        onReasoningToken: token => {
+        onReasoningToken: (token) => {
           if (current() && !received) options.reasoning.value += token
         },
-        onComplete: async response => {
+        onComplete: async (response) => {
           if (received || !matchesOutput()) return
           received = true
           if (!output && response?.content) {
@@ -80,7 +84,9 @@ export function useStreamedImagePromptOptimization(options: Options) {
           completed = output
           toast.success(t('toast.success.optimizeSuccess'))
         },
-        onError: error => { throw error },
+        onError: (error) => {
+          throw error
+        },
       })
     } catch (error) {
       completed = null

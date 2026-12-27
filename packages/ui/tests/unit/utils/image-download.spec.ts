@@ -28,12 +28,13 @@ describe('downloadImageSource', () => {
   })
 
   it('downloads an animated GIF without re-encoding its frames', async () => {
-    const b64 = 'R0lGODlhAgACAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAFAAAACwAAAAAAgACAAAIBgABCAQQEAAh+QQBFAABACwAAAAAAgACAIEAAP8AAAAAAAAAAAAIBgABCAQQEAA7'
+    const b64 =
+      'R0lGODlhAgACAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAFAAAACwAAAAAAgACAAAIBgABCAQQEAAh+QQBFAABACwAAAAAAgACAIEAAP8AAAAAAAAAAAAIBgABCAQQEAA7'
     const originalCreateElement = document.createElement.bind(document)
     const anchor = originalCreateElement('a')
     vi.spyOn(anchor, 'click').mockImplementation(() => undefined)
     vi.spyOn(document, 'createElement').mockImplementation((tagName: string) =>
-      tagName === 'a' ? anchor : originalCreateElement(tagName)
+      tagName === 'a' ? anchor : originalCreateElement(tagName),
     )
     const createObjectURL = vi.fn(() => 'blob:gif-download')
     await downloadImageSource(`data:image/gif;base64,${b64}`, {
@@ -43,7 +44,7 @@ describe('downloadImageSource', () => {
     const blob = createObjectURL.mock.calls[0][0] as Blob
     expect(blob.type).toBe('image/gif')
     const reader = new FileReader()
-    const downloaded = new Promise<string>(resolve => {
+    const downloaded = new Promise<string>((resolve) => {
       reader.onload = () => resolve(String(reader.result))
     })
     reader.readAsDataURL(blob)
@@ -54,14 +55,12 @@ describe('downloadImageSource', () => {
     const originalCreateElement = document.createElement.bind(document)
     const anchor = originalCreateElement('a')
     const click = vi.spyOn(anchor, 'click').mockImplementation(() => undefined)
-    const createElementSpy = vi
-      .spyOn(document, 'createElement')
-      .mockImplementation((tagName: string) => {
-        if (tagName === 'a') {
-          return anchor
-        }
-        return originalCreateElement(tagName)
-      })
+    const createElementSpy = vi.spyOn(document, 'createElement').mockImplementation((tagName: string) => {
+      if (tagName === 'a') {
+        return anchor
+      }
+      return originalCreateElement(tagName)
+    })
 
     const appendChildSpy = vi.spyOn(document.body, 'appendChild')
     const removeChildSpy = vi.spyOn(document.body, 'removeChild')
@@ -89,7 +88,9 @@ describe('downloadImageSource', () => {
   })
 
   it('decodes non-base64 data urls instead of treating their payload as base64', async () => {
-    const blob = dataUrlToBlob('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3C%2Fsvg%3E')
+    const blob = dataUrlToBlob(
+      'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3C%2Fsvg%3E',
+    )
 
     expect(blob.type).toBe('image/svg+xml')
     expect(await blob.text()).toBe('<svg xmlns="http://www.w3.org/2000/svg"></svg>')
@@ -100,13 +101,15 @@ describe('downloadImageSource', () => {
     const anchor = originalCreateElement('a')
     vi.spyOn(anchor, 'click').mockImplementation(() => undefined)
     vi.spyOn(document, 'createElement').mockImplementation((tagName: string) =>
-      tagName === 'a' ? anchor : originalCreateElement(tagName)
+      tagName === 'a' ? anchor : originalCreateElement(tagName),
     )
     const createObjectURL = vi.fn(() => 'blob:svg-download')
 
-    await expect(downloadImageSource('data:image/svg+xml,%3Csvg%3E%3C%2Fsvg%3E', {
-      urlApi: { createObjectURL, revokeObjectURL: vi.fn() },
-    })).resolves.toBe(true)
+    await expect(
+      downloadImageSource('data:image/svg+xml,%3Csvg%3E%3C%2Fsvg%3E', {
+        urlApi: { createObjectURL, revokeObjectURL: vi.fn() },
+      }),
+    ).resolves.toBe(true)
 
     expect((createObjectURL.mock.calls[0][0] as Blob).type).toBe('image/svg+xml')
     expect(anchor.download).toMatch(/\.svg$/)
@@ -117,7 +120,7 @@ describe('downloadImageSource', () => {
     const anchor = originalCreateElement('a')
     vi.spyOn(anchor, 'click').mockImplementation(() => undefined)
     vi.spyOn(document, 'createElement').mockImplementation((tagName: string) =>
-      tagName === 'a' ? anchor : originalCreateElement(tagName)
+      tagName === 'a' ? anchor : originalCreateElement(tagName),
     )
     const createObjectURL = vi.fn(() => 'blob:svg-charset-download')
 

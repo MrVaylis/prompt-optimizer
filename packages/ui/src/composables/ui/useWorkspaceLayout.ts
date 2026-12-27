@@ -8,12 +8,10 @@ export const useWorkspaceLayout = createSharedComposable(() => {
   const containerWidth = ref<number>()
   const contentHeight = ref<number>()
   // Budget input height from the space below the navigation, not device pixels.
-  const compactInputRows = computed(() => Math.max(2, Math.min(5,
-    Math.floor((contentHeight.value ?? height.value - 64) * 0.16 / 27.2),
-  )))
-  const isCompact = computed(() =>
-    (containerWidth.value ?? width.value) < WORKSPACE_SPLIT_MIN_WIDTH,
+  const compactInputRows = computed(() =>
+    Math.max(2, Math.min(5, Math.floor(((contentHeight.value ?? height.value - 64) * 0.16) / 27.2))),
   )
+  const isCompact = computed(() => (containerWidth.value ?? width.value) < WORKSPACE_SPLIT_MIN_WIDTH)
   const keyboardOpen = ref(false)
   const keyboardViewportHeight = ref<number>()
   const keyboardViewportTop = ref(0)
@@ -23,9 +21,9 @@ export const useWorkspaceLayout = createSharedComposable(() => {
   const updateKeyboard = () => {
     if (typeof window === 'undefined') return
     const element = document.activeElement
-    const editing = element instanceof HTMLElement &&
-      (element.matches('input, textarea') || element.isContentEditable ||
-        !!element.closest('.cm-editor'))
+    const editing =
+      element instanceof HTMLElement &&
+      (element.matches('input, textarea') || element.isContentEditable || !!element.closest('.cm-editor'))
     if ((!editing && !keyboardOpen.value) || Math.abs(width.value - restingWidth) > 80) {
       restingHeight = height.value
       restingWidth = width.value
@@ -36,10 +34,12 @@ export const useWorkspaceLayout = createSharedComposable(() => {
     // Pinch zoom also shrinks visualViewport, but must retain native panning.
     // Keep the frame stable between touch-down (input blur) and button click;
     // restore it only after the keyboard's actual resize has completed.
-    keyboardOpen.value = (editing || keyboardOpen.value) && Math.abs((viewport?.scale ?? 1) - 1) < 0.05 &&
+    keyboardOpen.value =
+      (editing || keyboardOpen.value) &&
+      Math.abs((viewport?.scale ?? 1) - 1) < 0.05 &&
       Math.max(restingHeight, height.value) - visibleHeight > 150
     keyboardViewportHeight.value = keyboardOpen.value ? visibleHeight : undefined
-    keyboardViewportTop.value = keyboardOpen.value ? viewport?.offsetTop ?? 0 : 0
+    keyboardViewportTop.value = keyboardOpen.value ? (viewport?.offsetTop ?? 0) : 0
   }
   useEventListener('resize', updateKeyboard)
   useEventListener('focusin', updateKeyboard)
@@ -49,5 +49,13 @@ export const useWorkspaceLayout = createSharedComposable(() => {
     useEventListener(window.visualViewport, 'scroll', updateKeyboard)
   }
 
-  return { isCompact, keyboardOpen, keyboardViewportHeight, keyboardViewportTop, containerWidth, contentHeight, compactInputRows }
+  return {
+    isCompact,
+    keyboardOpen,
+    keyboardViewportHeight,
+    keyboardViewportTop,
+    containerWidth,
+    contentHeight,
+    compactInputRows,
+  }
 })

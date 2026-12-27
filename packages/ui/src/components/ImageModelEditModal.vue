@@ -1,5 +1,6 @@
 <template>
-  <AdaptiveModal class="image-model-edit-modal"
+  <AdaptiveModal
+    class="image-model-edit-modal"
     compact-class="image-model-edit-modal--compact"
     :closable="!isCompact"
     :show="show"
@@ -20,222 +21,224 @@
         <span>{{ isEditing ? t('modelManager.editModel') : t('modelManager.addImageModel') }}</span>
       </div>
     </template>
-    <form class="image-model-editor-form" :class="isCompact ? 'image-model-editor-form--compact' : 'model-form--desktop'" @submit.prevent="save">
-        <NForm :label-placement="isCompact ? 'top' : 'left'" :label-width="isCompact ? undefined : 'auto'" :show-feedback="!isCompact" size="small">
-          <section class="model-section">
-            <h3 v-if="!isCompact" class="ui-panel-title">{{ t('contextEditor.basicInfo') }}</h3>
-            <div :class="isCompact ? 'image-model-editor-identity' : 'model-identity-row'">
-              <NFormItem label-placement="top" :label="t('image.config.displayName.label')">
-                <NInput v-model:value="configForm.name" :placeholder="t('image.config.displayName.placeholder')" required />
-              </NFormItem>
-
-              <NFormItem label-placement="top" :label="t('image.config.enabledStatus.label')">
-                <NCheckbox v-model:checked="configForm.enabled"></NCheckbox>
-              </NFormItem>
-            </div>
-          </section>
-          <NDivider v-if="isCompact" class="model-section-divider" />
-          <section class="model-section">
-            <h3 v-if="!isCompact" class="ui-panel-title">{{ t('image.provider.section') }}</h3>
-            <NFormItem :label="t('image.provider.label')">
-              <NSelect
-                v-if="isCompact"
-                :ref="providerMenu.selectRef"
-                v-bind="providerMenu.attrs.value"
-                data-testid="image-model-provider-select"
-                :value="configForm.providerId"
-                :options="mobileProviderOptions"
-                :loading="isLoadingProviders"
-                :aria-label="t('image.provider.label')"
-                filterable
-                @update:value="onMobileProviderChange"
-                @update:show="providerMenu.onUpdateShow"
-              />
-              <ProviderPillSelect
-                v-else
-                v-model:value="configForm.providerId"
-                :options="providerOptions"
-                :loading="isLoadingProviders"
-                :aria-label="t('image.provider.label')"
-                :more-label="t('modelManager.provider.more')"
-                :label-overrides="providerLabelOverrides"
-                @update:value="onProviderChange"
-              />
+    <form
+      class="image-model-editor-form"
+      :class="isCompact ? 'image-model-editor-form--compact' : 'model-form--desktop'"
+      @submit.prevent="save"
+    >
+      <NForm
+        :label-placement="isCompact ? 'top' : 'left'"
+        :label-width="isCompact ? undefined : 'auto'"
+        :show-feedback="!isCompact"
+        size="small"
+      >
+        <section class="model-section">
+          <h3 v-if="!isCompact" class="ui-panel-title">{{ t('contextEditor.basicInfo') }}</h3>
+          <div :class="isCompact ? 'image-model-editor-identity' : 'model-identity-row'">
+            <NFormItem label-placement="top" :label="t('image.config.displayName.label')">
+              <NInput v-model:value="configForm.name" :placeholder="t('image.config.displayName.placeholder')" required />
             </NFormItem>
 
-
-            <NFormItem v-for="field in connectionFields" :key="field.name" :label="t(field.labelKey)">
-              <template v-if="field.name === 'apiKey'" #label>
-                <NSpace align="center" :size="4">
-                  <span>{{ t(field.labelKey) }}</span>
-                  <NButton
-                    v-if="currentProviderApiKeyUrl"
-                    text
-                    size="tiny"
-                    type="primary"
-                    tag="a"
-                    :href="currentProviderApiKeyUrl"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="api-key-link"
-                    :title="t('modelManager.getApiKey')"
-                  >
-                    <template #icon>
-                      <ExternalLinkIcon />
-                    </template>
-                  </NButton>
-                </NSpace>
-              </template>
-
-              <template v-if="field.type === 'string'">
-                <NInput
-                  v-model:value="configForm.connectionConfig![field.name]"
-                  :type="field.name.toLowerCase().includes('key') ? 'password' : 'text'"
-                  :placeholder="field.placeholder"
-                  :required="field.required"
-                  :autocomplete="field.name.toLowerCase().includes('key') ? 'new-password' : 'on'"
-                  @update:value="onConnectionConfigChange"
-                />
-              </template>
-              <template v-else-if="field.type === 'number'">
-                <NInputNumber
-                  v-model:value="configForm.connectionConfig![field.name]"
-                  :placeholder="field.placeholder"
-                  :required="field.required"
-                  @update:value="onConnectionConfigChange"
-                />
-              </template>
-              <template v-else-if="field.type === 'boolean'">
-                <NCheckbox
-                  v-model:checked="configForm.connectionConfig![field.name]"
-                  @update:checked="onConnectionConfigChange"
-                >
-                  {{ t(field.descriptionKey) }}
-                </NCheckbox>
-              </template>
+            <NFormItem label-placement="top" :label="t('image.config.enabledStatus.label')">
+              <NCheckbox v-model:checked="configForm.enabled"></NCheckbox>
             </NFormItem>
-
-            <NSpace v-if="!isCompact" align="center">
-              <NButton
-                @click="handleTestConnection"
-                :loading="isTestingConnection"
-                :disabled="!canTestConnection"
-                secondary
-                type="info"
-                size="small"
-              >
-                <template #icon>
-                  <UiLink />
-                </template>
-                {{ t('image.connection.test') }}
-              </NButton>
-
-              <NTag
-                v-if="connectionStatus"
-                :type="connectionStatus.type as 'success' | 'error' | 'info' | 'warning' | 'default'"
-                :bordered="false"
-                size="small"
-              >
-                {{ t(connectionStatus.messageKey) }}
-                <span v-if="testResult?.testType" class="image-test-type">
-                  ({{ t(testResult.testType === 'image2image' ? 'image.connection.functionTestImageToImage' : 'image.connection.functionTestTextToImage') }})
-                </span>
-              </NTag>
-
-              <AppPreviewImage
-                v-if="testResult?.image && connectionStatus?.type === 'success'"
-                :src="testResult.image.url || (testResult.image.b64?.startsWith('data:') ? testResult.image.b64 : `data:${testResult.image.mimeType || 'image/png'};base64,${testResult.image.b64}`)"
-                width="32"
-                height="32"
-                object-fit="cover"
-                class="image-test-thumbnail"
-                :preview-disabled="false"
-                :alt="t('image.connection.testImagePreview')"
-              />
-            </NSpace>
-            <NText v-if="!isCompact && connectionStatus?.detail" depth="3" class="image-test-detail">
-              {{ connectionStatus.detail }}
-            </NText>
-          </section>
-          <NDivider v-if="isCompact" class="model-section-divider" />
-          <section class="model-section">
-            <h3 v-if="!isCompact" class="ui-panel-title">{{ t('image.model.section') }}</h3>
-            <NFormItem :label="t('image.model.label')">
-              <NSpace class="image-model-picker-row" item-class="image-model-picker-item" align="center">
-                <ModelIdSelector
-                  data-testid="image-model-id-select"
-                  class="image-model-select"
-                  v-model:value="configForm.modelId"
-                  :options="modelOptions"
-                  :group-label="selectedProvider?.name"
-                  :placeholder="t('image.model.placeholder')"
-                  :loading="isLoadingModels"
-                  clearable
-                  @update:value="handleModelChange"
-                />
-
-                <ThemedTooltip
-                  :label="refreshButtonTooltip"
-                  :disabled="canRefreshModels"
-                  :show-arrow="false"
-                >
-                  <NButton
-                    @click="refreshModels"
-                    :loading="isLoadingModels"
-                    :aria-label="t('image.model.refreshTooltip')"
-                    :disabled="!canRefreshModels"
-                    circle
-                    secondary
-                    type="primary"
-                    size="small"
-                    class="refresh-model-button"
-                  >
-                    <template #icon>
-                      <UiRefreshCw :size="14" />
-                    </template>
-                  </NButton>
-                </ThemedTooltip>
-              </NSpace>
-            </NFormItem>
-
-
-            <NFormItem v-if="selectedModel" :label="t('image.model.capabilities')">
-              <NSpace wrap>
-                <NTag v-if="selectedModel.capabilities?.text2image" type="success" size="small" :bordered="false">
-                  {{ t('image.capability.text2image') }}
-                </NTag>
-                <NTag v-if="selectedModel.capabilities?.image2image" type="info" size="small" :bordered="false">
-                  {{ t('image.capability.image2image') }}
-                </NTag>
-                <NTag v-if="(selectedModel.capabilities as any)?.highResolution" type="primary" size="small" :bordered="false">
-                  {{ t('image.capability.highResolution') }}
-                </NTag>
-              </NSpace>
-            </NFormItem>
-
-            <NFormItem v-if="outputFormatDefinition" :label="t('image.params.outputFormat.label')">
-              <NSelect
-                data-testid="image-output-format-select"
-                :value="outputFormat"
-                :options="outputFormatOptions"
-                :placeholder="t('localParameters.default')"
-                :aria-label="t('image.params.outputFormat.label')"
-                clearable
-                @update:value="updateOutputFormat"
-              />
-            </NFormItem>
-          </section>
-          <NDivider v-if="isCompact" class="model-section-divider" />
-          <div class="model-section model-section--advanced">
-            <ModelAdvancedSection
-              mode="image"
-              :provider-type="selectedProviderId"
-              :parameter-definitions="advancedParameterDefinitions"
-              :param-overrides="advancedParamOverrides"
-              @update:paramOverrides="updateAdvancedParamOverrides"
-            />
           </div>
-        </NForm>
+        </section>
+        <NDivider v-if="isCompact" class="model-section-divider" />
+        <section class="model-section">
+          <h3 v-if="!isCompact" class="ui-panel-title">{{ t('image.provider.section') }}</h3>
+          <NFormItem :label="t('image.provider.label')">
+            <NSelect
+              v-if="isCompact"
+              :ref="providerMenu.selectRef"
+              v-bind="providerMenu.attrs.value"
+              data-testid="image-model-provider-select"
+              :value="configForm.providerId"
+              :options="mobileProviderOptions"
+              :loading="isLoadingProviders"
+              :aria-label="t('image.provider.label')"
+              filterable
+              @update:value="onMobileProviderChange"
+              @update:show="providerMenu.onUpdateShow"
+            />
+            <ProviderPillSelect
+              v-else
+              v-model:value="configForm.providerId"
+              :options="providerOptions"
+              :loading="isLoadingProviders"
+              :aria-label="t('image.provider.label')"
+              :more-label="t('modelManager.provider.more')"
+              :label-overrides="providerLabelOverrides"
+              @update:value="onProviderChange"
+            />
+          </NFormItem>
+
+          <NFormItem v-for="field in connectionFields" :key="field.name" :label="t(field.labelKey)">
+            <template v-if="field.name === 'apiKey'" #label>
+              <NSpace align="center" :size="4">
+                <span>{{ t(field.labelKey) }}</span>
+                <NButton
+                  v-if="currentProviderApiKeyUrl"
+                  text
+                  size="tiny"
+                  type="primary"
+                  tag="a"
+                  :href="currentProviderApiKeyUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="api-key-link"
+                  :title="t('modelManager.getApiKey')"
+                >
+                  <template #icon>
+                    <ExternalLinkIcon />
+                  </template>
+                </NButton>
+              </NSpace>
+            </template>
+
+            <template v-if="field.type === 'string'">
+              <NInput
+                v-model:value="configForm.connectionConfig![field.name]"
+                :type="field.name.toLowerCase().includes('key') ? 'password' : 'text'"
+                :placeholder="field.placeholder"
+                :required="field.required"
+                :autocomplete="field.name.toLowerCase().includes('key') ? 'new-password' : 'on'"
+                @update:value="onConnectionConfigChange"
+              />
+            </template>
+            <template v-else-if="field.type === 'number'">
+              <NInputNumber
+                v-model:value="configForm.connectionConfig![field.name]"
+                :placeholder="field.placeholder"
+                :required="field.required"
+                @update:value="onConnectionConfigChange"
+              />
+            </template>
+            <template v-else-if="field.type === 'boolean'">
+              <NCheckbox v-model:checked="configForm.connectionConfig![field.name]" @update:checked="onConnectionConfigChange">
+                {{ t(field.descriptionKey) }}
+              </NCheckbox>
+            </template>
+          </NFormItem>
+
+          <NSpace v-if="!isCompact" align="center">
+            <NButton
+              @click="handleTestConnection"
+              :loading="isTestingConnection"
+              :disabled="!canTestConnection"
+              secondary
+              type="info"
+              size="small"
+            >
+              <template #icon>
+                <UiLink />
+              </template>
+              {{ t('image.connection.test') }}
+            </NButton>
+
+            <NTag
+              v-if="connectionStatus"
+              :type="connectionStatus.type as 'success' | 'error' | 'info' | 'warning' | 'default'"
+              :bordered="false"
+              size="small"
+            >
+              {{ t(connectionStatus.messageKey) }}
+              <span v-if="testResult?.testType" class="image-test-type">
+                ({{ t(testResult.testType === 'image2image' ? 'image.connection.functionTestImageToImage' : 'image.connection.functionTestTextToImage')
+
+                }})
+              </span>
+            </NTag>
+
+            <AppPreviewImage
+              v-if="testResult?.image && connectionStatus?.type === 'success'"
+              :src="testResult.image.url || (testResult.image.b64?.startsWith('data:') ? testResult.image.b64 : `data:${testResult.image.mimeType || 'image/png'};base64,${testResult.image.b64}`)"
+              width="32"
+              height="32"
+              object-fit="cover"
+              class="image-test-thumbnail"
+              :preview-disabled="false"
+              :alt="t('image.connection.testImagePreview')"
+            />
+          </NSpace>
+          <NText v-if="!isCompact && connectionStatus?.detail" depth="3" class="image-test-detail">
+            {{ connectionStatus.detail }}
+          </NText>
+        </section>
+        <NDivider v-if="isCompact" class="model-section-divider" />
+        <section class="model-section">
+          <h3 v-if="!isCompact" class="ui-panel-title">{{ t('image.model.section') }}</h3>
+          <NFormItem :label="t('image.model.label')">
+            <NSpace class="image-model-picker-row" item-class="image-model-picker-item" align="center">
+              <ModelIdSelector
+                data-testid="image-model-id-select"
+                class="image-model-select"
+                v-model:value="configForm.modelId"
+                :options="modelOptions"
+                :group-label="selectedProvider?.name"
+                :placeholder="t('image.model.placeholder')"
+                :loading="isLoadingModels"
+                clearable
+                @update:value="handleModelChange"
+              />
+
+              <ThemedTooltip :label="refreshButtonTooltip" :disabled="canRefreshModels" :show-arrow="false">
+                <NButton
+                  @click="refreshModels"
+                  :loading="isLoadingModels"
+                  :aria-label="t('image.model.refreshTooltip')"
+                  :disabled="!canRefreshModels"
+                  circle
+                  secondary
+                  type="primary"
+                  size="small"
+                  class="refresh-model-button"
+                >
+                  <template #icon>
+                    <UiRefreshCw :size="14" />
+                  </template>
+                </NButton>
+              </ThemedTooltip>
+            </NSpace>
+          </NFormItem>
+
+          <NFormItem v-if="selectedModel" :label="t('image.model.capabilities')">
+            <NSpace wrap>
+              <NTag v-if="selectedModel.capabilities?.text2image" type="success" size="small" :bordered="false">
+                {{ t('image.capability.text2image') }}
+              </NTag>
+              <NTag v-if="selectedModel.capabilities?.image2image" type="info" size="small" :bordered="false">
+                {{ t('image.capability.image2image') }}
+              </NTag>
+              <NTag v-if="(selectedModel.capabilities as any)?.highResolution" type="primary" size="small" :bordered="false">
+                {{ t('image.capability.highResolution') }}
+              </NTag>
+            </NSpace>
+          </NFormItem>
+
+          <NFormItem v-if="outputFormatDefinition" :label="t('image.params.outputFormat.label')">
+            <NSelect
+              data-testid="image-output-format-select"
+              :value="outputFormat"
+              :options="outputFormatOptions"
+              :placeholder="t('localParameters.default')"
+              :aria-label="t('image.params.outputFormat.label')"
+              clearable
+              @update:value="updateOutputFormat"
+            />
+          </NFormItem>
+        </section>
+        <NDivider v-if="isCompact" class="model-section-divider" />
+        <div class="model-section model-section--advanced">
+          <ModelAdvancedSection
+            mode="image"
+            :provider-type="selectedProviderId"
+            :parameter-definitions="advancedParameterDefinitions"
+            :param-overrides="advancedParamOverrides"
+            @update:paramOverrides="updateAdvancedParamOverrides"
+          />
+        </div>
+      </NForm>
     </form>
 
     <template #action>
@@ -244,7 +247,10 @@
           <AppPreviewImage
             v-if="testResult?.image && connectionStatus?.type === 'success'"
             :src="testResult.image.url || (testResult.image.b64?.startsWith('data:') ? testResult.image.b64 : `data:${testResult.image.mimeType || 'image/png'};base64,${testResult.image.b64}`)"
-            width="40" height="40" object-fit="cover" :preview-disabled="false"
+            width="40"
+            height="40"
+            object-fit="cover"
+            :preview-disabled="false"
             :alt="t('image.connection.testImagePreview')"
           />
           <NText :type="saveError ? 'error' : connectionStatus?.type" class="image-model-editor-status">
@@ -256,7 +262,13 @@
           <NButton secondary :loading="isTestingConnection" :disabled="!canTestConnection || isSaving" @click="handleTestConnection">
             {{ t('image.connection.test') }}
           </NButton>
-          <NButton data-testid="image-model-save" type="primary" :loading="isSaving" :disabled="!canSave || isTestingConnection" @click="save">
+          <NButton
+            data-testid="image-model-save"
+            type="primary"
+            :loading="isSaving"
+            :disabled="!canSave || isTestingConnection"
+            @click="save"
+          >
             {{ isEditing ? t('common.update') : t('common.save') }}
           </NButton>
         </div>
@@ -282,11 +294,7 @@ import ModelNetworkStatus from './ModelNetworkStatus.vue'
 import { computed, watch, nextTick, h, ref, onBeforeUnmount } from 'vue'
 
 import { useI18n } from 'vue-i18n'
-import {
-  NSpace, NInput, NInputNumber,
-  NCheckbox, NSelect, NButton, NTag, NText,
-  NDivider, NForm, NFormItem, useDialog
-} from 'naive-ui'
+import { NSpace, NInput, NInputNumber, NCheckbox, NSelect, NButton, NTag, NText, NDivider, NForm, NFormItem, useDialog } from 'naive-ui'
 import { useImageModelManager } from '../composables/model/useImageModelManager'
 import { useToast } from '../composables/ui/useToast'
 import { useConfirmDialog } from '../composables/ui/useConfirmDialog'
@@ -299,7 +307,6 @@ import ExternalLinkIcon from './icons/ExternalLinkIcon.vue'
 import AppPreviewImage from './media/AppPreviewImage.vue'
 import ThemedTooltip from './common/ThemedTooltip.vue'
 
-
 const { t } = useI18n()
 const { isCompact } = useWorkspaceLayout()
 const toast = useToast()
@@ -309,7 +316,9 @@ const initialDraft = ref<string>()
 const saveError = ref('')
 let confirmingClose = false
 let draftLoadVersion = 0
-onBeforeUnmount(() => { draftLoadVersion += 1 })
+onBeforeUnmount(() => {
+  draftLoadVersion += 1
+})
 
 // Props
 const props = defineProps<{
@@ -317,7 +326,10 @@ const props = defineProps<{
   configId?: string
   initialConfig?: ImageModelConfig
 }>()
-const providerMenu = useCompactSelectMenu(isCompact, computed(() => props.show))
+const providerMenu = useCompactSelectMenu(
+  isCompact,
+  computed(() => props.show),
+)
 
 // Emits
 const emit = defineEmits<{
@@ -369,8 +381,10 @@ const isEditing = computed(() => !!props.configId)
 
 const outputFormatDefinition = computed(() =>
   selectedProviderId.value === 'openai'
-    ? currentParameterDefinitions.value.find(definition => definition.name === 'output_format' && definition.allowedValues?.includes('gif'))
-    : undefined
+    ? currentParameterDefinitions.value.find(
+        (definition) => definition.name === 'output_format' && definition.allowedValues?.includes('gif'),
+      )
+    : undefined,
 )
 const outputFormat = computed(() => {
   const value = configForm.value.paramOverrides?.output_format
@@ -381,25 +395,21 @@ const outputFormatOptions = computed(() =>
     value,
     label: outputFormatDefinition.value?.allowedValueLabelKeys?.[index]
       ? t(outputFormatDefinition.value.allowedValueLabelKeys[index])
-      : value.toUpperCase()
-  }))
+      : value.toUpperCase(),
+  })),
 )
 const isAdvancedParameterVisible = (name: string) =>
-  !outputFormatDefinition.value || (
-    name !== 'output_format' && (
-      outputFormat.value === 'gif' ||
-      !['frame_count', 'frame_duration_ms'].includes(name)
-    )
-  )
+  !outputFormatDefinition.value ||
+  (name !== 'output_format' && (outputFormat.value === 'gif' || !['frame_count', 'frame_duration_ms'].includes(name)))
 const advancedParameterDefinitions = computed(() =>
-  currentParameterDefinitions.value.filter(definition => isAdvancedParameterVisible(definition.name))
+  currentParameterDefinitions.value.filter((definition) => isAdvancedParameterVisible(definition.name)),
 )
 const advancedParamOverrides = computed(() =>
-  Object.fromEntries(Object.entries(configForm.value.paramOverrides || {}).filter(([name]) => isAdvancedParameterVisible(name)))
+  Object.fromEntries(Object.entries(configForm.value.paramOverrides || {}).filter(([name]) => isAdvancedParameterVisible(name))),
 )
 const updateAdvancedParamOverrides = (value: Record<string, unknown>) => {
   const hiddenOverrides = Object.fromEntries(
-    Object.entries(configForm.value.paramOverrides || {}).filter(([name]) => !isAdvancedParameterVisible(name))
+    Object.entries(configForm.value.paramOverrides || {}).filter(([name]) => !isAdvancedParameterVisible(name)),
   )
   updateParamOverrides({ ...hiddenOverrides, ...value })
 }
@@ -436,7 +446,7 @@ const handleTestConnection = async () => {
         // Don't block dialog close while the async test runs.
         onPositiveClick: () => {
           void runTest()
-        }
+        },
       })
       return
     }
@@ -445,28 +455,30 @@ const handleTestConnection = async () => {
 }
 
 const providerOptions = computed(() =>
-  providers.value.map(p => ({
+  providers.value.map((p) => ({
     label: p.name,
     value: p.id,
-    disabled: false
-  }))
+    disabled: false,
+  })),
 )
 
 const providerLabelOverrides = computed(() => ({
-  'openai-compatible': t('modelManager.provider.openaiCompatibleCustomLabel')
+  'openai-compatible': t('modelManager.provider.openaiCompatibleCustomLabel'),
 }))
 
-const mobileProviderOptions = computed(() => providerOptions.value.map(option => ({
-  ...option,
-  label: providerLabelOverrides.value[option.value as keyof typeof providerLabelOverrides.value] || option.label,
-})))
+const mobileProviderOptions = computed(() =>
+  providerOptions.value.map((option) => ({
+    ...option,
+    label: providerLabelOverrides.value[option.value as keyof typeof providerLabelOverrides.value] || option.label,
+  })),
+)
 
 const modelOptions = computed(() =>
-  models.value.map(m => ({
+  models.value.map((m) => ({
     label: m.id,
     value: m.id,
-    disabled: false
-  }))
+    disabled: false,
+  })),
 )
 
 const connectionFields = computed(() => {
@@ -493,7 +505,7 @@ const connectionFields = computed(() => {
       type: schema.fieldTypes[fieldName] || 'string',
       labelKey: `image.connection.${fieldName}.label`,
       descriptionKey: `image.connection.${fieldName}.description`,
-      placeholder: t(`image.connection.${fieldName}.placeholder`)
+      placeholder: t(`image.connection.${fieldName}.placeholder`),
     })
   }
 
@@ -505,9 +517,7 @@ const connectionFields = computed(() => {
       type: schema.fieldTypes[fieldName] || 'string',
       labelKey: `image.connection.${fieldName}.label`,
       descriptionKey: `image.connection.${fieldName}.description`,
-      placeholder: fieldName === 'baseURL'
-        ? selectedProvider.value.defaultBaseURL
-        : t(`image.connection.${fieldName}.placeholder`)
+      placeholder: fieldName === 'baseURL' ? selectedProvider.value.defaultBaseURL : t(`image.connection.${fieldName}.placeholder`),
     })
   }
 
@@ -531,24 +541,23 @@ const refreshButtonTooltip = computed(() => {
 })
 
 const canSave = computed(() => {
-  return configForm.value.name &&
-         configForm.value.providerId &&
-         configForm.value.modelId &&
-         isConnectionConfigured.value
+  return configForm.value.name && configForm.value.providerId && configForm.value.modelId && isConnectionConfigured.value
 })
 
 const applyDraftConfig = async (draft: ImageModelConfig) => {
-  configForm.value = JSON.parse(JSON.stringify({
-    ...draft,
-    id: '',
-    paramOverrides: draft.paramOverrides || {}
-  })) as ImageModelConfig
+  configForm.value = JSON.parse(
+    JSON.stringify({
+      ...draft,
+      id: '',
+      paramOverrides: draft.paramOverrides || {},
+    }),
+  ) as ImageModelConfig
   selectedProviderId.value = draft.providerId
   selectedModelId.value = draft.modelId
   await handleProviderChange(draft.providerId, {
     autoSelectFirstModel: false,
     resetOverrides: false,
-    resetConnectionConfig: false
+    resetConnectionConfig: false,
   })
   await nextTick()
 }
@@ -556,7 +565,7 @@ const applyDraftConfig = async (draft: ImageModelConfig) => {
 const loadExistingConfig = async (configId: string, isCurrent: () => boolean) => {
   await loadConfigs()
   if (!isCurrent()) return
-  const existing = configs.value.find(c => c.id === configId)
+  const existing = configs.value.find((c) => c.id === configId)
   if (!existing) return
 
   configForm.value = JSON.parse(JSON.stringify(existing)) as ImageModelConfig
@@ -566,20 +575,21 @@ const loadExistingConfig = async (configId: string, isCurrent: () => boolean) =>
   await handleProviderChange(existing.providerId, {
     autoSelectFirstModel: false,
     resetOverrides: false,
-    resetConnectionConfig: false
+    resetConnectionConfig: false,
   })
   await nextTick()
 }
 
 // Only editable values participate in dirty detection; catalog refreshes may update metadata.
-const draftSnapshot = () => JSON.stringify({
-  name: configForm.value.name,
-  enabled: configForm.value.enabled,
-  providerId: configForm.value.providerId,
-  modelId: configForm.value.modelId,
-  connectionConfig: configForm.value.connectionConfig,
-  paramOverrides: configForm.value.paramOverrides,
-})
+const draftSnapshot = () =>
+  JSON.stringify({
+    name: configForm.value.name,
+    enabled: configForm.value.enabled,
+    providerId: configForm.value.providerId,
+    modelId: configForm.value.modelId,
+    connectionConfig: configForm.value.connectionConfig,
+    paramOverrides: configForm.value.paramOverrides,
+  })
 
 const close = async (saved = false) => {
   const closingVersion = draftLoadVersion
@@ -615,7 +625,7 @@ const resetFormData = () => {
     modelId: '',
     enabled: true,
     connectionConfig: {},
-    paramOverrides: {}
+    paramOverrides: {},
   }
   selectedProviderId.value = ''
   selectedModelId.value = ''
@@ -626,9 +636,9 @@ const resetFormData = () => {
 }
 
 const onProviderChange = async (providerId: string, autoSelectFirstModel?: boolean) => {
-  const previousProviderName = providers.value.find(provider => provider.id === configForm.value.providerId)?.name
+  const previousProviderName = providers.value.find((provider) => provider.id === configForm.value.providerId)?.name
   if (!isEditing.value && (!configForm.value.name || configForm.value.name === previousProviderName)) {
-    configForm.value.name = providers.value.find(provider => provider.id === providerId)?.name || ''
+    configForm.value.name = providers.value.find((provider) => provider.id === providerId)?.name || ''
   }
   await handleProviderChange(providerId, autoSelectFirstModel)
 }
@@ -650,7 +660,7 @@ const refreshModels = async () => {
     modelLoadingStatus.value = {
       type: 'success',
       messageKey: 'image.model.refreshSuccess',
-      count: models.value.length
+      count: models.value.length,
     }
     toast.success(t('image.model.refreshSuccess'))
   } catch (_error) {
@@ -691,36 +701,40 @@ const save = async () => {
 
 // A single owner loads the draft once per opened configuration. Responsive changes
 // only swap presentation; they must never reinitialize a draft or repeat a request.
-watch([() => props.show, () => props.configId, () => props.initialConfig], async ([show, configId, initialConfig]) => {
-  const version = ++draftLoadVersion
-  const isCurrent = () => version === draftLoadVersion
-  if (!show) {
-    resetFormData()
-    return
-  }
-  try {
-    await loadProviders()
-    if (!isCurrent()) return
-    if (configId) {
-      await loadExistingConfig(configId, isCurrent)
-    } else if (initialConfig) {
-      await applyDraftConfig(initialConfig)
-    } else {
+watch(
+  [() => props.show, () => props.configId, () => props.initialConfig],
+  async ([show, configId, initialConfig]) => {
+    const version = ++draftLoadVersion
+    const isCurrent = () => version === draftLoadVersion
+    if (!show) {
       resetFormData()
-      const firstProvider = providers.value[0]
-      if (firstProvider) {
-        await onProviderChange(firstProvider.id)
-        await nextTick()
-        if (!isCurrent()) return
-        const firstModel = models.value[0]
-        if (firstModel) onModelChange(firstModel.id)
-      }
+      return
     }
-    if (isCurrent()) initialDraft.value = draftSnapshot()
-  } catch (error) {
-    console.error('[ImageModelEditModal] Failed to load config:', error)
-  }
-}, { immediate: true })
+    try {
+      await loadProviders()
+      if (!isCurrent()) return
+      if (configId) {
+        await loadExistingConfig(configId, isCurrent)
+      } else if (initialConfig) {
+        await applyDraftConfig(initialConfig)
+      } else {
+        resetFormData()
+        const firstProvider = providers.value[0]
+        if (firstProvider) {
+          await onProviderChange(firstProvider.id)
+          await nextTick()
+          if (!isCurrent()) return
+          const firstModel = models.value[0]
+          if (firstModel) onModelChange(firstModel.id)
+        }
+      }
+      if (isCurrent()) initialDraft.value = draftSnapshot()
+    } catch (error) {
+      console.error('[ImageModelEditModal] Failed to load config:', error)
+    }
+  },
+  { immediate: true },
+)
 </script>
 
 <style scoped>

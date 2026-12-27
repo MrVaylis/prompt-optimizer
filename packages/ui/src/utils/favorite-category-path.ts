@@ -2,8 +2,7 @@ import type { FavoriteCategory, IFavoriteManager } from '@prompt-optimizer/core'
 
 export type FavoriteCategoryPathManager = Pick<IFavoriteManager, 'getCategories' | 'addCategory'>
 
-const normalizeCategorySegment = (value: unknown): string =>
-  typeof value === 'string' ? value.trim() : ''
+const normalizeCategorySegment = (value: unknown): string => (typeof value === 'string' ? value.trim() : '')
 
 const normalizeCategoryKey = (value: unknown): string => normalizeCategorySegment(value).toLowerCase()
 
@@ -12,9 +11,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 export const normalizeFavoriteCategoryPath = (value: unknown): string[] => {
   if (!Array.isArray(value)) return []
-  return value
-    .map((item) => normalizeCategorySegment(item))
-    .filter(Boolean)
+  return value.map((item) => normalizeCategorySegment(item)).filter(Boolean)
 }
 
 export const deriveFavoriteCategoryPathFromGardenMeta = (snapshotMeta: unknown): string[] => {

@@ -24,11 +24,11 @@ theme:
     - navigation.top
     - navigation.footer
   palette:
-    - media: "(prefers-color-scheme: light)"
+    - media: '(prefers-color-scheme: light)'
       scheme: default
       primary: custom
       accent: custom
-    - media: "(prefers-color-scheme: dark)"
+    - media: '(prefers-color-scheme: dark)'
       scheme: slate
       primary: custom
       accent: custom
@@ -147,7 +147,7 @@ markdown_extensions:
       permalink: true
   - pymdownx.superfences
   - pymdownx.highlight:
-      use_pygments: false  # 使用客户端高亮，加快构建速度
+      use_pygments: false # 使用客户端高亮，加快构建速度
   - attr_list
 
 extra_css:
@@ -175,7 +175,7 @@ extra:
 
 # 开发优化设置
 dev_addr: '127.0.0.1:8000'
-use_directory_urls: false  # 简化 URL 结构
+use_directory_urls: false # 简化 URL 结构
 
 # 仓库与编辑链接（与主配置保持一致）
 repo_url: https://github.com/linshenkx/prompt-optimizer

@@ -6,21 +6,34 @@ import type { ModelNetworkState } from '../../../src/types/model-network'
 
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
 const confirm = vi.hoisted(() => vi.fn().mockResolvedValue(true))
-vi.mock('../../../src/composables/ui/useConfirmDialog', () => ({ useConfirmDialog: () => ({ warning: confirm }) }))
+vi.mock('../../../src/composables/ui/useConfirmDialog', () => ({
+  useConfirmDialog: () => ({ warning: confirm }),
+}))
 
 const defaultState = (): ModelNetworkState => ({
   saved: { mode: 'system', proxyUrl: '', bypassRules: [] },
   active: { mode: 'system', proxyUrl: '', bypassRules: [] },
-  restartRequired: false, busy: false, lastConnection: null,
+  restartRequired: false,
+  busy: false,
+  lastConnection: null,
 })
 const originalApi = window.electronAPI
-afterEach(() => { window.electronAPI = originalApi; vi.clearAllMocks() })
+afterEach(() => {
+  window.electronAPI = originalApi
+  vi.clearAllMocks()
+})
 
 const mountDialog = (initial = defaultState()) => {
   const getSettings = vi.fn().mockResolvedValue(initial)
-  const saveSettings = vi.fn(async settings => ({ ...initial, saved: structuredClone(settings), restartRequired: true }))
+  const saveSettings = vi.fn(async (settings) => ({
+    ...initial,
+    saved: structuredClone(settings),
+    restartRequired: true,
+  }))
   const restart = vi.fn().mockResolvedValue(undefined)
-  window.electronAPI = { network: { getSettings, saveSettings, restart } } as unknown as typeof window.electronAPI
+  window.electronAPI = {
+    network: { getSettings, saveSettings, restart },
+  } as unknown as typeof window.electronAPI
   const wrapper = mount(NetworkSettingsModal, {
     props: { show: true },
   })
@@ -50,10 +63,14 @@ describe('desktop model network settings', () => {
     expect(wrapper.find('[data-testid="network-bypass-rules"]').exists()).toBe(false)
     wrapper.findComponent('[data-testid="network-mode"]').vm.$emit('update:value', 'manual')
     await nextTick()
-    expect((field(wrapper, 'network-proxy-url').element as HTMLInputElement).value).toBe('http://localhost:7890')
+    expect((field(wrapper, 'network-proxy-url').element as HTMLInputElement).value).toBe(
+      'http://localhost:7890',
+    )
     await wrapper.get('.n-collapse-item__header-main').trigger('click')
     await flushPromises()
-    expect((field(wrapper, 'network-bypass-rules').element as HTMLTextAreaElement).value).toContain('*.company.com')
+    expect((field(wrapper, 'network-bypass-rules').element as HTMLTextAreaElement).value).toContain(
+      '*.company.com',
+    )
     wrapper.unmount()
   })
 
@@ -68,7 +85,11 @@ describe('desktop model network settings', () => {
     await field(wrapper, 'network-bypass-rules').setValue('llm.company.com\n\n*.company.com')
     await wrapper.get('[data-testid="network-save"]').trigger('click')
     await flushPromises()
-    expect(saveSettings).toHaveBeenCalledWith({ mode: 'manual', proxyUrl: 'http://localhost:7890', bypassRules: ['llm.company.com', '*.company.com'] })
+    expect(saveSettings).toHaveBeenCalledWith({
+      mode: 'manual',
+      proxyUrl: 'http://localhost:7890',
+      bypassRules: ['llm.company.com', '*.company.com'],
+    })
     expect(wrapper.text()).toContain('networkSettings.pendingRestart')
     expect(wrapper.get('[data-testid="network-active-mode"]').text()).toContain('networkSettings.activeMode')
     expect(wrapper.find('[data-testid="network-restart"]').exists()).toBe(true)
@@ -91,7 +112,9 @@ describe('desktop model network settings', () => {
     await wrapper.get('[data-testid="network-save"]').trigger('click')
     await flushPromises()
     expect(wrapper.text()).toContain('networkSettings.errors.invalidProxy')
-    expect((field(wrapper, 'network-proxy-url').element as HTMLInputElement).value).toBe('socks5://localhost:7890')
+    expect((field(wrapper, 'network-proxy-url').element as HTMLInputElement).value).toBe(
+      'socks5://localhost:7890',
+    )
     expect(wrapper.find('[data-testid="network-restart"]').exists()).toBe(false)
     wrapper.unmount()
   })

@@ -1,8 +1,4 @@
-import type {
-  FavoritePrompt,
-  PromptAssetBinding,
-  PromptSessionOrigin,
-} from '@prompt-optimizer/core'
+import type { FavoritePrompt, PromptAssetBinding, PromptSessionOrigin } from '@prompt-optimizer/core'
 
 import { resolveFavoritePromptAsset } from './favorite-reproducibility'
 
@@ -27,15 +23,10 @@ export const resolveSourceAssetRef = (
   assetBinding: PromptAssetBinding | undefined,
 ): SourceAssetRef | null => {
   const metadata = isPlainObject(origin?.metadata) ? origin.metadata : {}
-  const favoriteId = origin?.kind === 'favorite'
-    ? asTrimmedString(origin.id)
-    : asTrimmedString(metadata.favoriteId)
-  const assetId =
-    asTrimmedString(assetBinding?.assetId) ??
-    asTrimmedString(metadata.assetId)
-  const versionId =
-    asTrimmedString(assetBinding?.versionId) ??
-    asTrimmedString(metadata.versionId)
+  const favoriteId =
+    origin?.kind === 'favorite' ? asTrimmedString(origin.id) : asTrimmedString(metadata.favoriteId)
+  const assetId = asTrimmedString(assetBinding?.assetId) ?? asTrimmedString(metadata.assetId)
+  const versionId = asTrimmedString(assetBinding?.versionId) ?? asTrimmedString(metadata.versionId)
   const title = asTrimmedString(metadata.title)
 
   if (!favoriteId && !assetId && !versionId) return null
@@ -62,10 +53,12 @@ export const findFavoriteBySourceAssetRef = (
   const assetId = asTrimmedString(source.assetId)
   if (!assetId) return null
 
-  return favorites.find((favorite) => {
-    const asset = resolveFavoritePromptAsset(favorite)
-    return asset?.id === assetId
-  }) ?? null
+  return (
+    favorites.find((favorite) => {
+      const asset = resolveFavoritePromptAsset(favorite)
+      return asset?.id === assetId
+    }) ?? null
+  )
 }
 
 export const buildFavoriteSessionBinding = (

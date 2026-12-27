@@ -7,9 +7,7 @@ import { getTextModelSelectionConfigId } from '../../utils/text-model-selection'
 
 import { ref, computed, watch, type Ref, type ComputedRef } from 'vue'
 import { usePreferences } from '../storage/usePreferenceManager'
-import {
-  FUNCTION_MODEL_KEYS,
-} from '@prompt-optimizer/core'
+import { FUNCTION_MODEL_KEYS } from '@prompt-optimizer/core'
 import type { AppServices } from '../../types/services'
 
 /**
@@ -73,7 +71,7 @@ let globalOptimizeModelKeyRef: Ref<string> | ComputedRef<string> | null = null
  */
 export function useFunctionModelManager(
   services: Ref<AppServices | null>,
-  globalOptimizeModelKey?: Ref<string> | ComputedRef<string>
+  globalOptimizeModelKey?: Ref<string> | ComputedRef<string>,
 ): UseFunctionModelManagerReturn {
   // 如果传入了新的 globalOptimizeModelKey，更新引用
   if (globalOptimizeModelKey) {
@@ -103,29 +101,35 @@ export function useFunctionModelManager(
     // 2) 调用方传入的全局优化模型 key（运行时状态）
     // 3) 调用方的回退模型（例如工作区测试模型）
     // 4) 首个启用模型
-    return [
-      evaluationModel.value,
-      globalOptimizeModelKeyRef?.value,
-      fallbackModelKey,
-      globalOptimizeModelFallback.value,
-    ].find(key => key && availableModelKeys.value.includes(getTextModelSelectionConfigId(key))) || ''
+    return (
+      [
+        evaluationModel.value,
+        globalOptimizeModelKeyRef?.value,
+        fallbackModelKey,
+        globalOptimizeModelFallback.value,
+      ].find((key) => key && availableModelKeys.value.includes(getTextModelSelectionConfigId(key))) || ''
+    )
   }
-  const isEvaluationModelAvailable = computed(() =>
-    !evaluationModel.value || availableModelKeys.value.includes(getTextModelSelectionConfigId(evaluationModel.value))
+  const isEvaluationModelAvailable = computed(
+    () =>
+      !evaluationModel.value ||
+      availableModelKeys.value.includes(getTextModelSelectionConfigId(evaluationModel.value)),
   )
   // 固定的 computed 使用可更新的全局模型引用
   const effectiveEvaluationModel = computed(() => resolveEvaluationModelKey())
 
-  const isSelectionAvailable = (selection: Ref<string>) => computed(() =>
-    !selection.value || availableModelKeys.value.includes(getTextModelSelectionConfigId(selection.value))
-  )
+  const isSelectionAvailable = (selection: Ref<string>) =>
+    computed(
+      () =>
+        !selection.value || availableModelKeys.value.includes(getTextModelSelectionConfigId(selection.value)),
+    )
   const isImageRecognitionModelAvailable = isSelectionAvailable(imageRecognitionModel)
   const isVideoUnderstandingModelAvailable = isSelectionAvailable(videoUnderstandingModel)
   const effectiveVideoUnderstandingModel = computed(() =>
-    isVideoUnderstandingModelAvailable.value ? videoUnderstandingModel.value : ''
+    isVideoUnderstandingModelAvailable.value ? videoUnderstandingModel.value : '',
   )
   const effectiveImageRecognitionModel = computed(() =>
-    isImageRecognitionModelAvailable.value ? imageRecognitionModel.value : ''
+    isImageRecognitionModelAvailable.value ? imageRecognitionModel.value : '',
   )
 
   let availabilityRefreshToken = 0
@@ -134,10 +138,10 @@ export function useFunctionModelManager(
     const token = ++availabilityRefreshToken
     const pending = (async () => {
       try {
-        const allModels = await services.value?.modelManager?.getAllModels() || []
+        const allModels = (await services.value?.modelManager?.getAllModels()) || []
         // 旧调用也必须等最新读取结束，避免调用方继续使用刷新前的缓存。
         if (token !== availabilityRefreshToken) return latestAvailabilityRefresh
-        availableModelKeys.value = allModels.filter(model => model.enabled).map(model => model.id)
+        availableModelKeys.value = allModels.filter((model) => model.enabled).map((model) => model.id)
         globalOptimizeModelFallback.value = availableModelKeys.value[0] || ''
       } catch (error) {
         if (token !== availabilityRefreshToken) return latestAvailabilityRefresh
@@ -163,11 +167,12 @@ export function useFunctionModelManager(
       try {
         await refreshAvailableModels()
 
-        const [savedEvaluationModel, savedImageRecognitionModel, savedVideoUnderstandingModel] = await Promise.all([
-          getPreference(FUNCTION_MODEL_KEYS.EVALUATION_MODEL, ''),
-          getPreference(FUNCTION_MODEL_KEYS.IMAGE_RECOGNITION_MODEL, ''),
-          getPreference(FUNCTION_MODEL_KEYS.VIDEO_UNDERSTANDING_MODEL, ''),
-        ])
+        const [savedEvaluationModel, savedImageRecognitionModel, savedVideoUnderstandingModel] =
+          await Promise.all([
+            getPreference(FUNCTION_MODEL_KEYS.EVALUATION_MODEL, ''),
+            getPreference(FUNCTION_MODEL_KEYS.IMAGE_RECOGNITION_MODEL, ''),
+            getPreference(FUNCTION_MODEL_KEYS.VIDEO_UNDERSTANDING_MODEL, ''),
+          ])
         evaluationModel.value = savedEvaluationModel
         imageRecognitionModel.value = savedImageRecognitionModel
         videoUnderstandingModel.value = savedVideoUnderstandingModel
@@ -194,13 +199,14 @@ export function useFunctionModelManager(
     return pending
   }
 
-  const refresh = (): Promise<void> => enqueuePreferenceOperation(async () => {
-    if (initPromise) {
-      await initPromise.catch(() => undefined)
-    }
-    isInitialized.value = false
-    await initialize()
-  })
+  const refresh = (): Promise<void> =>
+    enqueuePreferenceOperation(async () => {
+      if (initPromise) {
+        await initPromise.catch(() => undefined)
+      }
+      isInitialized.value = false
+      await initialize()
+    })
 
   const saveSelection = (key: string, selection: Ref<string>) => (modelId: string) =>
     enqueuePreferenceOperation(async () => {
@@ -209,8 +215,14 @@ export function useFunctionModelManager(
       selection.value = modelId
     })
   const setEvaluationModel = saveSelection(FUNCTION_MODEL_KEYS.EVALUATION_MODEL, evaluationModel)
-  const setImageRecognitionModel = saveSelection(FUNCTION_MODEL_KEYS.IMAGE_RECOGNITION_MODEL, imageRecognitionModel)
-  const setVideoUnderstandingModel = saveSelection(FUNCTION_MODEL_KEYS.VIDEO_UNDERSTANDING_MODEL, videoUnderstandingModel)
+  const setImageRecognitionModel = saveSelection(
+    FUNCTION_MODEL_KEYS.IMAGE_RECOGNITION_MODEL,
+    imageRecognitionModel,
+  )
+  const setVideoUnderstandingModel = saveSelection(
+    FUNCTION_MODEL_KEYS.VIDEO_UNDERSTANDING_MODEL,
+    videoUnderstandingModel,
+  )
 
   // 获取有效评估模型（返回同一个 computed 实例）
   const getEffectiveEvaluationModel = (): ComputedRef<string> => {
@@ -233,7 +245,7 @@ export function useFunctionModelManager(
         }
       }
     },
-    { immediate: true }
+    { immediate: true },
   )
 
   instance = {

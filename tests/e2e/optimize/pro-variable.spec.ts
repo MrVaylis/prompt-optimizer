@@ -4,7 +4,7 @@ import {
   fillOriginalPrompt,
   clickOptimizeButton,
   expectOptimizedResultNotEmpty,
-  verifyOptimizeButtonDisabledWhenEmpty
+  verifyOptimizeButtonDisabledWhenEmpty,
 } from '../helpers/optimize'
 
 const MODE = 'pro-variable' as const

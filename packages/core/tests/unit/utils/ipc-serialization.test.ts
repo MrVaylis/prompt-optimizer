@@ -4,7 +4,11 @@ import { safeSerializeArgs, safeSerializeForIPC } from '../../../src/utils/ipc-s
 
 describe('IPC serialization', () => {
   it('keeps explicit clears distinct from omitted and null fields across repeated serialization', () => {
-    const input = { parentId: undefined, nested: { customHeaders: undefined, nullable: null }, enabled: false }
+    const input = {
+      parentId: undefined,
+      nested: { customHeaders: undefined, nullable: null },
+      enabled: false,
+    }
     const output = safeSerializeForIPC(safeSerializeForIPC(input))
     deepStrictEqual(output, input)
     expect(Object.hasOwn(output, 'parentId')).toBe(true)
@@ -21,13 +25,16 @@ describe('IPC serialization', () => {
   })
 
   it('unwraps proxies and preserves existing JSON conversions', () => {
-    const input = new Proxy({
-      clear: undefined,
-      date: new Date('2026-01-01T00:00:00.000Z'),
-      number: NaN,
-      callback: () => {},
-      items: [undefined, () => {}, Infinity, { clear: undefined }],
-    }, {})
+    const input = new Proxy(
+      {
+        clear: undefined,
+        date: new Date('2026-01-01T00:00:00.000Z'),
+        number: NaN,
+        callback: () => {},
+        items: [undefined, () => {}, Infinity, { clear: undefined }],
+      },
+      {},
+    )
     expect(safeSerializeForIPC(input)).toStrictEqual({
       clear: undefined,
       date: '2026-01-01T00:00:00.000Z',
@@ -38,7 +45,12 @@ describe('IPC serialization', () => {
 
   it('reads getters once and respects toJSON output', () => {
     const getter = vi.fn(() => undefined)
-    const input = { get clear() { return getter() }, value: { toJSON: () => ({ clear: undefined }) } }
+    const input = {
+      get clear() {
+        return getter()
+      },
+      value: { toJSON: () => ({ clear: undefined }) },
+    }
     expect(safeSerializeForIPC(input)).toStrictEqual({ clear: undefined, value: { clear: undefined } })
     expect(getter).toHaveBeenCalledOnce()
   })
@@ -58,7 +70,10 @@ describe('IPC serialization', () => {
 
   it('keeps argument positions and primitive values', () => {
     expect(safeSerializeArgs('id', undefined, null, { clear: undefined })).toStrictEqual([
-      'id', undefined, null, { clear: undefined },
+      'id',
+      undefined,
+      null,
+      { clear: undefined },
     ])
   })
 
@@ -67,7 +82,9 @@ describe('IPC serialization', () => {
     if (kind === 'cycle') input.self = input
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
     try {
-      expect(() => safeSerializeForIPC(input)).toThrow(expect.objectContaining({ code: 'error.core.ipc_serialization_failed' }))
+      expect(() => safeSerializeForIPC(input)).toThrow(
+        expect.objectContaining({ code: 'error.core.ipc_serialization_failed' }),
+      )
     } finally {
       log.mockRestore()
     }

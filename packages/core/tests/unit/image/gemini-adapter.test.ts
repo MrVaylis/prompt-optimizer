@@ -2,16 +2,16 @@ import { describe, test, expect, vi, beforeEach } from 'vitest'
 
 const googleGenAiMocks = vi.hoisted(() => ({
   list: vi.fn(),
-  generateContent: vi.fn()
+  generateContent: vi.fn(),
 }))
 
 vi.mock('@google/genai', () => ({
   GoogleGenAI: class {
     models = {
       list: googleGenAiMocks.list,
-      generateContent: googleGenAiMocks.generateContent
+      generateContent: googleGenAiMocks.generateContent,
     }
-  }
+  },
 }))
 
 import { GeminiImageAdapter } from '../../../src/services/image/adapters/gemini'
@@ -46,13 +46,13 @@ describe('GeminiImageAdapter', () => {
 
       expect(Array.isArray(models)).toBe(true)
       expect(models.length).toBeGreaterThan(0)
-      expect(models.map(model => model.id)).toEqual([
+      expect(models.map((model) => model.id)).toEqual([
         'gemini-3.1-flash-image',
         'gemini-3.1-flash-lite-image',
-        'gemini-3-pro-image'
+        'gemini-3-pro-image',
       ])
 
-      const geminiModel = models.find(m => m.id.includes('gemini'))
+      const geminiModel = models.find((m) => m.id.includes('gemini'))
       expect(geminiModel).toBeDefined()
       expect(geminiModel).toMatchObject({
         id: expect.any(String),
@@ -61,9 +61,9 @@ describe('GeminiImageAdapter', () => {
         capabilities: {
           text2image: true,
           image2image: true,
-          multiImage: true
+          multiImage: true,
         },
-        parameterDefinitions: expect.any(Array)
+        parameterDefinitions: expect.any(Array),
       })
     })
 
@@ -82,22 +82,22 @@ describe('GeminiImageAdapter', () => {
         yield {
           name: 'models/gemini-2.5-flash-image',
           displayName: 'Gemini 2.5 Flash Image',
-          description: 'Gemini image model'
+          description: 'Gemini image model',
         }
         yield {
           name: 'models/gemini-3.1-flash-image-preview',
           displayName: 'Gemini 3.1 Flash Image Preview',
-          description: 'Gemini preview image model'
+          description: 'Gemini preview image model',
         }
         yield {
           name: 'models/imagen-4.0-generate-001',
           displayName: 'Imagen 4',
-          description: 'Imagen model'
+          description: 'Imagen model',
         }
         yield {
           name: 'models/gemini-2.5-flash',
           displayName: 'Gemini 2.5 Flash',
-          description: 'Text model'
+          description: 'Text model',
         }
       }
 
@@ -106,9 +106,9 @@ describe('GeminiImageAdapter', () => {
       const models = await adapter.getModelsAsync({ apiKey: 'test-api-key' })
 
       expect(googleGenAiMocks.list).toHaveBeenCalledWith({ config: { pageSize: 100 } })
-      expect(models.map(model => model.id)).toEqual([
+      expect(models.map((model) => model.id)).toEqual([
         'gemini-2.5-flash-image',
-        'gemini-3.1-flash-image-preview'
+        'gemini-3.1-flash-image-preview',
       ])
     })
 
@@ -117,10 +117,10 @@ describe('GeminiImageAdapter', () => {
 
       const models = await adapter.getModelsAsync({ apiKey: 'test-api-key' })
 
-      expect(models.map(model => model.id)).toEqual([
+      expect(models.map((model) => model.id)).toEqual([
         'gemini-3.1-flash-image',
         'gemini-3.1-flash-lite-image',
-        'gemini-3-pro-image'
+        'gemini-3-pro-image',
       ])
     })
   })
@@ -139,17 +139,17 @@ describe('GeminiImageAdapter', () => {
         modelId: 'gemini-2.5-flash-image',
         enabled: true,
         connectionConfig: {
-          apiKey: 'test-api-key'
+          apiKey: 'test-api-key',
         },
         paramOverrides: {},
         provider,
-        model
+        model,
       }
 
       const request: ImageRequest = {
         prompt: 'A beautiful landscape',
         configId: config.id,
-        count: 1
+        count: 1,
       }
 
       // Mock GoogleGenAI SDK behavior via global fetchless path by mocking the method directly
@@ -159,25 +159,27 @@ describe('GeminiImageAdapter', () => {
           {
             finishReason: 'STOP',
             content: {
-              parts: [
-                { text: 'caption' },
-                { inlineData: { mimeType: 'image/png', data: 'iVBORw0KGgo' } }
-              ]
-            }
-          }
+              parts: [{ text: 'caption' }, { inlineData: { mimeType: 'image/png', data: 'iVBORw0KGgo' } }],
+            },
+          },
         ],
-        usageMetadata: { inputTokens: 10, outputTokens: 20 }
+        usageMetadata: { inputTokens: 10, outputTokens: 20 },
       }
 
       // Mock the constructor used internally by adapter
       const Original = (await import('../../../src/services/image/adapters/gemini')).GeminiImageAdapter
       // Monkey patch instance method using prototype
-      const spy = vi.spyOn(Original.prototype as any, 'doGenerate')
-        .mockResolvedValue({
-          images: [{ b64: 'iVBORw0KGgo', mimeType: 'image/png', url: 'data:image/png;base64,iVBORw0KGgo' }],
-          text: 'caption',
-          metadata: { providerId: 'gemini', modelId: config.modelId, configId: config.id, finishReason: 'STOP', usage: mockResponse.usageMetadata }
-        })
+      const spy = vi.spyOn(Original.prototype as any, 'doGenerate').mockResolvedValue({
+        images: [{ b64: 'iVBORw0KGgo', mimeType: 'image/png', url: 'data:image/png;base64,iVBORw0KGgo' }],
+        text: 'caption',
+        metadata: {
+          providerId: 'gemini',
+          modelId: config.modelId,
+          configId: config.id,
+          finishReason: 'STOP',
+          usage: mockResponse.usageMetadata,
+        },
+      })
 
       const result = await adapter.generate(request, config)
       expect(result.images).toHaveLength(1)

@@ -1,235 +1,228 @@
 <template>
-    <div :class="{ 'compact-two-region': isCompact }" class="image-image2image-workspace" data-testid="workspace" data-mode="image-image2image">
-        <WorkspaceSplitShell
-            ref="splitShellRef"
-            :compact="isCompact"
-            :mobile-region="mobileRegion"
-            :left-pct="session.layout.mainSplitLeftPct"
-            split-class="image-image2image-split"
-            :divider-aria-label="t('workspace.regions')"
-            @update:left-pct="session.setMainSplitLeftPct"
-        >
-            <template #left>
-                <OptimizeWorkspaceLayout ref="optimizeLayoutRef" :compact="isCompact" @scroll="rememberOptimizeScroll">
-    <template #original>
+  <div
+    :class="{ 'compact-two-region': isCompact }"
+    class="image-image2image-workspace"
+    data-testid="workspace"
+    data-mode="image-image2image"
+  >
+    <WorkspaceSplitShell
+      ref="splitShellRef"
+      :compact="isCompact"
+      :mobile-region="mobileRegion"
+      :left-pct="session.layout.mainSplitLeftPct"
+      split-class="image-image2image-split"
+      :divider-aria-label="t('workspace.regions')"
+      @update:left-pct="session.setMainSplitLeftPct"
+    >
+      <template #left>
+        <OptimizeWorkspaceLayout ref="optimizeLayoutRef" :compact="isCompact" @scroll="rememberOptimizeScroll">
+          <template #original>
             <!-- 输入控制区域 - 对齐InputPanel布局 -->
             <CollapsibleSourceCard
-                v-model:collapsed="sourceCollapsed"
-                :title="t('imageWorkspace.input.originalPrompt')"
-                :summary="promptSummary"
-                :feedback-key="sourceAreaFeedback.original.key"
-                :feedback-tone="sourceAreaFeedback.original.tone"
-                :source-tone="sourceAreaFeedback.original.sourceTone"
+              v-model:collapsed="sourceCollapsed"
+              :title="t('imageWorkspace.input.originalPrompt')"
+              :summary="promptSummary"
+              :feedback-key="sourceAreaFeedback.original.key"
+              :feedback-tone="sourceAreaFeedback.original.tone"
+              :source-tone="sourceAreaFeedback.original.sourceTone"
             >
-                <template #summary-extra>
-                    <PromptGardenInspirationPopover
-                        mode="image-image2image"
-                        :has-prompt="!!originalPrompt.trim()"
-                        :disabled="isPromptGardenGuideDisabled"
-                        test-id="image-image2image-prompt-garden-inspiration"
-                        @apply="handlePromptGardenImportConfirm"
-                        @open-import="showPromptGardenImport = true"
-                    />
-                </template>
-                <NSpace class="input-panel-stack" vertical :size="16">
-                    <!-- 标题区域 -->
-                    <NFlex class="input-panel-heading" justify="space-between" align="center" :wrap="false">
-                        <NText class="input-panel-title ui-panel-title"
-                            :depth="1"
-                            >{{
+              <template #summary-extra>
+                <PromptGardenInspirationPopover
+                  mode="image-image2image"
+                  :has-prompt="!!originalPrompt.trim()"
+                  :disabled="isPromptGardenGuideDisabled"
+                  test-id="image-image2image-prompt-garden-inspiration"
+                  @apply="handlePromptGardenImportConfirm"
+                  @open-import="showPromptGardenImport = true"
+                />
+              </template>
+              <NSpace class="input-panel-stack" vertical :size="16">
+                <!-- 标题区域 -->
+                <NFlex class="input-panel-heading" justify="space-between" align="center" :wrap="false">
+                  <NText class="input-panel-title ui-panel-title" :depth="1">{{
                                 t("imageWorkspace.input.originalPrompt")
-                            }}</NText
-                        >
-                        <NFlex class="input-panel-heading-group" align="center" :size="8">
-                            <PromptGardenInspirationPopover
-                                mode="image-image2image"
-                                :has-prompt="!!originalPrompt.trim()"
-                                :disabled="isPromptGardenGuideDisabled"
-                                test-id="image-image2image-prompt-garden-inspiration"
-                                @apply="handlePromptGardenImportConfirm"
-                                @open-import="showPromptGardenImport = true"
-                            />
-                            <NButton
-                                quaternary
-                                size="small"
-                                @click="openFullscreen"
-                                :title="t('common.expand')"
-                            >
-                                <template #icon>
-                                    <NIcon :size="16">
-                                        <UiMaximize2 />
-                                    </NIcon>
-                                </template>
-                            </NButton>
-                            <!-- 折叠按钮 -->
-                            <NButton
-                                quaternary
-                                size="small"
-                                @click="isInputPanelCollapsed = true"
-                                :title="t('common.collapse')"
-                            >
-                                <template #icon>
-                                    <NIcon :size="16">
-                                        <UiChevronUp />
-                                    </NIcon>
-                                </template>
-                            </NButton>
-                        </NFlex>
-                    </NFlex>
-
-                    <!-- 输入框 -->
-                    <VariableAwareInput
-                        v-if="variableInputData"
-                        data-testid="image-image2image-input"
-                        :model-value="originalPrompt"
-                        @update:model-value="handleOriginalPromptInput"
-                        :readonly="isOptimizing"
-                        :placeholder="t('imageWorkspace.input.originalPromptPlaceholder')"
-                        :autosize="isCompact ? { minRows: 2, maxRows: compactInputRows } : { minRows: 4, maxRows: 12 }"
-                        v-bind="variableInputData"
-                        clearable
-                        show-count
-                        @variable-extracted="handleVariableExtracted"
-                        @add-missing-variable="handleAddMissingVariable"
+                  }}</NText>
+                  <NFlex class="input-panel-heading-group" align="center" :size="8">
+                    <PromptGardenInspirationPopover
+                      mode="image-image2image"
+                      :has-prompt="!!originalPrompt.trim()"
+                      :disabled="isPromptGardenGuideDisabled"
+                      test-id="image-image2image-prompt-garden-inspiration"
+                      @apply="handlePromptGardenImportConfirm"
+                      @open-import="showPromptGardenImport = true"
                     />
-                    <NInput
-                        v-else
-                        v-model:value="originalPrompt"
-                        type="textarea"
-                        data-testid="image-image2image-input"
-                        :placeholder="
+                    <NButton quaternary size="small" @click="openFullscreen" :title="t('common.expand')">
+                      <template #icon>
+                        <NIcon :size="16">
+                          <UiMaximize2 />
+                        </NIcon>
+                      </template>
+                    </NButton>
+                    <!-- 折叠按钮 -->
+                    <NButton quaternary size="small" @click="isInputPanelCollapsed = true" :title="t('common.collapse')">
+                      <template #icon>
+                        <NIcon :size="16">
+                          <UiChevronUp />
+                        </NIcon>
+                      </template>
+                    </NButton>
+                  </NFlex>
+                </NFlex>
+
+                <!-- 输入框 -->
+                <VariableAwareInput
+                  v-if="variableInputData"
+                  data-testid="image-image2image-input"
+                  :model-value="originalPrompt"
+                  @update:model-value="handleOriginalPromptInput"
+                  :readonly="isOptimizing"
+                  :placeholder="t('imageWorkspace.input.originalPromptPlaceholder')"
+                  :autosize="isCompact ? { minRows: 2, maxRows: compactInputRows } : { minRows: 4, maxRows: 12 }"
+                  v-bind="variableInputData"
+                  clearable
+                  show-count
+                  @variable-extracted="handleVariableExtracted"
+                  @add-missing-variable="handleAddMissingVariable"
+                />
+                <NInput
+                  v-else
+                  v-model:value="originalPrompt"
+                  type="textarea"
+                  data-testid="image-image2image-input"
+                  :placeholder="
                             t('imageWorkspace.input.originalPromptPlaceholder')
                         "
-                        :rows="4"
-                        :autosize="isCompact ? { minRows: 2, maxRows: compactInputRows } : { minRows: 4, maxRows: 12 }"
-                        clearable
-                        show-count
-                        :disabled="isOptimizing"
-                    />
+                  :rows="4"
+                  :autosize="isCompact ? { minRows: 2, maxRows: compactInputRows } : { minRows: 4, maxRows: 12 }"
+                  clearable
+                  show-count
+                  :disabled="isOptimizing"
+                />
 
-                    <!-- 图片上传区域 - Image2Image 模式始终显示 -->
-                    <ReferenceImagePicker
-                        :items="referenceItems"
-                        :label="t('imageWorkspace.input.image')"
-                        :hint="t('imageWorkspace.upload.fileRequirements')"
-                        accept="image/png,image/jpeg"
-                        :multiple="false"
-                        :max="1"
-                        :replaceable="true"
-                        :compact="isCompact"
-                        :disabled="isOptimizing"
-                        :loading="isUploadingImage"
-                        upload-test-id="image-image2image-upload"
-                        list-test-id="image-image2image-card-list"
-                        card-test-id-prefix="image-image2image-card"
-                        upload-card-test-id="image-image2image-upload-card"
-                        preview-test-id="image-image2image-input-preview"
-                        replace-test-id="image-image2image-replace-image"
-                        @select-files="handleReferenceFilesSelected"
-                        @remove="clearUploadedImage"
-                    />
+                <!-- 图片上传区域 - Image2Image 模式始终显示 -->
+                <ReferenceImagePicker
+                  :items="referenceItems"
+                  :label="t('imageWorkspace.input.image')"
+                  :hint="t('imageWorkspace.upload.fileRequirements')"
+                  accept="image/png,image/jpeg"
+                  :multiple="false"
+                  :max="1"
+                  :replaceable="true"
+                  :compact="isCompact"
+                  :disabled="isOptimizing"
+                  :loading="isUploadingImage"
+                  upload-test-id="image-image2image-upload"
+                  list-test-id="image-image2image-card-list"
+                  card-test-id-prefix="image-image2image-card"
+                  upload-card-test-id="image-image2image-upload-card"
+                  preview-test-id="image-image2image-input-preview"
+                  replace-test-id="image-image2image-replace-image"
+                  @select-files="handleReferenceFilesSelected"
+                  @remove="clearUploadedImage"
+                />
 
-                    <!-- 控制面板 - 使用网格布局 -->
-                    <OptimizationControls :compact="isCompact">
-                <template #model><template v-if="appOpenModelManager">
-                                    <TextModelSelector parameters
-                                        data-testid="image-image2image-text-model-select"
-                                        v-model="selectedTextModelKey"
-                                        :options="textModelOptions"
-                                        :placeholder="
+                <!-- 控制面板 - 使用网格布局 -->
+                <OptimizationControls :compact="isCompact">
+                  <template #model
+                    ><template v-if="appOpenModelManager">
+                      <TextModelSelector
+                        parameters
+                        data-testid="image-image2image-text-model-select"
+                        v-model="selectedTextModelKey"
+                        :options="textModelOptions"
+                        :placeholder="
                                             t(
                                                 'imageWorkspace.input.modelPlaceholder',
                                             )
                                         "
-                                        size="medium"
-                                        :disabled="isOptimizing"
-                                        @focus="handleTextModelSelectFocus"
-                                        @config="
+                        size="medium"
+                        :disabled="isOptimizing"
+                        @focus="handleTextModelSelectFocus"
+                        @config="
                                             () =>
                                                 appOpenModelManager &&
                                                 appOpenModelManager('text')
                                         "
-                                    />
-                                </template>
-                                <template v-else>
-                                    <TextModelSelector parameters
-                                        data-testid="image-image2image-text-model-select"
-                                        v-model="selectedTextModelKey"
-                                        :options="textModelOptions"
-                                        :placeholder="
+                      />
+                    </template>
+                    <template v-else>
+                      <TextModelSelector
+                        parameters
+                        data-testid="image-image2image-text-model-select"
+                        v-model="selectedTextModelKey"
+                        :options="textModelOptions"
+                        :placeholder="
                                             t(
                                                 'imageWorkspace.input.modelPlaceholder',
                                             )
                                         "
-                                        size="medium"
-                                        :disabled="isOptimizing"
-                                        @focus="handleTextModelSelectFocus"
-                                    />
-                                </template></template>
-                <template #template><template
-                                    v-if="services && services.templateManager"
-                                >
-                                    <SelectWithConfig
-                                        data-testid="image-image2image-template-select"
-                                        v-model="selectedTemplateIdForSelect"
-                                        :options="templateOptions"
-                                        :getPrimary="OptionAccessors.getPrimary"
-                                        :getSecondary="
+                        size="medium"
+                        :disabled="isOptimizing"
+                        @focus="handleTextModelSelectFocus"
+                      /> </template
+                  ></template>
+                  <template #template
+                    ><template v-if="services && services.templateManager">
+                      <SelectWithConfig
+                        data-testid="image-image2image-template-select"
+                        v-model="selectedTemplateIdForSelect"
+                        :options="templateOptions"
+                        :getPrimary="OptionAccessors.getPrimary"
+                        :getSecondary="
                                             OptionAccessors.getSecondary
                                         "
-                                        :getValue="OptionAccessors.getValue"
-                                        :placeholder="
+                        :getValue="OptionAccessors.getValue"
+                        :placeholder="
                                             t(
                                                 'imageWorkspace.input.templatePlaceholder',
                                             )
                                         "
-                                        size="medium"
-                                        :disabled="isOptimizing"
-                                        filterable
-                                        :show-config-action="true"
-                                        :show-empty-config-c-t-a="true"
-                                        @focus="handleTemplateSelectFocus"
-                                        @config="
+                        size="medium"
+                        :disabled="isOptimizing"
+                        filterable
+                        :show-config-action="true"
+                        :show-empty-config-c-t-a="true"
+                        @focus="handleTemplateSelectFocus"
+                        @config="
                                             () =>
                                                 onOpenTemplateManager(
                                                     templateType,
                                                 )
                                         "
-                                    />
-                                </template>
-                                <NText class="image-input-label"
-                                    v-else
-                                    depth="3"
-                                    style="padding: 0; font-size: 14px"
-                                >
-                                    {{ t("common.loading") }}
-                                </NText></template>
-                <template #actions><NButton v-if="!isCompact"
-                                    type="default"
-                                    size="medium"
-                                    data-testid="image-image2image-analyze-button"
-                                    :loading="isAnalyzing"
-                                    @click="handleAnalyzePrompt"
-                                    :disabled="
+                      />
+                    </template>
+                    <NText class="image-input-label" v-else depth="3" style="padding: 0; font-size: 14px">
+                      {{ t("common.loading") }}
+                    </NText></template
+                  >
+                  <template #actions
+                    ><NButton
+                      v-if="!isCompact"
+                      type="default"
+                      size="medium"
+                      data-testid="image-image2image-analyze-button"
+                      :loading="isAnalyzing"
+                      @click="handleAnalyzePrompt"
+                      :disabled="
                                         isAnalyzing ||
                                         isOptimizing ||
                                         !originalPrompt.trim()
                                     "
-                                >
-                                    {{
+                    >
+                      {{
                                         isAnalyzing
                                             ? t("promptOptimizer.analyzing")
                                             : t("promptOptimizer.analyze")
-                                    }}
-                                </NButton>
-                                <NButton
-                                    type="primary"
-                                    size="medium"
-                                    data-testid="image-image2image-optimize-button"
-                                    :aria-label="isCompact ? t('promptOptimizer.optimize') : undefined"
-                                    :loading="isOptimizing"
-                                    @click="handleOptimizePrompt"
-                                    :disabled="
+                      }}
+                    </NButton>
+                    <NButton
+                      type="primary"
+                      size="medium"
+                      data-testid="image-image2image-optimize-button"
+                      :aria-label="isCompact ? t('promptOptimizer.optimize') : undefined"
+                      :loading="isOptimizing"
+                      @click="handleOptimizePrompt"
+                      :disabled="
                                         isAnalyzing ||
                                         isOptimizing ||
                                         !originalPrompt.trim() ||
@@ -237,358 +230,430 @@
                                         !selectedTextModelKey ||
                                         !selectedTemplate
                                     "
-                                >
-                                    {{
+                    >
+                      {{
                                         isOptimizing && !isCompact
                                             ? t("common.loading")
                                             : t("promptOptimizer.optimize")
-                                    }}
-                                </NButton></template>
-              </OptimizationControls>
-                </NSpace>
+                      }}
+                    </NButton></template
+                  >
+                </OptimizationControls>
+              </NSpace>
             </CollapsibleSourceCard>
 
             <!-- 优化结果区域 - 使用与基础模式一致的卡片容器 -->
-            </template>
-    <template #workspace><TestSourceLinkedCard class="compact-result-card"
-                :style="{ flex: 1, minHeight: '200px', overflow: 'hidden' }"
-                content-style="height: 100%; max-height: 100%; overflow: hidden;"
-                :feedback-key="sourceAreaFeedback.workspace.key"
-                :feedback-tone="sourceAreaFeedback.workspace.tone"
-                :source-tone="sourceAreaFeedback.workspace.sourceTone"
+          </template>
+          <template #workspace
+            ><TestSourceLinkedCard
+              class="compact-result-card"
+              :style="{ flex: 1, minHeight: '200px', overflow: 'hidden' }"
+              content-style="height: 100%; max-height: 100%; overflow: hidden;"
+              :feedback-key="sourceAreaFeedback.workspace.key"
+              :feedback-tone="sourceAreaFeedback.workspace.tone"
+              :source-tone="sourceAreaFeedback.workspace.sourceTone"
             >
-                <PromptPanelUI :mobile-layout="isCompact" :enable-evaluation="!isCompact"
-                    v-if="services && services.templateManager"
-                    test-id="image-image2image"
-                    ref="promptPanelRef"
-                    v-model:optimized-prompt="optimizedPrompt"
-                    :reasoning="optimizedReasoning"
-                    :original-prompt="originalPrompt"
-                    :is-optimizing="isOptimizing"
-                    :is-iterating="isIterating"
-                    v-model:selected-iterate-template="selectedIterateTemplate"
-                    :versions="currentVersions"
-                    :current-version-id="currentVersionId"
-                    :source-feedback-key="sourceAreaFeedback.workspace.key"
-                    :source-feedback-tone="sourceAreaFeedback.workspace.tone"
-                    :source-feedback-version="sourceAreaFeedback.workspace.resolvedVersion"
-                    :optimization-mode="optimizationMode"
-                    :advanced-mode-enabled="advancedModeEnabled"
-                    :show-preview="true"
-                    evaluation-type-override="prompt-only"
-                    iterate-template-type="imageIterate"
-                    @iterate="handleIteratePrompt"
-                    @openTemplateManager="onOpenTemplateManager"
-                    @switchVersion="handleSwitchVersion"
-                    @save-favorite="handleSaveFavorite"
-                    @save-local-edit="handleSaveLocalEdit"
-                    @apply-improvement="handleApplyImprovement"
-                    @apply-patch="handleApplyPatch"
-                    @open-preview="handleOpenPromptPreview"
+              <PromptPanelUI
+                :mobile-layout="isCompact"
+                :enable-evaluation="!isCompact"
+                v-if="services && services.templateManager"
+                test-id="image-image2image"
+                ref="promptPanelRef"
+                v-model:optimized-prompt="optimizedPrompt"
+                :reasoning="optimizedReasoning"
+                :original-prompt="originalPrompt"
+                :is-optimizing="isOptimizing"
+                :is-iterating="isIterating"
+                v-model:selected-iterate-template="selectedIterateTemplate"
+                :versions="currentVersions"
+                :current-version-id="currentVersionId"
+                :source-feedback-key="sourceAreaFeedback.workspace.key"
+                :source-feedback-tone="sourceAreaFeedback.workspace.tone"
+                :source-feedback-version="sourceAreaFeedback.workspace.resolvedVersion"
+                :optimization-mode="optimizationMode"
+                :advanced-mode-enabled="advancedModeEnabled"
+                :show-preview="true"
+                evaluation-type-override="prompt-only"
+                iterate-template-type="imageIterate"
+                @iterate="handleIteratePrompt"
+                @openTemplateManager="onOpenTemplateManager"
+                @switchVersion="handleSwitchVersion"
+                @save-favorite="handleSaveFavorite"
+                @save-local-edit="handleSaveLocalEdit"
+                @apply-improvement="handleApplyImprovement"
+                @apply-patch="handleApplyPatch"
+                @open-preview="handleOpenPromptPreview"
+              /> </TestSourceLinkedCard
+          ></template>
+        </OptimizeWorkspaceLayout>
+      </template>
+      <template #right>
+        <VariantTestWorkspaceLayout
+          ref="testLayoutRef"
+          :compact="isCompact"
+          v-model:config-expanded="testConfigExpanded"
+          :variants="mobileVariants"
+          @run-all="runAllVariants"
+          @scroll="rememberTestScroll"
+        >
+          <template #input
+            ><TemporaryVariablesPanel
+              :compact="isCompact"
+              :manager="temporaryVariablePanelManager"
+              :disabled="isOptimizing"
+              :show-generate-values="true"
+              :is-generating="isGenerating"
+              @generate-values="handleGenerateValues"
+          /></template>
+          <template #global-controls
+            ><TestWorkspaceToolbar
+              v-model:count="testColumnCountModel"
+              help-topic="image2image-workspace"
+              :compact="isCompact"
+              :running="isAnyVariantRunning"
+              :can-use-four-columns="canUseFourColumns"
+              run-test-id="image-image2image-test-run-all"
+              @run="runAllVariants"
+            >
+              <template #actions>
+                <SaveTestResultExamplesBatchButton
+                  sub-mode-key="image-image2image"
+                  :content="optimizedPrompt || originalPrompt"
+                  :original-content="originalPrompt"
+                  function-mode="image"
+                  image-sub-mode="image2image"
+                  :variant-ids="saveExampleReadyVariantIds"
+                  :disabled="isAnyVariantRunning"
+                  test-id="save-test-examples-batch-image-image2image"
                 />
-            </TestSourceLinkedCard></template>
-  </OptimizeWorkspaceLayout>
-            </template>
-            <template #right>
-                <VariantTestWorkspaceLayout ref="testLayoutRef" :compact="isCompact" v-model:config-expanded="testConfigExpanded"
-    :variants="mobileVariants" @run-all="runAllVariants"
-    @scroll="rememberTestScroll">
-    <template #input><TemporaryVariablesPanel :compact="isCompact"
-                        :manager="temporaryVariablePanelManager"
-                        :disabled="isOptimizing"
-                        :show-generate-values="true"
-                        :is-generating="isGenerating"
-                        @generate-values="handleGenerateValues"
-                    /></template>
-    <template #global-controls><TestWorkspaceToolbar v-model:count="testColumnCountModel"
-      help-topic="image2image-workspace" :compact="isCompact" :running="isAnyVariantRunning" :can-use-four-columns="canUseFourColumns"
-      run-test-id="image-image2image-test-run-all"
-      @run="runAllVariants">
-      <template #actions>
-        <SaveTestResultExamplesBatchButton
-          sub-mode-key="image-image2image"
-          :content="optimizedPrompt || originalPrompt"
-          :original-content="originalPrompt"
-          function-mode="image"
-          image-sub-mode="image2image"
-          :variant-ids="saveExampleReadyVariantIds"
-          :disabled="isAnyVariantRunning"
-          test-id="save-test-examples-batch-image-image2image"
-        />
-      </template>
-      <template #utility>
-        <WorkspaceUtilityMenu docked :compact="isCompact"
-          :disabled="isOptimizing || isIterating || isAnyVariantRunning"
-          :source="resolveSourceAssetRef(session.origin, session.assetBinding)"
-          test-id="image-image2image-workspace-utility-menu"
-          @clear="handleClearContent"
-        />
-      </template>
-    </TestWorkspaceToolbar></template>
-    <template #variant-controls><NCard v-if="isCompact" class="test-variant-controls" size="small" :style="{ flexShrink: 0 }">
-                        <div class="variant-deck" :style="{ gridTemplateColumns: isCompact ? 'minmax(0, 1fr)' : testGridTemplateColumns }">
-                            <div  v-for="id in activeVariantIds" :key="id" class="variant-cell">
-                                <div
-                                    class="variant-cell__controls"
-                                    :class="{ 'variant-cell__controls--stacked': useStackedVariantControls }"
-                                >
+              </template>
+              <template #utility>
+                <WorkspaceUtilityMenu
+                  docked
+                  :compact="isCompact"
+                  :disabled="isOptimizing || isIterating || isAnyVariantRunning"
+                  :source="resolveSourceAssetRef(session.origin, session.assetBinding)"
+                  test-id="image-image2image-workspace-utility-menu"
+                  @clear="handleClearContent"
+                />
+              </template> </TestWorkspaceToolbar
+          ></template>
+          <template #variant-controls
+            ><NCard v-if="isCompact" class="test-variant-controls" size="small" :style="{ flexShrink: 0 }">
+              <div
+                class="variant-deck"
+                :style="{ gridTemplateColumns: isCompact ? 'minmax(0, 1fr)' : testGridTemplateColumns }"
+              >
+                <div v-for="id in activeVariantIds" :key="id" class="variant-cell">
+                  <div
+                    class="variant-cell__controls"
+                    :class="{ 'variant-cell__controls--stacked': useStackedVariantControls }"
+                  >
+                    <div class="variant-cell__actions">
+                      <button
+                        v-if="isCompact"
+                        type="button"
+                        class="test-config-group-label"
+                        :aria-label="t('workspace.viewPrompt') + ' ' + id.toUpperCase()"
+                        @click="previewMobileSource(id)"
+                        >{{ id.toUpperCase() }}</button
+                      >
+                      <div class="variant-cell__version"
+                        ><NText
+                          v-if="isCompact"
+                          depth="2"
+                          class="test-settings-label"
+                          >{{ t('workspace.promptVersion') }}</NText
+                        ><TestPanelVersionSelect
+                          :preview-source="() => readVariantSource(id)"
+                          @preview="previewMobileSource(id)"
+                          :value="variantVersionModels[id].value"
+                          :options="versionOptions"
+                          :disabled="variantRunning[id]"
+                          :test-id="getVariantVersionTestId(id)"
+                          @update:value="(value) => handleVariantVersionChange(id, value)"
+                      /></div>
 
-
-                                    <div class="variant-cell__actions">
-                                        <button v-if="isCompact" type="button" class="test-config-group-label" :aria-label="t('workspace.viewPrompt') + ' ' + id.toUpperCase()" @click="previewMobileSource(id)">{{ id.toUpperCase() }}</button>
-                                        <div class="variant-cell__version"><NText v-if="isCompact" depth="2" class="test-settings-label">{{ t('workspace.promptVersion') }}</NText><TestPanelVersionSelect :preview-source="() => readVariantSource(id)" @preview="previewMobileSource(id)"
-                                            :value="variantVersionModels[id].value"
-                                            :options="versionOptions"
-                                            :disabled="variantRunning[id]"
-                                            :test-id="getVariantVersionTestId(id)"
-                                            @update:value="(value) => handleVariantVersionChange(id, value)"
-                                        /></div>
-
-                                        <div class="variant-cell__model"><NText v-if="isCompact" depth="2" class="test-settings-label">{{ t('test.model') }}</NText>
-                                            <ImageModelSelector parameters
-                                                :data-testid="getVariantModelTestId(id)"
-                                                :model-value="variantModelKeyModels[id].value"
-                                                @update:model-value="(value) => { variantModelKeyModels[id].value = String(value ?? '') }"
-                                                :options="imageModelOptions"
-                                                :placeholder="t('imageWorkspace.generation.imageModelPlaceholder')"
-                                                size="small"
-                                                :disabled="variantRunning[id]"
-                                                :show-config-action="!!appOpenModelManager"
-                                                @focus="refreshImageModels"
-                                                @config="() => appOpenModelManager && appOpenModelManager('image')"
-                                                style="min-width: 0; width: 100%;"
-                                            />
-                                        </div>
-
-
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </NCard></template>
-    <template #results><div class="variant-results-wrap">
-                        <div class="variant-results" :style="{ gridTemplateColumns: isCompact ? 'repeat(2, minmax(0, 1fr))' : testGridTemplateColumns }">
-                            <NCard
-                                v-for="id in activeVariantIds"
-                                :key="id"
-                                size="small"
-                                class="variant-result-card"
-                                content-style="padding: 0; height: 100%; max-height: 100%; overflow: hidden;"
-                            >
-                                <div v-if="!isCompact" class="ui-column-header">
-                                  <TestVariantConfig :preview-source="() => readVariantSource(id)"
-                                    :label="getVariantLabel(id)" :version="variantVersionModels[id].value" :version-options="versionOptions"
-                                    :model-key="variantModelKeyModels[id].value"
-                                    :running="variantRunning[id]" :disabled="variantRunning[id]"
-                                    :run-disabled="variantRunning[id]"
-                                    :feedback-tone="variantSourceFeedback[id].tone" :feedback-key="variantSourceFeedback[id].key"
-                                    :version-test-id="getVariantVersionTestId(id)" :model-test-id="getVariantModelTestId(id)" :run-test-id="getVariantRunTestId(id)"
-                                    @update:version="handleVariantVersionChange(id, $event)"
-                                    @update:model-key="variantModelKeyModels[id].value = $event"
-                                    @preview="previewMobileSource(id)" @run="runVariant(id)" @config="() => appOpenModelManager && appOpenModelManager('image')">
-                                    <template #model>
-                                      <ImageModelSelector parameters :aria-label="getVariantLabel(id) + ' ' + t('test.model')"
-                                        :data-testid="getVariantModelTestId(id)"
-                                        :model-value="variantModelKeyModels[id].value"
-                                        @update:model-value="(value) => { variantModelKeyModels[id].value = String(value ?? '') }"
-                                        :options="imageModelOptions"
-                                        :placeholder="t('imageWorkspace.generation.imageModelPlaceholder')"
-                                        size="small"
-                                        :disabled="variantRunning[id]"
-                                        :show-config-action="!!appOpenModelManager"
-                                        @focus="refreshImageModels"
-                                        @config="() => appOpenModelManager && appOpenModelManager('image')"
-                                        style="min-width: 0; width: 100%;"
-                                      />
-                                    </template>
-                                  </TestVariantConfig>
-                                </div>
-                                <MobileTestResultHeader v-if="isCompact" :variant="mobileVariants.find(item => item.id === id)!"
-                                  :busy="isAnyVariantRunning" @run="runVariant(id)" />
-                                <div class="result-container">
-                                    <div class="result-body">
-                                        <template v-if="hasVariantResult(id)">
-                                            <NSpace class="image-result-content" item-class="image-result-item" vertical :size="12" style="padding: 12px;">
-                                                <NFlex class="image-result-utility" justify="end" align="center">
-                                                    <SaveTestResultExampleButton
-                                                        sub-mode-key="image-image2image"
-                                                        :variant-id="id"
-                                                        :content="optimizedPrompt || originalPrompt"
-                                                        :original-content="originalPrompt"
-                                                        function-mode="image"
-                                                        image-sub-mode="image2image"
-                                                        :disabled="variantRunning[id]"
-                                                        :test-id="`save-test-example-image-image2image-${id}`"
-                                                    />
-                                                </NFlex>
-                                                <AppPreviewImage class="image-result-media"
-                                                    :data-testid="getVariantImageTestId(id)"
-                                                    :src="getImageSrc(getVariantResult(id)?.images?.[0])"
-                                                    object-fit="contain"
-                                                    :img-props="{
+                      <div class="variant-cell__model"
+                        ><NText v-if="isCompact" depth="2" class="test-settings-label">{{ t('test.model') }}</NText>
+                        <ImageModelSelector
+                          parameters
+                          :data-testid="getVariantModelTestId(id)"
+                          :model-value="variantModelKeyModels[id].value"
+                          @update:model-value="(value) => { variantModelKeyModels[id].value = String(value ?? '') }"
+                          :options="imageModelOptions"
+                          :placeholder="t('imageWorkspace.generation.imageModelPlaceholder')"
+                          size="small"
+                          :disabled="variantRunning[id]"
+                          :show-config-action="!!appOpenModelManager"
+                          @focus="refreshImageModels"
+                          @config="() => appOpenModelManager && appOpenModelManager('image')"
+                          style="min-width: 0; width: 100%;"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div> </NCard
+          ></template>
+          <template #results
+            ><div class="variant-results-wrap">
+              <div
+                class="variant-results"
+                :style="{ gridTemplateColumns: isCompact ? 'repeat(2, minmax(0, 1fr))' : testGridTemplateColumns }"
+              >
+                <NCard
+                  v-for="id in activeVariantIds"
+                  :key="id"
+                  size="small"
+                  class="variant-result-card"
+                  content-style="padding: 0; height: 100%; max-height: 100%; overflow: hidden;"
+                >
+                  <div v-if="!isCompact" class="ui-column-header">
+                    <TestVariantConfig
+                      :preview-source="() => readVariantSource(id)"
+                      :label="getVariantLabel(id)"
+                      :version="variantVersionModels[id].value"
+                      :version-options="versionOptions"
+                      :model-key="variantModelKeyModels[id].value"
+                      :running="variantRunning[id]"
+                      :disabled="variantRunning[id]"
+                      :run-disabled="variantRunning[id]"
+                      :feedback-tone="variantSourceFeedback[id].tone"
+                      :feedback-key="variantSourceFeedback[id].key"
+                      :version-test-id="getVariantVersionTestId(id)"
+                      :model-test-id="getVariantModelTestId(id)"
+                      :run-test-id="getVariantRunTestId(id)"
+                      @update:version="handleVariantVersionChange(id, $event)"
+                      @update:model-key="variantModelKeyModels[id].value = $event"
+                      @preview="previewMobileSource(id)"
+                      @run="runVariant(id)"
+                      @config="() => appOpenModelManager && appOpenModelManager('image')"
+                    >
+                      <template #model>
+                        <ImageModelSelector
+                          parameters
+                          :aria-label="getVariantLabel(id) + ' ' + t('test.model')"
+                          :data-testid="getVariantModelTestId(id)"
+                          :model-value="variantModelKeyModels[id].value"
+                          @update:model-value="(value) => { variantModelKeyModels[id].value = String(value ?? '') }"
+                          :options="imageModelOptions"
+                          :placeholder="t('imageWorkspace.generation.imageModelPlaceholder')"
+                          size="small"
+                          :disabled="variantRunning[id]"
+                          :show-config-action="!!appOpenModelManager"
+                          @focus="refreshImageModels"
+                          @config="() => appOpenModelManager && appOpenModelManager('image')"
+                          style="min-width: 0; width: 100%;"
+                        />
+                      </template>
+                    </TestVariantConfig>
+                  </div>
+                  <MobileTestResultHeader
+                    v-if="isCompact"
+                    :variant="mobileVariants.find(item => item.id === id)!"
+                    :busy="isAnyVariantRunning"
+                    @run="runVariant(id)"
+                  />
+                  <div class="result-container">
+                    <div class="result-body">
+                      <template v-if="hasVariantResult(id)">
+                        <NSpace
+                          class="image-result-content"
+                          item-class="image-result-item"
+                          vertical
+                          :size="12"
+                          style="padding: 12px;"
+                        >
+                          <NFlex class="image-result-utility" justify="end" align="center">
+                            <SaveTestResultExampleButton
+                              sub-mode-key="image-image2image"
+                              :variant-id="id"
+                              :content="optimizedPrompt || originalPrompt"
+                              :original-content="originalPrompt"
+                              function-mode="image"
+                              image-sub-mode="image2image"
+                              :disabled="variantRunning[id]"
+                              :test-id="`save-test-example-image-image2image-${id}`"
+                            />
+                          </NFlex>
+                          <AppPreviewImage
+                            class="image-result-media"
+                            :data-testid="getVariantImageTestId(id)"
+                            :src="getImageSrc(getVariantResult(id)?.images?.[0])"
+                            object-fit="contain"
+                            :img-props="{
                                                         style: {
                                                             width: '100%',
                                                             height: 'auto',
                                                             display: 'block',
                                                         },
                                                     }"
-                                                />
+                          />
 
-                                                <template v-if="getVariantResult(id)?.text">
-                                                    <NCard class="image-result-prompt"
-                                                        size="small"
-                                                        :title="t('imageWorkspace.results.textOutput')"
-                                                    >
-                                                        <NText
-                                                            :depth="2"
-                                                            style="white-space: pre-wrap; line-height: 1.5;"
-                                                        >
-                                                            {{ getVariantResult(id)?.text }}
-                                                        </NText>
-                                                    </NCard>
-                                                </template>
-
-                                                <ImageTokenUsage :compact="isCompact" :metadata="getVariantResult(id)?.metadata" :image="getVariantResult(id)?.images?.[0]" :input-image-info="getVariantInputImageInfo(id)" />
-
-                                                <NSpace class="image-result-actions" justify="center" :size="8">
-                                                    <NButton
-                                                        size="small"
-                                                        @click="downloadImageFromResult(getVariantResult(id)?.images?.[0])"
-                                                    >
-                                                        <template #icon>
-                                                            <NIcon :size="16">
-                                                                <UiDownload />
-                                                            </NIcon>
-                                                        </template>
-                                                        {{ t('imageWorkspace.results.download') }}
-                                                    </NButton>
-
-                                                    <NButton
-                                                        v-if="getVariantResult(id)?.text"
-                                                        size="small"
-                                                        secondary
-                                                        @click="copyImageText(String(getVariantResult(id)?.text || ''))"
-                                                    >
-                                                        <template #icon>
-                                                            <NIcon :size="16">
-                                                                <UiCopy />
-                                                            </NIcon>
-                                                        </template>
-                                                        {{ t('imageWorkspace.results.copyText') }}
-                                                    </NButton>
-                                                </NSpace>
-                                            </NSpace>
-                                        </template>
-                                        <template v-else>
-                                            <StudioEmptyState
-                                                :icon="ImageIcon"
-                                                :title="isImageModelListReady && imageModelOptions.length === 0 ? t('imageWorkspace.results.noImageModelTitle') : t('imageWorkspace.results.noGenerationResult')"
-                                                :description="isImageModelListReady && imageModelOptions.length === 0 ? t('imageWorkspace.results.noImageModelDescription') : undefined"
-                                                :compact="isCompact"
-                                                surface="canvas"
-                                            >
-                                                <template v-if="isImageModelListReady && imageModelOptions.length === 0 && appOpenModelManager" #extra>
-                                                    <NButton
-                                                        size="small"
-                                                        type="primary"
-                                                        data-testid="image-empty-configure-model"
-                                                        @click="appOpenModelManager('image')"
-                                                    >
-                                                        {{ t('imageWorkspace.results.configureImageModel') }}
-                                                    </NButton>
-                                                </template>
-                                            </StudioEmptyState>
-                                        </template>
-                                    </div>
-                                </div>
+                          <template v-if="getVariantResult(id)?.text">
+                            <NCard class="image-result-prompt" size="small" :title="t('imageWorkspace.results.textOutput')">
+                              <NText :depth="2" style="white-space: pre-wrap; line-height: 1.5;">
+                                {{ getVariantResult(id)?.text }}
+                              </NText>
                             </NCard>
-                        </div>
-                    </div></template>
-  </VariantTestWorkspaceLayout>
-            </template>
-        </WorkspaceSplitShell>
-    <WorkspaceRegionSwitch v-if="isCompact" v-model="mobileRegion" :optimizing="isOptimizing" :testing="isAnyVariantRunning" />
-    <TestSourcePreview v-model:show="showMobileSource" :title="t('workspace.viewPrompt')" :content="mobileSourceContent"
-      :editable="mobileSourceEditable" @edit="editMobileSource" />
+                          </template>
 
+                          <ImageTokenUsage
+                            :compact="isCompact"
+                            :metadata="getVariantResult(id)?.metadata"
+                            :image="getVariantResult(id)?.images?.[0]"
+                            :input-image-info="getVariantInputImageInfo(id)"
+                          />
 
-        <EvaluationPanel
-            v-model:show="evaluation.isPanelVisible.value"
-            :is-evaluating="panelProps.isEvaluating"
-            :result="panelProps.result"
-            :submitted-prompt="panelProps.submittedPrompt"
-            :stream-content="panelProps.streamContent"
-            :output-record="panelProps.outputRecord"
-            :error="panelProps.error"
-            :current-type="panelProps.currentType"
-            :score-level="panelProps.scoreLevel"
-            :rewrite-recommendation="panelProps.rewriteRecommendation"
-            :rewrite-reasons="panelProps.rewriteReasons"
-            :stale="activeEvaluationStale"
-            :stale-message="activeEvaluationStaleMessage"
-            :disable-evaluate="activeEvaluationDisableEvaluate"
-            :disable-evaluate-reason="activeEvaluationDisableReason"
-            :can-rewrite-from-evaluation="false"
-            @apply-local-patch="handleApplyPatch"
-            @apply-improvement="handleApplyImprovement"
-            @re-evaluate="handleReEvaluateActive"
-            @evaluate-with-feedback="handleEvaluateActiveWithFeedback"
-            @clear="handleClearEvaluation"
-            @retry="handleReEvaluateActive"
-        />
+                          <NSpace class="image-result-actions" justify="center" :size="8">
+                            <NButton size="small" @click="downloadImageFromResult(getVariantResult(id)?.images?.[0])">
+                              <template #icon>
+                                <NIcon :size="16">
+                                  <UiDownload />
+                                </NIcon>
+                              </template>
+                              {{ t('imageWorkspace.results.download') }}
+                            </NButton>
 
-        <!-- 原始提示词 - 全屏编辑器 -->
-        <FullscreenDialog
-            v-model="isFullscreen"
-            :title="t('imageWorkspace.input.originalPrompt')"
-        >
-            <NInput
-                v-model:value="fullscreenValue"
-                type="textarea"
-                :placeholder="t('imageWorkspace.input.originalPromptPlaceholder')"
-                :autosize="false"
-                style="height: 100%; min-height: 0;"
-                clearable
-                show-count
-                :disabled="isOptimizing"
-            />
-        </FullscreenDialog>
+                            <NButton
+                              v-if="getVariantResult(id)?.text"
+                              size="small"
+                              secondary
+                              @click="copyImageText(String(getVariantResult(id)?.text || ''))"
+                            >
+                              <template #icon>
+                                <NIcon :size="16">
+                                  <UiCopy />
+                                </NIcon>
+                              </template>
+                              {{ t('imageWorkspace.results.copyText') }}
+                            </NButton>
+                          </NSpace>
+                        </NSpace>
+                      </template>
+                      <template v-else>
+                        <StudioEmptyState
+                          :icon="ImageIcon"
+                          :title="isImageModelListReady && imageModelOptions.length === 0 ? t('imageWorkspace.results.noImageModelTitle') : t('imageWorkspace.results.noGenerationResult')"
+                          :description="isImageModelListReady && imageModelOptions.length === 0 ? t('imageWorkspace.results.noImageModelDescription') : undefined"
+                          :compact="isCompact"
+                          surface="canvas"
+                        >
+                          <template
+                            v-if="isImageModelListReady && imageModelOptions.length === 0 && appOpenModelManager"
+                            #extra
+                          >
+                            <NButton
+                              size="small"
+                              type="primary"
+                              data-testid="image-empty-configure-model"
+                              @click="appOpenModelManager('image')"
+                            >
+                              {{ t('imageWorkspace.results.configureImageModel') }}
+                            </NButton>
+                          </template>
+                        </StudioEmptyState>
+                      </template>
+                    </div>
+                  </div>
+                </NCard>
+              </div>
+            </div></template
+          >
+        </VariantTestWorkspaceLayout>
+      </template>
+    </WorkspaceSplitShell>
+    <WorkspaceRegionSwitch
+      v-if="isCompact"
+      v-model="mobileRegion"
+      :optimizing="isOptimizing"
+      :testing="isAnyVariantRunning"
+    />
+    <TestSourcePreview
+      v-model:show="showMobileSource"
+      :title="t('workspace.viewPrompt')"
+      :content="mobileSourceContent"
+      :editable="mobileSourceEditable"
+      @edit="editMobileSource"
+    />
 
-        <VariableValuePreviewDialog
-            v-model:show="showPreviewDialog"
-            :result="generationResult"
-            @confirm="confirmBatchApply"
-        />
+    <EvaluationPanel
+      v-model:show="evaluation.isPanelVisible.value"
+      :is-evaluating="panelProps.isEvaluating"
+      :result="panelProps.result"
+      :submitted-prompt="panelProps.submittedPrompt"
+      :stream-content="panelProps.streamContent"
+      :output-record="panelProps.outputRecord"
+      :error="panelProps.error"
+      :current-type="panelProps.currentType"
+      :score-level="panelProps.scoreLevel"
+      :rewrite-recommendation="panelProps.rewriteRecommendation"
+      :rewrite-reasons="panelProps.rewriteReasons"
+      :stale="activeEvaluationStale"
+      :stale-message="activeEvaluationStaleMessage"
+      :disable-evaluate="activeEvaluationDisableEvaluate"
+      :disable-evaluate-reason="activeEvaluationDisableReason"
+      :can-rewrite-from-evaluation="false"
+      @apply-local-patch="handleApplyPatch"
+      @apply-improvement="handleApplyImprovement"
+      @re-evaluate="handleReEvaluateActive"
+      @evaluate-with-feedback="handleEvaluateActiveWithFeedback"
+      @clear="handleClearEvaluation"
+      @retry="handleReEvaluateActive"
+    />
 
-        <!-- 子模式本地预览面板：不再依赖 PromptOptimizerApp 的全局预览状态 -->
-        <PromptPreviewPanel
-            v-model:show="showPromptPreview"
-            :previewContent="previewContent"
-            :missingVariables="missingVariables"
-            :hasMissingVariables="hasMissingVariables"
-            :variableStats="variableStats"
-            :contextMode="previewContextMode"
-            :renderPhase="previewRenderPhase"
-        />
+    <!-- 原始提示词 - 全屏编辑器 -->
+    <FullscreenDialog v-model="isFullscreen" :title="t('imageWorkspace.input.originalPrompt')">
+      <NInput
+        v-model:value="fullscreenValue"
+        type="textarea"
+        :placeholder="t('imageWorkspace.input.originalPromptPlaceholder')"
+        :autosize="false"
+        style="height: 100%; min-height: 0;"
+        clearable
+        show-count
+        :disabled="isOptimizing"
+      />
+    </FullscreenDialog>
 
-        <PromptGardenImportDialog
-            v-model:show="showPromptGardenImport"
-            @confirm="handlePromptGardenImportConfirm"
-        />
+    <VariableValuePreviewDialog v-model:show="showPreviewDialog" :result="generationResult" @confirm="confirmBatchApply" />
 
-        <!-- 模板管理器由 App 统一管理，这里不再渲染 -->
-    </div>
+    <!-- 子模式本地预览面板：不再依赖 PromptOptimizerApp 的全局预览状态 -->
+    <PromptPreviewPanel
+      v-model:show="showPromptPreview"
+      :previewContent="previewContent"
+      :missingVariables="missingVariables"
+      :hasMissingVariables="hasMissingVariables"
+      :variableStats="variableStats"
+      :contextMode="previewContextMode"
+      :renderPhase="previewRenderPhase"
+    />
+
+    <PromptGardenImportDialog v-model:show="showPromptGardenImport" @confirm="handlePromptGardenImportConfirm" />
+
+    <!-- 模板管理器由 App 统一管理，这里不再渲染 -->
+  </div>
 </template>
 
 <script setup lang="ts">
 import { useWorkspaceCompletedAnalysis } from '../../composables/prompt/useCompletedOptimizationAnalysis'
-import { buildSingleImageOptimizationRequest, useStreamedImagePromptOptimization } from '../../composables/image/useStreamedImagePromptOptimization'
+import {
+  buildSingleImageOptimizationRequest,
+  useStreamedImagePromptOptimization,
+} from '../../composables/image/useStreamedImagePromptOptimization'
 import { providePatchVisibility } from '../../composables/prompt/usePatchVisibility'
 import OptimizationControls from '../OptimizationControls.vue'
 import TestWorkspaceToolbar from '../TestWorkspaceToolbar.vue'
 import TestVariantConfig from '../TestVariantConfig.vue'
 import ImageModelSelector from '../ImageModelSelector.vue'
-import { Image as ImageIcon, Maximize2 as UiMaximize2, ChevronUp as UiChevronUp, Download as UiDownload, Copy as UiCopy } from '@lucide/vue'
+import {
+  Image as ImageIcon,
+  Maximize2 as UiMaximize2,
+  ChevronUp as UiChevronUp,
+  Download as UiDownload,
+  Copy as UiCopy,
+} from '@lucide/vue'
 import StudioEmptyState from '../common/StudioEmptyState.vue'
 import OptimizeWorkspaceLayout from '../common/OptimizeWorkspaceLayout.vue'
 import VariantTestWorkspaceLayout from '../common/VariantTestWorkspaceLayout.vue'
@@ -605,33 +670,25 @@ import { useTestSourcePreview } from '../../composables/workspaces/useTestSource
 import { onMounted, onUnmounted, inject, ref, reactive, computed, watch, nextTick, toRef, type Ref } from 'vue'
 import { useRouter, type LocationQueryRaw } from 'vue-router'
 
-import {
-    NCard,
-    NButton,
-    NInput,
-    NSpace,
-    NText,
-    NFlex,
-    NIcon,
-} from "naive-ui";
-import { useI18n } from "vue-i18n";
-import PromptPanelUI from "../PromptPanel.vue";
+import { NCard, NButton, NInput, NSpace, NText, NFlex, NIcon } from 'naive-ui'
+import { useI18n } from 'vue-i18n'
+import PromptPanelUI from '../PromptPanel.vue'
 import WorkspaceUtilityMenu from '../common/WorkspaceUtilityMenu.vue'
 import PromptGardenInspirationPopover from '../common/PromptGardenInspirationPopover.vue'
 import PromptGardenImportDialog from '../common/PromptGardenImportDialog.vue'
-import PromptPreviewPanel from "../PromptPreviewPanel.vue";
-import SelectWithConfig from "../SelectWithConfig.vue";
-import TextModelSelector from "../TextModelSelector.vue";
+import PromptPreviewPanel from '../PromptPreviewPanel.vue'
+import SelectWithConfig from '../SelectWithConfig.vue'
+import TextModelSelector from '../TextModelSelector.vue'
 import TestPanelVersionSelect from '../TestPanelVersionSelect.vue'
 import TestSourceLinkedCard from '../TestSourceLinkedCard.vue'
 import { EvaluationPanel } from '../evaluation'
 import { useLocalPromptPreviewPanel } from '../../composables/prompt/useLocalPromptPreviewPanel'
-import { OptionAccessors } from "../../utils/data-transformer";
-import type { AppServices } from "../../types/services";
-import { useFullscreen } from "../../composables/ui/useFullscreen";
-import FullscreenDialog from "../FullscreenDialog.vue";
-import type { SelectOption } from "../../types/select-options";
-import { useToast } from "../../composables/ui/useToast";
+import { OptionAccessors } from '../../utils/data-transformer'
+import type { AppServices } from '../../types/services'
+import { useFullscreen } from '../../composables/ui/useFullscreen'
+import FullscreenDialog from '../FullscreenDialog.vue'
+import type { SelectOption } from '../../types/select-options'
+import { useToast } from '../../composables/ui/useToast'
 import { getI18nErrorMessage } from '../../utils/error'
 import { withHistorySourceBindingMetadata } from '../../utils/history-source-binding'
 import { resolveSourceAssetRef } from '../../utils/source-asset'
@@ -655,20 +712,12 @@ import { provideEvaluation } from '../../composables/prompt/useEvaluationContext
 import { useTestSourceAreaFeedback } from '../../composables/prompt/useTestSourceAreaFeedback'
 import { useTestVariantSourceFeedback } from '../../composables/prompt/useTestVariantSourceFeedback'
 import type { VariableManagerHooks } from '../../composables/prompt/useVariableManager'
+import { buildPromptExecutionContext, hashString, hashVariables, pickUsedVariables } from '../../utils/prompt-variables'
+import { buildTestPanelVersionOptions, resolveTestPanelVersionSelection } from '../../utils/testPanelVersion'
 import {
-    buildPromptExecutionContext,
-    hashString,
-    hashVariables,
-    pickUsedVariables,
-} from '../../utils/prompt-variables'
-import {
-    buildTestPanelVersionOptions,
-    resolveTestPanelVersionSelection,
-} from '../../utils/testPanelVersion'
-import {
-    useImageImage2ImageSession,
-    type TestPanelVersionValue,
-    type TestVariantId,
+  useImageImage2ImageSession,
+  type TestPanelVersionValue,
+  type TestVariantId,
 } from '../../stores/session/useImageImage2ImageSession'
 import { useImageGeneration } from '../../composables/image/useImageGeneration'
 import ImageTokenUsage from './ImageTokenUsage.vue'
@@ -678,37 +727,37 @@ import { useWorkspaceTextModelSelection } from '../../composables/workspaces/use
 import { useElementSize } from '@vueuse/core'
 import { useWorkspaceTestBatch } from '../../composables/workspaces/useWorkspaceTestBatch'
 import {
-    applyPatchOperationsToText,
-    getImageModelSelectionConfigId,
-    type ContextMode,
-    type ImageModelConfig,
-    type Image2ImageRequest,
-    type ImageResult,
-    type ImageResultItem,
-    type OptimizationMode,
-    type PatchOperation,
-    type PromptRecordChain,
-    type PromptRecordType,
-    type Template,
+  applyPatchOperationsToText,
+  getImageModelSelectionConfigId,
+  type ContextMode,
+  type ImageModelConfig,
+  type Image2ImageRequest,
+  type ImageResult,
+  type ImageResultItem,
+  type OptimizationMode,
+  type PatchOperation,
+  type PromptRecordChain,
+  type PromptRecordType,
+  type Template,
 } from '@prompt-optimizer/core'
 import { v4 as uuidv4 } from 'uuid'
 
 // 国际化
-const { t } = useI18n();
+const { t } = useI18n()
 const router = useRouter()
 
 interface VariantInputImageInfo {
-    width?: number
-    height?: number
-    mimeType?: string
+  width?: number
+  height?: number
+  mimeType?: string
 }
 
 // Toast
-const toast = useToast();
+const toast = useToast()
 const { prepareFiles: prepareImageFiles } = useImageInputPreparation()
 
 // 服务注入
-const services = inject<Ref<AppServices | null>>("services", ref(null));
+const services = inject<Ref<AppServices | null>>('services', ref(null))
 
 // 变量系统（全局变量 + 临时变量）
 // - 全局变量由 PromptOptimizerApp 创建并 provide
@@ -717,61 +766,56 @@ const variableManager = inject<VariableManagerHooks | null>('variableManager', n
 const tempVarsManager = useTemporaryVariables()
 
 const {
-    variableInputData,
-    predefinedVariableValues: purePredefinedVariables,
-    handleVariableExtracted,
-    handleAddMissingVariable,
+  variableInputData,
+  predefinedVariableValues: purePredefinedVariables,
+  handleVariableExtracted,
+  handleAddMissingVariable,
 } = useVariableAwareInputBridge({
-    enabled: computed(() => true),
-    isReady: computed(() => variableManager?.isReady.value ?? false),
-    globalVariables: computed(() => variableManager?.customVariables.value || {}),
-    temporaryVariables: tempVarsManager.temporaryVariables,
-    allVariables: computed(() => variableManager?.allVariables.value || {}),
-    saveGlobalVariable: (name, value) => variableManager?.addVariable(name, value),
-    saveTemporaryVariable: (name, value) => tempVarsManager.setVariable(name, value),
-    logPrefix: 'ImageImage2ImageWorkspace',
+  enabled: computed(() => true),
+  isReady: computed(() => variableManager?.isReady.value ?? false),
+  globalVariables: computed(() => variableManager?.customVariables.value || {}),
+  temporaryVariables: tempVarsManager.temporaryVariables,
+  allVariables: computed(() => variableManager?.allVariables.value || {}),
+  saveGlobalVariable: (name, value) => variableManager?.addVariable(name, value),
+  saveTemporaryVariable: (name, value) => tempVarsManager.setVariable(name, value),
+  logPrefix: 'ImageImage2ImageWorkspace',
 })
 
 const temporaryVariablePanelManager = useTestVariableManager({
-    globalVariables: computed(() => variableManager?.customVariables.value || {}),
-    predefinedVariables: purePredefinedVariables,
-    temporaryVariables: computed(() => tempVarsManager.temporaryVariables.value),
-    onVariableChange: (name, value) => {
-        tempVarsManager.setVariable(name, value)
-    },
-    onVariableRemove: (name) => {
-        tempVarsManager.deleteVariable(name)
-    },
-    onVariablesClear: () => {
-        tempVarsManager.clearAll()
-    },
-    onSaveToGlobal: (name, value) => {
-        if (!variableManager || !variableManager.isReady.value) {
-            throw new Error('variable manager not ready')
-        }
-        variableManager.addVariable(name, value)
-    },
+  globalVariables: computed(() => variableManager?.customVariables.value || {}),
+  predefinedVariables: purePredefinedVariables,
+  temporaryVariables: computed(() => tempVarsManager.temporaryVariables.value),
+  onVariableChange: (name, value) => {
+    tempVarsManager.setVariable(name, value)
+  },
+  onVariableRemove: (name) => {
+    tempVarsManager.deleteVariable(name)
+  },
+  onVariablesClear: () => {
+    tempVarsManager.clearAll()
+  },
+  onSaveToGlobal: (name, value) => {
+    if (!variableManager || !variableManager.isReady.value) {
+      throw new Error('variable manager not ready')
+    }
+    variableManager.addVariable(name, value)
+  },
 })
 
-const {
-    isGenerating,
-    generationResult,
-    showPreviewDialog,
-    handleGenerateValues,
-    confirmBatchApply,
-} = useSmartVariableValueGeneration({
+const { isGenerating, generationResult, showPreviewDialog, handleGenerateValues, confirmBatchApply } =
+  useSmartVariableValueGeneration({
     services,
     promptContent: computed(() => optimizedPrompt.value || originalPrompt.value),
     variableNames: computed(() => temporaryVariablePanelManager.sortedVariables.value),
     getVariableValue: (name: string) => temporaryVariablePanelManager.getVariableDisplayValue(name),
     getVariableSource: (name: string) => temporaryVariablePanelManager.getVariableSource(name),
     applyValue: (name: string, value: string) => {
-        temporaryVariablePanelManager.handleVariableValueChange(name, value)
+      temporaryVariablePanelManager.handleVariableValueChange(name, value)
     },
-})
+  })
 
 const handleOriginalPromptInput = (value: string) => {
-    originalPrompt.value = value
+  originalPrompt.value = value
 }
 
 // handleVariableExtracted / handleAddMissingVariable are provided by useVariableAwareInputBridge
@@ -780,13 +824,8 @@ const handleOriginalPromptInput = (value: string) => {
 const session = useImageImage2ImageSession()
 
 // 图像生成相关
-const {
-    imageModels,
-    generateImage2Image,
-    validateImage2ImageRequest,
-    loadImageModels,
-    isImageModelListReady,
-} = useImageGeneration()
+const { imageModels, generateImage2Image, validateImage2ImageRequest, loadImageModels, isImageModelListReady } =
+  useImageGeneration()
 
 // 服务引用
 const historyManager = computed(() => services.value?.historyManager)
@@ -805,32 +844,32 @@ const currentVersionId = ref('')
 
 // 字段级访问器（从 session state）
 const originalPrompt = computed<string>({
-    get: () => session.originalPrompt || '',
-    set: (value) => session.updatePrompt(value || ''),
+  get: () => session.originalPrompt || '',
+  set: (value) => session.updatePrompt(value || ''),
 })
 
 const optimizedPrompt = computed<string>({
-    get: () => session.optimizedPrompt || '',
-    set: (value) => {
-        session.updateOptimizedResult({
-            optimizedPrompt: value || '',
-            reasoning: session.reasoning || '',
-            chainId: session.chainId || '',
-            versionId: session.versionId || '',
-        })
-    },
+  get: () => session.optimizedPrompt || '',
+  set: (value) => {
+    session.updateOptimizedResult({
+      optimizedPrompt: value || '',
+      reasoning: session.reasoning || '',
+      chainId: session.chainId || '',
+      versionId: session.versionId || '',
+    })
+  },
 })
 
 const optimizedReasoning = computed<string>({
-    get: () => session.reasoning || '',
-    set: (value) => {
-        session.updateOptimizedResult({
-            optimizedPrompt: session.optimizedPrompt || '',
-            reasoning: value || '',
-            chainId: session.chainId || '',
-            versionId: session.versionId || '',
-        })
-    },
+  get: () => session.reasoning || '',
+  set: (value) => {
+    session.updateOptimizedResult({
+      optimizedPrompt: session.optimizedPrompt || '',
+      reasoning: value || '',
+      chainId: session.chainId || '',
+      versionId: session.versionId || '',
+    })
+  },
 })
 
 // Text 模型选择（与模板选择对齐：自动刷新 + 兜底写回 session store）
@@ -839,35 +878,30 @@ const selectedTextModelKey = modelSelection.selectedTextModelKey
 const functionModelManager = useFunctionModelManager(services)
 
 const selectedImageModelKey = computed<string>({
-    get: () => session.selectedImageModelKey || '',
-    set: (value) => session.updateImageModel(value || ''),
+  get: () => session.selectedImageModelKey || '',
+  set: (value) => session.updateImageModel(value || ''),
 })
 
-const templateSelection = useWorkspaceTemplateSelection(
-    services,
-    session,
-    'image2imageOptimize',
-    'imageIterate',
-)
+const templateSelection = useWorkspaceTemplateSelection(services, session, 'image2imageOptimize', 'imageIterate')
 
 const selectedTemplateId = templateSelection.selectedTemplateId
 const templateOptions = templateSelection.templateOptions
 
 const evaluationHandler = useEvaluationHandler({
-    services,
-    analysisOptimizedPrompt: computed(() => optimizedPrompt.value || ''),
-    analysisTargetResolver: (defaultTarget) => ({
-        ...defaultTarget,
-        referencePrompt: (originalPrompt.value || '').trim() || undefined,
-    }),
-    evaluationModelKey: computed(() => selectedTextModelKey.value || ''),
-    resolveEvaluationModelKey: async () => {
-        await functionModelManager.initialize()
-        return functionModelManager.resolveEvaluationModelKey(selectedTextModelKey.value)
-    },
-    functionMode: computed(() => 'image'),
-    subMode: computed(() => 'image2image'),
-    persistedResults: toRef(session, 'evaluationResults'),
+  services,
+  analysisOptimizedPrompt: computed(() => optimizedPrompt.value || ''),
+  analysisTargetResolver: (defaultTarget) => ({
+    ...defaultTarget,
+    referencePrompt: (originalPrompt.value || '').trim() || undefined,
+  }),
+  evaluationModelKey: computed(() => selectedTextModelKey.value || ''),
+  resolveEvaluationModelKey: async () => {
+    await functionModelManager.initialize()
+    return functionModelManager.resolveEvaluationModelKey(selectedTextModelKey.value)
+  },
+  functionMode: computed(() => 'image'),
+  subMode: computed(() => 'image2image'),
+  persistedResults: toRef(session, 'evaluationResults'),
 })
 
 provideEvaluation(evaluationHandler.evaluation)
@@ -877,116 +911,110 @@ const panelProps = evaluationHandler.panelProps
 
 const activeEvaluationStale = computed(() => false)
 const activeEvaluationStaleMessage = computed(() => t('evaluation.stale.promptOnly'))
-const activeEvaluationDisableEvaluate = computed(() =>
-    panelProps.value.currentType === 'prompt-only' &&
-    !optimizedPrompt.value.trim(),
+const activeEvaluationDisableEvaluate = computed(
+  () => panelProps.value.currentType === 'prompt-only' && !optimizedPrompt.value.trim(),
 )
 const activeEvaluationDisableReason = computed(() => '')
 
 const handleAnalyzePrompt = async () => {
-    const prompt = originalPrompt.value.trim()
-    if (!prompt || isAnalyzing.value) return
+  const prompt = originalPrompt.value.trim()
+  if (!prompt || isAnalyzing.value) return
 
-    isAnalyzing.value = true
-    try {
-        const virtualV0 = createImagePromptAnalysisVersion(
-            prompt,
-            'image2imageOptimize' as PromptRecordType,
-        )
-        currentChainId.value = ''
-        currentVersions.value = [virtualV0]
-        currentVersionId.value = virtualV0.id
-        session.updateOptimizedResult({
-            optimizedPrompt: prompt,
-            reasoning: '',
-            chainId: '',
-            versionId: '',
-        })
-        evaluation.clearResult('prompt-only')
-        evaluation.clearResult('prompt-iterate')
-        await nextTick()
-        await handleEvaluateInternal('prompt-only')
-    } finally {
-        isAnalyzing.value = false
-    }
+  isAnalyzing.value = true
+  try {
+    const virtualV0 = createImagePromptAnalysisVersion(prompt, 'image2imageOptimize' as PromptRecordType)
+    currentChainId.value = ''
+    currentVersions.value = [virtualV0]
+    currentVersionId.value = virtualV0.id
+    session.updateOptimizedResult({
+      optimizedPrompt: prompt,
+      reasoning: '',
+      chainId: '',
+      versionId: '',
+    })
+    evaluation.clearResult('prompt-only')
+    evaluation.clearResult('prompt-iterate')
+    await nextTick()
+    await handleEvaluateInternal('prompt-only')
+  } finally {
+    isAnalyzing.value = false
+  }
 }
 
 const handleReEvaluateActive = async () => {
-    if (!evaluation.state.activeDetail) return
-    await evaluationHandler.handleReEvaluate()
+  if (!evaluation.state.activeDetail) return
+  await evaluationHandler.handleReEvaluate()
 }
 
 const handleEvaluateActiveWithFeedback = async (payload: { feedback: string }) => {
-    if (!evaluation.state.activeDetail) return
-    await evaluationHandler.handleEvaluateActiveWithFeedback(payload.feedback)
+  if (!evaluation.state.activeDetail) return
+  await evaluationHandler.handleEvaluateActiveWithFeedback(payload.feedback)
 }
 
 const handleClearEvaluation = () => {
-    evaluation.closePanel()
-    evaluation.clearAllResults()
+  evaluation.closePanel()
+  evaluation.clearAllResults()
 }
 
 const showPromptGardenImport = ref(false)
 
-const isPromptGardenGuideDisabled = computed(() =>
-    isOptimizing.value || isIterating.value || isAnyVariantRunning.value,
-)
+const isPromptGardenGuideDisabled = computed(() => isOptimizing.value || isIterating.value || isAnyVariantRunning.value)
 
 const handlePromptGardenImportConfirm = async (request: PromptGardenImportRequest) => {
-    if (!request.importCode) return false
+  if (!request.importCode) return false
 
-    const currentRoute = router.currentRoute.value
-    const query: LocationQueryRaw = {
-        ...currentRoute.query,
-        importCode: request.importCode,
-    }
-    if (request.exampleId) {
-        query.exampleId = request.exampleId
-    } else {
-        delete query.exampleId
-    }
-    if (request.subModeKey) {
-        query.subModeKey = request.subModeKey
-    } else {
-        delete query.subModeKey
-    }
+  const currentRoute = router.currentRoute.value
+  const query: LocationQueryRaw = {
+    ...currentRoute.query,
+    importCode: request.importCode,
+  }
+  if (request.exampleId) {
+    query.exampleId = request.exampleId
+  } else {
+    delete query.exampleId
+  }
+  if (request.subModeKey) {
+    query.subModeKey = request.subModeKey
+  } else {
+    delete query.subModeKey
+  }
 
-    await router.push({
-        path: currentRoute.path,
-        query,
-    })
+  await router.push({
+    path: currentRoute.path,
+    query,
+  })
 
-    return true
+  return true
 }
 
 const isCompareMode = computed<boolean>({
-    get: () => !!session.isCompareMode,
-    set: (value) => session.toggleCompareMode(!!value),
+  get: () => !!session.isCompareMode,
+  set: (value) => session.toggleCompareMode(!!value),
 })
 
 // Image2Image 特有：输入图像
 const inputImageB64 = computed<string | null>({
-    get: () => session.inputImageB64 || null,
-    set: (value) => {
-        session.updateInputImage(value, session.inputImageMime || '')
-    },
+  get: () => session.inputImageB64 || null,
+  set: (value) => {
+    session.updateInputImage(value, session.inputImageMime || '')
+  },
 })
 const inputImageMime = computed<string>({
-    get: () => session.inputImageMime || '',
-    set: (value) => {
-        session.updateInputImage(session.inputImageB64 || null, value || '')
-    },
+  get: () => session.inputImageMime || '',
+  set: (value) => {
+    session.updateInputImage(session.inputImageB64 || null, value || '')
+  },
 })
 
 // 预览图像URL
 const previewImageUrl = computed(() => {
-    if (!inputImageB64.value) return null
-    const mimeType = inputImageMime.value || 'image/png'
-    return `data:${mimeType};base64,${inputImageB64.value}`
+  if (!inputImageB64.value) return null
+  const mimeType = inputImageMime.value || 'image/png'
+  return `data:${mimeType};base64,${inputImageB64.value}`
 })
 
 // 固定模板类型
-const templateType = computed(() => "image2imageOptimize" as const)
+const templateType = computed(() => 'image2imageOptimize' as const)
 
 // 图像模式统一使用 user 模式
 const optimizationMode = 'user' as OptimizationMode
@@ -996,11 +1024,11 @@ const selectedTemplate = templateSelection.selectedTemplate
 
 // PromptPanel 需要 Template 对象的 v-model；用 wrapper 同步写回 iterateTemplateId
 const selectedIterateTemplate = computed<Template | null>({
-    get: () => templateSelection.selectedIterateTemplate.value,
-    set: (template) => {
-        templateSelection.selectedIterateTemplateId.value = template?.id ?? ''
-        templateSelection.selectedIterateTemplate.value = template ?? null
-    },
+  get: () => templateSelection.selectedIterateTemplate.value,
+  set: (template) => {
+    templateSelection.selectedIterateTemplateId.value = template?.id ?? ''
+    templateSelection.selectedIterateTemplate.value = template ?? null
+  },
 })
 
 // 模型选项
@@ -1010,21 +1038,33 @@ const imageModelOptions = ref<SelectOption<ImageModelConfig>[]>([])
 // ==================== 主布局：可拖拽分栏（左侧 25%~50%） ====================
 
 const {
-    isCompact, compactInputRows, mobileRegion, testConfigExpanded, optimizeLayoutRef, testLayoutRef,
-    rememberOptimizeScroll, rememberTestScroll,
-    showOptimization, showOptimizationSection, showTestResult, resetMobileView,
-  } = useWorkspacePresentation('image-image2image')
+  isCompact,
+  compactInputRows,
+  mobileRegion,
+  testConfigExpanded,
+  optimizeLayoutRef,
+  testLayoutRef,
+  rememberOptimizeScroll,
+  rememberTestScroll,
+  showOptimization,
+  showOptimizationSection,
+  showTestResult,
+  resetMobileView,
+} = useWorkspacePresentation('image-image2image')
 const splitShellRef = ref<InstanceType<typeof WorkspaceSplitShell> | null>(null)
 const testPaneRef = computed(() => splitShellRef.value?.rightPaneRef ?? null)
 
 const {
-  testColumnCountModel, activeVariantIds, variantVersionModels, variantModelKeyModels,
+  testColumnCountModel,
+  activeVariantIds,
+  variantVersionModels,
+  variantModelKeyModels,
   allVariantIds: ALL_VARIANT_IDS,
 } = useTestVariantBindings({
   getVariants: () => session.testVariants,
   getCount: () => session.layout.testColumnCount,
   setVariant: (id, patch) => session.updateTestVariant(id, patch),
-  setCount: count => session.setTestColumnCount(count),
+  setCount: (count) => session.setTestColumnCount(count),
 })
 const useStackedVariantControls = computed(() => activeVariantIds.value.length >= 2)
 
@@ -1032,189 +1072,173 @@ const useStackedVariantControls = computed(() => activeVariantIds.value.length >
 const { width: testPaneWidth } = useElementSize(testPaneRef)
 const canUseFourColumns = computed(() => isCompact.value || testPaneWidth.value >= 1000)
 watch(
-    canUseFourColumns,
-    (ok) => {
-        if (!ok && testColumnCountModel.value === 4) {
-            testColumnCountModel.value = 3
-        }
-    },
-    { immediate: true },
+  canUseFourColumns,
+  (ok) => {
+    if (!ok && testColumnCountModel.value === 4) {
+      testColumnCountModel.value = 3
+    }
+  },
+  { immediate: true },
 )
 
-const testGridTemplateColumns = computed(
-    () => `repeat(${testColumnCountModel.value}, minmax(0, 1fr))`,
-)
+const testGridTemplateColumns = computed(() => `repeat(${testColumnCountModel.value}, minmax(0, 1fr))`)
 
 const getTestPanelVersionLabels = () => ({
-    workspace: t('test.layout.workspace'),
-    previous: t('test.layout.previous'),
-    original: t('test.layout.original'),
+  workspace: t('test.layout.workspace'),
+  previous: t('test.layout.previous'),
+  original: t('test.layout.original'),
 })
 
 // 版本选项：默认显示“工作区”与“原始(v0)”；存在可用上一版时显示“上一版(vN)”动态别名。
 const versionOptions = computed(() => {
-    return buildTestPanelVersionOptions(
-        currentVersions.value || [],
-        getTestPanelVersionLabels(),
-        {
-            currentVersionId: currentVersionId.value,
-            workspacePrompt: optimizedPrompt.value || '',
-            originalPrompt: originalPrompt.value || '',
-        },
-    )
+  return buildTestPanelVersionOptions(currentVersions.value || [], getTestPanelVersionLabels(), {
+    currentVersionId: currentVersionId.value,
+    workspacePrompt: optimizedPrompt.value || '',
+    originalPrompt: originalPrompt.value || '',
+  })
 })
 
 // 确保测试列的模型选择始终有效（模型列表变化时自动 fallback）
 watch(
-    () => imageModelOptions.value,
-    (opts) => {
-        if (!isImageModelListReady.value) return
-        const fallback = opts?.[0]?.value || ''
-        const keys = new Set((opts || []).map((o) => o.value))
+  () => imageModelOptions.value,
+  (opts) => {
+    if (!isImageModelListReady.value) return
+    const fallback = opts?.[0]?.value || ''
+    const keys = new Set((opts || []).map((o) => o.value))
 
-        const legacy = session.selectedImageModelKey
-        const seed = legacy && keys.has(getImageModelSelectionConfigId(legacy)) ? legacy : fallback
+    const legacy = session.selectedImageModelKey
+    const seed = legacy && keys.has(getImageModelSelectionConfigId(legacy)) ? legacy : fallback
 
-        for (const id of ALL_VARIANT_IDS) {
-            const current = variantModelKeyModels[id].value
-            if (!current || !keys.has(getImageModelSelectionConfigId(current))) {
-                session.updateTestVariant(id, { modelKey: seed })
-            }
-        }
-    },
-    { immediate: true },
+    for (const id of ALL_VARIANT_IDS) {
+      const current = variantModelKeyModels[id].value
+      if (!current || !keys.has(getImageModelSelectionConfigId(current))) {
+        session.updateTestVariant(id, { modelKey: seed })
+      }
+    }
+  },
+  { immediate: true },
 )
 
 type ResolvedPrompt = { text: string; resolvedVersion: number }
 
 const resolvePromptForSelection = (selection: TestPanelVersionValue): ResolvedPrompt => {
-    const resolved = resolveTestPanelVersionSelection({
-        selection,
-        versions: currentVersions.value || [],
-        currentVersionId: currentVersionId.value,
-        workspacePrompt: optimizedPrompt.value || '',
-        originalPrompt: originalPrompt.value || '',
-    })
+  const resolved = resolveTestPanelVersionSelection({
+    selection,
+    versions: currentVersions.value || [],
+    currentVersionId: currentVersionId.value,
+    workspacePrompt: optimizedPrompt.value || '',
+    originalPrompt: originalPrompt.value || '',
+  })
 
-    return {
-        text: resolved.text,
-        resolvedVersion: resolved.resolvedVersion,
-    }
+  return {
+    text: resolved.text,
+    resolvedVersion: resolved.resolvedVersion,
+  }
 }
 
 // 注意：Pinia setup store 会把 ref 自动解包；直接赋值会丢失响应性。
 // 这里用 computed 读取，确保 store 替换对象引用时 UI 能跟着更新。
-const variantResults = computed(
-    () => session.testVariantResults as unknown as Record<TestVariantId, ImageResult | null>,
-)
+const variantResults = computed(() => session.testVariantResults as unknown as Record<TestVariantId, ImageResult | null>)
 const variantLastRunFingerprint = computed(
-    () => session.testVariantLastRunFingerprint as unknown as Record<TestVariantId, string>,
+  () => session.testVariantLastRunFingerprint as unknown as Record<TestVariantId, string>,
 )
 void variantLastRunFingerprint.value
 
 const variantRunning = reactive<Record<TestVariantId, boolean>>({
-    a: false,
-    b: false,
-    c: false,
-    d: false,
+  a: false,
+  b: false,
+  c: false,
+  d: false,
 })
 
-const { variantSourceFeedback, pulseVariantSource } =
-    useTestVariantSourceFeedback<TestVariantId>(['a', 'b', 'c', 'd'])
-const { sourceAreaFeedback, pulseSourceAreaForSelection } =
-    useTestSourceAreaFeedback()
+const { variantSourceFeedback, pulseVariantSource } = useTestVariantSourceFeedback<TestVariantId>(['a', 'b', 'c', 'd'])
+const { sourceAreaFeedback, pulseSourceAreaForSelection } = useTestSourceAreaFeedback()
 
-const isAnyVariantRunning = computed(() =>
-    activeVariantIds.value.some((id) => !!variantRunning[id]),
-)
+const isAnyVariantRunning = computed(() => activeVariantIds.value.some((id) => !!variantRunning[id]))
 
-const getVariantLabel = (id: TestVariantId) => ({ a: 'A', b: 'B', c: 'C', d: 'D' }[id])
+const getVariantLabel = (id: TestVariantId) => ({ a: 'A', b: 'B', c: 'C', d: 'D' })[id]
 // 可批量保存为示例的测试列：与单列保存按钮的可用条件保持一致
 const saveExampleReadyVariantIds = computed(() =>
-  activeVariantIds.value.filter((id) => hasVariantResult(id) && !variantRunning[id])
+  activeVariantIds.value.filter((id) => hasVariantResult(id) && !variantRunning[id]),
 )
 
 const handleVariantVersionChange = (id: TestVariantId, value: string | number) => {
-    const selection = value as TestPanelVersionValue
-    variantVersionModels[id].value = selection
-    activateVariantSource(id)
+  const selection = value as TestPanelVersionValue
+  variantVersionModels[id].value = selection
+  activateVariantSource(id)
 }
 
 const activateVariantSource = (id: TestVariantId) => {
-    const selection = variantVersionModels[id].value
-    const resolved = resolvePromptForSelection(selection)
-    pulseVariantSource(id, 'change')
-    pulseSourceAreaForSelection(selection, resolved.resolvedVersion, 'change')
+  const selection = variantVersionModels[id].value
+  const resolved = resolvePromptForSelection(selection)
+  pulseVariantSource(id, 'change')
+  pulseSourceAreaForSelection(selection, resolved.resolvedVersion, 'change')
 }
 
-
 const getVariantVersionTestId = (id: TestVariantId) => {
-    if (id === 'a') return 'image-image2image-test-original-version-select'
-    if (id === 'b') return 'image-image2image-test-optimized-version-select'
-    return `image-image2image-test-variant-${id}-version-select`
+  if (id === 'a') return 'image-image2image-test-original-version-select'
+  if (id === 'b') return 'image-image2image-test-optimized-version-select'
+  return `image-image2image-test-variant-${id}-version-select`
 }
 
 const getVariantModelTestId = (id: TestVariantId) => {
-    if (id === 'a') return 'image-image2image-test-original-model-select'
-    if (id === 'b') return 'image-image2image-test-optimized-model-select'
-    return `image-image2image-test-variant-${id}-model-select`
+  if (id === 'a') return 'image-image2image-test-original-model-select'
+  if (id === 'b') return 'image-image2image-test-optimized-model-select'
+  return `image-image2image-test-variant-${id}-model-select`
 }
 
 const getVariantRunTestId = (id: TestVariantId) => `image-image2image-test-run-${id}`
 
 const getVariantImageTestId = (id: TestVariantId) => {
-    if (id === 'a') return 'image-image2image-original-image'
-    if (id === 'b') return 'image-image2image-optimized-image'
-    return `image-image2image-variant-${id}-image`
+  if (id === 'a') return 'image-image2image-original-image'
+  if (id === 'b') return 'image-image2image-optimized-image'
+  return `image-image2image-variant-${id}-image`
 }
 
 const toPositiveNumber = (value: unknown): number | undefined => {
-    if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
-        return value
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+    return value
+  }
+  if (typeof value === 'string' && value.trim()) {
+    const parsed = Number(value)
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return parsed
     }
-    if (typeof value === 'string' && value.trim()) {
-        const parsed = Number(value)
-        if (Number.isFinite(parsed) && parsed > 0) {
-            return parsed
-        }
-    }
-    return undefined
+  }
+  return undefined
 }
 
 const hasInputImageInfo = (value: VariantInputImageInfo | null): value is VariantInputImageInfo =>
-    !!value && Object.keys(value).length > 0
+  !!value && Object.keys(value).length > 0
 
 const getVariantResult = (id: TestVariantId) => variantResults.value[id]
 const getVariantInputImageInfo = (id: TestVariantId): VariantInputImageInfo | null => {
-    const metadata = getVariantResult(id)?.metadata
-    const rawInfo = metadata?.inputImageInfo
-    if (!rawInfo || typeof rawInfo !== 'object') return null
+  const metadata = getVariantResult(id)?.metadata
+  const rawInfo = metadata?.inputImageInfo
+  if (!rawInfo || typeof rawInfo !== 'object') return null
 
-    const record = rawInfo as Record<string, unknown>
-    const width = toPositiveNumber(record.width)
-    const height = toPositiveNumber(record.height)
-    const mimeType =
-        typeof record.mimeType === 'string' && record.mimeType.trim()
-            ? record.mimeType
-            : undefined
+  const record = rawInfo as Record<string, unknown>
+  const width = toPositiveNumber(record.width)
+  const height = toPositiveNumber(record.height)
+  const mimeType = typeof record.mimeType === 'string' && record.mimeType.trim() ? record.mimeType : undefined
 
-    if (width == null && height == null && !mimeType) {
-        return null
-    }
+  if (width == null && height == null && !mimeType) {
+    return null
+  }
 
-    return {
-        width,
-        height,
-        mimeType,
-    }
+  return {
+    width,
+    height,
+    mimeType,
+  }
 }
-const hasVariantResult = (id: TestVariantId) => !!(variantResults.value[id]?.images?.length)
+const hasVariantResult = (id: TestVariantId) => !!variantResults.value[id]?.images?.length
 
 // image 模式变量优先级：global < temporary < predefined
 const mergedGenerationVariables = computed<Record<string, string>>(() => ({
-    ...(variableManager?.customVariables.value || {}),
-    ...(tempVarsManager.temporaryVariables.value || {}),
-    ...(purePredefinedVariables.value || {}),
+  ...(variableManager?.customVariables.value || {}),
+  ...(tempVarsManager.temporaryVariables.value || {}),
+  ...(purePredefinedVariables.value || {}),
 }))
 
 // ========================
@@ -1223,251 +1247,249 @@ const mergedGenerationVariables = computed<Record<string, string>>(() => ({
 const previewContextMode = computed<ContextMode>(() => 'user')
 
 const runtimePredefinedVariablesForPreview = computed<Record<string, string>>(() => {
-    const current = (optimizedPrompt.value || '').trim()
-    return {
-        originalPrompt: (originalPrompt.value || '').trim(),
-        lastOptimizedPrompt: (optimizedPrompt.value || '').trim(),
-        currentPrompt: current,
-        userQuestion: current,
-    }
+  const current = (optimizedPrompt.value || '').trim()
+  return {
+    originalPrompt: (originalPrompt.value || '').trim(),
+    lastOptimizedPrompt: (optimizedPrompt.value || '').trim(),
+    currentPrompt: current,
+    userQuestion: current,
+  }
 })
 
 const previewVariables = computed<Record<string, string>>(() => ({
-    ...mergedGenerationVariables.value,
-    ...runtimePredefinedVariablesForPreview.value,
+  ...mergedGenerationVariables.value,
+  ...runtimePredefinedVariablesForPreview.value,
 }))
 
 const {
-    show: showPromptPreview,
-    renderPhase: previewRenderPhase,
-    previewContent,
-    missingVariables,
-    hasMissingVariables,
-    variableStats,
-    open: openPromptPreview,
+  show: showPromptPreview,
+  renderPhase: previewRenderPhase,
+  previewContent,
+  missingVariables,
+  hasMissingVariables,
+  variableStats,
+  open: openPromptPreview,
 } = useLocalPromptPreviewPanel(previewVariables, previewContextMode)
 
 const handleOpenPromptPreview = () => {
-    openPromptPreview(optimizedPrompt.value || '', { renderPhase: 'test' })
+  openPromptPreview(optimizedPrompt.value || '', { renderPhase: 'test' })
 }
 
 const buildRuntimePredefinedVariables = (resolved: ResolvedPrompt): Record<string, string> => {
-    const current = (resolved.text || '').trim()
-    return {
-        originalPrompt: (originalPrompt.value || '').trim(),
-        lastOptimizedPrompt: (optimizedPrompt.value || '').trim(),
-        currentPrompt: current,
-        userQuestion: current,
-    }
+  const current = (resolved.text || '').trim()
+  return {
+    originalPrompt: (originalPrompt.value || '').trim(),
+    lastOptimizedPrompt: (optimizedPrompt.value || '').trim(),
+    currentPrompt: current,
+    userQuestion: current,
+  }
 }
 
 // 仅用于 stale 检测：避免对完整 base64 扫描（可能很大）
 const getInputImageSignature = (): string => {
-    const b64 = inputImageB64.value
-    // 优先使用 b64：saveSession() 可能会补全 inputImageId，但我们不会清空运行时 b64。
-    // 若优先使用 id，会导致保存前后 fingerprint 改变，从而误判为 stale。
-    if (b64) {
-        const head = b64.slice(0, 96)
-        const tail = b64.slice(-96)
-        const sig = hashString(`${head}:${tail}`)
-        return `b64:${b64.length}:${sig}:${inputImageMime.value || ''}`
-    }
+  const b64 = inputImageB64.value
+  // 优先使用 b64：saveSession() 可能会补全 inputImageId，但我们不会清空运行时 b64。
+  // 若优先使用 id，会导致保存前后 fingerprint 改变，从而误判为 stale。
+  if (b64) {
+    const head = b64.slice(0, 96)
+    const tail = b64.slice(-96)
+    const sig = hashString(`${head}:${tail}`)
+    return `b64:${b64.length}:${sig}:${inputImageMime.value || ''}`
+  }
 
-    if (session.inputImageId) return `id:${session.inputImageId}`
-    return 'noimg'
+  if (session.inputImageId) return `id:${session.inputImageId}`
+  return 'noimg'
 }
 
 const getVariantFingerprint = (id: TestVariantId) => {
-    const selection = variantVersionModels[id].value
-    const resolved = resolvePromptForSelection(selection)
-    const modelKey = (variantModelKeyModels[id].value || '').trim()
-    const promptHash = hashString((resolved.text || '').trim())
-    const imgSig = getInputImageSignature()
-    const varsForFingerprint = {
-        ...mergedGenerationVariables.value,
-        ...buildRuntimePredefinedVariables(resolved),
-    }
-    const varsHash = hashVariables(varsForFingerprint)
-    return `${String(selection)}:${resolved.resolvedVersion}:${modelKey}:${promptHash}:${varsHash}:${imgSig}`
+  const selection = variantVersionModels[id].value
+  const resolved = resolvePromptForSelection(selection)
+  const modelKey = (variantModelKeyModels[id].value || '').trim()
+  const promptHash = hashString((resolved.text || '').trim())
+  const imgSig = getInputImageSignature()
+  const varsForFingerprint = {
+    ...mergedGenerationVariables.value,
+    ...buildRuntimePredefinedVariables(resolved),
+  }
+  const varsHash = hashVariables(varsForFingerprint)
+  return `${String(selection)}:${resolved.resolvedVersion}:${modelKey}:${promptHash}:${varsHash}:${imgSig}`
 }
 
 const getVariantRequest = (id: TestVariantId): Image2ImageRequest | null => {
-    const modelKey = (variantModelKeyModels[id].value || '').trim()
-    if (!modelKey) {
-        toast.error(t('imageWorkspace.generation.missingRequiredFields'))
-        return null
-    }
+  const modelKey = (variantModelKeyModels[id].value || '').trim()
+  if (!modelKey) {
+    toast.error(t('imageWorkspace.generation.missingRequiredFields'))
+    return null
+  }
 
-    const resolved = resolvePromptForSelection(variantVersionModels[id].value)
-    if (!resolved.text?.trim()) {
-        toast.error(t('imageWorkspace.generation.missingRequiredFields'))
-        pulseVariantSource(id, 'error')
-        pulseSourceAreaForSelection(variantVersionModels[id].value, resolved.resolvedVersion, 'error')
-        return null
-    }
+  const resolved = resolvePromptForSelection(variantVersionModels[id].value)
+  if (!resolved.text?.trim()) {
+    toast.error(t('imageWorkspace.generation.missingRequiredFields'))
+    pulseVariantSource(id, 'error')
+    pulseSourceAreaForSelection(variantVersionModels[id].value, resolved.resolvedVersion, 'error')
+    return null
+  }
 
-    const varsForRequest = {
-        ...mergedGenerationVariables.value,
-        ...buildRuntimePredefinedVariables(resolved),
-    }
+  const varsForRequest = {
+    ...mergedGenerationVariables.value,
+    ...buildRuntimePredefinedVariables(resolved),
+  }
 
-    const ctx = buildPromptExecutionContext(resolved.text, varsForRequest)
-    if (ctx.forbiddenTemplateSyntax.length > 0) {
-        toast.error(t('imageWorkspace.generation.forbiddenTemplateSyntax'))
-        return null
-    }
-    if (ctx.missingVariables.length > 0) {
-        toast.error(t('imageWorkspace.generation.missingVariables', { vars: ctx.missingVariables.join(', ') }))
-        return null
-    }
+  const ctx = buildPromptExecutionContext(resolved.text, varsForRequest)
+  if (ctx.forbiddenTemplateSyntax.length > 0) {
+    toast.error(t('imageWorkspace.generation.forbiddenTemplateSyntax'))
+    return null
+  }
+  if (ctx.missingVariables.length > 0) {
+    toast.error(t('imageWorkspace.generation.missingVariables', { vars: ctx.missingVariables.join(', ') }))
+    return null
+  }
 
-    const prompt = ctx.renderedContent
-    if (!prompt.trim()) {
-        toast.error(t('imageWorkspace.generation.missingRequiredFields'))
-        return null
-    }
+  const prompt = ctx.renderedContent
+  if (!prompt.trim()) {
+    toast.error(t('imageWorkspace.generation.missingRequiredFields'))
+    return null
+  }
 
-    if (!inputImageB64.value) {
-        toast.error(t('imageWorkspace.generation.inputImageRequired'))
-        return null
-    }
+  if (!inputImageB64.value) {
+    toast.error(t('imageWorkspace.generation.inputImageRequired'))
+    return null
+  }
 
-    return {
-        prompt,
-        configId: modelKey,
-        count: 1,
-        inputImage: { b64: inputImageB64.value, mimeType: inputImageMime.value || 'image/png' },
-        paramOverrides: { outputMimeType: 'image/png' },
-    }
+  return {
+    prompt,
+    configId: modelKey,
+    count: 1,
+    inputImage: { b64: inputImageB64.value, mimeType: inputImageMime.value || 'image/png' },
+    paramOverrides: { outputMimeType: 'image/png' },
+  }
 }
 
 // 并行生成时避免 saveSession 竞态：串行化保存，最后一次写入应包含最新状态。
 let sessionSaveChain: Promise<boolean | void> = Promise.resolve()
 const queueSessionSave = () => {
-    sessionSaveChain = sessionSaveChain
-        .then(() => session.saveSession())
-        .catch((e) => {
-            console.error('[ImageImage2ImageWorkspace] Failed to persist image session:', e)
-        })
-    return sessionSaveChain
+  sessionSaveChain = sessionSaveChain
+    .then(() => session.saveSession())
+    .catch((e) => {
+      console.error('[ImageImage2ImageWorkspace] Failed to persist image session:', e)
+    })
+  return sessionSaveChain
 }
 
 const { handleSaveLocalEdit, applyCommittedChain } = useImageWorkspaceHistory({
-    workspaceName: 'ImageImage2ImageWorkspace',
-    historyManager: () => historyManager.value,
-    currentChainId,
-    currentVersions,
-    currentVersionId,
-    session,
-    recordType: 'image2imageOptimize',
-    createRecordId: () => uuidv4(),
-    getOptimizedPrompt: () => optimizedPrompt.value || '',
-    getLocalEdit: () => ({
-        originalPrompt: originalPrompt.value,
-        modelKey: selectedTextModelKey.value,
-        iterateTemplateId: selectedIterateTemplate.value?.id,
-        optimizeTemplateId: selectedTemplate.value?.id,
-        metadata: withHistorySourceBindingMetadata({
-            optimizationMode: 'user' as OptimizationMode,
-            functionMode: 'image',
-            localEdit: true,
-            localEditSource: 'manual',
-            imageModelKey: selectedImageModelKey.value,
-            hasInputImage: !!inputImageB64.value,
-            compareMode: isCompareMode.value,
-        }, session),
-    }),
-    notifyHistoryRefresh: () => {
-        window.dispatchEvent(new CustomEvent('prompt-optimizer:history-refresh'))
-    },
-    toast,
-    t,
+  workspaceName: 'ImageImage2ImageWorkspace',
+  historyManager: () => historyManager.value,
+  currentChainId,
+  currentVersions,
+  currentVersionId,
+  session,
+  recordType: 'image2imageOptimize',
+  createRecordId: () => uuidv4(),
+  getOptimizedPrompt: () => optimizedPrompt.value || '',
+  getLocalEdit: () => ({
+    originalPrompt: originalPrompt.value,
+    modelKey: selectedTextModelKey.value,
+    iterateTemplateId: selectedIterateTemplate.value?.id,
+    optimizeTemplateId: selectedTemplate.value?.id,
+    metadata: withHistorySourceBindingMetadata(
+      {
+        optimizationMode: 'user' as OptimizationMode,
+        functionMode: 'image',
+        localEdit: true,
+        localEditSource: 'manual',
+        imageModelKey: selectedImageModelKey.value,
+        hasInputImage: !!inputImageB64.value,
+        compareMode: isCompareMode.value,
+      },
+      session,
+    ),
+  }),
+  notifyHistoryRefresh: () => {
+    window.dispatchEvent(new CustomEvent('prompt-optimizer:history-refresh'))
+  },
+  toast,
+  t,
 })
 
 const getImageDimensionsFromSource = (src: string): Promise<{ width: number; height: number }> =>
-    new Promise((resolve, reject) => {
-        const image = new Image()
-        image.onload = () => {
-            resolve({
-                width: image.naturalWidth,
-                height: image.naturalHeight,
-            })
-        }
-        image.onerror = () => reject(new Error('Failed to resolve image dimensions'))
-        image.src = src
-    })
+  new Promise((resolve, reject) => {
+    const image = new Image()
+    image.onload = () => {
+      resolve({
+        width: image.naturalWidth,
+        height: image.naturalHeight,
+      })
+    }
+    image.onerror = () => reject(new Error('Failed to resolve image dimensions'))
+    image.src = src
+  })
 
 const createVariantInputImageInfo = async (
-    inputImage: Image2ImageRequest['inputImage'],
+  inputImage: Image2ImageRequest['inputImage'],
 ): Promise<VariantInputImageInfo | null> => {
-    const mimeType = inputImage.mimeType || 'image/png'
-    try {
-        const { width, height } = await getImageDimensionsFromSource(
-            `data:${mimeType};base64,${inputImage.b64}`,
-        )
-        return { width, height, mimeType }
-    } catch (error) {
-        console.warn(
-            '[ImageImage2ImageWorkspace] Failed to resolve input image metadata for variant result:',
-            error,
-        )
-        return mimeType ? { mimeType } : null
-    }
+  const mimeType = inputImage.mimeType || 'image/png'
+  try {
+    const { width, height } = await getImageDimensionsFromSource(`data:${mimeType};base64,${inputImage.b64}`)
+    return { width, height, mimeType }
+  } catch (error) {
+    console.warn('[ImageImage2ImageWorkspace] Failed to resolve input image metadata for variant result:', error)
+    return mimeType ? { mimeType } : null
+  }
 }
 
-const withVariantInputImageInfo = (
-    result: ImageResult,
-    inputImageInfo: VariantInputImageInfo | null,
-): ImageResult => {
-    if (!hasInputImageInfo(inputImageInfo)) {
-        return result
-    }
+const withVariantInputImageInfo = (result: ImageResult, inputImageInfo: VariantInputImageInfo | null): ImageResult => {
+  if (!hasInputImageInfo(inputImageInfo)) {
+    return result
+  }
 
-    return {
-        ...result,
-        metadata: {
-            ...(result.metadata || {}),
-            inputImageInfo,
-        } as NonNullable<ImageResult['metadata']>,
-    }
+  return {
+    ...result,
+    metadata: {
+      ...(result.metadata || {}),
+      inputImageInfo,
+    } as NonNullable<ImageResult['metadata']>,
+  }
 }
 
 const runVariant = async (
-    id: TestVariantId,
-    opts?: {
-        silentSuccess?: boolean
-        silentError?: boolean
-        persist?: boolean
-        allowParallel?: boolean
-    },
+  id: TestVariantId,
+  opts?: {
+    silentSuccess?: boolean
+    silentError?: boolean
+    persist?: boolean
+    allowParallel?: boolean
+  },
 ): Promise<boolean> => {
-    if (variantRunning[id]) return false
+  if (variantRunning[id]) return false
 
-    const request = getVariantRequest(id)
-    if (!request) return false
-    const runFingerprint = getVariantFingerprint(id)
-    const runVersion = variantVersionModels[id].value
-    const resolvedPromptText = resolvePromptForSelection(runVersion).text
-    const usedParameters = pickUsedVariables([resolvedPromptText], mergedGenerationVariables.value)
-    const runInputImageId = session.inputImageId?.trim() || undefined
+  const request = getVariantRequest(id)
+  if (!request) return false
+  const runFingerprint = getVariantFingerprint(id)
+  const runVersion = variantVersionModels[id].value
+  const resolvedPromptText = resolvePromptForSelection(runVersion).text
+  const usedParameters = pickUsedVariables([resolvedPromptText], mergedGenerationVariables.value)
+  const runInputImageId = session.inputImageId?.trim() || undefined
 
-    variantRunning[id] = true
+  variantRunning[id] = true
+  try {
     try {
-        try {
-            await validateImage2ImageRequest(request)
-        } catch (e) {
-            if (!opts?.silentError) {
-                toast.error(getI18nErrorMessage(e, t('imageWorkspace.generation.validationFailed')))
-            }
-            return false
-        }
+      await validateImage2ImageRequest(request)
+    } catch (e) {
+      if (!opts?.silentError) {
+        toast.error(getI18nErrorMessage(e, t('imageWorkspace.generation.validationFailed')))
+      }
+      return false
+    }
 
-        showTestResult(id, !!opts?.silentSuccess)
+    showTestResult(id, !!opts?.silentSuccess)
     const res = await generateImage2Image(request)
-    const usedModel = imageModels.value.find(model => model.id === getImageModelSelectionConfigId(request.configId))
+    const usedModel = imageModels.value.find((model) => model.id === getImageModelSelectionConfigId(request.configId))
     res.metadata = {
-      providerId: usedModel?.providerId || '', modelId: usedModel?.modelId || '', configId: request.configId,
-      ...res.metadata, prompt: request.prompt,
+      providerId: usedModel?.providerId || '',
+      modelId: usedModel?.modelId || '',
+      configId: request.configId,
+      ...res.metadata,
+      prompt: request.prompt,
       runSnapshot: {
         prompt: resolvedPromptText,
         modelKey: request.configId,
@@ -1478,25 +1500,25 @@ const runVariant = async (
         },
       },
     }
-        const inputImageInfo = await createVariantInputImageInfo(request.inputImage)
-        session.updateTestVariantResult(id, withVariantInputImageInfo(res, inputImageInfo))
-        session.setTestVariantLastRunFingerprint(id, runFingerprint)
+    const inputImageInfo = await createVariantInputImageInfo(request.inputImage)
+    session.updateTestVariantResult(id, withVariantInputImageInfo(res, inputImageInfo))
+    session.setTestVariantLastRunFingerprint(id, runFingerprint)
 
-        if (!opts?.silentSuccess) {
-            toast.success(t('imageWorkspace.generation.generationCompleted'))
-        }
-        return true
-    } catch (error) {
-        if (!opts?.silentError) {
-            toast.error(getI18nErrorMessage(error, t('imageWorkspace.generation.generateFailed')))
-        }
-        return false
-    } finally {
-        variantRunning[id] = false
-        if (opts?.persist !== false) {
-            queueSessionSave()
-        }
+    if (!opts?.silentSuccess) {
+      toast.success(t('imageWorkspace.generation.generationCompleted'))
     }
+    return true
+  } catch (error) {
+    if (!opts?.silentError) {
+      toast.error(getI18nErrorMessage(error, t('imageWorkspace.generation.generateFailed')))
+    }
+    return false
+  } finally {
+    variantRunning[id] = false
+    if (opts?.persist !== false) {
+      queueSessionSave()
+    }
+  }
 }
 
 const runAllVariants = useWorkspaceTestBatch({
@@ -1505,8 +1527,7 @@ const runAllVariants = useWorkspaceTestBatch({
   validate: getVariantRequest,
   prepare: () => {
     return {
-      run: async (id) =>
-        runVariant(id, { silentSuccess: true, silentError: true, persist: false }),
+      run: async (id) => runVariant(id, { silentSuccess: true, silentError: true, persist: false }),
       complete: (results) => {
         queueSessionSave()
 
@@ -1523,658 +1544,639 @@ const runAllVariants = useWorkspaceTestBatch({
 // 保存本地编辑
 
 // PromptPanel 引用，用于在语言切换后刷新迭代模板选择
-const promptPanelRef = ref<InstanceType<typeof PromptPanelUI> | null>(null);
-providePatchVisibility(operation => promptPanelRef.value?.isPatchApplied?.(operation) ?? false)
+const promptPanelRef = ref<InstanceType<typeof PromptPanelUI> | null>(null)
+providePatchVisibility((operation) => promptPanelRef.value?.isPatchApplied?.(operation) ?? false)
 
 const handleApplyImprovement = evaluationHandler.createApplyImprovementHandler(promptPanelRef)
 
 const handleApplyPatch = (payload: { operation: PatchOperation }) => {
-    if (!payload.operation) return
-    const current = optimizedPrompt.value || ''
-    const result = applyPatchOperationsToText(current, payload.operation)
-    if (!result.ok) {
-        toast.warning(t('toast.warning.patchApplyFailed'))
-        return
-    }
-    promptPanelRef.value?.recordTextReplacement?.(current, result.text, [payload.operation])
-    optimizedPrompt.value = result.text
-    toast.success(t('evaluation.diagnose.applyFix'))
+  if (!payload.operation) return
+  const current = optimizedPrompt.value || ''
+  const result = applyPatchOperationsToText(current, payload.operation)
+  if (!result.ok) {
+    toast.warning(t('toast.warning.patchApplyFailed'))
+    return
+  }
+  promptPanelRef.value?.recordTextReplacement?.(current, result.text, [payload.operation])
+  optimizedPrompt.value = result.text
+  toast.success(t('evaluation.diagnose.applyFix'))
 }
 
 // 输入区折叠状态（初始展开）
-const isInputPanelCollapsed = ref(false);
-const compactAutoFolded = ref(!!optimizedPrompt.value);
+const isInputPanelCollapsed = ref(false)
+const compactAutoFolded = ref(!!optimizedPrompt.value)
 const sourceCollapsed = computed({
   get: () => isInputPanelCollapsed.value || (isCompact.value && compactAutoFolded.value),
   set: (collapsed: boolean) => {
     isInputPanelCollapsed.value = collapsed
     if (!collapsed) compactAutoFolded.value = false
   },
-});
-watch(optimizedPrompt, value => { if (!value && !isOptimizing.value) compactAutoFolded.value = false });
+})
+watch(optimizedPrompt, (value) => {
+  if (!value && !isOptimizing.value) compactAutoFolded.value = false
+})
 
 // 提示词摘要（折叠态显示）
 const promptSummary = computed(() => {
-    if (!originalPrompt.value) return '';
-    return originalPrompt.value.length > 50
-        ? originalPrompt.value.slice(0, 50) + '...'
-        : originalPrompt.value;
-});
+  if (!originalPrompt.value) return ''
+  return originalPrompt.value.length > 50 ? originalPrompt.value.slice(0, 50) + '...' : originalPrompt.value
+})
 
 // 注入 App 层统一的 openTemplateManager / openModelManager / handleSaveFavorite 接口
 type TemplateEntryType = Template['metadata']['templateType']
 
-const appOpenTemplateManager = inject<
-    ((type?: TemplateEntryType) => void) | null
->("openTemplateManager", null);
-const appOpenModelManager = inject<
-    ((tab?: "text" | "image" | "function") => void) | null
->("openModelManager", null);
-const appHandleSaveFavorite = inject<
-    ((data: { content: string; originalContent?: string }) => void) | null
->("handleSaveFavorite", null);
+const appOpenTemplateManager = inject<((type?: TemplateEntryType) => void) | null>('openTemplateManager', null)
+const appOpenModelManager = inject<((tab?: 'text' | 'image' | 'function') => void) | null>('openModelManager', null)
+const appHandleSaveFavorite = inject<((data: { content: string; originalContent?: string }) => void) | null>(
+  'handleSaveFavorite',
+  null,
+)
 
 // 将迭代类型映射为图像迭代，并调用 App 入口
 const onOpenTemplateManager = (type: TemplateEntryType) => {
-    const target: TemplateEntryType =
-        type === "iterate" || type === "contextIterate" ? "imageIterate" : type;
-    appOpenTemplateManager?.(target);
-};
+  const target: TemplateEntryType = type === 'iterate' || type === 'contextIterate' ? 'imageIterate' : type
+  appOpenTemplateManager?.(target)
+}
 
 // 全屏编辑：复用 useFullscreen 模式，编辑 originalPrompt
 const { isFullscreen, fullscreenValue, openFullscreen } = useFullscreen(
-    computed(() => originalPrompt.value),
-    (value) => {
-        originalPrompt.value = value;
-    },
-);
+  computed(() => originalPrompt.value),
+  (value) => {
+    originalPrompt.value = value
+  },
+)
 
 // ========== 模板 SelectWithConfig 选中绑定 ==========
 const selectedTemplateIdForSelect = computed<string>({
-    get() {
-        const id = selectedTemplateId.value || "";
-        if (!id) return "";
-        const existsInList = (templateOptions.value || []).some(
-            (opt) => opt.value === id,
-        );
-        return existsInList ? id : "";
-    },
-    set(id: string) {
-        selectedTemplateId.value = id || "";
-    },
-});
+  get() {
+    const id = selectedTemplateId.value || ''
+    if (!id) return ''
+    const existsInList = (templateOptions.value || []).some((opt) => opt.value === id)
+    return existsInList ? id : ''
+  },
+  set(id: string) {
+    selectedTemplateId.value = id || ''
+  },
+})
 
 const referenceItems = computed<ReferenceImageItem[]>(() =>
-    previewImageUrl.value
-        ? [{
-            id: 'input-image',
-            src: previewImageUrl.value,
-            label: t('imageWorkspace.input.imageLabel', { index: 1 }),
-            alt: t('imageWorkspace.input.imageAlt', { index: 1 }),
-            removeAriaLabel: t('imageWorkspace.input.removeImageAriaLabel', { index: 1 }),
-        }]
-        : [],
-);
+  previewImageUrl.value
+    ? [
+        {
+          id: 'input-image',
+          src: previewImageUrl.value,
+          label: t('imageWorkspace.input.imageLabel', { index: 1 }),
+          alt: t('imageWorkspace.input.imageAlt', { index: 1 }),
+          removeAriaLabel: t('imageWorkspace.input.removeImageAriaLabel', { index: 1 }),
+        },
+      ]
+    : [],
+)
 
 const handleReferenceFilesSelected = async (files: File[]) => {
-    const file = files[0];
-    if (!file) return;
+  const file = files[0]
+  if (!file) return
 
-    if (!/image\/(png|jpeg)/.test(file.type)) {
-        toast.error(t('imageWorkspace.upload.fileTypeNotSupported'));
-        return;
-    }
+  if (!/image\/(png|jpeg)/.test(file.type)) {
+    toast.error(t('imageWorkspace.upload.fileTypeNotSupported'))
+    return
+  }
 
-    isUploadingImage.value = true;
-    try {
-        const prepared = await prepareImageFiles([file]);
-        if (!prepared) return;
+  isUploadingImage.value = true
+  try {
+    const prepared = await prepareImageFiles([file])
+    if (!prepared) return
 
-        const preparedFile = prepared[0].file;
-        const dataUrl = await new Promise<string>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(String(reader.result || ''));
-            reader.onerror = () => reject(reader.error || new Error('Failed to read image'));
-            reader.readAsDataURL(preparedFile);
-        });
-        const base64 = dataUrl.split(',')[1];
-        session.updateInputImage(base64, preparedFile.type);
-        await queueSessionSave();
-    } catch (error) {
-        console.error('[ImageImage2ImageWorkspace] Failed to read uploaded image:', error);
-        toast.error(t('imageWorkspace.upload.readFailed'));
-    } finally {
-        isUploadingImage.value = false;
-    }
-};
+    const preparedFile = prepared[0].file
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result || ''))
+      reader.onerror = () => reject(reader.error || new Error('Failed to read image'))
+      reader.readAsDataURL(preparedFile)
+    })
+    const base64 = dataUrl.split(',')[1]
+    session.updateInputImage(base64, preparedFile.type)
+    await queueSessionSave()
+  } catch (error) {
+    console.error('[ImageImage2ImageWorkspace] Failed to read uploaded image:', error)
+    toast.error(t('imageWorkspace.upload.readFailed'))
+  } finally {
+    isUploadingImage.value = false
+  }
+}
 
 const clearUploadedImage = async () => {
-    session.updateInputImage(null, '');
-    await queueSessionSave();
-};
+  session.updateInputImage(null, '')
+  await queueSessionSave()
+}
 
 const handleClearContent = () => {
-    resetMobileView()
-    currentChainId.value = '';
-    currentVersions.value = [];
-    currentVersionId.value = '';
-    session.clearContent();
-};
+  resetMobileView()
+  currentChainId.value = ''
+  currentVersions.value = []
+  currentVersionId.value = ''
+  session.clearContent()
+}
 
 watch(
-    () => [session.chainId, session.versionId, session.optimizedPrompt] as const,
-    ([chainId, versionId, optimized]) => {
-        if (chainId || versionId || optimized) return;
-        currentChainId.value = '';
-        currentVersions.value = [];
-        currentVersionId.value = '';
-    },
-);
+  () => [session.chainId, session.versionId, session.optimizedPrompt] as const,
+  ([chainId, versionId, optimized]) => {
+    if (chainId || versionId || optimized) return
+    currentChainId.value = ''
+    currentVersions.value = []
+    currentVersionId.value = ''
+  },
+)
 
 // 处理收藏保存请求 - 调用 App.vue 提供的统一接口
-const handleSaveFavorite = (data: {
-    content: string;
-    originalContent?: string;
-}) => {
-    console.log("[ImageImage2ImageWorkspace] handleSaveFavorite triggered:", data);
+const handleSaveFavorite = (data: { content: string; originalContent?: string }) => {
+  console.log('[ImageImage2ImageWorkspace] handleSaveFavorite triggered:', data)
 
-    if (appHandleSaveFavorite) {
-        appHandleSaveFavorite(data);
-    } else {
-        console.warn(
-            "[ImageImage2ImageWorkspace] handleSaveFavorite not available from App.vue",
-        );
-    }
-};
+  if (appHandleSaveFavorite) {
+    appHandleSaveFavorite(data)
+  } else {
+    console.warn('[ImageImage2ImageWorkspace] handleSaveFavorite not available from App.vue')
+  }
+}
 
 // 复制图像文本输出
 const copyImageText = async (text: string) => {
-    try {
-        await navigator.clipboard.writeText(text);
-        toast.success(t("imageWorkspace.results.copySuccess"));
-    } catch (error) {
-        console.error("Failed to copy text:", error);
-        toast.error(t("imageWorkspace.results.copyError"));
-    }
-};
+  try {
+    await navigator.clipboard.writeText(text)
+    toast.success(t('imageWorkspace.results.copySuccess'))
+  } catch (error) {
+    console.error('Failed to copy text:', error)
+    toast.error(t('imageWorkspace.results.copyError'))
+  }
+}
 
 // 处理收藏回填 - 从收藏夹恢复提示词到图像工作区
 interface RestoreFavoriteDetail {
-    content: string;
-    imageSubMode?: "text2image" | "image2image";
+  content: string
+  imageSubMode?: 'text2image' | 'image2image'
 }
 
 const handleRestoreFavorite = async (event: Event) => {
-    if (!(event instanceof CustomEvent)) {
-        return;
-    }
-    console.log(
-        "[ImageImage2ImageWorkspace] handleRestoreFavorite triggered:",
-        event.detail,
-    );
-    const { content } = event.detail as RestoreFavoriteDetail;
+  if (!(event instanceof CustomEvent)) {
+    return
+  }
+  console.log('[ImageImage2ImageWorkspace] handleRestoreFavorite triggered:', event.detail)
+  const { content } = event.detail as RestoreFavoriteDetail
 
-    // 设置原始提示词
-    originalPrompt.value = content;
+  // 设置原始提示词
+  originalPrompt.value = content
 
-    console.log("[ImageImage2ImageWorkspace] Favorite restored successfully");
-};
+  console.log('[ImageImage2ImageWorkspace] Favorite restored successfully')
+}
 
 type ImageWorkspaceRestoreDetail = {
-    originalPrompt?: unknown;
-    optimizedPrompt?: unknown;
-    metadata?: unknown;
-    chainId?: unknown;
-    versions?: unknown;
-    currentVersionId?: unknown;
-    imageMode?: unknown;
-    templateId?: unknown;
-};
+  originalPrompt?: unknown
+  optimizedPrompt?: unknown
+  metadata?: unknown
+  chainId?: unknown
+  versions?: unknown
+  currentVersionId?: unknown
+  imageMode?: unknown
+  templateId?: unknown
+}
 
 const handleRestoreHistory = async (event: Event) => {
-    if (!(event instanceof CustomEvent)) {
-        return;
-    }
+  if (!(event instanceof CustomEvent)) {
+    return
+  }
 
-    const detail = event.detail as ImageWorkspaceRestoreDetail;
-    if (detail?.imageMode !== "image2image") return;
+  const detail = event.detail as ImageWorkspaceRestoreDetail
+  if (detail?.imageMode !== 'image2image') return
 
-    const versions = Array.isArray(detail.versions)
-        ? (detail.versions as PromptRecordChain["versions"])
-        : [];
+  const versions = Array.isArray(detail.versions) ? (detail.versions as PromptRecordChain['versions']) : []
 
-    const requestedVersionId =
-        typeof detail.currentVersionId === "string" ? detail.currentVersionId : "";
-    const record =
-        (requestedVersionId &&
-            versions.find((v) => v.id === requestedVersionId)) ||
-        versions[versions.length - 1] ||
-        null;
+  const requestedVersionId = typeof detail.currentVersionId === 'string' ? detail.currentVersionId : ''
+  const record =
+    (requestedVersionId && versions.find((v) => v.id === requestedVersionId)) || versions[versions.length - 1] || null
 
-    const original =
-        (record?.originalPrompt && record.originalPrompt) ||
-        (typeof detail.originalPrompt === "string" ? detail.originalPrompt : "");
-    const optimized =
-        (record?.optimizedPrompt && record.optimizedPrompt) ||
-        (typeof detail.optimizedPrompt === "string" ? detail.optimizedPrompt : "");
+  const original =
+    (record?.originalPrompt && record.originalPrompt) ||
+    (typeof detail.originalPrompt === 'string' ? detail.originalPrompt : '')
+  const optimized =
+    (record?.optimizedPrompt && record.optimizedPrompt) ||
+    (typeof detail.optimizedPrompt === 'string' ? detail.optimizedPrompt : '')
 
-    // 1) Restore local history refs (PromptPanel versions list)
-    currentChainId.value = typeof detail.chainId === "string" ? detail.chainId : "";
-    currentVersions.value = versions;
-    currentVersionId.value = record?.id || requestedVersionId || "";
+  // 1) Restore local history refs (PromptPanel versions list)
+  currentChainId.value = typeof detail.chainId === 'string' ? detail.chainId : ''
+  currentVersions.value = versions
+  currentVersionId.value = record?.id || requestedVersionId || ''
 
-    // 2) Restore session store (single source of truth for fields)
-    originalPrompt.value = original;
-    session.updateOptimizedResult({
-        optimizedPrompt: optimized,
-        reasoning: "",
-        chainId: currentChainId.value || session.chainId || "",
-        versionId: currentVersionId.value || session.versionId || "",
-    });
+  // 2) Restore session store (single source of truth for fields)
+  originalPrompt.value = original
+  session.updateOptimizedResult({
+    optimizedPrompt: optimized,
+    reasoning: '',
+    chainId: currentChainId.value || session.chainId || '',
+    versionId: currentVersionId.value || session.versionId || '',
+  })
 
-    if (record?.modelKey) {
-        session.updateTextModel(record.modelKey);
-    }
+  if (record?.modelKey) {
+    session.updateTextModel(record.modelKey)
+  }
 
-    if (record?.templateId) {
-        session.updateTemplate(record.templateId);
-    } else if (typeof detail.templateId === "string") {
-        session.updateTemplate(detail.templateId);
-    }
+  if (record?.templateId) {
+    session.updateTemplate(record.templateId)
+  } else if (typeof detail.templateId === 'string') {
+    session.updateTemplate(detail.templateId)
+  }
 
-    const meta =
-        (record?.metadata as unknown as Record<string, unknown> | undefined) ||
-        (typeof detail.metadata === "object" && detail.metadata
-            ? (detail.metadata as Record<string, unknown>)
-            : undefined);
+  const meta =
+    (record?.metadata as unknown as Record<string, unknown> | undefined) ||
+    (typeof detail.metadata === 'object' && detail.metadata ? (detail.metadata as Record<string, unknown>) : undefined)
 
-    const imageModelKey = meta?.imageModelKey;
-    if (typeof imageModelKey === "string") {
-        session.updateImageModel(imageModelKey);
-    }
+  const imageModelKey = meta?.imageModelKey
+  if (typeof imageModelKey === 'string') {
+    session.updateImageModel(imageModelKey)
+  }
 
-    const compareMode = meta?.compareMode;
-    if (typeof compareMode === "boolean") {
-        session.toggleCompareMode(compareMode);
-    }
-};
+  const compareMode = meta?.compareMode
+  if (typeof compareMode === 'boolean') {
+    session.toggleCompareMode(compareMode)
+  }
+}
 
 // 在组件创建时立即注册收藏回填事件监听器
-if (typeof window !== "undefined") {
-    window.addEventListener(
-        "image-workspace-restore-favorite",
-        handleRestoreFavorite as EventListener,
-    );
-    window.addEventListener(
-        "image-workspace-restore",
-        handleRestoreHistory as EventListener,
-    );
-    console.log(
-        "[ImageImage2ImageWorkspace] Favorite restore event listener registered immediately on component creation",
-    );
+if (typeof window !== 'undefined') {
+  window.addEventListener('image-workspace-restore-favorite', handleRestoreFavorite as EventListener)
+  window.addEventListener('image-workspace-restore', handleRestoreHistory as EventListener)
+  console.log('[ImageImage2ImageWorkspace] Favorite restore event listener registered immediately on component creation')
 }
 
 const refreshImageModels = async () => {
-    try {
-        await loadImageModels()
-        imageModelOptions.value = imageModels.value.map(m => ({
-            label: `${m.name} (${m.provider?.name || m.providerId || 'Unknown'} - ${m.model?.name || m.modelId || 'Unknown'})`,
-            primary: m.name,
-            secondary: `${m.provider?.name || m.providerId || 'Unknown'} · ${m.model?.name || m.modelId || 'Unknown'}`,
-            value: m.id,
-            raw: m,
-        }))
+  try {
+    await loadImageModels()
+    imageModelOptions.value = imageModels.value.map((m) => ({
+      label: `${m.name} (${m.provider?.name || m.providerId || 'Unknown'} - ${m.model?.name || m.modelId || 'Unknown'})`,
+      primary: m.name,
+      secondary: `${m.provider?.name || m.providerId || 'Unknown'} · ${m.model?.name || m.modelId || 'Unknown'}`,
+      value: m.id,
+      raw: m,
+    }))
 
-        if (!imageModels.value.length) {
-            if (isImageModelListReady.value) selectedImageModelKey.value = ''
-            return
-        }
-
-        const current = selectedImageModelKey.value
-        const exists = imageModels.value.some(m => m.id === getImageModelSelectionConfigId(current))
-        if (!exists) {
-            selectedImageModelKey.value = imageModels.value[0]?.id || ''
-        }
-    } catch (e) {
-        console.error('[ImageImage2ImageWorkspace] Failed to refresh image models:', e)
+    if (!imageModels.value.length) {
+      if (isImageModelListReady.value) selectedImageModelKey.value = ''
+      return
     }
+
+    const current = selectedImageModelKey.value
+    const exists = imageModels.value.some((m) => m.id === getImageModelSelectionConfigId(current))
+    if (!exists) {
+      selectedImageModelKey.value = imageModels.value[0]?.id || ''
+    }
+  } catch (e) {
+    console.error('[ImageImage2ImageWorkspace] Failed to refresh image models:', e)
+  }
 }
 
 // 创建历史记录（并同步 chain/version 到 session store）
 const createHistoryRecord = async (mayApply: () => boolean = () => true) => {
-    if (!selectedTemplate.value || !historyManager.value) return mayApply()
+  if (!selectedTemplate.value || !historyManager.value) return mayApply()
 
-    try {
-        const recordData = {
-            id: uuidv4(),
-            originalPrompt: originalPrompt.value,
-            optimizedPrompt: optimizedPrompt.value,
-            type: 'image2imageOptimize' as PromptRecordType,
-            modelKey: selectedTextModelKey.value,
-            templateId: selectedTemplate.value.id,
-            timestamp: Date.now(),
-            metadata: withHistorySourceBindingMetadata({
-                optimizationMode: 'user' as OptimizationMode,
-                functionMode: 'image',
-                imageModelKey: selectedImageModelKey.value,
-                hasInputImage: !!inputImageB64.value,
-                compareMode: isCompareMode.value,
-            }, session),
-        }
-
-        const newRecord = await historyManager.value.createNewChain(recordData)
-        if (!mayApply()) return false
-        currentChainId.value = newRecord.chainId
-        await applyCommittedChain(newRecord, {
-            optimizedPrompt: optimizedPrompt.value,
-            reasoning: optimizedReasoning.value,
-        }, 'optimization commit')
-
-        window.dispatchEvent(new CustomEvent('prompt-optimizer:history-refresh'))
-        return currentVersionId.value === newRecord.currentRecord.id
-    } catch (e) {
-        console.error('[ImageImage2ImageWorkspace] Failed to create history record:', e)
-        toast.warning(t('toast.error.optimizeCompleteButHistoryFailed'))
-        return mayApply()
+  try {
+    const recordData = {
+      id: uuidv4(),
+      originalPrompt: originalPrompt.value,
+      optimizedPrompt: optimizedPrompt.value,
+      type: 'image2imageOptimize' as PromptRecordType,
+      modelKey: selectedTextModelKey.value,
+      templateId: selectedTemplate.value.id,
+      timestamp: Date.now(),
+      metadata: withHistorySourceBindingMetadata(
+        {
+          optimizationMode: 'user' as OptimizationMode,
+          functionMode: 'image',
+          imageModelKey: selectedImageModelKey.value,
+          hasInputImage: !!inputImageB64.value,
+          compareMode: isCompareMode.value,
+        },
+        session,
+      ),
     }
+
+    const newRecord = await historyManager.value.createNewChain(recordData)
+    if (!mayApply()) return false
+    currentChainId.value = newRecord.chainId
+    await applyCommittedChain(
+      newRecord,
+      {
+        optimizedPrompt: optimizedPrompt.value,
+        reasoning: optimizedReasoning.value,
+      },
+      'optimization commit',
+    )
+
+    window.dispatchEvent(new CustomEvent('prompt-optimizer:history-refresh'))
+    return currentVersionId.value === newRecord.currentRecord.id
+  } catch (e) {
+    console.error('[ImageImage2ImageWorkspace] Failed to create history record:', e)
+    toast.warning(t('toast.error.optimizeCompleteButHistoryFailed'))
+    return mayApply()
+  }
 }
 
 // 优化提示词（流式写入 store.state）
 const completedAnalysis = useWorkspaceCompletedAnalysis(
-    services, evaluationHandler, () => optimizedPrompt.value,
-    () => [originalPrompt.value, currentVersionId.value, selectedTextModelKey.value, selectedTemplateId.value, inputImageB64.value, inputImageMime.value],
+  services,
+  evaluationHandler,
+  () => optimizedPrompt.value,
+  () => [
+    originalPrompt.value,
+    currentVersionId.value,
+    selectedTextModelKey.value,
+    selectedTemplateId.value,
+    inputImageB64.value,
+    inputImageMime.value,
+  ],
 )
 
 const optimizeCompletedPrompt = useStreamedImagePromptOptimization({
-    service: () => promptService.value!,
-    request: () => buildSingleImageOptimizationRequest({
-        targetPrompt: originalPrompt.value, templateId: selectedTemplate.value!.id, modelKey: selectedTextModelKey.value,
-        b64: inputImageB64.value!, mimeType: inputImageMime.value,
+  service: () => promptService.value!,
+  request: () =>
+    buildSingleImageOptimizationRequest({
+      targetPrompt: originalPrompt.value,
+      templateId: selectedTemplate.value!.id,
+      modelKey: selectedTextModelKey.value,
+      b64: inputImageB64.value!,
+      mimeType: inputImageMime.value,
     }),
-    source: () => [originalPrompt.value, selectedTextModelKey.value, selectedTemplate.value?.id, inputImageB64.value, inputImageMime.value],
-    prompt: { get value() { return session.optimizedPrompt }, set value(text) { session.optimizedPrompt = text } },
-    reasoning: { get value() { return session.reasoning }, set value(text) { session.reasoning = text } },
-    version: currentVersionId,
-    optimizing: isOptimizing, persist: createHistoryRecord,
+  source: () => [
+    originalPrompt.value,
+    selectedTextModelKey.value,
+    selectedTemplate.value?.id,
+    inputImageB64.value,
+    inputImageMime.value,
+  ],
+  prompt: {
+    get value() {
+      return session.optimizedPrompt
+    },
+    set value(text) {
+      session.optimizedPrompt = text
+    },
+  },
+  reasoning: {
+    get value() {
+      return session.reasoning
+    },
+    set value(text) {
+      session.reasoning = text
+    },
+  },
+  version: currentVersionId,
+  optimizing: isOptimizing,
+  persist: createHistoryRecord,
 })
 
 const handleOptimizePrompt = async () => {
-    if (!originalPrompt.value.trim() || isOptimizing.value || isIterating.value || isAnalyzing.value) return
-    if (!inputImageB64.value) {
-        toast.error(t('imageWorkspace.generation.inputImageRequired'))
-        return
-    }
-    if (!selectedTemplate.value) {
-        toast.error(t('toast.error.noOptimizeTemplate'))
-        return
-    }
-    if (!selectedTextModelKey.value) {
-        toast.error(t('toast.error.noOptimizeModel'))
-        return
-    }
-    if (!promptService.value) {
-        toast.error(t('toast.error.serviceInit'))
-        return
-    }
+  if (!originalPrompt.value.trim() || isOptimizing.value || isIterating.value || isAnalyzing.value) return
+  if (!inputImageB64.value) {
+    toast.error(t('imageWorkspace.generation.inputImageRequired'))
+    return
+  }
+  if (!selectedTemplate.value) {
+    toast.error(t('toast.error.noOptimizeTemplate'))
+    return
+  }
+  if (!selectedTextModelKey.value) {
+    toast.error(t('toast.error.noOptimizeModel'))
+    return
+  }
+  if (!promptService.value) {
+    toast.error(t('toast.error.serviceInit'))
+    return
+  }
 
-    const ticket = completedAnalysis.begin()
-    const completed = await optimizeCompletedPrompt()
-    void completedAnalysis.complete(ticket, completed)
+  const ticket = completedAnalysis.begin()
+  const completed = await optimizeCompletedPrompt()
+  void completedAnalysis.complete(ticket, completed)
 }
 
 // 迭代优化（流式写入 store.state）
-const handleIteratePrompt = async (payload: {
-    originalPrompt: string
-    optimizedPrompt: string
-    iterateInput: string
-}) => {
-    if (!selectedIterateTemplate.value || !promptService.value) {
-        console.error('[ImageImage2ImageWorkspace] Missing iterate dependencies')
-        return
-    }
+const handleIteratePrompt = async (payload: { originalPrompt: string; optimizedPrompt: string; iterateInput: string }) => {
+  if (!selectedIterateTemplate.value || !promptService.value) {
+    console.error('[ImageImage2ImageWorkspace] Missing iterate dependencies')
+    return
+  }
 
-    isIterating.value = true
-    const previousOptimizedPrompt = optimizedPrompt.value
+  isIterating.value = true
+  const previousOptimizedPrompt = optimizedPrompt.value
 
-    session.optimizedPrompt = ''
-    session.reasoning = ''
+  session.optimizedPrompt = ''
+  session.reasoning = ''
 
-    try {
-        await promptService.value.iteratePromptStream(
-            payload.originalPrompt,
-            payload.optimizedPrompt,
-            payload.iterateInput,
-            selectedTextModelKey.value,
-            {
-                onToken: token => {
-                    session.optimizedPrompt += token
+  try {
+    await promptService.value.iteratePromptStream(
+      payload.originalPrompt,
+      payload.optimizedPrompt,
+      payload.iterateInput,
+      selectedTextModelKey.value,
+      {
+        onToken: (token) => {
+          session.optimizedPrompt += token
+        },
+        onReasoningToken: (token) => {
+          session.reasoning += token
+        },
+        onComplete: async () => {
+          try {
+            if (historyManager.value && currentChainId.value) {
+              const updatedChain = await historyManager.value.addIteration({
+                chainId: currentChainId.value,
+                originalPrompt: payload.originalPrompt,
+                optimizedPrompt: optimizedPrompt.value,
+                iterationNote: payload.iterateInput,
+                modelKey: selectedTextModelKey.value,
+                templateId: selectedIterateTemplate.value!.id,
+                metadata: withHistorySourceBindingMetadata(undefined, session),
+              })
+              await applyCommittedChain(
+                updatedChain,
+                {
+                  optimizedPrompt: optimizedPrompt.value,
+                  reasoning: optimizedReasoning.value,
                 },
-                onReasoningToken: token => {
-                    session.reasoning += token
-                },
-                onComplete: async () => {
-                    try {
-                        if (historyManager.value && currentChainId.value) {
-                            const updatedChain = await historyManager.value.addIteration({
-                                chainId: currentChainId.value,
-                                originalPrompt: payload.originalPrompt,
-                                optimizedPrompt: optimizedPrompt.value,
-                                iterationNote: payload.iterateInput,
-                                modelKey: selectedTextModelKey.value,
-                                templateId: selectedIterateTemplate.value!.id,
-                                metadata: withHistorySourceBindingMetadata(undefined, session),
-                            })
-                            await applyCommittedChain(updatedChain, {
-                                optimizedPrompt: optimizedPrompt.value,
-                                reasoning: optimizedReasoning.value,
-                            }, 'iteration commit')
-                            window.dispatchEvent(new CustomEvent('prompt-optimizer:history-refresh'))
-                        } else {
-                            await createHistoryRecord()
-                        }
-                        toast.success(t('toast.success.iterateComplete'))
-                    } catch (e) {
-                        console.error('[ImageImage2ImageWorkspace] Failed to persist iteration:', e)
-                        toast.warning(t('toast.error.iterateCompleteButHistoryFailed'))
-                    }
-                },
-                onError: (error: Error) => {
-                    throw error
-                },
-            },
-            selectedIterateTemplate.value.id,
-        )
-    } catch (error) {
-        toast.error(getI18nErrorMessage(error, t('toast.error.iterateFailed')))
-        optimizedPrompt.value = previousOptimizedPrompt
-    } finally {
-        isIterating.value = false
-    }
+                'iteration commit',
+              )
+              window.dispatchEvent(new CustomEvent('prompt-optimizer:history-refresh'))
+            } else {
+              await createHistoryRecord()
+            }
+            toast.success(t('toast.success.iterateComplete'))
+          } catch (e) {
+            console.error('[ImageImage2ImageWorkspace] Failed to persist iteration:', e)
+            toast.warning(t('toast.error.iterateCompleteButHistoryFailed'))
+          }
+        },
+        onError: (error: Error) => {
+          throw error
+        },
+      },
+      selectedIterateTemplate.value.id,
+    )
+  } catch (error) {
+    toast.error(getI18nErrorMessage(error, t('toast.error.iterateFailed')))
+    optimizedPrompt.value = previousOptimizedPrompt
+  } finally {
+    isIterating.value = false
+  }
 }
 
 // 切换版本（仅影响当前 UI 展示，不持久化 versions）
 const handleSwitchVersion = async (version: PromptRecordChain['versions'][number]) => {
-    optimizedPrompt.value = version.optimizedPrompt
-    currentVersionId.value = version.id
-    session.updateOptimizedResult({
-        optimizedPrompt: version.optimizedPrompt || '',
-        reasoning: optimizedReasoning.value || '',
-        chainId: currentChainId.value || session.chainId || '',
-        versionId: version.id || '',
-    })
-    await nextTick()
+  optimizedPrompt.value = version.optimizedPrompt
+  currentVersionId.value = version.id
+  session.updateOptimizedResult({
+    optimizedPrompt: version.optimizedPrompt || '',
+    reasoning: optimizedReasoning.value || '',
+    chainId: currentChainId.value || session.chainId || '',
+    versionId: version.id || '',
+  })
+  await nextTick()
 }
 
 // 获取图像显示源地址
 const getImageSrc = (imageItem: ImageResultItem | null | undefined) => {
-    if (!imageItem) return ''
-    if (imageItem.url) return imageItem.url
-    if (imageItem.b64) {
-        const mime = imageItem.mimeType ?? 'image/png'
-        return `data:${mime};base64,${imageItem.b64}`
-    }
-    return ''
+  if (!imageItem) return ''
+  if (imageItem.url) return imageItem.url
+  if (imageItem.b64) {
+    const mime = imageItem.mimeType ?? 'image/png'
+    return `data:${mime};base64,${imageItem.b64}`
+  }
+  return ''
 }
 
 // 下载图像
 const downloadImageFromResult = async (imageItem: ImageResultItem | null | undefined) => {
-    if (!imageItem) return
-    const downloaded = await downloadImageSource(getImageSrc(imageItem), {
-        mimeType: imageItem.mimeType ?? null,
-    })
-    if (!downloaded) {
-        toast.error(t('imageWorkspace.results.downloadFailed'))
-    }
+  if (!imageItem) return
+  const downloaded = await downloadImageSource(getImageSrc(imageItem), {
+    mimeType: imageItem.mimeType ?? null,
+  })
+  if (!downloaded) {
+    toast.error(t('imageWorkspace.results.downloadFailed'))
+  }
 }
 
 // 初始化
 const initialize = async () => {
-    try {
-        await modelSelection.refreshTextModels()
-        await refreshImageModels()
-        await templateSelection.refreshOptimizeTemplates()
-        await templateSelection.refreshIterateTemplates()
-    } catch (e) {
-        console.error('[ImageImage2ImageWorkspace] Failed to initialize:', e)
-    }
+  try {
+    await modelSelection.refreshTextModels()
+    await refreshImageModels()
+    await templateSelection.refreshOptimizeTemplates()
+    await templateSelection.refreshIterateTemplates()
+  } catch (e) {
+    console.error('[ImageImage2ImageWorkspace] Failed to initialize:', e)
+  }
 }
 
 // 初始化和语言切换事件处理器
 const refreshIterateHandler = async () => {
-    await templateSelection.refreshIterateTemplates()
-    promptPanelRef.value?.refreshIterateTemplateSelect?.();
-};
+  await templateSelection.refreshIterateTemplates()
+  promptPanelRef.value?.refreshIterateTemplateSelect?.()
+}
 
 // 文本模型刷新事件处理器（模型管理器关闭后同步刷新）
 const refreshTextModelsHandler = async () => {
-    try {
-        await modelSelection.refreshTextModels();
-    } catch (e) {
-        console.warn(
-            "[ImageImage2ImageWorkspace] Failed to refresh text models after manager close:",
-            e,
-        );
-    }
-};
+  try {
+    await modelSelection.refreshTextModels()
+  } catch (e) {
+    console.warn('[ImageImage2ImageWorkspace] Failed to refresh text models after manager close:', e)
+  }
+}
 
 // 图像模型刷新事件处理器（模型管理器关闭后同步刷新）
 const refreshImageModelsHandler = async () => {
-    try {
-        await refreshImageModels();
-    } catch (e) {
-        console.warn(
-            "[ImageImage2ImageWorkspace] Failed to refresh image models after manager close:",
-            e,
-        );
-    }
-};
+  try {
+    await refreshImageModels()
+  } catch (e) {
+    console.warn('[ImageImage2ImageWorkspace] Failed to refresh image models after manager close:', e)
+  }
+}
 
 // 模板管理器关闭后刷新当前模板列表（并尽量保持当前选择）
 const refreshTemplatesHandler = async () => {
-    try {
-        await templateSelection.refreshOptimizeTemplates()
-        await templateSelection.refreshIterateTemplates()
-        await nextTick();
-        promptPanelRef.value?.refreshIterateTemplateSelect?.();
-    } catch (e) {
-        console.warn(
-            "[ImageImage2ImageWorkspace] Failed to refresh template list after manager close:",
-            e,
-        );
-    }
-};
+  try {
+    await templateSelection.refreshOptimizeTemplates()
+    await templateSelection.refreshIterateTemplates()
+    await nextTick()
+    promptPanelRef.value?.refreshIterateTemplateSelect?.()
+  } catch (e) {
+    console.warn('[ImageImage2ImageWorkspace] Failed to refresh template list after manager close:', e)
+  }
+}
 
 // 下拉获得焦点时，主动刷新模板列表，确保新建/编辑后的模板可见
 const handleTemplateSelectFocus = async () => {
-    await refreshTemplatesHandler();
-};
+  await refreshTemplatesHandler()
+}
 
 // 文本模型下拉获得焦点时刷新，确保新建/编辑后的模型立即可用
 const handleTextModelSelectFocus = async () => {
-    await refreshTextModelsHandler();
-};
+  await refreshTextModelsHandler()
+}
 
 onMounted(async () => {
-    console.log("[ImageImage2ImageWorkspace] Starting initialization...");
-    console.log("[ImageImage2ImageWorkspace] Services available:", !!services?.value);
-    try {
-        await initialize();
-        console.log("[ImageImage2ImageWorkspace] Initialization completed successfully");
-    } catch (error) {
-        console.error("[ImageImage2ImageWorkspace] Initialization failed:", error);
-    }
+  console.log('[ImageImage2ImageWorkspace] Starting initialization...')
+  console.log('[ImageImage2ImageWorkspace] Services available:', !!services?.value)
+  try {
+    await initialize()
+    console.log('[ImageImage2ImageWorkspace] Initialization completed successfully')
+  } catch (error) {
+    console.error('[ImageImage2ImageWorkspace] Initialization failed:', error)
+  }
 
-    // 监听模板语言切换事件，刷新迭代模板选择
-    if (typeof window !== "undefined") {
-        window.addEventListener(
-            "image-workspace-refresh-iterate-select",
-            refreshIterateHandler,
-        );
-        window.addEventListener(
-            "image-workspace-refresh-text-models",
-            refreshTextModelsHandler,
-        );
-        window.addEventListener(
-            "image-workspace-refresh-image-models",
-            refreshImageModelsHandler,
-        );
-        window.addEventListener(
-            "image-workspace-refresh-templates",
-            refreshTemplatesHandler,
-        );
-    }
+  // 监听模板语言切换事件，刷新迭代模板选择
+  if (typeof window !== 'undefined') {
+    window.addEventListener('image-workspace-refresh-iterate-select', refreshIterateHandler)
+    window.addEventListener('image-workspace-refresh-text-models', refreshTextModelsHandler)
+    window.addEventListener('image-workspace-refresh-image-models', refreshImageModelsHandler)
+    window.addEventListener('image-workspace-refresh-templates', refreshTemplatesHandler)
+  }
 
-    await templateSelection.refreshOptimizeTemplates()
-    await templateSelection.refreshIterateTemplates()
-});
+  await templateSelection.refreshOptimizeTemplates()
+  await templateSelection.refreshIterateTemplates()
+})
 
 // 清理
 onUnmounted(() => {
-    console.log("[ImageImage2ImageWorkspace] Cleaning up...");
-    if (typeof window !== "undefined") {
-        window.removeEventListener(
-            "image-workspace-refresh-iterate-select",
-            refreshIterateHandler,
-        );
-        window.removeEventListener(
-            "image-workspace-refresh-text-models",
-            refreshTextModelsHandler,
-        );
-        window.removeEventListener(
-            "image-workspace-refresh-image-models",
-            refreshImageModelsHandler,
-        );
-        window.removeEventListener(
-            "image-workspace-refresh-templates",
-            refreshTemplatesHandler,
-        );
-        window.removeEventListener(
-            "image-workspace-restore-favorite",
-            handleRestoreFavorite as EventListener,
-        );
-        window.removeEventListener(
-            "image-workspace-restore",
-            handleRestoreHistory as EventListener,
-        );
-    }
-});
+  console.log('[ImageImage2ImageWorkspace] Cleaning up...')
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('image-workspace-refresh-iterate-select', refreshIterateHandler)
+    window.removeEventListener('image-workspace-refresh-text-models', refreshTextModelsHandler)
+    window.removeEventListener('image-workspace-refresh-image-models', refreshImageModelsHandler)
+    window.removeEventListener('image-workspace-refresh-templates', refreshTemplatesHandler)
+    window.removeEventListener('image-workspace-restore-favorite', handleRestoreFavorite as EventListener)
+    window.removeEventListener('image-workspace-restore', handleRestoreHistory as EventListener)
+  }
+})
 
 // The mobile shell shares the same prompt, variants and business actions as desktop.
-const mobileVariants = computed(() => activeVariantIds.value.map(id => {
-  const option = (imageModelOptions.value).find(item => String(OptionAccessors.getValue(item)) === variantModelKeyModels[id].value)
-  return {
-    id,
-    sourceLabel: String(versionOptions.value.find(item => item.value === variantVersionModels[id].value)?.label || ''),
-    modelLabel: option ? String(OptionAccessors.getPrimary(option)) : t('model.select.placeholder'),
-    running: variantRunning[id],
-    promptContent: getVariantResult(id)?.metadata?.prompt ?? resolvePromptForSelection(variantVersionModels[id].value).text,
-    hasPromptSnapshot: typeof getVariantResult(id)?.metadata?.prompt === 'string',
-
-  }
-}))
+const mobileVariants = computed(() =>
+  activeVariantIds.value.map((id) => {
+    const option = imageModelOptions.value.find(
+      (item) => String(OptionAccessors.getValue(item)) === variantModelKeyModels[id].value,
+    )
+    return {
+      id,
+      sourceLabel: String(versionOptions.value.find((item) => item.value === variantVersionModels[id].value)?.label || ''),
+      modelLabel: option ? String(OptionAccessors.getPrimary(option)) : t('model.select.placeholder'),
+      running: variantRunning[id],
+      promptContent:
+        getVariantResult(id)?.metadata?.prompt ?? resolvePromptForSelection(variantVersionModels[id].value).text,
+      hasPromptSnapshot: typeof getVariantResult(id)?.metadata?.prompt === 'string',
+    }
+  }),
+)
 const {
-  show: showMobileSource, content: mobileSourceContent, editable: mobileSourceEditable,
-  preview: previewMobileSource, edit: editMobileSource,
+  show: showMobileSource,
+  content: mobileSourceContent,
+  editable: mobileSourceEditable,
+  preview: previewMobileSource,
+  edit: editMobileSource,
   read: readVariantSource,
 } = useTestSourcePreview({
   mode: 'snapshot',
@@ -2191,150 +2193,157 @@ const {
     await showOptimizationSection(view)
   },
 })
-watch(() => isOptimizing.value, (running, previous) => {
-  if (isCompact.value && running) compactAutoFolded.value = true
-  if (running && !previous) showOptimization()
-})
+watch(
+  () => isOptimizing.value,
+  (running, previous) => {
+    if (isCompact.value && running) compactAutoFolded.value = true
+    if (running && !previous) showOptimization()
+  },
+)
 // Optional Web host update checkpoint; runtime state stays owned by this workspace.
 defineExpose({
-  isUpdateBusy: () => isOptimizing.value || isIterating.value || isAnyVariantRunning.value || isAnalyzing.value || isGenerating.value || evaluation.isAnyEvaluating.value,
+  isUpdateBusy: () =>
+    isOptimizing.value ||
+    isIterating.value ||
+    isAnyVariantRunning.value ||
+    isAnalyzing.value ||
+    isGenerating.value ||
+    evaluation.isAnyEvaluating.value,
 })
 </script>
 
 <style scoped>
 .image-image2image-workspace {
-    width: 100%;
-    height: 100%;
-    position: relative;
-    flex: 1;
-    min-height: 0;
-    overflow: visible;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: visible;
 }
 
-
 .image-image2image-workspace:not(.compact-two-region) .variant-result-card {
-    border-color: var(--ui-border);
-    border-radius: var(--ui-radius-lg);
+  border-color: var(--ui-border);
+  border-radius: var(--ui-radius-lg);
 }
 
 .image-image2image-workspace:not(.compact-two-region) .image-result-prompt {
-    border: 0;
-    background-color: var(--ui-surface-subtle);
-    border-radius: var(--ui-radius-lg);
+  border: 0;
+  background-color: var(--ui-surface-subtle);
+  border-radius: var(--ui-radius-lg);
 }
 
 .ui-panel-title {
-    color: var(--ui-text-1);
+  color: var(--ui-text-1);
 }
 
 .test-area-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
 }
 
 .test-area-label {
-    white-space: nowrap;
+  white-space: nowrap;
 }
 
 .variant-deck {
-    display: grid;
-    gap: 12px;
-    width: 100%;
+  display: grid;
+  gap: 12px;
+  width: 100%;
 }
 
 .variant-cell {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .variant-cell__controls {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-width: 0;
-    flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
 }
 
 .variant-cell__controls--stacked {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    flex-wrap: nowrap;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
 }
 
 .variant-cell__meta {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
 }
 
 .variant-cell__actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .variant-cell__label {
-    flex-shrink: 0;
+  flex-shrink: 0;
 }
 
 .variant-cell__model {
-    flex: 1 1 auto;
-    min-width: 0;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .variant-cell__run {
-    flex-shrink: 0;
+  flex-shrink: 0;
 }
 
 .variant-results-wrap {
-    flex: 1;
-    min-height: 0;
-    overflow: hidden;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .variant-results {
-    display: grid;
-    gap: 12px;
-    height: 100%;
-    min-height: 0;
+  display: grid;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
 }
 
 .variant-result-card {
-    height: 100%;
-    min-height: 0;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .variant-result-card :deep(.n-card__content) {
-    height: 100%;
-    max-height: 100%;
-    overflow: hidden;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
 }
 
 .result-container {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .result-body {
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
 }
-
 </style>

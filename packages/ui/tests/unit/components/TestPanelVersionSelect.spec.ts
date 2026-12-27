@@ -6,7 +6,7 @@ import TestPanelVersionSelect from '../../../src/components/TestPanelVersionSele
 const wrappers: ReturnType<typeof mount>[] = []
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => {
-  wrappers.splice(0).forEach(w => w.unmount())
+  wrappers.splice(0).forEach((w) => w.unmount())
   vi.useRealTimers()
   vi.restoreAllMocks()
 })
@@ -18,9 +18,13 @@ describe('prompt source selector', () => {
   ]
 
   it('ignores a pending hover after leaving an open menu, but allows a fresh hover', async () => {
-    const wrapper = mount(TestPanelVersionSelect, { props: {
-      value: 0, options, previewSource: () => ({ content: 'Source' }),
-    } })
+    const wrapper = mount(TestPanelVersionSelect, {
+      props: {
+        value: 0,
+        options,
+        previewSource: () => ({ content: 'Source' }),
+      },
+    })
     wrappers.push(wrapper)
     const select = wrapper.getComponent(NSelect)
     const popover = wrapper.getComponent(NPopover)
@@ -41,9 +45,13 @@ describe('prompt source selector', () => {
   })
 
   it('dismisses a pending hover with Escape until the pointer enters again', async () => {
-    const wrapper = mount(TestPanelVersionSelect, { props: {
-      value: 0, options, previewSource: () => ({ content: 'Source' }),
-    } })
+    const wrapper = mount(TestPanelVersionSelect, {
+      props: {
+        value: 0,
+        options,
+        previewSource: () => ({ content: 'Source' }),
+      },
+    })
     wrappers.push(wrapper)
     const select = wrapper.getComponent(NSelect)
     const popover = wrapper.getComponent(NPopover)
@@ -61,9 +69,13 @@ describe('prompt source selector', () => {
 
   it('previews the current content without changing source, and excludes an open menu', async () => {
     let content = 'Original source content'
-    const wrapper = mount(TestPanelVersionSelect, { props: {
-      value: 0, options, previewSource: () => ({ content }),
-    } })
+    const wrapper = mount(TestPanelVersionSelect, {
+      props: {
+        value: 0,
+        options,
+        previewSource: () => ({ content }),
+      },
+    })
     wrappers.push(wrapper)
     const popover = wrapper.getComponent(NPopover)
     await wrapper.getComponent(NSelect).trigger('mouseenter')
@@ -72,7 +84,7 @@ describe('prompt source selector', () => {
     expect(wrapper.text()).toContain(content)
     await wrapper.setProps({ previewSource: () => ({ content: '' }) })
     await flushPromises()
-    expect(wrapper.text()).toContain("В этом источнике пока нет промпта.")
+    expect(wrapper.text()).toContain('В этом источнике пока нет промпта.')
     expect(wrapper.emitted('update:value')).toBeUndefined()
     expect(wrapper.emitted('preview')).toBeUndefined()
     wrapper.getComponent(NSelect).vm.$emit('update:show', true)
@@ -92,13 +104,17 @@ describe('prompt source selector', () => {
   })
 
   it('offers full reading from the menu without changing the selected source', async () => {
-    const wrapper = mount(TestPanelVersionSelect, { props: {
-      value: 0, options, previewSource: () => ({ content: 'Source' }),
-    } })
+    const wrapper = mount(TestPanelVersionSelect, {
+      props: {
+        value: 0,
+        options,
+        previewSource: () => ({ content: 'Source' }),
+      },
+    })
     wrappers.push(wrapper)
     wrapper.getComponent(NSelect).vm.$emit('update:show', true)
     await flushPromises()
-    const button = wrapper.findAll('button').find(b => b.text().includes("Посмотреть промпт"))
+    const button = wrapper.findAll('button').find((b) => b.text().includes('Посмотреть промпт'))
     expect(button).toBeDefined()
     await button!.trigger('click')
     await wrapper.vm.$nextTick()
@@ -113,9 +129,13 @@ describe('prompt source selector', () => {
     let measuredHeight = 240
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(240)
     vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => measuredHeight)
-    const wrapper = mount(TestPanelVersionSelect, { props: {
-      value: 0, options, previewSource: () => ({ content: 'Short source' }),
-    } })
+    const wrapper = mount(TestPanelVersionSelect, {
+      props: {
+        value: 0,
+        options,
+        previewSource: () => ({ content: 'Short source' }),
+      },
+    })
     wrappers.push(wrapper)
     await wrapper.getComponent(NSelect).trigger('mouseenter')
     await vi.advanceTimersByTimeAsync(400)

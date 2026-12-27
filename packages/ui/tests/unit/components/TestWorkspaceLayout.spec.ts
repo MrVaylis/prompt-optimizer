@@ -5,24 +5,44 @@ import TestWorkspaceLayout from '../../../src/components/common/TestWorkspaceLay
 import OptimizeWorkspaceLayout from '../../../src/components/common/OptimizeWorkspaceLayout.vue'
 
 const geometry = reactive({ available: 800, config: 180 })
-vi.mock('@vueuse/core', async importOriginal => {
+vi.mock('@vueuse/core', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@vueuse/core')>()
   const { computed } = await import('vue')
-  return { ...actual, useElementSize: (target: { value?: HTMLElement }) => ({
-    width: computed(() => 360),
-    height: computed(() => target.value?.classList.contains('test-config-scroll') ? geometry.config : geometry.available),
-  }) }
+  return {
+    ...actual,
+    useElementSize: (target: { value?: HTMLElement }) => ({
+      width: computed(() => 360),
+      height: computed(() =>
+        target.value?.classList.contains('test-config-scroll') ? geometry.config : geometry.available,
+      ),
+    }),
+  }
 })
-beforeEach(() => { geometry.available = 800; geometry.config = 180 })
+beforeEach(() => {
+  geometry.available = 800
+  geometry.config = 180
+})
 
 describe('co-visible workspace regions', () => {
   it('keeps focused configuration open when the mobile keyboard reduces available space', async () => {
     const configExpanded = ref(true)
     const Host = defineComponent({
-      setup: () => () => h(TestWorkspaceLayout, {
-        compact: true, configExpanded: configExpanded.value, hasResults: true,
-        'onUpdate:configExpanded': value => { configExpanded.value = value },
-      }, { input: () => h('input', { 'aria-label': 'Filter test model' }), results: () => h('article', 'Saved answer') }),
+      setup: () => () =>
+        h(
+          TestWorkspaceLayout,
+          {
+            compact: true,
+            configExpanded: configExpanded.value,
+            hasResults: true,
+            'onUpdate:configExpanded': (value) => {
+              configExpanded.value = value
+            },
+          },
+          {
+            input: () => h('input', { 'aria-label': 'Filter test model' }),
+            results: () => h('article', 'Saved answer'),
+          },
+        ),
     })
     const wrapper = mount(Host, { attachTo: document.body })
     try {
@@ -38,7 +58,9 @@ describe('co-visible workspace regions', () => {
       geometry.available = 350
       await nextTick()
       expect(configExpanded.value).toBe(false)
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('leaves configuration visibility controlled by the parent', async () => {
@@ -52,16 +74,26 @@ describe('co-visible workspace regions', () => {
       expect(wrapper.get('[data-testid="test-config-toggle"]').attributes('aria-expanded')).toBe('true')
       await wrapper.setProps({ configExpanded: false })
       expect(wrapper.get('[data-testid="test-config-toggle"]').attributes('aria-expanded')).toBe('false')
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('synchronizes configuration visibility with parent requests and manual toggles', async () => {
     const configExpanded = ref(false)
     const Host = defineComponent({
-      setup: () => () => h(TestWorkspaceLayout, {
-        compact: true, configExpanded: configExpanded.value,
-        'onUpdate:configExpanded': value => { configExpanded.value = value },
-      }, { input: () => h('textarea'), results: () => h('article', 'Saved answer') }),
+      setup: () => () =>
+        h(
+          TestWorkspaceLayout,
+          {
+            compact: true,
+            configExpanded: configExpanded.value,
+            'onUpdate:configExpanded': (value) => {
+              configExpanded.value = value
+            },
+          },
+          { input: () => h('textarea'), results: () => h('article', 'Saved answer') },
+        ),
     })
     const wrapper = mount(Host, { attachTo: document.body })
     try {
@@ -79,17 +111,29 @@ describe('co-visible workspace regions', () => {
       expect(wrapper.get<HTMLElement>('.test-config-scroll').element.style.display).not.toBe('none')
       expect(wrapper.get('textarea').element).toBe(editor)
       expect(layout.emitted('update:configExpanded')).toEqual([[false]])
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('keeps automatic sizing responsive to space after v-model echoes and folds each run once', async () => {
     const configExpanded = ref(true)
     const running = ref(false)
     const Host = defineComponent({
-      setup: () => () => h(TestWorkspaceLayout, {
-        compact: true, configExpanded: configExpanded.value, running: running.value, hasResults: true,
-        'onUpdate:configExpanded': value => { configExpanded.value = value },
-      }, { input: () => h('textarea'), results: () => h('article', 'Saved answer') }),
+      setup: () => () =>
+        h(
+          TestWorkspaceLayout,
+          {
+            compact: true,
+            configExpanded: configExpanded.value,
+            running: running.value,
+            hasResults: true,
+            'onUpdate:configExpanded': (value) => {
+              configExpanded.value = value
+            },
+          },
+          { input: () => h('textarea'), results: () => h('article', 'Saved answer') },
+        ),
     })
     const wrapper = mount(Host, { attachTo: document.body })
     try {
@@ -114,7 +158,9 @@ describe('co-visible workspace regions', () => {
       await nextTick()
       expect(configExpanded.value).toBe(true)
       expect(wrapper.get<HTMLElement>('.test-config-scroll').element.style.display).not.toBe('none')
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('budgets restored-answer space on resize, preserves drafts, and respects manual expansion and desktop', async () => {
@@ -122,8 +168,13 @@ describe('co-visible workspace regions', () => {
     geometry.config = 300
     const wrapper = mount(TestWorkspaceLayout, {
       attachTo: document.body,
-      props: { compact: true, configExpanded: true, hasResults: false,
-        'onUpdate:configExpanded': value => { void wrapper.setProps({ configExpanded: value }) },
+      props: {
+        compact: true,
+        configExpanded: true,
+        hasResults: false,
+        'onUpdate:configExpanded': (value) => {
+          void wrapper.setProps({ configExpanded: value })
+        },
       },
       slots: { input: '<textarea />', results: '<article>Answer</article>' },
     })
@@ -145,14 +196,21 @@ describe('co-visible workspace regions', () => {
       await wrapper.setProps({ compact: false })
       expect(wrapper.get<HTMLElement>('.test-config-scroll').element.style.display).not.toBe('none')
       expect(editor.value).toBe('unfinished configuration')
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('folds configuration on a real run without discarding drafts, selections or answers', async () => {
     const wrapper = mount(TestWorkspaceLayout, {
       attachTo: document.body,
-      props: { compact: true, configExpanded: true, running: false,
-        'onUpdate:configExpanded': value => { void wrapper.setProps({ configExpanded: value }) },
+      props: {
+        compact: true,
+        configExpanded: true,
+        running: false,
+        'onUpdate:configExpanded': (value) => {
+          void wrapper.setProps({ configExpanded: value })
+        },
       },
       slots: {
         input: '<textarea />',
@@ -181,7 +239,9 @@ describe('co-visible workspace regions', () => {
       await wrapper.setProps({ compact: false, running: true })
       expect(wrapper.get<HTMLElement>('.test-config-scroll').element.style.display).not.toBe('none')
       expect(wrapper.find('[data-testid="test-config-toggle"]').exists()).toBe(false)
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('keeps test drafts, selections and results mounted across folding and desktop switches', async () => {
@@ -189,11 +249,16 @@ describe('co-visible workspace regions', () => {
     const Input = defineComponent({
       setup() {
         const draft = ref('original input')
-        onMounted(() => { mounts += 1 })
-        return () => h('textarea', {
-          value: draft.value,
-          onInput: (event: Event) => { draft.value = (event.target as HTMLTextAreaElement).value },
+        onMounted(() => {
+          mounts += 1
         })
+        return () =>
+          h('textarea', {
+            value: draft.value,
+            onInput: (event: Event) => {
+              draft.value = (event.target as HTMLTextAreaElement).value
+            },
+          })
       },
     })
     const wrapper = mount(TestWorkspaceLayout, {
@@ -243,11 +308,16 @@ describe('co-visible workspace regions', () => {
     const Editor = defineComponent({
       setup() {
         const draft = ref('')
-        onMounted(() => { mounts += 1 })
-        return () => h('textarea', {
-          value: draft.value,
-          onInput: (event: Event) => { draft.value = (event.target as HTMLTextAreaElement).value },
+        onMounted(() => {
+          mounts += 1
         })
+        return () =>
+          h('textarea', {
+            value: draft.value,
+            onInput: (event: Event) => {
+              draft.value = (event.target as HTMLTextAreaElement).value
+            },
+          })
       },
     })
     const wrapper = mount(OptimizeWorkspaceLayout, {
@@ -291,6 +361,8 @@ describe('co-visible workspace regions', () => {
       expect(original.scrollIntoView).toHaveBeenCalledWith({ block: 'start' })
       wrapper.vm.scrollToSection('workspace', 'content')
       expect(content.scrollIntoView).toHaveBeenCalledWith({ block: 'start' })
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 })

@@ -32,7 +32,7 @@ export function useToast() {
   const add = (
     content: string,
     type: Toast['type'] = 'info',
-    options?: ToastOptions
+    options?: ToastOptions,
   ): MessageReactive | undefined => {
     const message = getMessageApi()
 
@@ -40,7 +40,7 @@ export function useToast() {
       duration: 3000,
       closable: true,
       keepAliveOnHover: true,
-      ...(typeof options === 'number' ? { duration: options } : options || {})
+      ...(typeof options === 'number' ? { duration: options } : options || {}),
     }
 
     if (!message) {
@@ -52,7 +52,7 @@ export function useToast() {
       }
       return undefined
     }
-    
+
     switch (type) {
       case 'success':
         return message.success(content, normalizedOptions)

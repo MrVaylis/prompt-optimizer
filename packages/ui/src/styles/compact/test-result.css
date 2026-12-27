@@ -133,7 +133,7 @@
   width: 100%;
   display: grid;
   align-items: center;
-  grid-template-columns: 22px minmax(0, .8fr) minmax(0, 1.2fr);
+  grid-template-columns: 22px minmax(0, 0.8fr) minmax(0, 1.2fr);
   gap: var(--compact-gap);
 }
 
@@ -244,7 +244,7 @@
 .compact-two-region .test-config-scroll .variant-cell__actions--stacked {
   display: grid;
   align-items: center;
-  grid-template-columns: 22px minmax(0, .8fr) minmax(0, 1.2fr);
+  grid-template-columns: 22px minmax(0, 0.8fr) minmax(0, 1.2fr);
   gap: var(--compact-gap);
 }
 
@@ -396,7 +396,6 @@
   .compact-two-region .test-plan-actions .test-run-controls .n-button {
     padding: 0 7px;
   }
-
 }
 
 @container mobile-pane (min-width: 560px) {
@@ -406,9 +405,8 @@
 
   .compact-two-region .test-config-scroll .variant-cell__actions,
   .compact-two-region .test-config-scroll .variant-cell__actions--stacked {
-    grid-template-columns: 22px minmax(0, .8fr) minmax(0, 1.2fr);
+    grid-template-columns: 22px minmax(0, 0.8fr) minmax(0, 1.2fr);
   }
-
 }
 
 @container mobile-viewport (max-height: 620px) {
@@ -423,7 +421,6 @@
   .compact-two-region .test-workspace-layout--compact .test-answer-content {
     margin-top: 6px;
   }
-
 }
 
 @container mobile-viewport (max-height: 420px) {
@@ -431,5 +428,4 @@
     max-height: clamp(140px, calc(100dvh - 180px), 300px);
     object-fit: contain;
   }
-
 }

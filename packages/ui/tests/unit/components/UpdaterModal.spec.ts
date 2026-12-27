@@ -15,22 +15,15 @@ import UpdaterModal from '../../../src/components/UpdaterModal.vue'
 const ModalStub = defineComponent({
   name: 'Modal',
   setup(_, { slots }) {
-    return () => h('section', { 'data-testid': 'modal-stub' }, [
-      slots.title?.(),
-      slots.default?.(),
-      slots.footer?.(),
-    ])
+    return () =>
+      h('section', { 'data-testid': 'modal-stub' }, [slots.title?.(), slots.default?.(), slots.footer?.()])
   },
 })
 
 const PassthroughStub = defineComponent({
   inheritAttrs: false,
   setup(_, { attrs, slots }) {
-    return () => h('div', attrs, [
-      slots.header?.(),
-      slots.default?.(),
-      slots.description?.(),
-    ])
+    return () => h('div', attrs, [slots.header?.(), slots.default?.(), slots.description?.()])
   },
 })
 
@@ -41,11 +34,16 @@ const AlertStub = defineComponent({
     type: String,
   },
   setup(props, { attrs, slots }) {
-    return () => h('div', {
-      ...attrs,
-      'data-stub': 'alert',
-      'data-alert-type': props.type,
-    }, slots.default?.())
+    return () =>
+      h(
+        'div',
+        {
+          ...attrs,
+          'data-stub': 'alert',
+          'data-alert-type': props.type,
+        },
+        slots.default?.(),
+      )
   },
 })
 
@@ -58,12 +56,17 @@ const ButtonStub = defineComponent({
   },
   emits: ['click'],
   setup(props, { attrs, emit, slots }) {
-    return () => h('button', {
-      ...attrs,
-      disabled: props.disabled,
-      'data-loading': String(props.loading),
-      onClick: () => emit('click'),
-    }, slots.default?.())
+    return () =>
+      h(
+        'button',
+        {
+          ...attrs,
+          disabled: props.disabled,
+          'data-loading': String(props.loading),
+          onClick: () => emit('click'),
+        },
+        slots.default?.(),
+      )
   },
 })
 
@@ -98,32 +101,33 @@ const inAppDelivery: UpdateDelivery = {
   fallbackReleaseUrl: 'https://github.com/linshenkx/prompt-optimizer/releases',
 }
 
-const createState = (overrides: Record<string, unknown> = {}) => reactive({
-  hasUpdate: false,
-  updateInfo: null,
-  downloadProgress: null,
-  isDownloading: false,
-  isDownloaded: false,
-  isCheckingUpdate: false,
-  lastCheckResult: 'none',
-  lastCheckMessage: '',
-  stableVersion: null,
-  stableReleaseUrl: null,
-  prereleaseVersion: null,
-  prereleaseReleaseUrl: null,
-  updateDelivery: null,
-  releasePageError: null,
-  hasStableUpdate: false,
-  hasPrereleaseUpdate: false,
-  currentVersion: '2.11.7',
-  isDownloadingStable: false,
-  isDownloadingPrerelease: false,
-  downloadMessage: null,
-  lastDownloadAttempt: null,
-  isStableVersionIgnored: false,
-  isPrereleaseVersionIgnored: false,
-  ...overrides,
-})
+const createState = (overrides: Record<string, unknown> = {}) =>
+  reactive({
+    hasUpdate: false,
+    updateInfo: null,
+    downloadProgress: null,
+    isDownloading: false,
+    isDownloaded: false,
+    isCheckingUpdate: false,
+    lastCheckResult: 'none',
+    lastCheckMessage: '',
+    stableVersion: null,
+    stableReleaseUrl: null,
+    prereleaseVersion: null,
+    prereleaseReleaseUrl: null,
+    updateDelivery: null,
+    releasePageError: null,
+    hasStableUpdate: false,
+    hasPrereleaseUpdate: false,
+    currentVersion: '2.11.7',
+    isDownloadingStable: false,
+    isDownloadingPrerelease: false,
+    downloadMessage: null,
+    lastDownloadAttempt: null,
+    isStableVersionIgnored: false,
+    isPrereleaseVersionIgnored: false,
+    ...overrides,
+  })
 
 const createUpdater = (stateOverrides: Record<string, unknown> = {}) => {
   const updater = {
@@ -141,24 +145,25 @@ const createUpdater = (stateOverrides: Record<string, unknown> = {}) => {
   return updater
 }
 
-const mountUpdaterModal = () => mount(UpdaterModal, {
-  props: {
-    modelValue: true,
-  },
-  global: {
-    stubs: {
-      Modal: ModalStub,
-      NAlert: AlertStub,
-      NButton: ButtonStub,
-      NCard: PassthroughStub,
-      NProgress: ProgressStub,
-      NSpace: PassthroughStub,
-      NSpin: PassthroughStub,
-      NTag: PassthroughStub,
-      NText: PassthroughStub,
+const mountUpdaterModal = () =>
+  mount(UpdaterModal, {
+    props: {
+      modelValue: true,
     },
-  },
-})
+    global: {
+      stubs: {
+        Modal: ModalStub,
+        NAlert: AlertStub,
+        NButton: ButtonStub,
+        NCard: PassthroughStub,
+        NProgress: ProgressStub,
+        NSpace: PassthroughStub,
+        NSpin: PassthroughStub,
+        NTag: PassthroughStub,
+        NText: PassthroughStub,
+      },
+    },
+  })
 
 describe('UpdaterModal update delivery actions', () => {
   beforeEach(() => {
@@ -176,7 +181,7 @@ describe('UpdaterModal update delivery actions', () => {
     const wrapper = mountUpdaterModal()
 
     const guidance = wrapper.get('[data-testid="macos-manual-update-guidance"]')
-    expect(guidance.text()).toContain("Для macOS сейчас требуется ручное обновление")
+    expect(guidance.text()).toContain('Для macOS сейчас требуется ручное обновление')
 
     await wrapper.get('[data-testid="stable-update-primary-action"]').trigger('click')
     await flushPromises()
@@ -232,7 +237,7 @@ describe('UpdaterModal update delivery actions', () => {
     await wrapper.get('[data-testid="stable-update-primary-action"]').trigger('click')
     await flushPromises()
 
-    expect(wrapper.text()).toContain("Сейчас необходимо ручное обновление")
+    expect(wrapper.text()).toContain('Сейчас необходимо ручное обновление')
     expect(updater.openVersionReleaseUrl).toHaveBeenCalledWith('stable')
     expect(updater.downloadStableVersion).not.toHaveBeenCalled()
   })

@@ -56,9 +56,10 @@ const imageInputItemFromFields = (
 
 const imageInputItemsFromMultiImageSession = (
   images: ImageMultiImageSessionApi['inputImages'],
-): LegacyImageResultItem[] => images
-  .map((image) => imageInputItemFromFields(image.assetId, image.b64, image.mimeType))
-  .filter((image): image is LegacyImageResultItem => Boolean(image))
+): LegacyImageResultItem[] =>
+  images
+    .map((image) => imageInputItemFromFields(image.assetId, image.b64, image.mimeType))
+    .filter((image): image is LegacyImageResultItem => Boolean(image))
 
 const buildTextSnapshot = (
   subModeKey: 'basic-system' | 'basic-user',
@@ -100,9 +101,7 @@ const buildTextSnapshot = (
   }
 }
 
-const buildProVariableSnapshot = (
-  session: ProVariableSessionApi,
-): LegacyPromptSessionSnapshot => ({
+const buildProVariableSnapshot = (session: ProVariableSessionApi): LegacyPromptSessionSnapshot => ({
   subModeKey: 'pro-variable',
   prompt: session.prompt,
   optimizedPrompt: session.optimizedPrompt,
@@ -127,9 +126,7 @@ const buildProVariableSnapshot = (
   },
 })
 
-const buildProMultiSnapshot = (
-  session: ProMultiMessageSessionApi,
-): LegacyPromptSessionSnapshot => ({
+const buildProMultiSnapshot = (session: ProMultiMessageSessionApi): LegacyPromptSessionSnapshot => ({
   subModeKey: 'pro-multi',
   conversationMessagesSnapshot: session.conversationMessagesSnapshot,
   selectedMessageId: session.selectedMessageId,
@@ -182,9 +179,7 @@ const buildImageTextSnapshot = (
   },
 })
 
-const buildImageImageSnapshot = (
-  session: ImageImage2ImageSessionApi,
-): LegacyPromptSessionSnapshot => ({
+const buildImageImageSnapshot = (session: ImageImage2ImageSessionApi): LegacyPromptSessionSnapshot => ({
   subModeKey: 'image-image2image',
   originalPrompt: session.originalPrompt,
   optimizedPrompt: session.optimizedPrompt,
@@ -194,11 +189,7 @@ const buildImageImageSnapshot = (
   temporaryVariables: session.temporaryVariables,
   inputImageId: session.inputImageId,
   inputImages: [
-    imageInputItemFromFields(
-      session.inputImageId,
-      session.inputImageB64,
-      session.inputImageMime,
-    ),
+    imageInputItemFromFields(session.inputImageId, session.inputImageB64, session.inputImageMime),
   ].filter((image): image is LegacyImageResultItem => Boolean(image)),
   testVariants: session.testVariants,
   testVariantResults: session.testVariantResults,
@@ -216,9 +207,7 @@ const buildImageImageSnapshot = (
   },
 })
 
-const buildImageMultiSnapshot = (
-  session: ImageMultiImageSessionApi,
-): LegacyPromptSessionSnapshot => ({
+const buildImageMultiSnapshot = (session: ImageMultiImageSessionApi): LegacyPromptSessionSnapshot => ({
   subModeKey: 'image-multiimage',
   originalPrompt: session.originalPrompt,
   optimizedPrompt: session.optimizedPrompt,
@@ -251,7 +240,14 @@ export const buildLegacyPromptSessionSnapshot = (
   stores: PromptSessionProjectionStoreMap,
 ): LegacyPromptSessionSnapshot => {
   switch (subModeKey) {
-    case 'arena': return { subModeKey, prompt: stores.arena.state.prompt, inputImages: stores.arena.state.images, lastActiveAt: stores.arena.state.lastActiveAt, metadata: { arena: stores.arena.state } }
+    case 'arena':
+      return {
+        subModeKey,
+        prompt: stores.arena.state.prompt,
+        inputImages: stores.arena.state.images,
+        lastActiveAt: stores.arena.state.lastActiveAt,
+        metadata: { arena: stores.arena.state },
+      }
     case 'basic-user':
       return buildTextSnapshot(subModeKey, stores[subModeKey])
     case 'pro-multi':
@@ -272,7 +268,7 @@ export const buildLegacyPromptSessionSnapshot = (
         optimizedPrompt: state.optimizedPrompt,
         chainId: state.currentChainId ?? '',
         versionId: state.currentVersionId ?? '',
-        inputImages: state.images.map(image => ({ _type: 'image-ref', id: image.id })),
+        inputImages: state.images.map((image) => ({ _type: 'image-ref', id: image.id })),
         selectedOptimizeModelKey: state.selectedTextModelKey,
         selectedTemplateId: state.selectedTemplateId ?? undefined,
         lastActiveAt: state.lastActiveAt,
@@ -292,40 +288,54 @@ export const buildPromptSessionFromStores = (
   const projected = promptSessionFromLegacySnapshot(buildLegacyPromptSessionSnapshot(subModeKey, stores))
   if (subModeKey !== 'arena') return projected
   const arena = stores.arena.state
-  projected.draft = { ...projected.draft, content: { kind: 'image-prompt', text: arena.prompt, images: arena.images.map(r => ({ kind: 'asset', assetId: r.id })) } }
-  projected.testRuns = [{ id: `${projected.id}:runs`, createdAt: arena.lastActiveAt, runs: Object.values(arena.results).map(r => ({
-    id: r.runId, revision: { kind: 'workspace', sessionId: projected.id },
-    input: { text: r.prompt, images: r.inputs.map(image => ({ kind: 'asset', assetId: image.id })) },
-    output: { text: r.output.result, images: r.images.map(image => ({ kind: 'asset', assetId: image.id })) },
-    status: r.status === 'success' ? 'success' : 'error', modelKey: r.model.configKey, modelName: r.model.modelId,
-    error: r.error, createdAt: r.startedAt, metadata: { arenaStatus: r.status, fingerprint: r.fingerprint },
-  })) }]
+  projected.draft = {
+    ...projected.draft,
+    content: {
+      kind: 'image-prompt',
+      text: arena.prompt,
+      images: arena.images.map((r) => ({ kind: 'asset', assetId: r.id })),
+    },
+  }
+  projected.testRuns = [
+    {
+      id: `${projected.id}:runs`,
+      createdAt: arena.lastActiveAt,
+      runs: Object.values(arena.results).map((r) => ({
+        id: r.runId,
+        revision: { kind: 'workspace', sessionId: projected.id },
+        input: { text: r.prompt, images: r.inputs.map((image) => ({ kind: 'asset', assetId: image.id })) },
+        output: {
+          text: r.output.result,
+          images: r.images.map((image) => ({ kind: 'asset', assetId: image.id })),
+        },
+        status: r.status === 'success' ? 'success' : 'error',
+        modelKey: r.model.configKey,
+        modelName: r.model.modelId,
+        error: r.error,
+        createdAt: r.startedAt,
+        metadata: { arenaStatus: r.status, fingerprint: r.fingerprint },
+      })),
+    },
+  ]
   return projected
 }
 
-export const buildPromptSessionsFromStores = (
-  stores: PromptSessionProjectionStoreMap,
-): PromptSession[] => SESSION_SUB_MODE_KEYS.map((subModeKey) =>
-  buildPromptSessionFromStores(subModeKey, stores),
-)
+export const buildPromptSessionsFromStores = (stores: PromptSessionProjectionStoreMap): PromptSession[] =>
+  SESSION_SUB_MODE_KEYS.map((subModeKey) => buildPromptSessionFromStores(subModeKey, stores))
 
 export const buildPromptSessionSummariesFromStores = (
   stores: PromptSessionProjectionStoreMap,
-): PromptSessionSummary[] => SESSION_SUB_MODE_KEYS.map((subModeKey) =>
-  createPromptSessionSummaryFromLegacySnapshot(
-    buildLegacyPromptSessionSnapshot(subModeKey, stores),
-  ),
-)
+): PromptSessionSummary[] =>
+  SESSION_SUB_MODE_KEYS.map((subModeKey) =>
+    createPromptSessionSummaryFromLegacySnapshot(buildLegacyPromptSessionSnapshot(subModeKey, stores)),
+  )
 
 export const buildPromptSessionRegistryFromStores = (
   stores: PromptSessionProjectionStoreMap,
   activeSubModeKey: SubModeKey,
 ): PromptSessionRegistry => {
   const sessions = buildPromptSessionSummariesFromStores(stores)
-  const updatedAt = sessions.reduce(
-    (latest, session) => Math.max(latest, session.updatedAt),
-    0,
-  )
+  const updatedAt = sessions.reduce((latest, session) => Math.max(latest, session.updatedAt), 0)
 
   return createPromptSessionRegistry({
     sessions,

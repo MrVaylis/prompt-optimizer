@@ -16,15 +16,11 @@
         ? new Date(selectedRemoteBackup.updatedAt).toLocaleString()
         : ''
     }}</NText>
-    <NText
-      v-if="restoreSource !== 'local' && selectedRemoteBackupMissingAssetsCount"
-      type="warning"
-      >{{
+    <NText v-if="restoreSource !== 'local' && selectedRemoteBackupMissingAssetsCount" type="warning">{{
         t('dataManager.remote.restoreMissingAssetsHint', {
           count: selectedRemoteBackupMissingAssetsCount,
         })
-      }}</NText
-    >
+    }}</NText>
     <div class="local-scope-row">
       <NCheckbox
         v-for="option in restoreSectionOptions"
@@ -35,10 +31,7 @@
         >{{ option.label }}</NCheckbox
       >
     </div>
-    <div
-      v-if="restoreSource === 'local' ? importFavorites : remoteRestoreFavorites"
-      class="task-stack"
-    >
+    <div v-if="restoreSource === 'local' ? importFavorites : remoteRestoreFavorites" class="task-stack">
       <NText>{{ t('dataManager.import.favoriteMergeStrategy') }}</NText>
       <NRadioGroup v-model:value="favoriteMergeStrategy" :disabled="isRemoteDataOperationActive"
         ><div class="local-strategy-row">
@@ -56,13 +49,15 @@
         :disabled="isRemoteDataOperationActive || !canRestoreSelection"
         data-testid="backup-restore-confirm"
         @click="confirmSelectedRestore"
-      >{{ t('dataManager.tasks.confirmRestore') }}</NButton>
+        >{{ t('dataManager.tasks.confirmRestore') }}</NButton
+      >
       <NButton
         secondary
         :disabled="isRemoteDataOperationActive"
         data-testid="cancel-restore"
         @click="cancelRestore"
-      >{{ t('dataManager.overview.cancelRestore') }}</NButton>
+        >{{ t('dataManager.overview.cancelRestore') }}</NButton
+      >
     </div>
   </div>
 </template>

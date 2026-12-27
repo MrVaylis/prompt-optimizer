@@ -97,37 +97,51 @@ describe('fetchReferenceVideoFile', () => {
   })
 
   it('downloads via browser fetch and surfaces clear errors for CORS, HTML pages, and oversized files', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => ({
-      ok: true,
-      headers: new Headers({ 'content-type': 'video/mp4', 'content-length': '4' }),
-      blob: async () => new Blob([new Uint8Array([9, 8, 7, 6])], { type: 'video/mp4' }),
-    })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        headers: new Headers({ 'content-type': 'video/mp4', 'content-length': '4' }),
+        blob: async () => new Blob([new Uint8Array([9, 8, 7, 6])], { type: 'video/mp4' }),
+      })),
+    )
     const downloaded = await fetchReferenceVideoFile('https://cdn.example.invalid/ok.mp4')
     expect(downloaded.type).toBe('video/mp4')
     expect(downloaded.size).toBe(4)
 
-    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch') }))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('Failed to fetch')
+      }),
+    )
     await expect(fetchReferenceVideoFile('https://blocked.example.invalid/clip.mp4')).rejects.toThrow(
       'video.reverse.urlCorsBlocked',
     )
 
-    vi.stubGlobal('fetch', vi.fn(async () => ({
-      ok: true,
-      headers: new Headers({ 'content-type': 'text/html; charset=utf-8' }),
-      blob: async () => new Blob(['<html></html>'], { type: 'text/html' }),
-    })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        headers: new Headers({ 'content-type': 'text/html; charset=utf-8' }),
+        blob: async () => new Blob(['<html></html>'], { type: 'text/html' }),
+      })),
+    )
     await expect(fetchReferenceVideoFile('https://site.example.invalid/watch/123')).rejects.toThrow(
       'video.reverse.urlNotVideo',
     )
 
-    vi.stubGlobal('fetch', vi.fn(async () => ({
-      ok: true,
-      headers: new Headers({
-        'content-type': 'video/mp4',
-        'content-length': String(MAX_REMOTE_VIDEO_BYTES + 1),
-      }),
-      blob: async () => new Blob([]),
-    })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        headers: new Headers({
+          'content-type': 'video/mp4',
+          'content-length': String(MAX_REMOTE_VIDEO_BYTES + 1),
+        }),
+        blob: async () => new Blob([]),
+      })),
+    )
     await expect(fetchReferenceVideoFile('https://cdn.example.invalid/huge.mp4')).rejects.toThrow(
       'video.reverse.urlTooLarge',
     )

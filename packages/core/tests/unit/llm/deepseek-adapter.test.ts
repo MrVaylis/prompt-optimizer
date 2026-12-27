@@ -10,7 +10,7 @@ vi.mock('openai', () => {
       constructor() {
         return mockOpenAIInstance
       }
-    }
+    },
   }
 })
 
@@ -18,9 +18,7 @@ describe('DeepseekAdapter', () => {
   let adapter: DeepseekAdapter
   let config: TextModelConfig
 
-  const messages: Message[] = [
-    { role: 'user', content: 'Hello' }
-  ]
+  const messages: Message[] = [{ role: 'user', content: 'Hello' }]
 
   beforeEach(() => {
     adapter = new DeepseekAdapter()
@@ -35,40 +33,37 @@ describe('DeepseekAdapter', () => {
       modelMeta: model,
       connectionConfig: {
         apiKey: 'test-deepseek-key',
-        baseURL: provider.defaultBaseURL
+        baseURL: provider.defaultBaseURL,
       },
       paramOverrides: {
-        ...(model.defaultParameterValues || {})
-      }
+        ...(model.defaultParameterValues || {}),
+      },
     }
 
     mockOpenAIInstance = {
       chat: {
         completions: {
-          create: vi.fn()
-        }
+          create: vi.fn(),
+        },
       },
       models: {
-        list: vi.fn()
+        list: vi.fn(),
       },
       responses: {
-        create: vi.fn()
-      }
+        create: vi.fn(),
+      },
     }
   })
 
   it('should expose the current DeepSeek static models only', () => {
     const models = adapter.getModels()
 
-    expect(models.map((model) => model.id)).toEqual([
-      'deepseek-flash',
-      'deepseek-v4-pro'
-    ])
+    expect(models.map((model) => model.id)).toEqual(['deepseek-flash', 'deepseek-v4-pro'])
     expect(models[0].defaultParameterValues).toEqual({
-      thinking_type: 'disabled'
+      thinking_type: 'disabled',
     })
     expect(models[1].defaultParameterValues).toEqual({
-      thinking_type: 'disabled'
+      thinking_type: 'disabled',
     })
   })
 
@@ -76,18 +71,15 @@ describe('DeepseekAdapter', () => {
     mockOpenAIInstance.models.list.mockResolvedValue({
       data: [
         { id: 'deepseek-v4-pro', object: 'model', owned_by: 'deepseek' },
-        { id: 'deepseek-flash', object: 'model', owned_by: 'deepseek' }
-      ]
+        { id: 'deepseek-flash', object: 'model', owned_by: 'deepseek' },
+      ],
     })
 
     const models = await adapter.getModelsAsync(config)
 
-    expect(models.map((model) => model.id)).toEqual([
-      'deepseek-flash',
-      'deepseek-v4-pro'
-    ])
+    expect(models.map((model) => model.id)).toEqual(['deepseek-flash', 'deepseek-v4-pro'])
     expect(models[0].defaultParameterValues).toEqual({
-      thinking_type: 'disabled'
+      thinking_type: 'disabled',
     })
     expect(models[0].parameterDefinitions.map((definition) => definition.name)).toContain('thinking_type')
     expect(models[0].parameterDefinitions.map((definition) => definition.name)).toContain('reasoning_effort')
@@ -98,11 +90,11 @@ describe('DeepseekAdapter', () => {
       choices: [
         {
           message: {
-            content: 'ok'
+            content: 'ok',
           },
-          finish_reason: 'stop'
-        }
-      ]
+          finish_reason: 'stop',
+        },
+      ],
     })
 
     await adapter.sendMessage(messages, {
@@ -110,8 +102,8 @@ describe('DeepseekAdapter', () => {
       paramOverrides: {
         thinking_type: 'enabled',
         reasoning_effort: 'max',
-        temperature: 0.2
-      }
+        temperature: 0.2,
+      },
     })
 
     expect(mockOpenAIInstance.chat.completions.create).toHaveBeenCalledWith(
@@ -120,8 +112,8 @@ describe('DeepseekAdapter', () => {
         messages: [{ role: 'user', content: 'Hello' }],
         thinking: { type: 'enabled' },
         reasoning_effort: 'max',
-        temperature: 0.2
-      })
+        temperature: 0.2,
+      }),
     )
     expect(mockOpenAIInstance.chat.completions.create.mock.calls[0][0]).not.toHaveProperty('thinking_type')
   })
@@ -131,22 +123,22 @@ describe('DeepseekAdapter', () => {
       choices: [
         {
           message: {
-            content: 'ok'
+            content: 'ok',
           },
-          finish_reason: 'stop'
-        }
-      ]
+          finish_reason: 'stop',
+        },
+      ],
     })
 
     await adapter.sendMessage(messages, {
       ...config,
-      paramOverrides: {}
+      paramOverrides: {},
     })
 
     expect(mockOpenAIInstance.chat.completions.create.mock.calls[0][0]).toEqual(
       expect.objectContaining({
-        thinking: { type: 'disabled' }
-      })
+        thinking: { type: 'disabled' },
+      }),
     )
   })
 
@@ -157,11 +149,11 @@ describe('DeepseekAdapter', () => {
           choices: [
             {
               delta: { content: 'ok' },
-              finish_reason: null
-            }
-          ]
+              finish_reason: null,
+            },
+          ],
         }
-      }
+      },
     })
 
     await adapter.sendMessageStream(
@@ -169,21 +161,21 @@ describe('DeepseekAdapter', () => {
       {
         ...config,
         paramOverrides: {
-          thinking_type: 'enabled'
-        }
+          thinking_type: 'enabled',
+        },
       },
       {
         onToken: vi.fn(),
         onComplete: vi.fn(),
-        onError: vi.fn()
-      }
+        onError: vi.fn(),
+      },
     )
 
     expect(mockOpenAIInstance.chat.completions.create.mock.calls[0][0]).toEqual(
       expect.objectContaining({
         stream: true,
-        thinking: { type: 'enabled' }
-      })
+        thinking: { type: 'enabled' },
+      }),
     )
     expect(mockOpenAIInstance.chat.completions.create.mock.calls[0][0]).not.toHaveProperty('thinking_type')
   })
@@ -195,11 +187,11 @@ describe('DeepseekAdapter', () => {
           choices: [
             {
               delta: { content: 'ok' },
-              finish_reason: null
-            }
-          ]
+              finish_reason: null,
+            },
+          ],
         }
-      }
+      },
     })
 
     const tools: ToolDefinition[] = [
@@ -209,10 +201,10 @@ describe('DeepseekAdapter', () => {
           name: 'lookup',
           parameters: {
             type: 'object',
-            properties: {}
-          }
-        }
-      }
+            properties: {},
+          },
+        },
+      },
     ]
 
     await adapter.sendMessageStreamWithTools(
@@ -220,23 +212,23 @@ describe('DeepseekAdapter', () => {
       {
         ...config,
         paramOverrides: {
-          thinking_type: 'disabled'
-        }
+          thinking_type: 'disabled',
+        },
       },
       tools,
       {
         onToken: vi.fn(),
         onComplete: vi.fn(),
-        onError: vi.fn()
-      }
+        onError: vi.fn(),
+      },
     )
 
     expect(mockOpenAIInstance.chat.completions.create.mock.calls[0][0]).toEqual(
       expect.objectContaining({
         tools,
         tool_choice: 'auto',
-        thinking: { type: 'disabled' }
-      })
+        thinking: { type: 'disabled' },
+      }),
     )
     expect(mockOpenAIInstance.chat.completions.create.mock.calls[0][0]).not.toHaveProperty('thinking_type')
   })
@@ -246,11 +238,11 @@ describe('DeepseekAdapter', () => {
       choices: [
         {
           message: {
-            content: 'ok'
+            content: 'ok',
           },
-          finish_reason: 'stop'
-        }
-      ]
+          finish_reason: 'stop',
+        },
+      ],
     })
 
     await adapter.sendImageUnderstanding(
@@ -259,28 +251,28 @@ describe('DeepseekAdapter', () => {
         images: [
           {
             b64: 'dGVzdA==',
-            mimeType: 'image/png'
-          }
+            mimeType: 'image/png',
+          },
         ],
         paramOverrides: {
-          temperature: 0.1
-        }
+          temperature: 0.1,
+        },
       },
       {
         ...config,
         paramOverrides: {
           thinking_type: 'enabled',
-          reasoning_effort: 'high'
-        }
-      }
+          reasoning_effort: 'high',
+        },
+      },
     )
 
     expect(mockOpenAIInstance.chat.completions.create.mock.calls[0][0]).toEqual(
       expect.objectContaining({
         thinking: { type: 'enabled' },
         reasoning_effort: 'high',
-        temperature: 0.1
-      })
+        temperature: 0.1,
+      }),
     )
     expect(mockOpenAIInstance.chat.completions.create.mock.calls[0][0]).not.toHaveProperty('thinking_type')
   })

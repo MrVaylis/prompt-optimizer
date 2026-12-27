@@ -16,7 +16,7 @@ import { parseFavoriteReproducibilityFromMetadata } from '../../../src/utils/fav
 const createReactive = (): MessageReactive =>
   ({
     destroy: () => {},
-  } as unknown as MessageReactive)
+  }) as unknown as MessageReactive
 
 const createPromptAsset = (overrides: Partial<PromptAsset> = {}): PromptAsset => ({
   schemaVersion: PROMPT_MODEL_SCHEMA_VERSION,
@@ -117,9 +117,10 @@ describe('useAppFavorite', () => {
       isLoadingExternalData: ref(false),
       getCurrentFunctionMode: () => 'basic',
       getCurrentOptimizationMode: () => 'system',
-      getFavoriteManager: () => ({
-        getFavorites: vi.fn(async () => [favorite]),
-      } as any),
+      getFavoriteManager: () =>
+        ({
+          getFavorites: vi.fn(async () => [favorite]),
+        }) as any,
       basicSystemSession: {
         updateAssetBinding,
       },
@@ -230,7 +231,9 @@ describe('useAppFavorite', () => {
       expect.objectContaining({ name: 'topic', source: 'workspace' }),
     ])
     expect(reproducibility.variables[0]?.defaultValue).toBeUndefined()
-    const rawReproducibility = data.prefill?.metadata?.reproducibility as { variables?: Array<Record<string, unknown>> } | undefined
+    const rawReproducibility = data.prefill?.metadata?.reproducibility as
+      | { variables?: Array<Record<string, unknown>> }
+      | undefined
     expect(rawReproducibility?.variables?.[0]).not.toHaveProperty('defaultValue')
     expect(reproducibility.examples).toEqual([])
   })
@@ -263,7 +266,9 @@ describe('useAppFavorite', () => {
     ])
     expect(reproducibility.variables[0]?.defaultValue).toBeUndefined()
     expect(reproducibility.variables[1]?.defaultValue).toBeUndefined()
-    const rawReproducibility = data.prefill?.metadata?.reproducibility as { variables?: Array<Record<string, unknown>> } | undefined
+    const rawReproducibility = data.prefill?.metadata?.reproducibility as
+      | { variables?: Array<Record<string, unknown>> }
+      | undefined
     expect(rawReproducibility?.variables?.[0]).not.toHaveProperty('defaultValue')
     expect(rawReproducibility?.variables?.[1]).not.toHaveProperty('defaultValue')
     expect(reproducibility.examples).toEqual([])
@@ -298,7 +303,9 @@ describe('useAppFavorite', () => {
       expect.objectContaining({ name: 'scene', source: 'workspace' }),
     ])
     expect(reproducibility.variables[0]?.defaultValue).toBeUndefined()
-    const rawReproducibility = data.prefill?.metadata?.reproducibility as { variables?: Array<Record<string, unknown>> } | undefined
+    const rawReproducibility = data.prefill?.metadata?.reproducibility as
+      | { variables?: Array<Record<string, unknown>> }
+      | undefined
     expect(rawReproducibility?.variables?.[0]).not.toHaveProperty('defaultValue')
     expect(reproducibility.examples).toEqual([])
   })
@@ -398,10 +405,12 @@ describe('useAppFavorite', () => {
 
     const data = saveFavoriteData.value as SaveFavoriteData
     expect(data.prefill?.metadata?.gardenSnapshot).toEqual(gardenSnapshot)
-    const rawReproducibility = data.prefill?.metadata?.reproducibility as {
-      variables?: Array<Record<string, unknown>>
-      examples?: Array<Record<string, unknown>>
-    } | undefined
+    const rawReproducibility = data.prefill?.metadata?.reproducibility as
+      | {
+          variables?: Array<Record<string, unknown>>
+          examples?: Array<Record<string, unknown>>
+        }
+      | undefined
     expect(rawReproducibility?.variables?.[0]).toMatchObject({ name: 'topic', source: 'test-run' })
     expect(rawReproducibility?.examples?.[0]).toMatchObject({
       id: 'ex-001',
@@ -591,17 +600,14 @@ describe('useAppFavorite', () => {
     expect(navigateToSubModeKey).toHaveBeenCalledWith('pro-variable')
     expect(handleContextModeChange).not.toHaveBeenCalled()
     expect(optimizerPrompt.value).toBe('legacy pro favorite')
-    expect(updateAssetBinding).toHaveBeenCalledWith(
-      undefined,
-      {
-        kind: 'favorite',
-        id: 'favorite-legacy',
-        metadata: expect.objectContaining({
-          targetKey: 'pro-variable',
-          functionMode: 'context',
-        }),
-      },
-    )
+    expect(updateAssetBinding).toHaveBeenCalledWith(undefined, {
+      kind: 'favorite',
+      id: 'favorite-legacy',
+      metadata: expect.objectContaining({
+        targetKey: 'pro-variable',
+        functionMode: 'context',
+      }),
+    })
     expect(success).toHaveBeenCalled()
   })
 
@@ -632,31 +638,34 @@ describe('useAppFavorite', () => {
       },
     })
 
-    const used = await handleUseFavorite({
-      content: 'Legacy favorite prompt',
-      functionMode: 'basic',
-      optimizationMode: 'system',
-      metadata: {
-        promptAsset: createPromptAsset({
-          contract: createPromptContract('basic-user'),
-          versions: [
-            {
-              id: 'version-1',
-              version: 1,
-              content: { kind: 'text', text: 'Asset current prompt' },
-              createdAt: 1,
-            },
-          ],
-          examples: [
-            {
-              id: 'basic-example',
-              basedOnVersionId: 'version-1',
-              input: { text: 'Basic example test input' },
-            },
-          ],
-        }),
+    const used = await handleUseFavorite(
+      {
+        content: 'Legacy favorite prompt',
+        functionMode: 'basic',
+        optimizationMode: 'system',
+        metadata: {
+          promptAsset: createPromptAsset({
+            contract: createPromptContract('basic-user'),
+            versions: [
+              {
+                id: 'version-1',
+                version: 1,
+                content: { kind: 'text', text: 'Asset current prompt' },
+                createdAt: 1,
+              },
+            ],
+            examples: [
+              {
+                id: 'basic-example',
+                basedOnVersionId: 'version-1',
+                input: { text: 'Basic example test input' },
+              },
+            ],
+          }),
+        },
       },
-    }, { applyExample: true, exampleId: 'basic-example' })
+      { applyExample: true, exampleId: 'basic-example' },
+    )
 
     expect(used).toBe(true)
     expect(navigateToSubModeKey).toHaveBeenCalledWith('basic-user')
@@ -792,54 +801,57 @@ describe('useAppFavorite', () => {
       proMultiMessageSession,
     })
 
-    const used = await handleUseFavorite({
-      content: 'Legacy pro prompt',
-      functionMode: 'context',
-      optimizationMode: 'system',
-      metadata: {
-        promptAsset: createPromptAsset({
-          contract: createPromptContract('pro-conversation', {
-            variables: [{ name: 'topic', required: false }],
+    const used = await handleUseFavorite(
+      {
+        content: 'Legacy pro prompt',
+        functionMode: 'context',
+        optimizationMode: 'system',
+        metadata: {
+          promptAsset: createPromptAsset({
+            contract: createPromptContract('pro-conversation', {
+              variables: [{ name: 'topic', required: false }],
+            }),
+            currentVersionId: 'messages-version',
+            versions: [
+              {
+                id: 'messages-version',
+                version: 1,
+                content: {
+                  kind: 'messages',
+                  messages: [
+                    { role: 'system', content: 'Asset template system' },
+                    { role: 'user', content: 'Asset template user' },
+                  ],
+                },
+                createdAt: 1,
+              },
+            ],
+            examples: [
+              {
+                id: 'conversation-example',
+                basedOnVersionId: 'messages-version',
+                input: {
+                  messages: [
+                    { role: 'system', content: 'Example system {{topic}}' },
+                    {
+                      id: 'example-user-message',
+                      role: 'user',
+                      content: 'Example user',
+                      originalContent: 'Original example user',
+                    },
+                  ],
+                  parameters: { topic: 'from-example' },
+                },
+              },
+            ],
           }),
-          currentVersionId: 'messages-version',
-          versions: [
-            {
-              id: 'messages-version',
-              version: 1,
-              content: {
-                kind: 'messages',
-                messages: [
-                  { role: 'system', content: 'Asset template system' },
-                  { role: 'user', content: 'Asset template user' },
-                ],
-              },
-              createdAt: 1,
-            },
-          ],
-          examples: [
-            {
-              id: 'conversation-example',
-              basedOnVersionId: 'messages-version',
-              input: {
-                messages: [
-                  { role: 'system', content: 'Example system {{topic}}' },
-                  {
-                    id: 'example-user-message',
-                    role: 'user',
-                    content: 'Example user',
-                    originalContent: 'Original example user',
-                  },
-                ],
-                parameters: { topic: 'from-example' },
-              },
-            },
-          ],
-        }),
+        },
       },
-    }, {
-      applyExample: true,
-      exampleId: 'conversation-example',
-    })
+      {
+        applyExample: true,
+        exampleId: 'conversation-example',
+      },
+    )
 
     expect(used).toBe(true)
     expect(optimizerPrompt.value).toBe('[system]\nExample system {{topic}}\n\n[user]\nExample user')
@@ -889,9 +901,11 @@ describe('useAppFavorite', () => {
     })
 
     expect(used).toBe(true)
-    expect(dispatchSpy).toHaveBeenCalledWith(expect.objectContaining({
-      type: 'image-workspace-restore-favorite',
-    }))
+    expect(dispatchSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'image-workspace-restore-favorite',
+      }),
+    )
 
     dispatchSpy.mockRestore()
   })
@@ -936,13 +950,15 @@ describe('useAppFavorite', () => {
 
     expect(used).toBe(true)
     expect(navigateToSubModeKey).toHaveBeenCalledWith('image-image2image')
-    expect(dispatchSpy).toHaveBeenCalledWith(expect.objectContaining({
-      type: 'image-workspace-restore-favorite',
-      detail: expect.objectContaining({
-        content: 'Asset image prompt',
-        imageSubMode: 'image2image',
+    expect(dispatchSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'image-workspace-restore-favorite',
+        detail: expect.objectContaining({
+          content: 'Asset image prompt',
+          imageSubMode: 'image2image',
+        }),
       }),
-    }))
+    )
     expect(success).toHaveBeenCalled()
 
     dispatchSpy.mockRestore()
@@ -979,20 +995,23 @@ describe('useAppFavorite', () => {
       proVariableSession,
     })
 
-    const used = await handleUseFavorite({
-      content: 'Write about {{topic}}',
-      functionMode: 'context',
-      optimizationMode: 'user',
-      metadata: {
-        reproducibility: {
-          variables: [{ name: 'topic', defaultValue: 'default' }],
-          examples: [
-            { id: 'a', parameters: { topic: 'alpha' } },
-            { id: 'b', text: 'Example test input', parameters: { topic: 'beta' } },
-          ],
+    const used = await handleUseFavorite(
+      {
+        content: 'Write about {{topic}}',
+        functionMode: 'context',
+        optimizationMode: 'user',
+        metadata: {
+          reproducibility: {
+            variables: [{ name: 'topic', defaultValue: 'default' }],
+            examples: [
+              { id: 'a', parameters: { topic: 'alpha' } },
+              { id: 'b', text: 'Example test input', parameters: { topic: 'beta' } },
+            ],
+          },
         },
       },
-    }, { applyExample: true, exampleId: 'b' })
+      { applyExample: true, exampleId: 'b' },
+    )
 
     expect(used).toBe(true)
     expect(optimizerPrompt.value).toBe('Write about {{topic}}')
@@ -1117,23 +1136,30 @@ describe('useAppFavorite', () => {
       imageMultiImageSession,
     })
 
-    const used = await handleUseFavorite({
-      content: 'Image prompt {{scene}}',
-      functionMode: 'image',
-      imageSubMode: 'multiimage',
-      metadata: {
-        reproducibility: {
-          variables: [{ name: 'scene' }],
-          examples: [{ id: 'img', parameters: { scene: 'city' }, inputImages: ['data:image/png;base64,AAECAw=='] }],
+    const used = await handleUseFavorite(
+      {
+        content: 'Image prompt {{scene}}',
+        functionMode: 'image',
+        imageSubMode: 'multiimage',
+        metadata: {
+          reproducibility: {
+            variables: [{ name: 'scene' }],
+            examples: [
+              { id: 'img', parameters: { scene: 'city' }, inputImages: ['data:image/png;base64,AAECAw=='] },
+            ],
+          },
         },
       },
-    }, { applyExample: true, exampleId: 'img' })
+      { applyExample: true, exampleId: 'img' },
+    )
 
     expect(used).toBe(true)
-    expect(dispatchSpy).toHaveBeenCalledWith(expect.objectContaining({
-      type: 'image-workspace-restore-favorite',
-      detail: expect.objectContaining({ content: 'Image prompt {{scene}}' }),
-    }))
+    expect(dispatchSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'image-workspace-restore-favorite',
+        detail: expect.objectContaining({ content: 'Image prompt {{scene}}' }),
+      }),
+    )
     expect(imageMultiImageSession.setTemporaryVariable).toHaveBeenCalledWith('scene', 'city')
     expect(replaceInputImages).toHaveBeenCalledWith([{ b64: 'AAECAw==', mimeType: 'image/png' }])
 
@@ -1151,12 +1177,14 @@ describe('useAppFavorite', () => {
 
     const updateTestContent = vi.fn()
     const updateTestImage = vi.fn()
-    const getImage = vi.fn(async (assetId: string) => assetId === 'basic-input-asset'
-      ? {
-          metadata: { id: assetId, mimeType: 'image/webp' },
-          data: 'BASIC_INPUT_IMAGE',
-        }
-      : null)
+    const getImage = vi.fn(async (assetId: string) =>
+      assetId === 'basic-input-asset'
+        ? {
+            metadata: { id: assetId, mimeType: 'image/webp' },
+            data: 'BASIC_INPUT_IMAGE',
+          }
+        : null,
+    )
 
     const { handleUseFavorite } = useAppFavorite({
       navigateToSubModeKey: vi.fn(async () => {}),
@@ -1170,23 +1198,28 @@ describe('useAppFavorite', () => {
         updateTestContent,
         updateTestImage,
       },
-      getFavoriteImageStorageService: () => ({ getImage } as any),
+      getFavoriteImageStorageService: () => ({ getImage }) as any,
     })
 
-    const used = await handleUseFavorite({
-      content: 'Describe the image accurately',
-      functionMode: 'basic',
-      optimizationMode: 'system',
-      metadata: {
-        reproducibility: {
-          examples: [{
-            id: 'basic-image-example',
-            text: 'What is in this image?',
-            inputImageAssetIds: ['basic-input-asset'],
-          }],
+    const used = await handleUseFavorite(
+      {
+        content: 'Describe the image accurately',
+        functionMode: 'basic',
+        optimizationMode: 'system',
+        metadata: {
+          reproducibility: {
+            examples: [
+              {
+                id: 'basic-image-example',
+                text: 'What is in this image?',
+                inputImageAssetIds: ['basic-input-asset'],
+              },
+            ],
+          },
         },
       },
-    }, { applyExample: true, exampleId: 'basic-image-example' })
+      { applyExample: true, exampleId: 'basic-image-example' },
+    )
 
     expect(used).toBe(true)
     expect(getImage).toHaveBeenCalledWith('basic-input-asset')
@@ -1229,9 +1262,11 @@ describe('useAppFavorite', () => {
 
     expect(used).toBe(false)
     expect(optimizerPrompt.value).toBe('unchanged')
-    expect(dispatchSpy).not.toHaveBeenCalledWith(expect.objectContaining({
-      type: 'image-workspace-restore-favorite',
-    }))
+    expect(dispatchSpy).not.toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'image-workspace-restore-favorite',
+      }),
+    )
     expect(updateAssetBinding).not.toHaveBeenCalled()
     expect(success).not.toHaveBeenCalled()
 
@@ -1288,17 +1323,21 @@ describe('useAppFavorite', () => {
     const loading = ref(false)
     const beforeApplyToWorkspace = vi.fn(async () => false)
     const { handleUseFavorite } = useAppFavorite({
-      navigateToSubModeKey: navigate, beforeApplyToWorkspace,
-      handleContextModeChange: vi.fn(async () => {}), optimizerPrompt: prompt,
-      t: key => key, isLoadingExternalData: loading,
+      navigateToSubModeKey: navigate,
+      beforeApplyToWorkspace,
+      handleContextModeChange: vi.fn(async () => {}),
+      optimizerPrompt: prompt,
+      t: (key) => key,
+      isLoadingExternalData: loading,
       basicSystemSession: { clearWorkspace, updateAssetBinding: vi.fn() } as any,
     })
-    expect(await handleUseFavorite({ content: 'replacement', functionMode: 'basic', optimizationMode: 'system' })).toBe(false)
+    expect(
+      await handleUseFavorite({ content: 'replacement', functionMode: 'basic', optimizationMode: 'system' }),
+    ).toBe(false)
     expect(beforeApplyToWorkspace).toHaveBeenCalledWith('basic-system')
     expect(navigate).not.toHaveBeenCalled()
     expect(clearWorkspace).not.toHaveBeenCalled()
     expect(prompt.value).toBe('unsaved original')
     expect(loading.value).toBe(false)
   })
-
 })

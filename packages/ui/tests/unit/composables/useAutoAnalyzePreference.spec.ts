@@ -9,7 +9,10 @@ const key = UI_SETTINGS_KEYS.AUTO_ANALYZE_OPTIMIZED_PROMPT
 function deferred<T>() {
   let resolve!: (value: T) => void
   let reject!: (reason: unknown) => void
-  const promise = new Promise<T>((res, rej) => { resolve = res; reject = rej })
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
   return { promise, resolve, reject }
 }
 
@@ -17,8 +20,10 @@ function createServices(saved?: unknown) {
   const values = new Map<string, unknown>()
   if (saved !== undefined) values.set(key, saved)
   const preferenceService = {
-    get: vi.fn(async (name: string, fallback: unknown) => values.has(name) ? values.get(name) : fallback),
-    set: vi.fn(async (name: string, value: unknown) => { values.set(name, value) }),
+    get: vi.fn(async (name: string, fallback: unknown) => (values.has(name) ? values.get(name) : fallback)),
+    set: vi.fn(async (name: string, value: unknown) => {
+      values.set(name, value)
+    }),
   }
   const services = ref({ preferenceService } as unknown as AppServices)
   return { services, preferenceService, values }
@@ -39,7 +44,7 @@ describe('shared automatic analysis preference', () => {
     expect(first.ready.value && second.ready.value).toBe(true)
   })
 
-  it.each(['false', false])('honors an explicit stored opt-out %j after reopening', async saved => {
+  it.each(['false', false])('honors an explicit stored opt-out %j after reopening', async (saved) => {
     const { services, values } = createServices(saved)
     const setting = useAutoAnalyzePreference(services)
     await setting.initialize()
@@ -73,7 +78,7 @@ describe('shared automatic analysis preference', () => {
 
   it.each(['False', '', 'enabled', 0, 1, null, {}])(
     'does not treat a malformed saved value %j as absence',
-    async saved => {
+    async (saved) => {
       const { services, preferenceService } = createServices(saved)
       const setting = useAutoAnalyzePreference(services)
       await expect(setting.initialize()).rejects.toThrow('could not be read')
@@ -99,9 +104,11 @@ describe('shared automatic analysis preference', () => {
       result: { ok: false, error: 'invalid preference' },
       removeIfUnchanged,
     })
-    const setting = useAutoAnalyzePreference(shallowRef({
-      preferenceService: { readSnapshot, get },
-    } as unknown as AppServices))
+    const setting = useAutoAnalyzePreference(
+      shallowRef({
+        preferenceService: { readSnapshot, get },
+      } as unknown as AppServices),
+    )
     await expect(setting.initialize()).rejects.toThrow('could not be read')
     expect(readSnapshot).toHaveBeenCalledExactlyOnceWith(key, 'true')
     expect(get).not.toHaveBeenCalled()
@@ -139,8 +146,14 @@ describe('shared automatic analysis preference', () => {
     const delayedFirst = deferred<void>()
     const delayedSecond = deferred<void>()
     preferenceService.set
-      .mockImplementationOnce(async (name, value) => { await delayedFirst.promise; values.set(name, value) })
-      .mockImplementationOnce(async (name, value) => { await delayedSecond.promise; values.set(name, value) })
+      .mockImplementationOnce(async (name, value) => {
+        await delayedFirst.promise
+        values.set(name, value)
+      })
+      .mockImplementationOnce(async (name, value) => {
+        await delayedSecond.promise
+        values.set(name, value)
+      })
     const first = useAutoAnalyzePreference(services)
     const second = useAutoAnalyzePreference(shallowRef(services.value))
     await first.initialize()
@@ -156,7 +169,10 @@ describe('shared automatic analysis preference', () => {
     expect(first.ready.value).toBe(false)
     delayedSecond.resolve(undefined)
     await Promise.all([enabling, initializingDuringWrite])
-    expect(preferenceService.set.mock.calls).toEqual([[key, 'false'], [key, 'true']])
+    expect(preferenceService.set.mock.calls).toEqual([
+      [key, 'false'],
+      [key, 'true'],
+    ])
     expect(values.get(key)).toBe('true')
     expect(first.ready.value && second.ready.value).toBe(true)
   })

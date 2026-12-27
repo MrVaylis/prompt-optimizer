@@ -2,8 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const config = vi.hoisted(() => ({ clientId: '' }))
 vi.mock('@prompt-optimizer/core', () => ({ getEnvVar: () => config.clientId }))
 import {
-  createRemoteObjectStore, GOOGLE_DRIVE_TOKEN_STORAGE_PREFIX,
-  getGoogleDriveAuthorizationState, isGoogleDriveAuthorizationPersistent,
+  createRemoteObjectStore,
+  GOOGLE_DRIVE_TOKEN_STORAGE_PREFIX,
+  getGoogleDriveAuthorizationState,
+  isGoogleDriveAuthorizationPersistent,
   saveRemoteBackupSettings,
 } from '../../../src/utils/remote-backup'
 
@@ -16,15 +18,32 @@ const seed = (expiresAt = Date.now() + 3600_000) => {
 }
 const google = (response: Record<string, unknown> = { access_token: 'new-test-token', expires_in: 3600 }) => {
   const request = vi.fn()
-  vi.stubGlobal('google', { accounts: { oauth2: { initTokenClient: ({ callback }: any) => ({
-    requestAccessToken() { request(); callback(response) },
-  }) } } })
+  vi.stubGlobal('google', {
+    accounts: {
+      oauth2: {
+        initTokenClient: ({ callback }: any) => ({
+          requestAccessToken() {
+            request()
+            callback(response)
+          },
+        }),
+      },
+    },
+  })
   return request
 }
 
 describe('Google Drive local authorization', () => {
-  beforeEach(() => { config.clientId = `client-${crypto.randomUUID()}`; localStorage.clear() })
-  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers(); localStorage.clear() })
+  beforeEach(() => {
+    config.clientId = `client-${crypto.randomUUID()}`
+    localStorage.clear()
+  })
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+    localStorage.clear()
+  })
 
   it('persists explicit authorization and reuses it in new stores without opening OAuth', async () => {
     const request = google()
@@ -39,7 +58,8 @@ describe('Google Drive local authorization', () => {
   })
 
   it('honors actual expiry without deleting the token or starting OAuth', async () => {
-    vi.useFakeTimers(); vi.setSystemTime(100_000)
+    vi.useFakeTimers()
+    vi.setSystemTime(100_000)
     const raw = seed(110_000)
     const request = google()
     expect(getGoogleDriveAuthorizationState()).toBe('ready')
@@ -50,16 +70,19 @@ describe('Google Drive local authorization', () => {
     expect(request).not.toHaveBeenCalled()
   })
 
-  it.each(['not-json', '{}', '{"accessToken":3,"expiresAt":9999999999999}'])('ignores malformed cache without removing it: %s', async raw => {
-    localStorage.setItem(key(), raw)
-    const request = google()
-    expect(getGoogleDriveAuthorizationState()).toBe('missing')
-    await expect(store().get('file')).rejects.toMatchObject({ reason: 'missing' })
-    expect(localStorage.getItem(key())).toBe(raw)
-    expect(request).not.toHaveBeenCalled()
-  })
+  it.each(['not-json', '{}', '{"accessToken":3,"expiresAt":9999999999999}'])(
+    'ignores malformed cache without removing it: %s',
+    async (raw) => {
+      localStorage.setItem(key(), raw)
+      const request = google()
+      expect(getGoogleDriveAuthorizationState()).toBe('missing')
+      await expect(store().get('file')).rejects.toMatchObject({ reason: 'missing' })
+      expect(localStorage.getItem(key())).toBe(raw)
+      expect(request).not.toHaveBeenCalled()
+    },
+  )
 
-  it.each([401, 403])('preserves credentials and makes no authorization retry on HTTP %s', async status => {
+  it.each([401, 403])('preserves credentials and makes no authorization retry on HTTP %s', async (status) => {
     const raw = seed()
     const request = google()
     const fetch = vi.fn().mockResolvedValue(new Response('permission or quota error', { status }))
@@ -81,7 +104,9 @@ describe('Google Drive local authorization', () => {
 
   it('keeps a page-only token if persistence is blocked', async () => {
     google()
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
     await store().authorize!()
     expect(getGoogleDriveAuthorizationState()).toBe('ready')
     expect(isGoogleDriveAuthorizationPersistent()).toBe(false)
@@ -91,7 +116,9 @@ describe('Google Drive local authorization', () => {
   it('separates OAuth clients and excludes the token from connection settings', async () => {
     const raw = seed()
     saveRemoteBackupSettings({ provider: { kind: 'google-drive' } })
-    expect(localStorage.getItem('prompt-optimizer:remote-backup-settings')).not.toContain('private-test-token')
+    expect(localStorage.getItem('prompt-optimizer:remote-backup-settings')).not.toContain(
+      'private-test-token',
+    )
     config.clientId += '-other'
     expect(getGoogleDriveAuthorizationState()).toBe('missing')
     expect(localStorage.getItem(key().replace('-other', ''))).toBe(raw)
@@ -104,7 +131,11 @@ describe('Google Drive local authorization', () => {
     seed()
     const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ files: [] })))
     vi.stubGlobal('fetch', fetch)
-    expect(await store().detect()).toEqual({ ok: true, provider: 'google-drive', steps: [{ key: 'list', ok: true }] })
+    expect(await store().detect()).toEqual({
+      ok: true,
+      provider: 'google-drive',
+      steps: [{ key: 'list', ok: true }],
+    })
     expect(fetch).toHaveBeenCalledTimes(1)
     expect(fetch.mock.calls[0][1].method).toBeUndefined()
   })

@@ -1,19 +1,36 @@
 import { getVideoModelSpec, SEEDANCE_MODEL } from '../video-model/catalog'
 import type { VideoModelConfig } from '../video-model/manager'
 import { checkVideoInputCompatibility, inferVideoCapabilityMode, resolveVideoParams } from './params'
-import { encodedTaskId, httpsVideoUrl, multimodalContent, readTaskId, readVideoUsage, requestVideoJSON, validateVideoImages } from './http'
+import {
+  encodedTaskId,
+  httpsVideoUrl,
+  multimodalContent,
+  readTaskId,
+  readVideoUsage,
+  requestVideoJSON,
+  validateVideoImages,
+} from './http'
 import { VIDEO_STATUSES, type VideoGenerationInput, type VideoTaskResult } from './types'
 
 export function buildSeedanceRequest(input: VideoGenerationInput) {
   if (!input.model.trim() || !input.prompt.trim()) throw new Error('video.error.request')
-  const spec = getVideoModelSpec(input.modelId ?? input.model, input.providerId) ?? getVideoModelSpec(SEEDANCE_MODEL, 'ark')!
+  const spec =
+    getVideoModelSpec(input.modelId ?? input.model, input.providerId) ??
+    getVideoModelSpec(SEEDANCE_MODEL, 'ark')!
   const mode = input.capabilityMode ?? inferVideoCapabilityMode(input.references)
   const compatibility = checkVideoInputCompatibility(spec, mode, input.references)
   if (!compatibility.compatible) throw new Error(compatibility.reasonKey)
   validateVideoImages(input)
   const { params } = resolveVideoParams(spec, input.params, { mode, images: input.references })
-  return { model: input.model, content: multimodalContent(input), duration: params.duration,
-    resolution: params.resolution, ratio: params.ratio, generate_audio: params.audio, watermark: false }
+  return {
+    model: input.model,
+    content: multimodalContent(input),
+    duration: params.duration,
+    resolution: params.resolution,
+    ratio: params.ratio,
+    generate_audio: params.audio,
+    watermark: false,
+  }
 }
 
 function expiration(url: string, updated: unknown) {
@@ -48,9 +65,13 @@ export class ArkVideoAdapter {
     const videoUrl = httpsVideoUrl(result.content?.video_url)
     if (status === 'succeeded' && !videoUrl) throw new Error('video.error.result')
     const usage = readVideoUsage(result.usage)
-    return { id, status, ...(usage && { usage }),
+    return {
+      id,
+      status,
+      ...(usage && { usage }),
       ...(videoUrl && { videoUrl, expiresAt: expiration(videoUrl, result.updated_at) }),
-      ...(typeof result.error?.message === 'string' && { error: result.error.message }) }
+      ...(typeof result.error?.message === 'string' && { error: result.error.message }),
+    }
   }
   async cancel(config: VideoModelConfig, id: string) {
     await this.request(config, 'DELETE', '/' + encodedTaskId(id))

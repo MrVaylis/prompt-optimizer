@@ -4,11 +4,11 @@
  * 提供简单的语言偏好管理，通过环境变量配置
  */
 
-import { BuiltinTemplateLanguage, ITemplateLanguageService } from '@prompt-optimizer/core';
+import { BuiltinTemplateLanguage, ITemplateLanguageService } from '@prompt-optimizer/core'
 
 export class SimpleLanguageService implements ITemplateLanguageService {
-  private currentLanguage: BuiltinTemplateLanguage;
-  private initialized = false;
+  private currentLanguage: BuiltinTemplateLanguage
+  private initialized = false
 
   constructor(defaultLanguage: string = 'en-US') {
     // 映射语言代码到 Core 模块支持的格式
@@ -18,58 +18,58 @@ export class SimpleLanguageService implements ITemplateLanguageService {
       'chinese': 'zh-CN',
       'en': 'en-US',
       'en-US': 'en-US',
-      'english': 'en-US'
-    };
+      'english': 'en-US',
+    }
 
-    this.currentLanguage = languageMap[defaultLanguage as keyof typeof languageMap] || 'en-US';
+    this.currentLanguage = languageMap[defaultLanguage as keyof typeof languageMap] || 'en-US'
   }
 
   async initialize(): Promise<void> {
-    this.initialized = true;
+    this.initialized = true
   }
 
   async getCurrentLanguage(): Promise<BuiltinTemplateLanguage> {
-    return this.currentLanguage;
+    return this.currentLanguage
   }
 
   async setLanguage(language: BuiltinTemplateLanguage): Promise<void> {
     if (!(await this.isValidLanguage(language))) {
-      throw new Error(`Unsupported language: ${language}`);
+      throw new Error(`Unsupported language: ${language}`)
     }
-    this.currentLanguage = language;
+    this.currentLanguage = language
   }
 
   async toggleLanguage(): Promise<BuiltinTemplateLanguage> {
-    const newLanguage = this.currentLanguage === 'zh-CN' ? 'en-US' : 'zh-CN';
-    await this.setLanguage(newLanguage);
-    return newLanguage;
+    const newLanguage = this.currentLanguage === 'zh-CN' ? 'en-US' : 'zh-CN'
+    await this.setLanguage(newLanguage)
+    return newLanguage
   }
 
   async isValidLanguage(language: string): Promise<boolean> {
-    const supportedLanguages = await this.getSupportedLanguages();
-    return supportedLanguages.includes(language as BuiltinTemplateLanguage);
+    const supportedLanguages = await this.getSupportedLanguages()
+    return supportedLanguages.includes(language as BuiltinTemplateLanguage)
   }
 
   async getSupportedLanguages(): Promise<BuiltinTemplateLanguage[]> {
-    return ['en-US', 'zh-CN'];
+    return ['en-US', 'zh-CN']
   }
 
   getLanguageDisplayName(language: BuiltinTemplateLanguage): string {
     switch (language) {
       case 'zh-CN':
-        return '中文';
+        return '中文'
       case 'en-US':
-        return 'English';
+        return 'English'
       default:
-        return language;
+        return language
     }
   }
 
   isInitialized(): boolean {
-    return this.initialized;
+    return this.initialized
   }
 }
 
 export function createSimpleLanguageService(defaultLanguage?: string): SimpleLanguageService {
-  return new SimpleLanguageService(defaultLanguage || 'en-US');
+  return new SimpleLanguageService(defaultLanguage || 'en-US')
 }

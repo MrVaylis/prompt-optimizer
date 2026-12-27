@@ -10,19 +10,22 @@ const currentRoute = vi.hoisted(() => ({
     query: {} as Record<string, unknown>,
   },
 }))
-const sampleFavorite = vi.hoisted(() => ({
-  id: 'favorite-1',
-  title: 'Favorite prompt',
-  content: 'favorite content',
-  description: '',
-  category: '',
-  tags: [],
-  createdAt: Date.now(),
-  updatedAt: Date.now(),
-  useCount: 0,
-  functionMode: 'basic',
-  optimizationMode: 'system',
-}) as FavoritePrompt)
+const sampleFavorite = vi.hoisted(
+  () =>
+    ({
+      id: 'favorite-1',
+      title: 'Favorite prompt',
+      content: 'favorite content',
+      description: '',
+      category: '',
+      tags: [],
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      useCount: 0,
+      functionMode: 'basic',
+      optimizationMode: 'system',
+    }) as FavoritePrompt,
+)
 
 vi.mock('../../../src/router', () => ({
   router: {
@@ -131,18 +134,19 @@ import { DEFAULT_WORKSPACE_PATH } from '../../../src/router/workspaceRoutes'
 const mountFavoritesPage = (actions?: {
   useFavorite: ReturnType<typeof vi.fn>
   returnToWorkspace: ReturnType<typeof vi.fn>
-}) => mount(FavoritesPage, {
-  global: {
-    provide: actions
-      ? {
-          [favoritesPageActionsKey as symbol]: actions,
-        }
-      : {},
-    stubs: {
-      ArrowBackUp: true,
+}) =>
+  mount(FavoritesPage, {
+    global: {
+      provide: actions
+        ? {
+            [favoritesPageActionsKey as symbol]: actions,
+          }
+        : {},
+      stubs: {
+        ArrowBackUp: true,
+      },
     },
-  },
-})
+  })
 
 describe('FavoritesPage', () => {
   afterEach(() => {
@@ -163,7 +167,9 @@ describe('FavoritesPage', () => {
     expect(library.attributes('data-layout')).toBe('page')
     expect(library.attributes('data-active')).toBe('true')
     expect(library.attributes('data-initial-mode-filter')).toBe('all')
-    expect(wrapper.find('[data-testid="favorite-library-leading"] [data-testid="favorites-page-return"]').exists()).toBe(true)
+    expect(
+      wrapper.find('[data-testid="favorite-library-leading"] [data-testid="favorites-page-return"]').exists(),
+    ).toBe(true)
 
     wrapper.unmount()
   })
@@ -181,7 +187,9 @@ describe('FavoritesPage', () => {
       }
       const wrapper = mountFavoritesPage(actions)
 
-      expect(wrapper.find('[data-testid="favorite-library-use"]').attributes('data-initial-mode-filter')).toBe(expected)
+      expect(
+        wrapper.find('[data-testid="favorite-library-use"]').attributes('data-initial-mode-filter'),
+      ).toBe(expected)
 
       wrapper.unmount()
     }

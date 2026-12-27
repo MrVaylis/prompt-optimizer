@@ -183,5 +183,4 @@
   .compact-two-region .input-panel--compact .input-panel-controls {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(80px, max-content);
   }
-
 }

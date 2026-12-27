@@ -1,41 +1,37 @@
-import { Template } from "./types";
-import { Message } from "../llm/types";
-import { Mustache } from "./minimal";
-import { TemplateValidationError } from "./errors";
-import type {
-  OptimizationMode,
-  ConversationMessage,
-  ToolDefinition,
-} from "../prompt/types";
+import { Template } from './types'
+import { Message } from '../llm/types'
+import { Mustache } from './minimal'
+import { TemplateValidationError } from './errors'
+import type { OptimizationMode, ConversationMessage, ToolDefinition } from '../prompt/types'
 
 /**
  * 模板变量上下文
  */
 export interface TemplateContext {
-  originalPrompt?: string;
-  iterateInput?: string;
-  lastOptimizedPrompt?: string;
-  optimizationMode?: OptimizationMode; // 优化模式
+  originalPrompt?: string
+  iterateInput?: string
+  lastOptimizedPrompt?: string
+  optimizationMode?: OptimizationMode // 优化模式
   // 上下文模式（用于区分 system/user 模式，虽然在渲染层面已无差异）
-  contextMode?: import("../context/types").ContextMode; // 'system' | 'user'
+  contextMode?: import('../context/types').ContextMode // 'system' | 'user'
   // 高级模式上下文（可选）
-  customVariables?: Record<string, string>; // 自定义变量
-  tools?: ToolDefinition[]; // 工具定义信息
+  customVariables?: Record<string, string> // 自定义变量
+  tools?: ToolDefinition[] // 工具定义信息
   // 格式化的上下文文本（用于模板注入）
-  conversationContext?: string; // 格式化的会话上下文
-  toolsContext?: string; // 格式化的工具上下文
+  conversationContext?: string // 格式化的会话上下文
+  toolsContext?: string // 格式化的工具上下文
   // 消息优化专用字段
-  messageRole?: string; // 选中消息的角色（system/user）
-  conversationMessages?: any[]; // 带元数据的消息数组（用于模板循环）
-  selectedMessage?: any; // 选中消息的详细信息（用于模板显示）
+  messageRole?: string // 选中消息的角色（system/user）
+  conversationMessages?: any[] // 带元数据的消息数组（用于模板循环）
+  selectedMessage?: any // 选中消息的详细信息（用于模板显示）
   // Allow additional properties for template flexibility
-  [key: string]: any;
+  [key: string]: any
 }
 
-type MustacheLambdaRender = (template: string) => string;
+type MustacheLambdaRender = (template: string) => string
 
 interface BuiltInTemplateHelpers {
-  toJson: () => (text: string, render: MustacheLambdaRender) => string;
+  toJson: () => (text: string, render: MustacheLambdaRender) => string
 }
 
 /**
@@ -50,20 +46,17 @@ export class TemplateProcessor {
    */
   private static readonly PLAIN_TEXT_RENDER_OPTIONS = {
     escape: (value: unknown): string => String(value),
-  };
+  }
 
   /**
    * Process template and return message array
    */
-  static processTemplate(
-    template: Template,
-    context: TemplateContext,
-  ): Message[] {
+  static processTemplate(template: Template, context: TemplateContext): Message[] {
     // Validate template content
-    this.validateTemplate(template);
+    this.validateTemplate(template)
 
     // Build messages based on template type
-    return this.buildMessages(template, context);
+    return this.buildMessages(template, context)
   }
 
   /**
@@ -72,42 +65,35 @@ export class TemplateProcessor {
   private static validateTemplate(template: Template): void {
     if (!template?.content) {
       throw new TemplateValidationError(
-        `Template content is missing or invalid for template: ${template?.id || "unknown"}`,
-      );
+        `Template content is missing or invalid for template: ${template?.id || 'unknown'}`,
+      )
     }
 
     // Check for empty array content
     if (Array.isArray(template.content) && template.content.length === 0) {
-      throw new TemplateValidationError(
-        `Template content cannot be empty for template: ${template.id}`,
-      );
+      throw new TemplateValidationError(`Template content cannot be empty for template: ${template.id}`)
     }
   }
 
   /**
    * Build messages from template
    */
-  private static buildMessages(
-    template: Template,
-    context: TemplateContext,
-  ): Message[] {
+  private static buildMessages(template: Template, context: TemplateContext): Message[] {
     // Simple template: no template technology, directly use as system prompt
-    if (typeof template.content === "string") {
-      const messages: Message[] = [
-        { role: "system", content: template.content },
-      ];
+    if (typeof template.content === 'string') {
+      const messages: Message[] = [{ role: 'system', content: template.content }]
 
       // Add user message - pass user content directly without template replacement
       if (context.originalPrompt) {
-        messages.push({ role: "user", content: context.originalPrompt });
+        messages.push({ role: 'user', content: context.originalPrompt })
       }
 
-      return messages;
+      return messages
     }
 
     // Advanced template: 使用 Mustache 渲染
     if (Array.isArray(template.content)) {
-      const renderContext = this.createRenderContext(context);
+      const renderContext = this.createRenderContext(context)
 
       return template.content.map((msg) => {
         // 统一使用 Mustache 渲染
@@ -124,25 +110,23 @@ export class TemplateProcessor {
           renderContext,
           undefined,
           this.PLAIN_TEXT_RENDER_OPTIONS,
-        );
+        )
 
         return {
           role: msg.role,
           content: renderedContent,
-        };
-      });
+        }
+      })
     }
 
-    throw new TemplateValidationError(
-      `Invalid template content format for template: ${template.id}`,
-    );
+    throw new TemplateValidationError(`Invalid template content format for template: ${template.id}`)
   }
 
   /**
    * Check if template is simple type
    */
   static isSimpleTemplate(template: Template): boolean {
-    return typeof template.content === "string";
+    return typeof template.content === 'string'
   }
 
   /**
@@ -159,19 +143,19 @@ export class TemplateProcessor {
       ...baseContext,
       customVariables,
       conversationMessages,
-    };
+    }
 
     // 将自定义变量直接添加到上下文中，以便模板可以直接访问
     if (customVariables) {
       Object.entries(customVariables).forEach(([key, value]) => {
         // 只有当基础上下文中没有该key时才添加（预定义变量优先）
         if (extendedContext[key] === undefined) {
-          extendedContext[key] = value;
+          extendedContext[key] = value
         }
-      });
+      })
     }
 
-    return extendedContext;
+    return extendedContext
   }
 
   private static createRenderContext(
@@ -180,14 +164,13 @@ export class TemplateProcessor {
     return {
       ...context,
       helpers: this.createBuiltInHelpers(),
-    };
+    }
   }
 
   private static createBuiltInHelpers(): BuiltInTemplateHelpers {
     return {
-      toJson: () => (text: string, render: MustacheLambdaRender) =>
-        JSON.stringify(render(text)),
-    };
+      toJson: () => (text: string, render: MustacheLambdaRender) => JSON.stringify(render(text)),
+    }
   }
 
   /**
@@ -196,14 +179,11 @@ export class TemplateProcessor {
    */
   static formatConversationAsText(messages: ConversationMessage[]): string {
     if (!messages || messages.length === 0) {
-      return "";
+      return ''
     }
 
-    return messages
-      .map((msg) => `${msg.role.toUpperCase()}: ${msg.content}`)
-      .join("\n\n");
+    return messages.map((msg) => `${msg.role.toUpperCase()}: ${msg.content}`).join('\n\n')
   }
-
 
   /**
    * 替换会话消息中的变量
@@ -214,7 +194,7 @@ export class TemplateProcessor {
     variables: Record<string, string>,
   ): Message[] {
     if (!messages || messages.length === 0) {
-      return [];
+      return []
     }
 
     return messages.map((msg) => {
@@ -225,13 +205,13 @@ export class TemplateProcessor {
         variables,
         undefined,
         this.PLAIN_TEXT_RENDER_OPTIONS,
-      );
+      )
 
       return {
         role: msg.role,
         content: processedContent,
-      };
-    });
+      }
+    })
   }
 
   /**
@@ -240,24 +220,24 @@ export class TemplateProcessor {
    */
   static formatToolsAsText(tools: ToolDefinition[]): string {
     if (!tools || tools.length === 0) {
-      return "";
+      return ''
     }
 
     return tools
       .map((tool) => {
-        const func = tool.function;
-        let toolText = `Tool name: ${func.name}`;
+        const func = tool.function
+        let toolText = `Tool name: ${func.name}`
 
         if (func.description) {
-          toolText += `\nDescription: ${func.description}`;
+          toolText += `\nDescription: ${func.description}`
         }
 
         if (func.parameters) {
-          toolText += `\nParameters: ${JSON.stringify(func.parameters, null, 2)}`;
+          toolText += `\nParameters: ${JSON.stringify(func.parameters, null, 2)}`
         }
 
-        return toolText;
+        return toolText
       })
-      .join("\n\n");
+      .join('\n\n')
   }
 }

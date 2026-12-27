@@ -8,7 +8,12 @@
  */
 
 import { defineStore } from 'pinia'
-import { readSessionSnapshot, createSessionSnapshotWriter, runSessionWrite, type SessionWritePermit } from './sessionPersistence'
+import {
+  readSessionSnapshot,
+  createSessionSnapshotWriter,
+  runSessionWrite,
+  type SessionWritePermit,
+} from './sessionPersistence'
 import { ref } from 'vue'
 import { getPiniaServices } from '../../plugins/pinia'
 import { isValidVariableName, sanitizeVariableRecord } from '../../types/variable'
@@ -33,10 +38,7 @@ import {
   queueImageStorageMaintenance,
   scheduleImageStorageGc,
 } from './imageStorageMaintenance'
-import {
-  createDefaultEvaluationResults,
-  type PersistedEvaluationResults,
-} from '../../types/evaluation'
+import { createDefaultEvaluationResults, type PersistedEvaluationResults } from '../../types/evaluation'
 
 type ImageResultItem = ImageResult['images'][number]
 
@@ -264,7 +266,7 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
     if (layout.value.testColumnCount === count) return
     layout.value = { ...layout.value, testColumnCount: count }
     lastActiveAt.value = Date.now()
-    saveSession().catch(error => {
+    saveSession().catch((error) => {
       console.error('[ImageImage2ImageSession] Failed to auto-save session:', error)
     })
   }
@@ -275,13 +277,13 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
     if (layout.value.mainSplitLeftPct === next) return
     layout.value = { ...layout.value, mainSplitLeftPct: next }
     lastActiveAt.value = Date.now()
-    saveSession().catch(error => {
+    saveSession().catch((error) => {
       console.error('[ImageImage2ImageSession] Failed to auto-save session:', error)
     })
   }
 
   const updateTestVariant = (id: TestVariantId, patch: Partial<Omit<TestVariantConfig, 'id'>>) => {
-    const idx = testVariants.value.findIndex(v => v.id === id)
+    const idx = testVariants.value.findIndex((v) => v.id === id)
     if (idx < 0) return
     const prev = testVariants.value[idx]
     const next: TestVariantConfig = { ...prev, ...patch, id }
@@ -290,7 +292,7 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
     nextList[idx] = next
     testVariants.value = nextList
     lastActiveAt.value = Date.now()
-    saveSession().catch(error => {
+    saveSession().catch((error) => {
       console.error('[ImageImage2ImageSession] Failed to auto-save session:', error)
     })
   }
@@ -313,7 +315,7 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
     if (selectedTextModelKey.value === modelKey) return
     selectedTextModelKey.value = modelKey
     lastActiveAt.value = Date.now()
-    saveSession().catch(error => {
+    saveSession().catch((error) => {
       console.error('[ImageImage2ImageSession] Failed to auto-save session:', error)
     })
   }
@@ -323,7 +325,7 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
     selectedImageModelKey.value = modelKey
     lastActiveAt.value = Date.now()
     // 异步保存完整状态（best-effort）
-    saveSession().catch(error => {
+    saveSession().catch((error) => {
       console.error('[ImageImage2ImageSession] Failed to auto-save session:', error)
     })
   }
@@ -332,7 +334,7 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
     if (selectedTemplateId.value === templateId) return
     selectedTemplateId.value = templateId
     lastActiveAt.value = Date.now()
-    saveSession().catch(error => {
+    saveSession().catch((error) => {
       console.error('[ImageImage2ImageSession] Failed to auto-save session:', error)
     })
   }
@@ -341,7 +343,7 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
     if (selectedIterateTemplateId.value === templateId) return
     selectedIterateTemplateId.value = templateId
     lastActiveAt.value = Date.now()
-    saveSession().catch(error => {
+    saveSession().catch((error) => {
       console.error('[ImageImage2ImageSession] Failed to auto-save session:', error)
     })
   }
@@ -361,7 +363,7 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
     }
     temporaryVariables.value[name] = value
     lastActiveAt.value = Date.now()
-    saveSession().catch(error => {
+    saveSession().catch((error) => {
       console.error('[ImageImage2ImageSession] Failed to auto-save temporary variables:', error)
     })
   }
@@ -376,7 +378,7 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
     if (!Object.prototype.hasOwnProperty.call(temporaryVariables.value, name)) return
     delete temporaryVariables.value[name]
     lastActiveAt.value = Date.now()
-    saveSession().catch(error => {
+    saveSession().catch((error) => {
       console.error('[ImageImage2ImageSession] Failed to auto-save temporary variables:', error)
     })
   }
@@ -384,7 +386,7 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
   const clearTemporaryVariables = () => {
     temporaryVariables.value = {}
     lastActiveAt.value = Date.now()
-    saveSession().catch(error => {
+    saveSession().catch((error) => {
       console.error('[ImageImage2ImageSession] Failed to auto-save temporary variables:', error)
     })
   }
@@ -447,7 +449,7 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
    */
   const prepareForSave = async (
     result: ImageResult | null,
-    storageService: IImageStorageService
+    storageService: IImageStorageService,
   ): Promise<ImageResult | null> => {
     if (!result || !result.images || result.images.length === 0) {
       return result
@@ -490,7 +492,7 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
 
     return {
       ...result,
-      images: processedImages
+      images: processedImages,
     }
   }
 
@@ -499,7 +501,7 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
    */
   const loadFromRef = async (
     result: ImageResult | null,
-    storageService: IImageStorageService
+    storageService: IImageStorageService,
   ): Promise<ImageResult | null> => {
     if (!result || !result.images || result.images.length === 0) {
       return result
@@ -515,7 +517,7 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
           if (fullImageData) {
             loadedImages.push({
               b64: fullImageData.data,
-              mimeType: fullImageData.metadata.mimeType
+              mimeType: fullImageData.metadata.mimeType,
             })
           } else {
             console.warn(`[ImageImage2ImageSession] Image ${img.id} was not found`)
@@ -544,7 +546,10 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
                   },
                 })
               } catch (error) {
-                console.warn('[ImageImage2ImageSession] Failed to persist legacy URL image during restore:', error)
+                console.warn(
+                  '[ImageImage2ImageSession] Failed to persist legacy URL image during restore:',
+                  error,
+                )
               }
 
               loadedImages.push({
@@ -565,7 +570,7 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
 
     return {
       ...result,
-      images: loadedImages
+      images: loadedImages,
     }
   }
 
@@ -575,7 +580,7 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
   const saveInputImage = async (
     b64: string,
     mimeType: string,
-    storageService: IImageStorageService
+    storageService: IImageStorageService,
   ): Promise<string> => {
     const normalizedMime = mimeType || 'image/png'
     const imageId = await computeStableImageId(b64, normalizedMime)
@@ -589,9 +594,9 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
           sizeBytes: Math.floor(b64.length * 0.75),
           createdAt: Date.now(),
           accessedAt: Date.now(),
-          source: 'uploaded'
+          source: 'uploaded',
         },
-        data: b64
+        data: b64,
       })
     }
 
@@ -629,7 +634,7 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
         inputImageIdToSave = await saveInputImage(
           inputImageB64.value,
           inputImageMime.value,
-          $services.imageStorageService
+          $services.imageStorageService,
         )
 
         // ✅ 修复：只更新 ID，保留 base64 在运行时 ref 中
@@ -676,7 +681,12 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
         ...assetBindingState.persistedAssetBinding(),
       }
 
-      await sessionSnapshot.write($services.preferenceService, IMAGE_IMAGE2IMAGE_SESSION_KEY, snapshot, capturedContent)
+      await sessionSnapshot.write(
+        $services.preferenceService,
+        IMAGE_IMAGE2IMAGE_SESSION_KEY,
+        snapshot,
+        capturedContent,
+      )
       scheduleImageStorageGc($services.preferenceService, $services.imageStorageService)
     })
   }
@@ -691,9 +701,10 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
     }
 
     try {
-      const saved = await readSessionSnapshot<unknown>($services.preferenceService,
+      const saved = await readSessionSnapshot<unknown>(
+        $services.preferenceService,
         IMAGE_IMAGE2IMAGE_SESSION_KEY,
-        null
+        null,
       )
 
       if (saved) {
@@ -730,7 +741,10 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
               ? (layoutRecord['mainSplitLeftPct'] as number)
               : defaultState.layout.mainSplitLeftPct
           const countRaw = layoutRecord['testColumnCount']
-          const count: TestColumnCount = countRaw === 2 || countRaw === 3 || countRaw === 4 ? countRaw : defaultState.layout.testColumnCount
+          const count: TestColumnCount =
+            countRaw === 2 || countRaw === 3 || countRaw === 4
+              ? countRaw
+              : defaultState.layout.testColumnCount
           layout.value = {
             mainSplitLeftPct: Math.min(50, Math.max(25, Math.round(pct))),
             testColumnCount: count,
@@ -808,7 +822,8 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
         const rawFingerprints = parsed.testVariantLastRunFingerprint
         if (rawFingerprints && typeof rawFingerprints === 'object') {
           const fingerprintRecord = rawFingerprints as Record<string, unknown>
-          const pick = (id: TestVariantId) => (typeof fingerprintRecord[id] === 'string' ? (fingerprintRecord[id] as string) : '')
+          const pick = (id: TestVariantId) =>
+            typeof fingerprintRecord[id] === 'string' ? (fingerprintRecord[id] as string) : ''
           testVariantLastRunFingerprint.value = {
             a: pick('a'),
             b: pick('b'),
@@ -819,44 +834,47 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
           testVariantLastRunFingerprint.value = defaultState.testVariantLastRunFingerprint
         }
 
-         originalPrompt.value = typeof parsed.originalPrompt === 'string' ? parsed.originalPrompt : ''
-         optimizedPrompt.value = typeof parsed.optimizedPrompt === 'string' ? parsed.optimizedPrompt : ''
-         reasoning.value = typeof parsed.reasoning === 'string' ? parsed.reasoning : ''
-         chainId.value = typeof parsed.chainId === 'string' ? parsed.chainId : ''
-         versionId.value = typeof parsed.versionId === 'string' ? parsed.versionId : ''
+        originalPrompt.value = typeof parsed.originalPrompt === 'string' ? parsed.originalPrompt : ''
+        optimizedPrompt.value = typeof parsed.optimizedPrompt === 'string' ? parsed.optimizedPrompt : ''
+        reasoning.value = typeof parsed.reasoning === 'string' ? parsed.reasoning : ''
+        chainId.value = typeof parsed.chainId === 'string' ? parsed.chainId : ''
+        versionId.value = typeof parsed.versionId === 'string' ? parsed.versionId : ''
 
-          temporaryVariables.value = sanitizeVariableRecord(parsed.temporaryVariables)
-          inputImageB64.value = typeof inputImageB64Loaded === 'string' ? inputImageB64Loaded : null
-          inputImageId.value = typeof parsed.inputImageId === 'string' ? parsed.inputImageId : null
-          inputImageMime.value = typeof parsed.inputImageMime === 'string' ? parsed.inputImageMime : ''
-         evaluationResults.value = {
-           ...createDefaultEvaluationResults(),
-           ...(parsed.evaluationResults && typeof parsed.evaluationResults === 'object'
-             ? (parsed.evaluationResults as PersistedEvaluationResults)
-             : {}),
-         }
-         isCompareMode.value = typeof parsed.isCompareMode === 'boolean' ? parsed.isCompareMode : true
-         selectedTextModelKey.value = typeof parsed.selectedTextModelKey === 'string' ? parsed.selectedTextModelKey : ''
-         selectedImageModelKey.value = typeof parsed.selectedImageModelKey === 'string' ? parsed.selectedImageModelKey : ''
-         selectedTemplateId.value = typeof parsed.selectedTemplateId === 'string' ? parsed.selectedTemplateId : null
-          selectedIterateTemplateId.value = typeof parsed.selectedIterateTemplateId === 'string' ? parsed.selectedIterateTemplateId : null
-          assetBindingState.restoreAssetBinding(parsed)
-          lastActiveAt.value = Date.now()
+        temporaryVariables.value = sanitizeVariableRecord(parsed.temporaryVariables)
+        inputImageB64.value = typeof inputImageB64Loaded === 'string' ? inputImageB64Loaded : null
+        inputImageId.value = typeof parsed.inputImageId === 'string' ? parsed.inputImageId : null
+        inputImageMime.value = typeof parsed.inputImageMime === 'string' ? parsed.inputImageMime : ''
+        evaluationResults.value = {
+          ...createDefaultEvaluationResults(),
+          ...(parsed.evaluationResults && typeof parsed.evaluationResults === 'object'
+            ? (parsed.evaluationResults as PersistedEvaluationResults)
+            : {}),
+        }
+        isCompareMode.value = typeof parsed.isCompareMode === 'boolean' ? parsed.isCompareMode : true
+        selectedTextModelKey.value =
+          typeof parsed.selectedTextModelKey === 'string' ? parsed.selectedTextModelKey : ''
+        selectedImageModelKey.value =
+          typeof parsed.selectedImageModelKey === 'string' ? parsed.selectedImageModelKey : ''
+        selectedTemplateId.value =
+          typeof parsed.selectedTemplateId === 'string' ? parsed.selectedTemplateId : null
+        selectedIterateTemplateId.value =
+          typeof parsed.selectedIterateTemplateId === 'string' ? parsed.selectedIterateTemplateId : null
+        assetBindingState.restoreAssetBinding(parsed)
+        lastActiveAt.value = Date.now()
 
-          // 如果 variants 的 modelKey 为空，尝试用 legacy selectedImageModelKey 填充一次
-          const seedModelKey = selectedImageModelKey.value
-          if (seedModelKey) {
-            let changed = false
-            const next = testVariants.value.map((v) => {
-              if (v.modelKey) return v
-              changed = true
-              return { ...v, modelKey: seedModelKey }
-            })
-            if (changed) {
-              testVariants.value = next
-            }
+        // 如果 variants 的 modelKey 为空，尝试用 legacy selectedImageModelKey 填充一次
+        const seedModelKey = selectedImageModelKey.value
+        if (seedModelKey) {
+          let changed = false
+          const next = testVariants.value.map((v) => {
+            if (v.modelKey) return v
+            changed = true
+            return { ...v, modelKey: seedModelKey }
+          })
+          if (changed) {
+            testVariants.value = next
           }
-
+        }
       }
       // else: 没有保存的会话，使用默认状态
       sessionSnapshot.restored($services.preferenceService, IMAGE_IMAGE2IMAGE_SESSION_KEY)
@@ -892,7 +910,6 @@ export const useImageImage2ImageSession = defineStore('imageImage2ImageSession',
     lastActiveAt,
     assetBinding: assetBindingState.assetBinding,
     origin: assetBindingState.origin,
-
   }
 
   return {

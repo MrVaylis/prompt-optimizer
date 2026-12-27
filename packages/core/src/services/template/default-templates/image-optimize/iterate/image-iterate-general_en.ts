@@ -1,4 +1,4 @@
-import type { Template } from '../../../types';
+import type { Template } from '../../../types'
 
 export const template: Template = {
   id: 'image-iterate-general-en',
@@ -46,9 +46,10 @@ JSON ниже передаёт исходные данные: вложенную
     version: '1.1.0',
     lastModified: 1792972800000,
     author: 'System',
-    description: "Точечно дорабатывает предыдущий промпт для изображения, сохраняя визуальный замысел, стиль и формат.",
+    description:
+      'Точечно дорабатывает предыдущий промпт для изображения, сохраняя визуальный замысел, стиль и формат.',
     templateType: 'imageIterate',
-    language: 'en'
+    language: 'en',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

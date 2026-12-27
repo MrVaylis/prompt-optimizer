@@ -25,7 +25,7 @@ const published = [
   'mkdocs/docs/en/assets/images/product/2026-11/model-manager.jpg',
   'mkdocs/docs/zh/assets/images/logo.png',
   'mkdocs/docs/zh/assets/images/product/2026-11/model-manager.jpg',
-  'mkdocs/docs/zh/assets/stylesheets/brand-home.css'
+  'mkdocs/docs/zh/assets/stylesheets/brand-home.css',
 ]
 const locales = ['en', 'zh']
 const excluded = [
@@ -42,7 +42,7 @@ const excluded = [
   'mkdocs/overrides/private.html',
   'mkdocs/docs/private/notes.md',
   'mkdocs/docs/assets/images/diagram.png',
-  ...locales.flatMap(locale => [
+  ...locales.flatMap((locale) => [
     `mkdocs/docs/${locale}/assets/images/diagram.png`,
     `mkdocs/docs/${locale}/assets/excluded.md`,
   ]),
@@ -55,11 +55,17 @@ async function writeFixture(context, relative, content) {
 }
 
 function findLocaleImports(sourceText, locale) {
-  const relativeImports = [...sourceText.matchAll(/^\s*import\s+[\w$]+\s+from\s+['"]([^'"\r\n]+\.md)\?raw['"]/gm)]
+  const relativeImports = [
+    ...sourceText.matchAll(/^\s*import\s+[\w$]+\s+from\s+['"]([^'"\r\n]+\.md)\?raw['"]/gm),
+  ]
   const root = `mkdocs/docs/${locale}/`
-  return [...new Set(relativeImports
-    .map(([, specifier]) => path.posix.normalize(path.posix.join(path.posix.dirname(source), specifier)))
-    .filter(relative => relative.startsWith(root)))]
+  return [
+    ...new Set(
+      relativeImports
+        .map(([, specifier]) => path.posix.normalize(path.posix.join(path.posix.dirname(source), specifier)))
+        .filter((relative) => relative.startsWith(root)),
+    ),
+  ]
 }
 
 async function verifyIncluded(output, expected) {
@@ -69,66 +75,89 @@ async function verifyIncluded(output, expected) {
   }
 }
 
-test('Docker context includes published help and site assets but excludes private and untracked inputs', { timeout: 120_000 }, async t => {
-  try {
-    await exec('docker', ['version', '--format', '{{.Server.Version}}'], { timeout: 10_000 })
-  } catch (error) {
-    if (process.env.CI || process.env.DOCKER_CONTEXT_TEST_REQUIRED === '1') throw error
-    t.skip('Docker daemon unavailable. The build-context regression runs in CI.')
-    return
-  }
-
-  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'prompt-optimizer-docker-context-'))
-  t.after(() => fs.rm(temp, { recursive: true, force: true }))
-  const context = path.join(temp, 'context')
-  const output = path.join(temp, 'output')
-  const sourceContents = await fs.readFile(path.join(repository, source))
-  const controlContents = await fs.readFile(path.join(repository, control))
-  const fixtures = new Map([[source, sourceContents], [control, controlContents]])
-  for (const relative of published) fixtures.set(relative, await fs.readFile(path.join(repository, relative)))
-  for (const [relative, contents] of fixtures) await writeFixture(context, relative, contents)
-  for (const relative of ['.dockerignore', 'Dockerfile.dockerignore']) {
+test(
+  'Docker context includes published help and site assets but excludes private and untracked inputs',
+  { timeout: 120_000 },
+  async (t) => {
     try {
-      await fs.copyFile(path.join(repository, relative), path.join(context, relative))
+      await exec('docker', ['version', '--format', '{{.Server.Version}}'], { timeout: 10_000 })
     } catch (error) {
-      if (error.code !== 'ENOENT' || relative === '.dockerignore') throw error
+      if (process.env.CI || process.env.DOCKER_CONTEXT_TEST_REQUIRED === '1') throw error
+      t.skip('Docker daemon unavailable. The build-context regression runs in CI.')
+      return
     }
-  }
-  for (const relative of excluded) await writeFixture(context, relative, 'excluded fixture\n')
 
-  const localeInputs = new Map()
-  for (const locale of locales) {
-    const imports = findLocaleImports(sourceContents.toString('utf8'), locale)
-    assert.ok(imports.length, `Find actual raw Markdown imports for ${locale}`)
-    const expected = new Map()
-    for (const relative of imports) {
-      const contents = await fs.readFile(path.join(repository, relative))
-      expected.set(relative, contents)
-      await writeFixture(context, relative, contents)
+    const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'prompt-optimizer-docker-context-'))
+    t.after(() => fs.rm(temp, { recursive: true, force: true }))
+    const context = path.join(temp, 'context')
+    const output = path.join(temp, 'output')
+    const sourceContents = await fs.readFile(path.join(repository, source))
+    const controlContents = await fs.readFile(path.join(repository, control))
+    const fixtures = new Map([
+      [source, sourceContents],
+      [control, controlContents],
+    ])
+    for (const relative of published)
+      fixtures.set(relative, await fs.readFile(path.join(repository, relative)))
+    for (const [relative, contents] of fixtures) await writeFixture(context, relative, contents)
+    for (const relative of ['.dockerignore', 'Dockerfile.dockerignore']) {
+      try {
+        await fs.copyFile(path.join(repository, relative), path.join(context, relative))
+      } catch (error) {
+        if (error.code !== 'ENOENT' || relative === '.dockerignore') throw error
+      }
     }
-    const nested = `mkdocs/docs/${locale}/__context_probe__/nested/example.md`
-    const nestedContents = Buffer.from('nested Markdown fixture\n')
-    expected.set(nested, nestedContents)
-    await writeFixture(context, nested, nestedContents)
-    localeInputs.set(locale, expected)
-  }
+    for (const relative of excluded) await writeFixture(context, relative, 'excluded fixture\n')
 
-  // Reproduce the production Dockerfile's COPY without pulling a base image.
-  await writeFixture(context, 'Dockerfile', 'FROM scratch\nCOPY . /\n')
-  await exec('docker', [
-    'buildx', 'build', '--progress', 'plain', '--provenance=false', '--sbom=false',
-    '--output', `type=local,dest=${output}`, context,
-  ], { timeout: 90_000 })
+    const localeInputs = new Map()
+    for (const locale of locales) {
+      const imports = findLocaleImports(sourceContents.toString('utf8'), locale)
+      assert.ok(imports.length, `Find actual raw Markdown imports for ${locale}`)
+      const expected = new Map()
+      for (const relative of imports) {
+        const contents = await fs.readFile(path.join(repository, relative))
+        expected.set(relative, contents)
+        await writeFixture(context, relative, contents)
+      }
+      const nested = `mkdocs/docs/${locale}/__context_probe__/nested/example.md`
+      const nestedContents = Buffer.from('nested Markdown fixture\n')
+      expected.set(nested, nestedContents)
+      await writeFixture(context, nested, nestedContents)
+      localeInputs.set(locale, expected)
+    }
 
-  for (const [locale, expected] of localeInputs) {
-    await t.test(`${locale} help includes every Markdown import and a nested page`, async () => {
-      await verifyIncluded(output, expected)
+    // Reproduce the production Dockerfile's COPY without pulling a base image.
+    await writeFixture(context, 'Dockerfile', 'FROM scratch\nCOPY . /\n')
+    await exec(
+      'docker',
+      [
+        'buildx',
+        'build',
+        '--progress',
+        'plain',
+        '--provenance=false',
+        '--sbom=false',
+        '--output',
+        `type=local,dest=${output}`,
+        context,
+      ],
+      { timeout: 90_000 },
+    )
+
+    for (const [locale, expected] of localeInputs) {
+      await t.test(`${locale} help includes every Markdown import and a nested page`, async () => {
+        await verifyIncluded(output, expected)
+      })
+    }
+    await t.test('excluded paths are missing and ordinary source reaches the build', async () => {
+      await verifyIncluded(output, fixtures)
+      for (const relative of excluded) {
+        await assert.rejects(
+          fs.stat(path.join(output, relative)),
+          { code: 'ENOENT' },
+          `${relative} must be excluded`,
+        )
+      }
     })
-  }
-  await t.test('excluded paths are missing and ordinary source reaches the build', async () => {
-    await verifyIncluded(output, fixtures)
-    for (const relative of excluded) {
-      await assert.rejects(fs.stat(path.join(output, relative)), { code: 'ENOENT' }, `${relative} must be excluded`)
-    }
-  })
-})
+  },
+)

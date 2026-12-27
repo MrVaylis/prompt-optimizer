@@ -1,4 +1,4 @@
-import type { PromptRecord, PromptRecordChain } from '../history/types';
+import type { PromptRecord, PromptRecordChain } from '../history/types'
 import {
   type PromptContent,
   type PromptModeKey,
@@ -9,42 +9,42 @@ import {
   type PromptRootSnapshot,
   type PromptSession,
   type PromptTestRunSet,
-} from './types';
-import { promptContentFromText } from './content';
-import { resolvePromptModeKey } from './mode';
+} from './types'
+import { promptContentFromText } from './content'
+import { resolvePromptModeKey } from './mode'
 
 export type RootOnlyPromptOptimizationChainInput = {
-  chainId: string;
-  modeKey: PromptModeKey;
-  content: string | PromptContent;
-  createdAt: number;
-  target?: PromptOptimizationTarget;
-  metadata?: Record<string, unknown>;
-};
+  chainId: string
+  modeKey: PromptModeKey
+  content: string | PromptContent
+  createdAt: number
+  target?: PromptOptimizationTarget
+  metadata?: Record<string, unknown>
+}
 
 const contentFromText = (text: string, modeKey: PromptModeKey): PromptContent =>
-  promptContentFromText(text, modeKey);
+  promptContentFromText(text, modeKey)
 
 const inferModeKeyFromRecord = (record: PromptRecord): PromptModeKey => {
   switch (record.type) {
     case 'userOptimize':
-      return 'basic-user';
+      return 'basic-user'
     case 'contextUserOptimize':
-      return 'pro-variable';
+      return 'pro-variable'
     case 'contextIterate':
     case 'conversationMessageOptimize':
-      return 'pro-conversation';
+      return 'pro-conversation'
     case 'imageOptimize':
     case 'contextImageOptimize':
     case 'imageIterate':
     case 'text2imageOptimize':
-      return 'image-text2image';
+      return 'image-text2image'
     case 'image2imageOptimize':
-      return 'image-image2image';
+      return 'image-image2image'
     case 'videoOptimize':
-      return 'video-create';
+      return 'video-create'
     case 'multiimageOptimize':
-      return 'image-multiimage';
+      return 'image-multiimage'
     case 'optimize':
     case 'iterate':
     case 'test':
@@ -52,20 +52,20 @@ const inferModeKeyFromRecord = (record: PromptRecord): PromptModeKey => {
       return resolvePromptModeKey({
         functionMode: 'basic',
         optimizationMode: record.metadata?.optimizationMode ?? 'system',
-      });
+      })
   }
-};
+}
 
 const targetFromRecord = (record: PromptRecord): PromptOptimizationTarget | undefined => {
-  const messageId = typeof record.metadata?.messageId === 'string' ? record.metadata.messageId : '';
-  if (!messageId) return undefined;
+  const messageId = typeof record.metadata?.messageId === 'string' ? record.metadata.messageId : ''
+  if (!messageId) return undefined
 
   return {
     kind: 'message',
     id: messageId,
     role: typeof record.metadata?.messageRole === 'string' ? record.metadata.messageRole : undefined,
-  };
-};
+  }
+}
 
 const recordToOptimizationRecord = (
   record: PromptRecord,
@@ -84,18 +84,16 @@ const recordToOptimizationRecord = (
   iterationNote: record.iterationNote,
   sourceRecordId: record.id,
   metadata: record.metadata,
-});
+})
 
-export const promptRecordChainToOptimizationChain = (
-  chain: PromptRecordChain,
-): PromptOptimizationChain => {
-  const modeKey = inferModeKeyFromRecord(chain.rootRecord);
+export const promptRecordChainToOptimizationChain = (chain: PromptRecordChain): PromptOptimizationChain => {
+  const modeKey = inferModeKeyFromRecord(chain.rootRecord)
   const root: PromptRootSnapshot = {
     id: `${chain.chainId}:root`,
     content: contentFromText(chain.rootRecord.originalPrompt, modeKey),
     createdAt: chain.rootRecord.timestamp,
     sourceRecordId: chain.rootRecord.id,
-  };
+  }
 
   return {
     id: chain.chainId,
@@ -105,8 +103,8 @@ export const promptRecordChainToOptimizationChain = (
     currentRecordId: chain.currentRecord.id,
     target: targetFromRecord(chain.rootRecord),
     legacyPromptRecordChainId: chain.chainId,
-  };
-};
+  }
+}
 
 const remapRevisionRefForOptimizationChain = (
   revision: PromptRevisionRef,
@@ -116,14 +114,14 @@ const remapRevisionRefForOptimizationChain = (
     return {
       kind: 'root',
       chainId: optimization.id,
-    };
+    }
   }
 
   if (revision.kind === 'record') {
-    const matchedRecord = findRecordForHydrationRevision(revision, optimization);
+    const matchedRecord = findRecordForHydrationRevision(revision, optimization)
 
     if (!matchedRecord) {
-      return { ...revision };
+      return { ...revision }
     }
 
     return {
@@ -131,47 +129,48 @@ const remapRevisionRefForOptimizationChain = (
       chainId: optimization.id,
       recordId: matchedRecord.id,
       version: matchedRecord.version,
-    };
+    }
   }
 
-  return { ...revision };
-};
+  return { ...revision }
+}
 
 const findRecordForHydrationRevision = (
   revision: Extract<PromptRevisionRef, { kind: 'record' }>,
   optimization: PromptOptimizationChain,
 ): PromptOptimizationRecord | undefined => {
   if (typeof revision.version === 'number') {
-    return optimization.records.find((record) => record.version === revision.version);
+    return optimization.records.find((record) => record.version === revision.version)
   }
 
   if (revision.recordId !== 'legacy-version:previous') {
-    return undefined;
+    return undefined
   }
 
-  const currentRecord = optimization.records.find((record) => record.id === optimization.currentRecordId);
+  const currentRecord = optimization.records.find((record) => record.id === optimization.currentRecordId)
   if (!currentRecord) {
-    return undefined;
+    return undefined
   }
 
   if (currentRecord.previousRecordId) {
-    const previousRecord = optimization.records.find((record) => record.id === currentRecord.previousRecordId);
-    if (previousRecord) return previousRecord;
+    const previousRecord = optimization.records.find((record) => record.id === currentRecord.previousRecordId)
+    if (previousRecord) return previousRecord
   }
 
-  return optimization.records.find((record) => record.version === currentRecord.version - 1);
-};
+  return optimization.records.find((record) => record.version === currentRecord.version - 1)
+}
 
 const remapTestRunSetsForOptimizationChain = (
   runSets: PromptTestRunSet[],
   optimization: PromptOptimizationChain,
-): PromptTestRunSet[] => runSets.map((runSet) => ({
-  ...runSet,
-  runs: runSet.runs.map((run) => ({
-    ...run,
-    revision: remapRevisionRefForOptimizationChain(run.revision, optimization),
-  })),
-}));
+): PromptTestRunSet[] =>
+  runSets.map((runSet) => ({
+    ...runSet,
+    runs: runSet.runs.map((run) => ({
+      ...run,
+      revision: remapRevisionRefForOptimizationChain(run.revision, optimization),
+    })),
+  }))
 
 const mergeMetadata = (
   left: Record<string, unknown> | undefined,
@@ -180,9 +179,9 @@ const mergeMetadata = (
   const merged = {
     ...(left ?? {}),
     ...(right ?? {}),
-  };
-  return Object.keys(merged).length > 0 ? merged : undefined;
-};
+  }
+  return Object.keys(merged).length > 0 ? merged : undefined
+}
 
 export const hydratePromptSessionWithOptimizationChain = (
   session: PromptSession,
@@ -192,14 +191,14 @@ export const hydratePromptSessionWithOptimizationChain = (
     ...optimization,
     target: optimization.target ?? session.optimization.target,
     metadata: mergeMetadata(session.optimization.metadata, optimization.metadata),
-  };
+  }
 
   return {
     ...session,
     optimization: hydratedOptimization,
     testRuns: remapTestRunSetsForOptimizationChain(session.testRuns, hydratedOptimization),
-  };
-};
+  }
+}
 
 export const createRootOnlyPromptOptimizationChain = (
   input: RootOnlyPromptOptimizationChainInput,
@@ -209,12 +208,10 @@ export const createRootOnlyPromptOptimizationChain = (
   root: {
     id: `${input.chainId}:root`,
     content:
-      typeof input.content === 'string'
-        ? contentFromText(input.content, input.modeKey)
-        : input.content,
+      typeof input.content === 'string' ? contentFromText(input.content, input.modeKey) : input.content,
     createdAt: input.createdAt,
   },
   records: [],
   target: input.target,
   metadata: input.metadata,
-});
+})

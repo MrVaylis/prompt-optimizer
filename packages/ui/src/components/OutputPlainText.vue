@@ -9,5 +9,10 @@ const props = defineProps<{ content: string }>()
 const small = computed(() => props.content.length <= 8192 && props.content.split('\n', 201).length <= 200)
 </script>
 <style scoped>
-.output-plain-text { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; }
+.output-plain-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
 </style>

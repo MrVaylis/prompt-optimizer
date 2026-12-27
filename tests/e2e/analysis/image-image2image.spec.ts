@@ -1,9 +1,6 @@
 import { test, expect } from '../fixtures'
 import { navigateToMode } from '../helpers/common'
-import {
-  fillOriginalPrompt,
-  verifyAnalyzeButtonDisabledWhenEmpty,
-} from '../helpers/analysis'
+import { fillOriginalPrompt, verifyAnalyzeButtonDisabledWhenEmpty } from '../helpers/analysis'
 
 const MODE = 'image-image2image' as const
 

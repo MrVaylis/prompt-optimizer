@@ -1,4 +1,4 @@
-import { Template, MessageTemplate } from '../../../types';
+import { Template, MessageTemplate } from '../../../types'
 
 export const template: Template = {
   id: 'image-iterate-general',
@@ -47,7 +47,7 @@ export const template: Template = {
 - 保持可读性与可执行性
 - 若 lastOptimizedPrompt 为结构化 JSON：优先沿用原有结构与键语义，并保留所有原始占位符逐字不变
 - 不要输出代码块、标题、小节或列表；如果是自然语言模式，可直接输出可用于出图的提示词正文
-- 仅输出结果，不要解释过程`
+- 仅输出结果，不要解释过程`,
     },
     {
       role: 'user',
@@ -65,8 +65,8 @@ export const template: Template = {
   "iterateInput": {{#helpers.toJson}}{{{iterateInput}}}{{/helpers.toJson}}
 }
 
-请据此输出新的优化后图像提示词：`
-    }
+请据此输出新的优化后图像提示词：`,
+    },
   ] as MessageTemplate[],
   metadata: {
     version: '1.1.0',
@@ -74,7 +74,7 @@ export const template: Template = {
     author: 'System',
     description: '基于上一次优化结果进行小步可控的图像提示词迭代，保持风格连续与视觉意图',
     templateType: 'imageIterate',
-    language: 'zh'
+    language: 'zh',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

@@ -119,7 +119,7 @@ const browserRuntime: ImageCompressionRuntime = {
       }
       context.drawImage(image.source, 0, 0, width, height)
       canvas.toBlob(
-        (blob) => blob ? resolve(blob) : reject(new Error('Failed to encode image')),
+        (blob) => (blob ? resolve(blob) : reject(new Error('Failed to encode image'))),
         mimeType,
         quality,
       )
@@ -175,7 +175,10 @@ export const compressImageFile = async (
 ): Promise<ImageCompressionResult> => {
   const mimeType = normalizeImageMimeType(file.type)
   if (mimeType !== 'image/png' && mimeType !== 'image/jpeg') {
-    throw new ImagePreparationError('unsupported-type', `Unsupported image MIME type: ${file.type || 'unknown'}`)
+    throw new ImagePreparationError(
+      'unsupported-type',
+      `Unsupported image MIME type: ${file.type || 'unknown'}`,
+    )
   }
 
   const maxSourceBytes = options.maxSourceBytes ?? DEFAULT_MAX_SOURCE_IMAGE_BYTES
@@ -189,27 +192,16 @@ export const compressImageFile = async (
   const decoded = await runtime.decode(file)
 
   try {
-    const dimensionLimitScale = Math.min(
-      1,
-      maxDimension / Math.max(decoded.width, decoded.height),
-    )
+    const dimensionLimitScale = Math.min(1, maxDimension / Math.max(decoded.width, decoded.height))
     let width = clampDimension(decoded.width * dimensionLimitScale)
     let height = clampDimension(decoded.height * dimensionLimitScale)
 
     if (file.size <= maxBytes && dimensionLimitScale === 1 && file.type === mimeType) {
-      return createResult(
-        file,
-        file,
-        decoded.width,
-        decoded.height,
-        decoded.width,
-        decoded.height,
-      )
+      return createResult(file, file, decoded.width, decoded.height, decoded.width, decoded.height)
     }
 
-    let quality: number | undefined = mimeType === 'image/jpeg'
-      ? DEFAULT_IMAGE_INPUT_POLICY.jpegQuality
-      : undefined
+    let quality: number | undefined =
+      mimeType === 'image/jpeg' ? DEFAULT_IMAGE_INPUT_POLICY.jpegQuality : undefined
     let smallestBlob: Blob | null = null
     let smallestWidth = width
     let smallestHeight = height
@@ -230,22 +222,11 @@ export const compressImageFile = async (
           type: mimeType,
           lastModified: file.lastModified,
         })
-        return createResult(
-          file,
-          outputFile,
-          decoded.width,
-          decoded.height,
-          width,
-          height,
-          quality,
-        )
+        return createResult(file, outputFile, decoded.width, decoded.height, width, height, quality)
       }
 
       if (quality !== undefined && quality > DEFAULT_IMAGE_INPUT_POLICY.minJpegQuality) {
-        quality = Math.max(
-          DEFAULT_IMAGE_INPUT_POLICY.minJpegQuality,
-          Number((quality - 0.05).toFixed(2)),
-        )
+        quality = Math.max(DEFAULT_IMAGE_INPUT_POLICY.minJpegQuality, Number((quality - 0.05).toFixed(2)))
         continue
       }
 
@@ -253,8 +234,9 @@ export const compressImageFile = async (
       const nextWidth = clampDimension(width * scale)
       const nextHeight = clampDimension(height * scale)
       if (
-        (nextWidth === width && nextHeight === height)
-        || (width <= DEFAULT_IMAGE_INPUT_POLICY.minDimension && height <= DEFAULT_IMAGE_INPUT_POLICY.minDimension)
+        (nextWidth === width && nextHeight === height) ||
+        (width <= DEFAULT_IMAGE_INPUT_POLICY.minDimension &&
+          height <= DEFAULT_IMAGE_INPUT_POLICY.minDimension)
       ) {
         break
       }
@@ -280,7 +262,7 @@ export const prepareImageFiles = async (
 ): Promise<ImageCompressionResult[] | null> => {
   const results = await Promise.all(files.map((file) => compressImageFile(file, options)))
   const materialChanges = results.filter((result) => result.requiresConfirmation)
-  if (materialChanges.length > 0 && !await confirmMaterialChange(materialChanges)) {
+  if (materialChanges.length > 0 && !(await confirmMaterialChange(materialChanges))) {
     return null
   }
   return results
@@ -299,10 +281,7 @@ export const fileToImageInputRef = async (file: File): Promise<ImageInputRef> =>
   }
 }
 
-export const imageInputRefToFile = (
-  image: Pick<ImageInputRef, 'b64' | 'mimeType'>,
-  index = 0,
-): File => {
+export const imageInputRefToFile = (image: Pick<ImageInputRef, 'b64' | 'mimeType'>, index = 0): File => {
   const mimeType = normalizeImageMimeType(image.mimeType) || 'image/png'
   const binary = atob(image.b64)
   const bytes = new Uint8Array(binary.length)

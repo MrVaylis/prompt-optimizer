@@ -5,13 +5,7 @@ import tsParser from '@typescript-eslint/parser'
 
 export default [
   {
-    ignores: [
-      'dist/**',
-      'node_modules/**',
-      '*.js',
-      '*.cjs',
-      '*.mjs',
-    ],
+    ignores: ['dist/**', 'node_modules/**', '*.js', '*.cjs', '*.mjs'],
   },
   {
     files: ['src/**/*.ts'],

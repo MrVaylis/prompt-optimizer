@@ -31,12 +31,7 @@
         :segmented="{ content: true }"
       >
         <div class="preview-tags">
-          <NTag
-            v-for="varName in missingVariables"
-            :key="varName"
-            type="warning"
-            :bordered="false"
-          >
+          <NTag v-for="varName in missingVariables" :key="varName" type="warning" :bordered="false">
             <span v-text="`{{${varName}}}`"></span>
           </NTag>
         </div>
@@ -86,15 +81,7 @@
 import AdaptiveModal from './common/AdaptiveModal.vue'
 import { ref, watch } from 'vue'
 
-import {
-
-  NCard,
-  NFlex,
-  NTag,
-  NText,
-  NButton,
-  NScrollbar
-} from 'naive-ui'
+import { NCard, NFlex, NTag, NText, NButton, NScrollbar } from 'naive-ui'
 import type { ContextMode } from '@prompt-optimizer/core'
 
 const props = defineProps<{
@@ -130,7 +117,7 @@ watch(
   () => props.show,
   (newValue) => {
     visible.value = newValue
-  }
+  },
 )
 
 watch(visible, (newValue) => {

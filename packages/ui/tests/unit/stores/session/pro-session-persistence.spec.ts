@@ -10,7 +10,12 @@ describe('Session stores (pro) persistence', () => {
     const store = useProVariableSession(pinia)
 
     store.updatePrompt('prompt')
-    store.updateOptimizedResult({ optimizedPrompt: 'optimized', reasoning: 'reasoning', chainId: 'chain', versionId: 'version' })
+    store.updateOptimizedResult({
+      optimizedPrompt: 'optimized',
+      reasoning: 'reasoning',
+      chainId: 'chain',
+      versionId: 'version',
+    })
     store.updateTestContent('test input')
     store.setTemporaryVariable('topic', 'pizza')
     store.updateOptimizeModel('opt-model')
@@ -43,7 +48,12 @@ describe('Session stores (pro) persistence', () => {
 
     store.updateConversationMessages([{ id: 'm1', role: 'user', content: 'hello' }] as any)
     store.selectMessage('m1')
-    store.updateOptimizedResult({ optimizedPrompt: 'optimized', reasoning: 'reasoning', chainId: 'chain', versionId: 'version' })
+    store.updateOptimizedResult({
+      optimizedPrompt: 'optimized',
+      reasoning: 'reasoning',
+      chainId: 'chain',
+      versionId: 'version',
+    })
     store.setTemporaryVariable('topic', 'pizza')
     store.setMessageChainMap({ m1: 'chain' })
     store.updateOptimizeModel('opt-model')
@@ -76,7 +86,7 @@ describe('Session stores (pro) persistence', () => {
 
     const { pinia } = createTestPinia({
       preferenceService: {
-        get: async <T,>(_key: string, defaultValue: T) => defaultValue,
+        get: async <T>(_key: string, defaultValue: T) => defaultValue,
         set,
         delete: async () => {},
         keys: async () => [],
@@ -86,7 +96,7 @@ describe('Session stores (pro) persistence', () => {
         importData: async () => {},
         getDataType: async () => 'preference',
         validateData: async () => true,
-      } as any
+      } as any,
     })
 
     const store = useProVariableSession(pinia)
@@ -113,7 +123,7 @@ describe('Session stores (pro) persistence', () => {
 
     const { pinia } = createTestPinia({
       preferenceService: {
-        get: async <T,>(_key: string, defaultValue: T) => defaultValue,
+        get: async <T>(_key: string, defaultValue: T) => defaultValue,
         set,
         delete: async () => {},
         keys: async () => [],
@@ -123,7 +133,7 @@ describe('Session stores (pro) persistence', () => {
         importData: async () => {},
         getDataType: async () => 'preference',
         validateData: async () => true,
-      } as any
+      } as any,
     })
 
     const store = useProMultiMessageSession(pinia)
@@ -175,7 +185,7 @@ describe('Session stores (pro) persistence', () => {
         importData: async () => {},
         getDataType: async () => 'preference',
         validateData: async () => true,
-      } as any
+      } as any,
     })
 
     const store = useProVariableSession(pinia)
@@ -240,7 +250,7 @@ describe('Session stores (pro) persistence', () => {
         importData: async () => {},
         getDataType: async () => 'preference',
         validateData: async () => true,
-      } as any
+      } as any,
     })
 
     const store = useProMultiMessageSession(pinia)
@@ -309,22 +319,10 @@ describe('Session stores (pro) persistence', () => {
     await proVariableStore.saveSession()
     await proVariableStore.restoreSession()
 
-    expect(consoleErrorSpy).toHaveBeenCalledWith(
-      '[ProMultiMessageSession] Failed to save session:',
-      error,
-    )
-    expect(consoleErrorSpy).toHaveBeenCalledWith(
-      '[ProMultiMessageSession] Failed to restore session:',
-      error,
-    )
-    expect(consoleErrorSpy).toHaveBeenCalledWith(
-      '[ProVariableSession] Failed to save session:',
-      error,
-    )
-    expect(consoleErrorSpy).toHaveBeenCalledWith(
-      '[ProVariableSession] Failed to restore session:',
-      error,
-    )
+    expect(consoleErrorSpy).toHaveBeenCalledWith('[ProMultiMessageSession] Failed to save session:', error)
+    expect(consoleErrorSpy).toHaveBeenCalledWith('[ProMultiMessageSession] Failed to restore session:', error)
+    expect(consoleErrorSpy).toHaveBeenCalledWith('[ProVariableSession] Failed to save session:', error)
+    expect(consoleErrorSpy).toHaveBeenCalledWith('[ProVariableSession] Failed to restore session:', error)
 
     consoleErrorSpy.mockRestore()
   })

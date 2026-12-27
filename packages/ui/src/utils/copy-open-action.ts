@@ -18,9 +18,7 @@ export const COPY_OPEN_ACTIONS: CopyOpenAction[] = [
 
 export const DEFAULT_COPY_OPEN_ACTION_ID: CopyOpenActionId = 'copy'
 
-const COPY_OPEN_ACTION_IDS = new Set<CopyOpenActionId>(
-  COPY_OPEN_ACTIONS.map((action) => action.id),
-)
+const COPY_OPEN_ACTION_IDS = new Set<CopyOpenActionId>(COPY_OPEN_ACTIONS.map((action) => action.id))
 
 export const isCopyOpenActionId = (value: unknown): value is CopyOpenActionId =>
   typeof value === 'string' && COPY_OPEN_ACTION_IDS.has(value as CopyOpenActionId)
@@ -44,10 +42,7 @@ export const readCopyOpenActionFromSession = (workspacePath: string): CopyOpenAc
   }
 }
 
-export const writeCopyOpenActionToSession = (
-  workspacePath: string,
-  actionId: CopyOpenActionId,
-): void => {
+export const writeCopyOpenActionToSession = (workspacePath: string, actionId: CopyOpenActionId): void => {
   if (typeof window === 'undefined') return
 
   try {

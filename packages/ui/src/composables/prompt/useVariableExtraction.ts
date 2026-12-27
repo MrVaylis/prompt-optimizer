@@ -10,10 +10,7 @@ import { useI18n } from 'vue-i18n'
 import { formatErrorSummary } from '../../utils/error'
 import type { AppServices } from '../../types/services'
 import { VARIABLE_VALIDATION, isValidVariableName } from '../../types/variable'
-import type {
-  VariableExtractionResponse,
-  ExtractedVariable,
-} from '@prompt-optimizer/core'
+import type { VariableExtractionResponse, ExtractedVariable } from '@prompt-optimizer/core'
 
 /**
  * 变量提取 Composable 返回类型
@@ -29,7 +26,7 @@ export interface UseVariableExtractionReturn {
   extractVariables: (
     promptContent: string,
     extractionModelKey: string,
-    existingVariableNames?: string[]
+    existingVariableNames?: string[],
   ) => Promise<void>
   /** 批量创建变量方法 */
   confirmBatchCreate: (selectedVariables: ExtractedVariable[]) => void
@@ -62,10 +59,12 @@ export function useVariableExtraction(
   // 保存原始提示词内容用于替换
   const originalPrompt = ref('')
   let disposed = false
-  if (getCurrentScope()) onScopeDispose(() => { disposed = true })
+  if (getCurrentScope())
+    onScopeDispose(() => {
+      disposed = true
+    })
 
-  const promptChanged = () => context.getCurrentPrompt
-    && context.getCurrentPrompt() !== originalPrompt.value
+  const promptChanged = () => context.getCurrentPrompt && context.getCurrentPrompt() !== originalPrompt.value
   const discardStaleResult = () => {
     showResultDialog.value = false
     extractionResult.value = null
@@ -78,7 +77,7 @@ export function useVariableExtraction(
   const extractVariables = async (
     promptContent: string,
     extractionModelKey: string,
-    existingVariableNames: string[] = []
+    existingVariableNames: string[] = [],
   ): Promise<void> => {
     if (disposed || isExtracting.value || showResultDialog.value) return
     if (!promptContent.trim()) {
@@ -136,10 +135,7 @@ export function useVariableExtraction(
   /**
    * 将提示词中的变量值替换为 {{变量名}} 格式
    */
-  const replaceVariablesInPrompt = (
-    prompt: string,
-    variables: ExtractedVariable[]
-  ): string => {
+  const replaceVariablesInPrompt = (prompt: string, variables: ExtractedVariable[]): string => {
     let result = prompt
 
     // 按出现位置从后往前排序，避免替换时位置错乱
@@ -157,10 +153,7 @@ export function useVariableExtraction(
       // 查找第 N 次出现的位置
       const index = findOccurrenceIndex(result, originalText, occurrence)
       if (index !== -1) {
-        result =
-          result.substring(0, index) +
-          placeholder +
-          result.substring(index + originalText.length)
+        result = result.substring(0, index) + placeholder + result.substring(index + originalText.length)
       }
     }
 
@@ -170,11 +163,7 @@ export function useVariableExtraction(
   /**
    * 查找文本第 N 次出现的索引位置
    */
-  const findOccurrenceIndex = (
-    text: string,
-    searchText: string,
-    occurrence: number
-  ): number => {
+  const findOccurrenceIndex = (text: string, searchText: string, occurrence: number): number => {
     let count = 0
     let index = -1
 
@@ -194,8 +183,11 @@ export function useVariableExtraction(
    */
   const confirmBatchCreate = (selectedVariables: ExtractedVariable[]): void => {
     if (disposed || !showResultDialog.value || !extractionResult.value) return
-    const existing = new Set(context.getExistingVariableNames?.().map(name => name.trim().toLowerCase()))
-    if (promptChanged() || selectedVariables.some(variable => existing.has(variable.name.trim().toLowerCase()))) {
+    const existing = new Set(context.getExistingVariableNames?.().map((name) => name.trim().toLowerCase()))
+    if (
+      promptChanged() ||
+      selectedVariables.some((variable) => existing.has(variable.name.trim().toLowerCase()))
+    ) {
       discardStaleResult()
       return
     }
@@ -217,7 +209,7 @@ export function useVariableExtraction(
         t('evaluation.variableExtraction.invalidVariableNames', {
           names: invalidVariables.join(', '),
           max: VARIABLE_VALIDATION.MAX_NAME_LENGTH,
-        })
+        }),
       )
     }
 

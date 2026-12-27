@@ -1,4 +1,4 @@
-import { createAnalysisTemplate } from '../../builders';
+import { createAnalysisTemplate } from '../../builders'
 
 export const template = createAnalysisTemplate(
   {
@@ -11,5 +11,5 @@ export const template = createAnalysisTemplate(
   {
     subjectLabel: 'conversation prompt',
     roleName: 'Conversation Prompt Analysis Expert',
-  }
-);
+  },
+)

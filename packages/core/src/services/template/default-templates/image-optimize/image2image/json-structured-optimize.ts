@@ -1,4 +1,4 @@
-import { Template, MessageTemplate } from '../../../types';
+import { Template, MessageTemplate } from '../../../types'
 
 export const template: Template = {
   id: 'image2image-json-structured-optimize',
@@ -26,7 +26,7 @@ export const template: Template = {
 - 用户原有的文字、输出文件格式、数字、数量、尺寸、比例、条件与禁止项必须保留；优化描述时也不能遗漏或弱化。
 - 仅保留内层输入实际出现的双花括号占位符，逐字保留且位置语义不变，不新增示例变量。
 - 输出前检查：处理的是字段值而非包装；已有对象的键和值类型未变；修改范围完整；保留项不妨碍目标修改。
-- 最终只输出一个可被 JSON.parse 解析的对象，使用双引号、无注释、无尾随逗号。`
+- 最终只输出一个可被 JSON.parse 解析的对象，使用双引号、无注释、无尾随逗号。`,
     },
     {
       role: 'user',
@@ -38,8 +38,8 @@ export const template: Template = {
   "originalPrompt": {{#helpers.toJson}}{{{originalPrompt}}}{{/helpers.toJson}}
 }
 
-只输出最终对象。在原有描述字段中补足可执行的编辑细节，避免原样复述修改要求；不要把原修改对象缩成某个子部件。其他字段及其内容按原样保留，不在描述字段中重复。局部编辑只细化修改对象并沿用用户要求的保留项；其他画面内容按原图保留，不增加画面清单或左/右标签。输出前逐字段核对占位符名称和出现次数均未变，原有的输出文件格式、文字、数量和禁止项仍明确保留。`
-    }
+只输出最终对象。在原有描述字段中补足可执行的编辑细节，避免原样复述修改要求；不要把原修改对象缩成某个子部件。其他字段及其内容按原样保留，不在描述字段中重复。局部编辑只细化修改对象并沿用用户要求的保留项；其他画面内容按原图保留，不增加画面清单或左/右标签。输出前逐字段核对占位符名称和出现次数均未变，原有的输出文件格式、文字、数量和禁止项仍明确保留。`,
+    },
   ] as MessageTemplate[],
   metadata: {
     version: '1.1.0',
@@ -47,7 +47,7 @@ export const template: Template = {
     author: 'System',
     description: '输出严格 JSON，字段名和字段值均为中文；结构通用，可附带“保留/改变”指导',
     templateType: 'image2imageOptimize',
-    language: 'zh'
+    language: 'zh',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

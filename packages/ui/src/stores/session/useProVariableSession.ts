@@ -9,10 +9,19 @@ import { restoreTestVariantMetadata, type TestVariantResult } from '../../utils/
  */
 
 import { defineStore } from 'pinia'
-import { readSessionSnapshot, createSessionSnapshotWriter, runSessionWrite, type SessionWritePermit } from './sessionPersistence'
+import {
+  readSessionSnapshot,
+  createSessionSnapshotWriter,
+  runSessionWrite,
+  type SessionWritePermit,
+} from './sessionPersistence'
 import { ref } from 'vue'
 import { getPiniaServices } from '../../plugins/pinia'
-import { TEMPLATE_SELECTION_KEYS, type PromptAssetBinding, type PromptSessionOrigin } from '@prompt-optimizer/core'
+import {
+  TEMPLATE_SELECTION_KEYS,
+  type PromptAssetBinding,
+  type PromptSessionOrigin,
+} from '@prompt-optimizer/core'
 import { coerceTestPanelVersionValue } from '../../utils/testPanelVersion'
 import { isValidVariableName, sanitizeVariableRecord } from '../../types/variable'
 import { createSessionAssetBindingState } from './sessionAssetBinding'
@@ -169,10 +178,10 @@ export const useProVariableSession = defineStore('proVariableSession', () => {
   })
   const evaluationResults = ref<PersistedEvaluationResults>(createDefaultEvaluationResults())
   const compareSnapshotRoles = ref<PersistedCompareSnapshotRoles<TestVariantId>>(
-    createDefaultCompareSnapshotRoles<TestVariantId>()
+    createDefaultCompareSnapshotRoles<TestVariantId>(),
   )
   const compareSnapshotRoleSignatures = ref<PersistedCompareSnapshotRoleSignatures<TestVariantId>>(
-    createDefaultCompareSnapshotRoleSignatures<TestVariantId>()
+    createDefaultCompareSnapshotRoleSignatures<TestVariantId>(),
   )
   const selectedOptimizeModelKey = ref('')
   const selectedTestModelKey = ref('')
@@ -324,7 +333,7 @@ export const useProVariableSession = defineStore('proVariableSession', () => {
   }
 
   const updateTestVariant = (id: TestVariantId, patch: Partial<Omit<TestVariantConfig, 'id'>>) => {
-    const idx = testVariants.value.findIndex(v => v.id === id)
+    const idx = testVariants.value.findIndex((v) => v.id === id)
     if (idx < 0) return
     const prev = testVariants.value[idx]
     const next: TestVariantConfig = { ...prev, ...patch, id }
@@ -428,10 +437,7 @@ export const useProVariableSession = defineStore('proVariableSession', () => {
         lastActiveAt: lastActiveAt.value,
         ...assetBindingState.persistedAssetBinding(),
       }
-      await sessionSnapshot.write($services.preferenceService,
-        'session/v1/pro-variable',
-        sessionState
-      )
+      await sessionSnapshot.write($services.preferenceService, 'session/v1/pro-variable', sessionState)
       return true
     } catch (error) {
       console.error('[ProVariableSession] Failed to save session:', error)
@@ -447,9 +453,10 @@ export const useProVariableSession = defineStore('proVariableSession', () => {
     }
 
     try {
-      const saved = await readSessionSnapshot<unknown>($services.preferenceService,
+      const saved = await readSessionSnapshot<unknown>(
+        $services.preferenceService,
         'session/v1/pro-variable',
-        null
+        null,
       )
 
       if (saved) {
@@ -475,13 +482,16 @@ export const useProVariableSession = defineStore('proVariableSession', () => {
           return normalizedValue == null ? null : normalizedValue
         }
 
-        const legacyModelKey = typeof parsed.selectedTestModelKey === 'string' ? parsed.selectedTestModelKey : ''
+        const legacyModelKey =
+          typeof parsed.selectedTestModelKey === 'string' ? parsed.selectedTestModelKey : ''
 
         const savedVariantResults = (parsed as Partial<ProVariableSessionState>).testVariantResults
         const savedFingerprint = (parsed as Partial<ProVariableSessionState>).testVariantLastRunFingerprint
 
         const nextVariantResults: TestVariantResults = { ...defaultState.testVariantResults }
-        const nextFingerprint: TestVariantLastRunFingerprint = { ...defaultState.testVariantLastRunFingerprint }
+        const nextFingerprint: TestVariantLastRunFingerprint = {
+          ...defaultState.testVariantLastRunFingerprint,
+        }
 
         const coerceVariantResult = (value: unknown): TestVariantResult | null => {
           if (!value || typeof value !== 'object') return null
@@ -513,13 +523,18 @@ export const useProVariableSession = defineStore('proVariableSession', () => {
 
         // layout
         const savedLayout = (parsed as Partial<ProVariableSessionState>).layout
-        const savedLeftRaw = savedLayout && typeof savedLayout.mainSplitLeftPct === 'number'
-          ? savedLayout.mainSplitLeftPct
-          : defaultState.layout.mainSplitLeftPct
+        const savedLeftRaw =
+          savedLayout && typeof savedLayout.mainSplitLeftPct === 'number'
+            ? savedLayout.mainSplitLeftPct
+            : defaultState.layout.mainSplitLeftPct
         const savedLeft = Math.min(50, Math.max(25, Math.round(savedLeftRaw)))
-        const savedCols = savedLayout && (savedLayout.testColumnCount === 2 || savedLayout.testColumnCount === 3 || savedLayout.testColumnCount === 4)
-          ? savedLayout.testColumnCount
-          : defaultState.layout.testColumnCount
+        const savedCols =
+          savedLayout &&
+          (savedLayout.testColumnCount === 2 ||
+            savedLayout.testColumnCount === 3 ||
+            savedLayout.testColumnCount === 4)
+            ? savedLayout.testColumnCount
+            : defaultState.layout.testColumnCount
         layout.value = {
           mainSplitLeftPct: savedLeft,
           testColumnCount: savedCols,
@@ -549,16 +564,20 @@ export const useProVariableSession = defineStore('proVariableSession', () => {
         }
         compareSnapshotRoles.value = sanitizeCompareSnapshotRoles(
           (parsed as Partial<ProVariableSessionState>).compareSnapshotRoles,
-          ids
+          ids,
         )
         compareSnapshotRoleSignatures.value = sanitizeCompareSnapshotRoleSignatures(
           (parsed as Partial<ProVariableSessionState>).compareSnapshotRoleSignatures,
-          ids
+          ids,
         )
-        selectedOptimizeModelKey.value = typeof parsed.selectedOptimizeModelKey === 'string' ? parsed.selectedOptimizeModelKey : ''
-        selectedTestModelKey.value = typeof parsed.selectedTestModelKey === 'string' ? parsed.selectedTestModelKey : ''
-        selectedTemplateId.value = typeof parsed.selectedTemplateId === 'string' ? parsed.selectedTemplateId : null
-        selectedIterateTemplateId.value = typeof parsed.selectedIterateTemplateId === 'string' ? parsed.selectedIterateTemplateId : null
+        selectedOptimizeModelKey.value =
+          typeof parsed.selectedOptimizeModelKey === 'string' ? parsed.selectedOptimizeModelKey : ''
+        selectedTestModelKey.value =
+          typeof parsed.selectedTestModelKey === 'string' ? parsed.selectedTestModelKey : ''
+        selectedTemplateId.value =
+          typeof parsed.selectedTemplateId === 'string' ? parsed.selectedTemplateId : null
+        selectedIterateTemplateId.value =
+          typeof parsed.selectedIterateTemplateId === 'string' ? parsed.selectedIterateTemplateId : null
         isCompareMode.value = typeof parsed.isCompareMode === 'boolean' ? parsed.isCompareMode : true
         assetBindingState.restoreAssetBinding(parsed)
         lastActiveAt.value = Date.now()
@@ -569,7 +588,7 @@ export const useProVariableSession = defineStore('proVariableSession', () => {
       if (!selectedTemplateId.value) {
         const legacyTemplateId = await $services.preferenceService.get(
           TEMPLATE_SELECTION_KEYS.CONTEXT_USER_OPTIMIZE_TEMPLATE,
-          ''
+          '',
         )
         if (legacyTemplateId) {
           selectedTemplateId.value = legacyTemplateId
@@ -578,7 +597,7 @@ export const useProVariableSession = defineStore('proVariableSession', () => {
       if (!selectedIterateTemplateId.value) {
         const legacyIterateTemplateId = await $services.preferenceService.get(
           TEMPLATE_SELECTION_KEYS.CONTEXT_ITERATE_TEMPLATE,
-          ''
+          '',
         )
         if (legacyIterateTemplateId) {
           selectedIterateTemplateId.value = legacyIterateTemplateId
@@ -615,7 +634,6 @@ export const useProVariableSession = defineStore('proVariableSession', () => {
     lastActiveAt,
     assetBinding: assetBindingState.assetBinding,
     origin: assetBindingState.origin,
-
   }
 
   return {

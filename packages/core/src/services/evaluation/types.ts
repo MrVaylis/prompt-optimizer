@@ -4,7 +4,7 @@
  * 提供 LLM 智能评估功能的类型系统
  */
 
-import type { BasicSubMode, ProSubMode, ImageSubMode } from '../prompt/types';
+import type { BasicSubMode, ProSubMode, ImageSubMode } from '../prompt/types'
 
 // ==================== 评估类型 ====================
 
@@ -14,13 +14,13 @@ import type { BasicSubMode, ProSubMode, ImageSubMode } from '../prompt/types';
 export type EvaluationType =
   | 'result'
   | 'compare'
-  | 'prompt-only'      // 仅提示词评估（无需测试结果）
-  | 'prompt-iterate';  // 带迭代需求的提示词评估
+  | 'prompt-only' // 仅提示词评估（无需测试结果）
+  | 'prompt-iterate' // 带迭代需求的提示词评估
 
 /**
  * 所有子模式的联合类型（用于评估模式配置）
  */
-export type EvaluationSubMode = BasicSubMode | ProSubMode | ImageSubMode | 'create';
+export type EvaluationSubMode = BasicSubMode | ProSubMode | ImageSubMode | 'create'
 
 /**
  * 评估模式配置
@@ -28,9 +28,9 @@ export type EvaluationSubMode = BasicSubMode | ProSubMode | ImageSubMode | 'crea
  */
 export interface EvaluationModeConfig {
   /** 功能模式 */
-  functionMode: 'basic' | 'pro' | 'image' | 'video';
+  functionMode: 'basic' | 'pro' | 'image' | 'video'
   /** 子模式 */
-  subMode: EvaluationSubMode;
+  subMode: EvaluationSubMode
 }
 
 /**
@@ -39,11 +39,11 @@ export interface EvaluationModeConfig {
  */
 export interface FocusBrief {
   /** 聚焦内容 */
-  content: string;
+  content: string
   /** 聚焦来源 */
-  source?: 'user' | 'system';
+  source?: 'user' | 'system'
   /** 优先级：当前统一固定为最高 */
-  priority?: 'highest';
+  priority?: 'highest'
 }
 
 // ==================== Pro 模式评估上下文 ====================
@@ -56,21 +56,21 @@ export interface ProSystemEvaluationContext {
   /** 被优化消息的元信息 */
   targetMessage: {
     /** 消息角色 */
-    role: 'system' | 'user' | 'assistant' | 'tool';
+    role: 'system' | 'user' | 'assistant' | 'tool'
     /** 消息内容（当前版本） */
-    content: string;
+    content: string
     /** 原始内容（用于对比） */
-    originalContent?: string;
-  };
+    originalContent?: string
+  }
   /** 完整对话上下文 */
   conversationMessages: Array<{
     /** 消息角色 */
-    role: string;
+    role: string
     /** 消息内容 */
-    content: string;
+    content: string
     /** 是否为被优化的目标消息 */
-    isTarget?: boolean;
-  }>;
+    isTarget?: boolean
+  }>
 }
 
 /**
@@ -81,22 +81,22 @@ export interface ProUserEvaluationContext {
   /** 变量列表 */
   variables: Array<{
     /** 变量名 */
-    name: string;
+    name: string
     /** 变量值 */
-    value?: string;
+    value?: string
     /** 变量来源 */
-    source: 'predefined' | 'global' | 'temporary';
-  }>;
+    source: 'predefined' | 'global' | 'temporary'
+  }>
   /** 原始提示词（含变量占位符） */
-  rawPrompt: string;
+  rawPrompt: string
   /** 变量替换后的提示词 */
-  resolvedPrompt?: string;
+  resolvedPrompt?: string
 }
 
 /**
  * Pro 模式评估上下文联合类型
  */
-export type ProEvaluationContext = ProSystemEvaluationContext | ProUserEvaluationContext;
+export type ProEvaluationContext = ProSystemEvaluationContext | ProUserEvaluationContext
 
 // ==================== 统一内容块 ====================
 
@@ -109,15 +109,15 @@ export type ProEvaluationContext = ProSystemEvaluationContext | ProUserEvaluatio
  */
 export interface EvaluationContentBlock {
   /** 内容块种类 */
-  kind: 'text' | 'variables' | 'conversation' | 'image' | 'json' | 'custom';
+  kind: 'text' | 'variables' | 'conversation' | 'image' | 'json' | 'custom'
   /** 展示标签 */
-  label: string;
+  label: string
   /** 主内容 */
-  content: string;
+  content: string
   /** 可选摘要 */
-  summary?: string;
+  summary?: string
   /** 可选多媒体证据 */
-  media?: EvaluationMediaItem[];
+  media?: EvaluationMediaItem[]
 }
 
 /**
@@ -126,13 +126,13 @@ export interface EvaluationContentBlock {
  */
 export interface EvaluationMediaItem {
   /** 展示标签 */
-  label: string;
+  label: string
   /** 图像资源引用 */
-  assetId?: string;
+  assetId?: string
   /** base64 图像数据（不含 data URL 前缀） */
-  b64?: string;
+  b64?: string
   /** 图像 MIME 类型 */
-  mimeType?: string;
+  mimeType?: string
 }
 
 /**
@@ -140,11 +140,11 @@ export interface EvaluationMediaItem {
  */
 export interface EvaluationTarget {
   /** 当前工作区提示词（唯一 patch target） */
-  workspacePrompt: string;
+  workspacePrompt: string
   /** 可选参考提示词（如 v0 / 进入分析前的原始内容） */
-  referencePrompt?: string;
+  referencePrompt?: string
   /** 可选设计态上下文 */
-  designContext?: EvaluationContentBlock;
+  designContext?: EvaluationContentBlock
 }
 
 /**
@@ -154,13 +154,13 @@ export interface EvaluationTarget {
  */
 export interface EvaluationTestCase {
   /** 用例标识 */
-  id: string;
+  id: string
   /** 展示标签 */
-  label?: string;
+  label?: string
   /** 用例输入 */
-  input: EvaluationContentBlock;
+  input: EvaluationContentBlock
   /** 可选共享设置摘要 */
-  settingsSummary?: string;
+  settingsSummary?: string
 }
 
 /**
@@ -168,13 +168,13 @@ export interface EvaluationTestCase {
  */
 export interface EvaluationPromptRef {
   /** 提示词来源 */
-  kind: 'workspace' | 'original' | 'version' | 'custom';
+  kind: 'workspace' | 'original' | 'version' | 'custom'
   /** 可选版本号 */
-  version?: number;
+  version?: number
   /** 展示标签 */
-  label?: string;
+  label?: string
   /** 动态别名来源（如“上一版”） */
-  dynamicAlias?: 'previous';
+  dynamicAlias?: 'previous'
 }
 
 /**
@@ -182,27 +182,27 @@ export interface EvaluationPromptRef {
  */
 export interface EvaluationSnapshot {
   /** 快照标识 */
-  id: string;
+  id: string
   /** 快照标签，如 A/B/C/D */
-  label: string;
+  label: string
   /** 对应测试用例 */
-  testCaseId: string;
+  testCaseId: string
   /** 提示词来源 */
-  promptRef: EvaluationPromptRef;
+  promptRef: EvaluationPromptRef
   /** 实际执行提示词 */
-  promptText: string;
+  promptText: string
   /** 执行输出 */
-  output: string;
+  output: string
   /** 可选输出证据块（如图片结果） */
-  outputBlock?: EvaluationContentBlock;
+  outputBlock?: EvaluationContentBlock
   /** 可选推理 */
-  reasoning?: string;
+  reasoning?: string
   /** 模型 key */
-  modelKey?: string;
+  modelKey?: string
   /** 可选版本标签 */
-  versionLabel?: string;
+  versionLabel?: string
   /** 可选额外执行输入 */
-  executionInput?: EvaluationContentBlock;
+  executionInput?: EvaluationContentBlock
 }
 
 /**
@@ -210,15 +210,15 @@ export interface EvaluationSnapshot {
  */
 export interface CompareAnalysisHints {
   /** compare 模式 */
-  mode?: 'generic' | 'structured';
+  mode?: 'generic' | 'structured'
   /** 结构化 compare 中各快照的角色 */
-  snapshotRoles?: Record<string, StructuredCompareRole>;
+  snapshotRoles?: Record<string, StructuredCompareRole>
   /** 是否存在共享测试用例 */
-  hasSharedTestCases?: boolean;
+  hasSharedTestCases?: boolean
   /** 是否存在相同提示词跨快照对比 */
-  hasSamePromptSnapshots?: boolean;
+  hasSamePromptSnapshots?: boolean
   /** 是否属于同提示词同输入跨模型对比 */
-  hasCrossModelComparison?: boolean;
+  hasCrossModelComparison?: boolean
 }
 
 /**
@@ -230,18 +230,18 @@ export type StructuredCompareRole =
   | 'reference'
   | 'referenceBaseline'
   | 'replica'
-  | 'auxiliary';
+  | 'auxiliary'
 
 /**
  * Compare 的机器可读停止信号
  */
 export interface CompareStopSignals {
-  targetVsBaseline?: 'improved' | 'flat' | 'regressed';
-  targetVsReferenceGap?: 'none' | 'minor' | 'major';
-  improvementHeadroom?: 'none' | 'low' | 'medium' | 'high';
-  overfitRisk?: 'low' | 'medium' | 'high';
-  stopRecommendation?: 'continue' | 'stop' | 'review';
-  stopReasons?: string[];
+  targetVsBaseline?: 'improved' | 'flat' | 'regressed'
+  targetVsReferenceGap?: 'none' | 'minor' | 'major'
+  improvementHeadroom?: 'none' | 'low' | 'medium' | 'high'
+  overfitRisk?: 'low' | 'medium' | 'high'
+  stopRecommendation?: 'continue' | 'stop' | 'review'
+  stopReasons?: string[]
 }
 
 /**
@@ -251,7 +251,7 @@ export type CompareJudgementPairType =
   | 'targetBaseline'
   | 'targetReference'
   | 'referenceBaseline'
-  | 'targetReplica';
+  | 'targetReplica'
 
 /**
  * Compare 中需要额外暴露给 UI / rewrite / SPO 的冲突信号
@@ -262,7 +262,7 @@ export type CompareConflictSignal =
   | 'improvementNotSupportedOnReference'
   | 'improvementUnstableAcrossReplicas'
   | 'regressionOutweighsCosmeticGains'
-  | 'sampleOverfitRiskVisible';
+  | 'sampleOverfitRiskVisible'
 
 /**
  * Compare judgement
@@ -270,23 +270,23 @@ export type CompareConflictSignal =
  * - 供 UI、SPO、rewrite-from-evaluation 等上层直接消费
  */
 export interface CompareJudgement {
-  pairKey: string;
-  pairType: CompareJudgementPairType;
-  pairLabel: string;
-  leftSnapshotId: string;
-  leftSnapshotLabel: string;
-  leftRole?: StructuredCompareRole;
-  rightSnapshotId: string;
-  rightSnapshotLabel: string;
-  rightRole?: StructuredCompareRole;
-  verdict: 'left-better' | 'right-better' | 'mixed' | 'similar';
-  winner: 'left' | 'right' | 'none';
-  confidence: 'low' | 'medium' | 'high';
-  pairSignal: string;
-  analysis: string;
-  evidence: string[];
-  learnableSignals: string[];
-  overfitWarnings: string[];
+  pairKey: string
+  pairType: CompareJudgementPairType
+  pairLabel: string
+  leftSnapshotId: string
+  leftSnapshotLabel: string
+  leftRole?: StructuredCompareRole
+  rightSnapshotId: string
+  rightSnapshotLabel: string
+  rightRole?: StructuredCompareRole
+  verdict: 'left-better' | 'right-better' | 'mixed' | 'similar'
+  winner: 'left' | 'right' | 'none'
+  confidence: 'low' | 'medium' | 'high'
+  pairSignal: string
+  analysis: string
+  evidence: string[]
+  learnableSignals: string[]
+  overfitWarnings: string[]
 }
 
 /**
@@ -295,13 +295,13 @@ export interface CompareJudgement {
  * - 供 UI 和后续自动改写链路直接消费
  */
 export interface CompareInsightHighlight {
-  pairKey: string;
-  pairType: CompareJudgementPairType;
-  pairLabel: string;
-  pairSignal: string;
-  verdict: CompareJudgement['verdict'];
-  confidence: CompareJudgement['confidence'];
-  analysis: string;
+  pairKey: string
+  pairType: CompareJudgementPairType
+  pairLabel: string
+  pairSignal: string
+  verdict: CompareJudgement['verdict']
+  confidence: CompareJudgement['confidence']
+  analysis: string
 }
 
 /**
@@ -310,15 +310,15 @@ export interface CompareInsightHighlight {
  * - 保持轻量，避免再次扩展 compare 主协议
  */
 export interface CompareInsights {
-  pairHighlights: CompareInsightHighlight[];
-  progressSummary?: CompareInsightHighlight;
-  referenceGapSummary?: CompareInsightHighlight;
-  promptChangeSummary?: CompareInsightHighlight;
-  stabilitySummary?: CompareInsightHighlight;
-  evidenceHighlights?: string[];
-  learnableSignals?: string[];
-  overfitWarnings?: string[];
-  conflictSignals?: CompareConflictSignal[];
+  pairHighlights: CompareInsightHighlight[]
+  progressSummary?: CompareInsightHighlight
+  referenceGapSummary?: CompareInsightHighlight
+  promptChangeSummary?: CompareInsightHighlight
+  stabilitySummary?: CompareInsightHighlight
+  evidenceHighlights?: string[]
+  learnableSignals?: string[]
+  overfitWarnings?: string[]
+  conflictSignals?: CompareConflictSignal[]
 }
 
 // ==================== 补丁操作类型 ====================
@@ -326,7 +326,7 @@ export interface CompareInsights {
 /**
  * 补丁操作类型
  */
-export type PatchOperationType = 'insert' | 'replace' | 'delete';
+export type PatchOperationType = 'insert' | 'replace' | 'delete'
 
 /**
  * 补丁操作 - 精准修复指令
@@ -343,15 +343,15 @@ export type PatchOperationType = 'insert' | 'replace' | 'delete';
  */
 export interface PatchOperation {
   /** 操作类型 */
-  op: PatchOperationType;
+  op: PatchOperationType
   /** 修改前的原文本片段（用于定位和 diff 展示） */
-  oldText: string;
+  oldText: string
   /** 修改后的文本（删除时为空字符串） */
-  newText: string;
+  newText: string
   /** 操作说明（包含问题描述 + 修复说明） */
-  instruction: string;
+  instruction: string
   /** 出现次数（从1开始，用于处理多次出现的情况，默认1） */
-  occurrence?: number;
+  occurrence?: number
 }
 
 // ==================== 评估请求类型 ====================
@@ -361,15 +361,15 @@ export interface PatchOperation {
  */
 export interface EvaluationRequestBase {
   /** 评估使用的模型Key */
-  evaluationModelKey: string;
+  evaluationModelKey: string
   /** 可选：自定义变量 */
-  variables?: Record<string, string>;
+  variables?: Record<string, string>
   /** Locale of the requested human-readable evaluation, independent of the prompt. */
-  responseLocale?: string;
+  responseLocale?: string
   /** 评估模式配置（必填） */
-  mode: EvaluationModeConfig;
+  mode: EvaluationModeConfig
   /** 聚焦说明（最高优先级） */
-  focus?: FocusBrief;
+  focus?: FocusBrief
 }
 
 /**
@@ -377,13 +377,13 @@ export interface EvaluationRequestBase {
  * 评估某个提示词在一次测试中的输出效果
  */
 export interface ResultEvaluationRequest extends EvaluationRequestBase {
-  type: 'result';
+  type: 'result'
   /** 当前可编辑目标 */
-  target: EvaluationTarget;
+  target: EvaluationTarget
   /** 当前测试用例 */
-  testCase: EvaluationTestCase;
+  testCase: EvaluationTestCase
   /** 当前执行快照 */
-  snapshot: EvaluationSnapshot;
+  snapshot: EvaluationSnapshot
 }
 
 /**
@@ -391,15 +391,15 @@ export interface ResultEvaluationRequest extends EvaluationRequestBase {
  * 对比原始和优化后两个版本的测试效果
  */
 export interface CompareEvaluationRequest extends EvaluationRequestBase {
-  type: 'compare';
+  type: 'compare'
   /** 当前可编辑目标 */
-  target: EvaluationTarget;
+  target: EvaluationTarget
   /** 公共测试用例 */
-  testCases: EvaluationTestCase[];
+  testCases: EvaluationTestCase[]
   /** 执行快照（至少 2 个） */
-  snapshots: EvaluationSnapshot[];
+  snapshots: EvaluationSnapshot[]
   /** compare 子场景提示 */
-  compareHints?: CompareAnalysisHints;
+  compareHints?: CompareAnalysisHints
 }
 
 /**
@@ -407,9 +407,9 @@ export interface CompareEvaluationRequest extends EvaluationRequestBase {
  * 直接评估提示词本身的质量，无需测试结果
  */
 export interface PromptOnlyEvaluationRequest extends EvaluationRequestBase {
-  type: 'prompt-only';
+  type: 'prompt-only'
   /** 当前可编辑目标 */
-  target: EvaluationTarget;
+  target: EvaluationTarget
 }
 
 /**
@@ -417,11 +417,11 @@ export interface PromptOnlyEvaluationRequest extends EvaluationRequestBase {
  * 评估优化后的提示词是否满足迭代需求
  */
 export interface PromptIterateEvaluationRequest extends EvaluationRequestBase {
-  type: 'prompt-iterate';
+  type: 'prompt-iterate'
   /** 当前可编辑目标 */
-  target: EvaluationTarget;
+  target: EvaluationTarget
   /** 迭代需求（来自 iterationNote） */
-  iterateRequirement: string;
+  iterateRequirement: string
 }
 
 /**
@@ -431,7 +431,7 @@ export type EvaluationRequest =
   | ResultEvaluationRequest
   | CompareEvaluationRequest
   | PromptOnlyEvaluationRequest
-  | PromptIterateEvaluationRequest;
+  | PromptIterateEvaluationRequest
 
 // ==================== 评估结果类型 ====================
 
@@ -440,11 +440,11 @@ export type EvaluationRequest =
  */
 export interface EvaluationDimension {
   /** 维度标识符 */
-  key: string;
+  key: string
   /** 本地化显示名称（由模板返回） */
-  label: string;
+  label: string
   /** 维度分数 (0-100) */
-  score: number;
+  score: number
 }
 
 /**
@@ -452,9 +452,9 @@ export interface EvaluationDimension {
  */
 export interface EvaluationScore {
   /** 总分 (0-100) */
-  overall: number;
+  overall: number
   /** 各维度评分（动态数组） */
-  dimensions: EvaluationDimension[];
+  dimensions: EvaluationDimension[]
 }
 
 /**
@@ -462,30 +462,30 @@ export interface EvaluationScore {
  */
 export interface EvaluationResponse {
   /** 评估类型 */
-  type: EvaluationType;
+  type: EvaluationType
   /** 评估分数 */
-  score: EvaluationScore;
+  score: EvaluationScore
   /** 方向性改进建议（最多3条，用于迭代重写） */
-  improvements: string[];
+  improvements: string[]
   /** 一句话总结 */
-  summary: string;
+  summary: string
   /** 精准修复操作（最多3条，用于直接编辑） */
-  patchPlan: PatchOperation[];
+  patchPlan: PatchOperation[]
   /** 元数据 */
   metadata?: {
-    model?: string;
-    timestamp?: number;
-    duration?: number;
+    model?: string
+    timestamp?: number
+    duration?: number
     /** How the text prompt-design evaluation selected its final score. */
-    overallSource?: 'weighted-dimensions' | 'model-reported' | 'dimension-mean' | 'text-fallback';
+    overallSource?: 'weighted-dimensions' | 'model-reported' | 'dimension-mean' | 'text-fallback'
     /** Original numeric model rating, when replaced by weighted dimensions. */
-    modelOverall?: number;
-    compareMode?: 'generic' | 'structured';
-    snapshotRoles?: Record<string, StructuredCompareRole>;
-    compareStopSignals?: CompareStopSignals;
-    compareJudgements?: CompareJudgement[];
-    compareInsights?: CompareInsights;
-  };
+    modelOverall?: number
+    compareMode?: 'generic' | 'structured'
+    snapshotRoles?: Record<string, StructuredCompareRole>
+    compareStopSignals?: CompareStopSignals
+    compareJudgements?: CompareJudgement[]
+    compareInsights?: CompareInsights
+  }
 }
 
 // ==================== 流式评估回调 ====================
@@ -494,18 +494,18 @@ export interface EvaluationResponse {
  * 流式评估回调处理器
  */
 export interface EvaluationStreamHandlers {
-  signal?: AbortSignal;
+  signal?: AbortSignal
   /** Observes actual adapter dispatch; no provider data is passed. */
-  onProviderDispatch?: () => void;
-  onServiceTier?: (tier: string) => void;
+  onProviderDispatch?: () => void
+  onServiceTier?: (tier: string) => void
   /** 接收到内容 token */
-  onToken: (token: string) => void;
+  onToken: (token: string) => void
   /** 接收到分数更新（可选） */
-  onScore?: (score: Partial<EvaluationScore>) => void;
+  onScore?: (score: Partial<EvaluationScore>) => void
   /** 评估完成 */
-  onComplete: (response: EvaluationResponse) => void;
+  onComplete: (response: EvaluationResponse) => void
   /** 评估出错 */
-  onError: (error: Error) => void;
+  onError: (error: Error) => void
 }
 
 // ==================== 服务接口 ====================
@@ -519,17 +519,14 @@ export interface IEvaluationService {
    * @param request 评估请求
    * @returns 评估响应
    */
-  evaluate(request: EvaluationRequest): Promise<EvaluationResponse>;
+  evaluate(request: EvaluationRequest): Promise<EvaluationResponse>
 
   /**
    * 流式评估（用于实时显示）
    * @param request 评估请求
    * @param callbacks 流式回调处理器
    */
-  evaluateStream(
-    request: EvaluationRequest,
-    callbacks: EvaluationStreamHandlers
-  ): Promise<void>;
+  evaluateStream(request: EvaluationRequest, callbacks: EvaluationStreamHandlers): Promise<void>
 }
 
 // ==================== 评估模板 ID 命名规则 ====================

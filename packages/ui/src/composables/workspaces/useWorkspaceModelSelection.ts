@@ -28,7 +28,7 @@ type WorkspaceModelSessionStore = {
 
 export function useWorkspaceModelSelection<T extends WorkspaceModelSessionStore>(
   services: Ref<AppServices | null>,
-  sessionStore: T
+  sessionStore: T,
 ) {
   const { t } = useI18n()
   const textModelOptions = ref<ModelSelectOption[]>([])
@@ -39,7 +39,7 @@ export function useWorkspaceModelSelection<T extends WorkspaceModelSessionStore>
     get: () => sessionStore.selectedOptimizeModelKey ?? '',
     set: (value: string) => {
       sessionStore.updateOptimizeModel(value || '')
-    }
+    },
   })
 
   // 测试模型（双向绑定）
@@ -47,7 +47,7 @@ export function useWorkspaceModelSelection<T extends WorkspaceModelSessionStore>
     get: () => sessionStore.selectedTestModelKey ?? '',
     set: (value: string) => {
       sessionStore.updateTestModel(value || '')
-    }
+    },
   })
 
   // 优化模型信息（派生）
@@ -56,7 +56,7 @@ export function useWorkspaceModelSelection<T extends WorkspaceModelSessionStore>
     const option = findTextModelSelection(textModelOptions.value, key)
     return {
       provider: option?.raw ? getProviderDisplayName(option.raw.providerMeta, t, '') : null,
-      model: option?.raw?.modelMeta?.name || null
+      model: option?.raw?.modelMeta?.name || null,
     }
   })
 
@@ -66,7 +66,7 @@ export function useWorkspaceModelSelection<T extends WorkspaceModelSessionStore>
     const option = findTextModelSelection(textModelOptions.value, key)
     return {
       provider: option?.raw ? getProviderDisplayName(option.raw.providerMeta, t, '') : null,
-      model: option?.raw?.modelMeta?.name || null
+      model: option?.raw?.modelMeta?.name || null,
     }
   })
 
@@ -96,34 +96,43 @@ export function useWorkspaceModelSelection<T extends WorkspaceModelSessionStore>
 
       textModelOptions.value = DataTransformer.modelsToSelectOptions(enabledModels, {
         getProviderName: (model) => getProviderDisplayName(model.providerMeta, t),
-        getModelName: (model) => getTextModelConfigDisplayName(model, t)
+        getModelName: (model) => getTextModelConfigDisplayName(model, t),
       })
       modelsLoaded.value = true
 
       // 自动 fallback：如果当前选中模型不在列表中，使用第一个
       const fallback = textModelOptions.value[0]?.value || ''
-      const modelKeys = new Set(textModelOptions.value.map(opt => opt.value))
+      const modelKeys = new Set(textModelOptions.value.map((opt) => opt.value))
 
-       // 优化模型
-       if (selectedOptimizeModelKey.value && !modelKeys.has(getTextModelSelectionConfigId(selectedOptimizeModelKey.value))) {
+      // 优化模型
+      if (
+        selectedOptimizeModelKey.value &&
+        !modelKeys.has(getTextModelSelectionConfigId(selectedOptimizeModelKey.value))
+      ) {
         selectedOptimizeModelKey.value = fallback
-       }
-       // 测试模型
-       if (selectedTestModelKey.value && !modelKeys.has(getTextModelSelectionConfigId(selectedTestModelKey.value))) {
+      }
+      // 测试模型
+      if (
+        selectedTestModelKey.value &&
+        !modelKeys.has(getTextModelSelectionConfigId(selectedTestModelKey.value))
+      ) {
         selectedTestModelKey.value = fallback
-       }
+      }
 
-       // 只在完全没有选中模型时设置默认值
+      // 只在完全没有选中模型时设置默认值
       if (!selectedOptimizeModelKey.value && fallback) {
         selectedOptimizeModelKey.value = fallback
-       }
+      }
       if (!selectedTestModelKey.value && fallback) {
         selectedTestModelKey.value = fallback
-       }
-
+      }
     } catch (error) {
       if (token !== refreshModelToken) return
-      console.error('[useWorkspaceModelSelection] refreshTextModels failed:', error instanceof Error ? error.message : String(error), error)
+      console.error(
+        '[useWorkspaceModelSelection] refreshTextModels failed:',
+        error instanceof Error ? error.message : String(error),
+        error,
+      )
     }
   }
 
@@ -133,7 +142,7 @@ export function useWorkspaceModelSelection<T extends WorkspaceModelSessionStore>
     () => {
       void refreshTextModels()
     },
-    { immediate: true }
+    { immediate: true },
   )
 
   return {
@@ -143,6 +152,6 @@ export function useWorkspaceModelSelection<T extends WorkspaceModelSessionStore>
     selectedTestModelKey,
     selectedOptimizeModelInfo,
     selectedTestModelInfo,
-    refreshTextModels
+    refreshTextModels,
   }
 }

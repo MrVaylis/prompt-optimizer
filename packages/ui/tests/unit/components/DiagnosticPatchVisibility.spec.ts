@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { defineComponent, h, nextTick, ref, type Component } from 'vue'
-import { applyPatchOperationsToText, type EvaluationResponse, type PatchOperation } from '@prompt-optimizer/core'
+import {
+  applyPatchOperationsToText,
+  type EvaluationResponse,
+  type PatchOperation,
+} from '@prompt-optimizer/core'
 import EvaluationPanel from '../../../src/components/evaluation/EvaluationPanel.vue'
 import EvaluationHoverCard from '../../../src/components/evaluation/EvaluationHoverCard.vue'
 import { providePatchVisibility } from '../../../src/composables/prompt/usePatchVisibility'
@@ -12,23 +16,55 @@ vi.mock('vue-i18n', () => ({
 }))
 
 const components = [
-  'NDrawerContent', 'NSpace', 'NCard', 'NText', 'NIcon', 'NProgress',
-  'NResult', 'NSpin', 'NScrollbar', 'NEmpty', 'NAlert', 'NList', 'NListItem',
-  'NTag', 'NTooltip', 'NDivider', 'CompareHelpButton', 'FeedbackEditor',
+  'NDrawerContent',
+  'NSpace',
+  'NCard',
+  'NText',
+  'NIcon',
+  'NProgress',
+  'NResult',
+  'NSpin',
+  'NScrollbar',
+  'NEmpty',
+  'NAlert',
+  'NList',
+  'NListItem',
+  'NTag',
+  'NTooltip',
+  'NDivider',
+  'CompareHelpButton',
+  'FeedbackEditor',
 ]
-const stubs: Record<string, Component> = Object.fromEntries(components.map(name => [
-  name, { name, template: '<div><slot /><slot name="header" /><slot name="footer" /><slot name="trigger" /></div>' },
-]))
+const stubs: Record<string, Component> = Object.fromEntries(
+  components.map((name) => [
+    name,
+    {
+      name,
+      template: '<div><slot /><slot name="header" /><slot name="footer" /><slot name="trigger" /></div>',
+    },
+  ]),
+)
 stubs.NDrawer = {
-  props: ['show'], template: '<div v-if="show"><slot /></div>',
+  props: ['show'],
+  template: '<div v-if="show"><slot /></div>',
 }
 stubs.NButton = {
-  props: ['disabled'], emits: ['click'],
+  props: ['disabled'],
+  emits: ['click'],
   template: '<button :disabled="disabled" @click="$emit(\'click\', $event)"><slot /></button>',
 }
 
-const patch = (oldText: string, newText: string, instruction: string, occurrence?: number): PatchOperation => ({
-  op: 'replace', oldText, newText, instruction, occurrence,
+const patch = (
+  oldText: string,
+  newText: string,
+  instruction: string,
+  occurrence?: number,
+): PatchOperation => ({
+  op: 'replace',
+  oldText,
+  newText,
+  instruction,
+  occurrence,
 })
 
 function mountWorkspace() {
@@ -52,31 +88,37 @@ function mountWorkspace() {
   }
   const Workspace = defineComponent({
     setup() {
-      providePatchVisibility(operation => history.isPatchApplied(operation))
-      return () => h('main', [
-        h('section', { id: 'drawer' }, [
-          h(EvaluationPanel, {
-            show: show.value,
-            isEvaluating: false,
-            currentType: 'prompt-only',
-            result: result.value,
-            streamContent: '',
-            error: null,
-            scoreLevel: 'good',
-            onApplyLocalPatch: apply,
-          }),
-        ]),
-        h('section', { id: 'hover' }, visible.value ? [
-          h(EvaluationHoverCard, { result: result.value, type: 'prompt-only', onApplyPatch: apply }),
-        ] : []),
-      ])
+      providePatchVisibility((operation) => history.isPatchApplied(operation))
+      return () =>
+        h('main', [
+          h('section', { id: 'drawer' }, [
+            h(EvaluationPanel, {
+              show: show.value,
+              isEvaluating: false,
+              currentType: 'prompt-only',
+              result: result.value,
+              streamContent: '',
+              error: null,
+              scoreLevel: 'good',
+              onApplyLocalPatch: apply,
+            }),
+          ]),
+          h(
+            'section',
+            { id: 'hover' },
+            visible.value
+              ? [h(EvaluationHoverCard, { result: result.value, type: 'prompt-only', onApplyPatch: apply })]
+              : [],
+          ),
+        ])
     },
   })
   const wrapper = mount(Workspace, { global: { stubs } })
-  const list = (view: 'drawer' | 'hover') => wrapper.get('#' + view).findAll('[data-testid="diagnostic-patch-item"]')
-  const labels = (view: 'drawer' | 'hover') => list(view).map(row => row.get('.patch-instruction').text())
+  const list = (view: 'drawer' | 'hover') =>
+    wrapper.get('#' + view).findAll('[data-testid="diagnostic-patch-item"]')
+  const labels = (view: 'drawer' | 'hover') => list(view).map((row) => row.get('.patch-instruction').text())
   const click = async (view: 'drawer' | 'hover', instruction: string) => {
-    const row = list(view).find(row => row.get('.patch-instruction').text() === instruction)
+    const row = list(view).find((row) => row.get('.patch-instruction').text() === instruction)
     if (!row) throw Error('Expected pending diagnostic: ' + instruction)
     await row.get('button.patch-apply-btn').trigger('click')
   }
@@ -125,23 +167,37 @@ describe('diagnostic visibility in drawer and score popover', () => {
       await nextTick()
       expect(labels('drawer')).toEqual([all[1]])
       expect(labels('hover')).toEqual([all[1]])
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('deduplicates legacy plan entries in both views and removes the entire group after one apply', async () => {
     const { wrapper, result, first, second, missing, labels, click, history } = mountWorkspace()
     try {
-      result.value = { ...result.value, patchPlan:[first, {...first}, {...first, occurrence: undefined},
-        {...first, instruction:'dup'}, {...first}, second, missing] }
+      result.value = {
+        ...result.value,
+        patchPlan: [
+          first,
+          { ...first },
+          { ...first, occurrence: undefined },
+          { ...first, instruction: 'dup' },
+          { ...first },
+          second,
+          missing,
+        ],
+      }
       await nextTick()
-      expect(labels('drawer')).toEqual([first.instruction,second.instruction,missing.instruction])
-      expect(labels('hover')).toEqual([first.instruction,second.instruction,missing.instruction])
+      expect(labels('drawer')).toEqual([first.instruction, second.instruction, missing.instruction])
+      expect(labels('hover')).toEqual([first.instruction, second.instruction, missing.instruction])
       await click('drawer', second.instruction)
       await click('hover', first.instruction)
       expect(history.text).toBe('первое | второе')
       expect(labels('drawer')).toEqual([missing.instruction])
       expect(labels('hover')).toEqual([missing.instruction])
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('removes the empty diagnosis section after its final successful patch', async () => {
@@ -158,6 +214,8 @@ describe('diagnostic visibility in drawer and score popover', () => {
       await nextTick()
       expect(labels('drawer')).toEqual([first.instruction])
       expect(labels('hover')).toEqual([first.instruction])
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 })

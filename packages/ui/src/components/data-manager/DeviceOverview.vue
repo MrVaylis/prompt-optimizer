@@ -15,7 +15,8 @@
                 ? t('dataManager.overview.usedSize', { size: formatFileSize(storageSummary.totalBytes) })
                 : undefined
             "
-          >{{ totalLabel }}</span>
+            >{{ totalLabel }}</span
+          >
         </div>
         <NText depth="3" class="storage-note">{{ t('dataManager.overview.sizeNote') }}</NText>
       </div>
@@ -179,15 +180,11 @@ const handleToggleBackupReminder = (enabled: boolean) => {
   backupStatus.value = setDataBackupReminderEnabled(enabled)
 }
 const incomplete = computed(() => storageSummary.value?.items.some((item) => item.bytes === null))
-const allUnavailable = computed(() =>
-  storageSummary.value?.items.every((item) => item.bytes === null),
-)
+const allUnavailable = computed(() => storageSummary.value?.items.every((item) => item.bytes === null))
 const totalLabel = computed(() => {
   if (!storageSummary.value)
     return t.value(
-      isRefreshingStorage.value
-        ? 'dataManager.overview.calculating'
-        : 'dataManager.overview.unavailable',
+      isRefreshingStorage.value ? 'dataManager.overview.calculating' : 'dataManager.overview.unavailable',
     )
   if (allUnavailable.value) return t.value('dataManager.overview.unavailable')
   return formatFileSize.value(storageSummary.value.totalBytes)

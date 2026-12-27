@@ -1,34 +1,31 @@
-import type { MessageTemplate, Template, TemplateMetadata } from '../../../types';
-import {
-  buildImageAnalysisSystemPrompt,
-  buildImageAnalysisUserPrompt,
-} from './content';
+import type { MessageTemplate, Template, TemplateMetadata } from '../../../types'
+import { buildImageAnalysisSystemPrompt, buildImageAnalysisUserPrompt } from './content'
 
-type Language = 'zh' | 'en';
+type Language = 'zh' | 'en'
 
 interface LocalizedText {
-  zh: string;
-  en: string;
+  zh: string
+  en: string
 }
 
 interface TemplateIdentity {
-  id: string;
-  name: string;
-  description: string;
-  language: Language;
-  tags: string[];
+  id: string
+  name: string
+  description: string
+  language: Language
+  tags: string[]
 }
 
 interface DimensionDefinition {
-  key: string;
-  label: LocalizedText;
-  description: LocalizedText;
+  key: string
+  label: LocalizedText
+  description: LocalizedText
 }
 
 interface ImageAnalysisConfig {
-  subjectLabel: LocalizedText;
-  roleName: LocalizedText;
-  dimensions: DimensionDefinition[];
+  subjectLabel: LocalizedText
+  roleName: LocalizedText
+  dimensions: DimensionDefinition[]
 }
 
 const buildMetadata = (identity: TemplateIdentity): TemplateMetadata => ({
@@ -39,7 +36,7 @@ const buildMetadata = (identity: TemplateIdentity): TemplateMetadata => ({
   templateType: 'evaluation',
   language: identity.language,
   tags: identity.tags,
-});
+})
 
 export const createImageAnalysisTemplate = (
   identity: TemplateIdentity,
@@ -60,4 +57,4 @@ export const createImageAnalysisTemplate = (
   ] as MessageTemplate[],
   metadata: buildMetadata(identity),
   isBuiltin: true,
-});
+})

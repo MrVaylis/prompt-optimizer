@@ -1,23 +1,20 @@
-import type { MessageTemplate, Template } from '../../types';
+import type { MessageTemplate, Template } from '../../types'
 
-type Language = 'zh' | 'en';
+type Language = 'zh' | 'en'
 
 interface TemplateIdentity {
-  id: string;
-  name: string;
-  description: string;
-  language: Language;
-  tags: string[];
+  id: string
+  name: string
+  description: string
+  language: Language
+  tags: string[]
 }
 
 interface SubjectConfig {
-  subjectLabel: string;
+  subjectLabel: string
 }
 
-export const buildRewriteUserPrompt = (
-  language: Language,
-  subject: SubjectConfig,
-): string => {
+export const buildRewriteUserPrompt = (language: Language, subject: SubjectConfig): string => {
   if (language === 'en') {
     return `Rewrite the current workspace ${subject.subjectLabel} into one complete new version using only the JSON payload below.
 
@@ -43,7 +40,7 @@ Requirements:
 19. If one of the priority moves is about decision stability, add explicit decision criteria, tie-break logic, or a conservative fallback for the core verdict fields instead of only tightening output format.
 
 Rewrite Payload (JSON):
-{{{rewritePayloadJson}}}`;
+{{{rewritePayloadJson}}}`
   }
 
   return `请只根据下面这份 JSON payload，把当前工作区${subject.subjectLabel}直接重写成一个完整的新版本。
@@ -69,12 +66,10 @@ Rewrite Payload (JSON):
 18. 如果 priorityMoves 里出现“决策稳定性”相关动作，就应优先补充核心结论字段的判定标准、tie-break 规则或保守默认规则，而不是只加强输出格式。
 
 Rewrite Payload (JSON):
-{{{rewritePayloadJson}}}`;
-};
+{{{rewritePayloadJson}}}`
+}
 
-const buildMetadata = (
-  identity: TemplateIdentity,
-): Template['metadata'] => ({
+const buildMetadata = (identity: TemplateIdentity): Template['metadata'] => ({
   version: '1.0.0',
   lastModified: Date.now(),
   author: 'System',
@@ -82,7 +77,7 @@ const buildMetadata = (
   templateType: 'evaluation',
   language: identity.language,
   tags: identity.tags,
-});
+})
 
 export const createEvaluationRewriteTemplate = (
   identity: TemplateIdentity,
@@ -98,4 +93,4 @@ export const createEvaluationRewriteTemplate = (
   ] as MessageTemplate[],
   metadata: buildMetadata(identity),
   isBuiltin: true,
-});
+})

@@ -57,7 +57,7 @@ describe('Image result evaluation template guardrails', () => {
   it('zh-CN template distinguishes lucky hits, prompt drift, and patch gating', async () => {
     const templateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('zh-CN')
+      new StubTemplateLanguageService('zh-CN'),
     )
 
     const template = await templateManager.getTemplate('evaluation-image-text2image-result')
@@ -74,7 +74,7 @@ describe('Image result evaluation template guardrails', () => {
   it('en-US template distinguishes lucky hits, prompt drift, and patch gating', async () => {
     const templateManager = new TemplateManager(
       new MemoryStorageProvider(),
-      new StubTemplateLanguageService('en-US')
+      new StubTemplateLanguageService('en-US'),
     )
 
     const template = await templateManager.getTemplate('evaluation-image-text2image-result')
@@ -82,7 +82,9 @@ describe('Image result evaluation template guardrails', () => {
 
     expect(system).toContain('lucky hit')
     expect(system).toContain('failed to follow a clear prompt')
-    expect(system).toContain('not to reverse-engineer one lucky result into a new "replicate this image" prompt')
+    expect(system).toContain(
+      'not to reverse-engineer one lucky result into a new "replicate this image" prompt',
+    )
     expect(system).toContain('negative prompts')
     expect(system).toContain('random seeds')
     expect(system).toContain('Only provide patchPlan when all of the following are true')

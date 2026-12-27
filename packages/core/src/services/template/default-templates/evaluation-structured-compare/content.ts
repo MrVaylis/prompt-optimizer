@@ -1,14 +1,14 @@
-import type { MessageTemplate, Template } from '../../types';
+import type { MessageTemplate, Template } from '../../types'
 
-type Language = 'zh' | 'en';
-type TemplateKind = 'pair-judge' | 'synthesis';
+type Language = 'zh' | 'en'
+type TemplateKind = 'pair-judge' | 'synthesis'
 
 interface TemplateIdentity {
-  id: string;
-  name: string;
-  description: string;
-  language: Language;
-  tags: string[];
+  id: string
+  name: string
+  description: string
+  language: Language
+  tags: string[]
 }
 
 export const buildPairJudgeSystemPrompt = (language: Language): string => {
@@ -38,7 +38,7 @@ export const buildPairJudgeSystemPrompt = (language: Language): string => {
 {{{pairJudgeJsonContract}}}
 
 ## Initialization
-You are the pair judge for structured compare. Return valid JSON only.`;
+You are the pair judge for structured compare. Return valid JSON only.`
   }
 
   return `# Role: 结构化对比成对判断专家
@@ -66,8 +66,8 @@ You are the pair judge for structured compare. Return valid JSON only.`;
 {{{pairJudgeJsonContract}}}
 
 ## Initialization
-你是结构化对比的成对判断专家，只返回合法 JSON。`;
-};
+你是结构化对比的成对判断专家，只返回合法 JSON。`
+}
 
 export const buildPairJudgeUserPrompt = (language: Language): string => {
   if (language === 'en') {
@@ -79,7 +79,7 @@ Rules:
 3. Judge this pair only and return strict JSON.
 
 Pair Judge Evidence Payload (JSON):
-{{{pairJudgePayloadJson}}}`;
+{{{pairJudgePayloadJson}}}`
   }
 
   return `请只使用下面的 JSON payload 作为证据来源。
@@ -90,8 +90,8 @@ Pair Judge Evidence Payload (JSON):
 3. 只判断这一个 pair，并返回严格 JSON。
 
 Pair Judge Evidence Payload (JSON):
-{{{pairJudgePayloadJson}}}`;
-};
+{{{pairJudgePayloadJson}}}`
+}
 
 export const buildSynthesisSystemPrompt = (language: Language): string => {
   if (language === 'en') {
@@ -114,7 +114,7 @@ export const buildSynthesisSystemPrompt = (language: Language): string => {
 {{{compareJsonContract}}}
 
 ## Initialization
-You are the structured compare synthesizer. Return valid JSON only.`;
+You are the structured compare synthesizer. Return valid JSON only.`
   }
 
   return `# Role: {{roleName}}
@@ -136,8 +136,8 @@ You are the structured compare synthesizer. Return valid JSON only.`;
 {{{compareJsonContract}}}
 
 ## Initialization
-你是结构化对比综合专家，只返回合法 JSON。`;
-};
+你是结构化对比综合专家，只返回合法 JSON。`
+}
 
 export const buildSynthesisUserPrompt = (language: Language): string => {
   if (language === 'en') {
@@ -149,7 +149,7 @@ Rules:
 3. Synthesize the final structured compare evaluation JSON without re-expanding raw snapshots.
 
 Synthesis Payload (JSON):
-{{{synthesisPayloadJson}}}`;
+{{{synthesisPayloadJson}}}`
   }
 
   return `请只使用下面的 JSON payload 进行综合判断。
@@ -160,8 +160,8 @@ Synthesis Payload (JSON):
 3. 请直接综合输出最终 structured compare JSON，不要重新展开原始快照全文。
 
 Synthesis Payload (JSON):
-{{{synthesisPayloadJson}}}`;
-};
+{{{synthesisPayloadJson}}}`
+}
 
 const buildMetadata = (identity: TemplateIdentity): Template['metadata'] => ({
   version: '1.0.0',
@@ -171,7 +171,7 @@ const buildMetadata = (identity: TemplateIdentity): Template['metadata'] => ({
   templateType: 'evaluation',
   language: identity.language,
   tags: identity.tags,
-});
+})
 
 export const createStructuredCompareTemplate = (
   identity: TemplateIdentity,
@@ -197,4 +197,4 @@ export const createStructuredCompareTemplate = (
   ] as MessageTemplate[],
   metadata: buildMetadata(identity),
   isBuiltin: true,
-});
+})

@@ -25,9 +25,7 @@ export function usePromptEvaluationFreshness(source: PromptEvaluationFreshnessSo
 
   const legacyFingerprint = (type: TextEvaluationType) => {
     const prompt = source.prompt().trim()
-    return type === 'prompt-iterate'
-      ? JSON.stringify([prompt, iterationRequirement(type)])
-      : prompt
+    return type === 'prompt-iterate' ? JSON.stringify([prompt, iterationRequirement(type)]) : prompt
   }
 
   const recordLegacyEvaluation = (type: TextEvaluationType) => {

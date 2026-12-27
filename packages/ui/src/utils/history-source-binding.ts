@@ -34,9 +34,7 @@ export const cloneHistoryAssetBinding = (
   if (!assetId) return undefined
 
   const versionId = asTrimmedString(binding?.versionId)
-  const status = binding?.status === 'forked' || binding?.status === 'detached'
-    ? binding.status
-    : 'linked'
+  const status = binding?.status === 'forked' || binding?.status === 'detached' ? binding.status : 'linked'
   return {
     assetId,
     ...(versionId ? { versionId } : {}),

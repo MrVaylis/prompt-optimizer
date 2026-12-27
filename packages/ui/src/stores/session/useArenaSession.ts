@@ -2,13 +2,33 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { v4 as uuidv4 } from 'uuid'
 import {
-  arenaFingerprint, createArenaState, createArenaContestant, isArenaState, normalizeArenaState, resolveRuntimeTextModel, resolveRuntimeImageModel, describeRuntimeModel,
-  createImageUnderstandingService, ElectronImageUnderstandingServiceProxy, isRunningInElectron,
-  type ArenaContestant, type ArenaResult, type ImageRef, type ImageInputRef, type StreamHandlers,
-  type TextModelConfig, type ImageModelConfig,
+  arenaFingerprint,
+  createArenaState,
+  createArenaContestant,
+  isArenaState,
+  normalizeArenaState,
+  resolveRuntimeTextModel,
+  resolveRuntimeImageModel,
+  describeRuntimeModel,
+  createImageUnderstandingService,
+  ElectronImageUnderstandingServiceProxy,
+  isRunningInElectron,
+  type ArenaContestant,
+  type ArenaResult,
+  type ImageRef,
+  type ImageInputRef,
+  type StreamHandlers,
+  type TextModelConfig,
+  type ImageModelConfig,
 } from '@prompt-optimizer/core'
 import { getPiniaServices } from '../../plugins/pinia'
-import { createSessionSnapshotWriter, readSessionSnapshot, runSessionWrite, trackSessionSave, type SessionWritePermit } from './sessionPersistence'
+import {
+  createSessionSnapshotWriter,
+  readSessionSnapshot,
+  runSessionWrite,
+  trackSessionSave,
+  type SessionWritePermit,
+} from './sessionPersistence'
 import { pauseImageStorageGc, queueImageStorageMaintenance } from './imageStorageMaintenance'
 import { persistGeneratedImage, persistImagePayloadAsAssetId } from '../../utils/image-asset-storage'
 import { beginOutputStream, getOutputDocument, restoredOutputStatus } from '../../utils/output-document'
@@ -21,23 +41,42 @@ const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value))
 export const useArenaSession = defineStore('arena-session', () => {
   const state = ref(createArenaState())
   const saveError = ref('')
-  const configurations = shallowRef<{ text: TextModelConfig[]; image: ImageModelConfig[] }>({ text: [], image: [] })
+  const configurations = shallowRef<{ text: TextModelConfig[]; image: ImageModelConfig[] }>({
+    text: [],
+    image: [],
+  })
   let refreshVersion = 0
   const refreshConfigs = async () => {
     const services = getPiniaServices()
     if (!services) return
     const version = ++refreshVersion
-    const [text, image] = await Promise.all([services.modelManager.getAllModels(), services.imageModelManager?.getAllConfigs() || []])
-    if (version === refreshVersion) configurations.value = { text: text.filter(m => m.enabled), image: image.filter(m => m.enabled) }
+    const [text, image] = await Promise.all([
+      services.modelManager.getAllModels(),
+      services.imageModelManager?.getAllConfigs() || [],
+    ])
+    if (version === refreshVersion)
+      configurations.value = { text: text.filter((m) => m.enabled), image: image.filter((m) => m.enabled) }
   }
   const resolveConfig = (model: ArenaContestant) => {
     const services = getPiniaServices()
     if (model.kind === 'text') {
-      const base = configurations.value.text.find(c => c.id === model.configKey)
-      return base && services?.textAdapterRegistry ? resolveRuntimeTextModel(base, { modelId: model.modelId, paramOverrides: model.paramOverrides }, services.textAdapterRegistry) : undefined
+      const base = configurations.value.text.find((c) => c.id === model.configKey)
+      return base && services?.textAdapterRegistry
+        ? resolveRuntimeTextModel(
+            base,
+            { modelId: model.modelId, paramOverrides: model.paramOverrides },
+            services.textAdapterRegistry,
+          )
+        : undefined
     }
-    const base = configurations.value.image.find(c => c.id === model.configKey)
-    return base && services?.imageAdapterRegistry ? resolveRuntimeImageModel(base, { modelId: model.modelId, paramOverrides: model.paramOverrides }, services.imageAdapterRegistry) : undefined
+    const base = configurations.value.image.find((c) => c.id === model.configKey)
+    return base && services?.imageAdapterRegistry
+      ? resolveRuntimeImageModel(
+          base,
+          { modelId: model.modelId, paramOverrides: model.paramOverrides },
+          services.imageAdapterRegistry,
+        )
+      : undefined
   }
   const invalidSnapshot = ref(false)
   const hasInvalidSnapshot = computed(() => invalidSnapshot.value)
@@ -58,7 +97,10 @@ export const useArenaSession = defineStore('arena-session', () => {
       try {
         await writer.write(service, KEY, state.value)
         saveError.value = ''
-        for (const release of releasable) { pendingGcResumes.delete(release); release() }
+        for (const release of releasable) {
+          pendingGcResumes.delete(release)
+          release()
+        }
         return true
       } catch (error) {
         saveError.value = String(error)
@@ -66,7 +108,8 @@ export const useArenaSession = defineStore('arena-session', () => {
       }
     })
   }
-  const saveSession = (permit?: SessionWritePermit) => runSessionWrite(getPiniaServices()?.preferenceService, persistSnapshot, permit)
+  const saveSession = (permit?: SessionWritePermit) =>
+    runSessionWrite(getPiniaServices()?.preferenceService, persistSnapshot, permit)
 
   const restoreSession = async () => {
     if (running.value) return
@@ -77,7 +120,11 @@ export const useArenaSession = defineStore('arena-session', () => {
     // Edits and even already-completed tasks during this read must survive hydration.
     if (running.value || before !== JSON.stringify(state.value)) return
     let value: unknown
-    try { value = typeof raw === 'string' ? JSON.parse(raw) : raw } catch { value = undefined }
+    try {
+      value = typeof raw === 'string' ? JSON.parse(raw) : raw
+    } catch {
+      value = undefined
+    }
     if (value !== null && !isArenaState(value)) {
       invalidSnapshot.value = true
       saveError.value = 'arena.invalidSession'
@@ -85,7 +132,9 @@ export const useArenaSession = defineStore('arena-session', () => {
     }
     invalidSnapshot.value = false
     hydrating = true
-    state.value = value ? normalizeArenaState(copy(value as ReturnType<typeof createArenaState>)) : createArenaState()
+    state.value = value
+      ? normalizeArenaState(copy(value as ReturnType<typeof createArenaState>))
+      : createArenaState()
     for (const result of Object.values(state.value.results)) {
       setOutputTokenUsage(result.output, result.output.tokenUsage)
       result.output.status = restoredOutputStatus(result.output.status).status
@@ -95,46 +144,66 @@ export const useArenaSession = defineStore('arena-session', () => {
   }
 
   const isStale = (id: string) => {
-    const model = state.value.contestants.find(c => c.id === id)
+    const model = state.value.contestants.find((c) => c.id === id)
     const result = state.value.results[id]
     if (!result || !model) return false
     try {
       const config = resolveConfig(model)
-      return !config || !result.effective || result.fingerprint !== arenaFingerprint(state.value.prompt, state.value.images, model, describeRuntimeModel(config))
-    } catch { return true }
-  }
-  const resolveImages = async (refs: ImageRef[]): Promise<ImageInputRef[]> => Promise.all(refs.map(async image => {
-    const stored = await getPiniaServices()?.imageStorageService?.getImage(image.id)
-    if (!stored) throw new Error('arena.missingImage')
-    return { b64: stored.data, mimeType: stored.metadata.mimeType }
-  }))
-
-  const writeInput = async (images: ImageInputRef[], prompt?: string) => runSessionWrite(getPiniaServices()?.preferenceService, () => queueImageStorageMaintenance(async () => {
-    if (prompt !== undefined && running.value) throw new Error('arena.inputBusy')
-    const release = pauseImageStorageGc()
-    const storageService = getPiniaServices()?.imageStorageService
-    const refs: ImageRef[] = []
-    let attached = false
-    try {
-      for (const payload of images) {
-        const id = await persistImagePayloadAsAssetId({ payload: { ...payload, mimeType: payload.mimeType || 'image/png' }, storageService, sourceType: 'uploaded' })
-        if (!id) throw new Error('arena.missingImage')
-        refs.push({ id, _type: 'image-ref' })
-      }
-      if (prompt !== undefined) {
-        if (running.value) throw new Error('arena.inputBusy')
-        state.value.prompt = prompt
-        state.value.images = refs
-      } else state.value.images.push(...refs)
-      attached = true
-      // Only a snapshot containing these references may release their lease.
-      pendingGcResumes.add(release)
-      return await persistSnapshot()
-    } finally {
-      // Failed uploads have no live references to protect. Failed snapshot writes do.
-      if (!attached) { pendingGcResumes.delete(release); release() }
+      return (
+        !config ||
+        !result.effective ||
+        result.fingerprint !==
+          arenaFingerprint(state.value.prompt, state.value.images, model, describeRuntimeModel(config))
+      )
+    } catch {
+      return true
     }
-  }))
+  }
+  const resolveImages = async (refs: ImageRef[]): Promise<ImageInputRef[]> =>
+    Promise.all(
+      refs.map(async (image) => {
+        const stored = await getPiniaServices()?.imageStorageService?.getImage(image.id)
+        if (!stored) throw new Error('arena.missingImage')
+        return { b64: stored.data, mimeType: stored.metadata.mimeType }
+      }),
+    )
+
+  const writeInput = async (images: ImageInputRef[], prompt?: string) =>
+    runSessionWrite(getPiniaServices()?.preferenceService, () =>
+      queueImageStorageMaintenance(async () => {
+        if (prompt !== undefined && running.value) throw new Error('arena.inputBusy')
+        const release = pauseImageStorageGc()
+        const storageService = getPiniaServices()?.imageStorageService
+        const refs: ImageRef[] = []
+        let attached = false
+        try {
+          for (const payload of images) {
+            const id = await persistImagePayloadAsAssetId({
+              payload: { ...payload, mimeType: payload.mimeType || 'image/png' },
+              storageService,
+              sourceType: 'uploaded',
+            })
+            if (!id) throw new Error('arena.missingImage')
+            refs.push({ id, _type: 'image-ref' })
+          }
+          if (prompt !== undefined) {
+            if (running.value) throw new Error('arena.inputBusy')
+            state.value.prompt = prompt
+            state.value.images = refs
+          } else state.value.images.push(...refs)
+          attached = true
+          // Only a snapshot containing these references may release their lease.
+          pendingGcResumes.add(release)
+          return await persistSnapshot()
+        } finally {
+          // Failed uploads have no live references to protect. Failed snapshot writes do.
+          if (!attached) {
+            pendingGcResumes.delete(release)
+            release()
+          }
+        }
+      }),
+    )
   const addImages = (images: ImageInputRef[]) => writeInput(images)
   const replaceInput = (prompt: string, images: ImageInputRef[] = []) => writeInput(images, prompt)
 
@@ -152,12 +221,19 @@ export const useArenaSession = defineStore('arena-session', () => {
   }
   const run = async (id: string) => {
     const services = getPiniaServices()
-    const original = state.value.contestants.find(c => c.id === id)
+    const original = state.value.contestants.find((c) => c.id === id)
     if (!services || !original || busy(id)) return
     const model = copy(original)
     const result: ArenaResult = {
-      runId: uuidv4(), fingerprint: '', prompt: state.value.prompt, inputs: copy(state.value.images), model,
-      status: 'running', output: { result: '', reasoning: '' }, images: [], startedAt: Date.now(),
+      runId: uuidv4(),
+      fingerprint: '',
+      prompt: state.value.prompt,
+      inputs: copy(state.value.images),
+      model,
+      status: 'running',
+      output: { result: '', reasoning: '' },
+      images: [],
+      startedAt: Date.now(),
     }
     state.value.results[id] = result
     const live = state.value.results[id]
@@ -172,63 +248,117 @@ export const useArenaSession = defineStore('arena-session', () => {
         live.status = 'running'
         if (!result.prompt.trim() || !model.modelId || !model.configKey) throw new Error('arena.incomplete')
         // Each request starts immediately and freezes its saved configuration in memory.
-        const base = model.kind === 'text' ? await services.modelManager.getModel(model.configKey)
-          : await services.imageModelManager?.getConfig(model.configKey)
+        const base =
+          model.kind === 'text'
+            ? await services.modelManager.getModel(model.configKey)
+            : await services.imageModelManager?.getConfig(model.configKey)
         if (!current()) return
         if (!base?.enabled) throw new Error('arena.unavailable')
         let config: TextModelConfig | ImageModelConfig
         if (model.kind === 'text' && services.textAdapterRegistry) {
-          config = resolveRuntimeTextModel(copy(base as TextModelConfig), { modelId: model.modelId, paramOverrides: model.paramOverrides }, services.textAdapterRegistry)
-          configurations.value = { ...configurations.value, text: [...configurations.value.text.filter(c => c.id !== base.id), base as TextModelConfig] }
+          config = resolveRuntimeTextModel(
+            copy(base as TextModelConfig),
+            { modelId: model.modelId, paramOverrides: model.paramOverrides },
+            services.textAdapterRegistry,
+          )
+          configurations.value = {
+            ...configurations.value,
+            text: [...configurations.value.text.filter((c) => c.id !== base.id), base as TextModelConfig],
+          }
         } else if (model.kind === 'image' && services.imageAdapterRegistry) {
-          config = resolveRuntimeImageModel(copy(base as ImageModelConfig), { modelId: model.modelId, paramOverrides: model.paramOverrides }, services.imageAdapterRegistry)
-          configurations.value = { ...configurations.value, image: [...configurations.value.image.filter(c => c.id !== base.id), base as ImageModelConfig] }
+          config = resolveRuntimeImageModel(
+            copy(base as ImageModelConfig),
+            { modelId: model.modelId, paramOverrides: model.paramOverrides },
+            services.imageAdapterRegistry,
+          )
+          configurations.value = {
+            ...configurations.value,
+            image: [...configurations.value.image.filter((c) => c.id !== base.id), base as ImageModelConfig],
+          }
         } else throw new Error('arena.unavailable')
         live.effective = describeRuntimeModel(config)
         live.fingerprint = arenaFingerprint(result.prompt, result.inputs, model, live.effective)
         const inputs = await resolveImages(result.inputs)
         if (!current()) return
         const stream = beginOutputStream(live.output, useArenaSession(), id)
-        stream.signal.addEventListener('abort', () => {
-          if (current() && stream.document.phase === 'cancelled') { live.status = 'cancelled'; controller.abort() }
-        }, { once: true })
+        stream.signal.addEventListener(
+          'abort',
+          () => {
+            if (current() && stream.document.phase === 'cancelled') {
+              live.status = 'cancelled'
+              controller.abort()
+            }
+          },
+          { once: true },
+        )
         let capturedUsage: unknown
         try {
           if (model.kind === 'image') {
             if (!services.imageService) throw new Error('arena.unavailable')
-            const request = { configId: model.configKey, modelId: model.modelId, configSnapshot: config as ImageModelConfig, prompt: result.prompt }
-            const output = inputs.length > 1 ? await services.imageService.generateMultiImage({ ...request, inputImages: inputs })
-              : inputs.length ? await services.imageService.generateImage2Image({ ...request, inputImage: inputs[0] })
-                : await services.imageService.generateText2Image(request)
+            const request = {
+              configId: model.configKey,
+              modelId: model.modelId,
+              configSnapshot: config as ImageModelConfig,
+              prompt: result.prompt,
+            }
+            const output =
+              inputs.length > 1
+                ? await services.imageService.generateMultiImage({ ...request, inputImages: inputs })
+                : inputs.length
+                  ? await services.imageService.generateImage2Image({ ...request, inputImage: inputs[0] })
+                  : await services.imageService.generateText2Image(request)
             if (!current()) return
             if (output.text) stream.onToken(output.text)
-            await runSessionWrite(services.preferenceService, () => queueImageStorageMaintenance(async () => {
-              for (const image of output.images) {
-                const assetId = await persistGeneratedImage(image, services.imageStorageService, { prompt: result.prompt, modelId: model.modelId, configId: model.configKey })
-                if (!assetId) throw new Error('arena.missingImage')
-                if (current()) live.images.push({ id: assetId, _type: 'image-ref' })
-              }
-            }))
+            await runSessionWrite(services.preferenceService, () =>
+              queueImageStorageMaintenance(async () => {
+                for (const image of output.images) {
+                  const assetId = await persistGeneratedImage(image, services.imageStorageService, {
+                    prompt: result.prompt,
+                    modelId: model.modelId,
+                    configId: model.configKey,
+                  })
+                  if (!assetId) throw new Error('arena.missingImage')
+                  if (current()) live.images.push({ id: assetId, _type: 'image-ref' })
+                }
+              }),
+            )
           } else {
             let failure: Error | undefined
             const accepts = () => current() && !stream.signal.aborted
             const callbacks: StreamHandlers = {
               signal: stream.signal,
-              onToken: token => { if (accepts()) stream.onToken(token) },
-              onReasoningToken: token => { if (accepts()) stream.onReasoningToken(token) },
-              onComplete: response => {
+              onToken: (token) => {
+                if (accepts()) stream.onToken(token)
+              },
+              onReasoningToken: (token) => {
+                if (accepts()) stream.onReasoningToken(token)
+              },
+              onComplete: (response) => {
                 if (!accepts() || !response) return
                 if (response.metadata?.usage !== undefined) capturedUsage = response.metadata.usage
                 if (!stream.document.length && response.content) stream.onToken(response.content)
-                if (!stream.document.size('reasoning') && response.reasoning) stream.onReasoningToken(response.reasoning)
+                if (!stream.document.size('reasoning') && response.reasoning)
+                  stream.onReasoningToken(response.reasoning)
               },
-              onError: error => { if (current()) failure = error },
+              onError: (error) => {
+                if (current()) failure = error
+              },
             }
             if (inputs.length) {
-              const understanding = isRunningInElectron() ? new ElectronImageUnderstandingServiceProxy()
+              const understanding = isRunningInElectron()
+                ? new ElectronImageUnderstandingServiceProxy()
                 : createImageUnderstandingService({ registry: services.textAdapterRegistry! })
-              await understanding.understandStream({ modelConfig: config as TextModelConfig, userPrompt: result.prompt, images: inputs }, callbacks)
-            } else await services.llmService.sendMessageStream([{ role: 'user', content: result.prompt }], model.configKey, callbacks, { configSnapshot: config as TextModelConfig })
+              await understanding.understandStream(
+                { modelConfig: config as TextModelConfig, userPrompt: result.prompt, images: inputs },
+                callbacks,
+              )
+            } else
+              await services.llmService.sendMessageStream(
+                [{ role: 'user', content: result.prompt }],
+                model.configKey,
+                callbacks,
+                { configSnapshot: config as TextModelConfig },
+              )
             if (failure) throw failure
           }
           if (stream.document.phase === 'capacity') throw new Error('arena.capacity')
@@ -237,7 +367,15 @@ export const useArenaSession = defineStore('arena-session', () => {
             live.status = 'success'
           }
         } catch (error) {
-          if (current()) { live.status = 'error'; live.error = stream.document.phase === 'capacity' ? 'arena.capacity' : error instanceof Error ? error.message : String(error) }
+          if (current()) {
+            live.status = 'error'
+            live.error =
+              stream.document.phase === 'capacity'
+                ? 'arena.capacity'
+                : error instanceof Error
+                  ? error.message
+                  : String(error)
+          }
         } finally {
           stream.finish(live.status === 'error')
           if (current() && live.status === 'success' && capturedUsage !== undefined) {
@@ -246,7 +384,10 @@ export const useArenaSession = defineStore('arena-session', () => {
         }
       })()
     } catch (error) {
-      if (current()) { live.status = 'error'; live.error = error instanceof Error ? error.message : String(error) }
+      if (current()) {
+        live.status = 'error'
+        live.error = error instanceof Error ? error.message : String(error)
+      }
     } finally {
       if (controllers.get(id) === controller) controllers.delete(id)
       pendingJobs.value--
@@ -256,8 +397,9 @@ export const useArenaSession = defineStore('arena-session', () => {
     }
   }
   const runAll = async () => {
-    if (!state.value.prompt.trim() || state.value.contestants.some(c => !c.configKey || !c.modelId)) throw new Error('arena.incomplete')
-    await Promise.allSettled(state.value.contestants.map(c => run(c.id)))
+    if (!state.value.prompt.trim() || state.value.contestants.some((c) => !c.configKey || !c.modelId))
+      throw new Error('arena.incomplete')
+    await Promise.allSettled(state.value.contestants.map((c) => run(c.id)))
   }
   const addContestant = () => {
     const contestants = state.value.contestants
@@ -267,13 +409,38 @@ export const useArenaSession = defineStore('arena-session', () => {
   }
   const removeContestant = (id: string) => {
     if (state.value.contestants.length <= 1 || busy(id)) return
-    state.value.contestants = state.value.contestants.filter(c => c.id !== id)
+    state.value.contestants = state.value.contestants.filter((c) => c.id !== id)
     delete state.value.results[id]
   }
-  watch(() => [state.value.prompt, state.value.images, state.value.contestants], () => {
-    if (hydrating) return
-    state.value.lastActiveAt = Date.now()
-  }, { deep: true, flush: 'sync' })
-  return { state, configurations, refreshConfigs, resolveConfig, running, lastActiveAt, saveError, hasInvalidSnapshot, saveSession, restoreSession,
-    isStale, resolveImages, addImages, replaceInput, busy, cancellable, run, runAll, stop, addContestant, removeContestant }
+  watch(
+    () => [state.value.prompt, state.value.images, state.value.contestants],
+    () => {
+      if (hydrating) return
+      state.value.lastActiveAt = Date.now()
+    },
+    { deep: true, flush: 'sync' },
+  )
+  return {
+    state,
+    configurations,
+    refreshConfigs,
+    resolveConfig,
+    running,
+    lastActiveAt,
+    saveError,
+    hasInvalidSnapshot,
+    saveSession,
+    restoreSession,
+    isStale,
+    resolveImages,
+    addImages,
+    replaceInput,
+    busy,
+    cancellable,
+    run,
+    runAll,
+    stop,
+    addContestant,
+    removeContestant,
+  }
 })

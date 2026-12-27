@@ -29,7 +29,7 @@ export class AppError extends Error {
   constructor(
     message: string,
     public code: string = 'UNKNOWN_ERROR',
-    public details?: Record<string, unknown>
+    public details?: Record<string, unknown>,
   ) {
     super(message)
     this.name = 'AppError'
@@ -92,15 +92,19 @@ export function getErrorMessage(error: unknown, fallback = i18n.global.t('common
       return getErrorMessage(maybeError, fallback)
     }
 
-    const status = (error as { status?: unknown; statusCode?: unknown; response?: { status?: unknown } }).status
-      ?? (error as { statusCode?: unknown }).statusCode
-      ?? (error as { response?: { status?: unknown } }).response?.status
-    const body = (error as { body?: unknown; data?: unknown; response?: { data?: unknown } }).body
-      ?? (error as { data?: unknown }).data
-      ?? (error as { response?: { data?: unknown } }).response?.data
+    const status =
+      (error as { status?: unknown; statusCode?: unknown; response?: { status?: unknown } }).status ??
+      (error as { statusCode?: unknown }).statusCode ??
+      (error as { response?: { status?: unknown } }).response?.status
+    const body =
+      (error as { body?: unknown; data?: unknown; response?: { data?: unknown } }).body ??
+      (error as { data?: unknown }).data ??
+      (error as { response?: { data?: unknown } }).response?.data
     if (status !== undefined) {
       const detail = body !== undefined && body !== error ? getErrorMessage(body, '') : ''
-      return detail ? `HTTP ${String(status)}: ${detail}` : i18n.global.t('common.httpError', { status: String(status) })
+      return detail
+        ? `HTTP ${String(status)}: ${detail}`
+        : i18n.global.t('common.httpError', { status: String(status) })
     }
 
     return stringifyUnknownObject(error, fallback)
@@ -128,7 +132,9 @@ function hasReadableErrorShape(value: Record<string, unknown>): boolean {
   )
 }
 
-function normalizeI18nParams(params: Record<string, unknown> | undefined): Record<string, unknown> | undefined {
+function normalizeI18nParams(
+  params: Record<string, unknown> | undefined,
+): Record<string, unknown> | undefined {
   if (!params) return undefined
 
   return Object.fromEntries(
@@ -137,7 +143,7 @@ function normalizeI18nParams(params: Record<string, unknown> | undefined): Recor
       isRecord(value) || Array.isArray(value)
         ? getErrorMessage(value, stringifyUnknownObject(value, i18n.global.t('common.unknownError')))
         : value,
-    ])
+    ]),
   )
 }
 
@@ -177,14 +183,15 @@ export function getI18nErrorMessage(error: unknown, fallback = i18n.global.t('co
   return message
 }
 
-export function formatErrorSummary(summary: string, error: unknown, fallback = i18n.global.t('common.unknownError')): string {
+export function formatErrorSummary(
+  summary: string,
+  error: unknown,
+  fallback = i18n.global.t('common.unknownError'),
+): string {
   const normalizedSummary = summary.trim()
   const detail = getI18nErrorMessage(error, fallback).trim()
   const suppressPlainObjectDetail =
-    isRecord(error) &&
-    !(error instanceof Error) &&
-    !Array.isArray(error) &&
-    !hasReadableErrorShape(error)
+    isRecord(error) && !(error instanceof Error) && !Array.isArray(error) && !hasReadableErrorShape(error)
   const hasMeaningfulDetail =
     !suppressPlainObjectDetail &&
     detail &&
@@ -202,7 +209,6 @@ export function formatErrorSummary(summary: string, error: unknown, fallback = i
 
   return `${normalizedSummary}: ${detail}`
 }
-
 
 /**
  * 类型守卫：检查是否为 ExtendedError
@@ -234,7 +240,10 @@ export function asExtendedError(error: unknown): ExtendedError | null {
  * @param fallback - 默认错误消息
  * @returns 详细的错误消息字符串
  */
-export function getDetailedErrorMessage(error: unknown, fallback = i18n.global.t('common.unknownError')): string {
+export function getDetailedErrorMessage(
+  error: unknown,
+  fallback = i18n.global.t('common.unknownError'),
+): string {
   const extendedError = asExtendedError(error)
 
   if (extendedError) {
@@ -269,7 +278,7 @@ export function createExtendedError(
     code?: string
     params?: Record<string, unknown>
     context?: Record<string, unknown>
-  }
+  },
 ): ExtendedError {
   const error = new Error(message) as ExtendedError
 
@@ -309,7 +318,7 @@ export function createErrorHandler(context: string) {
       console.error(`[${context}] Error:`, error)
 
       toast.error(getI18nErrorMessage(error, i18n.global.t('common.unknownError')))
-    }
+    },
   }
 }
 
@@ -330,8 +339,8 @@ export function logErrorInDev(context: string, error: unknown): void {
           detailedMessage: error.detailedMessage,
           originalError: error.originalError,
           code: error.code,
-          context: error.context
-        })
+          context: error.context,
+        }),
       })
     }
   }
@@ -345,5 +354,5 @@ export const errorMessages = {
   TEMPLATE_NOT_SELECTED: 'Please select a prompt template first.',
   INCOMPLETE_TEST_INFO: 'Please fill in the complete test information.',
   LOAD_TEMPLATE_FAILED: 'Failed to load template.',
-  CLEAR_HISTORY_FAILED: 'Failed to clear history.'
-} as const 
+  CLEAR_HISTORY_FAILED: 'Failed to clear history.',
+} as const

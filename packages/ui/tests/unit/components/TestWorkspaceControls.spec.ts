@@ -5,7 +5,7 @@ import TestWorkspaceToolbar from '../../../src/components/TestWorkspaceToolbar.v
 import TestVariantConfig from '../../../src/components/TestVariantConfig.vue'
 
 const wrappers: ReturnType<typeof mount>[] = []
-afterEach(() => wrappers.splice(0).forEach(wrapper => wrapper.unmount()))
+afterEach(() => wrappers.splice(0).forEach((wrapper) => wrapper.unmount()))
 
 describe('shared test workspace controls', () => {
   it('embeds shared actions without adding a second card and keeps the run action working', async () => {
@@ -61,9 +61,13 @@ describe('shared test workspace controls', () => {
   })
 
   const props = {
-    label: 'A', version: 'workspace', modelKey: 'config/model',
+    label: 'A',
+    version: 'workspace',
+    modelKey: 'config/model',
     versionOptions: [{ value: 'workspace', label: 'Workspace', fullLabel: 'Workspace (v1)' }],
-    versionTestId: 'version', modelTestId: 'model', runTestId: 'run',
+    versionTestId: 'version',
+    modelTestId: 'model',
+    runTestId: 'run',
   }
   const stubs = { TextModelSelector: true, TestPanelVersionSelect: true }
 
@@ -86,13 +90,18 @@ describe('shared test workspace controls', () => {
   it('allows image capability rules to disable running while the model remains selectable', async () => {
     const wrapper = mount(TestVariantConfig, {
       props: { ...props, runDisabled: true, runTooltip: 'This model needs multiple image support' },
-      global: { stubs }, slots: { model: '<button class="image-model">Choose image model</button><span>Capability warning</span>' },
+      global: { stubs },
+      slots: {
+        model: '<button class="image-model">Choose image model</button><span>Capability warning</span>',
+      },
     })
     wrappers.push(wrapper)
     expect(wrapper.findComponent({ name: 'TextModelSelector' }).exists()).toBe(false)
     expect(wrapper.findComponent({ name: 'TestPanelVersionSelect' }).props('disabled')).toBe(false)
     expect(wrapper.get('[data-testid="run"]').attributes('disabled')).toBeDefined()
-    expect(wrapper.get('.test-variant-config__run-trigger').attributes('title')).toContain('multiple image support')
+    expect(wrapper.get('.test-variant-config__run-trigger').attributes('title')).toContain(
+      'multiple image support',
+    )
     expect(wrapper.text()).toContain('Capability warning')
     await wrapper.setProps({ runDisabled: false })
     await wrapper.get('[data-testid="run"]').trigger('click')

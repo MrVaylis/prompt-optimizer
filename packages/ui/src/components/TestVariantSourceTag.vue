@@ -51,12 +51,7 @@ const sourceTone = computed<TestPanelVersionSourceTone>(() =>
 )
 
 const sourceLabel = computed(() =>
-  formatTestPanelVariantSourceLabel(
-    props.variantLabel,
-    props.selection,
-    props.resolvedVersion,
-    props.labels,
-  ),
+  formatTestPanelVariantSourceLabel(props.variantLabel, props.selection, props.resolvedVersion, props.labels),
 )
 
 const sourceTagType = computed<TagType>(() => {
@@ -73,19 +68,16 @@ const sourceTagType = computed<TagType>(() => {
   }
 })
 
-const tagType = computed<TagType>(() =>
-  props.feedbackTone === 'error' ? 'error' : sourceTagType.value,
-)
+const tagType = computed<TagType>(() => (props.feedbackTone === 'error' ? 'error' : sourceTagType.value))
 
 const feedbackClass = computed(() => ({
-  'test-variant-source-tag--feedback-change':
-    props.feedbackTone === 'change' && !!props.feedbackKey,
-  'test-variant-source-tag--feedback-error':
-    props.feedbackTone === 'error' && !!props.feedbackKey,
+  'test-variant-source-tag--feedback-change': props.feedbackTone === 'change' && !!props.feedbackKey,
+  'test-variant-source-tag--feedback-error': props.feedbackTone === 'error' && !!props.feedbackKey,
 }))
 
-const feedbackRenderKey = computed(() =>
-  `${props.selection}:${props.resolvedVersion}:${props.feedbackTone || 'idle'}:${props.feedbackKey || 0}`,
+const feedbackRenderKey = computed(
+  () =>
+    `${props.selection}:${props.resolvedVersion}:${props.feedbackTone || 'idle'}:${props.feedbackKey || 0}`,
 )
 </script>
 

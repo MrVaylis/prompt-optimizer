@@ -13,21 +13,10 @@
         :class="{ 'compare-role-badge--clickable': clickable }"
         @click="handleClick"
       >
-        <NTag
-          size="small"
-          :type="tagType"
-          :bordered="false"
-          class="compare-role-badge__tag"
-        >
+        <NTag size="small" :type="tagType" :bordered="false" class="compare-role-badge__tag">
           {{ tooltipCopy.label }}
         </NTag>
-        <span
-          v-if="tooltipCopy.warning"
-          class="compare-role-badge__warning"
-          aria-hidden="true"
-        >
-          !
-        </span>
+        <span v-if="tooltipCopy.warning" class="compare-role-badge__warning" aria-hidden="true"> ! </span>
       </NButton>
     </template>
 
@@ -45,11 +34,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { NButton, NPopover, NTag, NText } from 'naive-ui'
-import {
-  buildCompareRoleTooltipCopy,
-  getCompareRoleTagType,
-  type CompareRoleUiEntry,
-} from './compare-ui'
+import { buildCompareRoleTooltipCopy, getCompareRoleTagType, type CompareRoleUiEntry } from './compare-ui'
 
 const props = defineProps<{
   entry?: CompareRoleUiEntry | null
@@ -62,13 +47,9 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
-const tooltipCopy = computed(() =>
-  props.entry ? buildCompareRoleTooltipCopy(t, props.entry) : null
-)
+const tooltipCopy = computed(() => (props.entry ? buildCompareRoleTooltipCopy(t, props.entry) : null))
 
-const tagType = computed(() =>
-  getCompareRoleTagType(props.entry?.effectiveRole)
-)
+const tagType = computed(() => getCompareRoleTagType(props.entry?.effectiveRole))
 
 function handleClick() {
   if (!props.clickable) return

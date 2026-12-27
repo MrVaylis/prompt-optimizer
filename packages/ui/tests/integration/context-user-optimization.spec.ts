@@ -6,7 +6,7 @@ const toast = {
   error: vi.fn(),
   warning: vi.fn(),
   info: vi.fn(),
-  loading: vi.fn()
+  loading: vi.fn(),
 }
 
 vi.mock('vue-i18n', async (importOriginal) => {
@@ -14,13 +14,13 @@ vi.mock('vue-i18n', async (importOriginal) => {
   return {
     ...actual,
     useI18n: () => ({
-      t: (key: string) => key
-    })
+      t: (key: string) => key,
+    }),
   }
 })
 
 vi.mock('../../src/composables/ui/useToast', () => ({
-  useToast: () => toast
+  useToast: () => toast,
 }))
 
 import type { AppServices } from '../../src/types/services'
@@ -30,16 +30,30 @@ import { useContextUserOptimization } from '../../src/composables/prompt/useCont
 describe('ContextUser optimization (integration)', () => {
   it('keeps the selected history when an older restored chain arrives late', async () => {
     let resolveOld!: (chain: PromptChain) => void
-    const getChain = vi.fn(() => new Promise<PromptChain>(resolve => { resolveOld = resolve }))
+    const getChain = vi.fn(
+      () =>
+        new Promise<PromptChain>((resolve) => {
+          resolveOld = resolve
+        }),
+    )
     const services = ref({ historyManager: { getChain } } as unknown as AppServices)
     const scope = effectScope()
     try {
-      const optimizer = scope.run(() => useContextUserOptimization(
-        services, ref(''), ref(null), ref(null), { currentChainId: ref('older'), currentVersionId: ref('older-v1') },
-      ))!
+      const optimizer = scope.run(() =>
+        useContextUserOptimization(services, ref(''), ref(null), ref(null), {
+          currentChainId: ref('older'),
+          currentVersionId: ref('older-v1'),
+        }),
+      )!
       expect(getChain).toHaveBeenCalledExactlyOnceWith('older')
-      const record = { id: 'current-v1', optimizedPrompt: 'current prompt' } as PromptChain['versions'][number]
-      optimizer.loadFromHistory({ record, chain: { chainId: 'current', versions: [record], currentRecord: record } })
+      const record = {
+        id: 'current-v1',
+        optimizedPrompt: 'current prompt',
+      } as PromptChain['versions'][number]
+      optimizer.loadFromHistory({
+        record,
+        chain: { chainId: 'current', versions: [record], currentRecord: record },
+      })
       resolveOld({ chainId: 'older', versions: [], currentRecord: record })
       await nextTick()
       expect(optimizer.currentChainId).toBe('current')
@@ -61,23 +75,23 @@ describe('ContextUser optimization (integration)', () => {
         handlers.onToken('ok')
         handlers.onReasoningToken('why')
         await handlers.onComplete()
-      })
+      }),
     }
 
     const historyManager = {
       createNewChain: vi.fn(async (recordData: any) => ({
         chainId: 'chain-ctx-user',
         versions: [recordData],
-        currentRecord: recordData
+        currentRecord: recordData,
       })),
-      addIteration: vi.fn()
+      addIteration: vi.fn(),
     }
 
     const services: Ref<AppServices | null> = ref({
       promptService,
       historyManager,
       // Unused by this test but required by the AppServices type
-      contextMode: ref('user' as any)
+      contextMode: ref('user' as any),
     } as any)
 
     const selectedOptimizeModel = ref('text-model-1')
@@ -90,8 +104,8 @@ describe('ContextUser optimization (integration)', () => {
       selectedTemplate,
       selectedIterateTemplate,
       {
-        getSourceBindingSession: () => ({ saveSession })
-      }
+        getSourceBindingSession: () => ({ saveSession }),
+      },
     )
 
     ;(optimizer as any).prompt = 'hello'
@@ -116,22 +130,22 @@ describe('ContextUser optimization (integration)', () => {
       optimizePromptStream: vi.fn(async (_req: any, handlers: any) => {
         handlers.onToken('bound result')
         await handlers.onComplete()
-      })
+      }),
     }
 
     const historyManager = {
       createNewChain: vi.fn(async (recordData: any) => ({
         chainId: 'chain-live-binding',
         versions: [recordData],
-        currentRecord: recordData
+        currentRecord: recordData,
       })),
-      addIteration: vi.fn()
+      addIteration: vi.fn(),
     }
 
     const services: Ref<AppServices | null> = ref({
       promptService,
       historyManager,
-      contextMode: ref('user' as any)
+      contextMode: ref('user' as any),
     } as any)
 
     const sourceBindingState: any = {}
@@ -141,18 +155,18 @@ describe('ContextUser optimization (integration)', () => {
       ref<Template | null>({ id: 'tpl-1' } as any),
       ref<Template | null>({ id: 'tpl-iter' } as any),
       {
-        getSourceBindingSession: () => sourceBindingState
-      }
+        getSourceBindingSession: () => sourceBindingState,
+      },
     )
 
     sourceBindingState.assetBinding = {
       assetId: 'asset-after-setup',
       versionId: 'version-after-setup',
-      status: 'linked'
+      status: 'linked',
     }
     sourceBindingState.origin = {
       kind: 'favorite',
-      id: 'favorite-after-setup'
+      id: 'favorite-after-setup',
     }
     ;(optimizer as any).prompt = 'hello'
 
@@ -164,14 +178,14 @@ describe('ContextUser optimization (integration)', () => {
           assetBinding: {
             assetId: 'asset-after-setup',
             versionId: 'version-after-setup',
-            status: 'linked'
+            status: 'linked',
           },
           origin: {
             kind: 'favorite',
-            id: 'favorite-after-setup'
-          }
-        })
-      })
+            id: 'favorite-after-setup',
+          },
+        }),
+      }),
     )
   })
 
@@ -187,7 +201,7 @@ describe('ContextUser optimization (integration)', () => {
         handlers.onToken('v')
         handlers.onReasoningToken('r')
         await handlers.onComplete()
-      })
+      }),
     }
 
     const historyManager = {
@@ -195,15 +209,15 @@ describe('ContextUser optimization (integration)', () => {
       addIteration: vi.fn(async (_payload: any) => ({
         chainId: 'chain-ctx-user',
         versions: [{ id: 'v0' }, { id: 'v1' }],
-        currentRecord: { id: 'v1' }
-      }))
+        currentRecord: { id: 'v1' },
+      })),
     }
 
     const services: Ref<AppServices | null> = ref({
       promptService,
       historyManager,
       // Unused by this test but required by the AppServices type
-      contextMode: ref('user' as any)
+      contextMode: ref('user' as any),
     } as any)
 
     const selectedOptimizeModel = ref('text-model-1')
@@ -216,8 +230,8 @@ describe('ContextUser optimization (integration)', () => {
       selectedTemplate,
       selectedIterateTemplate,
       {
-        getSourceBindingSession: () => ({ saveSession })
-      }
+        getSourceBindingSession: () => ({ saveSession }),
+      },
     )
 
     ;(optimizer as any).prompt = 'orig'
@@ -244,13 +258,13 @@ describe('ContextUser optimization (integration)', () => {
       addIteration: vi.fn(async (_payload: any) => ({
         chainId: 'chain-ctx-user',
         versions: [{ id: 'v0' }, { id: 'v1' }],
-        currentRecord: { id: 'v1' }
-      }))
+        currentRecord: { id: 'v1' },
+      })),
     }
 
     const services: Ref<AppServices | null> = ref({
       historyManager,
-      contextMode: ref('user' as any)
+      contextMode: ref('user' as any),
     } as any)
 
     const optimizer = useContextUserOptimization(
@@ -259,8 +273,8 @@ describe('ContextUser optimization (integration)', () => {
       ref<Template | null>({ id: 'tpl-1' } as any),
       ref<Template | null>({ id: 'tpl-iter' } as any),
       {
-        getSourceBindingSession: () => ({ saveSession })
-      }
+        getSourceBindingSession: () => ({ saveSession }),
+      },
     )
 
     ;(optimizer as any).prompt = 'orig'
@@ -287,22 +301,22 @@ describe('ContextUser optimization (integration)', () => {
         handlers.onToken('chain')
         handlers.onReasoningToken('reason')
         await handlers.onComplete()
-      })
+      }),
     }
 
     const historyManager = {
       createNewChain: vi.fn(async (recordData: any) => ({
         chainId: 'chain-from-v0',
         versions: [{ ...recordData, chainId: 'chain-from-v0', version: 1 }],
-        currentRecord: { ...recordData, chainId: 'chain-from-v0', version: 1 }
+        currentRecord: { ...recordData, chainId: 'chain-from-v0', version: 1 },
       })),
-      addIteration: vi.fn()
+      addIteration: vi.fn(),
     }
 
     const services: Ref<AppServices | null> = ref({
       promptService,
       historyManager,
-      contextMode: ref('user' as any)
+      contextMode: ref('user' as any),
     } as any)
 
     const selectedOptimizeModel = ref('text-model-1')
@@ -313,7 +327,7 @@ describe('ContextUser optimization (integration)', () => {
       services,
       selectedOptimizeModel,
       selectedTemplate,
-      selectedIterateTemplate
+      selectedIterateTemplate,
     )
 
     ;(optimizer as any).prompt = 'orig from analyze'
@@ -326,7 +340,7 @@ describe('ContextUser optimization (integration)', () => {
     await optimizer.iterate({
       originalPrompt: 'orig from analyze',
       optimizedPrompt: 'orig from analyze',
-      iterateInput: 'make it clearer'
+      iterateInput: 'make it clearer',
     })
 
     expect(promptService.iteratePromptStream).toHaveBeenCalledTimes(1)
@@ -338,8 +352,8 @@ describe('ContextUser optimization (integration)', () => {
         optimizedPrompt: 'fresh chain',
         type: 'contextUserOptimize',
         iterationNote: 'make it clearer',
-        templateId: 'tpl-iter'
-      })
+        templateId: 'tpl-iter',
+      }),
     )
     expect(optimizer.currentChainId).toBe('chain-from-v0')
     expect(optimizer.currentVersionId).toBeTruthy()

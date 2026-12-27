@@ -1,10 +1,13 @@
 import { effectScope, nextTick, ref } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getSelectMenuViewportLayout, useSelectMenuViewport } from '../../../src/composables/ui/useSelectMenuViewport'
+import {
+  getSelectMenuViewportLayout,
+  useSelectMenuViewport,
+} from '../../../src/composables/ui/useSelectMenuViewport'
 
 const scopes: ReturnType<typeof effectScope>[] = []
 afterEach(() => {
-  scopes.splice(0).forEach(scope => scope.stop())
+  scopes.splice(0).forEach((scope) => scope.stop())
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
@@ -19,7 +22,12 @@ describe('select menu visible viewport geometry', () => {
   })
 
   it('accounts for browser viewport panning and preserves horizontal alignment', () => {
-    const layout = getSelectMenuViewportLayout({ top: 420, bottom: 452 }, { offsetTop: 200, height: 299 }, 64, 'bottom-end')
+    const layout = getSelectMenuViewportLayout(
+      { top: 420, bottom: 452 },
+      { offsetTop: 200, height: 299 },
+      64,
+      'bottom-end',
+    )
     expect(layout).toEqual({ placement: 'top-end', maxHeight: 208, bodyMaxHeight: 144 })
     expect(420 - layout.maxHeight - 4).toBeGreaterThanOrEqual(200 + 8)
   })
@@ -31,23 +39,41 @@ describe('select menu visible viewport geometry', () => {
   })
 
   it('allows the Garden browser more space while keeping its footer inside the visible viewport', () => {
-    const roomy = getSelectMenuViewportLayout({ top: 100, bottom: 132 }, { offsetTop: 0, height: 900 }, 92, 'bottom-end', 480)
+    const roomy = getSelectMenuViewportLayout(
+      { top: 100, bottom: 132 },
+      { offsetTop: 0, height: 900 },
+      92,
+      'bottom-end',
+      480,
+    )
     expect(roomy.maxHeight).toBe(480)
-    const short = getSelectMenuViewportLayout({ top: 200, bottom: 232 }, { offsetTop: 0, height: 500 }, 92, 'bottom-end', 480)
+    const short = getSelectMenuViewportLayout(
+      { top: 200, bottom: 232 },
+      { offsetTop: 0, height: 500 },
+      92,
+      'bottom-end',
+      480,
+    )
     expect(232 + 4 + short.maxHeight).toBeLessThanOrEqual(492)
     expect(short.bodyMaxHeight + 92).toBe(short.maxHeight)
   })
 
   it('caps tall phone menus and never creates a negative scroll height in short viewports', () => {
-    expect(getSelectMenuViewportLayout({ top: 100, bottom: 132 }, { offsetTop: 0, height: 850 }).maxHeight).toBe(320)
-    expect(getSelectMenuViewportLayout({ top: 80, bottom: 112 }, { offsetTop: 0, height: 190 }, 100).bodyMaxHeight).toBe(0)
+    expect(
+      getSelectMenuViewportLayout({ top: 100, bottom: 132 }, { offsetTop: 0, height: 850 }).maxHeight,
+    ).toBe(320)
+    expect(
+      getSelectMenuViewportLayout({ top: 80, bottom: 112 }, { offsetTop: 0, height: 190 }, 100).bodyMaxHeight,
+    ).toBe(0)
   })
 })
 
 function setup(compact = true) {
   const viewport = Object.assign(new EventTarget(), { offsetTop: 0, height: 669, scale: 1 })
   vi.stubGlobal('visualViewport', viewport)
-  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => window.setTimeout(() => callback(0), 0))
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
+    window.setTimeout(() => callback(0), 0),
+  )
   vi.stubGlobal('cancelAnimationFrame', (id: number) => window.clearTimeout(id))
   const trigger = document.createElement('div')
   vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({ top: 225, bottom: 257 } as DOMRect)
@@ -60,9 +86,15 @@ function setup(compact = true) {
   const isCompact = ref(compact)
   const scope = effectScope()
   scopes.push(scope)
-  const controller = scope.run(() => useSelectMenuViewport({
-    show, isCompact, getTrigger: () => trigger, getMenu: () => menu, getPlacement: () => 'bottom-start',
-  }))!
+  const controller = scope.run(() =>
+    useSelectMenuViewport({
+      show,
+      isCompact,
+      getTrigger: () => trigger,
+      getMenu: () => menu,
+      getPlacement: () => 'bottom-start',
+    }),
+  )!
   return { viewport, show, isCompact, controller, scope }
 }
 

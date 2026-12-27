@@ -17,15 +17,36 @@
           test-id="model-manager-help-button"
           style="margin-right: 8px"
         />
-        <NButton v-if="hasDesktopNetwork" :size="isCompact ? 'medium' : 'small'" @click="showNetworkSettings = true" style="margin-right: 12px" data-testid="network-settings-open">
+        <NButton
+          v-if="hasDesktopNetwork"
+          :size="isCompact ? 'medium' : 'small'"
+          @click="showNetworkSettings = true"
+          style="margin-right: 12px"
+          data-testid="network-settings-open"
+        >
           {{ t('networkSettings.title') }}
         </NButton>
-        <NTooltip v-if="activeTab === 'text' && showSubscriptionShortcut" trigger="manual" :show="shortcutHint">
+        <NTooltip
+          v-if="activeTab === 'text' && showSubscriptionShortcut"
+          trigger="manual"
+          :show="shortcutHint"
+        >
           <template #trigger>
-            <NButton quaternary circle class="subscription-shortcut" :aria-label="t('chatgptSubscription.connect')"
-              data-testid="chatgpt-subscription-shortcut" @mouseenter="shortcutHint = true" @mouseleave="shortcutHint = false"
-              @focus="shortcutHint = true" @blur="shortcutHint = false" @click="textManagerRef?.openSubscription()">
-              <span class="subscription-shortcut-logo"><img :src="chatgptLogo" width="17" height="17" alt="" /></span>
+            <NButton
+              quaternary
+              circle
+              class="subscription-shortcut"
+              :aria-label="t('chatgptSubscription.connect')"
+              data-testid="chatgpt-subscription-shortcut"
+              @mouseenter="shortcutHint = true"
+              @mouseleave="shortcutHint = false"
+              @focus="shortcutHint = true"
+              @blur="shortcutHint = false"
+              @click="textManagerRef?.openSubscription()"
+            >
+              <span class="subscription-shortcut-logo"
+                ><img :src="chatgptLogo" width="17" height="17" alt=""
+              /></span>
             </NButton>
           </template>
           {{ t('chatgptSubscription.connect') }}
@@ -112,10 +133,7 @@
                 @add="handleAddImageModel"
               />
               <VideoModelPanel v-if="activeTab === 'video'" ref="videoListRef" />
-              <FunctionModelManager
-                v-show="activeTab === 'function'"
-                ref="functionManagerRef"
-              />
+              <FunctionModelManager v-show="activeTab === 'function'" ref="functionManagerRef" />
             </div>
           </NCard>
         </div>
@@ -137,8 +155,8 @@
 <script setup lang="ts">
 import chatgptLogo from '../assets/chatgpt-logo-white.svg'
 import { FilePlus2 as UiFilePlus2 } from '@lucide/vue'
-import ManagementModalShell from "./common/ManagementModalShell.vue"
-import DocHelpButton from "./common/DocHelpButton.vue"
+import ManagementModalShell from './common/ManagementModalShell.vue'
+import DocHelpButton from './common/DocHelpButton.vue'
 import { inject, nextTick, onMounted, onUnmounted, provide, ref, watch, type Ref } from 'vue'
 
 import { useI18n } from 'vue-i18n'
@@ -159,8 +177,8 @@ import { useWorkspaceLayout } from '../composables/ui/useWorkspaceLayout'
 defineProps({
   show: {
     type: Boolean,
-    default: false
-  }
+    default: false,
+  },
 })
 
 const emit = defineEmits(['modelsUpdated', 'close', 'select', 'update:show'])
@@ -174,18 +192,22 @@ const modelTabs = [
   { name: 'image', label: 'modelManager.imageModels' },
   { name: 'video', label: 'modelManager.videoConnections' },
   { name: 'function', label: 'modelManager.functionModels', compactLabel: 'modelManager.functions' },
-].filter(tab => tab.name !== 'video' || !extension)
+].filter((tab) => tab.name !== 'video' || !extension)
 const activeTab = ref<'text' | 'image' | 'video' | 'function'>('text')
 const scrollAreaRef = ref<HTMLElement | null>(null)
 const compactScrollTop = { text: 0, image: 0, video: 0, function: 0 }
-watch(activeTab, async (tab, previous) => {
-  if (!isCompact.value) return
-  compactScrollTop[previous] = scrollAreaRef.value?.scrollTop ?? 0
-  await nextTick()
-  if (isCompact.value && activeTab.value === tab && scrollAreaRef.value) {
-    scrollAreaRef.value.scrollTop = compactScrollTop[tab]
-  }
-}, { flush: 'pre' })
+watch(
+  activeTab,
+  async (tab, previous) => {
+    if (!isCompact.value) return
+    compactScrollTop[previous] = scrollAreaRef.value?.scrollTop ?? 0
+    await nextTick()
+    if (isCompact.value && activeTab.value === tab && scrollAreaRef.value) {
+      scrollAreaRef.value.scrollTop = compactScrollTop[tab]
+    }
+  },
+  { flush: 'pre' },
+)
 const showSubscriptionShortcut = ref(false)
 const shortcutHint = ref(false)
 const hasDesktopNetwork = typeof window !== 'undefined' && !!window.electronAPI?.network
@@ -281,18 +303,21 @@ const handleImageModelSaved = () => {
   try {
     imageListRef.value?.refresh?.()
   } catch {
-      // 静默处理错误
-    }
+    // 静默处理错误
+  }
 }
 
 if (typeof window !== 'undefined') {
-  const networkHandler = () => { if (hasDesktopNetwork) showNetworkSettings.value = true }
+  const networkHandler = () => {
+    if (hasDesktopNetwork) showNetworkSettings.value = true
+  }
   onMounted(() => window.addEventListener('model-network:open-settings', networkHandler))
   onUnmounted(() => window.removeEventListener('model-network:open-settings', networkHandler))
   const tabHandler = (e: Event) => {
     try {
       const tab = (e as CustomEvent).detail
-      if (tab === 'text' || tab === 'image' || (tab === 'video' && !extension) || tab === 'function') activeTab.value = tab
+      if (tab === 'text' || tab === 'image' || (tab === 'video' && !extension) || tab === 'function')
+        activeTab.value = tab
     } catch {
       // 静默处理错误
     }
@@ -303,8 +328,17 @@ if (typeof window !== 'undefined') {
 </script>
 
 <style scoped>
-.subscription-shortcut { margin-inline-end: 6px; }
-.subscription-shortcut-logo { display: grid; place-items: center; background: #171717; border-radius: 50%; height: 27px; width: 27px; }
+.subscription-shortcut {
+  margin-inline-end: 6px;
+}
+.subscription-shortcut-logo {
+  display: grid;
+  place-items: center;
+  background: #171717;
+  border-radius: 50%;
+  height: 27px;
+  width: 27px;
+}
 .model-manager-content {
   flex: 1;
   display: flex;
@@ -380,7 +414,9 @@ if (typeof window !== 'undefined') {
   gap: 8px;
 }
 
-:global(.workspace-compact .model-manager--compact.adaptive-modal-page > .n-card-header > .n-card-header__extra) {
+:global(
+  .workspace-compact .model-manager--compact.adaptive-modal-page > .n-card-header > .n-card-header__extra
+) {
   grid-row: 1;
   grid-column: 2;
 }
@@ -394,9 +430,17 @@ if (typeof window !== 'undefined') {
   overflow: hidden;
 }
 
-.model-manager--compact .model-manager-content { gap: 8px; }
-.model-manager--compact .model-manager-shell { border-radius: 0; background: transparent; }
-.model-manager--compact .model-manager-scroll-area { padding: 0; overscroll-behavior: contain; }
+.model-manager--compact .model-manager-content {
+  gap: 8px;
+}
+.model-manager--compact .model-manager-shell {
+  border-radius: 0;
+  background: transparent;
+}
+.model-manager--compact .model-manager-scroll-area {
+  padding: 0;
+  overscroll-behavior: contain;
+}
 
 .modal-enter-active,
 .modal-leave-active {

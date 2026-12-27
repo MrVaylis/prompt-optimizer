@@ -13,16 +13,15 @@
       </NAlert>
 
       <div class="favorite-share-export-dialog__body">
-        <NCard class="favorite-share-export-dialog__card" size="small" :title="t('favorites.share.sectionsTitle')" :segmented="{ content: true }">
+        <NCard
+          class="favorite-share-export-dialog__card"
+          size="small"
+          :title="t('favorites.share.sectionsTitle')"
+          :segmented="{ content: true }"
+        >
           <NSpace vertical :size="12">
             <div class="favorite-share-export-dialog__fixed-list">
-              <NTag
-                v-for="section in fixedSectionLabels"
-                :key="section"
-                size="small"
-                round
-                :bordered="false"
-              >
+              <NTag v-for="section in fixedSectionLabels" :key="section" size="small" round :bordered="false">
                 {{ section }}
               </NTag>
             </div>
@@ -49,10 +48,7 @@
             {{ t('favorites.share.previewTitle') }}
           </template>
           <template #header-extra>
-            <NRadioGroup
-              v-model:value="previewFormat"
-              size="small"
-            >
+            <NRadioGroup v-model:value="previewFormat" size="small">
               <NRadioButton value="html">
                 {{ t('favorites.share.previewHtml') }}
               </NRadioButton>
@@ -93,7 +89,7 @@
               data-testid="favorite-share-preview-png"
               :src="previewImageUrl"
               :alt="t('favorites.share.previewPngAlt')"
-            >
+            />
             <NEmpty v-else :description="t('favorites.share.previewEmpty')" />
           </div>
           <NText depth="3" class="favorite-share-export-dialog__preview-hint">
@@ -162,12 +158,15 @@ import {
   type FavoriteShareSections,
 } from '../../utils/favorite-share-export'
 
-const props = withDefaults(defineProps<{
-  show: boolean
-  favorite: FavoritePrompt | null
-}>(), {
-  favorite: null,
-})
+const props = withDefaults(
+  defineProps<{
+    show: boolean
+    favorite: FavoritePrompt | null
+  }>(),
+  {
+    favorite: null,
+  },
+)
 
 const emit = defineEmits<{
   'update:show': [value: boolean]
@@ -242,12 +241,12 @@ const handleShowUpdate = (value: boolean) => {
 
 const buildFileBaseName = () => {
   const title = props.favorite?.title || 'favorite'
-  const safeTitle = title
-    .trim()
-    .replace(/[\\/:*?"<>|]+/g, '-')
-    .replace(/\s+/g, '-')
-    .slice(0, 48)
-    || 'favorite'
+  const safeTitle =
+    title
+      .trim()
+      .replace(/[\\/:*?"<>|]+/g, '-')
+      .replace(/\s+/g, '-')
+      .slice(0, 48) || 'favorite'
   return `${safeTitle}.po-favorite-share`
 }
 
@@ -262,10 +261,7 @@ const downloadBlob = (blob: Blob, filename: string) => {
 
 const getImageStorageServices = () => {
   const servicesValue = services?.value
-  return [
-    servicesValue?.favoriteImageStorageService,
-    servicesValue?.imageStorageService,
-  ]
+  return [servicesValue?.favoriteImageStorageService, servicesValue?.imageStorageService]
 }
 
 const buildErrorMessage = (summary: string, error: unknown) => {
@@ -301,12 +297,13 @@ const buildFavoriteShareLabels = (): Partial<FavoriteShareLabels> => ({
   exampleTitle: (index) => t('favorites.share.document.exampleTitle', { index }),
   exampleOutputAlt: (index) => t('favorites.share.document.exampleOutputAlt', { index }),
   exampleInputAlt: (index) => t('favorites.share.document.exampleInputAlt', { index }),
-  versionTitle: (version, isCurrent) => isCurrent
-    ? t('favorites.share.document.versionTitleCurrent', {
-        version,
-        current: t('favorites.share.document.current'),
-      })
-    : t('favorites.share.document.versionTitle', { version }),
+  versionTitle: (version, isCurrent) =>
+    isCurrent
+      ? t('favorites.share.document.versionTitleCurrent', {
+          version,
+          current: t('favorites.share.document.current'),
+        })
+      : t('favorites.share.document.versionTitle', { version }),
   parameterSummary: (count) => t('favorites.share.document.parameterSummary', { count }),
   outputImageSummary: (count) => t('favorites.share.document.outputImageSummary', { count }),
   inputImageSummary: (count) => t('favorites.share.document.inputImageSummary', { count }),
@@ -360,9 +357,8 @@ const refreshPreview = async () => {
   try {
     const format = previewFormat.value
     const options = buildShareOptions()
-    const result = format === 'html'
-      ? await createFavoriteShareHtml(options)
-      : await createFavoriteSharePng(options)
+    const result =
+      format === 'html' ? await createFavoriteShareHtml(options) : await createFavoriteSharePng(options)
 
     if (buildId !== previewBuildId) return
 
@@ -422,16 +418,19 @@ const handleExport = async (format: 'html' | 'png') => {
 
   exportingFormat.value = format
   try {
-    const result = format === 'html'
-      ? await createFavoriteShareHtml(buildShareOptions())
-      : await createFavoriteSharePng(buildShareOptions())
+    const result =
+      format === 'html'
+        ? await createFavoriteShareHtml(buildShareOptions())
+        : await createFavoriteSharePng(buildShareOptions())
     const filename = `${buildFileBaseName()}.${format}`
     downloadBlob(result.blob, filename)
 
     if (result.result.package.missingResourceIds.length > 0) {
-      message.warning(t('favorites.share.exportPartialSuccess', {
-        count: result.result.package.missingResourceIds.length,
-      }))
+      message.warning(
+        t('favorites.share.exportPartialSuccess', {
+          count: result.result.package.missingResourceIds.length,
+        }),
+      )
     } else {
       message.success(t('favorites.share.exportSuccess'))
     }

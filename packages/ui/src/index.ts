@@ -16,10 +16,10 @@
  */
 
 // Precision Studio design tokens & base stylesheets
-import "./styles/tokens.css";
-import "./styles/index.css";
-import "./styles/scrollbar.css";
-import "./styles/common.css";
+import './styles/tokens.css'
+import './styles/index.css'
+import './styles/scrollbar.css'
+import './styles/common.css'
 
 // 导出插件
 export {
@@ -28,9 +28,9 @@ export {
   initializeI18nWithStorage,
   setI18nServices,
   i18n,
-} from "./plugins/i18n";
+} from './plugins/i18n'
 
-export { pinia, installPinia, setPiniaServices } from "./plugins/pinia";
+export { pinia, installPinia, setPiniaServices } from './plugins/pinia'
 
 // 导出Naive UI配置
 export {
@@ -41,10 +41,10 @@ export {
   naiveThemeConfigs,
   switchTheme,
   initializeNaiveTheme,
-} from "./config/naive-theme";
+} from './config/naive-theme'
 
 // 导出主题相关 Composables
-export { useNaiveTheme } from "./composables/ui/useNaiveTheme";
+export { useNaiveTheme } from './composables/ui/useNaiveTheme'
 
 /**
  * 组件导出
@@ -52,61 +52,61 @@ export { useNaiveTheme } from "./composables/ui/useNaiveTheme";
  * 例如：Toast.vue 导出为 ToastUI
  */
 // Components
-export { default as ToastUI } from "./components/Toast.vue";
-export { default as ModelManagerUI } from "./components/ModelManager.vue";
-export { default as PromptPanelUI } from "./components/PromptPanel.vue";
-export { default as OutputDisplay } from "./components/OutputDisplay.vue";
-export { HTML_PREVIEW_HOST_KEY } from "./utils/html-preview";
-export { default as TemplateManagerUI } from "./components/TemplateManager.vue";
-export { default as TemplateSelectUI } from "./components/TemplateSelect.vue";
-export { default as SelectWithConfig } from "./components/SelectWithConfig.vue";
-export { default as HistoryDrawerUI } from "./components/HistoryDrawer.vue";
-export { default as InputPanelUI } from "./components/InputPanel.vue";
-export { default as MainLayoutUI } from "./components/MainLayout.vue";
-export { default as ContentCardUI } from "./components/ContentCard.vue";
-export { default as ActionButtonUI } from "./components/ActionButton.vue";
-export { default as ThemeToggleUI } from "./components/ThemeToggleUI.vue";
+export { default as ToastUI } from './components/Toast.vue'
+export { default as ModelManagerUI } from './components/ModelManager.vue'
+export { default as PromptPanelUI } from './components/PromptPanel.vue'
+export { default as OutputDisplay } from './components/OutputDisplay.vue'
+export { HTML_PREVIEW_HOST_KEY } from './utils/html-preview'
+export { default as TemplateManagerUI } from './components/TemplateManager.vue'
+export { default as TemplateSelectUI } from './components/TemplateSelect.vue'
+export { default as SelectWithConfig } from './components/SelectWithConfig.vue'
+export { default as HistoryDrawerUI } from './components/HistoryDrawer.vue'
+export { default as InputPanelUI } from './components/InputPanel.vue'
+export { default as MainLayoutUI } from './components/MainLayout.vue'
+export { default as ContentCardUI } from './components/ContentCard.vue'
+export { default as ActionButtonUI } from './components/ActionButton.vue'
+export { default as ThemeToggleUI } from './components/ThemeToggleUI.vue'
 // TestPanel.vue - 已替换为TestAreaPanel
-export { default as ModalUI } from "./components/Modal.vue";
-export { default as PanelUI } from "./components/Panel.vue";
+export { default as ModalUI } from './components/Modal.vue'
+export { default as PanelUI } from './components/Panel.vue'
 
-export { default as VariableManagerModal } from "./components/variable/VariableManagerModal.vue";
-export { default as VariableEditor } from "./components/variable/VariableEditor.vue";
-export { default as VariableImporter } from "./components/variable/VariableImporter.vue";
-export { default as ToolManagerModal } from "./components/tool/ToolManagerModal.vue";
-export { default as ConversationManager } from "./components/context-mode/ConversationManager.vue";
-export { default as ContextEditor } from "./components/context-mode/ContextEditor.vue";
-export { default as TestAreaPanel } from "./components/TestAreaPanel.vue";
-export { default as TestInputSection } from "./components/TestInputSection.vue";
-export { default as TestControlBar } from "./components/TestControlBar.vue";
-export { default as TestResultSection } from "./components/TestResultSection.vue";
-export { default as LanguageSwitchDropdown } from "./components/LanguageSwitchDropdown.vue";
-export { default as BuiltinTemplateLanguageSwitchUi } from "./components/BuiltinTemplateLanguageSwitch.vue";
-export { default as DataManagerUI } from "./components/DataManager.vue";
-export { default as OptimizationModeSelectorUI } from "./components/OptimizationModeSelector.vue";
-export { default as FunctionModeSelector } from "./components/FunctionModeSelector.vue";
-export { default as TextDiffUI } from "./components/TextDiff.vue";
-export { default as OutputDisplayFullscreen } from "./components/OutputDisplayFullscreen.vue";
-export { default as OutputDisplayCore } from "./components/OutputDisplayCore.vue";
-export { default as UpdaterIcon } from "./components/UpdaterIcon.vue";
-export { default as UpdaterModal } from "./components/UpdaterModal.vue";
-export { default as FullscreenDialog } from "./components/FullscreenDialog.vue";
-export { default as InputWithSelect } from "./components/InputWithSelect.vue";
-export { default as MarkdownRenderer } from "./components/MarkdownRenderer.vue";
-export { default as XmlRenderer } from "./components/XmlRenderer.vue";
-export { default as ToolCallDisplay } from "./components/ToolCallDisplay.vue";
-export { default as FavoriteManagerUI } from "./components/FavoriteManager.vue";
-export { default as CategoryManagerUI } from "./components/CategoryManager.vue";
-export { default as SaveFavoriteDialog } from "./components/SaveFavoriteDialog.vue";
-export { default as ContextModeActions } from "./components/context-mode/ContextModeActions.vue";
-export { default as PromptPreviewPanel } from "./components/PromptPreviewPanel.vue";
-export { default as ContextSystemWorkspace } from "./components/context-mode/ContextSystemWorkspace.vue";
-export { default as ContextUserWorkspace } from "./components/context-mode/ContextUserWorkspace.vue";
-export { default as ContextUserTestPanel } from "./components/context-mode/ContextUserTestPanel.vue";
-export { default as ConversationTestPanel } from "./components/context-mode/ConversationTestPanel.vue";
-export { default as FunctionModelManagerUI } from "./components/FunctionModelManager.vue";
-export { default as AppPreviewImage } from "./components/media/AppPreviewImage.vue";
-export { default as AppPreviewImageGroup } from "./components/media/AppPreviewImageGroup.vue";
+export { default as VariableManagerModal } from './components/variable/VariableManagerModal.vue'
+export { default as VariableEditor } from './components/variable/VariableEditor.vue'
+export { default as VariableImporter } from './components/variable/VariableImporter.vue'
+export { default as ToolManagerModal } from './components/tool/ToolManagerModal.vue'
+export { default as ConversationManager } from './components/context-mode/ConversationManager.vue'
+export { default as ContextEditor } from './components/context-mode/ContextEditor.vue'
+export { default as TestAreaPanel } from './components/TestAreaPanel.vue'
+export { default as TestInputSection } from './components/TestInputSection.vue'
+export { default as TestControlBar } from './components/TestControlBar.vue'
+export { default as TestResultSection } from './components/TestResultSection.vue'
+export { default as LanguageSwitchDropdown } from './components/LanguageSwitchDropdown.vue'
+export { default as BuiltinTemplateLanguageSwitchUi } from './components/BuiltinTemplateLanguageSwitch.vue'
+export { default as DataManagerUI } from './components/DataManager.vue'
+export { default as OptimizationModeSelectorUI } from './components/OptimizationModeSelector.vue'
+export { default as FunctionModeSelector } from './components/FunctionModeSelector.vue'
+export { default as TextDiffUI } from './components/TextDiff.vue'
+export { default as OutputDisplayFullscreen } from './components/OutputDisplayFullscreen.vue'
+export { default as OutputDisplayCore } from './components/OutputDisplayCore.vue'
+export { default as UpdaterIcon } from './components/UpdaterIcon.vue'
+export { default as UpdaterModal } from './components/UpdaterModal.vue'
+export { default as FullscreenDialog } from './components/FullscreenDialog.vue'
+export { default as InputWithSelect } from './components/InputWithSelect.vue'
+export { default as MarkdownRenderer } from './components/MarkdownRenderer.vue'
+export { default as XmlRenderer } from './components/XmlRenderer.vue'
+export { default as ToolCallDisplay } from './components/ToolCallDisplay.vue'
+export { default as FavoriteManagerUI } from './components/FavoriteManager.vue'
+export { default as CategoryManagerUI } from './components/CategoryManager.vue'
+export { default as SaveFavoriteDialog } from './components/SaveFavoriteDialog.vue'
+export { default as ContextModeActions } from './components/context-mode/ContextModeActions.vue'
+export { default as PromptPreviewPanel } from './components/PromptPreviewPanel.vue'
+export { default as ContextSystemWorkspace } from './components/context-mode/ContextSystemWorkspace.vue'
+export { default as ContextUserWorkspace } from './components/context-mode/ContextUserWorkspace.vue'
+export { default as ContextUserTestPanel } from './components/context-mode/ContextUserTestPanel.vue'
+export { default as ConversationTestPanel } from './components/context-mode/ConversationTestPanel.vue'
+export { default as FunctionModelManagerUI } from './components/FunctionModelManager.vue'
+export { default as AppPreviewImage } from './components/media/AppPreviewImage.vue'
+export { default as AppPreviewImageGroup } from './components/media/AppPreviewImageGroup.vue'
 
 // 基础模式组件已移除静态导出（由 router 动态导入，避免打包进主 bundle）
 // 如需直接使用，请在应用层通过 router 注册或按需动态导入
@@ -114,13 +114,13 @@ export { default as AppPreviewImageGroup } from "./components/media/AppPreviewIm
 // export { default as BasicUserWorkspace } from "./components/basic-mode/BasicUserWorkspace.vue";
 
 // App 布局组件
-export { AppHeaderActions, AppCoreNav, PromptOptimizerApp } from "./components/app-layout";
+export { AppHeaderActions, AppCoreNav, PromptOptimizerApp } from './components/app-layout'
 
 // Router（由 UI 包提供，应用层应安装此 router 以避免多实例/注入不一致）
-export { router } from "./router";
+export { router } from './router'
 
 // 评估组件
-export { EvaluationPanel, EvaluateButton, EvaluationScoreBadge } from "./components/evaluation";
+export { EvaluationPanel, EvaluateButton, EvaluationScoreBadge } from './components/evaluation'
 
 // 导出 Naive UI 组件 (解决组件解析问题)
 export {
@@ -153,13 +153,13 @@ export {
   NEmpty,
   NBadge,
   useMessage,
-} from "naive-ui";
+} from 'naive-ui'
 
 // 导出指令
-export { clickOutside } from "./directives/clickOutside";
+export { clickOutside } from './directives/clickOutside'
 
 // 导出 composables
-export * from "./composables";
+export * from './composables'
 
 // 从core重新导出需要的内容, 仅保留工厂函数、代理类和必要的工具/类型
 export {
@@ -199,7 +199,7 @@ export {
   createVariableExtractionService,
   // 🆕 变量值生成服务
   createVariableValueGenerationService,
-} from "@prompt-optimizer/core";
+} from '@prompt-optimizer/core'
 
 // 导出类型
 export type {
@@ -233,25 +233,21 @@ export type {
   VariableExtractionRequest,
   VariableExtractionResponse,
   ExtractedVariable,
-} from "@prompt-optimizer/core";
+} from '@prompt-optimizer/core'
 
 // 导出新增的类型和服务
-export * from "./types";
-export * from "./services";
+export * from './types'
+export * from './services'
 
 // 导出图像模式组件与核心图像服务（转发 core 能力）
-export { default as ImageModeSelector } from "./components/image-mode/ImageModeSelector.vue";
+export { default as ImageModeSelector } from './components/image-mode/ImageModeSelector.vue'
 export {
   ImageModelManager,
   createImageModelManager,
   ImageService,
   createImageService,
-} from "@prompt-optimizer/core";
+} from '@prompt-optimizer/core'
 
 // 导出数据转换工具和类型
-export { DataTransformer, OptionAccessors } from "./utils/data-transformer";
-export type {
-  SelectOption,
-  ModelSelectOption,
-  TemplateSelectOption,
-} from "./types/select-options";
+export { DataTransformer, OptionAccessors } from './utils/data-transformer'
+export type { SelectOption, ModelSelectOption, TemplateSelectOption } from './types/select-options'

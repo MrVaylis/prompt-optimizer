@@ -42,7 +42,8 @@ const naiveStubs = {
   },
   NDrawerContent: {
     name: 'NDrawerContent',
-    template: '<section class="n-drawer-content"><header class="n-drawer-content-header">{{ title }}</header><div class="n-drawer-content-body"><slot /></div></section>',
+    template:
+      '<section class="n-drawer-content"><header class="n-drawer-content-header">{{ title }}</header><div class="n-drawer-content-body"><slot /></div></section>',
     props: ['title', 'closable', 'bodyContentStyle'],
   },
   Drawer: {
@@ -53,12 +54,14 @@ const naiveStubs = {
   },
   DrawerContent: {
     name: 'DrawerContent',
-    template: '<section class="n-drawer-content"><header class="n-drawer-content-header">{{ title }}</header><div class="n-drawer-content-body"><slot /></div></section>',
+    template:
+      '<section class="n-drawer-content"><header class="n-drawer-content-header">{{ title }}</header><div class="n-drawer-content-body"><slot /></div></section>',
     props: ['title', 'closable', 'bodyContentStyle'],
   },
   NCard: {
     name: 'NCard',
-    template: '<section class="n-card"><header class="n-card-header"><slot name="header" /></header><div class="n-card-content"><slot /></div><footer class="n-card-footer"><slot name="footer" /></footer></section>',
+    template:
+      '<section class="n-card"><header class="n-card-header"><slot name="header" /></header><div class="n-card-content"><slot /></div><footer class="n-card-footer"><slot name="footer" /></footer></section>',
     props: ['size', 'segmented', 'title'],
   },
   NScrollbar: {
@@ -122,7 +125,8 @@ const naiveStubs = {
   },
   NButton: {
     name: 'NButton',
-    template: '<button class="n-button" v-bind="$attrs" :disabled="disabled" @click="$emit(\'click\', $event)"><slot name="icon" /><slot /></button>',
+    template:
+      '<button class="n-button" v-bind="$attrs" :disabled="disabled" @click="$emit(\'click\', $event)"><slot name="icon" /><slot /></button>',
     props: ['disabled', 'type', 'secondary', 'size'],
     emits: ['click'],
   },
@@ -138,7 +142,8 @@ const naiveStubs = {
   },
   NPagination: {
     name: 'NPagination',
-    template: '<div class="n-pagination" :data-page-size="pageSize"><slot name="prefix" :item-count="itemCount" /></div>',
+    template:
+      '<div class="n-pagination" :data-page-size="pageSize"><slot name="prefix" :item-count="itemCount" /></div>',
     props: ['page', 'pageSize', 'itemCount', 'pageSlot'],
     emits: ['update:page'],
   },
@@ -165,7 +170,8 @@ const naiveStubs = {
   },
   NRadio: {
     name: 'NRadio',
-    template: '<label class="n-radio"><input type="radio" :value="value" @change="$emit(\'update:checked\', value)" /><slot /></label>',
+    template:
+      '<label class="n-radio"><input type="radio" :value="value" @change="$emit(\'update:checked\', value)" /><slot /></label>',
     props: ['value'],
     emits: ['update:checked'],
   },
@@ -181,7 +187,8 @@ const naiveStubs = {
   },
   NThing: {
     name: 'NThing',
-    template: '<div class="n-thing"><div><slot name="header" /></div><div><slot name="description" /></div><div><slot /><slot name="footer" /></div></div>',
+    template:
+      '<div class="n-thing"><div><slot name="header" /></div><div><slot name="description" /></div><div><slot /><slot name="footer" /></div></div>',
   },
   CategoryTreeSelect: {
     name: 'CategoryTreeSelect',
@@ -413,7 +420,9 @@ describe('FavoriteManager', () => {
     await flushPromises()
 
     expect(wrapper.find('.n-modal').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="favorite-detail-panel"]').attributes('data-favorite-id')).toBe('favorite-2')
+    expect(wrapper.find('[data-testid="favorite-detail-panel"]').attributes('data-favorite-id')).toBe(
+      'favorite-2',
+    )
   })
 
   it('renders page layout as a list-first surface and opens details in the unified dialog', async () => {
@@ -421,10 +430,14 @@ describe('FavoriteManager', () => {
     const favorites = Array.from({ length: 4 }, (_, index) => createFavorite(index + 1))
     const { wrapper } = await mountLibraryWorkspace(favorites)
 
-    expect(wrapper.find('[data-testid="favorites-manager-workspace"]').classes()).toContain('favorites-manager-workspace--page')
+    expect(wrapper.find('[data-testid="favorites-manager-workspace"]').classes()).toContain(
+      'favorites-manager-workspace--page',
+    )
     expect(wrapper.find('.favorites-manager-grid').exists()).toBe(true)
     expect(wrapper.findAll('.favorite-list-item-stub')).toHaveLength(4)
-    expect(wrapper.findAll('.favorite-list-item-stub').every((item) => item.attributes('data-variant') === 'card')).toBe(true)
+    expect(
+      wrapper.findAll('.favorite-list-item-stub').every((item) => item.attributes('data-variant') === 'card'),
+    ).toBe(true)
     expect(wrapper.find('.favorites-manager-pane--detail').exists()).toBe(false)
     expect(wrapper.find('[data-testid="favorite-detail-panel"]').exists()).toBe(false)
 
@@ -433,7 +446,9 @@ describe('FavoriteManager', () => {
 
     expect(wrapper.find('.n-drawer').exists()).toBe(false)
     expect(wrapper.find('.n-modal').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="favorite-detail-panel"]').attributes('data-favorite-id')).toBe('favorite-2')
+    expect(wrapper.find('[data-testid="favorite-detail-panel"]').attributes('data-favorite-id')).toBe(
+      'favorite-2',
+    )
     expect(wrapper.find('[data-testid="favorite-detail-panel"]').attributes('data-show-back')).toBe('no')
   })
 
@@ -641,10 +656,7 @@ describe('FavoriteManager', () => {
     await wrapper.setProps({ show: false })
     await flushPromises()
 
-    services.favoriteManager.getFavorites.mockResolvedValue([
-      ...favorites,
-      createFavorite(2),
-    ])
+    services.favoriteManager.getFavorites.mockResolvedValue([...favorites, createFavorite(2)])
     await wrapper.setProps({ show: true })
     await flushPromises()
 
@@ -659,7 +671,9 @@ describe('FavoriteManager', () => {
 
     await wrapper.findAll('.favorite-card-select')[1].trigger('click')
     await flushPromises()
-    expect(wrapper.find('[data-testid="favorite-detail-panel"]').attributes('data-favorite-id')).toBe('favorite-2')
+    expect(wrapper.find('[data-testid="favorite-detail-panel"]').attributes('data-favorite-id')).toBe(
+      'favorite-2',
+    )
 
     services.favoriteManager.getFavorites.mockResolvedValueOnce([
       createFavorite(1, { title: 'Favorite 1 with saved example' }),
@@ -670,7 +684,9 @@ describe('FavoriteManager', () => {
 
     expect(services.favoriteManager.getFavorites).toHaveBeenCalledTimes(2)
     expect(wrapper.text()).toContain('Favorite 1 with saved example')
-    expect(wrapper.find('[data-testid="favorite-detail-panel"]').attributes('data-favorite-id')).toBe('favorite-2')
+    expect(wrapper.find('[data-testid="favorite-detail-panel"]').attributes('data-favorite-id')).toBe(
+      'favorite-2',
+    )
   })
 
   it('uses the same detail dialog on mobile', async () => {
@@ -711,8 +727,8 @@ describe('FavoriteManager', () => {
     setViewportWidth(1400)
     const { wrapper } = await mountComponent([])
 
-    expect(wrapper.text()).toContain("В избранном пока ничего нет")
-    expect(wrapper.text()).not.toContain("Оптимизировать")
+    expect(wrapper.text()).toContain('В избранном пока ничего нет')
+    expect(wrapper.text()).not.toContain('Оптимизировать')
     expect(wrapper.find('[data-testid="favorites-manager-import"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="favorites-manager-add"]').exists()).toBe(true)
   })

@@ -1,4 +1,4 @@
-import { createCompareTemplate } from '../../builders';
+import { createCompareTemplate } from '../../builders'
 
 export const template = createCompareTemplate(
   {
@@ -11,5 +11,5 @@ export const template = createCompareTemplate(
   {
     subjectLabel: 'variable prompt',
     roleName: 'Variable Prompt Compare Evaluation Expert',
-  }
-);
+  },
+)

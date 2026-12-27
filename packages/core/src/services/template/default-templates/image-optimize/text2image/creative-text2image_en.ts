@@ -1,4 +1,4 @@
-import type { Template } from '../../../types';
+import type { Template } from '../../../types'
 
 export const template: Template = {
   id: 'image-creative-text2image-en',
@@ -54,9 +54,10 @@ JSON ниже — обёртка запроса, а не схема резуль
     version: '1.0.0',
     lastModified: 1736208000000,
     author: 'System',
-    description: "Переосмысляет исходный образ в оригинальную фантастическую сцену, сохраняя его узнаваемое смысловое ядро.",
+    description:
+      'Переосмысляет исходный образ в оригинальную фантастическую сцену, сохраняя его узнаваемое смысловое ядро.',
     templateType: 'text2imageOptimize',
-    language: 'en'
+    language: 'en',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

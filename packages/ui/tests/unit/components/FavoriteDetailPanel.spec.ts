@@ -95,12 +95,14 @@ const naiveStubs = {
   },
   NButton: {
     name: 'NButton',
-    template: '<button class="n-button" @click="$emit(\'click\', $event)"><slot name="icon" /><slot /></button>',
+    template:
+      '<button class="n-button" @click="$emit(\'click\', $event)"><slot name="icon" /><slot /></button>',
     emits: ['click'],
   },
   NCard: {
     name: 'NCard',
-    template: '<section class="n-card"><header><slot name="header" />{{ title }}</header><div><slot /></div><footer><slot name="footer" /></footer></section>',
+    template:
+      '<section class="n-card"><header><slot name="header" />{{ title }}</header><div><slot /></div><footer><slot name="footer" /></footer></section>',
     props: ['size', 'segmented', 'title', 'class', 'bordered', 'role', 'ariaModal'],
   },
   NModal: {
@@ -111,7 +113,8 @@ const naiveStubs = {
   },
   NInput: {
     name: 'NInput',
-    template: '<textarea v-if="type === \'textarea\'" class="n-input" :value="value" :readonly="readonly">{{ value }}</textarea><input v-else class="n-input" :value="value" :readonly="readonly" />',
+    template:
+      '<textarea v-if="type === \'textarea\'" class="n-input" :value="value" :readonly="readonly">{{ value }}</textarea><input v-else class="n-input" :value="value" :readonly="readonly" />',
     props: ['value', 'type', 'readonly', 'autosize'],
   },
   NCollapse: {
@@ -170,7 +173,8 @@ const naiveStubs = {
   },
   OutputDisplayCore: {
     name: 'OutputDisplayCore',
-    template: '<div class="output-display-core" :data-enabled-actions="(enabledActions || []).join(\',\')">{{ content }}</div>',
+    template:
+      '<div class="output-display-core" :data-enabled-actions="(enabledActions || []).join(\',\')">{{ content }}</div>',
     props: ['content', 'originalContent', 'mode', 'enabledActions', 'height'],
   },
   FavoritePreviewExtensionHost: {
@@ -211,7 +215,10 @@ const category: FavoriteCategory = {
   sortOrder: 1,
 }
 
-const mountComponent = (favoriteOverride: FavoritePrompt | null, serviceOverrides: Record<string, unknown> = {}) =>
+const mountComponent = (
+  favoriteOverride: FavoritePrompt | null,
+  serviceOverrides: Record<string, unknown> = {},
+) =>
   mount(FavoriteDetailPanel, {
     props: {
       favorite: favoriteOverride,
@@ -257,8 +264,8 @@ describe('FavoriteDetailPanel', () => {
       assetIds: ['image-2'],
       urls: [],
     })
-    resolveAssetIdToDataUrlMock.mockImplementation(async (assetId: string) =>
-      `data:image/png;base64,${assetId}`,
+    resolveAssetIdToDataUrlMock.mockImplementation(
+      async (assetId: string) => `data:image/png;base64,${assetId}`,
     )
 
     const wrapper = mountComponent(favorite)
@@ -496,8 +503,12 @@ describe('FavoriteDetailPanel', () => {
     await flushPromises()
 
     expect(wrapper.get('[data-testid="favorite-detail-current-version"]').text()).toContain('v2')
-    expect(wrapper.get('[data-testid="favorite-prompt-asset-version-list"]').text()).toContain('Current prompt draft')
-    expect(wrapper.get('[data-testid="favorite-prompt-asset-version-list"]').text()).toContain('First prompt draft')
+    expect(wrapper.get('[data-testid="favorite-prompt-asset-version-list"]').text()).toContain(
+      'Current prompt draft',
+    )
+    expect(wrapper.get('[data-testid="favorite-prompt-asset-version-list"]').text()).toContain(
+      'First prompt draft',
+    )
     expect(wrapper.text()).not.toContain('version-1')
     expect(wrapper.text()).not.toContain('version-2')
   })
@@ -508,45 +519,48 @@ describe('FavoriteDetailPanel', () => {
       setFavoritePromptAssetCurrentVersion: vi.fn(async () => {}),
       deleteFavoritePromptAssetVersion: vi.fn(async () => {}),
     }
-    const wrapper = mountComponent({
-      ...favorite,
-      functionMode: 'basic',
-      optimizationMode: 'system',
-      imageSubMode: undefined,
-      content: 'Current prompt draft',
-      metadata: {
-        promptAsset: {
-          schemaVersion: 'prompt-model/v1',
-          id: 'asset-favorite-1',
-          title: 'Versioned favorite',
-          tags: [],
-          contract: {
-            family: 'basic',
-            subMode: 'system',
-            modeKey: 'basic-system',
-            variables: [],
+    const wrapper = mountComponent(
+      {
+        ...favorite,
+        functionMode: 'basic',
+        optimizationMode: 'system',
+        imageSubMode: undefined,
+        content: 'Current prompt draft',
+        metadata: {
+          promptAsset: {
+            schemaVersion: 'prompt-model/v1',
+            id: 'asset-favorite-1',
+            title: 'Versioned favorite',
+            tags: [],
+            contract: {
+              family: 'basic',
+              subMode: 'system',
+              modeKey: 'basic-system',
+              variables: [],
+            },
+            currentVersionId: 'version-2',
+            versions: [
+              {
+                id: 'version-1',
+                version: 1,
+                content: { kind: 'text', text: 'First prompt draft' },
+                createdAt: 1,
+              },
+              {
+                id: 'version-2',
+                version: 2,
+                content: { kind: 'text', text: 'Current prompt draft' },
+                createdAt: 2,
+              },
+            ],
+            examples: [],
+            createdAt: 1,
+            updatedAt: 2,
           },
-          currentVersionId: 'version-2',
-          versions: [
-            {
-              id: 'version-1',
-              version: 1,
-              content: { kind: 'text', text: 'First prompt draft' },
-              createdAt: 1,
-            },
-            {
-              id: 'version-2',
-              version: 2,
-              content: { kind: 'text', text: 'Current prompt draft' },
-              createdAt: 2,
-            },
-          ],
-          examples: [],
-          createdAt: 1,
-          updatedAt: 2,
         },
       },
-    }, { favoriteManager })
+      { favoriteManager },
+    )
 
     await flushPromises()
     expect(wrapper.find('.output-display-core').text()).toContain('Current prompt draft')
@@ -556,7 +570,9 @@ describe('FavoriteDetailPanel', () => {
 
     expect(wrapper.find('.output-display-core').text()).toContain('Current prompt draft')
     expect(wrapper.find('[data-testid="favorite-detail-viewing-version"]').exists()).toBe(false)
-    expect(wrapper.get('[data-testid="favorite-prompt-asset-version-modal-content"]').text()).toContain('First prompt draft')
+    expect(wrapper.get('[data-testid="favorite-prompt-asset-version-modal-content"]').text()).toContain(
+      'First prompt draft',
+    )
     expect(favoriteManager.updateFavorite).not.toHaveBeenCalled()
     expect(favoriteManager.setFavoritePromptAssetCurrentVersion).not.toHaveBeenCalled()
     expect(favoriteManager.deleteFavoritePromptAssetVersion).not.toHaveBeenCalled()

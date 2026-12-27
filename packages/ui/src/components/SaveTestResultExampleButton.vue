@@ -35,23 +35,26 @@ import {
   buildTestResultExampleEntries,
 } from '../utils/test-result-example-draft'
 
-const props = withDefaults(defineProps<{
-  subModeKey: SubModeKey
-  variantId: string
-  content: string
-  originalContent?: string
-  functionMode: 'basic' | 'context' | 'image'
-  optimizationMode?: 'system' | 'user'
-  imageSubMode?: 'text2image' | 'image2image' | 'multiimage'
-  disabled?: boolean
-  testId?: string
-}>(), {
-  originalContent: undefined,
-  optimizationMode: undefined,
-  imageSubMode: undefined,
-  disabled: false,
-  testId: undefined,
-})
+const props = withDefaults(
+  defineProps<{
+    subModeKey: SubModeKey
+    variantId: string
+    content: string
+    originalContent?: string
+    functionMode: 'basic' | 'context' | 'image'
+    optimizationMode?: 'system' | 'user'
+    imageSubMode?: 'text2image' | 'image2image' | 'multiimage'
+    disabled?: boolean
+    testId?: string
+  }>(),
+  {
+    originalContent: undefined,
+    optimizationMode: undefined,
+    imageSubMode: undefined,
+    disabled: false,
+    testId: undefined,
+  },
+)
 
 const { t } = useI18n()
 const toast = useToast()

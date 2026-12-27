@@ -162,7 +162,9 @@ test.describe('Basic System - 测试（对比模式）', () => {
 
     await openHoverCardFromBadge(compareBadge)
     await expect(page.getByTestId('evaluation-hover-re-evaluate')).toBeDisabled()
-    await expect(page.locator('.evaluation-hover-card:visible').getByText(STALE_COMPARE_MESSAGE)).toBeVisible()
+    await expect(
+      page.locator('.evaluation-hover-card:visible').getByText(STALE_COMPARE_MESSAGE),
+    ).toBeVisible()
     drawer = await openEvaluationDrawerFromHoverCard(page)
     await expect(drawer.getByTestId('evaluation-panel-re-evaluate')).toBeDisabled()
   })

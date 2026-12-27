@@ -40,11 +40,17 @@ test('blocks retired favorite_stats key outside the known legacy key allowlist',
     1,
   )
   assert.equal(
-    findLegacyStatsKeyViolations("/* ok */ await storage.setItem('favorite_stats', '{}')", 'packages/core/src/services/favorite/manager.ts').length,
+    findLegacyStatsKeyViolations(
+      "/* ok */ await storage.setItem('favorite_stats', '{}')",
+      'packages/core/src/services/favorite/manager.ts',
+    ).length,
     1,
   )
   assert.equal(
-    findLegacyStatsKeyViolations("const x = 1 // legacy 'favorite_stats'", 'packages/core/src/services/favorite/manager.ts').length,
+    findLegacyStatsKeyViolations(
+      "const x = 1 // legacy 'favorite_stats'",
+      'packages/core/src/services/favorite/manager.ts',
+    ).length,
     0,
   )
   assert.equal(
@@ -59,7 +65,10 @@ test('enforces default line budget for new files and ratchet budgets for legacy 
     Array.from({ length: DEFAULT_MAX_SOURCE_LINES }, () => 'const x = 1').join('\n') + '\n'
 
   assert.ok(findLineBudgetViolation(overDefault, 'packages/core/src/services/new-module.ts', {}))
-  assert.equal(findLineBudgetViolation(underDefaultWithTrailingNewline, 'packages/core/src/services/new-module.ts', {}), null)
+  assert.equal(
+    findLineBudgetViolation(underDefaultWithTrailingNewline, 'packages/core/src/services/new-module.ts', {}),
+    null,
+  )
   assert.equal(
     findLineBudgetViolation(overDefault, 'packages/core/src/services/legacy.ts', {
       'packages/core/src/services/legacy.ts': DEFAULT_MAX_SOURCE_LINES + 5,

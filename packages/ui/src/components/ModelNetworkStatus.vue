@@ -17,18 +17,24 @@ const { t } = useI18n()
 const available = typeof window !== 'undefined' && !!window.electronAPI?.network
 const lastTest = ref<ModelNetworkTest | null>(null)
 const routeLabel = computed(() => {
-  const modes = [...new Set(lastTest.value?.routes.map(route => route.mode) || [])]
-  return modes.length ? modes.map(mode => t(`networkSettings.routes.${mode}`)).join(' / ')
+  const modes = [...new Set(lastTest.value?.routes.map((route) => route.mode) || [])]
+  return modes.length
+    ? modes.map((mode) => t(`networkSettings.routes.${mode}`)).join(' / ')
     : t('networkSettings.routes.none')
 })
-const onTest = (result: ModelNetworkTest) => { lastTest.value = result }
+const onTest = (result: ModelNetworkTest) => {
+  lastTest.value = result
+}
 const openSettings = () => window.dispatchEvent(new CustomEvent('model-network:open-settings'))
 onMounted(() => {
   if (!available) return
   window.electronAPI?.on('model-network-test', onTest)
-  void window.electronAPI?.network.getSettings().then(state => {
-    if (!lastTest.value) lastTest.value = state.lastConnection
-  }).catch(() => {})
+  void window.electronAPI?.network
+    .getSettings()
+    .then((state) => {
+      if (!lastTest.value) lastTest.value = state.lastConnection
+    })
+    .catch(() => {})
 })
 onUnmounted(() => {
   if (available) window.electronAPI?.off('model-network-test', onTest)

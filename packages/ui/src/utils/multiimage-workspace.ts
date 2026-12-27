@@ -30,9 +30,7 @@ export const getMultiImageSignature = (inputImages: ImageInputRef[]): string => 
     return 'noimg'
   }
 
-  return inputImages
-    .map((image, index) => getSingleImageSignature(image, index))
-    .join('|')
+  return inputImages.map((image, index) => getSingleImageSignature(image, index)).join('|')
 }
 
 export const buildMultiImageVariantFingerprint = ({

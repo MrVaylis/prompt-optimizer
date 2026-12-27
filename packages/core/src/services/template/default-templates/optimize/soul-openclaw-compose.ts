@@ -1,4 +1,4 @@
-import { Template } from '../../types';
+import { Template } from '../../types'
 
 export const template: Template = {
   id: 'soul-openclaw-compose',
@@ -114,7 +114,7 @@ OpenClaw 风格要求：
     author: 'System',
     description: '将一句需求或草稿整理为 OpenClaw 风格的结构化 SOUL.md，默认单文件输出',
     templateType: 'optimize',
-    language: 'zh'
+    language: 'zh',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

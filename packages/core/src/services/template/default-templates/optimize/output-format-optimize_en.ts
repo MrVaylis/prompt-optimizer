@@ -1,4 +1,4 @@
-import type { Template } from '../../types';
+import type { Template } from '../../types'
 
 export const template: Template = {
   id: 'output-format-optimize',
@@ -102,9 +102,10 @@ export const template: Template = {
     version: '1.3.0',
     lastModified: 1704067200000, // 2024-01-01 00:00:00 UTC (fixed value, built-in templates are immutable)
     author: 'System',
-    description: "Расширяет системный промпт и задаёт структуру результата, проверку формата и примеры выдачи.",
+    description:
+      'Расширяет системный промпт и задаёт структуру результата, проверку формата и примеры выдачи.',
     templateType: 'optimize',
-    language: 'en'
+    language: 'en',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

@@ -26,24 +26,20 @@ async function openDataManager(page: Page) {
 async function expectRestored(page: Page) {
   await expect(page.getByTestId('remote-import-code-input')).toBeHidden({ timeout: 30_000 })
   await expect
-    .poll(async () =>
-      page.evaluate(() => localStorage.getItem('prompt-optimizer:remote-backup-settings')),
-    )
+    .poll(async () => page.evaluate(() => localStorage.getItem('prompt-optimizer:remote-backup-settings')))
     .toContain('test-secret')
   // The app's existing restore handler reloads to apply all imported settings.
   await page.waitForTimeout(1800)
   await page.goto(new URL('/#/favorites', page.url()).href)
-  await expect(
-    page.getByTestId('favorite-workspace-list-item').filter({ hasText: title }),
-  ).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByTestId('favorite-workspace-list-item').filter({ hasText: title })).toBeVisible({
+    timeout: 30_000,
+  })
   await page.getByTestId('favorite-workspace-list-item').filter({ hasText: title }).click()
   await expect(page.getByTestId('favorite-detail-panel')).toContainText(content)
   const image = page.getByTestId('favorite-detail-panel').locator('img').first()
   await expect(image).toBeVisible()
   await expect
-    .poll(() =>
-      image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0),
-    )
+    .poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0))
     .toBe(true)
 }
 
@@ -95,10 +91,7 @@ test('browser code and phone QR link restore a cloud backup including its images
     await source.getByTestId('backup-result-view').click()
     await expect(source.getByTestId('remote-import-code-export')).toBeEnabled()
     await source.getByTestId('remote-import-code-export').click()
-    const code = await source
-      .getByTestId('remote-import-code-output')
-      .locator('textarea')
-      .inputValue()
+    const code = await source.getByTestId('remote-import-code-output').locator('textarea').inputValue()
     expect(code).toMatch(/^POBACKUP:/)
     await expect(source.getByTestId('remote-import-code-qr').locator('svg')).toBeVisible()
     await source
@@ -141,12 +134,8 @@ test('browser code and phone QR link restore a cloud backup including its images
     await phone.goto(link)
     await expect(phone.getByTestId('remote-import-code-input')).toBeVisible({ timeout: 30_000 })
     await expect(phone).not.toHaveURL(/backupImport/)
-    await expect(phone.getByTestId('remote-import-code-input').locator('textarea')).toHaveValue(
-      code,
-    )
-    expect(
-      await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-    ).toBe(true)
+    await expect(phone.getByTestId('remote-import-code-input').locator('textarea')).toHaveValue(code)
+    expect(await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     await phone.screenshot({ path: testInfo.outputPath('phone-import.png') })
     await phone.getByTestId('remote-import-code-submit').click()
     await expect(phone.getByTestId('restore-confirmation')).toBeVisible()

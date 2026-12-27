@@ -26,27 +26,25 @@ describe.skipIf(!RUN_REAL_API || !API_KEY)('DeepSeek Adapter - Real API', () => 
       modelMeta: model,
       connectionConfig: {
         apiKey: API_KEY,
-        baseURL: provider.defaultBaseURL
+        baseURL: provider.defaultBaseURL,
       },
       paramOverrides: {
         thinking_type: 'disabled',
         temperature: 0,
-        max_tokens: 32
-      }
+        max_tokens: 32,
+      },
     }
   })
 
   it('should call DeepSeek with thinking disabled by default', async () => {
-    const messages: Message[] = [
-      { role: 'user', content: '只回复两个字：你好' }
-    ]
+    const messages: Message[] = [{ role: 'user', content: '只回复两个字：你好' }]
 
     const response = await adapter.sendMessage(messages, {
       ...config,
       paramOverrides: {
         temperature: 0,
-        max_tokens: 32
-      }
+        max_tokens: 32,
+      },
     })
 
     expect(response.content).toBeTruthy()
@@ -54,9 +52,7 @@ describe.skipIf(!RUN_REAL_API || !API_KEY)('DeepSeek Adapter - Real API', () => 
   }, 60000)
 
   it('should stream DeepSeek with thinking disabled', async () => {
-    const messages: Message[] = [
-      { role: 'user', content: '只回复两个字：你好' }
-    ]
+    const messages: Message[] = [{ role: 'user', content: '只回复两个字：你好' }]
 
     let content = ''
     let completed = false
@@ -70,7 +66,7 @@ describe.skipIf(!RUN_REAL_API || !API_KEY)('DeepSeek Adapter - Real API', () => 
       },
       onError: (error) => {
         throw error
-      }
+      },
     })
 
     expect(completed).toBe(true)

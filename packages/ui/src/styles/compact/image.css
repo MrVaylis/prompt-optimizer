@@ -167,7 +167,7 @@
   --n-font-size: 13px !important;
 }
 
-.compact-two-region[data-mode="image-text2image"] .workspace-input-panel .cm-scroller {
+.compact-two-region[data-mode='image-text2image'] .workspace-input-panel .cm-scroller {
   min-height: 56px;
   max-height: 136px;
 }
@@ -226,8 +226,8 @@
   height: 40px !important;
 }
 
-.compact-two-region[data-mode="image-image2image"] .workspace-input-panel .cm-scroller,
-.compact-two-region[data-mode="image-multiimage"] .workspace-input-panel .cm-scroller {
+.compact-two-region[data-mode='image-image2image'] .workspace-input-panel .cm-scroller,
+.compact-two-region[data-mode='image-multiimage'] .workspace-input-panel .cm-scroller {
   min-height: 56px;
   max-height: 136px;
 }
@@ -251,7 +251,7 @@
   height: 20px;
 }
 
-.compact-two-region[data-mode^="image-"] .workspace-input-panel .cm-scroller {
+.compact-two-region[data-mode^='image-'] .workspace-input-panel .cm-scroller {
   max-height: var(--compact-editor-max);
 }
 
@@ -259,12 +259,10 @@
   .compact-two-region .image-result-content .n-image img {
     max-height: min(46dvh, 420px);
   }
-
 }
 
 @container mobile-pane (min-width: 560px) {
   .compact-two-region .image-input-controls {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 80px;
   }
-
 }

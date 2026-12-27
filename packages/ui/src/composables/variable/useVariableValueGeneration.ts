@@ -30,7 +30,7 @@ export interface UseVariableValueGenerationReturn {
     promptContent: string,
     variables: VariableToGenerate[],
     generationModelKey: string,
-    contextVariables?: VariableToGenerate[]
+    contextVariables?: VariableToGenerate[],
   ) => Promise<void>
   /** 批量应用变量值方法 */
   confirmBatchApply: (selectedValues: GeneratedVariableValue[]) => void
@@ -45,7 +45,7 @@ export interface UseVariableValueGenerationReturn {
  */
 export function useVariableValueGeneration(
   services: Ref<AppServices | null>,
-  onValueApplied?: (name: string, value: string) => void
+  onValueApplied?: (name: string, value: string) => void,
 ): UseVariableValueGenerationReturn {
   const toast = useToast()
   const { t } = useI18n()
@@ -62,7 +62,7 @@ export function useVariableValueGeneration(
     promptContent: string,
     variables: VariableToGenerate[],
     generationModelKey: string,
-    contextVariables: VariableToGenerate[] = []
+    contextVariables: VariableToGenerate[] = [],
   ): Promise<void> => {
     if (!services.value?.variableValueGenerationService) {
       toast.error(t('test.variableValueGeneration.serviceNotReady'))

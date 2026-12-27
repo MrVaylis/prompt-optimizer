@@ -63,7 +63,7 @@
 
 .workspace-compact .adaptive-modal-picker {
   width: min(94vw, 520px) !important;
-  max-height: calc(var(--compact-viewport-height, 100dvh) * .85);
+  max-height: calc(var(--compact-viewport-height, 100dvh) * 0.85);
   margin: auto !important;
 }
 

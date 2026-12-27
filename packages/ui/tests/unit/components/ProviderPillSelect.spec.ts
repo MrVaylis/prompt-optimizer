@@ -10,19 +10,19 @@ describe('ProviderPillSelect', () => {
     { label: 'MiniMax', value: 'minimax' },
     { label: 'Xiaomi MiMo Token Plan', value: 'xiaomi-mimo-token-plan' },
     { label: 'Ollama', value: 'ollama' },
-    { label: 'Disabled', value: 'disabled', disabled: true }
+    { label: 'Disabled', value: 'disabled', disabled: true },
   ]
 
   const mountComponent = (props: Record<string, unknown>) =>
     mount(ProviderPillSelect, {
-      props
+      props,
     })
 
   it('renders provider options as selectable pills', () => {
     const wrapper = mountComponent({
       value: 'openai',
       options,
-      ariaLabel: 'Provider'
+      ariaLabel: 'Provider',
     })
 
     const pills = wrapper.findAll('button[role="radio"]')
@@ -34,7 +34,11 @@ describe('ProviderPillSelect', () => {
 
   it('uses the active UI language for the default overflow hint', () => {
     const wrapper = mountComponent({ value: 'openai', options })
-    expect(wrapper.findAll('.provider-pill-select > button').some(button => button.attributes('title') === 'Ещё')).toBe(true)
+    expect(
+      wrapper
+        .findAll('.provider-pill-select > button')
+        .some((button) => button.attributes('title') === 'Ещё'),
+    ).toBe(true)
     wrapper.unmount()
   })
 
@@ -44,16 +48,16 @@ describe('ProviderPillSelect', () => {
       options,
       moreLabel: '更多',
       labelOverrides: {
-        'openai-compatible': 'OpenAI 兼容（自定义）'
-      }
+        'openai-compatible': 'OpenAI 兼容（自定义）',
+      },
     })
 
     const buttons = wrapper.findAll('.provider-pill-select > button')
-    expect(buttons.map(button => button.text())).toEqual([
+    expect(buttons.map((button) => button.text())).toEqual([
       'OpenAI',
       'Ollama',
       'OpenAI 兼容（自定义）',
-      '更多'
+      '更多',
     ])
     expect(buttons.at(2)?.attributes('aria-checked')).toBe('true')
     expect(buttons.at(2)?.classes()).toContain('provider-pill-select__pill--custom')
@@ -61,7 +65,7 @@ describe('ProviderPillSelect', () => {
 
     await buttons[3].trigger('click')
 
-    expect(wrapper.findAll('.provider-pill-select > button').map(button => button.text())).toEqual([
+    expect(wrapper.findAll('.provider-pill-select > button').map((button) => button.text())).toEqual([
       'OpenAI',
       'Ollama',
       'OpenAI 兼容（自定义）',
@@ -69,14 +73,14 @@ describe('ProviderPillSelect', () => {
       'SiliconFlow',
       'MiniMax',
       'Xiaomi MiMo Token Plan',
-      'Disabled'
+      'Disabled',
     ])
   })
 
   it('emits updates only for enabled non-current options', async () => {
     const wrapper = mountComponent({
       value: 'openai',
-      options
+      options,
     })
 
     const pills = wrapper.findAll('button[role="radio"]')
@@ -89,7 +93,7 @@ describe('ProviderPillSelect', () => {
   it('emits updates when selecting an expanded overflow provider', async () => {
     const wrapper = mountComponent({
       value: 'openai',
-      options
+      options,
     })
 
     await wrapper.find('.provider-pill-select__pill--more').trigger('click')

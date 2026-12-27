@@ -44,7 +44,7 @@ test.describe('Pro Variable - 测试与评估', () => {
     await fillOriginalPrompt(
       page,
       MODE,
-      '请根据{{任务描述}}，为{{目标用户}}编写一份{{文档类型}}，要求{{质量要求}}'
+      '请根据{{任务描述}}，为{{目标用户}}编写一份{{文档类型}}，要求{{质量要求}}',
     )
 
     for (const entry of VARIABLE_FIXTURES) {

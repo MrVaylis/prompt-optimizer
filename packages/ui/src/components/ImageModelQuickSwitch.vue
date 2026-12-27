@@ -90,23 +90,23 @@ const loading = ref(false)
 const modelOptions = ref<NaiveSelectOption[]>([])
 const fetchError = ref('')
 
-const selectedConfig = computed(() =>
-  props.options.find((option) => option.value === props.modelKey)?.raw ?? null
+const selectedConfig = computed(
+  () => props.options.find((option) => option.value === props.modelKey)?.raw ?? null,
 )
 
-const providerId = computed(() => selectedConfig.value?.providerId || selectedConfig.value?.provider?.id || '')
+const providerId = computed(
+  () => selectedConfig.value?.providerId || selectedConfig.value?.provider?.id || '',
+)
 const selectedModelId = computed(() => selectedConfig.value?.modelId || selectedConfig.value?.model?.id || '')
-const providerLabel = computed(() =>
-  selectedConfig.value?.provider?.name || selectedConfig.value?.providerId || ''
+const providerLabel = computed(
+  () => selectedConfig.value?.provider?.name || selectedConfig.value?.providerId || '',
 )
-const modelLabel = computed(() =>
-  selectedConfig.value?.model?.name || selectedConfig.value?.modelId || ''
-)
+const modelLabel = computed(() => selectedConfig.value?.model?.name || selectedConfig.value?.modelId || '')
 const fullModelTitle = computed(() =>
-  providerLabel.value ? `${providerLabel.value} / ${modelLabel.value}` : modelLabel.value
+  providerLabel.value ? `${providerLabel.value} / ${modelLabel.value}` : modelLabel.value,
 )
-const interactiveModelTitle = computed(() =>
-  `${t('image.model.quickSwitch.modelTagTitle')} - ${fullModelTitle.value}`
+const interactiveModelTitle = computed(
+  () => `${t('image.model.quickSwitch.modelTagTitle')} - ${fullModelTitle.value}`,
 )
 
 const normalizeOptions = (models: ImageModel[]): NaiveSelectOption[] => {
@@ -229,9 +229,11 @@ const handleModelSelect = async (value: string | number | Array<string | number>
     popoverVisible.value = false
     toast.success(t('image.model.quickSwitch.updateSuccess', { model: model.name || model.id }))
   } catch (error) {
-    toast.error(t('image.model.quickSwitch.updateFailed', {
-      error: error instanceof Error ? error.message : String(error),
-    }))
+    toast.error(
+      t('image.model.quickSwitch.updateFailed', {
+        error: error instanceof Error ? error.message : String(error),
+      }),
+    )
   }
 }
 
@@ -240,7 +242,7 @@ watch(
   () => {
     modelOptions.value = []
     fetchError.value = ''
-  }
+  },
 )
 </script>
 

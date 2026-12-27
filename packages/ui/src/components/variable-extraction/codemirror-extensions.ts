@@ -4,7 +4,7 @@ import {
   ViewPlugin,
   ViewUpdate,
   hoverTooltip,
-  type DecorationSet
+  type DecorationSet,
 } from '@codemirror/view'
 import { RangeSetBuilder } from '@codemirror/state'
 import type { ThemeCommonVars } from 'naive-ui'
@@ -12,7 +12,7 @@ import {
   autocompletion,
   CompletionContext,
   type Completion,
-  type CompletionResult
+  type CompletionResult,
 } from '@codemirror/autocomplete'
 import type { DetectedVariable } from './useVariableDetection'
 
@@ -63,14 +63,14 @@ function parseColor(color: string | undefined | null): RgbTuple | null {
       return {
         r: Number.parseInt(hex[0] + hex[0], 16),
         g: Number.parseInt(hex[1] + hex[1], 16),
-        b: Number.parseInt(hex[2] + hex[2], 16)
+        b: Number.parseInt(hex[2] + hex[2], 16),
       }
     }
     if (hex.length === 6 || hex.length === 8) {
       return {
         r: Number.parseInt(hex.slice(0, 2), 16),
         g: Number.parseInt(hex.slice(2, 4), 16),
-        b: Number.parseInt(hex.slice(4, 6), 16)
+        b: Number.parseInt(hex.slice(4, 6), 16),
       }
     }
     return null
@@ -81,7 +81,7 @@ function parseColor(color: string | undefined | null): RgbTuple | null {
     return {
       r: Number.parseInt(rgbMatch[1], 10),
       g: Number.parseInt(rgbMatch[2], 10),
-      b: Number.parseInt(rgbMatch[3], 10)
+      b: Number.parseInt(rgbMatch[3], 10),
     }
   }
 
@@ -100,7 +100,7 @@ function mixColors(source: RgbTuple, target: RgbTuple, ratio: number): RgbTuple 
   return {
     r: source.r + (target.r - source.r) * resolved,
     g: source.g + (target.g - source.g) * resolved,
-    b: source.b + (target.b - source.b) * resolved
+    b: source.b + (target.b - source.b) * resolved,
   }
 }
 
@@ -146,12 +146,13 @@ function getReadableTextColor(
   fallbackColor: string,
   isDark: boolean,
   surfaceColor?: string,
-  pillAlpha = 0.16
+  pillAlpha = 0.16,
 ): string {
   const parsedBase = parseColor(baseColor)
   if (!parsedBase) return fallbackColor
 
-  const parsedSurface = parseColor(surfaceColor) ?? (isDark ? { r: 24, g: 24, b: 28 } : { r: 255, g: 255, b: 255 })
+  const parsedSurface =
+    parseColor(surfaceColor) ?? (isDark ? { r: 24, g: 24, b: 28 } : { r: 255, g: 255, b: 255 })
   const pillBg = compositeOver(parsedBase, pillAlpha, parsedSurface)
   const target = isDark ? { r: 255, g: 255, b: 255 } : { r: 15, g: 23, b: 42 }
   const minContrast = 4.8
@@ -199,9 +200,7 @@ const VARIABLE_VALID_REGEX = new RegExp(`^${VARIABLE_CHAR_CLASS}*$`, 'u')
  * - 预定义变量: 紫色
  * - 缺失变量: 红色
  */
-export function variableHighlighter(
-  getVariables: (doc: string) => DetectedVariable[]
-) {
+export function variableHighlighter(getVariables: (doc: string) => DetectedVariable[]) {
   return ViewPlugin.fromClass(
     class {
       decorations: DecorationSet
@@ -228,8 +227,8 @@ export function variableHighlighter(
               attributes: {
                 'data-variable-name': variable.name,
                 'data-variable-source': variable.source,
-                'data-variable-value': variable.value || ''
-              }
+                'data-variable-value': variable.value || '',
+              },
             })
             builder.add(variable.from, variable.to, decoration)
           }
@@ -239,8 +238,8 @@ export function variableHighlighter(
       }
     },
     {
-      decorations: (v) => v.decorations
-    }
+      decorations: (v) => v.decorations,
+    },
   )
 }
 
@@ -254,7 +253,7 @@ export function variableAutocompletion(
   globalVariables: Record<string, string>,
   temporaryVariables: Record<string, string>,
   _predefinedVariables: Record<string, string>, // 预定义变量保留参数以兼容调用方，但不再参与自动补全
-  labels: VariableDetectionLabels
+  labels: VariableDetectionLabels,
 ) {
   return autocompletion({
     icons: false,
@@ -277,8 +276,8 @@ export function variableAutocompletion(
               name,
               source: 'temporary',
               valuePreview: preview,
-              boost: 3
-            })
+              boost: 3,
+            }),
           )
         }
 
@@ -293,17 +292,17 @@ export function variableAutocompletion(
               name,
               source: 'global',
               valuePreview: preview,
-              boost: 2
-            })
+              boost: 2,
+            }),
           )
         }
 
         return {
           from: word.from + 2, // 跳过 {{
           options,
-          validFor: VARIABLE_VALID_REGEX
+          validFor: VARIABLE_VALID_REGEX,
         }
-      }
+      },
     ],
     // 自动完成配置
     activateOnTyping: true,
@@ -312,7 +311,7 @@ export function variableAutocompletion(
     optionClass: (completion) => {
       const source = (completion as VariableCompletionMeta).sourceType
       return source ? `variable-completion-${source}` : ''
-    }
+    },
   })
 }
 
@@ -337,7 +336,7 @@ export function createVariableCompletionOption({
   name,
   source,
   valuePreview,
-  boost
+  boost,
 }: CompletionOptionParams): Completion {
   const completion = {
     label: name,
@@ -362,10 +361,10 @@ export function createVariableCompletionOption({
       view.dispatch({
         changes: { from, to, insert: insertText },
         selection: {
-          anchor: from + insertText.length + existingClosings
-        }
+          anchor: from + insertText.length + existingClosings,
+        },
       })
-    }
+    },
   } as Completion & VariableCompletionMeta
 
   completion.sourceType = source
@@ -381,7 +380,7 @@ export function createVariableCompletionOption({
  */
 export function existingVariableTooltip(
   labels: VariableDetectionLabels,
-  theme: ExistingVariableTooltipTheme = {}
+  theme: ExistingVariableTooltipTheme = {},
 ) {
   return hoverTooltip((view, pos, _side) => {
     const { node } = view.domAtPos(pos)
@@ -399,11 +398,12 @@ export function existingVariableTooltip(
 
     if (!isExisting) return null
 
-    const targetElement = element.classList?.contains('cm-variable-global') ||
-                         element.classList?.contains('cm-variable-temporary') ||
-                         element.classList?.contains('cm-variable-predefined')
-      ? element
-      : element.parentElement
+    const targetElement =
+      element.classList?.contains('cm-variable-global') ||
+      element.classList?.contains('cm-variable-temporary') ||
+      element.classList?.contains('cm-variable-predefined')
+        ? element
+        : element.parentElement
 
     if (!targetElement) return null
 
@@ -416,12 +416,11 @@ export function existingVariableTooltip(
     const accentColorMap: Record<string, string> = {
       global: theme.sourceGlobalColor || '#2080f0',
       temporary: theme.sourceTemporaryColor || '#18a058',
-      predefined: theme.sourcePredefinedColor || '#8a63d2'
+      predefined: theme.sourcePredefinedColor || '#8a63d2',
     }
 
     const accentColor = accentColorMap[varSource] || '#2080f0'
-    const surfaceOverlay =
-      theme.surfaceOverlay || withAlpha(theme.backgroundColor, 0.92, '#ffffff')
+    const surfaceOverlay = theme.surfaceOverlay || withAlpha(theme.backgroundColor, 0.92, '#ffffff')
     const shadow = theme.shadow || '0 12px 32px rgba(15, 23, 42, 0.18)'
 
     const text = view.state.doc.toString()
@@ -523,7 +522,7 @@ export function existingVariableTooltip(
         dom.appendChild(valueSection)
 
         return { dom }
-      }
+      },
     }
   })
 }
@@ -536,7 +535,7 @@ export function existingVariableTooltip(
 export function missingVariableTooltip(
   onAddVariable: (varName: string) => void,
   labels: VariableDetectionLabels,
-  theme: MissingVariableTooltipTheme = {}
+  theme: MissingVariableTooltipTheme = {},
 ) {
   return hoverTooltip((view, pos, _side) => {
     // 获取当前位置的元素
@@ -554,8 +553,7 @@ export function missingVariableTooltip(
 
     // 获取变量名
     const varName =
-      element.getAttribute('data-variable-name') ||
-      element.parentElement?.getAttribute('data-variable-name')
+      element.getAttribute('data-variable-name') || element.parentElement?.getAttribute('data-variable-name')
 
     if (!varName) return null
 
@@ -635,7 +633,7 @@ export function missingVariableTooltip(
         dom.appendChild(button)
 
         return { dom }
-      }
+      },
     }
   })
 }
@@ -644,10 +642,7 @@ export function missingVariableTooltip(
  * 主题扩展 - 适配 Naive UI 主题
  * 根据亮色/暗色主题动态调整变量高亮颜色,确保可读性
  */
-export function createThemeExtension(
-  themeVars: ThemeCommonVars,
-  options: ThemeExtensionOptions = {}
-) {
+export function createThemeExtension(themeVars: ThemeCommonVars, options: ThemeExtensionOptions = {}) {
   const isDark = detectIsDarkTheme(themeVars)
 
   // Keep CodeMirror background aligned with Naive UI NInput.
@@ -667,63 +662,63 @@ export function createThemeExtension(
       backgroundColor: withAlpha(
         themeVars.infoColorSuppl ?? themeVars.infoColor ?? themeVars.primaryColor,
         isDark ? 0.3 : 0.16,
-        fallbackSurface
+        fallbackSurface,
       ),
       color: `${getReadableTextColor(
         themeVars.infoColorSuppl ?? themeVars.infoColor ?? themeVars.primaryColor,
         fallbackText,
         isDark,
         resolvedBackgroundColor,
-        isDark ? 0.3 : 0.16
-      )} !important`
+        isDark ? 0.3 : 0.16,
+      )} !important`,
     },
     temporary: {
       backgroundColor: withAlpha(
         themeVars.successColorSuppl ?? themeVars.successColor ?? themeVars.primaryColor,
         isDark ? 0.3 : 0.16,
-        fallbackSurface
+        fallbackSurface,
       ),
       color: `${getReadableTextColor(
         themeVars.successColorSuppl ?? themeVars.successColor ?? themeVars.primaryColor,
         fallbackText,
         isDark,
         resolvedBackgroundColor,
-        isDark ? 0.3 : 0.16
-      )} !important`
+        isDark ? 0.3 : 0.16,
+      )} !important`,
     },
     predefined: {
       backgroundColor: withAlpha(
         themeVars.primaryColorSuppl ?? themeVars.primaryColor,
         isDark ? 0.3 : 0.16,
-        fallbackSurface
+        fallbackSurface,
       ),
       color: `${getReadableTextColor(
         themeVars.primaryColorSuppl ?? themeVars.primaryColor,
         fallbackText,
         isDark,
         resolvedBackgroundColor,
-        isDark ? 0.3 : 0.16
-      )} !important`
+        isDark ? 0.3 : 0.16,
+      )} !important`,
     },
     missing: {
       backgroundColor: withAlpha(
         themeVars.errorColorSuppl ?? themeVars.errorColor,
         isDark ? 0.32 : 0.18,
-        isDark ? 'rgba(248, 113, 113, 0.28)' : 'rgba(248, 113, 113, 0.16)'
+        isDark ? 'rgba(248, 113, 113, 0.28)' : 'rgba(248, 113, 113, 0.16)',
       ),
       color: `${getReadableTextColor(
         themeVars.errorColorSuppl ?? themeVars.errorColor,
         fallbackText,
         isDark,
         resolvedBackgroundColor,
-        isDark ? 0.32 : 0.18
-      )} !important`
+        isDark ? 0.32 : 0.18,
+      )} !important`,
     },
     activeLine: withAlpha(
-      isDark ? themeVars.textColor1 : themeVars.primaryColorSuppl ?? themeVars.primaryColor,
+      isDark ? themeVars.textColor1 : (themeVars.primaryColorSuppl ?? themeVars.primaryColor),
       isDark ? 0.12 : 0.08,
-      isDark ? 'rgba(255, 255, 255, 0.08)' : themeVars.hoverColor ?? 'rgba(0, 0, 0, 0.05)'
-    )
+      isDark ? 'rgba(255, 255, 255, 0.08)' : (themeVars.hoverColor ?? 'rgba(0, 0, 0, 0.05)'),
+    ),
   }
 
   return EditorView.theme({
@@ -732,40 +727,40 @@ export function createThemeExtension(
       color: themeVars.textColor1,
       fontSize: '14px',
       fontFamily: 'inherit',
-      height: '100%'
+      height: '100%',
     },
     '.cm-content': {
       padding: '6px 12px',
       caretColor: themeVars.primaryColor,
-      fontFamily: 'inherit'
+      fontFamily: 'inherit',
     },
     '.cm-scroller': {
       fontFamily: themeVars.fontFamily,
-      lineHeight: '1.6'
+      lineHeight: '1.6',
     },
     '.cm-line': {
-      padding: '0'
+      padding: '0',
     },
     '.cm-cursor': {
-      borderLeftColor: themeVars.primaryColor
+      borderLeftColor: themeVars.primaryColor,
     },
     '.cm-selectionBackground, ::selection': {
-      backgroundColor: themeVars.primaryColorSuppl + '40' // 40% opacity
+      backgroundColor: themeVars.primaryColorSuppl + '40', // 40% opacity
     },
     '&.cm-focused .cm-selectionBackground, &.cm-focused ::selection': {
-      backgroundColor: themeVars.primaryColorSuppl + '60' // 60% opacity
+      backgroundColor: themeVars.primaryColorSuppl + '60', // 60% opacity
     },
     '.cm-activeLine': {
-      backgroundColor: highlightColors.activeLine
+      backgroundColor: highlightColors.activeLine,
     },
     '.cm-activeLineGutter': {
       backgroundColor: highlightColors.activeLine,
-      color: themeVars.textColor1
+      color: themeVars.textColor1,
     },
     '.cm-gutters': {
       backgroundColor: resolvedBackgroundColor,
       color: themeVars.textColor3,
-      border: 'none'
+      border: 'none',
     },
     // 变量高亮样式 - 根据主题动态调整背景色和文字颜色
     '.cm-variable-global': {
@@ -773,21 +768,21 @@ export function createThemeExtension(
       color: highlightColors.global.color,
       borderRadius: '2px',
       padding: '0 2px',
-      fontWeight: '500'
+      fontWeight: '500',
     },
     '.cm-variable-temporary': {
       backgroundColor: highlightColors.temporary.backgroundColor,
       color: highlightColors.temporary.color,
       borderRadius: '2px',
       padding: '0 2px',
-      fontWeight: '500'
+      fontWeight: '500',
     },
     '.cm-variable-predefined': {
       backgroundColor: highlightColors.predefined.backgroundColor,
       color: highlightColors.predefined.color,
       borderRadius: '2px',
       padding: '0 2px',
-      fontWeight: '500'
+      fontWeight: '500',
     },
     '.cm-variable-missing': {
       backgroundColor: highlightColors.missing.backgroundColor,
@@ -797,7 +792,7 @@ export function createThemeExtension(
       fontWeight: '500',
       textDecoration: 'underline wavy red',
       textDecorationThickness: '2px',
-      textUnderlineOffset: '2px'
-    }
+      textUnderlineOffset: '2px',
+    },
   })
 }

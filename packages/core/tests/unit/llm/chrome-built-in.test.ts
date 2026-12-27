@@ -3,7 +3,7 @@ import {
   CHROME_BUILT_IN_DEFAULT_LANGUAGE_OPTIONS,
   checkChromeBuiltInAvailability,
   createChromeBuiltInSession,
-  prepareChromeBuiltInModel
+  prepareChromeBuiltInModel,
 } from '../../../src/services/llm/chrome-built-in'
 import { ChromeBuiltInAdapter } from '../../../src/services/llm/adapters/chrome-built-in-adapter'
 
@@ -11,11 +11,15 @@ describe('Chrome built-in AI integration', () => {
   it('forwards cancellation to an idle native stream and destroys its session', async () => {
     const controller = new AbortController()
     let enter!: () => void
-    const entered = new Promise<void>(resolve => { enter = resolve })
+    const entered = new Promise<void>((resolve) => {
+      enter = resolve
+    })
     const destroy = vi.fn()
     const promptStreaming = vi.fn(async function* (_prompt: unknown, options: { signal: AbortSignal }) {
       enter()
-      await new Promise((_resolve, reject) => options.signal.addEventListener('abort', () => reject(options.signal.reason), { once: true }))
+      await new Promise((_resolve, reject) =>
+        options.signal.addEventListener('abort', () => reject(options.signal.reason), { once: true }),
+      )
       yield 'late'
     })
     vi.stubGlobal('LanguageModel', {
@@ -23,11 +27,22 @@ describe('Chrome built-in AI integration', () => {
       create: vi.fn().mockResolvedValue({ promptStreaming, destroy }),
     })
     const adapter = new ChromeBuiltInAdapter()
-    const onComplete = vi.fn(), onToken = vi.fn(), onError = vi.fn()
-    const running = adapter.sendMessageStream([{ role: 'user', content: 'Generate' }], {
-      id: 'chrome-built-in', name: 'Chrome Built-in AI', enabled: true,
-      providerMeta: adapter.getProvider(), modelMeta: adapter.getModels()[0], connectionConfig: {}, paramOverrides: {},
-    }, { signal: controller.signal, onComplete, onToken, onError })
+    const onComplete = vi.fn(),
+      onToken = vi.fn(),
+      onError = vi.fn()
+    const running = adapter.sendMessageStream(
+      [{ role: 'user', content: 'Generate' }],
+      {
+        id: 'chrome-built-in',
+        name: 'Chrome Built-in AI',
+        enabled: true,
+        providerMeta: adapter.getProvider(),
+        modelMeta: adapter.getModels()[0],
+        connectionConfig: {},
+        paramOverrides: {},
+      },
+      { signal: controller.signal, onComplete, onToken, onError },
+    )
     const settled = running.catch(() => {})
     await entered
     controller.abort(new Error('Stopped'))
@@ -45,7 +60,7 @@ describe('Chrome built-in AI integration', () => {
     vi.stubGlobal('LanguageModel', undefined)
 
     await expect(checkChromeBuiltInAvailability()).resolves.toEqual({
-      availability: 'api-missing'
+      availability: 'api-missing',
     })
   })
 
@@ -55,7 +70,7 @@ describe('Chrome built-in AI integration', () => {
     vi.stubGlobal('LanguageModel', { availability, create })
 
     await expect(checkChromeBuiltInAvailability()).resolves.toEqual({
-      availability: 'downloadable'
+      availability: 'downloadable',
     })
     expect(availability).toHaveBeenCalledTimes(1)
     expect(availability).toHaveBeenCalledWith(CHROME_BUILT_IN_DEFAULT_LANGUAGE_OPTIONS)
@@ -67,7 +82,7 @@ describe('Chrome built-in AI integration', () => {
     const create = vi.fn().mockResolvedValue(session)
     vi.stubGlobal('LanguageModel', {
       availability: vi.fn(),
-      create
+      create,
     })
 
     await expect(createChromeBuiltInSession()).resolves.toBe(session)
@@ -76,15 +91,12 @@ describe('Chrome built-in AI integration', () => {
   })
 
   it('prepares the model only through the explicit prepare path', async () => {
-    const availability = vi
-      .fn()
-      .mockResolvedValueOnce('downloadable')
-      .mockResolvedValueOnce('available')
+    const availability = vi.fn().mockResolvedValueOnce('downloadable').mockResolvedValueOnce('available')
     const create = vi.fn().mockImplementation(async (options) => {
       options.monitor?.({
         addEventListener: (_type: string, listener: (event: { loaded: number }) => void) => {
           listener({ loaded: 0.5 })
-        }
+        },
       })
       return { destroy: vi.fn() }
     })
@@ -92,12 +104,12 @@ describe('Chrome built-in AI integration', () => {
     vi.stubGlobal('LanguageModel', { availability, create })
 
     await expect(prepareChromeBuiltInModel(onProgress)).resolves.toEqual({
-      availability: 'available'
+      availability: 'available',
     })
     expect(create).toHaveBeenCalledTimes(1)
     expect(create).toHaveBeenCalledWith({
       ...CHROME_BUILT_IN_DEFAULT_LANGUAGE_OPTIONS,
-      monitor: expect.any(Function)
+      monitor: expect.any(Function),
     })
     expect(onProgress).toHaveBeenCalledWith({ loaded: 0.5 })
   })
@@ -106,23 +118,20 @@ describe('Chrome built-in AI integration', () => {
     const create = vi.fn()
     vi.stubGlobal('LanguageModel', {
       availability: vi.fn().mockResolvedValue('downloadable'),
-      create
+      create,
     })
     const adapter = new ChromeBuiltInAdapter()
 
     await expect(
-      adapter.sendMessage(
-        [{ role: 'user', content: 'hello' }],
-        {
-          id: 'chrome-built-in',
-          name: 'Chrome Built-in AI',
-          enabled: true,
-          providerMeta: adapter.getProvider(),
-          modelMeta: adapter.getModels()[0],
-          connectionConfig: {},
-          paramOverrides: {}
-        }
-      )
+      adapter.sendMessage([{ role: 'user', content: 'hello' }], {
+        id: 'chrome-built-in',
+        name: 'Chrome Built-in AI',
+        enabled: true,
+        providerMeta: adapter.getProvider(),
+        modelMeta: adapter.getModels()[0],
+        connectionConfig: {},
+        paramOverrides: {},
+      }),
     ).rejects.toThrow(/not downloaded/i)
 
     expect(create).not.toHaveBeenCalled()
@@ -134,7 +143,7 @@ describe('Chrome built-in AI integration', () => {
     const create = vi.fn().mockResolvedValue({ prompt, destroy })
     vi.stubGlobal('LanguageModel', {
       availability: vi.fn().mockResolvedValue('available'),
-      create
+      create,
     })
     const adapter = new ChromeBuiltInAdapter()
 
@@ -144,7 +153,7 @@ describe('Chrome built-in AI integration', () => {
           { role: 'system', content: 'Follow the system prompt.' },
           { role: 'user', content: 'First question' },
           { role: 'assistant', content: 'First answer' },
-          { role: 'user', content: 'Second question' }
+          { role: 'user', content: 'Second question' },
         ],
         {
           id: 'chrome-built-in',
@@ -153,14 +162,14 @@ describe('Chrome built-in AI integration', () => {
           providerMeta: adapter.getProvider(),
           modelMeta: adapter.getModels()[0],
           connectionConfig: {},
-          paramOverrides: {}
-        }
-      )
+          paramOverrides: {},
+        },
+      ),
     ).resolves.toEqual({
       content: 'ok',
       metadata: {
-        model: 'gemini-nano'
-      }
+        model: 'gemini-nano',
+      },
     })
 
     expect(create).toHaveBeenCalledWith({
@@ -168,8 +177,8 @@ describe('Chrome built-in AI integration', () => {
       initialPrompts: [
         { role: 'system', content: 'Follow the system prompt.' },
         { role: 'user', content: 'First question' },
-        { role: 'assistant', content: 'First answer' }
-      ]
+        { role: 'assistant', content: 'First answer' },
+      ],
     })
     expect(prompt).toHaveBeenCalledWith('Second question')
     expect(destroy).toHaveBeenCalled()

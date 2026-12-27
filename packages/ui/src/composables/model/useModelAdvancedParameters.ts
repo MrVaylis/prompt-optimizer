@@ -9,7 +9,7 @@ import {
   type ImageModel,
   type ImageModelConfig,
   type IImageAdapterRegistry,
-  type IImageProviderAdapter
+  type IImageProviderAdapter,
 } from '@prompt-optimizer/core'
 
 type ParameterizedModel = {
@@ -48,9 +48,7 @@ interface UseModelAdvancedParametersOptions extends OverrideAccessors {
  * 2. 移除了 candidateModelIds 数组,直接使用 modelId
  * 3. 简化了模型元数据解析逻辑:savedModelMeta → static → buildDefault
  */
-export function useModelAdvancedParameters(
-  options: UseModelAdvancedParametersOptions
-) {
+export function useModelAdvancedParameters(options: UseModelAdvancedParametersOptions) {
   /**
    * 解析当前模型元数据
    * 优先级: savedModelMeta → static models → buildDefault
@@ -70,31 +68,33 @@ export function useModelAdvancedParameters(
     // 尝试从静态模型列表获取
     try {
       const registry = options.registry.value
-      const staticModels = options.mode === 'text'
-        ? (registry as ITextAdapterRegistry).getStaticModels(providerId)
-        : (registry as IImageAdapterRegistry).getStaticModels(providerId)
+      const staticModels =
+        options.mode === 'text'
+          ? (registry as ITextAdapterRegistry).getStaticModels(providerId)
+          : (registry as IImageAdapterRegistry).getStaticModels(providerId)
 
-      const staticMatch = staticModels.find(model => model.id === modelId)
+      const staticMatch = staticModels.find((model) => model.id === modelId)
       if (staticMatch) return staticMatch
     } catch (error) {
       console.warn(
         `[useModelAdvancedParameters] Failed to get static models for provider ${providerId}`,
-        error
+        error,
       )
     }
 
     // 最后使用 buildDefaultModel 构建
     try {
       const registry = options.registry.value
-      const adapter = options.mode === 'text'
-        ? (registry as ITextAdapterRegistry).getAdapter(providerId)
-        : (registry as IImageAdapterRegistry).getAdapter(providerId)
+      const adapter =
+        options.mode === 'text'
+          ? (registry as ITextAdapterRegistry).getAdapter(providerId)
+          : (registry as IImageAdapterRegistry).getAdapter(providerId)
 
       return adapter.buildDefaultModel(modelId)
     } catch (error) {
       console.warn(
         `[useModelAdvancedParameters] Failed to build default model for provider ${providerId}, model ${modelId}`,
-        error
+        error,
       )
       return undefined
     }
@@ -102,16 +102,17 @@ export function useModelAdvancedParameters(
 
   const currentParameterDefinitions = computed(() => {
     const savedDefinitions = currentModelMeta.value?.parameterDefinitions ?? []
-    const definitions = options.mode === 'text' && options.connectionConfig
-      ? resolveTextModelParameterDefinitions({
-          providerId: options.providerId.value,
-          modelId: options.modelId.value,
-          connectionConfig: options.connectionConfig.value,
-          savedDefinitions,
-          registry: options.registry.value as ITextAdapterRegistry
-        })
-      : savedDefinitions
-    return definitions.map(definition => ({ ...definition }))
+    const definitions =
+      options.mode === 'text' && options.connectionConfig
+        ? resolveTextModelParameterDefinitions({
+            providerId: options.providerId.value,
+            modelId: options.modelId.value,
+            connectionConfig: options.connectionConfig.value,
+            savedDefinitions,
+            registry: options.registry.value as ITextAdapterRegistry,
+          })
+        : savedDefinitions
+    return definitions.map((definition) => ({ ...definition }))
   })
 
   const currentParamOverrides = computed(() => options.getParamOverrides())
@@ -119,7 +120,7 @@ export function useModelAdvancedParameters(
   const availableParameterCount = computed(() => {
     const overrides = currentParamOverrides.value || {}
     return currentParameterDefinitions.value.filter(
-      definition => !Object.prototype.hasOwnProperty.call(overrides, definition.name)
+      (definition) => !Object.prototype.hasOwnProperty.call(overrides, definition.name),
     ).length
   })
 
@@ -158,7 +159,7 @@ export function useModelAdvancedParameters(
     currentParamOverrides,
     availableParameterCount,
     updateParamOverrides,
-    applyDefaultsFromModel
+    applyDefaultsFromModel,
   }
 }
 

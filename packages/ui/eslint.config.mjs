@@ -7,11 +7,14 @@ import vueParser from 'vue-eslint-parser'
 
 const sharedRules = {
   ...js.configs.recommended.rules,
-  '@typescript-eslint/no-unused-vars': ['error', {
-    argsIgnorePattern: '^_',
-    destructuredArrayIgnorePattern: '^_',
-    caughtErrorsIgnorePattern: '^_',
-  }],
+  '@typescript-eslint/no-unused-vars': [
+    'error',
+    {
+      argsIgnorePattern: '^_',
+      destructuredArrayIgnorePattern: '^_',
+      caughtErrorsIgnorePattern: '^_',
+    },
+  ],
   '@typescript-eslint/no-explicit-any': 'warn',
   'prefer-const': 'error',
   'no-var': 'error',
@@ -29,13 +32,7 @@ const sharedRules = {
 
 export default [
   {
-    ignores: [
-      'dist/**',
-      'node_modules/**',
-      '*.js',
-      '*.cjs',
-      '*.mjs',
-    ],
+    ignores: ['dist/**', 'node_modules/**', '*.js', '*.cjs', '*.mjs'],
   },
   {
     files: ['src/**/*.{ts,tsx,vue}'],
@@ -78,12 +75,15 @@ export default [
       vue: vuePlugin,
     },
     rules: {
-      '@typescript-eslint/no-unused-vars': ['error', {
-        argsIgnorePattern: '^_',
-        varsIgnorePattern: '^(props|emit|context|slots|attrs)$',
-        destructuredArrayIgnorePattern: '^_',
-        caughtErrorsIgnorePattern: '^_',
-      }],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^(props|emit|context|slots|attrs)$',
+          destructuredArrayIgnorePattern: '^_',
+          caughtErrorsIgnorePattern: '^_',
+        },
+      ],
       'no-unused-vars': 'off',
     },
   },

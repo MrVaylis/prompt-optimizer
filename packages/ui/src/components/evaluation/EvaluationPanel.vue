@@ -13,11 +13,26 @@
           <NSpin size="large" />
           <NText depth="3" class="loading-text">{{ t('evaluation.loading') }}</NText>
           <!-- 流式内容预览 -->
-          <NButton v-if="outputRecord" size="small" @click="getOutputDocument(outputRecord)?.interrupt()">{{ t('common.outputStop') }}</NButton>
+          <NButton
+            v-if="outputRecord"
+            size="small"
+            @click="getOutputDocument(outputRecord)?.interrupt()"
+            >{{ t('common.outputStop') }}</NButton
+          >
           <div v-if="submittedPrompt || streamContent || outputRecord" class="stream-preview">
             <NText depth="3" class="stream-label">{{ t('evaluation.analyzing') }}</NText>
-            <pre v-if="submittedPrompt" class="submitted-prompt" data-testid="analysis-submitted-prompt" :aria-label="t('sessions.submitted')">{{ analysisPreview(submittedPrompt) }}</pre>
-            <OutputSourceView :document="getOutputDocument(outputRecord)" :content="streamContent" class="stream-source" />
+            <pre
+              v-if="submittedPrompt"
+              class="submitted-prompt"
+              data-testid="analysis-submitted-prompt"
+              :aria-label="t('sessions.submitted')"
+              >{{ analysisPreview(submittedPrompt) }}</pre
+            >
+            <OutputSourceView
+              :document="getOutputDocument(outputRecord)"
+              :content="streamContent"
+              class="stream-source"
+            />
           </div>
         </div>
       </template>
@@ -36,16 +51,16 @@
 
       <!-- 评估结果 -->
       <div v-else-if="result || previousDiagnosis.length" class="evaluation-results-body">
-        <div v-show="!result" role="status" class="previous-diagnosis-notice" data-testid="previous-diagnosis-notice">{{ t('qualityReview.previousDiagnosis') }}</div>
+        <div
+          v-show="!result"
+          role="status"
+          class="previous-diagnosis-notice"
+          data-testid="previous-diagnosis-notice"
+          >{{ t('qualityReview.previousDiagnosis') }}</div
+        >
         <NScrollbar class="evaluation-results">
           <div class="evaluation-sections">
-            <NAlert
-              v-if="stale"
-              type="info"
-              :show-icon="false"
-              :bordered="false"
-              class="stale-alert"
-            >
+            <NAlert v-if="stale" type="info" :show-icon="false" :bordered="false" class="stale-alert">
               {{ staleMessage || t('evaluation.stale.default') }}
             </NAlert>
             <NAlert
@@ -67,7 +82,12 @@
               <span v-if="scoreLevelText" class="score-level-text">{{ scoreLevelText }}</span>
             </div>
 
-            <NCard v-if="displaySummaryText" size="small" class="evaluation-summary" data-testid="evaluation-panel-summary-card">
+            <NCard
+              v-if="displaySummaryText"
+              size="small"
+              class="evaluation-summary"
+              data-testid="evaluation-panel-summary-card"
+            >
               <NText>{{ displaySummaryText }}</NText>
             </NCard>
 
@@ -88,11 +108,7 @@
                       :content-style="tooltipContentStyle"
                     >
                       <template #trigger>
-                        <NTag
-                          size="small"
-                          :type="compareDecisionSummary.recommendationType"
-                          round
-                        >
+                        <NTag size="small" :type="compareDecisionSummary.recommendationType" round>
                           {{ compareDecisionSummary.recommendationLabel }}
                         </NTag>
                       </template>
@@ -130,11 +146,7 @@
                       }"
                     >
                       <NText depth="3" class="compare-role-inline-label">{{ entry.label }}</NText>
-                      <NTag
-                        size="small"
-                        :type="entry.role === 'target' ? 'success' : 'default'"
-                        round
-                      >
+                      <NTag size="small" :type="entry.role === 'target' ? 'success' : 'default'" round>
                         {{ entry.snapshotId.toUpperCase() }}
                       </NTag>
                     </div>
@@ -166,10 +178,7 @@
                   </NTag>
                 </NSpace>
 
-                <div
-                  v-if="compareReasonCards.length && activeCompareReasonCard"
-                  class="compare-focus-block"
-                >
+                <div v-if="compareReasonCards.length && activeCompareReasonCard" class="compare-focus-block">
                   <div class="compare-focus-tabs">
                     <NButton
                       v-for="card in compareReasonCards"
@@ -190,7 +199,6 @@
                     </NText>
                   </div>
                 </div>
-
               </NSpace>
             </NCard>
 
@@ -225,11 +233,7 @@
                       }"
                     >
                       <NText depth="3" class="compare-role-inline-label">{{ entry.label }}</NText>
-                      <NTag
-                        size="small"
-                        :type="entry.role === 'target' ? 'success' : 'default'"
-                        round
-                      >
+                      <NTag size="small" :type="entry.role === 'target' ? 'success' : 'default'" round>
                         {{ entry.snapshotId.toUpperCase() }}
                       </NTag>
                     </div>
@@ -241,7 +245,12 @@
             <!-- 四维度分数 -->
             <NCard v-if="result" :title="t('evaluation.dimensions')" size="small">
               <NSpace vertical :size="12">
-                <div v-for="dim in result.score.dimensions" :key="dim.key" class="dimension-item" :class="getDimensionScoreClass(dim.score)">
+                <div
+                  v-for="dim in result.score.dimensions"
+                  :key="dim.key"
+                  class="dimension-item"
+                  :class="getDimensionScoreClass(dim.score)"
+                >
                   <div class="dimension-header">
                     <NText>{{ evaluationDimensionLabel(dim, t, te) }}</NText>
                     <NText class="dimension-score">{{ dim.score }}</NText>
@@ -259,25 +268,38 @@
             </NCard>
 
             <!-- 精准修复（patchPlan） -->
-            <NCard
-              v-if="pendingPatches.length > 0"
-              :title="t('evaluation.diagnose.title')"
-              size="small"
-            >
+            <NCard v-if="pendingPatches.length > 0" :title="t('evaluation.diagnose.title')" size="small">
               <div class="diagnostic-list" role="list">
-                <div v-for="{ operation: op, key } in pendingPatches" :key="key" class="diagnostic-row" role="listitem" data-testid="diagnostic-patch-item">
+                <div
+                  v-for="{ operation: op, key } in pendingPatches"
+                  :key="key"
+                  class="diagnostic-row"
+                  role="listitem"
+                  data-testid="diagnostic-patch-item"
+                >
                   <div class="patch-item">
                     <div class="patch-header">
                       <NTag :type="getOperationType(op.op)" size="tiny">
                         {{ getOperationLabel(op.op) }}
                       </NTag>
-                      <NTag v-if="op.occurrence !== undefined" size="tiny" :bordered="false">{{ t('evaluation.diagnose.occurrence', { occurrence: op.occurrence }) }}</NTag>
+                      <NTag
+                        v-if="op.occurrence !== undefined"
+                        size="tiny"
+                        :bordered="false"
+                        >{{ t('evaluation.diagnose.occurrence', { occurrence: op.occurrence }) }}</NTag
+                      >
                       <NText class="patch-instruction">{{ op.instruction }}</NText>
                     </div>
                     <div class="patch-diff-inline">
                       <InlineDiff :old-text="op.oldText" :new-text="op.newText" />
                     </div>
-                    <NButton size="tiny" type="primary" class="patch-apply-btn" :disabled="isActionDisabled" @click="handleApplyPatchLocal(op)">
+                    <NButton
+                      size="tiny"
+                      type="primary"
+                      class="patch-apply-btn"
+                      :disabled="isActionDisabled"
+                      @click="handleApplyPatchLocal(op)"
+                    >
                       {{ t('evaluation.diagnose.replaceNow') }}
                     </NButton>
                   </div>
@@ -304,11 +326,7 @@
             </NCard>
 
             <!-- 反馈输入（可选） -->
-            <NCard
-              v-if="currentType"
-              size="small"
-              class="feedback-section"
-            >
+            <NCard v-if="currentType" size="small" class="feedback-section">
               <template #header>
                 <NSpace align="center" :size="8">
                   <span class="feedback-card-title">{{ t('evaluation.feedbackTitle') }}</span>
@@ -317,11 +335,7 @@
                   </NTag>
                 </NSpace>
               </template>
-              <FeedbackEditor
-                v-model="feedbackDraft"
-                :show-actions="false"
-                :disabled="isActionDisabled"
-              />
+              <FeedbackEditor v-model="feedbackDraft" :show-actions="false" :disabled="isActionDisabled" />
             </NCard>
           </div>
         </NScrollbar>
@@ -347,11 +361,7 @@
             </template>
           </NEmpty>
 
-          <NCard
-            v-if="currentType"
-            size="small"
-            class="feedback-section"
-          >
+          <NCard v-if="currentType" size="small" class="feedback-section">
             <template #header>
               <NSpace align="center" :size="8">
                 <span class="feedback-card-title">{{ t('evaluation.feedbackTitle') }}</span>
@@ -360,22 +370,29 @@
                 </NTag>
               </NSpace>
             </template>
-            <FeedbackEditor
-              v-model="feedbackDraft"
-              :show-actions="false"
-              :disabled="isActionDisabled"
-            />
+            <FeedbackEditor v-model="feedbackDraft" :show-actions="false" :disabled="isActionDisabled" />
           </NCard>
         </NSpace>
       </template>
 
       <!-- 底部操作栏 -->
       <template #footer>
-        <EvaluationPanelFooter :clearable="!!result" :show-rewrite="canShowRewriteAction"
-          :rewrite-soft="rewriteButtonIsSoft" :rewrite-disabled="isRewriteDisabled" :rewrite-hint="rewriteHintMessage"
-          :rewrite-label="rewriteButtonLabel" :can-evaluate="!!currentType" :evaluate-disabled="isActionDisabled"
-          :evaluating="isEvaluating" :evaluation-disable-message="evaluationDisableMessage"
-          @clear="handleClear" @rewrite="handleRewriteFromEvaluation" @evaluate="handleReEvaluateClick" @close="handleClose" />
+        <EvaluationPanelFooter
+          :clearable="!!result"
+          :show-rewrite="canShowRewriteAction"
+          :rewrite-soft="rewriteButtonIsSoft"
+          :rewrite-disabled="isRewriteDisabled"
+          :rewrite-hint="rewriteHintMessage"
+          :rewrite-label="rewriteButtonLabel"
+          :can-evaluate="!!currentType"
+          :evaluate-disabled="isActionDisabled"
+          :evaluating="isEvaluating"
+          :evaluation-disable-message="evaluationDisableMessage"
+          @clear="handleClear"
+          @rewrite="handleRewriteFromEvaluation"
+          @evaluate="handleReEvaluateClick"
+          @close="handleClose"
+        />
       </template>
     </NDrawerContent>
   </NDrawer>
@@ -470,19 +487,27 @@ const emit = defineEmits<{
   (e: 're-evaluate'): void
   (e: 'evaluate-with-feedback', payload: { feedback: string }): void
   (e: 'apply-local-patch', payload: { operation: PatchOperation }): void
-  (e: 'apply-improvement', payload: {
-    improvement: string;
-    type: EvaluationType;
-  }): void
-  (e: 'rewrite-from-evaluation', payload: {
-    result: EvaluationResponse;
-    type: EvaluationType;
-  }): void
+  (
+    e: 'apply-improvement',
+    payload: {
+      improvement: string
+      type: EvaluationType
+    },
+  ): void
+  (
+    e: 'rewrite-from-evaluation',
+    payload: {
+      result: EvaluationResponse
+      type: EvaluationType
+    },
+  ): void
 }>()
 
 const { t, te } = useI18n()
 const carried = usePreviousDiagnosis()
-const previousDiagnosis = computed(() => carried.value?.type === props.currentType ? carried.value?.operations ?? [] : [])
+const previousDiagnosis = computed(() =>
+  carried.value?.type === props.currentType ? (carried.value?.operations ?? []) : [],
+)
 const pendingPatches = usePendingDiagnosticPatches(() => props.result?.patchPlan ?? previousDiagnosis.value)
 const drawerContent = ref<InstanceType<typeof NDrawerContent> | null>(null)
 // The upstream BaseClose has a hardcoded English label and no label prop.
@@ -490,15 +515,10 @@ watchPostEffect(() => {
   const name = t('common.close')
   if (!props.show) return
   const root = drawerContent.value?.$el as HTMLElement | undefined
-  root?.querySelector(':scope > .n-drawer-header > .n-drawer-header__close')
-    ?.setAttribute('aria-label', name)
+  root?.querySelector(':scope > .n-drawer-header > .n-drawer-header__close')?.setAttribute('aria-label', name)
 })
 
-const {
-  tooltipThemeOverrides,
-  tooltipOverlayStyle,
-  tooltipContentStyle,
-} = useTooltipTheme({
+const { tooltipThemeOverrides, tooltipOverlayStyle, tooltipContentStyle } = useTooltipTheme({
   maxWidth: '320px',
   whiteSpace: 'normal',
   overflowWrap: 'break-word',
@@ -509,25 +529,20 @@ const feedbackDraft = ref('')
 const activeCompareReasonKey = ref<string | null>(null)
 const isActionDisabled = computed(() => props.isEvaluating || !!props.disableEvaluate)
 const evaluationDisableMessage = computed(() =>
-  isActionDisabled.value ? (props.disableEvaluateReason || '').trim() : ''
+  isActionDisabled.value ? (props.disableEvaluateReason || '').trim() : '',
 )
-const currentEvaluationType = computed<EvaluationType>(() =>
-  props.currentType || props.result?.type || 'prompt-only'
+const currentEvaluationType = computed<EvaluationType>(
+  () => props.currentType || props.result?.type || 'prompt-only',
 )
-const canShowRewriteAction = computed(() =>
-  !!props.canRewriteFromEvaluation && !!props.result
-)
-const isRewriteDisabled = computed(() =>
-  !props.result || props.isEvaluating || !!props.stale
-)
-const rewriteButtonLabel = computed(() =>
-  tOr('evaluation.compareSummary.rewriteButton')
-)
-const rewriteButtonIsSoft = computed(() =>
-  props.rewriteRecommendation === 'skip'
-)
+const canShowRewriteAction = computed(() => !!props.canRewriteFromEvaluation && !!props.result)
+const isRewriteDisabled = computed(() => !props.result || props.isEvaluating || !!props.stale)
+const rewriteButtonLabel = computed(() => tOr('evaluation.compareSummary.rewriteButton'))
+const rewriteButtonIsSoft = computed(() => props.rewriteRecommendation === 'skip')
 const rewriteHintMessage = computed(() => {
-  const reasons = collectUniqueCompareNotes((props.rewriteReasons || []).map(reason => localizeRewriteReason(t, reason)), 2)
+  const reasons = collectUniqueCompareNotes(
+    (props.rewriteReasons || []).map((reason) => localizeRewriteReason(t, reason)),
+    2,
+  )
   if (reasons.length) {
     return reasons.join(' ')
   }
@@ -543,16 +558,11 @@ const rewriteHintMessage = computed(() => {
   return ''
 })
 
-const tOr = (key: string, fallback?: string): string =>
-  translateCompareLabel(t, key, undefined, fallback)
+const tOr = (key: string, fallback?: string): string => translateCompareLabel(t, key, undefined, fallback)
 
-const normalizeInlineText = (value: string | undefined): string =>
-  (value || '').replace(/\s+/gu, ' ').trim()
+const normalizeInlineText = (value: string | undefined): string => (value || '').replace(/\s+/gu, ' ').trim()
 
-const collectUniqueCompareNotes = (
-  values: Array<string | undefined>,
-  limit = 4,
-): string[] => {
+const collectUniqueCompareNotes = (values: Array<string | undefined>, limit = 4): string[] => {
   const seen = new Set<string>()
   const results: string[] = []
 
@@ -575,16 +585,12 @@ const collectUniqueCompareNotes = (
 }
 
 const compareMetadata = computed(() =>
-  props.currentType === 'compare' ? getCompareEvaluationMetadata(props.result) : null
+  props.currentType === 'compare' ? getCompareEvaluationMetadata(props.result) : null,
 )
 
-const compareMode = computed(() =>
-  compareMetadata.value?.compareMode ?? null
-)
+const compareMode = computed(() => compareMetadata.value?.compareMode ?? null)
 
-const compareStopSignals = computed(() =>
-  compareMetadata.value?.compareStopSignals
-)
+const compareStopSignals = computed(() => compareMetadata.value?.compareStopSignals)
 
 const formatCompareMode = (mode: string | null): string => {
   if (!mode) return ''
@@ -648,14 +654,14 @@ const compareSnapshotRoleEntries = computed(() => {
 
 const compareSnapshotDisplayEntries = computed(() =>
   [...compareSnapshotRoleEntries.value].sort((left, right) =>
-    left.snapshotId.localeCompare(right.snapshotId)
-  )
+    left.snapshotId.localeCompare(right.snapshotId),
+  ),
 )
 
 const hasCompareReferenceContext = computed(() =>
-  compareSnapshotRoleEntries.value.some((entry) =>
-    entry.role === 'reference' || entry.role === 'referenceBaseline'
-  )
+  compareSnapshotRoleEntries.value.some(
+    (entry) => entry.role === 'reference' || entry.role === 'referenceBaseline',
+  ),
 )
 
 const shouldShowCompareModeChip = computed(() => compareMode.value === 'generic')
@@ -711,7 +717,10 @@ const getCompactStopSignalLabel = (key: string): string => {
   }
 }
 
-const getStopSignalType = (key: string, value: string): 'success' | 'warning' | 'error' | 'info' | 'default' => {
+const getStopSignalType = (
+  key: string,
+  value: string,
+): 'success' | 'warning' | 'error' | 'info' | 'default' => {
   if (key === 'targetVsBaseline') {
     if (value === 'improved') return 'success'
     if (value === 'regressed') return 'error'
@@ -741,9 +750,7 @@ const getStopSignalType = (key: string, value: string): 'success' | 'warning' | 
 }
 
 const compareInsights = computed(() =>
-  props.currentType === 'compare'
-    ? getCompareInsights(props.result)
-    : undefined
+  props.currentType === 'compare' ? getCompareInsights(props.result) : undefined,
 )
 
 const getCompareDecisionHeadline = (
@@ -781,11 +788,8 @@ const compareDecisionSummary = computed<CompareDecisionSummary | null>(() => {
       ? 'review'
       : stopSignals?.stopRecommendation || 'continue'
 
-  const recommendationType = recommendation === 'continue'
-    ? 'success'
-    : recommendation === 'stop'
-      ? 'warning'
-      : 'error'
+  const recommendationType =
+    recommendation === 'continue' ? 'success' : recommendation === 'stop' ? 'warning' : 'error'
 
   type CompareSignalChipKey =
     | 'targetVsBaseline'
@@ -814,12 +818,14 @@ const compareDecisionSummary = computed<CompareDecisionSummary | null>(() => {
     const value = stopSignals?.[key]
     if (!value) return []
 
-    return [{
-      key,
-      label: getCompactStopSignalLabel(key),
-      value: formatStopSignalValue(key, value),
-      type: getStopSignalType(key, value),
-    }]
+    return [
+      {
+        key,
+        label: getCompactStopSignalLabel(key),
+        value: formatStopSignalValue(key, value),
+        type: getStopSignalType(key, value),
+      },
+    ]
   })
 
   return {
@@ -867,18 +873,20 @@ const compareReasonCards = computed<CompareReasonCard[]>(() => {
 
   const targetVsBaseline = stopSignals?.targetVsBaseline
   if (insights?.progressSummary || targetVsBaseline) {
-    const body = insights?.progressSummary?.analysis || (() => {
-      switch (targetVsBaseline) {
-        case 'improved':
-          return tOr('evaluation.compareSummary.reasonBodies.progress.improved')
-        case 'flat':
-          return tOr('evaluation.compareSummary.reasonBodies.progress.flat')
-        case 'regressed':
-          return tOr('evaluation.compareSummary.reasonBodies.progress.regressed')
-        default:
-          return ''
-      }
-    })()
+    const body =
+      insights?.progressSummary?.analysis ||
+      (() => {
+        switch (targetVsBaseline) {
+          case 'improved':
+            return tOr('evaluation.compareSummary.reasonBodies.progress.improved')
+          case 'flat':
+            return tOr('evaluation.compareSummary.reasonBodies.progress.flat')
+          case 'regressed':
+            return tOr('evaluation.compareSummary.reasonBodies.progress.regressed')
+          default:
+            return ''
+        }
+      })()
 
     if (body) {
       cards.push({
@@ -893,18 +901,20 @@ const compareReasonCards = computed<CompareReasonCard[]>(() => {
     ? stopSignals?.targetVsReferenceGap
     : undefined
   if (hasCompareReferenceContext.value && (insights?.referenceGapSummary || targetVsReferenceGap)) {
-    const body = insights?.referenceGapSummary?.analysis || (() => {
-      switch (targetVsReferenceGap) {
-        case 'none':
-          return tOr('evaluation.compareSummary.reasonBodies.reference.none')
-        case 'minor':
-          return tOr('evaluation.compareSummary.reasonBodies.reference.minor')
-        case 'major':
-          return tOr('evaluation.compareSummary.reasonBodies.reference.major')
-        default:
-          return ''
-      }
-    })()
+    const body =
+      insights?.referenceGapSummary?.analysis ||
+      (() => {
+        switch (targetVsReferenceGap) {
+          case 'none':
+            return tOr('evaluation.compareSummary.reasonBodies.reference.none')
+          case 'minor':
+            return tOr('evaluation.compareSummary.reasonBodies.reference.minor')
+          case 'major':
+            return tOr('evaluation.compareSummary.reasonBodies.reference.major')
+          default:
+            return ''
+        }
+      })()
 
     if (body) {
       cards.push({
@@ -918,19 +928,21 @@ const compareReasonCards = computed<CompareReasonCard[]>(() => {
   const overfitRisk = stopSignals?.overfitRisk
   const improvementHeadroom = stopSignals?.improvementHeadroom
   if (insights?.stabilitySummary) {
-    const body = insights?.stabilitySummary?.analysis || (() => {
-      if (overfitRisk === 'high') {
-        return tOr('evaluation.compareSummary.reasonBodies.stability.high')
-      }
-      if (overfitRisk === 'medium') {
-        return tOr('evaluation.compareSummary.reasonBodies.stability.medium')
-      }
-      if (improvementHeadroom === 'none' || improvementHeadroom === 'low') {
-        return tOr('evaluation.compareSummary.reasonBodies.stability.low')
-      }
+    const body =
+      insights?.stabilitySummary?.analysis ||
+      (() => {
+        if (overfitRisk === 'high') {
+          return tOr('evaluation.compareSummary.reasonBodies.stability.high')
+        }
+        if (overfitRisk === 'medium') {
+          return tOr('evaluation.compareSummary.reasonBodies.stability.medium')
+        }
+        if (improvementHeadroom === 'none' || improvementHeadroom === 'low') {
+          return tOr('evaluation.compareSummary.reasonBodies.stability.low')
+        }
 
-      return tOr('evaluation.compareSummary.reasonBodies.stability.default')
-    })()
+        return tOr('evaluation.compareSummary.reasonBodies.stability.default')
+      })()
 
     cards.push({
       key: 'stability',
@@ -970,10 +982,7 @@ watch(
   { immediate: true },
 )
 
-const hasCompareMetadata = computed(() =>
-  !!compareMode.value ||
-  compareSnapshotRoleEntries.value.length > 0
-)
+const hasCompareMetadata = computed(() => !!compareMode.value || compareSnapshotRoleEntries.value.length > 0)
 
 // 面板标题
 const panelTitle = computed(() => {
@@ -1071,7 +1080,7 @@ const handleReEvaluateClick = () => {
 const handleApplyImprovement = (improvement: string) => {
   emit('apply-improvement', {
     improvement,
-    type: currentEvaluationType.value
+    type: currentEvaluationType.value,
   })
 }
 
@@ -1089,10 +1098,14 @@ const handleRewriteFromEvaluation = () => {
 // 获取操作类型样式
 const getOperationType = (op: string): 'success' | 'warning' | 'error' | 'info' => {
   switch (op) {
-    case 'insert': return 'success'
-    case 'replace': return 'warning'
-    case 'delete': return 'error'
-    default: return 'info'
+    case 'insert':
+      return 'success'
+    case 'replace':
+      return 'warning'
+    case 'delete':
+      return 'error'
+    default:
+      return 'info'
   }
 }
 
@@ -1101,19 +1114,34 @@ const getOperationLabel = (op: string): string => {
 }
 
 const handleApplyPatchLocal = (operation: PatchOperation) => {
-  if (isActionDisabled.value || !pendingPatches.value.some(item => item.operation === operation)) return
+  if (isActionDisabled.value || !pendingPatches.value.some((item) => item.operation === operation)) return
   emit('apply-local-patch', { operation })
 }
 
-watch(() => props.show, (visible) => {
-  if (!visible) {
-    feedbackDraft.value = ''
-  }
-})
+watch(
+  () => props.show,
+  (visible) => {
+    if (!visible) {
+      feedbackDraft.value = ''
+    }
+  },
+)
 </script>
 
 <style scoped>
-.submitted-prompt{width:100%;box-sizing:border-box;max-height:30vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;text-align:start;padding:8px 12px;border-inline-start:2px solid var(--ui-border);font:inherit;margin:0;}
+.submitted-prompt {
+  width: 100%;
+  box-sizing: border-box;
+  max-height: 30vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: start;
+  padding: 8px 12px;
+  border-inline-start: 2px solid var(--ui-border);
+  font: inherit;
+  margin: 0;
+}
 .stream-preview .stream-source {
   height: 200px;
   flex: none;
@@ -1127,10 +1155,26 @@ watch(() => props.show, (visible) => {
   width: 100%;
 }
 
-.evaluation-sections { display: flex; flex-direction: column; gap: 16px; }
-.diagnostic-list { display: flex; flex-direction: column; gap: 12px; }
-.diagnostic-row + .diagnostic-row { border-top: 1px solid var(--ui-border); padding-top: 12px; }
-.previous-diagnosis-notice { padding: .8rem 1rem; border: 1px solid var(--ui-border); border-radius: 6px; background: var(--ui-surface-muted); }
+.evaluation-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.diagnostic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.diagnostic-row + .diagnostic-row {
+  border-top: 1px solid var(--ui-border);
+  padding-top: 12px;
+}
+.previous-diagnosis-notice {
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  background: var(--ui-surface-muted);
+}
 .evaluation-loading {
   display: flex;
   flex-direction: column;
@@ -1193,7 +1237,8 @@ watch(() => props.show, (visible) => {
   font-size: var(--ui-text-sm);
 }
 
-.score-level-text, .dimension-score {
+.score-level-text,
+.dimension-score {
   padding: var(--ui-space-1) var(--ui-space-2);
   border-radius: var(--ui-radius-sm);
   background: var(--score-fill);
@@ -1215,7 +1260,8 @@ watch(() => props.show, (visible) => {
   --score-color: var(--ui-warning);
   --score-fill: var(--ui-warning-soft);
 }
-.score-poor, .score-very-poor {
+.score-poor,
+.score-very-poor {
   --score-color: var(--ui-error);
   --score-fill: var(--ui-error-soft);
 }
@@ -1458,5 +1504,4 @@ watch(() => props.show, (visible) => {
 .stale-alert {
   margin-bottom: -4px;
 }
-
 </style>

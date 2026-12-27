@@ -1,7 +1,4 @@
-import type {
-  TextModel,
-  TextProvider
-} from '../types'
+import type { TextModel, TextProvider } from '../types'
 import { OpenAIAdapter } from './openai-adapter'
 
 interface ModelOverride {
@@ -15,22 +12,24 @@ const XIAOMI_MIMO_STATIC_MODELS: ModelOverride[] = [
   {
     id: 'mimo-v2.6-pro',
     name: 'MiMo-V2.6-Pro',
-    description: 'Latest Xiaomi MiMo flagship omnimodal reasoning model via OpenAI-compatible Chat Completions API',
+    description:
+      'Latest Xiaomi MiMo flagship omnimodal reasoning model via OpenAI-compatible Chat Completions API',
     capabilities: {
       supportsTools: true,
       supportsReasoning: true,
-      maxContextLength: 1000000
-    }
+      maxContextLength: 1000000,
+    },
   },
   {
     id: 'mimo-v2.6-flash',
     name: 'MiMo-V2.6-Flash',
-    description: 'Fast, cost-efficient Xiaomi MiMo omnimodal model via OpenAI-compatible Chat Completions API',
+    description:
+      'Fast, cost-efficient Xiaomi MiMo omnimodal model via OpenAI-compatible Chat Completions API',
     capabilities: {
       supportsTools: true,
       supportsReasoning: true,
-      maxContextLength: 1000000
-    }
+      maxContextLength: 1000000,
+    },
   },
   {
     id: 'mimo-v2.6-pro-ultraspeed',
@@ -39,9 +38,9 @@ const XIAOMI_MIMO_STATIC_MODELS: ModelOverride[] = [
     capabilities: {
       supportsTools: true,
       supportsReasoning: true,
-      maxContextLength: 1000000
-    }
-  }
+      maxContextLength: 1000000,
+    },
+  },
 ]
 
 export class XiaomiMimoTokenPlanAdapter extends OpenAIAdapter {
@@ -59,9 +58,9 @@ export class XiaomiMimoTokenPlanAdapter extends OpenAIAdapter {
         optional: ['baseURL'],
         fieldTypes: {
           apiKey: 'string',
-          baseURL: 'string'
-        }
-      }
+          baseURL: 'string',
+        },
+      },
     }
   }
 
@@ -75,8 +74,8 @@ export class XiaomiMimoTokenPlanAdapter extends OpenAIAdapter {
         description: definition.description,
         capabilities: {
           ...baseModel.capabilities,
-          ...(definition.capabilities ?? {})
-        }
+          ...(definition.capabilities ?? {}),
+        },
       }
     })
   }

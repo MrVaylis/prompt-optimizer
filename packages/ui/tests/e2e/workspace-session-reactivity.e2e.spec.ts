@@ -32,7 +32,7 @@ vi.mock('../../src/composables/ui/useToast', () => ({
 }))
 
 vi.mock('@vueuse/core', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@vueuse/core')>(),
+  ...(await importOriginal<typeof import('@vueuse/core')>()),
   useElementSize: () => ({
     width: ref(1200),
     height: ref(800),
@@ -42,10 +42,11 @@ vi.mock('@vueuse/core', async (importOriginal) => ({
 vi.mock('naive-ui', async (importOriginal) => {
   const actual = await importOriginal<typeof import('naive-ui')>()
 
-  const passthrough = (name: string) => defineComponent({
-    name,
-    template: `<div class="${name}" v-bind="$attrs"><slot /><slot name="header" /><slot name="header-extra" /><slot name="footer" /><slot name="icon" /></div>`,
-  })
+  const passthrough = (name: string) =>
+    defineComponent({
+      name,
+      template: `<div class="${name}" v-bind="$attrs"><slot /><slot name="header" /><slot name="header-extra" /><slot name="footer" /><slot name="icon" /></div>`,
+    })
 
   return {
     ...actual,
@@ -183,8 +184,7 @@ const buildProVariableSessionSnapshot = () => ({
   lastActiveAt: Date.now(),
 })
 
-const readSavedSnapshot = (raw: unknown) =>
-  typeof raw === 'string' ? JSON.parse(raw) : raw
+const readSavedSnapshot = (raw: unknown) => (typeof raw === 'string' ? JSON.parse(raw) : raw)
 
 describe('workspace session reactivity regression', () => {
   afterEach(() => {
@@ -201,12 +201,14 @@ describe('workspace session reactivity regression', () => {
       return defaultValue
     })
 
-    const testPromptStream = vi.fn(async (_systemPrompt: string, userPrompt: string, modelKey: string, handlers: any) => {
-      expect(userPrompt).toBe('restored basic user prompt')
-      expect(modelKey).toBe('basic-model')
-      handlers.onToken('NEW-BASIC')
-      handlers.onComplete()
-    })
+    const testPromptStream = vi.fn(
+      async (_systemPrompt: string, userPrompt: string, modelKey: string, handlers: any) => {
+        expect(userPrompt).toBe('restored basic user prompt')
+        expect(modelKey).toBe('basic-model')
+        handlers.onToken('NEW-BASIC')
+        handlers.onComplete()
+      },
+    )
 
     const modelManager = createModelManager()
     const { pinia, services } = createTestPinia({
@@ -264,9 +266,11 @@ describe('workspace session reactivity regression', () => {
     const versions = wrapper.findAllComponents({ name: 'TestPanelVersionSelect' })
     expect(versions).toHaveLength(4)
     versions[2]!.vm.$emit('update:value', 'previous')
-    await wrapper.getComponent('[data-testid="basic-user-test-variant-d-model-select"]').vm.$emit('update:modelValue', 'draft-model')
-    expect(store.testVariants.find(item => item.id === 'c')?.version).toBe('previous')
-    expect(store.testVariants.find(item => item.id === 'd')?.modelKey).toBe('draft-model')
+    await wrapper
+      .getComponent('[data-testid="basic-user-test-variant-d-model-select"]')
+      .vm.$emit('update:modelValue', 'draft-model')
+    expect(store.testVariants.find((item) => item.id === 'c')?.version).toBe('previous')
+    expect(store.testVariants.find((item) => item.id === 'd')?.modelKey).toBe('draft-model')
     // Restore replaces both layout and testVariants. The mounted controls must
     // keep reading and updating the new objects, including hidden C/D groups.
     const oldVariants = store.testVariants
@@ -277,8 +281,8 @@ describe('workspace session reactivity regression', () => {
     await wrapper.getComponent({ name: 'NRadioGroup' }).vm.$emit('update:value', 4)
     await nextTick()
     wrapper.findAllComponents({ name: 'TestPanelVersionSelect' })[2]!.vm.$emit('update:value', 2)
-    expect(store.testVariants.find(item => item.id === 'c')?.version).toBe(2)
-    expect(oldVariants.find(item => item.id === 'c')?.version).toBe('previous')
+    expect(store.testVariants.find((item) => item.id === 'c')?.version).toBe(2)
+    expect(oldVariants.find((item) => item.id === 'c')?.version).toBe('previous')
 
     await wrapper.get('[data-testid="basic-user-test-run-a"]').trigger('click')
     await flushPromises()
@@ -303,9 +307,7 @@ describe('workspace session reactivity regression', () => {
 
     const testCustomConversationStream = vi.fn(async (request: any, handlers: any) => {
       expect(request.modelKey).toBe('context-model')
-      expect(request.messages).toMatchObject([
-        { role: 'user', content: 'restored context user prompt' },
-      ])
+      expect(request.messages).toMatchObject([{ role: 'user', content: 'restored context user prompt' }])
       handlers.onToken('NEW-CONTEXT')
       handlers.onComplete()
     })

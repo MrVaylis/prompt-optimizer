@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { FavoritePrompt } from '@prompt-optimizer/core'
 
-import {
-  buildFavoriteMediaMetadata,
-  parseFavoriteMediaMetadata,
-} from '../../../src/utils/favorite-media'
+import { buildFavoriteMediaMetadata, parseFavoriteMediaMetadata } from '../../../src/utils/favorite-media'
 
 describe('favorite-media utils', () => {
   const baseFavorite: FavoritePrompt = {

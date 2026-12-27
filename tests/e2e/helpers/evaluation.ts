@@ -23,10 +23,7 @@ export async function clickEvaluateButtonWithin(container: Locator): Promise<voi
   throw lastError instanceof Error ? lastError : new Error(String(lastError))
 }
 
-export async function getScoreBadgeValue(
-  container: Locator,
-  type: 'result' | 'compare',
-): Promise<number> {
+export async function getScoreBadgeValue(container: Locator, type: 'result' | 'compare'): Promise<number> {
   const badge = container.getByTestId(`score-badge-${type}`)
   await expect(badge).toBeVisible({ timeout: 90000 })
   await expect(badge).not.toHaveClass(/loading/, { timeout: 60000 })
@@ -141,8 +138,9 @@ export async function expectStructuredCompareDrawer(drawer: Locator): Promise<vo
   })
 
   await expect(
-    drawer.getByTestId('evaluation-panel-compare-context-roles')
-      .or(drawer.getByTestId('evaluation-panel-compare-metadata-roles'))
+    drawer
+      .getByTestId('evaluation-panel-compare-context-roles')
+      .or(drawer.getByTestId('evaluation-panel-compare-metadata-roles')),
   ).toBeVisible({
     timeout: 15000,
   })
@@ -152,10 +150,7 @@ export async function expectStructuredCompareDrawer(drawer: Locator): Promise<vo
   })
 }
 
-export async function expectPromptVersionTagVisible(
-  page: Page,
-  version: number,
-): Promise<void> {
+export async function expectPromptVersionTagVisible(page: Page, version: number): Promise<void> {
   await expect(page.getByTestId(`prompt-panel-version-tag-v${version}`)).toBeVisible({
     timeout: 120000,
   })

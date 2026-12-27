@@ -7,8 +7,7 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const { groups } = require('./e2e-groups.js')
 
-const readJson = (relativePath) =>
-  JSON.parse(fs.readFileSync(path.join(process.cwd(), relativePath), 'utf8'))
+const readJson = (relativePath) => JSON.parse(fs.readFileSync(path.join(process.cwd(), relativePath), 'utf8'))
 
 test('root lint includes isolated UI consumer checks plus existing package lint/typechecks', () => {
   const rootPackage = readJson('package.json')
@@ -58,7 +57,10 @@ test('daily gate includes Web/PWA unit tests alongside existing repo, core and U
   }
   // Web shell tests mock the UI exports, but Vite still resolves their package
   // entry. Build prerequisites must work even without existing dist artifacts.
-  assert.equal(scripts['test:gate:web'], 'pnpm -F @prompt-optimizer/core build && pnpm -F @prompt-optimizer/ui build:bundle && pnpm -F @prompt-optimizer/web test:unit')
+  assert.equal(
+    scripts['test:gate:web'],
+    'pnpm -F @prompt-optimizer/core build && pnpm -F @prompt-optimizer/ui build:bundle && pnpm -F @prompt-optimizer/web test:unit',
+  )
   assert.equal(readJson('packages/web/package.json').scripts['test:unit'], 'vitest run tests/unit')
 })
 
@@ -103,10 +105,18 @@ test('full local gate checks built Core entrypoints, SQLite, MCP runtimes and pa
   }
   assert.match(scripts['test:gate:full'], /\btest:gate:mcp:packed\b/)
   const mcp = scripts['test:gate:mcp'].split(' && ')
-  assert.deepEqual(mcp, ['pnpm -F @prompt-optimizer/core test:asset-reader',
-    ...['build', 'test:desktop-readonly', 'test:desktop-stdio', 'test:desktop-business', 'test:browser', 'build:docker']
-      .map(task => 'pnpm -F @prompt-optimizer/mcp-server ' + task),
-    'node --test packages/mcp-server/tests/docker-http.acceptance.mjs packages/mcp-server/tests/workspace-bundle.acceptance.mjs'])
+  assert.deepEqual(mcp, [
+    'pnpm -F @prompt-optimizer/core test:asset-reader',
+    ...[
+      'build',
+      'test:desktop-readonly',
+      'test:desktop-stdio',
+      'test:desktop-business',
+      'test:browser',
+      'build:docker',
+    ].map((task) => 'pnpm -F @prompt-optimizer/mcp-server ' + task),
+    'node --test packages/mcp-server/tests/docker-http.acceptance.mjs packages/mcp-server/tests/workspace-bundle.acceptance.mjs',
+  ])
   assert.match(scripts['test:gate:mcp:packed'], /test-packed-mcp\.sh$/)
   assert.ok(fs.existsSync('scripts/test-packed-mcp.sh'))
 })
@@ -137,7 +147,13 @@ test('daily browser gate includes model-free workspace regressions without dropp
   }
 
   const full = scripts['test:gate:full'].split(/\s+/)
-  for (const suite of ['test:gate', 'test:storage', 'test:gate:mcp', 'test:gate:mcp:packed', 'test:gate:e2e']) {
+  for (const suite of [
+    'test:gate',
+    'test:storage',
+    'test:gate:mcp',
+    'test:gate:mcp:packed',
+    'test:gate:e2e',
+  ]) {
     assert.ok(full.includes(suite), 'Missing full acceptance suite: ' + suite)
   }
 })
@@ -170,7 +186,10 @@ test('web and extension package typecheck scripts use isolated tsconfig files', 
 
 test('web dev loads root env while extension build stays isolated from root env', () => {
   const webViteConfig = fs.readFileSync(path.join(process.cwd(), 'packages', 'web', 'vite.config.ts'), 'utf8')
-  const extensionViteConfig = fs.readFileSync(path.join(process.cwd(), 'packages', 'extension', 'vite.config.ts'), 'utf8')
+  const extensionViteConfig = fs.readFileSync(
+    path.join(process.cwd(), 'packages', 'extension', 'vite.config.ts'),
+    'utf8',
+  )
 
   assert.match(webViteConfig, /loadEnv\(mode,\s*monorepoRoot\)/)
   assert.match(webViteConfig, /envDir:\s*monorepoRoot/)

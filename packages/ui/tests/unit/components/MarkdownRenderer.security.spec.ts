@@ -13,28 +13,39 @@ describe('MarkdownRenderer safe content rendering', () => {
     const wrapper = mount(MarkdownRenderer, {
       props: { disableInternalScroll: true, content: `Before\n\n\`\`\`text\n${code}\n\`\`\`\n\nAfter` },
     })
-    try { expect(wrapper.get('pre code').text()).toBe(code) }
-    finally { wrapper.unmount() }
+    try {
+      expect(wrapper.get('pre code').text()).toBe(code)
+    } finally {
+      wrapper.unmount()
+    }
   })
 
-  it.each([1, 4, 8, 16, 32, 64])('keeps output proportional for %i code blocks with dollar/backtick text', (count) => {
-    const code = 'currency: $`'
-    const content = 'Explanation\n\n' + (`\`\`\`text\n${code}\n\`\`\`\n\n`).repeat(count)
-    const wrapper = mount(MarkdownRenderer, { props: { disableInternalScroll: true, content } })
-    try {
-      expect(wrapper.findAll('pre code').map(block => block.text())).toEqual(Array(count).fill(code))
-      // Six elements per plain block: wrapper, header, label, button, pre and code.
-      expect(wrapper.element.querySelectorAll('*').length).toBeLessThan(count * 6 + 4)
-    } finally { wrapper.unmount() }
-  })
+  it.each([1, 4, 8, 16, 32, 64])(
+    'keeps output proportional for %i code blocks with dollar/backtick text',
+    (count) => {
+      const code = 'currency: $`'
+      const content = 'Explanation\n\n' + `\`\`\`text\n${code}\n\`\`\`\n\n`.repeat(count)
+      const wrapper = mount(MarkdownRenderer, { props: { disableInternalScroll: true, content } })
+      try {
+        expect(wrapper.findAll('pre code').map((block) => block.text())).toEqual(Array(count).fill(code))
+        // Six elements per plain block: wrapper, header, label, button, pre and code.
+        expect(wrapper.element.querySelectorAll('*').length).toBeLessThan(count * 6 + 4)
+      } finally {
+        wrapper.unmount()
+      }
+    },
+  )
 
   it('preserves blank lines and indentation inside code instead of normalizing source whitespace', () => {
     const code = '  first\n\n\n\n    second'
     const wrapper = mount(MarkdownRenderer, {
       props: { disableInternalScroll: true, content: `\`\`\`text\n${code}\n\`\`\`` },
     })
-    try { expect(wrapper.get('pre code').element.textContent).toBe(code + '\n') }
-    finally { wrapper.unmount() }
+    try {
+      expect(wrapper.get('pre code').element.textContent).toBe(code + '\n')
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('keeps long generated SVG code complete without constructing a highlighted DOM tree', () => {
@@ -54,7 +65,8 @@ describe('MarkdownRenderer safe content rendering', () => {
       { content: '```html\n<style>body{display:none}</style>\n```', streaming: true },
     ]) {
       const wrapper = mount(MarkdownRenderer, { props: { ...props, disableInternalScroll: true } })
-      if (props.streaming) expect(wrapper.getComponent({ name: 'OutputSourceView' }).props('content')).toBe(props.content)
+      if (props.streaming)
+        expect(wrapper.getComponent({ name: 'OutputSourceView' }).props('content')).toBe(props.content)
       else expect(wrapper.get('pre code').text()).toContain('<style>body{display:none}</style>')
       expect(wrapper.find('style').exists()).toBe(false)
       expect(wrapper.find('pre code span').exists()).toBe(false)

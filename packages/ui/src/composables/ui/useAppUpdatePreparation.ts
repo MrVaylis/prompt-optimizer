@@ -10,9 +10,11 @@ export function createAppUpdatePreparation(options: {
   const prepare = async (): Promise<AppUpdatePreparationResult> => {
     if (options.isBusy()) return 'busy'
     let changed = false
-    const unsubscribe = options.subscribeToChanges?.(() => { changed = true })
+    const unsubscribe = options.subscribeToChanges?.(() => {
+      changed = true
+    })
     try {
-      if (!await options.flush()) return 'save-failed'
+      if (!(await options.flush())) return 'save-failed'
       // Optimization or a protected editor may have opened while storage was pending.
       return changed || options.isBusy() ? 'busy' : 'ready'
     } catch {
@@ -22,7 +24,10 @@ export function createAppUpdatePreparation(options: {
     }
   }
   return () => {
-    if (!pending) pending = prepare().finally(() => { pending = null })
+    if (!pending)
+      pending = prepare().finally(() => {
+        pending = null
+      })
     return pending
   }
 }

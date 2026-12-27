@@ -107,7 +107,7 @@ const props = withDefaults(
     staleMessage: '',
     disableEvaluate: false,
     disableEvaluateReason: '',
-  }
+  },
 )
 
 const emit = defineEmits<{

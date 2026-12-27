@@ -32,7 +32,7 @@ vi.mock('../../src/composables/ui/useToast', () => ({
 }))
 
 vi.mock('@vueuse/core', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@vueuse/core')>(),
+  ...(await importOriginal<typeof import('@vueuse/core')>()),
   useElementSize: () => ({
     width: ref(1200),
     height: ref(800),
@@ -41,12 +41,13 @@ vi.mock('@vueuse/core', async (importOriginal) => ({
 
 vi.mock('naive-ui', async (importOriginal) => {
   const actual = await importOriginal<typeof import('naive-ui')>()
-  const passthrough = (name: string) => defineComponent({
-    name,
-    inheritAttrs: false,
-    template: `<div :class="name" v-bind="$attrs"><slot /><slot name="header" /><slot name="footer" /><slot name="icon" /></div>`,
-    setup: () => ({ name }),
-  })
+  const passthrough = (name: string) =>
+    defineComponent({
+      name,
+      inheritAttrs: false,
+      template: `<div :class="name" v-bind="$attrs"><slot /><slot name="header" /><slot name="footer" /><slot name="icon" /></div>`,
+      setup: () => ({ name }),
+    })
 
   return {
     ...actual,
@@ -223,7 +224,10 @@ describe('BasicSystemWorkspace single-image test flow', () => {
     await nextTick()
     await workspace.handleResultEvaluateWithFeedbackEvent('a', { feedback: 'check' })
     expect(evaluateStream).toHaveBeenCalledOnce()
-    expect(readEvaluationRequests(evaluateStream)[0]).toMatchObject({ type: 'result', focus: { content: 'check' } })
+    expect(readEvaluationRequests(evaluateStream)[0]).toMatchObject({
+      type: 'result',
+      focus: { content: 'check' },
+    })
     wrapper.unmount()
   })
 
@@ -241,7 +245,9 @@ describe('BasicSystemWorkspace single-image test flow', () => {
     await flushPromises()
     expect(evaluateStream).toHaveBeenCalledTimes(2)
     expect(workspace.isResultEvaluationStale('a')).toBe(true)
-    wrapper.getComponent({ name: 'EvaluationPanel' }).vm.$emit('evaluate-with-feedback', { feedback: 'focus' })
+    wrapper
+      .getComponent({ name: 'EvaluationPanel' })
+      .vm.$emit('evaluate-with-feedback', { feedback: 'focus' })
     await flushPromises()
     expect(evaluateStream).toHaveBeenCalledTimes(3)
     expect(workspace.isResultEvaluationStale('a')).toBe(true)
@@ -255,7 +261,7 @@ describe('BasicSystemWorkspace single-image test flow', () => {
     await runAll(wrapper)
     let finish = () => {}
     evaluateStream.mockImplementationOnce(async (_request: unknown, callbacks: any) => {
-      await new Promise<void>(resolve => {
+      await new Promise<void>((resolve) => {
         finish = () => {
           callbacks.onComplete({ score: { overall: 88 }, summary: 'ok', improvements: [] })
           resolve()
@@ -318,14 +324,18 @@ describe('BasicSystemWorkspace single-image test flow', () => {
     await wrapper.get('[data-testid="basic-system-test-run-a"]').trigger('click')
     await flushPromises()
     expect(workspace.isVariantStale('a')).toBe(false)
-    expect((wrapper.get('[data-testid="save-test-example-basic-system-a"]').element as HTMLButtonElement).disabled).toBe(false)
+    expect(
+      (wrapper.get('[data-testid="save-test-example-basic-system-a"]').element as HTMLButtonElement).disabled,
+    ).toBe(false)
 
     store.testImageB64 = 'first-image'
     store.testImageMimeType = 'image/png'
     store.testImageAssetId = 'asset-first'
     await nextTick()
     expect(workspace.isVariantStale('a')).toBe(true)
-    expect((wrapper.get('[data-testid="save-test-example-basic-system-a"]').element as HTMLButtonElement).disabled).toBe(false)
+    expect(
+      (wrapper.get('[data-testid="save-test-example-basic-system-a"]').element as HTMLButtonElement).disabled,
+    ).toBe(false)
 
     await wrapper.get('[data-testid="basic-system-test-run-a"]').trigger('click')
     await flushPromises()
@@ -336,7 +346,9 @@ describe('BasicSystemWorkspace single-image test flow', () => {
     store.testImageAssetId = 'asset-replacement'
     await nextTick()
     expect(workspace.isVariantStale('a')).toBe(true)
-    expect((wrapper.get('[data-testid="save-test-example-basic-system-a"]').element as HTMLButtonElement).disabled).toBe(false)
+    expect(
+      (wrapper.get('[data-testid="save-test-example-basic-system-a"]').element as HTMLButtonElement).disabled,
+    ).toBe(false)
 
     await wrapper.get('[data-testid="basic-system-test-run-a"]').trigger('click')
     await flushPromises()
@@ -389,9 +401,7 @@ describe('BasicSystemWorkspace single-image test flow', () => {
 
     await runAll(wrapper)
 
-    expect(toastError).toHaveBeenCalledWith(
-      'provider rejected [redacted-image] for this model',
-    )
+    expect(toastError).toHaveBeenCalledWith('provider rejected [redacted-image] for this model')
     expect(JSON.stringify(toastError.mock.calls)).not.toContain(imagePayload)
     wrapper.unmount()
   })
@@ -410,17 +420,21 @@ describe('BasicSystemWorkspace single-image test flow', () => {
     await flushPromises()
 
     const [resultRequest, compareRequest] = readEvaluationRequests(evaluateStream)
-    expect(resultRequest.testCase.input.media).toEqual([{
-      label: 'test.image.evaluationLabel',
-      assetId: 'stored-asset-id',
-      mimeType: 'image/png',
-    }])
+    expect(resultRequest.testCase.input.media).toEqual([
+      {
+        label: 'test.image.evaluationLabel',
+        assetId: 'stored-asset-id',
+        mimeType: 'image/png',
+      },
+    ])
     expect(resultRequest.testCase.input.media[0]).not.toHaveProperty('b64')
-    expect(compareRequest.testCases[0].input.media).toEqual([{
-      label: 'test.image.evaluationLabel',
-      assetId: 'stored-asset-id',
-      mimeType: 'image/png',
-    }])
+    expect(compareRequest.testCases[0].input.media).toEqual([
+      {
+        label: 'test.image.evaluationLabel',
+        assetId: 'stored-asset-id',
+        mimeType: 'image/png',
+      },
+    ])
     expect(compareRequest.testCases[0].input.media[0]).not.toHaveProperty('b64')
 
     wrapper.unmount()
@@ -440,11 +454,13 @@ describe('BasicSystemWorkspace single-image test flow', () => {
     await flushPromises()
 
     const [resultRequest, compareRequest] = readEvaluationRequests(evaluateStream)
-    const expectedMedia = [{
-      label: 'test.image.evaluationLabel',
-      b64: 'runtime-jpeg-b64',
-      mimeType: 'image/jpeg',
-    }]
+    const expectedMedia = [
+      {
+        label: 'test.image.evaluationLabel',
+        b64: 'runtime-jpeg-b64',
+        mimeType: 'image/jpeg',
+      },
+    ]
     expect(resultRequest.testCase.input.media).toEqual(expectedMedia)
     expect(resultRequest.testCase.input.media[0]).not.toHaveProperty('assetId')
     expect(compareRequest.testCases[0].input.media).toEqual(expectedMedia)

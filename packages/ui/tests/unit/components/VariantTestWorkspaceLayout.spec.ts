@@ -3,8 +3,22 @@ import { describe, expect, it } from 'vitest'
 import VariantTestWorkspaceLayout from '../../../src/components/common/VariantTestWorkspaceLayout.vue'
 
 const variants = [
-  { id: 'a' as const, sourceLabel: 'Original', modelLabel: 'Model A', running: false, promptContent: 'Original prompt', hasPromptSnapshot: true },
-  { id: 'b' as const, sourceLabel: 'Workspace', modelLabel: 'Model B', running: false, promptContent: 'Original prompt', hasPromptSnapshot: true },
+  {
+    id: 'a' as const,
+    sourceLabel: 'Original',
+    modelLabel: 'Model A',
+    running: false,
+    promptContent: 'Original prompt',
+    hasPromptSnapshot: true,
+  },
+  {
+    id: 'b' as const,
+    sourceLabel: 'Workspace',
+    modelLabel: 'Model B',
+    running: false,
+    promptContent: 'Original prompt',
+    hasPromptSnapshot: true,
+  },
 ]
 
 describe('shared mobile variant workspace', () => {
@@ -26,12 +40,18 @@ describe('shared mobile variant workspace', () => {
       expect(wrapper.get('textarea').element.value).toBe('unfinished draft')
       await wrapper.setProps({ variants: [variants[0]] })
       expect(wrapper.get('article').element).toBe(result)
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('disables run-all while a group runs and preserves the desktop controls', async () => {
     const wrapper = mount(VariantTestWorkspaceLayout, {
-      props: { compact: true, configExpanded: false, variants: [{ ...variants[0], running: true }, variants[1]] },
+      props: {
+        compact: true,
+        configExpanded: false,
+        variants: [{ ...variants[0], running: true }, variants[1]],
+      },
     })
     try {
       expect(wrapper.get('[data-testid="mobile-config-run-all"]').attributes('disabled')).toBeDefined()
@@ -40,6 +60,8 @@ describe('shared mobile variant workspace', () => {
       await wrapper.setProps({ compact: false, variants })
       expect(wrapper.find('.compact-test-tabs').exists()).toBe(false)
       expect(wrapper.find('[data-testid="mobile-config-run-all"]').exists()).toBe(false)
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 })

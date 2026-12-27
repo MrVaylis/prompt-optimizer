@@ -45,10 +45,7 @@ describe('Global settings runtime messages', () => {
     const store = useGlobalSettings(pinia)
     await store.restoreGlobalSettings()
 
-    expect(consoleErrorSpy).toHaveBeenCalledWith(
-      '[GlobalSettings] Failed to restore global settings:',
-      error,
-    )
+    expect(consoleErrorSpy).toHaveBeenCalledWith('[GlobalSettings] Failed to restore global settings:', error)
 
     consoleErrorSpy.mockRestore()
   })

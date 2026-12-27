@@ -9,7 +9,8 @@ const FAVORITE_TITLE = '纸偶微距童话实景'
 
 async function readStorageValue(page: import('@playwright/test').Page, key: string): Promise<string | null> {
   return page.evaluate(async (storageKey) => {
-    const dbName = (window as unknown as { __TEST_DB_NAME__?: string }).__TEST_DB_NAME__ || 'PromptOptimizerDB'
+    const dbName =
+      (window as unknown as { __TEST_DB_NAME__?: string }).__TEST_DB_NAME__ || 'PromptOptimizerDB'
     return new Promise<string | null>((resolve, reject) => {
       const request = indexedDB.open(dbName)
       request.onerror = () => reject(request.error || new Error('Failed to open test database'))
@@ -37,28 +38,32 @@ async function writeStorageValue(
   key: string,
   value: string,
 ): Promise<void> {
-  await page.evaluate(async ({ storageKey, storageValue }) => {
-    const dbName = (window as unknown as { __TEST_DB_NAME__?: string }).__TEST_DB_NAME__ || 'PromptOptimizerDB'
-    await new Promise<void>((resolve, reject) => {
-      const request = indexedDB.open(dbName)
-      request.onerror = () => reject(request.error || new Error('Failed to open test database'))
-      request.onsuccess = () => {
-        const db = request.result
-        const transaction = db.transaction('storage', 'readwrite')
-        const store = transaction.objectStore('storage')
-        const putRequest = store.put({ key: storageKey, value: storageValue })
-        putRequest.onerror = () => reject(putRequest.error || new Error(`Failed to write ${storageKey}`))
-        transaction.oncomplete = () => {
-          db.close()
-          resolve()
+  await page.evaluate(
+    async ({ storageKey, storageValue }) => {
+      const dbName =
+        (window as unknown as { __TEST_DB_NAME__?: string }).__TEST_DB_NAME__ || 'PromptOptimizerDB'
+      await new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open(dbName)
+        request.onerror = () => reject(request.error || new Error('Failed to open test database'))
+        request.onsuccess = () => {
+          const db = request.result
+          const transaction = db.transaction('storage', 'readwrite')
+          const store = transaction.objectStore('storage')
+          const putRequest = store.put({ key: storageKey, value: storageValue })
+          putRequest.onerror = () => reject(putRequest.error || new Error(`Failed to write ${storageKey}`))
+          transaction.oncomplete = () => {
+            db.close()
+            resolve()
+          }
+          transaction.onerror = () => {
+            db.close()
+            reject(transaction.error || new Error(`Failed to write ${storageKey}`))
+          }
         }
-        transaction.onerror = () => {
-          db.close()
-          reject(transaction.error || new Error(`Failed to write ${storageKey}`))
-        }
-      }
-    })
-  }, { storageKey: key, storageValue: value })
+      })
+    },
+    { storageKey: key, storageValue: value },
+  )
 }
 
 async function readGardenFavorite(page: import('@playwright/test').Page) {
@@ -69,32 +74,41 @@ async function readGardenFavorite(page: import('@playwright/test').Page) {
 }
 
 async function waitForFavoriteSaved(page: import('@playwright/test').Page): Promise<void> {
-  await expect.poll(async () => {
-    const raw = await readStorageValue(page, 'favorites')
-    if (!raw) return []
-    const favorites = JSON.parse(raw) as Array<{ title?: string; metadata?: Record<string, unknown> }>
-    return favorites.map((favorite) => ({
-      title: favorite.title,
-      metadata: favorite.metadata,
-    }))
-  }, { timeout: 45000 }).toContainEqual(expect.objectContaining({
-    title: FAVORITE_TITLE,
-    metadata: expect.objectContaining({
-      gardenSnapshot: expect.objectContaining({
-        importCode: IMPORT_CODE,
-        gardenBaseUrl: GARDEN_BASE_URL,
+  await expect
+    .poll(
+      async () => {
+        const raw = await readStorageValue(page, 'favorites')
+        if (!raw) return []
+        const favorites = JSON.parse(raw) as Array<{ title?: string; metadata?: Record<string, unknown> }>
+        return favorites.map((favorite) => ({
+          title: favorite.title,
+          metadata: favorite.metadata,
+        }))
+      },
+      { timeout: 45000 },
+    )
+    .toContainEqual(
+      expect.objectContaining({
+        title: FAVORITE_TITLE,
+        metadata: expect.objectContaining({
+          gardenSnapshot: expect.objectContaining({
+            importCode: IMPORT_CODE,
+            gardenBaseUrl: GARDEN_BASE_URL,
+          }),
+        }),
       }),
-    }),
-  }))
+    )
 
   const favorite = await readGardenFavorite(page)
   const examples = favorite?.metadata?.gardenSnapshot?.assets?.examples || []
   expect(examples).toHaveLength(3)
-  expect(examples[0].parameters).toEqual(expect.objectContaining({
-    paper_doll: expect.any(String),
-    macro_scene: expect.any(String),
-    tiny_action: expect.any(String),
-  }))
+  expect(examples[0].parameters).toEqual(
+    expect.objectContaining({
+      paper_doll: expect.any(String),
+      macro_scene: expect.any(String),
+      tiny_action: expect.any(String),
+    }),
+  )
   expect(examples[0].imageAssetIds?.length || examples[0].images?.length || 0).toBeGreaterThan(0)
 }
 
@@ -104,10 +118,15 @@ async function clearFavoritesAndReload(page: import('@playwright/test').Page): P
   await page.reload({ waitUntil: 'domcontentloaded' })
   await waitForAppReady(page)
   await expect(page.getByTestId('favorites-manager-add')).toBeVisible({ timeout: 20000 })
-  await expect.poll(async () => {
-    const raw = await readStorageValue(page, 'favorites')
-    return raw ? JSON.parse(raw).length : 0
-  }, { timeout: 10000 }).toBe(0)
+  await expect
+    .poll(
+      async () => {
+        const raw = await readStorageValue(page, 'favorites')
+        return raw ? JSON.parse(raw).length : 0
+      },
+      { timeout: 10000 },
+    )
+    .toBe(0)
 }
 
 async function importFavoriteShareFile(
@@ -124,9 +143,14 @@ async function importFavoriteShareFile(
 }
 
 test.describe('Favorite share export from live Prompt Garden', () => {
-  test('imports ZH-T2I-006 from production Garden and exports HTML/PNG share files', async ({ page }, testInfo) => {
+  test('imports ZH-T2I-006 from production Garden and exports HTML/PNG share files', async ({
+    page,
+  }, testInfo) => {
     test.setTimeout(120000)
-    test.skip(process.env.RUN_LIVE_GARDEN_E2E !== '1', 'Live Garden E2E is opt-in because it depends on garden.always200.com')
+    test.skip(
+      process.env.RUN_LIVE_GARDEN_E2E !== '1',
+      'Live Garden E2E is opt-in because it depends on garden.always200.com',
+    )
 
     await page.goto(`/#/image/text2image?importCode=${IMPORT_CODE}&saveToFavorites=1`, {
       waitUntil: 'domcontentloaded',
@@ -139,7 +163,10 @@ test.describe('Favorite share export from live Prompt Garden', () => {
     await expect(page.getByTestId('favorites-manager-add')).toBeVisible({ timeout: 20000 })
 
     await page.locator('.favorites-manager-search input').fill(FAVORITE_TITLE)
-    const listItem = page.getByTestId('favorite-workspace-list-item').filter({ hasText: FAVORITE_TITLE }).first()
+    const listItem = page
+      .getByTestId('favorite-workspace-list-item')
+      .filter({ hasText: FAVORITE_TITLE })
+      .first()
     await expect(listItem).toBeVisible({ timeout: 20000 })
     await listItem.click()
 
@@ -199,11 +226,15 @@ test.describe('Favorite share export from live Prompt Garden', () => {
     await clearFavoritesAndReload(page)
     await importFavoriteShareFile(page, htmlPath)
     const htmlImportedFavorite = await readGardenFavorite(page)
-    expect(htmlImportedFavorite?.metadata?.gardenSnapshot?.assets?.examples?.[0]?.imageAssetIds?.length || 0).toBeGreaterThan(0)
+    expect(
+      htmlImportedFavorite?.metadata?.gardenSnapshot?.assets?.examples?.[0]?.imageAssetIds?.length || 0,
+    ).toBeGreaterThan(0)
 
     await clearFavoritesAndReload(page)
     await importFavoriteShareFile(page, pngPath)
     const pngImportedFavorite = await readGardenFavorite(page)
-    expect(pngImportedFavorite?.metadata?.gardenSnapshot?.assets?.examples?.[0]?.imageAssetIds?.length || 0).toBeGreaterThan(0)
+    expect(
+      pngImportedFavorite?.metadata?.gardenSnapshot?.assets?.examples?.[0]?.imageAssetIds?.length || 0,
+    ).toBeGreaterThan(0)
   })
 })

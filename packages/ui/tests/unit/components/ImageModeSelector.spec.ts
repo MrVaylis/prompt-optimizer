@@ -13,7 +13,9 @@ describe('ImageModeSelector', () => {
       await wrapper.setProps({ modelValue: 'image2image' })
       await wrapper.get('[data-testid="image-sub-mode-image2image"]').trigger('click')
       expect(wrapper.emitted('change')).toHaveLength(1)
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('preserves intentional reselect while suppressing all changes when disabled', async () => {
@@ -25,6 +27,8 @@ describe('ImageModeSelector', () => {
       await wrapper.get('[data-testid="image-sub-mode-text2image"]').trigger('click')
       wrapper.getComponent(NRadioGroup).vm.$emit('update:value', 'multiimage')
       expect(wrapper.emitted('change')).toHaveLength(1)
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 })

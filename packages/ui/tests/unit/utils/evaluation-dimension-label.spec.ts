@@ -10,11 +10,15 @@ describe('localized built-in rubric labels', () => {
     const score = { key: 'goalClarity', label: 'Goal Clarity', score: 75 }
     expect(evaluationDimensionLabel(score, translate, has)).toBe('Ясность цели')
     expect(score).toEqual({ key: 'goalClarity', label: 'Goal Clarity', score: 75 })
-    expect(['instructionCompleteness','structuralExecutability','ambiguityControl','robustness'].map(key =>
-      evaluationDimensionLabel({ key, label: key }, translate, has),
-    )).toEqual(['Полнота инструкций','Исполнимость структуры','Контроль неоднозначности','Устойчивость'])
+    expect(
+      ['instructionCompleteness', 'structuralExecutability', 'ambiguityControl', 'robustness'].map((key) =>
+        evaluationDimensionLabel({ key, label: key }, translate, has),
+      ),
+    ).toEqual(['Полнота инструкций', 'Исполнимость структуры', 'Контроль неоднозначности', 'Устойчивость'])
   })
   it('keeps unknown model-specific dimension names', () => {
-    expect(evaluationDimensionLabel({ key: 'customDimension', label: 'Мой критерий' }, translate, has)).toBe('Мой критерий')
+    expect(evaluationDimensionLabel({ key: 'customDimension', label: 'Мой критерий' }, translate, has)).toBe(
+      'Мой критерий',
+    )
   })
 })

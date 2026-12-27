@@ -12,9 +12,7 @@ async function openSelectAndWaitForVisibleOptions(page: any, select: any) {
   const ensureOpen = async () => {
     await select.click()
     await expect(visibleMenu).toBeVisible({ timeout: 20000 })
-    await expect
-      .poll(async () => await visibleOptions.count(), { timeout: 20000 })
-      .toBeGreaterThan(0)
+    await expect.poll(async () => await visibleOptions.count(), { timeout: 20000 }).toBeGreaterThan(0)
   }
 
   try {
@@ -81,7 +79,7 @@ async function selectPreferredMultimodalTextModel(page: any, select: any) {
     .join(' | ')
   await page.keyboard.press('Escape').catch(() => {})
   throw new Error(
-    `[E2E] image-image2image text model must support multimodal optimize; expected one of deepseek/qwen/gemini/dashscope, available options: ${optionTexts}`
+    `[E2E] image-image2image text model must support multimodal optimize; expected one of deepseek/qwen/gemini/dashscope, available options: ${optionTexts}`,
   )
 }
 

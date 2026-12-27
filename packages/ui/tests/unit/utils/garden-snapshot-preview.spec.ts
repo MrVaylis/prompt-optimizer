@@ -40,10 +40,7 @@ describe('garden-snapshot-preview utils', () => {
           {
             id: 'showcase-1',
             url: 'https://cdn.example.com/showcase-main.png',
-            images: [
-              'https://cdn.example.com/showcase-main.png',
-              'https://cdn.example.com/showcase-2.png',
-            ],
+            images: ['https://cdn.example.com/showcase-main.png', 'https://cdn.example.com/showcase-2.png'],
           },
         ],
         examples: [

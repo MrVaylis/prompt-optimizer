@@ -226,9 +226,11 @@ describe('WorkspaceUtilityMenu Prompt Garden actions', () => {
     const wrapper = mountComponent()
 
     await wrapper.find('[data-dropdown-key="import-code"]').trigger('click')
-    await wrapper.find('[data-testid="workspace-prompt-garden-import-code"]').setValue(
-      'https://prompt.always200.com/#/image/text2image?importCode=garden_123&exampleId=ex-2&subModeKey=image-text2image&saveToFavorites=confirm',
-    )
+    await wrapper
+      .find('[data-testid="workspace-prompt-garden-import-code"]')
+      .setValue(
+        'https://prompt.always200.com/#/image/text2image?importCode=garden_123&exampleId=ex-2&subModeKey=image-text2image&saveToFavorites=confirm',
+      )
     await wrapper.find('[data-testid="modal-positive"]').trigger('click')
 
     expect(pushMock).toHaveBeenCalledWith({
@@ -248,9 +250,9 @@ describe('WorkspaceUtilityMenu Prompt Garden actions', () => {
     await wrapper.find('[data-dropdown-key="import-favorite"]').trigger('click')
     expect(wrapper.text()).toContain('Import Prompt Garden Favorite')
 
-    await wrapper.find('[data-testid="workspace-prompt-garden-import-code"]').setValue(
-      'https://prompt.always200.com/#/image/text2image?importCode=garden_fav&exampleId=ex-2',
-    )
+    await wrapper
+      .find('[data-testid="workspace-prompt-garden-import-code"]')
+      .setValue('https://prompt.always200.com/#/image/text2image?importCode=garden_fav&exampleId=ex-2')
     await wrapper.find('[data-testid="modal-positive"]').trigger('click')
 
     expect(pushMock).toHaveBeenCalledWith({
@@ -269,9 +271,9 @@ describe('WorkspaceUtilityMenu Prompt Garden actions', () => {
     expect(wrapper.findAll('.workspace-utility-button')).toHaveLength(1)
     expect(wrapper.findAll('.n-dropdown-trigger')).toHaveLength(1)
     await wrapper.get('[data-dropdown-key="import-code"]').trigger('click')
-    await wrapper.get('[data-testid="workspace-prompt-garden-import-code"]').setValue(
-      'https://prompt.always200.com/#/image/text2image?importCode=mobile_code&exampleId=ex-1',
-    )
+    await wrapper
+      .get('[data-testid="workspace-prompt-garden-import-code"]')
+      .setValue('https://prompt.always200.com/#/image/text2image?importCode=mobile_code&exampleId=ex-1')
     await wrapper.get('[data-testid="modal-positive"]').trigger('click')
     expect(pushMock).toHaveBeenCalledWith({
       path: '/image/text2image',

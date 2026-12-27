@@ -33,15 +33,12 @@ export function useReferenceImageActions(options: ReferenceImageActionOptions) {
   const currentPromptSnapshot = ref('')
   const errorMessage = ref('')
 
-  const canTriggerStyleLearning = computed(
-    () => options.getCurrentPrompt().trim().length > 0,
-  )
+  const canTriggerStyleLearning = computed(() => options.getCurrentPrompt().trim().length > 0)
   const hasSourceImage = computed(() => sourceImagePreviewUrl.value.trim().length > 0)
 
   const requestAction = (nextActionKind: ReferenceActionKind) => {
     actionKind.value = nextActionKind
-    currentPromptSnapshot.value =
-      nextActionKind === 'style-learn' ? options.getCurrentPrompt().trim() : ''
+    currentPromptSnapshot.value = nextActionKind === 'style-learn' ? options.getCurrentPrompt().trim() : ''
   }
 
   const setSourceImagePreview = (previewUrl: string) => {

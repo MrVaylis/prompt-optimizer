@@ -110,7 +110,9 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "language": "1049",
-      "installerLanguages": ["ru_RU"],
+      "installerLanguages": [
+        "ru_RU"
+      ],
       "buildUniversalInstaller": false,
       "include": "nsis/installer.nsh"
     }

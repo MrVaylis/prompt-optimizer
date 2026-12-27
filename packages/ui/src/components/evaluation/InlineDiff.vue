@@ -37,8 +37,12 @@ defineProps<{ oldText: string; newText: string }>()
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.diff-value { min-width: 0; }
-.diff-marker { font-weight: 700; }
+.diff-value {
+  min-width: 0;
+}
+.diff-marker {
+  font-weight: 700;
+}
 .diff-added {
   --diff-color: var(--ui-success);
   background: var(--ui-success-soft);
@@ -47,8 +51,11 @@ defineProps<{ oldText: string; newText: string }>()
   --diff-color: var(--ui-error);
   background: var(--ui-error-soft);
 }
-.diff-added .diff-marker, .diff-removed .diff-marker {
+.diff-added .diff-marker,
+.diff-removed .diff-marker {
   color: color-mix(in srgb, var(--diff-color) 72%, var(--ui-text-1));
 }
-.diff-unchanged { color: var(--ui-text-2); }
+.diff-unchanged {
+  color: var(--ui-text-2);
+}
 </style>

@@ -26,10 +26,19 @@ export function useWorkspaceTemplatePicker(
       options.value = DataTransformer.templatesToSelectOptions(templates)
       const id = selectedId.value
       const localizedId = id.endsWith('-en') ? id.slice(0, -3) : id + '-en'
-      selected.value = templates.find(template => template.id === id)
-        ?? templates.find(template => template.isBuiltin && Array.isArray(template.metadata.supersededSelectionIds) && template.metadata.supersededSelectionIds.includes(id))
-        ?? (matchLocalizedBuiltin && id ? templates.find(template => template.isBuiltin && template.id === localizedId) : undefined)
-        ?? templates[0] ?? null
+      selected.value =
+        templates.find((template) => template.id === id) ??
+        templates.find(
+          (template) =>
+            template.isBuiltin &&
+            Array.isArray(template.metadata.supersededSelectionIds) &&
+            template.metadata.supersededSelectionIds.includes(id),
+        ) ??
+        (matchLocalizedBuiltin && id
+          ? templates.find((template) => template.isBuiltin && template.id === localizedId)
+          : undefined) ??
+        templates[0] ??
+        null
       if (selected.value && selected.value.id !== id) selectedId.value = selected.value.id
     } catch (error) {
       if (current !== revision) return
@@ -39,7 +48,7 @@ export function useWorkspaceTemplatePicker(
     }
   }
   watch(() => services.value?.templateManager, refresh, { immediate: true })
-  watch(selectedId, id => {
+  watch(selectedId, (id) => {
     if (id !== selected.value?.id) void refresh()
   })
   return { options, selected, refresh }

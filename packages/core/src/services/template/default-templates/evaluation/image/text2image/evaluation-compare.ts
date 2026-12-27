@@ -1,4 +1,4 @@
-import type { MessageTemplate, Template } from '../../../../types';
+import type { MessageTemplate, Template } from '../../../../types'
 
 export const template: Template = {
   id: 'evaluation-image-text2image-compare',
@@ -122,4 +122,4 @@ Compare 证据（JSON）：
     tags: ['evaluation', 'image', 'text2image', 'compare'],
   },
   isBuiltin: true,
-};
+}

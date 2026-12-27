@@ -7,4 +7,7 @@ export const MARKDOWN_PREVIEW_BUDGET = 8
 export const PAGE_PREVIEW_BUDGET = 24
 
 // Only a cheap admission hint; the Markdown parser decides which blocks run.
-export const hasHtmlPreviewHint = (content: string) => /(?:`{3,}|~{3,})[ \t]*html(?:5)?(?:\s|$)|<(?:!doctype\s+html|html|head|body|div|section|article|main|header|footer|nav|aside|h[1-6]|p|table|ul|ol|form|button|input|canvas|svg|style|script|details)\b/iu.test(content)
+export const hasHtmlPreviewHint = (content: string) =>
+  /(?:`{3,}|~{3,})[ \t]*html(?:5)?(?:\s|$)|<(?:!doctype\s+html|html|head|body|div|section|article|main|header|footer|nav|aside|h[1-6]|p|table|ul|ol|form|button|input|canvas|svg|style|script|details)\b/iu.test(
+    content,
+  )

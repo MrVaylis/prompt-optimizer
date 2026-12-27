@@ -1,4 +1,4 @@
-import { createAnalysisTemplate } from '../../builders';
+import { createAnalysisTemplate } from '../../builders'
 
 export const template = createAnalysisTemplate(
   {
@@ -12,5 +12,5 @@ export const template = createAnalysisTemplate(
     subjectLabel: 'system prompt',
     roleName: 'System Prompt Iteration Analysis Expert',
   },
-  true
-);
+  true,
+)

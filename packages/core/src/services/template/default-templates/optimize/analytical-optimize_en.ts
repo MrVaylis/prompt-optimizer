@@ -1,4 +1,4 @@
-import type { Template } from '../../types';
+import type { Template } from '../../types'
 
 export const template: Template = {
   id: 'analytical-optimize',
@@ -64,9 +64,10 @@ export const template: Template = {
     version: '2.1.0',
     lastModified: 1704067200000, // 2024-01-01 00:00:00 UTC (fixed value, built-in templates are immutable)
     author: 'System',
-    description: "Анализирует запрос и формирует структурированный промпт с ролью, рабочим процессом, форматом и рекомендациями.",
+    description:
+      'Анализирует запрос и формирует структурированный промпт с ролью, рабочим процессом, форматом и рекомендациями.',
     templateType: 'optimize',
-    language: 'en'
+    language: 'en',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

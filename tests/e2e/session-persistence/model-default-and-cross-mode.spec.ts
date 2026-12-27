@@ -57,7 +57,9 @@ const MODE_CASES: ModeCase[] = [
 ]
 
 function normalizeText(text: string | null | undefined): string {
-  return String(text || '').replace(/\s+/g, ' ').trim()
+  return String(text || '')
+    .replace(/\s+/g, ' ')
+    .trim()
 }
 
 function workspaceModeFromRoute(route: string): string {
@@ -103,9 +105,7 @@ async function getSelectByLabel(page: any, label: RegExp) {
   const labelEl = page.getByText(label).first()
   await expect(labelEl).toBeVisible({ timeout: 20000 })
 
-  const container = labelEl.locator(
-    'xpath=ancestor::*[.//div[contains(@class,"n-base-selection")]][1]'
-  )
+  const container = labelEl.locator('xpath=ancestor::*[.//div[contains(@class,"n-base-selection")]][1]')
   const select = container.locator('.n-base-selection').first()
   await expect(select).toBeVisible({ timeout: 20000 })
   return select
@@ -117,9 +117,7 @@ async function openSelectAndWaitForOptions(page: any, select: any) {
   await select.click()
 
   const ensureOptionsVisible = async () => {
-    await expect
-      .poll(async () => await optionLocator.count(), { timeout: 20000 })
-      .toBeGreaterThan(0)
+    await expect.poll(async () => await optionLocator.count(), { timeout: 20000 }).toBeGreaterThan(0)
   }
 
   try {
@@ -142,7 +140,8 @@ async function openSelectAndGetOptions(page: any, select: any): Promise<string[]
 }
 
 async function expectSelectionEquals(page: any, select: any, expected: string) {
-  await expect.poll(async () => normalizeText(await select.textContent()), { timeout: 20000 })
+  await expect
+    .poll(async () => normalizeText(await select.textContent()), { timeout: 20000 })
     .toBe(normalizeText(expected))
 }
 

@@ -87,15 +87,17 @@ describe('ImageUnderstandingService', () => {
     const imageInputConverter = vi.fn().mockRejectedValue(new Error('decode failed'))
     service = new ImageUnderstandingService({ registry, imageInputConverter })
 
-    await expect(service.understand({
-      ...request,
-      images: [
-        {
-          b64: 'WEBP_BASE64',
-          mimeType: 'image/webp',
-        },
-      ],
-    } as any)).rejects.toMatchObject({
+    await expect(
+      service.understand({
+        ...request,
+        images: [
+          {
+            b64: 'WEBP_BASE64',
+            mimeType: 'image/webp',
+          },
+        ],
+      } as any),
+    ).rejects.toMatchObject({
       code: 'error.image.input_image_normalization_failed',
     })
     expect(adapter.sendImageUnderstanding).not.toHaveBeenCalled()
@@ -108,19 +110,17 @@ describe('ImageUnderstandingService', () => {
       onError: vi.fn(),
     }
 
-    adapter.sendImageUnderstandingStream.mockImplementation(async (_req: any, _config: any, streamCallbacks: any) => {
-      streamCallbacks.onToken('A')
-      await streamCallbacks.onComplete({ content: 'A' })
-    })
+    adapter.sendImageUnderstandingStream.mockImplementation(
+      async (_req: any, _config: any, streamCallbacks: any) => {
+        streamCallbacks.onToken('A')
+        await streamCallbacks.onComplete({ content: 'A' })
+      },
+    )
 
     await service.understandStream(request as any, callbacks)
 
     expect(adapter.sendImageUnderstandingStream).toHaveBeenCalledTimes(1)
-    expect(adapter.sendImageUnderstandingStream).toHaveBeenCalledWith(
-      request,
-      request.modelConfig,
-      callbacks,
-    )
+    expect(adapter.sendImageUnderstandingStream).toHaveBeenCalledWith(request, request.modelConfig, callbacks)
   })
 
   it('converts non-standard inputs before delegating understandStream to the adapter', async () => {
@@ -135,15 +135,18 @@ describe('ImageUnderstandingService', () => {
     })
     service = new ImageUnderstandingService({ registry, imageInputConverter })
 
-    await service.understandStream({
-      ...request,
-      images: [
-        {
-          b64: 'WEBP_BASE64',
-          mimeType: 'image/webp',
-        },
-      ],
-    } as any, callbacks)
+    await service.understandStream(
+      {
+        ...request,
+        images: [
+          {
+            b64: 'WEBP_BASE64',
+            mimeType: 'image/webp',
+          },
+        ],
+      } as any,
+      callbacks,
+    )
 
     expect(adapter.sendImageUnderstandingStream).toHaveBeenCalledWith(
       expect.objectContaining({

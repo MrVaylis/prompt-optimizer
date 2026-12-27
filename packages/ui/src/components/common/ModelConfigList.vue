@@ -16,14 +16,20 @@
       :subtitle="[model.provider !== model.name ? model.provider : '', t('modelManager.defaultModelValue', { model: model.model })].filter(Boolean).join(' · ')"
       :enabled="model.enabled"
       :testing="isTestingConnectionFor(model.id)"
-      :test-label="t('common.test')" :test-hint="testHint"
+      :test-label="t('common.test')"
+      :test-hint="testHint"
       :menu-options="mobileActions(model)"
       @edit="emit('edit', model.id)"
       @test="emit('test', model.id)"
       @action="handleMobileAction($event, model)"
     >
       <div v-if="model.tags.length" class="mobile-text-model-capabilities">
-        <span v-for="tag in model.tags" :key="tag.label" :class="{ 'mobile-text-model-restriction': tag.type === 'error' }">{{ tag.label }}</span>
+        <span
+          v-for="tag in model.tags"
+          :key="tag.label"
+          :class="{ 'mobile-text-model-restriction': tag.type === 'error' }"
+          >{{ tag.label }}</span
+        >
       </div>
     </MobileModelRow>
     <NEmpty v-if="!filteredModels.length" :description="t('common.noContent')" size="small" />
@@ -48,7 +54,12 @@
       </NRadioGroup>
     </div>
 
-    <NEmpty v-if="!filteredModels.length" :description="t('common.noContent')" size="small" class="model-list-empty" />
+    <NEmpty
+      v-if="!filteredModels.length"
+      :description="t('common.noContent')"
+      size="small"
+      class="model-list-empty"
+    />
     <NSpace v-else vertical :size="10" class="model-list-stack">
       <NCard
         v-for="model in filteredModels"
@@ -62,7 +73,12 @@
         <template #header>
           <div class="model-card-heading">
             <div class="model-card-title-row">
-              <NText strong class="model-card-title"><ModelConnectionStatus :enabled="model.enabled" :configured="model.configured" />{{ model.name }}</NText>
+              <NText strong class="model-card-title"
+                ><ModelConnectionStatus
+                  :enabled="model.enabled"
+                  :configured="model.configured"
+                />{{ model.name }}</NText
+              >
               <NTag v-if="!model.enabled" type="warning" size="small" round :bordered="false">
                 {{ t('modelManager.disabled') }}
               </NTag>
@@ -102,7 +118,8 @@
 
             <NButton
               @click="emit('test', model.id)"
-              :aria-label="t('modelManager.testConnection')" :title="testHint"
+              :aria-label="t('modelManager.testConnection')"
+              :title="testHint"
               size="small"
               secondary
               :disabled="isTestingConnectionFor(model.id)"
@@ -114,12 +131,7 @@
               <span class="hidden md:inline">{{ t('modelManager.testConnection') }}</span>
             </NButton>
 
-            <NButton
-              @click="emit('edit', model.id)"
-              :aria-label="t('common.edit')"
-              size="small"
-              secondary
-            >
+            <NButton @click="emit('edit', model.id)" :aria-label="t('common.edit')" size="small" secondary>
               <template #icon>
                 <UiSquarePen />
               </template>
@@ -169,15 +181,38 @@ export interface ModelConfigListItem {
 </script>
 
 <script setup lang="ts">
-import { Link as UiLink, SquarePen as UiSquarePen, Search as UiSearch, EllipsisVertical as UiEllipsisVertical } from '@lucide/vue'
+import {
+  Link as UiLink,
+  SquarePen as UiSquarePen,
+  Search as UiSearch,
+  EllipsisVertical as UiEllipsisVertical,
+} from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NButton, NCard, NDropdown, NTag, NText, NSpace, NInput, NEmpty, NRadioGroup, NRadioButton, NSwitch, type DropdownOption } from 'naive-ui'
+import {
+  NButton,
+  NCard,
+  NDropdown,
+  NTag,
+  NText,
+  NSpace,
+  NInput,
+  NEmpty,
+  NRadioGroup,
+  NRadioButton,
+  NSwitch,
+  type DropdownOption,
+} from 'naive-ui'
 import ModelConnectionStatus from './ModelConnectionStatus.vue'
 import MobileModelRow from './MobileModelRow.vue'
 import { useWorkspaceLayout } from '../../composables/ui/useWorkspaceLayout'
 
-const props = defineProps<{ kind: string; models: ModelConfigListItem[]; testHint?: string; isTestingConnectionFor: (id: string) => boolean }>()
+const props = defineProps<{
+  kind: string
+  models: ModelConfigListItem[]
+  testHint?: string
+  isTestingConnectionFor: (id: string) => boolean
+}>()
 const emit = defineEmits(['test', 'edit', 'clone', 'enable', 'disable', 'delete'])
 const { t } = useI18n()
 const { isCompact } = useWorkspaceLayout()
@@ -185,14 +220,15 @@ const search = ref('')
 const statusFilter = ref<'all' | 'enabled' | 'disabled'>('all')
 const filteredModels = computed(() => {
   const query = search.value.trim().toLocaleLowerCase()
-  return props.models.filter(model => {
+  return props.models.filter((model) => {
     if (!isCompact.value) {
       if (statusFilter.value === 'enabled' && !model.enabled) return false
       if (statusFilter.value === 'disabled' && model.enabled) return false
     }
     if (!query) return true
-    return [model.name, model.provider, model.model, model.modelId]
-      .some(value => value?.toLocaleLowerCase().includes(query))
+    return [model.name, model.provider, model.model, model.modelId].some((value) =>
+      value?.toLocaleLowerCase().includes(query),
+    )
   })
 })
 const mobileActions = (model: ModelConfigListItem): DropdownOption[] => [
@@ -214,7 +250,12 @@ const desktopOverflowActions = (model: ModelConfigListItem): DropdownOption[] =>
   return items
 }
 const handleMobileAction = (action: string, model: ModelConfigListItem) => {
-  if ((action === 'clone' && model.clonable !== false) || action === 'enable' || action === 'disable' || (action === 'delete' && model.deletable)) {
+  if (
+    (action === 'clone' && model.clonable !== false) ||
+    action === 'enable' ||
+    action === 'disable' ||
+    (action === 'delete' && model.deletable)
+  ) {
     emit(action, model.id)
   }
 }

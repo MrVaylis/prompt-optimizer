@@ -19,7 +19,7 @@ test.describe('Pro Multi - 测试与评估', () => {
 
     await addProMultiUserMessage(
       page,
-      '请把下面的产品周会信息整理成适合团队同步的更新摘要，要求按进展、风险、下一步三个部分输出。'
+      '请把下面的产品周会信息整理成适合团队同步的更新摘要，要求按进展、风险、下一步三个部分输出。',
     )
     await selectProMultiMessageForOptimization(page, 0)
 

@@ -2,7 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { nextTick, ref } from 'vue'
 import { createPinia } from 'pinia'
-import { MemoryStorageProvider, PreferenceService, TemplateLanguageService, TemplateManager as CoreTemplateManager, type Template, type MessageTemplate } from '@prompt-optimizer/core'
+import {
+  MemoryStorageProvider,
+  PreferenceService,
+  TemplateLanguageService,
+  TemplateManager as CoreTemplateManager,
+  type Template,
+  type MessageTemplate,
+} from '@prompt-optimizer/core'
 import TemplateManager from '../../../src/components/TemplateManager.vue'
 import { mobileManagementStubs } from './mobile-management-stubs'
 
@@ -16,13 +23,21 @@ vi.mock('../../../src/composables/ui/useConfirmDialog', () => ({
 }))
 
 const makeTemplate = (overrides: Partial<Template> = {}): Template => ({
-  id: 'builtin-system', name: 'Careful poet', isBuiltin: true,
-  content: [{ role: 'system', content: 'Original system instruction' }, { role: 'user', content: '{{originalPrompt}}' }],
+  id: 'builtin-system',
+  name: 'Careful poet',
+  isBuiltin: true,
+  content: [
+    { role: 'system', content: 'Original system instruction' },
+    { role: 'user', content: '{{originalPrompt}}' },
+  ],
   metadata: { version: '1.0', lastModified: 100, templateType: 'optimize', description: 'Poetry helper' },
   ...overrides,
 })
 const mounted: ReturnType<typeof mount>[] = []
-const mountTemplates = async (templates = [makeTemplate()], templateType: 'optimize' | 'multiimageOptimize' | 'userOptimize' = 'optimize') => {
+const mountTemplates = async (
+  templates = [makeTemplate()],
+  templateType: 'optimize' | 'multiimageOptimize' | 'userOptimize' = 'optimize',
+) => {
   const manager = {
     listTemplates: vi.fn().mockResolvedValue(templates),
     saveTemplate: vi.fn().mockResolvedValue(undefined),
@@ -30,7 +45,11 @@ const mountTemplates = async (templates = [makeTemplate()], templateType: 'optim
   }
   const wrapper = mount(TemplateManager, {
     props: { show: true, templateType, basicSubMode: templateType === 'userOptimize' ? 'user' : 'system' },
-    global: { plugins: [createPinia()], stubs: mobileManagementStubs, provide: { services: ref({ templateManager: manager }) } },
+    global: {
+      plugins: [createPinia()],
+      stubs: mobileManagementStubs,
+      provide: { services: ref({ templateManager: manager }) },
+    },
   })
   mounted.push(wrapper)
   await flushPromises()
@@ -41,7 +60,10 @@ beforeEach(() => {
   confirm.mockReset().mockResolvedValue(true)
   vi.spyOn(console, 'log').mockImplementation(() => {})
 })
-afterEach(() => { mounted.splice(0).forEach(wrapper => wrapper.unmount()); vi.restoreAllMocks() })
+afterEach(() => {
+  mounted.splice(0).forEach((wrapper) => wrapper.unmount())
+  vi.restoreAllMocks()
+})
 
 describe('TemplateManager mobile flow', () => {
   it('shows the same four canonical Basic User templates on mobile and desktop without losing custom copies', async () => {
@@ -56,16 +78,22 @@ describe('TemplateManager mobile flow', () => {
     }
     for (const [id, name] of Object.entries(oldNames)) {
       const current = await backend.getTemplate(id)
-      const content = (current.content as MessageTemplate[]).map(message => ({ ...message }))
+      const content = (current.content as MessageTemplate[]).map((message) => ({ ...message }))
       const originalEnd = content[0]!.content.indexOf('\n\n## Сохранение структуры и отчётов')
       expect(originalEnd).toBeGreaterThan(0)
       content[0]!.content = content[0]!.content.slice(0, originalEnd)
       await backend.saveTemplate({ ...current, id: 'legacy-' + id, name, content, isBuiltin: false })
     }
     const original = await backend.getTemplate('legacy-user-prompt-basic')
-    const edited = (original.content as MessageTemplate[]).map(message => ({ ...message }))
+    const edited = (original.content as MessageTemplate[]).map((message) => ({ ...message }))
     edited[0]!.content += '\nМоё личное правило.'
-    await backend.saveTemplate({ ...original, metadata: { ...original.metadata }, id: 'personal-basic', name: 'Мой шаблон', content: edited })
+    await backend.saveTemplate({
+      ...original,
+      metadata: { ...original.metadata },
+      id: 'personal-basic',
+      name: 'Мой шаблон',
+      content: edited,
+    })
     const all = await backend.listTemplates()
     const { wrapper, manager } = await mountTemplates(all, 'userOptimize')
     expect(wrapper.findAll('.mobile-template-open')).toHaveLength(5)
@@ -88,22 +116,29 @@ describe('TemplateManager mobile flow', () => {
     const { wrapper } = await mountTemplates([template])
     await wrapper.get('.mobile-template-open').trigger('click')
     expect(wrapper.emitted('select')).toBeUndefined()
-    expect(wrapper.get('[data-testid="mobile-template-editor"]').text()).toContain('Original system instruction')
+    expect(wrapper.get('[data-testid="mobile-template-editor"]').text()).toContain(
+      'Original system instruction',
+    )
     await wrapper.get('.mobile-template-detail-actions button:last-child').trigger('click')
     expect(wrapper.emitted('select')).toEqual([[template, 'optimize', 'system-optimize']])
     expect(wrapper.find('[data-testid="mobile-template-editor"]').exists()).toBe(false)
   })
 
   it('offers multiimage directly and searches within message content', async () => {
-    const template = makeTemplate({ metadata: { version: '1', lastModified: 1, templateType: 'multiimageOptimize' } })
+    const template = makeTemplate({
+      metadata: { version: '1', lastModified: 1, templateType: 'multiimageOptimize' },
+    })
     const { wrapper } = await mountTemplates([template], 'multiimageOptimize')
     const options = wrapper.get('[data-testid="mobile-template-list"] select').findAll('option')
-    expect(options.some(option => option.attributes('value') === 'image-multiimage-optimize')).toBe(true)
+    expect(options.some((option) => option.attributes('value') === 'image-multiimage-optimize')).toBe(true)
     await wrapper.get('.mobile-template-search input').setValue('Original system')
     expect(wrapper.findAll('.mobile-template-open')).toHaveLength(1)
     await wrapper.get('.mobile-template-open').trigger('click')
     await wrapper.get('.mobile-template-detail-actions button:last-child').trigger('click')
-    expect(wrapper.emitted('select')?.[0]?.slice(1)).toEqual(['multiimageOptimize', 'image-multiimage-optimize'])
+    expect(wrapper.emitted('select')?.[0]?.slice(1)).toEqual([
+      'multiimageOptimize',
+      'image-multiimage-optimize',
+    ])
   })
 
   it('isolates copied messages, retains the same draft across resize, and guards abandoning it', async () => {
@@ -114,12 +149,19 @@ describe('TemplateManager mobile flow', () => {
     expect((template.content as Array<{ content: string }>)[0].content).toBe('Original system instruction')
     compact.value = false
     await nextTick()
-    expect(wrapper.findAll('textarea').some(input => (input.element as HTMLTextAreaElement).value === 'Unsaved mobile copy')).toBe(true)
+    expect(
+      wrapper
+        .findAll('textarea')
+        .some((input) => (input.element as HTMLTextAreaElement).value === 'Unsaved mobile copy'),
+    ).toBe(true)
     compact.value = true
     await nextTick()
-    expect((wrapper.get('.mobile-template-message textarea').element as HTMLTextAreaElement).value).toBe('Unsaved mobile copy')
+    expect((wrapper.get('.mobile-template-message textarea').element as HTMLTextAreaElement).value).toBe(
+      'Unsaved mobile copy',
+    )
     confirm.mockResolvedValueOnce(false)
-    const cancel = () => wrapper.findAll('.template-editor-modal footer button').find(button => button.text() === "Отмена")!
+    const cancel = () =>
+      wrapper.findAll('.template-editor-modal footer button').find((button) => button.text() === 'Отмена')!
     await cancel().trigger('click')
     await flushPromises()
     expect(wrapper.find('[data-testid="mobile-template-editor"]').exists()).toBe(true)
@@ -134,14 +176,23 @@ describe('TemplateManager mobile flow', () => {
     await wrapper.get('[data-action="copy"]').trigger('click')
     await wrapper.get('.mobile-template-message textarea').setValue('Retained on failure')
     let rejectSave!: (error: Error) => void
-    manager.saveTemplate.mockImplementationOnce(() => new Promise((_resolve, reject) => { rejectSave = reject }))
-    const save = wrapper.findAll('.template-editor-modal footer button').find(button => button.text() === "Добавить")!
+    manager.saveTemplate.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectSave = reject
+        }),
+    )
+    const save = wrapper
+      .findAll('.template-editor-modal footer button')
+      .find((button) => button.text() === 'Добавить')!
     await save.trigger('click')
     await save.trigger('click')
     expect(manager.saveTemplate).toHaveBeenCalledTimes(1)
     rejectSave(new Error('storage unavailable'))
     await flushPromises()
-    expect((wrapper.get('.mobile-template-message textarea').element as HTMLTextAreaElement).value).toBe('Retained on failure')
+    expect((wrapper.get('.mobile-template-message textarea').element as HTMLTextAreaElement).value).toBe(
+      'Retained on failure',
+    )
     expect(save.attributes('disabled')).toBeUndefined()
     await save.trigger('click')
     await flushPromises()
@@ -154,15 +205,23 @@ describe('TemplateManager mobile flow', () => {
     await wrapper.get('[data-action="copy"]').trigger('click')
     await wrapper.get('.mobile-template-message textarea').setValue('Keep this draft')
     let resolveConfirmation!: (confirmed: boolean) => void
-    confirm.mockImplementationOnce(() => new Promise<boolean>(resolve => { resolveConfirmation = resolve }))
-    const cancel = () => wrapper.findAll('.template-editor-modal footer button').find(button => button.text() === "Отмена")!
+    confirm.mockImplementationOnce(
+      () =>
+        new Promise<boolean>((resolve) => {
+          resolveConfirmation = resolve
+        }),
+    )
+    const cancel = () =>
+      wrapper.findAll('.template-editor-modal footer button').find((button) => button.text() === 'Отмена')!
     await cancel().trigger('click')
     await cancel().trigger('click')
     await cancel().trigger('click')
     expect(confirm).toHaveBeenCalledTimes(1)
     resolveConfirmation(false)
     await flushPromises()
-    expect((wrapper.get('.mobile-template-message textarea').element as HTMLTextAreaElement).value).toBe('Keep this draft')
+    expect((wrapper.get('.mobile-template-message textarea').element as HTMLTextAreaElement).value).toBe(
+      'Keep this draft',
+    )
     await cancel().trigger('click')
     await flushPromises()
     expect(confirm).toHaveBeenCalledTimes(2)
@@ -174,19 +233,33 @@ describe('TemplateManager mobile flow', () => {
     await wrapper.get('[data-action="copy"]').trigger('click')
     await wrapper.get('.mobile-template-message textarea').setValue('Old draft')
     let resolveConfirmation!: (confirmed: boolean) => void
-    confirm.mockImplementationOnce(() => new Promise<boolean>(resolve => { resolveConfirmation = resolve }))
-    const cancel = () => wrapper.findAll('.template-editor-modal footer button').find(button => button.text() === "Отмена")!
+    confirm.mockImplementationOnce(
+      () =>
+        new Promise<boolean>((resolve) => {
+          resolveConfirmation = resolve
+        }),
+    )
+    const cancel = () =>
+      wrapper.findAll('.template-editor-modal footer button').find((button) => button.text() === 'Отмена')!
     await cancel().trigger('click')
 
     // Model a new edit session arriving while the old asynchronous dialog settles.
     // The list event is the controller's public entry point for opening a copy.
-    wrapper.getComponent({ name: 'MobileTemplateList' }).vm.$emit('copy', makeTemplate({ id: 'second-template', name: 'Second template' }))
+    wrapper
+      .getComponent({ name: 'MobileTemplateList' })
+      .vm.$emit('copy', makeTemplate({ id: 'second-template', name: 'Second template' }))
     await nextTick()
     await wrapper.get('.mobile-template-message textarea').setValue('New draft must survive')
     resolveConfirmation(true)
     await flushPromises()
-    expect((wrapper.get('.mobile-template-message textarea').element as HTMLTextAreaElement).value).toBe('New draft must survive')
-    expect(wrapper.findAll('input').some(input => (input.element as HTMLInputElement).value === "Second template (копия)")).toBe(true)
+    expect((wrapper.get('.mobile-template-message textarea').element as HTMLTextAreaElement).value).toBe(
+      'New draft must survive',
+    )
+    expect(
+      wrapper
+        .findAll('input')
+        .some((input) => (input.element as HTMLInputElement).value === 'Second template (копия)'),
+    ).toBe(true)
     await cancel().trigger('click')
     await flushPromises()
     expect(confirm).toHaveBeenCalledTimes(2)

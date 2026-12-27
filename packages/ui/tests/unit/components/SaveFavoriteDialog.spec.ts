@@ -67,7 +67,7 @@ const mountDialog = async (
           name: 'NModal',
           props: ['show'],
           setup(props, { slots }) {
-            return () => props.show ? h('section', { class: 'n-modal' }, slots.default?.()) : null
+            return () => (props.show ? h('section', { class: 'n-modal' }, slots.default?.()) : null)
           },
         }),
         NButtonGroup: defineComponent({
@@ -81,15 +81,16 @@ const mountDialog = async (
           props: ['type', 'secondary', 'size'],
           emits: ['click'],
           setup(_, { emit, slots }) {
-            return () => h(
-              'button',
-              {
-                type: 'button',
-                class: 'n-button',
-                onClick: (event: MouseEvent) => emit('click', event),
-              },
-              slots.default?.(),
-            )
+            return () =>
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'n-button',
+                  onClick: (event: MouseEvent) => emit('click', event),
+                },
+                slots.default?.(),
+              )
           },
         }),
         NSelect: defineComponent({
@@ -97,19 +98,21 @@ const mountDialog = async (
           props: ['value', 'options', 'placeholder', 'filterable', 'size'],
           emits: ['update:value'],
           setup(props, { emit }) {
-            return () => h(
-              'select',
-              {
-                class: 'n-select',
-                value: props.value as string,
-                onChange: (event: Event) => emit('update:value', (event.target as HTMLSelectElement).value),
-              },
-              [
-                h('option', { value: '' }, ''),
-                ...((props.options as Array<{ label: string; value: string }> | undefined) ?? [])
-                  .map((option) => h('option', { value: option.value }, option.label)),
-              ],
-            )
+            return () =>
+              h(
+                'select',
+                {
+                  class: 'n-select',
+                  value: props.value as string,
+                  onChange: (event: Event) => emit('update:value', (event.target as HTMLSelectElement).value),
+                },
+                [
+                  h('option', { value: '' }, ''),
+                  ...((props.options as Array<{ label: string; value: string }> | undefined) ?? []).map(
+                    (option) => h('option', { value: option.value }, option.label),
+                  ),
+                ],
+              )
           },
         }),
         NSpace: defineComponent({
@@ -184,7 +187,7 @@ describe('SaveFavoriteDialog', () => {
     expect(wrapper.find('.n-select').exists()).toBe(false)
     expect(editor(wrapper).attributes('data-mode')).toBe('save')
 
-    await buttonByText(wrapper, "Обновить существующую").trigger('click')
+    await buttonByText(wrapper, 'Обновить существующую').trigger('click')
     await flushPromises()
 
     expect(wrapper.find('.n-alert').exists()).toBe(true)
@@ -207,7 +210,7 @@ describe('SaveFavoriteDialog', () => {
       },
     })
 
-    await buttonByText(wrapper, "Создать новую").trigger('click')
+    await buttonByText(wrapper, 'Создать новую').trigger('click')
     await flushPromises()
 
     expect(wrapper.find('.n-select').exists()).toBe(false)

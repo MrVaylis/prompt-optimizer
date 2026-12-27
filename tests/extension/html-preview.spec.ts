@@ -1,4 +1,11 @@
-import { chromium, test as base, expect, type Page, type BrowserContext, type Locator } from '@playwright/test'
+import {
+  chromium,
+  test as base,
+  expect,
+  type Page,
+  type BrowserContext,
+  type Locator,
+} from '@playwright/test'
 import { resolve } from 'node:path'
 
 // Load the built extension in its own headless profile. A web-hosted copy cannot
@@ -7,22 +14,32 @@ const test = base.extend<{ extensionContext: BrowserContext; extensionPage: Page
   extensionContext: async ({}, use, info) => {
     const extension = resolve('packages/extension/dist')
     const context = await chromium.launchPersistentContext(info.outputPath('profile'), {
-      channel: 'chromium', headless: true, timeout: 15000,
+      channel: 'chromium',
+      headless: true,
+      timeout: 15000,
       args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`],
     })
-    try { await use(context) } finally { await context.close() }
+    try {
+      await use(context)
+    } finally {
+      await context.close()
+    }
   },
   extensionPage: async ({ extensionContext: context }, use) => {
-    const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker', { timeout: 10000 })
+    const worker =
+      context.serviceWorkers()[0] || (await context.waitForEvent('serviceworker', { timeout: 10000 }))
     const page = await context.newPage()
     page.setDefaultTimeout(10000)
-    await page.goto(`chrome-extension://${new URL(worker.url()).host}/index.html#/basic/system`, { timeout: 15000 })
+    await page.goto(`chrome-extension://${new URL(worker.url()).host}/index.html#/basic/system`, {
+      timeout: 15000,
+    })
     await expect(page.getByTestId('workspace')).toBeVisible()
     await use(page)
   },
 })
 
-const counter = (id: string) => `<button id="${id}" onclick="this.textContent=Number(this.textContent)+1">0</button>`
+const counter = (id: string) =>
+  `<button id="${id}" onclick="this.textContent=Number(this.textContent)+1">0</button>`
 const output = (page: Page, index = 0) => page.locator('.variant-result-card .output-display-core').nth(index)
 
 async function waitForStableHost(host: Locator) {
@@ -68,13 +85,20 @@ async function clickCounter(button: Locator, host: Locator) {
 }
 
 async function seed(page: Page, a: string, b = '') {
-  await page.evaluate(({ a, b }) => {
-    const store = (document.querySelector('#app') as any).__vue_app__.config.globalProperties.$pinia._s.get('basicSystemSession')
-    store.testVariantResults = { a: { result: a, reasoning: '' }, b: { result: b, reasoning: '' } }
-  }, { a, b })
+  await page.evaluate(
+    ({ a, b }) => {
+      const store = (document.querySelector('#app') as any).__vue_app__.config.globalProperties.$pinia._s.get(
+        'basicSystemSession',
+      )
+      store.testVariantResults = { a: { result: a, reasoning: '' }, b: { result: b, reasoning: '' } }
+    },
+    { a, b },
+  )
 }
 
-test('shows packaged inline previews and keeps the other preview when switching to source', async ({ extensionPage: page }) => {
+test('shows packaged inline previews and keeps the other preview when switching to source', async ({
+  extensionPage: page,
+}) => {
   const source = '# Result\n\n```html\n<h1>First preview</h1>\n```'
   await seed(page, source, '<h1>Second preview</h1>')
   const firstOutput = output(page)
@@ -83,20 +107,27 @@ test('shows packaged inline previews and keeps the other preview when switching 
   await expect(first.getByRole('heading', { name: 'First preview' })).toBeVisible()
   const secondHeading = other.getByRole('heading', { name: 'Second preview' })
   await expect(secondHeading).toBeVisible()
-  const secondDocument = await secondHeading.evaluateHandle(heading => heading.ownerDocument)
+  const secondDocument = await secondHeading.evaluateHandle((heading) => heading.ownerDocument)
   await firstOutput.getByTestId(/-view-source$/).click()
   await expect(firstOutput.getByTestId('html-preview-frame')).toHaveCount(0)
-  expect(await secondDocument.evaluate(document => document.querySelector('h1')?.textContent)).toBe('Second preview')
+  expect(await secondDocument.evaluate((document) => document.querySelector('h1')?.textContent)).toBe(
+    'Second preview',
+  )
 })
 
-test('runs scripts and external requests without granting extension privileges', async ({ extensionPage: page }) => {
-  await page.route('https://preview.example.test/**', route => {
+test('runs scripts and external requests without granting extension privileges', async ({
+  extensionPage: page,
+}) => {
+  await page.route('https://preview.example.test/**', (route) => {
     const url = route.request().url()
     return route.fulfill({
       contentType: url.endsWith('.js') ? 'application/javascript' : 'application/json',
       headers: { 'access-control-allow-origin': url.endsWith('/denied') ? 'https://elsewhere.test' : '*' },
-      body: url.endsWith('/classic.js') ? 'window.externalLoaded=true'
-        : url.endsWith('/module.js') ? 'export const answer=42' : '{"ok":true}',
+      body: url.endsWith('/classic.js')
+        ? 'window.externalLoaded=true'
+        : url.endsWith('/module.js')
+          ? 'export const answer=42'
+          : '{"ok":true}',
     })
   })
   const html = `<!doctype html><html><head>
@@ -120,9 +151,16 @@ parent.postMessage({type:'prompt-optimizer:render-html',html:'<h1>FORGED</h1>'},
   const frame = output(page).frameLocator('[data-testid="html-preview-frame"]').frameLocator('iframe')
   await expect(frame.locator('#result')).not.toBeEmpty()
   expect(JSON.parse(await frame.locator('#result').innerText())).toEqual({
-    external: true, answer: 42, parentBlocked: true, topBlocked: true,
-    storageBlocked: true, cookiesBlocked: true, extensionAPI: 'undefined',
-    navigationBlocked: true, fetch: true, corsBlocked: true,
+    external: true,
+    answer: 42,
+    parentBlocked: true,
+    topBlocked: true,
+    storageBlocked: true,
+    cookiesBlocked: true,
+    extensionAPI: 'undefined',
+    navigationBlocked: true,
+    fetch: true,
+    corsBlocked: true,
   })
   await expect(frame.locator('h1')).toHaveText('HTML preview')
   expect(page.url()).toContain('index.html#/basic/system')

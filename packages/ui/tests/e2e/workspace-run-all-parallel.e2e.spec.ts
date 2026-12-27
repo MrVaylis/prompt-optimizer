@@ -6,7 +6,7 @@ import { setActivePinia } from 'pinia'
 const batchToast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() }))
 
 vi.mock('vue-router', async (importOriginal) => ({
-  ...await importOriginal<typeof import('vue-router')>(),
+  ...(await importOriginal<typeof import('vue-router')>()),
   useRouter: () => ({ push: vi.fn() }),
 }))
 
@@ -37,7 +37,7 @@ vi.mock('../../src/composables/ui/useToast', () => ({
 }))
 
 vi.mock('@vueuse/core', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@vueuse/core')>(),
+  ...(await importOriginal<typeof import('@vueuse/core')>()),
   useElementSize: () => ({
     width: ref(1200),
     height: ref(800),
@@ -204,123 +204,129 @@ describe('workspace run-all parallel regression', () => {
     vi.unstubAllGlobals()
   })
 
-  it.each(cases)('starts both $mode columns in parallel and saves only after both finish', async ({ mode, component, store: createStore }) => {
-    const set = vi.fn(async () => {})
-    const get = vi.fn(async (key: string, defaultValue: unknown) => {
-      if (key === 'session/v1/' + mode) {
-        return {
-          ...buildProVariableSessionSnapshot(),
-          testContent: 'test user input',
-          conversationMessagesSnapshot: [{ id: 'message-1', role: 'user', content: 'original context prompt' }],
-          selectedMessageId: 'message-1',
-          messageChainMap: {},
+  it.each(cases)(
+    'starts both $mode columns in parallel and saves only after both finish',
+    async ({ mode, component, store: createStore }) => {
+      const set = vi.fn(async () => {})
+      const get = vi.fn(async (key: string, defaultValue: unknown) => {
+        if (key === 'session/v1/' + mode) {
+          return {
+            ...buildProVariableSessionSnapshot(),
+            testContent: 'test user input',
+            conversationMessagesSnapshot: [
+              { id: 'message-1', role: 'user', content: 'original context prompt' },
+            ],
+            selectedMessageId: 'message-1',
+            messageChainMap: {},
+          }
         }
-      }
-      return defaultValue
-    })
+        return defaultValue
+      })
 
-    const pendingResolvers: Array<() => void> = []
-    const testCustomConversationStream = vi.fn(
-      async (_request: any, handlers: any) =>
-        await new Promise<void>((resolve) => {
-          pendingResolvers.push(() => {
-            handlers.onToken('OK')
-            handlers.onComplete()
-            resolve()
-          })
-        }),
-    )
+      const pendingResolvers: Array<() => void> = []
+      const testCustomConversationStream = vi.fn(
+        async (_request: any, handlers: any) =>
+          await new Promise<void>((resolve) => {
+            pendingResolvers.push(() => {
+              handlers.onToken('OK')
+              handlers.onComplete()
+              resolve()
+            })
+          }),
+      )
 
-    const testPromptStream = vi.fn(async (_system: string, _user: string, _model: string, handlers: any) =>
-      testCustomConversationStream({}, handlers))
-    const modelManager = createModelManager()
-    const { pinia, services } = createTestPinia({
-      preferenceService: createPreferenceServiceStub({ get, set }),
-      modelManager: modelManager as any,
-      promptService: {
-        testCustomConversationStream,
-        testPromptStream,
-      } as any,
-    })
+      const testPromptStream = vi.fn(async (_system: string, _user: string, _model: string, handlers: any) =>
+        testCustomConversationStream({}, handlers),
+      )
+      const modelManager = createModelManager()
+      const { pinia, services } = createTestPinia({
+        preferenceService: createPreferenceServiceStub({ get, set }),
+        modelManager: modelManager as any,
+        promptService: {
+          testCustomConversationStream,
+          testPromptStream,
+        } as any,
+      })
 
-    setActivePinia(pinia)
-    useSessionManager().injectSubModeReaders({
-      getFunctionMode: () => mode.startsWith('basic') ? 'basic' : 'pro',
-      getBasicSubMode: () => mode === 'basic-system' ? 'system' : 'user',
-      getProSubMode: () => mode === 'pro-multi' ? 'multi' : 'variable',
-      getImageSubMode: () => 'text2image',
-    })
+      setActivePinia(pinia)
+      useSessionManager().injectSubModeReaders({
+        getFunctionMode: () => (mode.startsWith('basic') ? 'basic' : 'pro'),
+        getBasicSubMode: () => (mode === 'basic-system' ? 'system' : 'user'),
+        getProSubMode: () => (mode === 'pro-multi' ? 'multi' : 'variable'),
+        getImageSubMode: () => 'text2image',
+      })
 
-    const store = createStore(pinia)
-    const wrapper = mount(component as typeof ContextUserWorkspace, {
-      props: {
-        isCompareMode: true,
-        globalVariables: {},
-        predefinedVariables: {},
-      },
-      global: {
-        plugins: [pinia],
-        provide: {
-          services: ref(services),
-          openModelManager: vi.fn(),
-          openTemplateManager: vi.fn(),
+      const store = createStore(pinia)
+      const wrapper = mount(component as typeof ContextUserWorkspace, {
+        props: {
+          isCompareMode: true,
+          globalVariables: {},
+          predefinedVariables: {},
         },
-        stubs: commonStubs,
-      },
-    })
+        global: {
+          plugins: [pinia],
+          provide: {
+            services: ref(services),
+            openModelManager: vi.fn(),
+            openTemplateManager: vi.fn(),
+          },
+          stubs: commonStubs,
+        },
+      })
 
-    await flushPromises()
-    await store.restoreSession()
-    await flushPromises()
-    await nextTick()
+      await flushPromises()
+      await store.restoreSession()
+      await flushPromises()
+      await nextTick()
 
-    const saveSession = vi.spyOn(store, 'saveSession').mockResolvedValue(true)
-    const clearEvaluation = vi.spyOn((wrapper.vm as any).evaluationHandler, 'clearBeforeTest')
-    const optimizedPrompt = store.optimizedPrompt
-    store.optimizedPrompt = ''
-    store.testVariantResults.a.result = 'previous-a'
-    store.testVariantResults.b.result = 'previous-b'
-    await nextTick()
-    await (wrapper.vm as any).runAllVariants()
-    expect(testCustomConversationStream).not.toHaveBeenCalled()
-    expect(saveSession).not.toHaveBeenCalled()
-    expect(clearEvaluation).not.toHaveBeenCalled()
-    expect(store.testVariantResults.a.result).toBe('previous-a')
-    expect(store.testVariantResults.b.result).toBe('previous-b')
-    expect(batchToast.error).toHaveBeenCalledTimes(1)
-    batchToast.error.mockClear()
-    store.optimizedPrompt = optimizedPrompt
-    await nextTick()
+      const saveSession = vi.spyOn(store, 'saveSession').mockResolvedValue(true)
+      const clearEvaluation = vi.spyOn((wrapper.vm as any).evaluationHandler, 'clearBeforeTest')
+      const optimizedPrompt = store.optimizedPrompt
+      store.optimizedPrompt = ''
+      store.testVariantResults.a.result = 'previous-a'
+      store.testVariantResults.b.result = 'previous-b'
+      await nextTick()
+      await (wrapper.vm as any).runAllVariants()
+      expect(testCustomConversationStream).not.toHaveBeenCalled()
+      expect(saveSession).not.toHaveBeenCalled()
+      expect(clearEvaluation).not.toHaveBeenCalled()
+      expect(store.testVariantResults.a.result).toBe('previous-a')
+      expect(store.testVariantResults.b.result).toBe('previous-b')
+      expect(batchToast.error).toHaveBeenCalledTimes(1)
+      batchToast.error.mockClear()
+      store.optimizedPrompt = optimizedPrompt
+      await nextTick()
 
-    await wrapper.get('[data-testid="' + mode + '-test-run-all"]').trigger('click')
-    await flushPromises()
-    await nextTick()
+      await wrapper.get('[data-testid="' + mode + '-test-run-all"]').trigger('click')
+      await flushPromises()
+      await nextTick()
 
-    expect(testCustomConversationStream).toHaveBeenCalledTimes(2)
-    expect(clearEvaluation).toHaveBeenCalledTimes(1)
-    expect(saveSession).not.toHaveBeenCalled()
-    expect(store.testVariantResults.a.result).toBe('')
-    expect(store.testVariantResults.b.result).toBe('')
+      expect(testCustomConversationStream).toHaveBeenCalledTimes(2)
+      expect(clearEvaluation).toHaveBeenCalledTimes(1)
+      expect(saveSession).not.toHaveBeenCalled()
+      expect(store.testVariantResults.a.result).toBe('')
+      expect(store.testVariantResults.b.result).toBe('')
 
-    // The busy guard must still prevent another batch while both columns stream.
-    await (wrapper.vm as any).runAllVariants()
-    expect(testCustomConversationStream).toHaveBeenCalledTimes(2)
+      // The busy guard must still prevent another batch while both columns stream.
+      await (wrapper.vm as any).runAllVariants()
+      expect(testCustomConversationStream).toHaveBeenCalledTimes(2)
 
-    pendingResolvers[0]!()
-    await flushPromises()
-    expect(saveSession).not.toHaveBeenCalled()
-    expect(store.testVariantResults.a.result).toBe('OK')
-    expect(store.testVariantResults.b.result).toBe('')
-    pendingResolvers[1]!()
+      pendingResolvers[0]!()
+      await flushPromises()
+      expect(saveSession).not.toHaveBeenCalled()
+      expect(store.testVariantResults.a.result).toBe('OK')
+      expect(store.testVariantResults.b.result).toBe('')
+      pendingResolvers[1]!()
 
-    await flushPromises()
-    await nextTick()
-    expect(store.testVariantResults.b.result).toBe('OK')
-    expect(saveSession).toHaveBeenCalledTimes(1)
-    expect(batchToast.success).toHaveBeenCalledExactlyOnceWith('toast.success.testComplete')
-    expect(batchToast.error).not.toHaveBeenCalled()
-    wrapper.unmount()
-  })
+      await flushPromises()
+      await nextTick()
+      expect(store.testVariantResults.b.result).toBe('OK')
+      expect(saveSession).toHaveBeenCalledTimes(1)
+      expect(batchToast.success).toHaveBeenCalledExactlyOnceWith('toast.success.testComplete')
+      expect(batchToast.error).not.toHaveBeenCalled()
+      wrapper.unmount()
+    },
+  )
 
   it('holds BasicSystem image/fingerprint snapshots for the entire batch and redacts the failed provider message', async () => {
     const imagePayload = 'U0VDUkVUX0lNQUdFX1BBWUxPQUQ='
@@ -373,83 +379,118 @@ describe('workspace run-all parallel regression', () => {
     wrapper.unmount()
   })
 
-  it.each(imageCases)('preserves $mode results while running and saves partial success once', async ({ mode, component, store: createStore }) => {
-    vi.stubGlobal('Image', class {
-      width = 1
-      height = 1
-      naturalWidth = 1
-      naturalHeight = 1
-      onload: (() => void) | null = null
-      set src(_value: string) { queueMicrotask(() => this.onload?.()) }
-    })
-    const pending: Array<{ resolve: (value: unknown) => void; reject: (error: Error) => void }> = []
-    const generate = vi.fn((_request: unknown) => new Promise((resolve, reject) => { pending.push({ resolve, reject }) }))
-    const validate = vi.fn(async () => {})
-    const { pinia, services } = createTestPinia({
-      modelManager: createModelManager() as any,
-      imageModelManager: {
-        getEnabledConfigs: async () => [{
-          id: 'image-model', name: 'Image Model', providerId: 'test-provider', modelId: 'test-image',
-          model: { capabilities: { text2image: true, image2image: true, multiImage: true } },
-        }],
-      } as any,
-      imageService: {
-        generateText2Image: generate, generateImage2Image: generate, generateMultiImage: generate,
-        validateText2ImageRequest: validate, validateImage2ImageRequest: validate, validateMultiImageRequest: validate,
-      } as any,
-    })
-    setActivePinia(pinia)
-    useSessionManager().injectSubModeReaders({
-      getFunctionMode: () => 'image', getBasicSubMode: () => 'user',
-      getProSubMode: () => 'variable', getImageSubMode: () => mode,
-    })
-    const store = createStore(pinia)
-    Object.assign(store, {
-      originalPrompt: 'original image prompt', optimizedPrompt: 'optimized image prompt',
-      selectedImageModelKey: 'image-model',
-      inputImageB64: 'input-one', inputImageMime: 'image/png',
-      inputImages: [
-        { id: 'image-one', b64: 'input-one', mimeType: 'image/png' },
-        { id: 'image-two', b64: 'input-two', mimeType: 'image/png' },
-      ],
-      testVariants: [
-        { id: 'a', version: 0, modelKey: 'image-model' },
-        { id: 'b', version: 'workspace', modelKey: 'image-model' },
-      ],
-      testVariantResults: {
-        a: { images: [], text: 'old-a' }, b: { images: [], text: 'old-b' }, c: null, d: null,
-      },
-    })
-    const wrapper = mount(component as typeof ImageText2ImageWorkspace, {
-      global: {
-        plugins: [pinia],
-        provide: { services: ref(services), openModelManager: vi.fn(), openTemplateManager: vi.fn() },
-        stubs: commonStubs,
-      },
-    })
-    await flushPromises()
-    const save = vi.spyOn(store, 'saveSession').mockResolvedValue(true)
-    const clear = vi.spyOn((wrapper.vm as any).evaluationHandler, 'clearBeforeTest')
-    await wrapper.get('[data-testid="image-' + mode + '-test-run-all"]').trigger('click')
-    await flushPromises()
-    expect(generate).toHaveBeenCalledTimes(2)
-    expect(validate).toHaveBeenCalledTimes(2)
-    expect(store.testVariantResults.a?.text).toBe('old-a')
-    expect(store.testVariantResults.b?.text).toBe('old-b')
-    expect(save).not.toHaveBeenCalled()
-    expect(clear).toHaveBeenCalledTimes(mode === 'text2image' ? 1 : 0)
-    expect(generate.mock.calls[0]?.[0]).toMatchObject({ prompt: 'original image prompt', configId: 'image-model' })
-    expect(generate.mock.calls[1]?.[0]).toMatchObject({ prompt: 'optimized image prompt', configId: 'image-model' })
-    pending[0]!.resolve({ images: [], text: 'new-a' })
-    await flushPromises()
-    expect(save).not.toHaveBeenCalled()
-    pending[1]!.reject(new Error('image request failed'))
-    await flushPromises()
-    expect(store.testVariantResults.a?.text).toBe('new-a')
-    expect(store.testVariantResults.b?.text).toBe('old-b')
-    expect(save).toHaveBeenCalledTimes(1)
-    expect(batchToast.success).not.toHaveBeenCalled()
-    expect(batchToast.error).toHaveBeenCalledExactlyOnceWith('imageWorkspace.generation.generateFailed')
-    wrapper.unmount()
-  })
+  it.each(imageCases)(
+    'preserves $mode results while running and saves partial success once',
+    async ({ mode, component, store: createStore }) => {
+      vi.stubGlobal(
+        'Image',
+        class {
+          width = 1
+          height = 1
+          naturalWidth = 1
+          naturalHeight = 1
+          onload: (() => void) | null = null
+          set src(_value: string) {
+            queueMicrotask(() => this.onload?.())
+          }
+        },
+      )
+      const pending: Array<{ resolve: (value: unknown) => void; reject: (error: Error) => void }> = []
+      const generate = vi.fn(
+        (_request: unknown) =>
+          new Promise((resolve, reject) => {
+            pending.push({ resolve, reject })
+          }),
+      )
+      const validate = vi.fn(async () => {})
+      const { pinia, services } = createTestPinia({
+        modelManager: createModelManager() as any,
+        imageModelManager: {
+          getEnabledConfigs: async () => [
+            {
+              id: 'image-model',
+              name: 'Image Model',
+              providerId: 'test-provider',
+              modelId: 'test-image',
+              model: { capabilities: { text2image: true, image2image: true, multiImage: true } },
+            },
+          ],
+        } as any,
+        imageService: {
+          generateText2Image: generate,
+          generateImage2Image: generate,
+          generateMultiImage: generate,
+          validateText2ImageRequest: validate,
+          validateImage2ImageRequest: validate,
+          validateMultiImageRequest: validate,
+        } as any,
+      })
+      setActivePinia(pinia)
+      useSessionManager().injectSubModeReaders({
+        getFunctionMode: () => 'image',
+        getBasicSubMode: () => 'user',
+        getProSubMode: () => 'variable',
+        getImageSubMode: () => mode,
+      })
+      const store = createStore(pinia)
+      Object.assign(store, {
+        originalPrompt: 'original image prompt',
+        optimizedPrompt: 'optimized image prompt',
+        selectedImageModelKey: 'image-model',
+        inputImageB64: 'input-one',
+        inputImageMime: 'image/png',
+        inputImages: [
+          { id: 'image-one', b64: 'input-one', mimeType: 'image/png' },
+          { id: 'image-two', b64: 'input-two', mimeType: 'image/png' },
+        ],
+        testVariants: [
+          { id: 'a', version: 0, modelKey: 'image-model' },
+          { id: 'b', version: 'workspace', modelKey: 'image-model' },
+        ],
+        testVariantResults: {
+          a: { images: [], text: 'old-a' },
+          b: { images: [], text: 'old-b' },
+          c: null,
+          d: null,
+        },
+      })
+      const wrapper = mount(component as typeof ImageText2ImageWorkspace, {
+        global: {
+          plugins: [pinia],
+          provide: { services: ref(services), openModelManager: vi.fn(), openTemplateManager: vi.fn() },
+          stubs: commonStubs,
+        },
+      })
+      await flushPromises()
+      const save = vi.spyOn(store, 'saveSession').mockResolvedValue(true)
+      const clear = vi.spyOn((wrapper.vm as any).evaluationHandler, 'clearBeforeTest')
+      await wrapper.get('[data-testid="image-' + mode + '-test-run-all"]').trigger('click')
+      await flushPromises()
+      expect(generate).toHaveBeenCalledTimes(2)
+      expect(validate).toHaveBeenCalledTimes(2)
+      expect(store.testVariantResults.a?.text).toBe('old-a')
+      expect(store.testVariantResults.b?.text).toBe('old-b')
+      expect(save).not.toHaveBeenCalled()
+      expect(clear).toHaveBeenCalledTimes(mode === 'text2image' ? 1 : 0)
+      expect(generate.mock.calls[0]?.[0]).toMatchObject({
+        prompt: 'original image prompt',
+        configId: 'image-model',
+      })
+      expect(generate.mock.calls[1]?.[0]).toMatchObject({
+        prompt: 'optimized image prompt',
+        configId: 'image-model',
+      })
+      pending[0]!.resolve({ images: [], text: 'new-a' })
+      await flushPromises()
+      expect(save).not.toHaveBeenCalled()
+      pending[1]!.reject(new Error('image request failed'))
+      await flushPromises()
+      expect(store.testVariantResults.a?.text).toBe('new-a')
+      expect(store.testVariantResults.b?.text).toBe('old-b')
+      expect(save).toHaveBeenCalledTimes(1)
+      expect(batchToast.success).not.toHaveBeenCalled()
+      expect(batchToast.error).toHaveBeenCalledExactlyOnceWith('imageWorkspace.generation.generateFailed')
+      wrapper.unmount()
+    },
+  )
 })

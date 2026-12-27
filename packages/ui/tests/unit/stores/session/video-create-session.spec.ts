@@ -1,5 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { MemoryStorageProvider, PreferenceService, WorkspaceSessionTransfer, defaultVideoConfig, summarizeVideoModel, MAX_VIDEO_SUBMIT_SNAPSHOT_BYTES, SEEDANCE_FLAGSHIP, SEEDANCE_MODEL, VIDEO_MODEL_PREFERENCE, videoRunKey, type IImageStorageService, type VideoCreateSessionState } from '@prompt-optimizer/core'
+import {
+  MemoryStorageProvider,
+  PreferenceService,
+  WorkspaceSessionTransfer,
+  defaultVideoConfig,
+  summarizeVideoModel,
+  MAX_VIDEO_SUBMIT_SNAPSHOT_BYTES,
+  SEEDANCE_FLAGSHIP,
+  SEEDANCE_MODEL,
+  VIDEO_MODEL_PREFERENCE,
+  videoRunKey,
+  type IImageStorageService,
+  type VideoCreateSessionState,
+} from '@prompt-optimizer/core'
 import { createTestPinia } from '../../../utils/pinia-test-helpers'
 import { setPiniaServices } from '../../../../src/plugins/pinia'
 import {
@@ -13,7 +26,9 @@ import { hasSessionConflicts } from '../../../../src/stores/session/sessionPersi
 const createWindow = (storage: MemoryStorageProvider) => {
   const preferences = new PreferenceService(storage)
   const context = createTestPinia({ preferenceService: preferences })
-  const activate = () => { setPiniaServices(context.services) }
+  const activate = () => {
+    setPiniaServices(context.services)
+  }
   return { ...context, preferences, activate }
 }
 
@@ -28,27 +43,35 @@ describe('video-create session', () => {
     const config = { ...ark, name: 'Studio Ark' }
     const prompt = 'A crane shot of a small boat.'
 
-    expect(store.prepareRun(config, 'b', prompt)).toMatchObject({ model: SEEDANCE_MODEL, modelName: 'Seedance 2.0 Fast' })
-    expect(store.prepareRun({ ...config, modelId: SEEDANCE_FLAGSHIP }, 'b', prompt, SEEDANCE_MODEL))
-      .toMatchObject({ model: SEEDANCE_FLAGSHIP, modelName: 'Seedance 2.5', configModelId: SEEDANCE_MODEL })
-    expect(store.prepareRun({ ...config, customModel: 'ep-studio-fast' }, 'b', prompt))
-      .toMatchObject({ model: 'ep-studio-fast', modelName: 'ep-studio-fast' })
+    expect(store.prepareRun(config, 'b', prompt)).toMatchObject({
+      model: SEEDANCE_MODEL,
+      modelName: 'Seedance 2.0 Fast',
+    })
+    expect(
+      store.prepareRun({ ...config, modelId: SEEDANCE_FLAGSHIP }, 'b', prompt, SEEDANCE_MODEL),
+    ).toMatchObject({ model: SEEDANCE_FLAGSHIP, modelName: 'Seedance 2.5', configModelId: SEEDANCE_MODEL })
+    expect(store.prepareRun({ ...config, customModel: 'ep-studio-fast' }, 'b', prompt)).toMatchObject({
+      model: 'ep-studio-fast',
+      modelName: 'ep-studio-fast',
+    })
   })
 
   it('sends one paid request on overlapping clicks, then cancels the queued task by ID', async () => {
     const ctx = createWindow(new MemoryStorageProvider())
-    await ctx.preferences.set(VIDEO_MODEL_PREFERENCE, {model: SEEDANCE_MODEL, apiKey:'test'})
+    await ctx.preferences.set(VIDEO_MODEL_PREFERENCE, { model: SEEDANCE_MODEL, apiKey: 'test' })
     const store = useVideoCreateSession(ctx.pinia)
     await store.restoreSession()
     store.state.optimizedPrompt = 'A crane shot of a small boat.'
-    const send = vi.spyOn(globalThis,'fetch').mockResolvedValueOnce(Response.json({id:'cgt-queued'}))
-      .mockResolvedValueOnce(new Response(null,{status:204}))
+    const send = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(Response.json({ id: 'cgt-queued' }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
     const confirmationOpenedAt = Date.now()
     const clock = vi.spyOn(Date, 'now').mockReturnValue(confirmationOpenedAt)
     const draft = store.prepareRun(ark)
     const submittedAt = confirmationOpenedAt + 30_000
     clock.mockReturnValue(submittedAt)
-    await Promise.all([store.submit(draft),store.submit(draft)])
+    await Promise.all([store.submit(draft), store.submit(draft)])
     expect(send).toHaveBeenCalledTimes(1)
     expect(store.activeRun).toMatchObject({ id: 'cgt-queued', submittedAt })
     await store.cancel(store.activeRun!)
@@ -61,31 +84,35 @@ describe('video-create session', () => {
     const storage = new MemoryStorageProvider()
     const first = createWindow(storage)
     const other = new PreferenceService(storage)
-    await first.preferences.set(VIDEO_MODEL_PREFERENCE, {model: SEEDANCE_MODEL, apiKey:'test'})
+    await first.preferences.set(VIDEO_MODEL_PREFERENCE, { model: SEEDANCE_MODEL, apiKey: 'test' })
     const store = useVideoCreateSession(first.pinia)
     await store.restoreSession()
     store.state.optimizedPrompt = 'A tracked shot.'
-    const send = vi.spyOn(globalThis,'fetch').mockImplementation(async () => {
+    const send = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
       const pending = await other.get(VIDEO_CREATE_SESSION_KEY, {})
-      await other.set(VIDEO_CREATE_SESSION_KEY, { ...pending, optimizedPrompt: 'A newer draft in the other window.' })
-      return Response.json({id:'cgt-accepted'})
+      await other.set(VIDEO_CREATE_SESSION_KEY, {
+        ...pending,
+        optimizedPrompt: 'A newer draft in the other window.',
+      })
+      return Response.json({ id: 'cgt-accepted' })
     })
     await store.submit(store.prepareRun(ark))
     expect(hasSessionConflicts(first.preferences)).toBe(true)
     expect(send).toHaveBeenCalledTimes(1)
     expect(await other.get(VIDEO_CREATE_SESSION_KEY, null)).toMatchObject({
-      optimizedPrompt: 'A newer draft in the other window.', runs: [{id:'cgt-accepted', status:'queued', prompt:'A tracked shot.'}],
+      optimizedPrompt: 'A newer draft in the other window.',
+      runs: [{ id: 'cgt-accepted', status: 'queued', prompt: 'A tracked shot.' }],
     })
   })
 
   it('keeps an ambiguous submission blocked after reload and never resubmits it', async () => {
     const storage = new MemoryStorageProvider()
     const first = createWindow(storage)
-    await first.preferences.set(VIDEO_MODEL_PREFERENCE, {model: SEEDANCE_MODEL,apiKey:'test'})
+    await first.preferences.set(VIDEO_MODEL_PREFERENCE, { model: SEEDANCE_MODEL, apiKey: 'test' })
     const store = useVideoCreateSession(first.pinia)
     await store.restoreSession()
     store.state.optimizedPrompt = 'A four second shot.'
-    const send = vi.spyOn(globalThis,'fetch').mockRejectedValue(new TypeError('connection lost'))
+    const send = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('connection lost'))
     const draft = store.prepareRun(ark)
     await store.submit(draft)
     expect(store.activeRun?.status).toBe('unknown')
@@ -105,12 +132,21 @@ describe('video-create session', () => {
     await session.restoreSession()
     session.state.originalPrompt = 'Original request'
     session.state.optimizedPrompt = 'Workspace draft'
-    const send = vi.spyOn(globalThis, 'fetch')
+    const send = vi
+      .spyOn(globalThis, 'fetch')
       .mockRejectedValueOnce(new TypeError('connection lost'))
       .mockResolvedValueOnce(Response.json({ id: 'cgt-b' }))
       .mockRejectedValueOnce(new Error('temporary query failure'))
-      .mockResolvedValueOnce(Response.json({ id: 'cgt-b', status: 'running', usage: { completion_tokens: 0, total_tokens: 12 } }))
-      .mockResolvedValueOnce(Response.json({ id: 'cgt-b', status: 'succeeded', content: { video_url: 'https://example.org/b.mp4' } }))
+      .mockResolvedValueOnce(
+        Response.json({ id: 'cgt-b', status: 'running', usage: { completion_tokens: 0, total_tokens: 12 } }),
+      )
+      .mockResolvedValueOnce(
+        Response.json({
+          id: 'cgt-b',
+          status: 'succeeded',
+          content: { video_url: 'https://example.org/b.mp4' },
+        }),
+      )
     const a = session.prepareRun(ark, 'a', session.state.originalPrompt)
     const b = session.prepareRun(ark)
     await session.submit(a)
@@ -127,7 +163,11 @@ describe('video-create session', () => {
     await restored.restoreSession()
     expect(restored.activeFor('a')).toMatchObject({ status: 'unknown', prompt: 'Original request' })
     expect(restored.activeFor('b')).toBeUndefined()
-    expect(restored.state.runs[0]).toMatchObject({ source: 'workspace', status: 'succeeded', usage: { outputTokens: 0, totalTokens: 12 } })
+    expect(restored.state.runs[0]).toMatchObject({
+      source: 'workspace',
+      status: 'succeeded',
+      usage: { outputTokens: 0, totalTokens: 12 },
+    })
   })
 
   it('saves the first draft without reporting a cross-window conflict', async () => {
@@ -152,7 +192,10 @@ describe('video-create session', () => {
     const ctx = createWindow(storage)
     const params = { duration: 4, ratio: '16:9', resolution: '480p' }
     await ctx.preferences.set(VIDEO_CREATE_SESSION_KEY, {
-      originalPrompt: 'A harbor', optimizedPrompt: 'A four-second pan', params, draftParams: params,
+      originalPrompt: 'A harbor',
+      optimizedPrompt: 'A four-second pan',
+      params,
+      draftParams: params,
     })
     const session = useVideoCreateSession(ctx.pinia)
     await session.restoreSession()
@@ -168,7 +211,11 @@ describe('video-create session', () => {
     expect(restored.state.optimizedPrompt).toBe('A four-second pan')
     expect(restored.state).not.toHaveProperty('draftParams')
     restored.applyPrompt('Another harbor', 'Hold on the sailboat.', 'record', 'chain')
-    expect(restored.state).toMatchObject({ columns: { b: { params: generation } }, currentVersionId: 'record', currentChainId: 'chain' })
+    expect(restored.state).toMatchObject({
+      columns: { b: { params: generation } },
+      currentVersionId: 'record',
+      currentChainId: 'chain',
+    })
     expect(restored.prepareRun(ark)).toMatchObject({ params: generation, prompt: 'Hold on the sailboat.' })
   })
 
@@ -182,15 +229,16 @@ describe('video-create session', () => {
     const prompt = 'A boat sails past a lighthouse. '.repeat(1700)
     for (let i = 0; i < 24; i++) {
       const id = 'cgt-b-' + i
-      send.mockResolvedValueOnce(Response.json({ id }))
+      send
+        .mockResolvedValueOnce(Response.json({ id }))
         .mockResolvedValueOnce(Response.json({ id, status: 'failed' }))
       await store.submit(store.prepareRun(ark, 'b', prompt))
       await store.refresh(store.activeFor('b')!)
     }
     const saved = await ctx.preferences.get<VideoCreateSessionState | null>(VIDEO_CREATE_SESSION_KEY, null)
     expect(new TextEncoder().encode(JSON.stringify(saved)).length).toBeLessThan(128 * 1024)
-    expect(saved?.runs.map(run => run.id)).toEqual(['cgt-b-23', 'cgt-active-a'])
-    expect(store.state.runs.map(run => run.id)).toEqual(['cgt-b-23', 'cgt-active-a'])
+    expect(saved?.runs.map((run) => run.id)).toEqual(['cgt-b-23', 'cgt-active-a'])
+    expect(store.state.runs.map((run) => run.id)).toEqual(['cgt-b-23', 'cgt-active-a'])
   })
 
   it('schedules image collection after the video snapshot has been written', async () => {
@@ -199,7 +247,11 @@ describe('video-create session', () => {
     setPiniaServices({ ...ctx.services, imageStorageService: storage })
     const snapshotWritten = vi.spyOn(ctx.preferences, 'compareAndSet')
     const schedule = vi.spyOn(imageMaintenance, 'scheduleImageStorageGc').mockImplementation(() => {
-      expect(snapshotWritten).toHaveBeenCalledWith(VIDEO_CREATE_SESSION_KEY, null, expect.objectContaining({ originalPrompt: 'A new draft' }))
+      expect(snapshotWritten).toHaveBeenCalledWith(
+        VIDEO_CREATE_SESSION_KEY,
+        null,
+        expect.objectContaining({ originalPrompt: 'A new draft' }),
+      )
     })
     const store = useVideoCreateSession(ctx.pinia)
     await store.restoreSession()
@@ -239,50 +291,63 @@ describe('video-create session', () => {
     expect(await storage.getItem(key)).toBe(raw)
   })
 
-  it.each(['refresh', 'cancel', 'acknowledge'] as const)('merges a %s into the newer draft using CAS', async operation => {
-    const storage = new MemoryStorageProvider()
-    const first = createWindow(storage)
-    const other = new PreferenceService(storage)
-    await first.preferences.set(VIDEO_MODEL_PREFERENCE, { model: SEEDANCE_MODEL, apiKey: 'test' })
-    const store = useVideoCreateSession(first.pinia)
-    await store.restoreSession()
-    store.state.optimizedPrompt = 'A tracked shot.'
-    const send = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({ id: 'cgt-merge' }))
-    await store.submit(store.prepareRun(ark))
-    const run = store.activeRun!
-    const key = videoRunKey(run)
-    if (operation === 'acknowledge') {
-      send.mockRejectedValueOnce(new Error('provider query failed'))
-      await expect(store.refresh(run)).rejects.toThrow('provider query failed')
+  it.each(['refresh', 'cancel', 'acknowledge'] as const)(
+    'merges a %s into the newer draft using CAS',
+    async (operation) => {
+      const storage = new MemoryStorageProvider()
+      const first = createWindow(storage)
+      const other = new PreferenceService(storage)
+      await first.preferences.set(VIDEO_MODEL_PREFERENCE, { model: SEEDANCE_MODEL, apiKey: 'test' })
+      const store = useVideoCreateSession(first.pinia)
       await store.restoreSession()
-      expect(store.pollErrors.get(key)).toBe('provider query failed')
-    }
-    const latest = (await other.get<VideoCreateSessionState | null>(VIDEO_CREATE_SESSION_KEY, null))!
-    await other.set(VIDEO_CREATE_SESSION_KEY, { ...latest, optimizedPrompt: 'A newer draft' })
-    if (operation === 'refresh') {
-      send.mockResolvedValueOnce(Response.json({
-        id: run.id, status: 'succeeded', content: { video_url: 'https://fixture.invalid/video.mp4' },
-        usage: { completion_tokens: 100, total_tokens: 110 },
-      }))
-    } else if (operation === 'cancel') {
-      send.mockResolvedValueOnce(new Response(null, { status: 204 }))
-    }
-    await store[operation](store.activeRun!)
-    expect(hasSessionConflicts(first.preferences)).toBe(true)
-    expect(store.activeRun).toBeUndefined()
-    expect(store.pollErrors.has(key)).toBe(false)
-    const status = { refresh: 'succeeded', cancel: 'cancelled', acknowledge: 'untracked' }[operation]
-    expect(await other.get(VIDEO_CREATE_SESSION_KEY, null)).toMatchObject({
-      optimizedPrompt: 'A newer draft',
-      runs: [{
-        id: 'cgt-merge', prompt: 'A tracked shot.', status,
-        ...(operation === 'refresh' && {
-          videoUrl: 'https://fixture.invalid/video.mp4', expiresAt: expect.any(Number),
-          usage: { outputTokens: 100, totalTokens: 110 }, cost: { basis: 'outputTokens', amount: expect.any(Number) },
-        }),
-      }],
-    })
-  })
+      store.state.optimizedPrompt = 'A tracked shot.'
+      const send = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({ id: 'cgt-merge' }))
+      await store.submit(store.prepareRun(ark))
+      const run = store.activeRun!
+      const key = videoRunKey(run)
+      if (operation === 'acknowledge') {
+        send.mockRejectedValueOnce(new Error('provider query failed'))
+        await expect(store.refresh(run)).rejects.toThrow('provider query failed')
+        await store.restoreSession()
+        expect(store.pollErrors.get(key)).toBe('provider query failed')
+      }
+      const latest = (await other.get<VideoCreateSessionState | null>(VIDEO_CREATE_SESSION_KEY, null))!
+      await other.set(VIDEO_CREATE_SESSION_KEY, { ...latest, optimizedPrompt: 'A newer draft' })
+      if (operation === 'refresh') {
+        send.mockResolvedValueOnce(
+          Response.json({
+            id: run.id,
+            status: 'succeeded',
+            content: { video_url: 'https://fixture.invalid/video.mp4' },
+            usage: { completion_tokens: 100, total_tokens: 110 },
+          }),
+        )
+      } else if (operation === 'cancel') {
+        send.mockResolvedValueOnce(new Response(null, { status: 204 }))
+      }
+      await store[operation](store.activeRun!)
+      expect(hasSessionConflicts(first.preferences)).toBe(true)
+      expect(store.activeRun).toBeUndefined()
+      expect(store.pollErrors.has(key)).toBe(false)
+      const status = { refresh: 'succeeded', cancel: 'cancelled', acknowledge: 'untracked' }[operation]
+      expect(await other.get(VIDEO_CREATE_SESSION_KEY, null)).toMatchObject({
+        optimizedPrompt: 'A newer draft',
+        runs: [
+          {
+            id: 'cgt-merge',
+            prompt: 'A tracked shot.',
+            status,
+            ...(operation === 'refresh' && {
+              videoUrl: 'https://fixture.invalid/video.mp4',
+              expiresAt: expect.any(Number),
+              usage: { outputTokens: 100, totalTokens: 110 },
+              cost: { basis: 'outputTokens', amount: expect.any(Number) },
+            }),
+          },
+        ],
+      })
+    },
+  )
 
   it('preserves a terminal result when a stale poll finishes in another window', async () => {
     const storage = new MemoryStorageProvider()
@@ -294,11 +359,16 @@ describe('video-create session', () => {
     const send = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({ id: 'cgt-stale' }))
     await store.submit(store.prepareRun(ark, 'b', 'A tracked shot.'))
     const latest = (await other.get<VideoCreateSessionState | null>(VIDEO_CREATE_SESSION_KEY, null))!
-    await other.set(VIDEO_CREATE_SESSION_KEY, { ...latest, runs: [{ ...latest.runs[0], status: 'untracked' }] })
+    await other.set(VIDEO_CREATE_SESSION_KEY, {
+      ...latest,
+      runs: [{ ...latest.runs[0], status: 'untracked' }],
+    })
     send.mockResolvedValueOnce(Response.json({ id: 'cgt-stale', status: 'running' }))
     await store.refresh(store.activeRun!)
     expect(store.activeRun).toBeUndefined()
-    expect(await other.get(VIDEO_CREATE_SESSION_KEY, null)).toMatchObject({ runs: [{ id: 'cgt-stale', status: 'untracked' }] })
+    expect(await other.get(VIDEO_CREATE_SESSION_KEY, null)).toMatchObject({
+      runs: [{ id: 'cgt-stale', status: 'untracked' }],
+    })
   })
 
   it('promotes terminal usage and cost over an intermediate running poll in another window', async () => {
@@ -313,21 +383,38 @@ describe('video-create session', () => {
     const latest = (await other.get<VideoCreateSessionState | null>(VIDEO_CREATE_SESSION_KEY, null))!
     await other.set(VIDEO_CREATE_SESSION_KEY, {
       ...latest,
-      runs: [{ ...latest.runs[0], status: 'running', usage: { outputTokens: 0, totalTokens: 12 }, cost: { amount: 0, currency: 'CNY', basis: 'outputTokens' } }],
+      runs: [
+        {
+          ...latest.runs[0],
+          status: 'running',
+          usage: { outputTokens: 0, totalTokens: 12 },
+          cost: { amount: 0, currency: 'CNY', basis: 'outputTokens' },
+        },
+      ],
     })
-    send.mockResolvedValueOnce(Response.json({
-      id: 'cgt-promote', status: 'succeeded', content: { video_url: 'https://fixture.invalid/final.mp4' },
-      usage: { completion_tokens: 200, total_tokens: 220 },
-    }))
+    send.mockResolvedValueOnce(
+      Response.json({
+        id: 'cgt-promote',
+        status: 'succeeded',
+        content: { video_url: 'https://fixture.invalid/final.mp4' },
+        usage: { completion_tokens: 200, total_tokens: 220 },
+      }),
+    )
     await store.refresh(store.activeRun!)
     expect(await other.get(VIDEO_CREATE_SESSION_KEY, null)).toMatchObject({
-      runs: [{
-        id: 'cgt-promote', status: 'succeeded', videoUrl: 'https://fixture.invalid/final.mp4',
-        usage: { outputTokens: 200, totalTokens: 220 },
-        cost: { basis: 'outputTokens', amount: expect.any(Number) },
-      }],
+      runs: [
+        {
+          id: 'cgt-promote',
+          status: 'succeeded',
+          videoUrl: 'https://fixture.invalid/final.mp4',
+          usage: { outputTokens: 200, totalTokens: 220 },
+          cost: { basis: 'outputTokens', amount: expect.any(Number) },
+        },
+      ],
     })
-    expect((await other.get<VideoCreateSessionState | null>(VIDEO_CREATE_SESSION_KEY, null))!.runs[0].cost!.amount).toBeGreaterThan(0)
+    expect(
+      (await other.get<VideoCreateSessionState | null>(VIDEO_CREATE_SESSION_KEY, null))!.runs[0].cost!.amount,
+    ).toBeGreaterThan(0)
   })
 
   it('clears session dirty state when pruning runs on save and reports failure on invalid snapshots', async () => {
@@ -345,7 +432,8 @@ describe('video-create session', () => {
     const manager = useSessionManager(ctx.pinia)
     await manager.restoreAllSessions()
     const store = useVideoCreateSession(ctx.pinia)
-    const send = vi.spyOn(globalThis, 'fetch')
+    const send = vi
+      .spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(Response.json({ id: 'cgt-1' }))
       .mockResolvedValueOnce(Response.json({ id: 'cgt-1', status: 'failed' }))
       .mockResolvedValueOnce(Response.json({ id: 'cgt-2' }))
@@ -354,7 +442,7 @@ describe('video-create session', () => {
     await store.refresh(store.activeFor('b')!)
     await store.submit(store.prepareRun(ark, 'b', 'Second'))
     await store.refresh(store.activeFor('b')!)
-    expect(store.state.runs.map(run => run.id)).toEqual(['cgt-2'])
+    expect(store.state.runs.map((run) => run.id)).toEqual(['cgt-2'])
     expect(manager.hasUnsavedSessions).toBe(false)
 
     await preferences.set(VIDEO_CREATE_SESSION_KEY, { runs: [{ id: 'cgt-corrupt' }] })
@@ -378,10 +466,19 @@ describe('video-create session', () => {
   })
 
   it.each([
-    ['corrupted schema', (storage: MemoryStorageProvider, preferences: PreferenceService) =>
-      preferences.set(VIDEO_CREATE_SESSION_KEY, { runs: [{ id: 'cgt-paid' }] })],
-    ['oversized snapshot', (storage: MemoryStorageProvider) =>
-      storage.setItem('pref:' + VIDEO_CREATE_SESSION_KEY, JSON.stringify({ originalPrompt: 'x'.repeat(1024 * 1024), runs: [{ id: 'cgt-paid' }] }))],
+    [
+      'corrupted schema',
+      (storage: MemoryStorageProvider, preferences: PreferenceService) =>
+        preferences.set(VIDEO_CREATE_SESSION_KEY, { runs: [{ id: 'cgt-paid' }] }),
+    ],
+    [
+      'oversized snapshot',
+      (storage: MemoryStorageProvider) =>
+        storage.setItem(
+          'pref:' + VIDEO_CREATE_SESSION_KEY,
+          JSON.stringify({ originalPrompt: 'x'.repeat(1024 * 1024), runs: [{ id: 'cgt-paid' }] }),
+        ),
+    ],
   ])('allows backup import recovery when the video session has a %s', async (_label, seed) => {
     const storage = new MemoryStorageProvider()
     const preferences = new PreferenceService(storage)
@@ -414,7 +511,8 @@ describe('video-create session', () => {
       release()
     }
     expect(await preferences.get(VIDEO_CREATE_SESSION_KEY, null)).toEqual({
-      originalPrompt: 'Restored brief', optimizedPrompt: 'Restored prompt',
+      originalPrompt: 'Restored brief',
+      optimizedPrompt: 'Restored prompt',
     })
   })
 
@@ -424,10 +522,18 @@ describe('video-create session', () => {
     await ctx.preferences.set(VIDEO_CREATE_SESSION_KEY, {
       originalPrompt: 'Imported brief',
       optimizedPrompt: 'Imported prompt',
-      runs: [{
-        id: 'cgt-ext-imported', status: 'running', variantId: 'b',
-        prompt: 'Imported prompt', model: SEEDANCE_MODEL, params: {}, images: [], submittedAt: 1,
-      }],
+      runs: [
+        {
+          id: 'cgt-ext-imported',
+          status: 'running',
+          variantId: 'b',
+          prompt: 'Imported prompt',
+          model: SEEDANCE_MODEL,
+          params: {},
+          images: [],
+          submittedAt: 1,
+        },
+      ],
     })
     const store = useVideoCreateSession(ctx.pinia)
     await store.restoreSession()

@@ -26,11 +26,7 @@ export function getShortcutHint(id: StudioShortcutId, isMacOverride?: boolean): 
   return isMac ? def.macLabel : def.defaultLabel
 }
 
-export function formatShortcutTitle(
-  label: string,
-  id: StudioShortcutId,
-  isMacOverride?: boolean,
-): string {
+export function formatShortcutTitle(label: string, id: StudioShortcutId, isMacOverride?: boolean): string {
   const hint = getShortcutHint(id, isMacOverride)
   return label ? `${label} (${hint})` : hint
 }

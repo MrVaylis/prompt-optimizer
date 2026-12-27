@@ -1,10 +1,5 @@
 import Dexie, { Table } from 'dexie'
-import type {
-  FullImageData,
-  ImageMetadata,
-  IImageStorageService,
-  ImageStorageConfig
-} from './types'
+import type { FullImageData, ImageMetadata, IImageStorageService, ImageStorageConfig } from './types'
 
 /**
  * 图像存储数据库（IndexedDB）
@@ -24,7 +19,7 @@ class ImageDB extends Dexie {
     // Dexie 版本声明必须按升序（v1 -> v2），upgrade 回调挂在目标版本（v2）。
     // v1: 单表 images（metadata + base64 data）
     this.version(1).stores({
-      images: 'id, createdAt, accessedAt, sizeBytes, source'
+      images: 'id, createdAt, accessedAt, sizeBytes, source',
     })
 
     // v2: 拆分 metadata 和 data 表，提升统计性能；删除旧 images 表
@@ -32,9 +27,9 @@ class ImageDB extends Dexie {
       .stores({
         imageMetadata: 'id, createdAt, accessedAt, sizeBytes, source',
         imageData: 'id',
-        images: null
+        images: null,
       })
-      .upgrade(async tx => {
+      .upgrade(async (tx) => {
         // 迁移旧数据到新表结构（分批处理，避免一次性加载大量 base64 导致内存尖峰）
         const oldImages = tx.table<ImageRecordV1>('images')
         const newMetadata = tx.table<MetadataRecord>('imageMetadata')
@@ -56,14 +51,14 @@ class ImageDB extends Dexie {
               createdAt: record.createdAt,
               accessedAt: record.accessedAt,
               sizeBytes: record.sizeBytes,
-              source: record.source
-            }))
+              source: record.source,
+            })),
           )
           await newData.bulkPut(
             chunk.map((record: ImageRecordV1) => ({
               id: record.id,
-              data: record.data
-            }))
+              data: record.data,
+            })),
           )
 
           lastId = chunk[chunk.length - 1]?.id
@@ -90,7 +85,7 @@ interface ImageRecordV1 {
  */
 interface MetadataRecord {
   id: string
-  metadata: string          // JSON 序列化的 ImageMetadata
+  metadata: string // JSON 序列化的 ImageMetadata
   createdAt: number
   accessedAt: number
   sizeBytes: number
@@ -102,17 +97,17 @@ interface MetadataRecord {
  */
 interface DataRecord {
   id: string
-  data: string              // base64 编码的图像数据
+  data: string // base64 编码的图像数据
 }
 
 /**
  * 默认配置
  */
 const DEFAULT_CONFIG: ImageStorageConfig = {
-  maxCacheSize: 50 * 1024 * 1024,      // 50 MB
-  maxAge: 7 * 24 * 60 * 60 * 1000,     // 7 天
-  maxCount: 100,                       // 最多 100 张
-  autoCleanupThreshold: 0.8,           // 达到 80% 时触发清理
+  maxCacheSize: 50 * 1024 * 1024, // 50 MB
+  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 天
+  maxCount: 100, // 最多 100 张
+  autoCleanupThreshold: 0.8, // 达到 80% 时触发清理
   dbName: 'PromptOptimizerImageDB',
   quotaStrategy: 'evict',
 }
@@ -150,15 +145,15 @@ export class ImageStorageService implements IImageStorageService {
       id: data.metadata.id,
       metadata: JSON.stringify(data.metadata),
       createdAt: data.metadata.createdAt,
-      accessedAt: now,  // 更新访问时间
+      accessedAt: now, // 更新访问时间
       sizeBytes: data.metadata.sizeBytes,
-      source: data.metadata.source
+      source: data.metadata.source,
     }
 
     // 准备数据记录
     const dataRecord: DataRecord = {
       id: data.metadata.id,
-      data: data.data
+      data: data.data,
     }
 
     // 同时保存到两个表（事务确保一致性）
@@ -182,7 +177,7 @@ export class ImageStorageService implements IImageStorageService {
     // 同时查询两个表
     const [metadataRecord, dataRecord] = await Promise.all([
       this.db.imageMetadata.get(id),
-      this.db.imageData.get(id)
+      this.db.imageData.get(id),
     ])
 
     if (!metadataRecord || !dataRecord) {
@@ -195,7 +190,7 @@ export class ImageStorageService implements IImageStorageService {
     // 反序列化
     return {
       metadata: JSON.parse(metadataRecord.metadata) as ImageMetadata,
-      data: dataRecord.data
+      data: dataRecord.data,
     }
   }
 
@@ -263,10 +258,7 @@ export class ImageStorageService implements IImageStorageService {
     const cutoffTime = now - maxAge
 
     // 查找过期图像（基于 accessedAt，而非 createdAt）
-    const expiredImages = await this.db.imageMetadata
-      .where('accessedAt')
-      .below(cutoffTime)
-      .primaryKeys()
+    const expiredImages = await this.db.imageMetadata.where('accessedAt').below(cutoffTime).primaryKeys()
 
     if (expiredImages.length === 0) {
       return 0
@@ -294,10 +286,7 @@ export class ImageStorageService implements IImageStorageService {
     // 1. 清理过期图像（基于 accessedAt）
     if (typeof maxAge === 'number' && Number.isFinite(maxAge) && maxAge > 0) {
       const cutoffTime = now - maxAge
-      const expiredImages = await this.db.imageMetadata
-        .where('accessedAt')
-        .below(cutoffTime)
-        .primaryKeys()
+      const expiredImages = await this.db.imageMetadata.where('accessedAt').below(cutoffTime).primaryKeys()
 
       if (expiredImages.length > 0) {
         await this.deleteImages(expiredImages)
@@ -352,20 +341,20 @@ export class ImageStorageService implements IImageStorageService {
         count: 0,
         totalBytes: 0,
         oldestAt: null,
-        newestAt: null
+        newestAt: null,
       }
     }
 
     const count = allMetadata.length
     const totalBytes = allMetadata.reduce((sum, meta) => sum + meta.sizeBytes, 0)
-    const oldestAt = Math.min(...allMetadata.map(meta => meta.accessedAt))
-    const newestAt = Math.max(...allMetadata.map(meta => meta.accessedAt))
+    const oldestAt = Math.min(...allMetadata.map((meta) => meta.accessedAt))
+    const newestAt = Math.max(...allMetadata.map((meta) => meta.accessedAt))
 
     return {
       count,
       totalBytes,
       oldestAt,
-      newestAt
+      newestAt,
     }
   }
 
@@ -377,7 +366,7 @@ export class ImageStorageService implements IImageStorageService {
     // 只查询 metadata 表
     const allMetadata = await this.db.imageMetadata.toArray()
 
-    return allMetadata.map(record => JSON.parse(record.metadata) as ImageMetadata)
+    return allMetadata.map((record) => JSON.parse(record.metadata) as ImageMetadata)
   }
 
   /**
@@ -438,10 +427,7 @@ export class ImageStorageService implements IImageStorageService {
     const sizeThreshold = maxCacheSize * threshold
     const countThreshold = maxCount * threshold
 
-    if (
-      stats.totalBytes > sizeThreshold ||
-      stats.count > countThreshold
-    ) {
+    if (stats.totalBytes > sizeThreshold || stats.count > countThreshold) {
       await this.enforceQuota()
     }
   }
@@ -454,8 +440,7 @@ export class ImageStorageService implements IImageStorageService {
     const currentStats = await this.getStorageStats()
     const existing = await this.db.imageMetadata.get(data.metadata.id)
     const nextCount = currentStats.count + (existing ? 0 : 1)
-    const nextTotalBytes =
-      currentStats.totalBytes - (existing?.sizeBytes || 0) + data.metadata.sizeBytes
+    const nextTotalBytes = currentStats.totalBytes - (existing?.sizeBytes || 0) + data.metadata.sizeBytes
 
     const maxCount = this.config.maxCount
     if (typeof maxCount === 'number' && Number.isFinite(maxCount) && nextCount > maxCount) {
@@ -465,11 +450,7 @@ export class ImageStorageService implements IImageStorageService {
     }
 
     const maxCacheSize = this.config.maxCacheSize
-    if (
-      typeof maxCacheSize === 'number' &&
-      Number.isFinite(maxCacheSize) &&
-      nextTotalBytes > maxCacheSize
-    ) {
+    if (typeof maxCacheSize === 'number' && Number.isFinite(maxCacheSize) && nextTotalBytes > maxCacheSize) {
       throw new Error(
         `Image storage quota exceeded: projected size ${nextTotalBytes} exceeds maxCacheSize ${maxCacheSize}`,
       )
@@ -480,10 +461,7 @@ export class ImageStorageService implements IImageStorageService {
    * 获取最旧的 N 张图像 ID（按 accessedAt 排序）
    */
   private async getOldestImages(count: number): Promise<string[]> {
-    const images = await this.db.imageMetadata
-      .orderBy('accessedAt')
-      .limit(count)
-      .primaryKeys()
+    const images = await this.db.imageMetadata.orderBy('accessedAt').limit(count).primaryKeys()
 
     return images
   }
@@ -492,10 +470,7 @@ export class ImageStorageService implements IImageStorageService {
    * 获取最旧的一张图像元数据（完整记录）
    */
   private async getOldestMetadata(): Promise<MetadataRecord | null> {
-    const images = await this.db.imageMetadata
-      .orderBy('accessedAt')
-      .limit(1)
-      .toArray()
+    const images = await this.db.imageMetadata.orderBy('accessedAt').limit(1).toArray()
 
     return images[0] || null
   }
@@ -504,8 +479,6 @@ export class ImageStorageService implements IImageStorageService {
 /**
  * 创建图像存储服务实例
  */
-export function createImageStorageService(
-  config?: Partial<ImageStorageConfig>
-): ImageStorageService {
+export function createImageStorageService(config?: Partial<ImageStorageConfig>): ImageStorageService {
   return new ImageStorageService(config)
 }

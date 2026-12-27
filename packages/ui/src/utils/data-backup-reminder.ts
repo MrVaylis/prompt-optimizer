@@ -34,10 +34,7 @@ export type RecordDataBackupCompletedOptions = {
 }
 
 type DurableAssetServices = Partial<
-  Pick<
-    AppServices,
-    'favoriteManager' | 'templateManager' | 'modelManager' | 'imageModelManager'
-  >
+  Pick<AppServices, 'favoriteManager' | 'templateManager' | 'modelManager' | 'imageModelManager'>
 > & {
   videoModelManager?: { exportData?: () => Promise<unknown> }
 }
@@ -47,8 +44,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value)
 
-const hasNonEmptyString = (value: unknown): boolean =>
-  typeof value === 'string' && value.trim().length > 0
+const hasNonEmptyString = (value: unknown): boolean => typeof value === 'string' && value.trim().length > 0
 
 const isRemoteProviderConfigured = (provider: RemoteBackupProviderConfig | undefined): boolean => {
   if (!provider) return false
@@ -75,17 +71,14 @@ const isRemoteProviderConfigured = (provider: RemoteBackupProviderConfig | undef
   return false
 }
 
-const resolveRemoteBackupRuntime = (): RemoteBackupRuntime =>
-  isRunningInElectron() ? 'desktop' : 'web'
+const resolveRemoteBackupRuntime = (): RemoteBackupRuntime => (isRunningInElectron() ? 'desktop' : 'web')
 
 export const hasConfiguredRemoteBackup = (
   settings: RemoteBackupSettings = loadRemoteBackupSettings(resolveRemoteBackupRuntime()),
 ): boolean => {
   if (isRemoteProviderConfigured(settings.provider)) return true
   if (!settings.providers) return false
-  return Object.values(settings.providers).some((provider) =>
-    isRemoteProviderConfigured(provider),
-  )
+  return Object.values(settings.providers).some((provider) => isRemoteProviderConfigured(provider))
 }
 
 export const isDataBackupReminderEnabled = (
@@ -107,10 +100,7 @@ export const normalizeDataBackupStatus = (input: unknown): DataBackupStatus => {
   if (input.lastBackupKind === 'local' || input.lastBackupKind === 'cloud') {
     status.lastBackupKind = input.lastBackupKind
   }
-  if (
-    typeof input.lastBackupAssetFingerprint === 'string' &&
-    input.lastBackupAssetFingerprint.trim()
-  ) {
+  if (typeof input.lastBackupAssetFingerprint === 'string' && input.lastBackupAssetFingerprint.trim()) {
     status.lastBackupAssetFingerprint = input.lastBackupAssetFingerprint
   }
   if (typeof input.lastReminderSeenAt === 'string' && input.lastReminderSeenAt.trim()) {
@@ -224,11 +214,13 @@ const normalizeFavoritesForFingerprint = (rawExport: string): unknown => {
           const { useCount: _ignoredUseCount, ...rest } = item
           return rest
         })
-        .sort((a, b) => String(isRecord(a) ? a.id ?? '' : '').localeCompare(String(isRecord(b) ? b.id ?? '' : '')))
+        .sort((a, b) =>
+          String(isRecord(a) ? (a.id ?? '') : '').localeCompare(String(isRecord(b) ? (b.id ?? '') : '')),
+        )
     : []
   const categories = Array.isArray(parsed.categories)
     ? [...parsed.categories].sort((a, b) =>
-        String(isRecord(a) ? a.id ?? '' : '').localeCompare(String(isRecord(b) ? b.id ?? '' : '')),
+        String(isRecord(a) ? (a.id ?? '') : '').localeCompare(String(isRecord(b) ? (b.id ?? '') : '')),
       )
     : []
   const tags = Array.isArray(parsed.tags)
@@ -240,7 +232,7 @@ const normalizeFavoritesForFingerprint = (rawExport: string): unknown => {
 const sortById = (items: unknown): unknown => {
   if (!Array.isArray(items)) return items ?? []
   return [...items].sort((a, b) =>
-    String(isRecord(a) ? a.id ?? '' : '').localeCompare(String(isRecord(b) ? b.id ?? '' : '')),
+    String(isRecord(a) ? (a.id ?? '') : '').localeCompare(String(isRecord(b) ? (b.id ?? '') : '')),
   )
 }
 
@@ -292,8 +284,7 @@ export const evaluateDataBackupReminderForServices = async (
 export const recordDataBackupCompleted = (
   input: Date | RecordDataBackupCompletedOptions = new Date(),
 ): DataBackupStatus => {
-  const options: RecordDataBackupCompletedOptions =
-    input instanceof Date ? { now: input } : input
+  const options: RecordDataBackupCompletedOptions = input instanceof Date ? { now: input } : input
   const now = options.now ?? new Date()
   const existing = loadDataBackupStatus()
   const nextStatus: DataBackupStatus = {

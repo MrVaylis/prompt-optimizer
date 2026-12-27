@@ -6,7 +6,7 @@ import type {
   ImageResult,
   ImageModelConfig,
   ImageParameterDefinition,
-  ImageInputRef
+  ImageInputRef,
 } from '../types'
 import { ImageError } from '../errors'
 import { IMAGE_ERROR_CODES } from '../../../constants/error-codes'
@@ -34,9 +34,9 @@ export class GrokImageAdapter extends AbstractImageProviderAdapter {
         optional: ['baseURL'],
         fieldTypes: {
           apiKey: 'string',
-          baseURL: 'string'
-        }
-      }
+          baseURL: 'string',
+        },
+      },
     }
   }
 
@@ -50,11 +50,11 @@ export class GrokImageAdapter extends AbstractImageProviderAdapter {
         capabilities: {
           text2image: true,
           image2image: true,
-          multiImage: true
+          multiImage: true,
         },
         parameterDefinitions: this.getParameterDefinitions('grok-imagine-image-2.0'),
-        defaultParameterValues: this.getDefaultParameterValues('grok-imagine-image-2.0')
-      }
+        defaultParameterValues: this.getDefaultParameterValues('grok-imagine-image-2.0'),
+      },
     ]
   }
 
@@ -67,8 +67,8 @@ export class GrokImageAdapter extends AbstractImageProviderAdapter {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
-          ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {})
-        }
+          ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
+        },
       })
 
       if (!response.ok) {
@@ -77,11 +77,7 @@ export class GrokImageAdapter extends AbstractImageProviderAdapter {
       }
 
       const data = await response.json()
-      const rawModels = Array.isArray(data?.models)
-        ? data.models
-        : Array.isArray(data?.data)
-          ? data.data
-          : []
+      const rawModels = Array.isArray(data?.models) ? data.models : Array.isArray(data?.data) ? data.data : []
 
       const models = rawModels
         .map((model: any) => {
@@ -93,9 +89,8 @@ export class GrokImageAdapter extends AbstractImageProviderAdapter {
           return {
             ...this.buildDefaultModel(id),
             name: typeof model?.name === 'string' ? model.name : id,
-            description: typeof model?.description === 'string'
-              ? model.description
-              : `${id} image generation model`
+            description:
+              typeof model?.description === 'string' ? model.description : `${id} image generation model`,
           }
         })
         .filter((model: ImageModel | null): model is ImageModel => !!model)
@@ -112,7 +107,7 @@ export class GrokImageAdapter extends AbstractImageProviderAdapter {
     if (testType === 'text2image') {
       return {
         prompt: 'a simple red flower',
-        count: 1
+        count: 1,
       }
     }
 
@@ -121,9 +116,9 @@ export class GrokImageAdapter extends AbstractImageProviderAdapter {
         prompt: 'make this image more colorful',
         inputImage: {
           b64: AbstractImageProviderAdapter.TEST_IMAGE_BASE64.split(',')[1],
-          mimeType: 'image/png'
+          mimeType: 'image/png',
         },
-        count: 1
+        count: 1,
       }
     }
 
@@ -138,7 +133,24 @@ export class GrokImageAdapter extends AbstractImageProviderAdapter {
         descriptionKey: 'image.params.aspect_ratio.description',
         type: 'string',
         defaultValue: 'auto',
-        allowedValues: ['auto', '1:1', '16:9', '9:16', '4:3', '3:4', '3:2', '2:3', '2:1', '1:2', '19.5:9', '9:19.5', '20:9', '9:20', '21:9', '5:2']
+        allowedValues: [
+          'auto',
+          '1:1',
+          '16:9',
+          '9:16',
+          '4:3',
+          '3:4',
+          '3:2',
+          '2:3',
+          '2:1',
+          '1:2',
+          '19.5:9',
+          '9:19.5',
+          '20:9',
+          '9:20',
+          '21:9',
+          '5:2',
+        ],
       },
       {
         name: 'resolution',
@@ -146,7 +158,7 @@ export class GrokImageAdapter extends AbstractImageProviderAdapter {
         descriptionKey: 'image.params.resolution.description',
         type: 'string',
         defaultValue: '1k',
-        allowedValues: ['1k', '2k']
+        allowedValues: ['1k', '2k'],
       },
       {
         name: 'quality',
@@ -154,8 +166,8 @@ export class GrokImageAdapter extends AbstractImageProviderAdapter {
         descriptionKey: 'image.params.quality.description',
         type: 'string',
         defaultValue: 'auto',
-        allowedValues: ['auto', 'low', 'medium']
-      }
+        allowedValues: ['auto', 'low', 'medium'],
+      },
     ]
   }
 
@@ -164,7 +176,7 @@ export class GrokImageAdapter extends AbstractImageProviderAdapter {
       aspect_ratio: 'auto',
       resolution: '1k',
       quality: 'auto',
-      response_format: 'b64_json'
+      response_format: 'b64_json',
     }
   }
 
@@ -182,13 +194,13 @@ export class GrokImageAdapter extends AbstractImageProviderAdapter {
       prompt: request.prompt,
       response_format: 'b64_json',
       ...this.getParamOverrides(request, config),
-      n: 1
+      n: 1,
     }
 
     const response = await this.apiCall(config, '/images/generations', {
       method: 'POST',
       headers: this.getJsonHeaders(config),
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     })
 
     return this.parseImageResponse(response, config)
@@ -197,7 +209,7 @@ export class GrokImageAdapter extends AbstractImageProviderAdapter {
   private async generateImageEdit(
     request: ImageRequest,
     config: ImageModelConfig,
-    inputImages: ImageInputRef[]
+    inputImages: ImageInputRef[],
   ): Promise<ImageResult> {
     if (inputImages.length === 0) {
       throw new ImageError(IMAGE_ERROR_CODES.IMAGE2IMAGE_INPUT_IMAGE_REQUIRED)
@@ -206,13 +218,13 @@ export class GrokImageAdapter extends AbstractImageProviderAdapter {
     if (inputImages.length > GrokImageAdapter.MAX_INPUT_IMAGES) {
       throw new ImageError(IMAGE_ERROR_CODES.INPUT_IMAGE_TOO_MANY, undefined, {
         maxCount: GrokImageAdapter.MAX_INPUT_IMAGES,
-        actualCount: inputImages.length
+        actualCount: inputImages.length,
       })
     }
 
     const imageRefs = inputImages.map((inputImage) => ({
       type: 'image_url',
-      url: this.toDataUrl(inputImage)
+      url: this.toDataUrl(inputImage),
     }))
     const payload = {
       model: config.modelId,
@@ -220,13 +232,13 @@ export class GrokImageAdapter extends AbstractImageProviderAdapter {
       response_format: 'b64_json',
       ...this.getParamOverrides(request, config),
       n: 1,
-      ...(imageRefs.length === 1 ? { image: imageRefs[0] } : { images: imageRefs })
+      ...(imageRefs.length === 1 ? { image: imageRefs[0] } : { images: imageRefs }),
     }
 
     const response = await this.apiCall(config, '/images/edits', {
       method: 'POST',
       headers: this.getJsonHeaders(config),
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     })
 
     return this.parseImageResponse(response, config)
@@ -240,10 +252,7 @@ export class GrokImageAdapter extends AbstractImageProviderAdapter {
     return request.inputImage ? [request.inputImage] : []
   }
 
-  private getParamOverrides(
-    request: ImageRequest,
-    config: ImageModelConfig
-  ): Record<string, any> {
+  private getParamOverrides(request: ImageRequest, config: ImageModelConfig): Record<string, any> {
     const params: Record<string, any> = { ...config.paramOverrides, ...request.paramOverrides }
     for (const key of GrokImageAdapter.FORCED_SINGLE_OUTPUT_PARAM_KEYS) {
       delete params[key]
@@ -254,7 +263,7 @@ export class GrokImageAdapter extends AbstractImageProviderAdapter {
   private getJsonHeaders(config: ImageModelConfig): Record<string, string> {
     return {
       Authorization: `Bearer ${config.connectionConfig?.apiKey}`,
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
     }
   }
 
@@ -278,7 +287,7 @@ export class GrokImageAdapter extends AbstractImageProviderAdapter {
         return {
           b64: parsed.b64,
           mimeType: parsed.mimeType,
-          url: `data:${parsed.mimeType};base64,${parsed.b64}`
+          url: `data:${parsed.mimeType};base64,${parsed.b64}`,
         }
       }
 
@@ -288,12 +297,12 @@ export class GrokImageAdapter extends AbstractImageProviderAdapter {
           return {
             b64: parsed.b64,
             mimeType: parsed.mimeType,
-            url: responseUrl
+            url: responseUrl,
           }
         }
 
         return {
-          url: responseUrl
+          url: responseUrl,
         }
       }
 
@@ -307,15 +316,13 @@ export class GrokImageAdapter extends AbstractImageProviderAdapter {
         providerId: 'grok',
         modelId: config.modelId,
         configId: config.id,
-        usage: response.usage
-      }
+        usage: response.usage,
+      },
     }
   }
 
   private parseBase64Image(value: string): { b64: string; mimeType: string } {
-    return value.startsWith('data:')
-      ? this.parseDataUrl(value)
-      : { b64: value, mimeType: 'image/jpeg' }
+    return value.startsWith('data:') ? this.parseDataUrl(value) : { b64: value, mimeType: 'image/jpeg' }
   }
 
   private parseDataUrl(value: string): { b64: string; mimeType: string } {

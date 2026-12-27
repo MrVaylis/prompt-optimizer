@@ -12,24 +12,58 @@ vi.mock('../../../src/composables/ui/useWorkspaceLayout', () => ({
   useWorkspaceLayout: () => ({ isCompact: mocks.compact.current }),
 }))
 vi.mock('../../../src/composables/ui/useCompactModalBack', () => ({ useCompactModalBack: vi.fn() }))
-vi.mock('../../../src/composables/ui/useToast', () => ({ useToast: () => ({ error: mocks.error, success: vi.fn() }) }))
-vi.mock('../../../src/composables/ui/useConfirmDialog', () => ({ useConfirmDialog: () => ({ warning: mocks.warning }) }))
-vi.mock('naive-ui', async original => ({ ...await original<typeof import('naive-ui')>(), useDialog: () => ({ warning: vi.fn() }) }))
+vi.mock('../../../src/composables/ui/useToast', () => ({
+  useToast: () => ({ error: mocks.error, success: vi.fn() }),
+}))
+vi.mock('../../../src/composables/ui/useConfirmDialog', () => ({
+  useConfirmDialog: () => ({ warning: mocks.warning }),
+}))
+vi.mock('naive-ui', async (original) => ({
+  ...(await original<typeof import('naive-ui')>()),
+  useDialog: () => ({ warning: vi.fn() }),
+}))
 
-const Container = defineComponent({ template: '<div><slot name="header"/><slot/><slot name="action"/></div>' })
+const Container = defineComponent({
+  template: '<div><slot name="header"/><slot/><slot name="action"/></div>',
+})
 const FormItem = defineComponent({ template: '<div><slot name="label"/><slot/></div>' })
 const Input = defineComponent({
-  props: ['value'], emits: ['update:value'],
+  props: ['value'],
+  emits: ['update:value'],
   template: '<input :value="value" @input="$emit(\'update:value\', $event.target.value)" />',
 })
-const Button = defineComponent({ props: ['disabled', 'loading'], template: '<button :disabled="disabled || loading"><slot/></button>' })
-const Select = defineComponent({ props: ['value', 'options'], emits: ['update:value'], template: '<select :value="value"><slot/></select>' })
+const Button = defineComponent({
+  props: ['disabled', 'loading'],
+  template: '<button :disabled="disabled || loading"><slot/></button>',
+})
+const Select = defineComponent({
+  props: ['value', 'options'],
+  emits: ['update:value'],
+  template: '<select :value="value"><slot/></select>',
+})
 const editorStubs = {
-  AdaptiveModal: Container, NModal: Container, NForm: Container, NFormItem: FormItem,
-  NInput: Input, NInputNumber: Input, NButton: Button, NSelect: Select, ProviderPillSelect: Select,
-  NSpace: Container, NFlex: Container, NCheckbox: true, NText: Container, NTag: Container,
-  NH4: Container, NDivider: true, NAlert: Container, NSpin: true, NProgress: true,
-  ModelAdvancedSection: true, ModelNetworkStatus: true, ThemedTooltip: Container,
+  AdaptiveModal: Container,
+  NModal: Container,
+  NForm: Container,
+  NFormItem: FormItem,
+  NInput: Input,
+  NInputNumber: Input,
+  NButton: Button,
+  NSelect: Select,
+  ProviderPillSelect: Select,
+  NSpace: Container,
+  NFlex: Container,
+  NCheckbox: true,
+  NText: Container,
+  NTag: Container,
+  NH4: Container,
+  NDivider: true,
+  NAlert: Container,
+  NSpin: true,
+  NProgress: true,
+  ModelAdvancedSection: true,
+  ModelNetworkStatus: true,
+  ThemedTooltip: Container,
 }
 
 function createManager() {
@@ -37,20 +71,53 @@ function createManager() {
   const isSaving = ref(false)
   return {
     modalTitle: ref('Edit model'),
-    form: ref({ name: 'Existing model', enabled: true, providerId: 'openai-compatible', modelId: 'model-a',
-      connectionConfig: { apiKey: '********', baseURL: '/test/v1', customHeaders: [{ key: 'X-Tenant', value: 'tenant-a' }] },
-      paramOverrides: { temperature: 0.6 }, originalApiKey: 'retained-secret', displayMaskedKey: true }),
-    formReady: ref(true), editingModelId: ref('existing'), providerOptions: ref([{ label: 'Custom', value: 'openai-compatible' }]),
-    isLoadingProviders: ref(false), connectionFields: ref([{ name: 'baseURL', type: 'string' }, { name: 'apiKey', type: 'string' }]),
-    modelOptions: ref([{ label: 'Model A', value: 'model-a' }]), isLoadingModelOptions: ref(false),
-    canRefreshModelOptions: ref(true), refreshModelOptions: vi.fn(), currentParameterDefinitions: ref([]),
-    updateParamOverrides: vi.fn(), onModelChange: vi.fn(), currentProviderType: ref('openai-compatible'),
-    formConnectionStatus: ref<{ type: string; message: string } | null>(null), testFormConnection: vi.fn(), isTestingFormConnection,
-    canTestFormConnection: computed(() => !isTestingFormConnection.value), canSaveForm: ref(true), isSaving,
-    isChromeBuiltInProvider: ref(false), chromeBuiltInStatus: ref(null), isCheckingChromeBuiltIn: ref(false),
-    isPreparingChromeBuiltIn: ref(false), chromeBuiltInDownloadProgress: ref(null), refreshChromeBuiltInStatus: vi.fn(),
-    prepareChromeBuiltInDownload: vi.fn(), selectedProvider: ref({ id: 'openai-compatible' }),
-    selectProvider: vi.fn(), resetFormState: vi.fn(), saveForm: vi.fn().mockResolvedValue('existing'),
+    form: ref({
+      name: 'Existing model',
+      enabled: true,
+      providerId: 'openai-compatible',
+      modelId: 'model-a',
+      connectionConfig: {
+        apiKey: '********',
+        baseURL: '/test/v1',
+        customHeaders: [{ key: 'X-Tenant', value: 'tenant-a' }],
+      },
+      paramOverrides: { temperature: 0.6 },
+      originalApiKey: 'retained-secret',
+      displayMaskedKey: true,
+    }),
+    formReady: ref(true),
+    editingModelId: ref('existing'),
+    providerOptions: ref([{ label: 'Custom', value: 'openai-compatible' }]),
+    isLoadingProviders: ref(false),
+    connectionFields: ref([
+      { name: 'baseURL', type: 'string' },
+      { name: 'apiKey', type: 'string' },
+    ]),
+    modelOptions: ref([{ label: 'Model A', value: 'model-a' }]),
+    isLoadingModelOptions: ref(false),
+    canRefreshModelOptions: ref(true),
+    refreshModelOptions: vi.fn(),
+    currentParameterDefinitions: ref([]),
+    updateParamOverrides: vi.fn(),
+    onModelChange: vi.fn(),
+    currentProviderType: ref('openai-compatible'),
+    formConnectionStatus: ref<{ type: string; message: string } | null>(null),
+    testFormConnection: vi.fn(),
+    isTestingFormConnection,
+    canTestFormConnection: computed(() => !isTestingFormConnection.value),
+    canSaveForm: ref(true),
+    isSaving,
+    isChromeBuiltInProvider: ref(false),
+    chromeBuiltInStatus: ref(null),
+    isCheckingChromeBuiltIn: ref(false),
+    isPreparingChromeBuiltIn: ref(false),
+    chromeBuiltInDownloadProgress: ref(null),
+    refreshChromeBuiltInStatus: vi.fn(),
+    prepareChromeBuiltInDownload: vi.fn(),
+    selectedProvider: ref({ id: 'openai-compatible' }),
+    selectProvider: vi.fn(),
+    resetFormState: vi.fn(),
+    saveForm: vi.fn().mockResolvedValue('existing'),
   }
 }
 
@@ -68,8 +135,14 @@ function renderEditor() {
   return { wrapper, manager, compact }
 }
 
-beforeEach(() => { vi.clearAllMocks(); mocks.warning.mockResolvedValue(false) })
-afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals() })
+beforeEach(() => {
+  vi.clearAllMocks()
+  mocks.warning.mockResolvedValue(false)
+})
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 describe('mobile text model editor draft lifecycle', () => {
   it('edits a subscription using its catalog, tests the unsaved choice and saves the same connection', async () => {
@@ -90,15 +163,27 @@ describe('mobile text model editor draft lifecycle', () => {
         return () => h(TextModelEditModal, { show: true })
       },
     })
-    const wrapper = mount(Harness, { global: { stubs: editorStubs,
-      provide: { services: ref({ modelManager: backend, textAdapterRegistry: registry, llmService: { testConnection } }) },
-    } })
+    const wrapper = mount(Harness, {
+      global: {
+        stubs: editorStubs,
+        provide: {
+          services: ref({
+            modelManager: backend,
+            textAdapterRegistry: registry,
+            llmService: { testConnection },
+          }),
+        },
+      },
+    })
     try {
       await manager.prepareForEdit(id)
       await flushPromises()
       expect(wrapper.find('[data-testid="text-model-provider-select"]').exists()).toBe(false)
       const picker = wrapper.getComponent(ModelIdSelector)
-      expect(picker.props('options')).toEqual([{ value: 'a', label: 'Model A' }, { value: 'b', label: 'Model B' }])
+      expect(picker.props('options')).toEqual([
+        { value: 'a', label: 'Model A' },
+        { value: 'b', label: 'Model B' },
+      ])
       expect(picker.props('allowCustom')).toBe(false)
       await wrapper.get('[data-testid="text-model-name"] input').setValue('My plan')
       picker.vm.$emit('update:value', 'b')
@@ -107,13 +192,22 @@ describe('mobile text model editor draft lifecycle', () => {
       manager.updateParamOverrides({ reasoning_effort: 'high' })
       await wrapper.get('[data-testid="text-model-test"]').trigger('click')
       await flushPromises()
-      expect(testConnection).toHaveBeenCalledWith(id, { modelId: 'b', paramOverrides: { reasoning_effort: 'high' } })
+      expect(testConnection).toHaveBeenCalledWith(id, {
+        modelId: 'b',
+        paramOverrides: { reasoning_effort: 'high' },
+      })
       expect((await backend.getModel(id))?.modelId).toBe('a')
       await wrapper.get('[data-testid="text-model-save"]').trigger('click')
       await flushPromises()
-      expect(await backend.getModel(id)).toMatchObject({ name: 'My plan', modelId: 'b', paramOverrides: { reasoning_effort: 'high' } })
+      expect(await backend.getModel(id)).toMatchObject({
+        name: 'My plan',
+        modelId: 'b',
+        paramOverrides: { reasoning_effort: 'high' },
+      })
       expect(wrapper.getComponent(TextModelEditModal).emitted('saved')).toEqual([[id]])
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('opens desktop subscription authorization from the add form without converting the API draft', async () => {
@@ -121,15 +215,21 @@ describe('mobile text model editor draft lifecycle', () => {
     const { wrapper, manager } = renderEditor()
     try {
       const provider = wrapper.getComponent('[data-testid="text-model-provider-select"]')
-      expect(provider.props('options')).not.toContainEqual(expect.objectContaining({ value: 'chatgpt-subscription' }))
+      expect(provider.props('options')).not.toContainEqual(
+        expect.objectContaining({ value: 'chatgpt-subscription' }),
+      )
       manager.editingModelId.value = ''
       await flushPromises()
-      expect(provider.props('options')).toContainEqual(expect.objectContaining({ value: 'chatgpt-subscription' }))
+      expect(provider.props('options')).toContainEqual(
+        expect.objectContaining({ value: 'chatgpt-subscription' }),
+      )
       provider.vm.$emit('update:value', 'chatgpt-subscription')
       await flushPromises()
       expect(wrapper.emitted('subscription')).toHaveLength(1)
       expect(manager.form.value.providerId).toBe('openai-compatible')
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('retains the real edit draft on mobile provider reselection and applies a different provider normally', async () => {
@@ -137,9 +237,16 @@ describe('mobile text model editor draft lifecycle', () => {
     const registry = new TextAdapterRegistry()
     const adapter = registry.getAdapter('openai-compatible')
     const existing = {
-      id: 'qa-gateway', name: 'QA gateway', enabled: true,
-      providerMeta: adapter.getProvider(), modelMeta: adapter.buildDefaultModel('custom-proxy/text'),
-      connectionConfig: { apiKey: 'retained-test-secret', baseURL: 'https://gateway.example/v1', customHeaders: { 'X-Tenant': 'tenant-a' } },
+      id: 'qa-gateway',
+      name: 'QA gateway',
+      enabled: true,
+      providerMeta: adapter.getProvider(),
+      modelMeta: adapter.buildDefaultModel('custom-proxy/text'),
+      connectionConfig: {
+        apiKey: 'retained-test-secret',
+        baseURL: 'https://gateway.example/v1',
+        customHeaders: { 'X-Tenant': 'tenant-a' },
+      },
       paramOverrides: { temperature: 0.6 },
     }
     let manager!: ReturnType<typeof useTextModelManager>
@@ -153,10 +260,13 @@ describe('mobile text model editor draft lifecycle', () => {
     const wrapper = mount(Harness, {
       global: {
         stubs: editorStubs,
-        provide: { services: ref({
-          modelManager: { getModel: vi.fn().mockResolvedValue(existing) },
-          llmService: {}, textAdapterRegistry: registry,
-        }) },
+        provide: {
+          services: ref({
+            modelManager: { getModel: vi.fn().mockResolvedValue(existing) },
+            llmService: {},
+            textAdapterRegistry: registry,
+          }),
+        },
       },
     })
     await manager.prepareForEdit(existing.id)
@@ -174,7 +284,9 @@ describe('mobile text model editor draft lifecycle', () => {
     expect(manager.form.value.providerId).toBe('openai')
     expect(manager.form.value.modelId).toBe(registry.getStaticModels('openai')[0].id)
     expect(manager.form.value.connectionConfig.apiKey).toBe('')
-    expect(manager.form.value.connectionConfig.baseURL).toBe(registry.getAdapter('openai').getProvider().defaultBaseURL)
+    expect(manager.form.value.connectionConfig.baseURL).toBe(
+      registry.getAdapter('openai').getProvider().defaultBaseURL,
+    )
     expect(manager.form.value.paramOverrides).not.toEqual(existing.paramOverrides)
     expect(wrapper.get('[data-testid="text-model-test"]').attributes('disabled')).toBeDefined()
     wrapper.unmount()
@@ -182,7 +294,10 @@ describe('mobile text model editor draft lifecycle', () => {
 
   it('retains provider viewport handling and the shared model draft picker across layouts', async () => {
     vi.stubGlobal('visualViewport', Object.assign(new EventTarget(), { offsetTop: 0, height: 299, scale: 1 }))
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ top: 225, bottom: 257 } as DOMRect)
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      top: 225,
+      bottom: 257,
+    } as DOMRect)
     const { wrapper, manager, compact } = renderEditor()
     await flushPromises()
     for (const id of ['text-model-provider-select']) {
@@ -217,11 +332,16 @@ describe('mobile text model editor draft lifecycle', () => {
     expect(wrapper.find('.mobile-text-model-footer').exists()).toBe(false)
     compact.value = true
     await nextTick()
-    expect(wrapper.get('[data-testid="text-model-name"] input').element).toHaveProperty('value', 'Edited on phone')
+    expect(wrapper.get('[data-testid="text-model-name"] input').element).toHaveProperty(
+      'value',
+      'Edited on phone',
+    )
     expect(wrapper.get('.mobile-text-model-disclosure').attributes('aria-expanded')).toBe('true')
     expect(manager.form.value.connectionConfig.apiKey).toBe('********')
     expect(manager.form.value.originalApiKey).toBe('retained-secret')
-    expect(manager.form.value.connectionConfig.customHeaders).toEqual([{ key: 'X-Tenant', value: 'tenant-a' }])
+    expect(manager.form.value.connectionConfig.customHeaders).toEqual([
+      { key: 'X-Tenant', value: 'tenant-a' },
+    ])
     expect(manager.testFormConnection).not.toHaveBeenCalled()
     expect(manager.saveForm).not.toHaveBeenCalled()
     expect(manager.resetFormState).not.toHaveBeenCalled()
@@ -270,7 +390,9 @@ describe('mobile text model editor draft lifecycle', () => {
     let finish!: () => void
     manager.saveForm.mockImplementationOnce(async () => {
       manager.isSaving.value = true
-      await new Promise<void>(resolve => { finish = resolve })
+      await new Promise<void>((resolve) => {
+        finish = resolve
+      })
       manager.isSaving.value = false
       return 'existing'
     })
@@ -293,7 +415,9 @@ describe('mobile text model editor draft lifecycle', () => {
     let finish!: () => void
     manager.testFormConnection.mockImplementationOnce(async () => {
       manager.isTestingFormConnection.value = true
-      await new Promise<void>(resolve => { finish = resolve })
+      await new Promise<void>((resolve) => {
+        finish = resolve
+      })
       manager.formConnectionStatus.value = { type: 'success', message: 'Connection succeeded' }
       manager.isTestingFormConnection.value = false
     })
@@ -310,7 +434,6 @@ describe('mobile text model editor draft lifecycle', () => {
     wrapper.unmount()
   })
 })
-
 
 describe('text model editor real modal header', () => {
   it('renders the mobile return action through the real Naive card header and preserves the desktop title', async () => {
@@ -336,7 +459,7 @@ describe('text model editor real modal header', () => {
       expect(card?.classList.contains('text-model-editor--compact')).toBe(true)
       const back = card?.querySelector<HTMLButtonElement>('.n-card-header .mobile-text-model-heading button')
       expect(back).not.toBeNull()
-      expect(back?.getAttribute('aria-label')).toBe("Закрыть")
+      expect(back?.getAttribute('aria-label')).toBe('Закрыть')
       expect(card?.querySelector('.n-card-header .n-base-close')).toBeNull()
       expect(card?.querySelector('.mobile-text-model-heading')?.textContent).toContain('Existing model')
       compact.value = false

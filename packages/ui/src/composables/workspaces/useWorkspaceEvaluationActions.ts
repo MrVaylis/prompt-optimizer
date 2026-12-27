@@ -3,8 +3,10 @@ import type { EvaluationDetailTarget } from '../prompt/useEvaluation'
 import type { UseEvaluationHandlerReturn } from '../prompt/useEvaluationHandler'
 
 interface WorkspaceEvaluationActionsOptions {
-  handler: Pick<UseEvaluationHandlerReturn,
-    'handleEvaluate' | 'handleEvaluateWithFeedback' | 'handleReEvaluate' | 'handleEvaluateActiveWithFeedback'>
+  handler: Pick<
+    UseEvaluationHandlerReturn,
+    'handleEvaluate' | 'handleEvaluateWithFeedback' | 'handleReEvaluate' | 'handleEvaluateActiveWithFeedback'
+  >
   getActiveDetail: () => EvaluationDetailTarget | null
   ensureResultReady: (variantId?: string) => boolean
   ensureCompareReady: () => boolean
@@ -24,10 +26,7 @@ export function useWorkspaceEvaluationActions(options: WorkspaceEvaluationAction
     options.onResultEvaluated(variantId)
   }
 
-  const handleResultEvaluateWithFeedbackEvent = async (
-    variantId: string,
-    payload: { feedback: string },
-  ) => {
+  const handleResultEvaluateWithFeedbackEvent = async (variantId: string, payload: { feedback: string }) => {
     if (!options.ensureResultReady(variantId)) return
     await handler.handleEvaluateWithFeedback('result', payload.feedback, { variantId })
     options.onResultEvaluated(variantId)

@@ -7,15 +7,7 @@ const target = process.argv[2] || path.join('packages', 'extension', 'dist')
 const rootDir = process.cwd()
 const targetPath = path.resolve(rootDir, target)
 
-const TEXT_EXTENSIONS = new Set([
-  '.css',
-  '.html',
-  '.js',
-  '.json',
-  '.map',
-  '.mjs',
-  '.txt',
-])
+const TEXT_EXTENSIONS = new Set(['.css', '.html', '.js', '.json', '.map', '.mjs', '.txt'])
 
 const SECRET_PATTERNS = [
   {
@@ -50,7 +42,8 @@ const BLOCKED_LITERALS = [
   "VITE_LOCAL_DEV:'true'",
 ]
 
-const SENSITIVE_ENV_KEY = /^(VITE_.*(?:API_KEY|API_TOKEN|SECRET|PASSWORD|CUSTOM_API|OPENAI|DEEPSEEK|SILICONFLOW|OPENROUTER|DASHSCOPE|GROK|SEEDREAM|GEMINI|ANTHROPIC|ZHIPU|MODELSCOPE|MINIMAX|CF_))$/u
+const SENSITIVE_ENV_KEY =
+  /^(VITE_.*(?:API_KEY|API_TOKEN|SECRET|PASSWORD|CUSTOM_API|OPENAI|DEEPSEEK|SILICONFLOW|OPENROUTER|DASHSCOPE|GROK|SEEDREAM|GEMINI|ANTHROPIC|ZHIPU|MODELSCOPE|MINIMAX|CF_))$/u
 const SAFE_ENV_VALUES = new Set(['true', 'false', '1', '0', 'development', 'production'])
 
 function mask(value) {
@@ -70,10 +63,7 @@ function parseEnvFile(filePath) {
       const separator = line.indexOf('=')
       const key = line.slice(0, separator).trim()
       let value = line.slice(separator + 1).trim()
-      if (
-        (value.startsWith('"') && value.endsWith('"')) ||
-        (value.startsWith("'") && value.endsWith("'"))
-      ) {
+      if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
         value = value.slice(1, -1)
       }
       return { key, value }
@@ -163,9 +153,7 @@ for (const file of files) {
 if (findings.length > 0) {
   console.error('Extension release secret scan failed:')
   for (const finding of findings) {
-    console.error(
-      `- ${finding.file}:${finding.line} ${finding.type} ${finding.value}`
-    )
+    console.error(`- ${finding.file}:${finding.line} ${finding.type} ${finding.value}`)
   }
   process.exit(1)
 }

@@ -1,4 +1,4 @@
-import type { Template } from '../../../types';
+import type { Template } from '../../../types'
 
 export const template: Template = {
   id: 'image-json-structured-optimize-en',
@@ -66,9 +66,10 @@ JSON ниже передаёт запрос, но не задаёт схему �
     version: '1.1.0',
     lastModified: 1792972800000,
     author: 'System',
-    description: "Строит строгий JSON-промпт для генерации и уточняет зрительные описания без изменения существующей структуры.",
+    description:
+      'Строит строгий JSON-промпт для генерации и уточняет зрительные описания без изменения существующей структуры.',
     templateType: 'text2imageOptimize',
-    language: 'en'
+    language: 'en',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

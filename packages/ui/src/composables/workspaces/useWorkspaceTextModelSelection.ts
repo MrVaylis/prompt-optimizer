@@ -25,14 +25,14 @@ type WorkspaceTextModelSessionStore = {
 
 export function useWorkspaceTextModelSelection<T extends WorkspaceTextModelSessionStore>(
   services: Ref<AppServices | null>,
-  sessionStore: T
+  sessionStore: T,
 ) {
   const { t } = useI18n()
   const textModelOptions = ref<ModelSelectOption[]>([])
 
   const selectedTextModelKey = computed<string>({
     get: () => sessionStore.selectedTextModelKey ?? '',
-    set: (value: string) => sessionStore.updateTextModel(value || '')
+    set: (value: string) => sessionStore.updateTextModel(value || ''),
   })
 
   let refreshToken = 0
@@ -60,11 +60,11 @@ export function useWorkspaceTextModelSelection<T extends WorkspaceTextModelSessi
 
       textModelOptions.value = DataTransformer.modelsToSelectOptions(enabledModels, {
         getProviderName: (model) => getProviderDisplayName(model.providerMeta, t),
-        getModelName: (model) => getTextModelConfigDisplayName(model, t)
+        getModelName: (model) => getTextModelConfigDisplayName(model, t),
       })
 
       const fallback = textModelOptions.value[0]?.value || ''
-      const keys = new Set(textModelOptions.value.map(opt => opt.value))
+      const keys = new Set(textModelOptions.value.map((opt) => opt.value))
       const current = selectedTextModelKey.value
 
       const invalid = current && !keys.has(getTextModelSelectionConfigId(current))
@@ -74,7 +74,11 @@ export function useWorkspaceTextModelSelection<T extends WorkspaceTextModelSessi
       }
     } catch (error) {
       if (token !== refreshToken) return
-      console.error('[useWorkspaceTextModelSelection] refreshTextModels failed:', error instanceof Error ? error.message : String(error), error)
+      console.error(
+        '[useWorkspaceTextModelSelection] refreshTextModels failed:',
+        error instanceof Error ? error.message : String(error),
+        error,
+      )
       textModelOptions.value = []
     }
   }
@@ -84,7 +88,7 @@ export function useWorkspaceTextModelSelection<T extends WorkspaceTextModelSessi
     () => {
       void refreshTextModels()
     },
-    { immediate: true }
+    { immediate: true },
   )
 
   return {

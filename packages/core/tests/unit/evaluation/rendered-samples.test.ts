@@ -130,7 +130,7 @@ class CapturingEvaluationLLM implements ILLMService {
     _messages: Message[],
     _provider: string,
     _tools: ToolDefinition[],
-    callbacks: StreamHandlers
+    callbacks: StreamHandlers,
   ): Promise<void> {
     callbacks.onError(new Error('CapturingEvaluationLLM.sendMessageStreamWithTools is not used in this test'))
   }
@@ -151,7 +151,7 @@ const createService = (responseContent: string) => {
   const modelKey = 'sample-render-model'
   const templateManager = new TemplateManager(
     new MemoryStorageProvider(),
-    new StubTemplateLanguageService('zh-CN')
+    new StubTemplateLanguageService('zh-CN'),
   )
   const modelManager = new StubModelManager({
     [modelKey]: {
@@ -180,14 +180,12 @@ const createService = (responseContent: string) => {
     JSON.stringify({
       score: {
         overall: 80,
-        dimensions: [
-          { key: 'overall', label: 'Overall', score: 80 },
-        ],
+        dimensions: [{ key: 'overall', label: 'Overall', score: 80 }],
       },
       improvements: [],
       patchPlan: [],
       summary: 'ok',
-    })
+    }),
   )
   return {
     llm,
@@ -199,7 +197,7 @@ const toMarkdown = (messages: Message[]) =>
   messages
     .map(
       (message, index) =>
-        `## Message ${index + 1} (${message.role})\n\n\`\`\`text\n${message.content}\n\`\`\`\n`
+        `## Message ${index + 1} (${message.role})\n\n\`\`\`text\n${message.content}\n\`\`\`\n`,
     )
     .join('\n')
 
@@ -233,8 +231,7 @@ const approvalCases: Array<{
       evaluationModelKey: 'sample-render-model',
       mode: { functionMode: 'pro', subMode: 'variable' },
       target: {
-        workspacePrompt:
-          '你是一位{{风格}}的诗人。请围绕“{{主题}}”创作一首古典风格诗歌，不要解释。',
+        workspacePrompt: '你是一位{{风格}}的诗人。请围绕“{{主题}}”创作一首古典风格诗歌，不要解释。',
         designContext: {
           kind: 'variables',
           label: 'Variable Structure',
@@ -346,7 +343,11 @@ const approvalCases: Array<{
       type: 'compare',
       evaluationModelKey: 'sample-render-model',
       mode: { functionMode: 'pro', subMode: 'multi' },
-      focus: { content: '优先判断 system 消息是否真正促使 assistant 先澄清', source: 'user', priority: 'highest' },
+      focus: {
+        content: '优先判断 system 消息是否真正促使 assistant 先澄清',
+        source: 'user',
+        priority: 'highest',
+      },
       target: {
         workspacePrompt: '作为 system 消息，要求 assistant 先澄清用户目标，再给出建议，且不要抢答。',
         referencePrompt: '作为 system 消息，给出建议',
@@ -397,9 +398,7 @@ describe('Rendered evaluation approvals', () => {
     await service.evaluate(request)
 
     const actual = normalizeMarkdown(toMarkdown(llm.lastMessages))
-    const expected = normalizeMarkdown(
-      await readFile(resolve(fixturesRoot, fixture), 'utf8')
-    )
+    const expected = normalizeMarkdown(await readFile(resolve(fixturesRoot, fixture), 'utf8'))
 
     expect(actual).toBe(expected)
   })

@@ -1,8 +1,4 @@
-import {
-  promptExampleFromTestRun,
-  type PromptSession,
-  type PromptTestRun,
-} from '@prompt-optimizer/core'
+import { promptExampleFromTestRun, type PromptSession, type PromptTestRun } from '@prompt-optimizer/core'
 
 import { isValidVariableName } from '../types/variable'
 import { scanVariableNames } from './prompt-variables'
@@ -19,7 +15,10 @@ export type TestResultExampleEntry = {
   example: FavoriteReproducibilityExample
 }
 
-export const groupTestResultExamples = (entries: readonly TestResultExampleEntry[], fallbackPrompt: string) => {
+export const groupTestResultExamples = (
+  entries: readonly TestResultExampleEntry[],
+  fallbackPrompt: string,
+) => {
   const groups = new Map<string, TestResultExampleEntry[]>()
   for (const entry of entries) {
     const content = entry.promptText ?? fallbackPrompt
@@ -30,24 +29,17 @@ export const groupTestResultExamples = (entries: readonly TestResultExampleEntry
   return Array.from(groups, ([content, entries]) => ({ content, entries }))
 }
 
-export const findTestRunForVariant = (
-  session: PromptSession,
-  variantId: string,
-): PromptTestRun | null => {
+export const findTestRunForVariant = (session: PromptSession, variantId: string): PromptTestRun | null => {
   for (const runSet of session.testRuns) {
-    const found = runSet.runs.find((run) =>
-      run.metadata?.legacyVariantId === variantId ||
-      run.id.endsWith(`:test:${variantId}`),
+    const found = runSet.runs.find(
+      (run) => run.metadata?.legacyVariantId === variantId || run.id.endsWith(`:test:${variantId}`),
     )
     if (found) return found
   }
   return null
 }
 
-export const resolveExampleBasedOnVersionId = (
-  session: PromptSession,
-  run: PromptTestRun,
-): string => {
+export const resolveExampleBasedOnVersionId = (session: PromptSession, run: PromptTestRun): string => {
   if (run.revision.kind === 'record') {
     return run.revision.recordId
   }
@@ -79,9 +71,7 @@ export const buildTestResultExampleEntries = (
     const example = promptExampleFromTestRun(run, {
       basedOnVersionId: resolveExampleBasedOnVersionId(session, run),
     })
-    const favoriteExample = example
-      ? favoriteReproducibilityExampleFromPromptExample(example)
-      : null
+    const favoriteExample = example ? favoriteReproducibilityExampleFromPromptExample(example) : null
     if (favoriteExample) {
       const promptText = run.metadata?.promptText
       entries.push({

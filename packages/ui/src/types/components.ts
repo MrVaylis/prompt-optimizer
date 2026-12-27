@@ -11,7 +11,7 @@ import type {
   ContextEditorState,
   ComponentVisibility,
   VariableImportOptions,
-  VariableExportData
+  VariableExportData,
 } from '@prompt-optimizer/core'
 import type { AppServices } from '../types/services'
 import type { VariableManagerHooks } from '../composables/prompt/useVariableManager'
@@ -190,7 +190,11 @@ export interface ContextEditorEvents extends BaseComponentEvents {
   /** 工具变更 */
   toolChange: (tools: ToolDefinition[], action: 'add' | 'update' | 'delete', index?: number) => void
   /** 保存事件 */
-  save: (context: { messages: ConversationMessage[]; variables: Record<string, string>; tools: ToolDefinition[] }) => void
+  save: (context: {
+    messages: ConversationMessage[]
+    variables: Record<string, string>
+    tools: ToolDefinition[]
+  }) => void
   /** 取消事件 */
   cancel: () => void
   /** 预览模式切换 */

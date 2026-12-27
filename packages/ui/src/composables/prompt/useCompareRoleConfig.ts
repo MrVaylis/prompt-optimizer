@@ -14,8 +14,7 @@ import {
   type CompareRoleCandidate,
 } from './compareEvaluation'
 
-export interface CompareRoleConfigEntry<Id extends string = string>
-  extends CompareRoleCandidate<Id> {
+export interface CompareRoleConfigEntry<Id extends string = string> extends CompareRoleCandidate<Id> {
   promptRefLabel: string
   inferredRole?: StructuredCompareRole
   manualRole?: StructuredCompareRole
@@ -31,7 +30,7 @@ interface UseCompareRoleConfigOptions<Id extends string = string> {
   persistedRoleSignatures: Ref<PersistedCompareSnapshotRoleSignatures<Id>>
   persistRoles: (
     roles: PersistedCompareSnapshotRoles<Id>,
-    signatures: PersistedCompareSnapshotRoleSignatures<Id>
+    signatures: PersistedCompareSnapshotRoleSignatures<Id>,
   ) => void | Promise<void>
 }
 
@@ -56,10 +55,9 @@ const normalizeSignaturesForCandidates = <Id extends string>(
 
   return Object.fromEntries(
     Object.entries(signatures)
-      .filter(([snapshotId, signature]) =>
-        validIdSet.has(snapshotId as Id) &&
-        typeof signature === 'string' &&
-        signature.trim().length > 0
+      .filter(
+        ([snapshotId, signature]) =>
+          validIdSet.has(snapshotId as Id) && typeof signature === 'string' && signature.trim().length > 0,
       )
       .map(([snapshotId, signature]) => [snapshotId as Id, (signature as string).trim()] as const),
   ) as PersistedCompareSnapshotRoleSignatures<Id>
@@ -74,9 +72,7 @@ const formatPromptRefLabel = (candidate: CompareRoleCandidate): string => {
   return candidate.promptRef.kind
 }
 
-export function useCompareRoleConfig<Id extends string = string>(
-  options: UseCompareRoleConfigOptions<Id>,
-) {
+export function useCompareRoleConfig<Id extends string = string>(options: UseCompareRoleConfigOptions<Id>) {
   const showDialog = ref(false)
   const runCompareAfterConfirm = ref(false)
 
@@ -84,95 +80,98 @@ export function useCompareRoleConfig<Id extends string = string>(
     normalizeRolesForCandidates(options.persistedRoles.value, options.candidates.value),
   )
 
-  const currentRoleSignatures = computed<PersistedCompareSnapshotRoleSignatures<Id>>(() =>
-    Object.fromEntries(
-      options.candidates.value.map((candidate) => [
-        candidate.id,
-        buildCompareRoleCandidateSignature(candidate),
-      ] as const)
-    ) as PersistedCompareSnapshotRoleSignatures<Id>,
+  const currentRoleSignatures = computed<PersistedCompareSnapshotRoleSignatures<Id>>(
+    () =>
+      Object.fromEntries(
+        options.candidates.value.map(
+          (candidate) => [candidate.id, buildCompareRoleCandidateSignature(candidate)] as const,
+        ),
+      ) as PersistedCompareSnapshotRoleSignatures<Id>,
   )
 
   const persistedRoleSignatures = computed<PersistedCompareSnapshotRoleSignatures<Id>>(() =>
-    normalizeSignaturesForCandidates(
-      options.persistedRoleSignatures.value,
-      options.candidates.value,
-    ),
+    normalizeSignaturesForCandidates(options.persistedRoleSignatures.value, options.candidates.value),
   )
 
-  const persistedRoleSignaturePayloads = computed(() =>
-    Object.fromEntries(
-      Object.entries(persistedRoleSignatures.value)
-        .map(([snapshotId, signature]) => [
-          snapshotId as Id,
-          parseCompareRolePersistedSignature(signature as string | undefined),
-        ] as const)
-        .filter(([, payload]) => !!payload)
-    ) as Partial<
-      Record<Id, NonNullable<ReturnType<typeof parseCompareRolePersistedSignature>>>
-    >
+  const persistedRoleSignaturePayloads = computed(
+    () =>
+      Object.fromEntries(
+        Object.entries(persistedRoleSignatures.value)
+          .map(
+            ([snapshotId, signature]) =>
+              [
+                snapshotId as Id,
+                parseCompareRolePersistedSignature(signature as string | undefined),
+              ] as const,
+          )
+          .filter(([, payload]) => !!payload),
+      ) as Partial<Record<Id, NonNullable<ReturnType<typeof parseCompareRolePersistedSignature>>>>,
   )
 
   const currentWorkspacePromptSignatures = computed<PersistedCompareSnapshotRoleSignatures<Id>>(
     () =>
       Object.fromEntries(
         options.candidates.value
-          .map((candidate) => [
-            candidate.id,
-            buildCompareRoleCandidateWorkspacePromptSignature(candidate),
-          ] as const)
-          .filter(([, signature]) => !!signature)
+          .map(
+            (candidate) =>
+              [candidate.id, buildCompareRoleCandidateWorkspacePromptSignature(candidate)] as const,
+          )
+          .filter(([, signature]) => !!signature),
       ) as PersistedCompareSnapshotRoleSignatures<Id>,
   )
 
-  const validManualRoles = computed<PersistedCompareSnapshotRoles<Id>>(() =>
-    Object.fromEntries(
-      Object.entries(manualRoles.value).filter(([snapshotId, role]) => {
-        if (!role) return false
+  const validManualRoles = computed<PersistedCompareSnapshotRoles<Id>>(
+    () =>
+      Object.fromEntries(
+        Object.entries(manualRoles.value).filter(([snapshotId, role]) => {
+          if (!role) return false
 
-        const currentSignature = currentRoleSignatures.value[snapshotId as Id]
-        const persistedSignature = persistedRoleSignaturePayloads.value[snapshotId as Id]?.baseSignature
-        return !!currentSignature && currentSignature === persistedSignature
-      })
-    ) as PersistedCompareSnapshotRoles<Id>
+          const currentSignature = currentRoleSignatures.value[snapshotId as Id]
+          const persistedSignature = persistedRoleSignaturePayloads.value[snapshotId as Id]?.baseSignature
+          return !!currentSignature && currentSignature === persistedSignature
+        }),
+      ) as PersistedCompareSnapshotRoles<Id>,
   )
 
-  const staleManualRoles = computed<PersistedCompareSnapshotRoles<Id>>(() =>
-    Object.fromEntries(
-      Object.entries(manualRoles.value).filter(([snapshotId, role]) => {
-        if (!role) return false
-        return !validManualRoles.value[snapshotId as Id]
-      })
-    ) as PersistedCompareSnapshotRoles<Id>
+  const staleManualRoles = computed<PersistedCompareSnapshotRoles<Id>>(
+    () =>
+      Object.fromEntries(
+        Object.entries(manualRoles.value).filter(([snapshotId, role]) => {
+          if (!role) return false
+          return !validManualRoles.value[snapshotId as Id]
+        }),
+      ) as PersistedCompareSnapshotRoles<Id>,
   )
 
-  const workspaceChangedManualRoles = computed<PersistedCompareSnapshotRoles<Id>>(() =>
-    Object.fromEntries(
-      Object.entries(validManualRoles.value).filter(([snapshotId, role]) => {
-        if (!role) return false
+  const workspaceChangedManualRoles = computed<PersistedCompareSnapshotRoles<Id>>(
+    () =>
+      Object.fromEntries(
+        Object.entries(validManualRoles.value).filter(([snapshotId, role]) => {
+          if (!role) return false
 
-        const candidate = options.candidates.value.find((entry) => entry.id === snapshotId as Id)
-        if (!candidate || candidate.promptRef.kind !== 'workspace') {
-          return false
-        }
+          const candidate = options.candidates.value.find((entry) => entry.id === (snapshotId as Id))
+          if (!candidate || candidate.promptRef.kind !== 'workspace') {
+            return false
+          }
 
-        const persistedWorkspaceSignature =
-          persistedRoleSignaturePayloads.value[snapshotId as Id]?.workspacePromptSignature || ''
-        if (!persistedWorkspaceSignature) {
-          return false
-        }
+          const persistedWorkspaceSignature =
+            persistedRoleSignaturePayloads.value[snapshotId as Id]?.workspacePromptSignature || ''
+          if (!persistedWorkspaceSignature) {
+            return false
+          }
 
-        const currentWorkspaceSignature = currentWorkspacePromptSignatures.value[snapshotId as Id]
-        return !!currentWorkspaceSignature && currentWorkspaceSignature !== persistedWorkspaceSignature
-      })
-    ) as PersistedCompareSnapshotRoles<Id>
+          const currentWorkspaceSignature = currentWorkspacePromptSignatures.value[snapshotId as Id]
+          return !!currentWorkspaceSignature && currentWorkspaceSignature !== persistedWorkspaceSignature
+        }),
+      ) as PersistedCompareSnapshotRoles<Id>,
   )
 
-  const inferredRoles = computed<PersistedCompareSnapshotRoles<Id>>(() =>
-    inferCompareSnapshotRoles(
-      options.candidates.value,
-      validManualRoles.value,
-    ) as PersistedCompareSnapshotRoles<Id>,
+  const inferredRoles = computed<PersistedCompareSnapshotRoles<Id>>(
+    () =>
+      inferCompareSnapshotRoles(
+        options.candidates.value,
+        validManualRoles.value,
+      ) as PersistedCompareSnapshotRoles<Id>,
   )
 
   const effectiveRoles = computed<PersistedCompareSnapshotRoles<Id>>(() => {
@@ -180,9 +179,7 @@ export function useCompareRoleConfig<Id extends string = string>(
   })
 
   const effectivePlanAnalysis = computed(() =>
-    analyzeStructuredComparePlan(
-      effectiveRoles.value as Record<string, StructuredCompareRole>,
-    )
+    analyzeStructuredComparePlan(effectiveRoles.value as Record<string, StructuredCompareRole>),
   )
 
   const workspaceCandidateCount = computed(
@@ -197,9 +194,7 @@ export function useCompareRoleConfig<Id extends string = string>(
     return !Object.values(effectiveRoles.value).includes('target')
   })
 
-  const requiresManualRoleReview = computed(
-    () => Object.keys(workspaceChangedManualRoles.value).length > 0,
-  )
+  const requiresManualRoleReview = computed(() => Object.keys(workspaceChangedManualRoles.value).length > 0)
 
   const entries = computed<CompareRoleConfigEntry<Id>[]>(() =>
     options.candidates.value.map((candidate) => {
@@ -246,12 +241,11 @@ export function useCompareRoleConfig<Id extends string = string>(
             snapshotId as Id,
             serializeCompareRolePersistedSignature({
               baseSignature,
-              workspacePromptSignature:
-                currentWorkspacePromptSignatures.value[snapshotId as Id] || undefined,
+              workspacePromptSignature: currentWorkspacePromptSignatures.value[snapshotId as Id] || undefined,
             }),
           ] as const
         })
-        .filter((entry): entry is readonly [Id, string] => !!entry)
+        .filter((entry): entry is readonly [Id, string] => !!entry),
     ) as PersistedCompareSnapshotRoleSignatures<Id>
     await options.persistRoles(normalizedRoles, signatures)
   }

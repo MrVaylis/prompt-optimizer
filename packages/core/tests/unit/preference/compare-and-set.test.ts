@@ -47,9 +47,12 @@ describe('preference conditional writes', () => {
   it('leaves existing providers without atomic commits on their original preference API', async () => {
     const storage = new MemoryStorageProvider()
     const legacy = {
-      getItem: storage.getItem.bind(storage), setItem: storage.setItem.bind(storage),
-      removeItem: storage.removeItem.bind(storage), clearAll: storage.clearAll.bind(storage),
-      updateData: storage.updateData.bind(storage), batchUpdate: storage.batchUpdate.bind(storage),
+      getItem: storage.getItem.bind(storage),
+      setItem: storage.setItem.bind(storage),
+      removeItem: storage.removeItem.bind(storage),
+      clearAll: storage.clearAll.bind(storage),
+      updateData: storage.updateData.bind(storage),
+      batchUpdate: storage.batchUpdate.bind(storage),
     } satisfies IStorageProvider
     const adapter = new StorageAdapter(legacy)
     const preferences = new PreferenceService(adapter)

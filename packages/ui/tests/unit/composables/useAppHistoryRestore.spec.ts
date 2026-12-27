@@ -9,7 +9,7 @@ import { setGlobalMessageApi } from '../../../src/composables/ui/useToast'
 const createReactive = (): MessageReactive =>
   ({
     destroy: () => {},
-  } as unknown as MessageReactive)
+  }) as unknown as MessageReactive
 
 const createImageRecord = (type: PromptRecord['type']): PromptRecord => ({
   id: 'record-1',
@@ -217,7 +217,11 @@ describe('useAppHistoryRestore', () => {
     })
 
     expect(navigateToSubModeKey).toHaveBeenCalledWith('pro-variable')
-    expect(restoreFromHistory).toHaveBeenCalledWith({ record, chain, rootPrompt: chain.rootRecord.originalPrompt })
+    expect(restoreFromHistory).toHaveBeenCalledWith({
+      record,
+      chain,
+      rootPrompt: chain.rootRecord.originalPrompt,
+    })
     expect(saveSessionForTargetKey).toHaveBeenCalledWith('pro-variable')
     expect(order).toEqual(['navigation-finished', 'history-selected', 'user-restored', 'session-saved'])
   })
@@ -372,10 +376,15 @@ describe('useAppHistoryRestore', () => {
     const beforeApplyToWorkspace = vi.fn(async () => false)
     const loading = ref(false)
     const { handleHistoryReuse } = useAppHistoryRestore({
-      services: ref(null), navigateToSubModeKey: navigate, beforeApplyToWorkspace,
-      handleContextModeChange: vi.fn(), handleSelectHistory: select,
+      services: ref(null),
+      navigateToSubModeKey: navigate,
+      beforeApplyToWorkspace,
+      handleContextModeChange: vi.fn(),
+      handleSelectHistory: select,
       proMultiMessageSession: { conversationMessagesSnapshot: [] } as any,
-      systemWorkspaceRef: ref(null), userWorkspaceRef: ref(null), t: key => key,
+      systemWorkspaceRef: ref(null),
+      userWorkspaceRef: ref(null),
+      t: (key) => key,
       isLoadingExternalData: loading,
     })
     await handleHistoryReuse({ record, chain, chainId: chain.chainId, rootPrompt: record.originalPrompt })
@@ -384,5 +393,4 @@ describe('useAppHistoryRestore', () => {
     expect(select).not.toHaveBeenCalled()
     expect(loading.value).toBe(false)
   })
-
 })

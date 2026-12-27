@@ -50,7 +50,9 @@ describe('router guards', () => {
     })
 
     it('resolves workspace fallbacks in caller priority order', () => {
-      expect(resolveWorkspacePathFallback('/favorites', '/image/multiimage', '/basic/user')).toBe('/image/multiimage')
+      expect(resolveWorkspacePathFallback('/favorites', '/image/multiimage', '/basic/user')).toBe(
+        '/image/multiimage',
+      )
       expect(resolveWorkspacePathFallback(undefined, '/image/unknown', '/pro/variable')).toBe('/pro/variable')
       expect(resolveWorkspacePathFallback('/favorites')).toBe('/basic/user')
     })
@@ -105,7 +107,11 @@ describe('router guards', () => {
     })
 
     it('allows the favorites route to continue without workspace redirect', () => {
-      const result = beforeRouteSwitch(createRoute('/favorites'), createRoute('/basic/system'), undefined as never)
+      const result = beforeRouteSwitch(
+        createRoute('/favorites'),
+        createRoute('/basic/system'),
+        undefined as never,
+      )
 
       expect(result).toBe(true)
     })

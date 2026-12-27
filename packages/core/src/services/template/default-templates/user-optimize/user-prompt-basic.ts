@@ -1,4 +1,4 @@
-import { Template, MessageTemplate } from '../../types';
+import { Template, MessageTemplate } from '../../types'
 
 export const user_prompt_basic: Template = {
   id: 'user-prompt-basic',
@@ -62,7 +62,7 @@ export const user_prompt_basic: Template = {
 
 ## 保留 Markdown 和报告
 - 若原文已有 Markdown 格式，尽量保留标题层级、列表、编号、表格、强调、链接、缩进、引用及围栏代码块；已有结构优先，不强行套用新结构。
-- 附加报告、记录和明确划分的原始资料保持原文及格式，一字不改，不压缩、不翻译、不改写。仅修改报告之外的任务指令。若应用提供保护标记，按原顺序每个标记独占一行、准确保留一次。`
+- 附加报告、记录和明确划分的原始资料保持原文及格式，一字不改，不压缩、不翻译、不改写。仅修改报告之外的任务指令。若应用提供保护标记，按原顺序每个标记独占一行、准确保留一次。`,
     },
     {
       role: 'user',
@@ -79,8 +79,8 @@ export const user_prompt_basic: Template = {
   "originalPrompt": {{#helpers.toJson}}{{{originalPrompt}}}{{/helpers.toJson}}
 }
 
-请输出优化后的提示词：`
-    }
+请输出优化后的提示词：`,
+    },
   ] as MessageTemplate[],
   metadata: {
     version: '2.0.0',
@@ -88,7 +88,7 @@ export const user_prompt_basic: Template = {
     author: 'System',
     description: '适合简单快速的日常优化，消除模糊表达、补充关键信息，让提示词更清晰明确',
     templateType: 'userOptimize',
-    language: 'zh'
+    language: 'zh',
   },
-  isBuiltin: true
-}; 
+  isBuiltin: true,
+}

@@ -5,7 +5,7 @@ import type {
   StreamHandlers,
   TextModel,
   TextModelConfig,
-  TextProvider
+  TextProvider,
 } from '../types'
 import { RequestConfigError } from '../errors'
 import { AbstractTextProviderAdapter } from './abstract-adapter'
@@ -13,7 +13,7 @@ import {
   CHROME_BUILT_IN_MODEL_ID,
   CHROME_BUILT_IN_PROVIDER_ID,
   checkChromeBuiltInAvailability,
-  createChromeBuiltInSession
+  createChromeBuiltInSession,
 } from '../chrome-built-in'
 import type { ChromeLanguageModelPrompt, ChromeLanguageModelPromptInput } from '../chrome-built-in'
 
@@ -30,8 +30,8 @@ export class ChromeBuiltInAdapter extends AbstractTextProviderAdapter {
       connectionSchema: {
         required: [],
         optional: [],
-        fieldTypes: {}
-      }
+        fieldTypes: {},
+      },
     }
   }
 
@@ -44,18 +44,15 @@ export class ChromeBuiltInAdapter extends AbstractTextProviderAdapter {
         providerId: CHROME_BUILT_IN_PROVIDER_ID,
         capabilities: {
           supportsTools: false,
-          supportsReasoning: false
+          supportsReasoning: false,
         },
         parameterDefinitions: [],
-        defaultParameterValues: {}
-      }
+        defaultParameterValues: {},
+      },
     ]
   }
 
-  protected async doSendMessage(
-    messages: Message[],
-    _config: TextModelConfig
-  ): Promise<LLMResponse> {
+  protected async doSendMessage(messages: Message[], _config: TextModelConfig): Promise<LLMResponse> {
     const { initialPrompts, prompt } = this.buildPrompt(messages)
     const session = await this.createReadySession(initialPrompts)
 
@@ -64,8 +61,8 @@ export class ChromeBuiltInAdapter extends AbstractTextProviderAdapter {
       return {
         content,
         metadata: {
-          model: CHROME_BUILT_IN_MODEL_ID
-        }
+          model: CHROME_BUILT_IN_MODEL_ID,
+        },
       }
     } finally {
       session.destroy?.()
@@ -75,7 +72,7 @@ export class ChromeBuiltInAdapter extends AbstractTextProviderAdapter {
   protected async doSendMessageStream(
     messages: Message[],
     _config: TextModelConfig,
-    callbacks: StreamHandlers
+    callbacks: StreamHandlers,
   ): Promise<void> {
     callbacks.signal?.throwIfAborted()
     const { initialPrompts, prompt } = this.buildPrompt(messages)
@@ -95,8 +92,8 @@ export class ChromeBuiltInAdapter extends AbstractTextProviderAdapter {
       await callbacks.onComplete({
         content,
         metadata: {
-          model: CHROME_BUILT_IN_MODEL_ID
-        }
+          model: CHROME_BUILT_IN_MODEL_ID,
+        },
       })
     } finally {
       session.destroy?.()
@@ -114,10 +111,14 @@ export class ChromeBuiltInAdapter extends AbstractTextProviderAdapter {
   private async createReadySession(initialPrompts?: ChromeLanguageModelPrompt[]) {
     const status = await checkChromeBuiltInAvailability()
     if (status.availability === 'downloadable') {
-      throw new RequestConfigError('Chrome built-in AI model is not downloaded. Open the model manager and click download to prepare it.')
+      throw new RequestConfigError(
+        'Chrome built-in AI model is not downloaded. Open the model manager and click download to prepare it.',
+      )
     }
     if (status.availability === 'downloading') {
-      throw new RequestConfigError('Chrome built-in AI model is still downloading. Please wait for the download to finish.')
+      throw new RequestConfigError(
+        'Chrome built-in AI model is still downloading. Please wait for the download to finish.',
+      )
     }
     if (status.availability !== 'available') {
       throw new RequestConfigError(status.error || 'Chrome built-in AI is not available in this browser.')
@@ -133,7 +134,7 @@ export class ChromeBuiltInAdapter extends AbstractTextProviderAdapter {
     const normalizedMessages = messages
       .map((message) => ({
         role: message.role,
-        content: message.content.trim()
+        content: message.content.trim(),
       }))
       .filter((message) => message.content)
     const promptIndex = this.findPromptMessageIndex(normalizedMessages)
@@ -144,7 +145,9 @@ export class ChromeBuiltInAdapter extends AbstractTextProviderAdapter {
 
     return {
       initialPrompts: initialPrompts.length > 0 ? initialPrompts : undefined,
-      prompt: promptMessage ? this.toPromptInput(promptMessage) : messages.map((message) => message.content).join('\n\n')
+      prompt: promptMessage
+        ? this.toPromptInput(promptMessage)
+        : messages.map((message) => message.content).join('\n\n'),
     }
   }
 
@@ -163,7 +166,7 @@ export class ChromeBuiltInAdapter extends AbstractTextProviderAdapter {
     }
     return {
       role: message.role === 'system' || message.role === 'assistant' ? message.role : 'user',
-      content: message.content
+      content: message.content,
     }
   }
 

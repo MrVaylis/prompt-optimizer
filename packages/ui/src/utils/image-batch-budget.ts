@@ -6,9 +6,8 @@ export interface ImageBatchCompressionOptions extends ImageCompressionOptions {
 }
 
 // Estimates inline Base64 and per-image framing. Text and provider-specific fields are excluded.
-export const estimateImageRequestBytes = (
-  images: readonly Pick<ImageInputRef, 'b64' | 'mimeType'>[],
-) => images.reduce((total, image) => total + image.b64.length + (image.mimeType?.length ?? 0) + 32, 0)
+export const estimateImageRequestBytes = (images: readonly Pick<ImageInputRef, 'b64' | 'mimeType'>[]) =>
+  images.reduce((total, image) => total + image.b64.length + (image.mimeType?.length ?? 0) + 32, 0)
 
 export const prepareImageBatchForBudget = async (
   files: readonly File[],

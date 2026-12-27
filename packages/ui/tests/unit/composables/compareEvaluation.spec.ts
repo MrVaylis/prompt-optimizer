@@ -636,40 +636,43 @@ describe('buildCompareEvaluationPayload', () => {
   })
 
   it('normalizes prompt whitespace before inferring structured compare roles', () => {
-    const snapshotRoles = inferCompareSnapshotRoles([
+    const snapshotRoles = inferCompareSnapshotRoles(
+      [
+        {
+          id: 'target',
+          promptRef: { kind: 'workspace' },
+          promptText: 'Prompt target\n\n- step 1\n- step 2',
+          modelKey: 'qwen3-32b',
+        },
+        {
+          id: 'baseline',
+          promptRef: { kind: 'version', version: 3 },
+          promptText: 'Prompt previous',
+          modelKey: 'qwen3-32b',
+        },
+        {
+          id: 'reference',
+          promptRef: { kind: 'workspace' },
+          promptText: '  Prompt target - step 1   - step 2  ',
+          modelKey: 'deepseek-chat',
+        },
+        {
+          id: 'reference-baseline',
+          promptRef: { kind: 'version', version: 2 },
+          promptText: 'Reference previous',
+          modelKey: 'deepseek-chat',
+        },
+        {
+          id: 'replica',
+          promptRef: { kind: 'version', version: 4 },
+          promptText: 'Prompt target - step 1 - step 2',
+          modelKey: 'qwen3-32b',
+        },
+      ],
       {
-        id: 'target',
-        promptRef: { kind: 'workspace' },
-        promptText: 'Prompt target\n\n- step 1\n- step 2',
-        modelKey: 'qwen3-32b',
+        target: 'target',
       },
-      {
-        id: 'baseline',
-        promptRef: { kind: 'version', version: 3 },
-        promptText: 'Prompt previous',
-        modelKey: 'qwen3-32b',
-      },
-      {
-        id: 'reference',
-        promptRef: { kind: 'workspace' },
-        promptText: '  Prompt target - step 1   - step 2  ',
-        modelKey: 'deepseek-chat',
-      },
-      {
-        id: 'reference-baseline',
-        promptRef: { kind: 'version', version: 2 },
-        promptText: 'Reference previous',
-        modelKey: 'deepseek-chat',
-      },
-      {
-        id: 'replica',
-        promptRef: { kind: 'version', version: 4 },
-        promptText: 'Prompt target - step 1 - step 2',
-        modelKey: 'qwen3-32b',
-      },
-    ], {
-      target: 'target',
-    })
+    )
 
     expect(snapshotRoles).toEqual({
       target: 'target',
@@ -873,7 +876,7 @@ describe('buildCompareEvaluationPayload', () => {
       ],
       {
         b: 'target',
-      }
+      },
     )
 
     expect(snapshotRoles).toEqual({
@@ -1149,12 +1152,14 @@ describe('buildCompareEvaluationPayload', () => {
         snapshotIds: ['a', 'b'],
       },
     ])
-    expect(hasStructuredJudgePlan({
-      a: 'target',
-      b: 'target',
-      c: 'baseline',
-      d: 'reference',
-    })).toBe(false)
+    expect(
+      hasStructuredJudgePlan({
+        a: 'target',
+        b: 'target',
+        c: 'baseline',
+        d: 'reference',
+      }),
+    ).toBe(false)
   })
 
   it('treats auxiliary snapshots as a blocking reason for structured compare', () => {
@@ -1166,11 +1171,13 @@ describe('buildCompareEvaluationPayload', () => {
 
     expect(analysis.mode).toBe('generic')
     expect(analysis.blockingReasons).toContain('hasAuxiliarySnapshot')
-    expect(hasStructuredJudgePlan({
-      a: 'target',
-      b: 'baseline',
-      c: 'auxiliary',
-    })).toBe(false)
+    expect(
+      hasStructuredJudgePlan({
+        a: 'target',
+        b: 'baseline',
+        c: 'auxiliary',
+      }),
+    ).toBe(false)
   })
 
   it('falls back to generic compare when manual overrides create duplicate singleton roles', () => {

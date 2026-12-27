@@ -10,7 +10,12 @@ describe('Session stores (basic) persistence', () => {
     const store = useBasicSystemSession(pinia)
 
     store.updatePrompt('prompt')
-    store.updateOptimizedResult({ optimizedPrompt: 'optimized', reasoning: 'reasoning', chainId: 'chain', versionId: 'version' })
+    store.updateOptimizedResult({
+      optimizedPrompt: 'optimized',
+      reasoning: 'reasoning',
+      chainId: 'chain',
+      versionId: 'version',
+    })
     store.updateTestContent('test input')
     store.updateTestImage('raw-image', 'image/png', 'asset-image')
     store.updateOptimizeModel('opt-model')
@@ -56,7 +61,7 @@ describe('Session stores (basic) persistence', () => {
 
     const { pinia } = createTestPinia({
       preferenceService: {
-        get: async <T,>(_key: string, defaultValue: T) => defaultValue,
+        get: async <T>(_key: string, defaultValue: T) => defaultValue,
         set,
         delete: async () => {},
         keys: async () => [],
@@ -66,7 +71,7 @@ describe('Session stores (basic) persistence', () => {
         importData: async () => {},
         getDataType: async () => 'preference',
         validateData: async () => true,
-      } as any
+      } as any,
     })
 
     const store = useBasicSystemSession(pinia)
@@ -135,16 +140,17 @@ describe('Session stores (basic) persistence', () => {
     const set = vi.fn(async (key: string, value: unknown) => {
       preferenceValues.set(key, value)
     })
-    const get = vi.fn(async <T,>(key: string, defaultValue: T) =>
-      (preferenceValues.has(key) ? preferenceValues.get(key) : defaultValue) as T)
+    const get = vi.fn(
+      async <T>(key: string, defaultValue: T) =>
+        (preferenceValues.has(key) ? preferenceValues.get(key) : defaultValue) as T,
+    )
     const imageStorageService = {
       getMetadata: vi.fn(async (id: string) => storedImages.get(id)?.metadata ?? null),
       saveImage: vi.fn(async (image: any) => {
         storedImages.set(image.metadata.id, image)
       }),
       getImage: vi.fn(async (id: string) => storedImages.get(id) ?? null),
-      listAllMetadata: vi.fn(async () =>
-        Array.from(storedImages.values(), (image) => image.metadata)),
+      listAllMetadata: vi.fn(async () => Array.from(storedImages.values(), (image) => image.metadata)),
       deleteImages: vi.fn(async (ids: string[]) => {
         for (const id of ids) storedImages.delete(id)
       }),
@@ -217,8 +223,10 @@ describe('Session stores (basic) persistence', () => {
     }
     const set = vi.fn(async () => {})
     const preferenceService = createPreferenceServiceStub({
-      get: vi.fn(async <T,>(key: string, defaultValue: T) =>
-        (key === 'session/v1/basic-system' ? savedSession : defaultValue) as T),
+      get: vi.fn(
+        async <T>(key: string, defaultValue: T) =>
+          (key === 'session/v1/basic-system' ? savedSession : defaultValue) as T,
+      ),
       set,
     })
     const getImage = vi.fn().mockRejectedValue(new Error('IndexedDB temporarily unavailable'))
@@ -254,15 +262,16 @@ describe('Session stores (basic) persistence', () => {
       saveImage: vi.fn(async (image: any) => {
         storedImages.set(image.metadata.id, image)
       }),
-      listAllMetadata: vi.fn(async () =>
-        Array.from(storedImages.values(), (image) => image.metadata)),
+      listAllMetadata: vi.fn(async () => Array.from(storedImages.values(), (image) => image.metadata)),
       deleteImages: vi.fn(async (ids: string[]) => {
         for (const id of ids) storedImages.delete(id)
       }),
     }
     const preferenceService = createPreferenceServiceStub({
-      get: vi.fn(async <T,>(key: string, defaultValue: T) =>
-        (preferenceValues.has(key) ? preferenceValues.get(key) : defaultValue) as T),
+      get: vi.fn(
+        async <T>(key: string, defaultValue: T) =>
+          (preferenceValues.has(key) ? preferenceValues.get(key) : defaultValue) as T,
+      ),
       set: vi.fn(async (key: string, value: unknown) => {
         preferenceValues.set(key, value)
       }),
@@ -315,7 +324,7 @@ describe('Session stores (basic) persistence', () => {
         importData: async () => {},
         getDataType: async () => 'preference',
         validateData: async () => true,
-      } as any
+      } as any,
     })
 
     const store = useBasicUserSession(pinia)
@@ -376,7 +385,7 @@ describe('Session stores (basic) persistence', () => {
         importData: async () => {},
         getDataType: async () => 'preference',
         validateData: async () => true,
-      } as any
+      } as any,
     })
 
     const store = useBasicSystemSession(pinia)
@@ -445,22 +454,10 @@ describe('Session stores (basic) persistence', () => {
     await basicUserStore.saveSession()
     await basicUserStore.restoreSession()
 
-    expect(consoleErrorSpy).toHaveBeenCalledWith(
-      '[BasicSystemSession] Failed to save session:',
-      error,
-    )
-    expect(consoleErrorSpy).toHaveBeenCalledWith(
-      '[BasicSystemSession] Failed to restore session:',
-      error,
-    )
-    expect(consoleErrorSpy).toHaveBeenCalledWith(
-      '[BasicUserSession] Failed to save session:',
-      error,
-    )
-    expect(consoleErrorSpy).toHaveBeenCalledWith(
-      '[BasicUserSession] Failed to restore session:',
-      error,
-    )
+    expect(consoleErrorSpy).toHaveBeenCalledWith('[BasicSystemSession] Failed to save session:', error)
+    expect(consoleErrorSpy).toHaveBeenCalledWith('[BasicSystemSession] Failed to restore session:', error)
+    expect(consoleErrorSpy).toHaveBeenCalledWith('[BasicUserSession] Failed to save session:', error)
+    expect(consoleErrorSpy).toHaveBeenCalledWith('[BasicUserSession] Failed to restore session:', error)
 
     consoleErrorSpy.mockRestore()
   })

@@ -120,8 +120,10 @@ describe('preference snapshot cleanup', () => {
     const snapshot = await preferences.readSnapshot!(key, null)
     const commit = vi.spyOn(storage, 'compareAndSetItem')
 
-    expect(await Promise.all([snapshot.removeIfUnchanged(), snapshot.removeIfUnchanged()]))
-      .toEqual([true, false])
+    expect(await Promise.all([snapshot.removeIfUnchanged(), snapshot.removeIfUnchanged()])).toEqual([
+      true,
+      false,
+    ])
     expect(commit).toHaveBeenCalledTimes(1)
   })
 

@@ -1,10 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { EvaluationService } from '../../../src/services/evaluation/service'
-import {
-  EvaluationExecutionError,
-  EvaluationValidationError,
-} from '../../../src/services/evaluation/errors'
+import { EvaluationExecutionError, EvaluationValidationError } from '../../../src/services/evaluation/errors'
 import type {
   CompareEvaluationRequest,
   EvaluationModeConfig,
@@ -90,7 +87,7 @@ describe('EvaluationService image multimodal evaluation', () => {
   let modelConfig: TextModelConfig
 
   const createPromptOnlyRequest = (
-    overrides: Partial<PromptOnlyEvaluationRequest> = {}
+    overrides: Partial<PromptOnlyEvaluationRequest> = {},
   ): PromptOnlyEvaluationRequest => ({
     type: 'prompt-only',
     target: {
@@ -102,7 +99,7 @@ describe('EvaluationService image multimodal evaluation', () => {
   })
 
   const createResultRequest = (
-    overrides: Partial<ResultEvaluationRequest> = {}
+    overrides: Partial<ResultEvaluationRequest> = {},
   ): ResultEvaluationRequest => ({
     type: 'result',
     target: {
@@ -144,7 +141,7 @@ describe('EvaluationService image multimodal evaluation', () => {
   })
 
   const createCompareRequest = (
-    overrides: Partial<CompareEvaluationRequest> = {}
+    overrides: Partial<CompareEvaluationRequest> = {},
   ): CompareEvaluationRequest => ({
     type: 'compare',
     target: {
@@ -210,7 +207,7 @@ describe('EvaluationService image multimodal evaluation', () => {
   })
 
   const createBasicSystemResultRequest = (
-    overrides: Partial<ResultEvaluationRequest> = {}
+    overrides: Partial<ResultEvaluationRequest> = {},
   ): ResultEvaluationRequest => ({
     type: 'result',
     target: {
@@ -247,7 +244,7 @@ describe('EvaluationService image multimodal evaluation', () => {
   })
 
   const createBasicSystemCompareRequest = (
-    overrides: Partial<CompareEvaluationRequest> = {}
+    overrides: Partial<CompareEvaluationRequest> = {},
   ): CompareEvaluationRequest => ({
     type: 'compare',
     target: {
@@ -289,16 +286,10 @@ describe('EvaluationService image multimodal evaluation', () => {
   })
 
   const createService = () =>
-    new EvaluationService(
-      mockLLMService as any,
-      mockModelManager as any,
-      mockTemplateManager as any,
-      {
-        imageStorageService: mockImageStorageService as unknown as IImageStorageService,
-        imageUnderstandingService:
-          mockImageUnderstandingService as unknown as IImageUnderstandingService,
-      }
-    )
+    new EvaluationService(mockLLMService as any, mockModelManager as any, mockTemplateManager as any, {
+      imageStorageService: mockImageStorageService as unknown as IImageStorageService,
+      imageUnderstandingService: mockImageUnderstandingService as unknown as IImageUnderstandingService,
+    })
 
   beforeEach(() => {
     modelConfig = createModelConfig()
@@ -341,8 +332,8 @@ describe('EvaluationService image multimodal evaluation', () => {
     expect(mockLLMService.sendMessage).not.toHaveBeenCalled()
     expect(mockImageUnderstandingService.understand).toHaveBeenCalledTimes(1)
 
-    const multimodalRequest =
-      mockImageUnderstandingService.understand.mock.calls[0][0] as ImageUnderstandingExecutionRequest
+    const multimodalRequest = mockImageUnderstandingService.understand.mock
+      .calls[0][0] as ImageUnderstandingExecutionRequest
 
     expect(multimodalRequest.modelConfig).toBe(modelConfig)
     expect(multimodalRequest.systemPrompt).toBe('System prompt for image evaluation.')
@@ -386,14 +377,14 @@ describe('EvaluationService image multimodal evaluation', () => {
             ],
           },
         },
-      })
+      }),
     )
 
     expect(mockImageStorageService.getImage).toHaveBeenCalledWith('asset-1')
     expect(mockImageUnderstandingService.understand).toHaveBeenCalledTimes(1)
 
-    const multimodalRequest =
-      mockImageUnderstandingService.understand.mock.calls[0][0] as ImageUnderstandingExecutionRequest
+    const multimodalRequest = mockImageUnderstandingService.understand.mock
+      .calls[0][0] as ImageUnderstandingExecutionRequest
 
     expect(multimodalRequest.images).toEqual([
       {
@@ -421,8 +412,8 @@ describe('EvaluationService image multimodal evaluation', () => {
               },
             },
           ],
-        })
-      )
+        }),
+      ),
     ).rejects.toThrow(EvaluationValidationError)
 
     expect(mockImageUnderstandingService.understand).not.toHaveBeenCalled()
@@ -454,8 +445,8 @@ describe('EvaluationService image multimodal evaluation', () => {
               },
             },
           ],
-        })
-      )
+        }),
+      ),
     ).rejects.toThrow(EvaluationValidationError)
 
     expect(mockImageUnderstandingService.understand).not.toHaveBeenCalled()
@@ -483,8 +474,8 @@ describe('EvaluationService image multimodal evaluation', () => {
               ],
             },
           },
-        })
-      )
+        }),
+      ),
     ).rejects.toThrow(EvaluationExecutionError)
   })
 
@@ -496,8 +487,8 @@ describe('EvaluationService image multimodal evaluation', () => {
     expect(mockLLMService.sendMessage).not.toHaveBeenCalled()
     expect(mockImageUnderstandingService.understand).toHaveBeenCalledTimes(1)
 
-    const multimodalRequest =
-      mockImageUnderstandingService.understand.mock.calls[0][0] as ImageUnderstandingExecutionRequest
+    const multimodalRequest = mockImageUnderstandingService.understand.mock
+      .calls[0][0] as ImageUnderstandingExecutionRequest
 
     expect(multimodalRequest.images).toEqual([
       {
@@ -507,9 +498,7 @@ describe('EvaluationService image multimodal evaluation', () => {
     ])
     expect(multimodalRequest.userPrompt).toContain('role=test-case-input-image')
     expect(multimodalRequest.userPrompt).toContain('问题图片')
-    expect(multimodalRequest.userPrompt).toContain(
-      'What warning icon is shown in the screenshot?'
-    )
+    expect(multimodalRequest.userPrompt).toContain('What warning icon is shown in the screenshot?')
   })
 
   it('resolves asset-backed Basic/System input media for streaming evaluation', async () => {
@@ -556,8 +545,8 @@ describe('EvaluationService image multimodal evaluation', () => {
     expect(callbacks.onToken).toHaveBeenCalledWith(createEvaluationJson(88))
     expect(callbacks.onComplete).toHaveBeenCalledTimes(1)
 
-    const multimodalRequest =
-      mockImageUnderstandingService.understand.mock.calls[0][0] as ImageUnderstandingExecutionRequest
+    const multimodalRequest = mockImageUnderstandingService.understand.mock
+      .calls[0][0] as ImageUnderstandingExecutionRequest
     expect(multimodalRequest.images).toEqual([
       {
         b64: 'cXVlc3Rpb24tYXNzZXQtYmFzZTY0',
@@ -575,8 +564,8 @@ describe('EvaluationService image multimodal evaluation', () => {
     expect(mockLLMService.sendMessage).not.toHaveBeenCalled()
     expect(mockImageUnderstandingService.understand).toHaveBeenCalledTimes(1)
 
-    const multimodalRequest =
-      mockImageUnderstandingService.understand.mock.calls[0][0] as ImageUnderstandingExecutionRequest
+    const multimodalRequest = mockImageUnderstandingService.understand.mock
+      .calls[0][0] as ImageUnderstandingExecutionRequest
 
     expect(multimodalRequest.images).toEqual([
       {
@@ -601,7 +590,7 @@ describe('EvaluationService image multimodal evaluation', () => {
             },
           },
         ],
-      })
+      }),
     )
 
     expect(response.metadata?.compareMode).toBe('structured')

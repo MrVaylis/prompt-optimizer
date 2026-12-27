@@ -77,17 +77,31 @@ import {
 } from '../../../src/utils/remote-backup'
 
 describe('remote backup settings', () => {
-  it.each(['cloudflare-r2', 's3-compatible'] as const)('checks %s with listing only and preserves service errors', async kind => {
-    const objectStore = createRemoteObjectStore(kind === 'cloudflare-r2'
-      ? { kind, accountId: 'account', bucket: 'bucket', accessKeyId: 'key', secretAccessKey: 'secret' }
-      : { kind, endpoint: 'https://s3.test', bucket: 'bucket', accessKeyId: 'key', secretAccessKey: 'secret', region: 'auto', forcePathStyle: true, prefix: '' })
-    awsS3Mocks.send.mockResolvedValueOnce({ Contents: [] })
-    expect((await objectStore.detect()).ok).toBe(true)
-    expect(awsS3Mocks.send).toHaveBeenCalledTimes(1)
-    expect(awsS3Mocks.send.mock.calls[0][0]).toBeInstanceOf(awsS3Mocks.ListObjectsV2Command)
-    awsS3Mocks.send.mockRejectedValueOnce(new Error('NoSuchBucket'))
-    await expect(objectStore.list('v1/snapshots')).rejects.toThrow('NoSuchBucket')
-  })
+  it.each(['cloudflare-r2', 's3-compatible'] as const)(
+    'checks %s with listing only and preserves service errors',
+    async (kind) => {
+      const objectStore = createRemoteObjectStore(
+        kind === 'cloudflare-r2'
+          ? { kind, accountId: 'account', bucket: 'bucket', accessKeyId: 'key', secretAccessKey: 'secret' }
+          : {
+              kind,
+              endpoint: 'https://s3.test',
+              bucket: 'bucket',
+              accessKeyId: 'key',
+              secretAccessKey: 'secret',
+              region: 'auto',
+              forcePathStyle: true,
+              prefix: '',
+            },
+      )
+      awsS3Mocks.send.mockResolvedValueOnce({ Contents: [] })
+      expect((await objectStore.detect()).ok).toBe(true)
+      expect(awsS3Mocks.send).toHaveBeenCalledTimes(1)
+      expect(awsS3Mocks.send.mock.calls[0][0]).toBeInstanceOf(awsS3Mocks.ListObjectsV2Command)
+      awsS3Mocks.send.mockRejectedValueOnce(new Error('NoSuchBucket'))
+      await expect(objectStore.list('v1/snapshots')).rejects.toThrow('NoSuchBucket')
+    },
+  )
   const originalFetch = globalThis.fetch
 
   afterEach(() => {
@@ -114,9 +128,14 @@ describe('remote backup settings', () => {
 
     expect(getRecommendedRemoteBackupProvider('desktop')).toBe('cloudflare-r2')
     expect(settings.provider.kind).toBe('cloudflare-r2')
-    expect(normalizeRemoteBackupSettings({
-      provider: { kind: 'google-drive' },
-    }, 'desktop').provider.kind).toBe('cloudflare-r2')
+    expect(
+      normalizeRemoteBackupSettings(
+        {
+          provider: { kind: 'google-drive' },
+        },
+        'desktop',
+      ).provider.kind,
+    ).toBe('cloudflare-r2')
   })
 
   it('creates timestamp-only ZIP backup file names', () => {
@@ -126,18 +145,21 @@ describe('remote backup settings', () => {
   })
 
   it('normalizes S3-compatible settings', () => {
-    const settings = normalizeRemoteBackupSettings({
-      provider: {
-        kind: 's3-compatible',
-        endpoint: 'https://r2.example.test',
-        region: '',
-        bucket: 'po',
-        accessKeyId: 'ak',
-        secretAccessKey: 'sk',
-        prefix: '',
-        forcePathStyle: false,
+    const settings = normalizeRemoteBackupSettings(
+      {
+        provider: {
+          kind: 's3-compatible',
+          endpoint: 'https://r2.example.test',
+          region: '',
+          bucket: 'po',
+          accessKeyId: 'ak',
+          secretAccessKey: 'sk',
+          prefix: '',
+          forcePathStyle: false,
+        },
       },
-    }, 'web')
+      'web',
+    )
 
     expect(settings.provider).toMatchObject({
       kind: 's3-compatible',
@@ -174,16 +196,19 @@ describe('remote backup settings', () => {
   })
 
   it('normalizes Cloudflare R2 settings and derives its S3-compatible endpoint', () => {
-    const settings = normalizeRemoteBackupSettings({
-      provider: {
-        kind: 'cloudflare-r2',
-        accountId: 'account-123',
-        bucket: '',
-        accessKeyId: 'ak',
-        secretAccessKey: 'sk',
-        endpoint: 'ignored',
+    const settings = normalizeRemoteBackupSettings(
+      {
+        provider: {
+          kind: 'cloudflare-r2',
+          accountId: 'account-123',
+          bucket: '',
+          accessKeyId: 'ak',
+          secretAccessKey: 'sk',
+          endpoint: 'ignored',
+        },
       },
-    }, 'web')
+      'web',
+    )
 
     expect(settings.provider).toEqual({
       kind: 'cloudflare-r2',
@@ -198,15 +223,18 @@ describe('remote backup settings', () => {
   })
 
   it('remembers provider-specific settings when switching backup providers', () => {
-    const r2Settings = normalizeRemoteBackupSettings({
-      provider: {
-        kind: 'cloudflare-r2',
-        accountId: 'account-123',
-        bucket: 'po-r2',
-        accessKeyId: 'r2-ak',
-        secretAccessKey: 'r2-sk',
+    const r2Settings = normalizeRemoteBackupSettings(
+      {
+        provider: {
+          kind: 'cloudflare-r2',
+          accountId: 'account-123',
+          bucket: 'po-r2',
+          accessKeyId: 'r2-ak',
+          secretAccessKey: 'r2-sk',
+        },
       },
-    }, 'web')
+      'web',
+    )
 
     const s3Settings = switchRemoteBackupProvider(r2Settings, 's3-compatible')
     s3Settings.provider = {
@@ -270,12 +298,15 @@ describe('remote backup settings', () => {
   })
 
   it('normalizes legacy Google Drive folder settings to the fixed provider config', () => {
-    const settings = normalizeRemoteBackupSettings({
-      provider: {
-        kind: 'google-drive',
-        folderName: 'Prompt Optimizer Backups',
+    const settings = normalizeRemoteBackupSettings(
+      {
+        provider: {
+          kind: 'google-drive',
+          folderName: 'Prompt Optimizer Backups',
+        },
       },
-    }, 'web')
+      'web',
+    )
 
     expect(settings.provider).toEqual({ kind: 'google-drive' })
   })
@@ -318,11 +349,12 @@ describe('remote backup settings', () => {
         forcePathStyle: true,
       },
     })
-    expect(JSON.parse(window.localStorage.getItem(REMOTE_BACKUP_SETTINGS_KEY) || '{}').provider)
-      .toMatchObject({
-        kind: 's3-compatible',
-        secretAccessKey: 's3-secret',
-      })
+    expect(
+      JSON.parse(window.localStorage.getItem(REMOTE_BACKUP_SETTINGS_KEY) || '{}').provider,
+    ).toMatchObject({
+      kind: 's3-compatible',
+      secretAccessKey: 's3-secret',
+    })
 
     saveRemoteBackupSettings({
       provider: {
@@ -333,26 +365,30 @@ describe('remote backup settings', () => {
         directory: 'prompt-optimizer-backups',
       },
     })
-    expect(JSON.parse(window.localStorage.getItem(REMOTE_BACKUP_SETTINGS_KEY) || '{}').provider)
-      .toMatchObject({
-        kind: 'webdav',
-        password: 'dav-password',
-      })
+    expect(
+      JSON.parse(window.localStorage.getItem(REMOTE_BACKUP_SETTINGS_KEY) || '{}').provider,
+    ).toMatchObject({
+      kind: 'webdav',
+      password: 'dav-password',
+    })
   })
 
   it('loads legacy persisted provider secrets without clearing them', () => {
-    window.localStorage.setItem(REMOTE_BACKUP_SETTINGS_KEY, JSON.stringify({
-      provider: {
-        kind: 's3-compatible',
-        endpoint: 'https://s3.example.test',
-        region: 'auto',
-        bucket: 'po',
-        accessKeyId: 'ak',
-        secretAccessKey: 'legacy-secret',
-        prefix: 'root/',
-        forcePathStyle: true,
-      },
-    }))
+    window.localStorage.setItem(
+      REMOTE_BACKUP_SETTINGS_KEY,
+      JSON.stringify({
+        provider: {
+          kind: 's3-compatible',
+          endpoint: 'https://s3.example.test',
+          region: 'auto',
+          bucket: 'po',
+          accessKeyId: 'ak',
+          secretAccessKey: 'legacy-secret',
+          prefix: 'root/',
+          forcePathStyle: true,
+        },
+      }),
+    )
 
     const settings = loadRemoteBackupSettings('web')
 
@@ -360,11 +396,12 @@ describe('remote backup settings', () => {
       kind: 's3-compatible',
       secretAccessKey: 'legacy-secret',
     })
-    expect(JSON.parse(window.localStorage.getItem(REMOTE_BACKUP_SETTINGS_KEY) || '{}').provider)
-      .toMatchObject({
-        kind: 's3-compatible',
-        secretAccessKey: 'legacy-secret',
-      })
+    expect(
+      JSON.parse(window.localStorage.getItem(REMOTE_BACKUP_SETTINGS_KEY) || '{}').provider,
+    ).toMatchObject({
+      kind: 's3-compatible',
+      secretAccessKey: 'legacy-secret',
+    })
   })
 
   it('uses the AWS SDK S3 client for S3-compatible object operations', async () => {
@@ -406,9 +443,11 @@ describe('remote backup settings', () => {
     })
 
     await expect(objectStore.exists('v1/manifest.json')).resolves.toBe(true)
-    await expect(objectStore.put('v1/manifest.json', '{"ok":true}', {
-      contentType: 'application/json',
-    })).resolves.toMatchObject({
+    await expect(
+      objectStore.put('v1/manifest.json', '{"ok":true}', {
+        contentType: 'application/json',
+      }),
+    ).resolves.toMatchObject({
       path: 'v1/manifest.json',
       sizeBytes: 11,
       contentType: 'application/json',
@@ -462,33 +501,35 @@ describe('remote backup settings', () => {
   it('uses desktop remote storage IPC for Desktop S3-compatible object operations', async () => {
     const requests: unknown[] = []
     const binaryBody = new Uint8Array([0, 1, 127, 128, 255])
-    const invoke = vi.fn(async (request: {
-      operation: string
-      path?: string
-      body?: unknown
-      contentType?: string
-      provider?: { kind?: string }
-    }) => {
-      requests.push(request)
-      if (request.operation === 'put') {
-        expect(ArrayBuffer.isView(request.body)).toBe(true)
-        const body = request.body as Uint8Array
-        expect(Array.from(body)).toEqual(Array.from(binaryBody))
-        return {
-          path: request.path,
-          sizeBytes: body.byteLength,
-          contentType: request.contentType,
+    const invoke = vi.fn(
+      async (request: {
+        operation: string
+        path?: string
+        body?: unknown
+        contentType?: string
+        provider?: { kind?: string }
+      }) => {
+        requests.push(request)
+        if (request.operation === 'put') {
+          expect(ArrayBuffer.isView(request.body)).toBe(true)
+          const body = request.body as Uint8Array
+          expect(Array.from(body)).toEqual(Array.from(binaryBody))
+          return {
+            path: request.path,
+            sizeBytes: body.byteLength,
+            contentType: request.contentType,
+          }
         }
-      }
-      if (request.operation === 'get') {
-        return new Uint8Array([111, 107]).buffer
-      }
-      if (request.operation === 'getText') return 'ok'
-      if (request.operation === 'head') return { path: request.path, sizeBytes: 2 }
-      if (request.operation === 'list') return [{ path: 'v1/manifest.json', sizeBytes: 2 }]
-      if (request.operation === 'delete') return null
-      return true
-    })
+        if (request.operation === 'get') {
+          return new Uint8Array([111, 107]).buffer
+        }
+        if (request.operation === 'getText') return 'ok'
+        if (request.operation === 'head') return { path: request.path, sizeBytes: 2 }
+        if (request.operation === 'list') return [{ path: 'v1/manifest.json', sizeBytes: 2 }]
+        if (request.operation === 'delete') return null
+        return true
+      },
+    )
     Object.defineProperty(window, 'electronAPI', {
       configurable: true,
       value: {
@@ -496,25 +537,32 @@ describe('remote backup settings', () => {
       },
     })
 
-    const objectStore = createRemoteObjectStore({
-      kind: 's3-compatible',
-      endpoint: 'https://s3.example.test',
-      region: 'auto',
-      bucket: 'po',
-      accessKeyId: 'ak',
-      secretAccessKey: 'sk',
-      prefix: 'root/',
-      forcePathStyle: true,
-    }, 'desktop')
+    const objectStore = createRemoteObjectStore(
+      {
+        kind: 's3-compatible',
+        endpoint: 'https://s3.example.test',
+        region: 'auto',
+        bucket: 'po',
+        accessKeyId: 'ak',
+        secretAccessKey: 'sk',
+        prefix: 'root/',
+        forcePathStyle: true,
+      },
+      'desktop',
+    )
 
-    await expect(objectStore.put('v1/assets/image.bin', binaryBody, {
-      contentType: 'application/octet-stream',
-    })).resolves.toMatchObject({
+    await expect(
+      objectStore.put('v1/assets/image.bin', binaryBody, {
+        contentType: 'application/octet-stream',
+      }),
+    ).resolves.toMatchObject({
       path: 'v1/assets/image.bin',
       sizeBytes: binaryBody.byteLength,
       contentType: 'application/octet-stream',
     })
-    await expect(objectStore.get('v1/manifest.json').then((buffer) => new TextDecoder().decode(buffer))).resolves.toBe('ok')
+    await expect(
+      objectStore.get('v1/manifest.json').then((buffer) => new TextDecoder().decode(buffer)),
+    ).resolves.toBe('ok')
     await expect(objectStore.getText('v1/manifest.json')).resolves.toBe('ok')
     await expect(objectStore.head?.('v1/manifest.json')).resolves.toEqual({
       path: 'v1/manifest.json',
@@ -546,20 +594,25 @@ describe('remote backup settings', () => {
       },
     })
 
-    const webDavStore = createRemoteObjectStore({
-      kind: 'webdav',
-      endpoint: 'https://dav.example.test',
-      username: 'user',
-      password: 'pass',
-      directory: 'prompt-optimizer-backups',
-    }, 'desktop')
+    const webDavStore = createRemoteObjectStore(
+      {
+        kind: 'webdav',
+        endpoint: 'https://dav.example.test',
+        username: 'user',
+        password: 'pass',
+        directory: 'prompt-optimizer-backups',
+      },
+      'desktop',
+    )
 
     await expect(webDavStore.list('v1')).resolves.toEqual([])
-    expect(invoke).toHaveBeenCalledWith(expect.objectContaining({
-      operation: 'list',
-      path: 'v1',
-      provider: expect.objectContaining({ kind: 'webdav' }),
-    }))
+    expect(invoke).toHaveBeenCalledWith(
+      expect.objectContaining({
+        operation: 'list',
+        path: 'v1',
+        provider: expect.objectContaining({ kind: 'webdav' }),
+      }),
+    )
 
     expect(() => createRemoteObjectStore({ kind: 'google-drive' }, 'desktop')).toThrow(
       'Google Drive remote backup is only supported in the Web version',
@@ -603,8 +656,9 @@ describe('remote backup settings', () => {
     ['ASCII', 'user', 'pass', 'Basic dXNlcjpwYXNz'],
     ['non-ASCII', 'user', '密钥', 'Basic dXNlcjrlr4bpkqU='],
   ])('sends %s WebDAV credentials as UTF-8 Basic auth', async (_label, username, password, expected) => {
-    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
-      new Response(null, { status: 404 }))
+    const fetchMock = vi.fn(
+      async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(null, { status: 404 }),
+    )
     vi.stubGlobal('fetch', fetchMock)
 
     const objectStore = createRemoteObjectStore({
@@ -695,17 +749,21 @@ describe('remote backup settings', () => {
       [{ id: 'v1-folder', mimeType: folderMimeType }],
       [{ id: 'assets-folder', mimeType: folderMimeType }],
       [{ id: 'image-cache-folder', mimeType: folderMimeType }],
-      [{
-        id: 'image-file',
-        mimeType: 'image/png',
-        size: '1234',
-        modifiedTime: '2026-05-07T00:00:00.000Z',
-      }],
+      [
+        {
+          id: 'image-file',
+          mimeType: 'image/png',
+          size: '1234',
+          modifiedTime: '2026-05-07T00:00:00.000Z',
+        },
+      ],
     ]
-    const fetchMock = vi.fn(async () =>
-      new Response(JSON.stringify({ files: lookupResponses.shift() ?? [] }), {
-        headers: { 'Content-Type': 'application/json' },
-      }))
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ files: lookupResponses.shift() ?? [] }), {
+          headers: { 'Content-Type': 'application/json' },
+        }),
+    )
     globalThis.fetch = fetchMock as typeof fetch
 
     const objectStore = createRemoteObjectStore({ kind: 'google-drive' })
@@ -740,58 +798,82 @@ describe('remote backup settings', () => {
       const query = url.searchParams.get('q') || ''
 
       if (query.includes(`name='${GOOGLE_DRIVE_DEFAULT_BACKUP_FOLDER_NAME}'`)) {
-        return new Response(JSON.stringify({
-          files: [{ id: 'root-folder', name: GOOGLE_DRIVE_DEFAULT_BACKUP_FOLDER_NAME }],
-        }), { headers: { 'Content-Type': 'application/json' } })
+        return new Response(
+          JSON.stringify({
+            files: [{ id: 'root-folder', name: GOOGLE_DRIVE_DEFAULT_BACKUP_FOLDER_NAME }],
+          }),
+          { headers: { 'Content-Type': 'application/json' } },
+        )
       }
 
       if (query.includes("'root-folder' in parents") && query.includes("name='v1'")) {
-        return new Response(JSON.stringify({
-          files: [{ id: 'v1-folder', mimeType: folderMimeType }],
-        }), { headers: { 'Content-Type': 'application/json' } })
+        return new Response(
+          JSON.stringify({
+            files: [{ id: 'v1-folder', mimeType: folderMimeType }],
+          }),
+          { headers: { 'Content-Type': 'application/json' } },
+        )
       }
 
       if (query.includes("'v1-folder' in parents") && query.includes("name='snapshots'")) {
-        return new Response(JSON.stringify({
-          files: [{ id: 'snapshots-folder', mimeType: folderMimeType }],
-        }), { headers: { 'Content-Type': 'application/json' } })
+        return new Response(
+          JSON.stringify({
+            files: [{ id: 'snapshots-folder', mimeType: folderMimeType }],
+          }),
+          { headers: { 'Content-Type': 'application/json' } },
+        )
       }
 
       if (query.includes("'snapshots-folder' in parents")) {
         const pageToken = url.searchParams.get('pageToken')
         requestedSnapshotPageTokens.push(pageToken)
-        return new Response(JSON.stringify(pageToken === 'page-2'
-          ? {
-              files: [{ id: 'snap-b-folder', name: 'snap-b', mimeType: folderMimeType }],
-            }
-          : {
-              files: [{ id: 'snap-a-folder', name: 'snap-a', mimeType: folderMimeType }],
-              nextPageToken: 'page-2',
-            }), { headers: { 'Content-Type': 'application/json' } })
+        return new Response(
+          JSON.stringify(
+            pageToken === 'page-2'
+              ? {
+                  files: [{ id: 'snap-b-folder', name: 'snap-b', mimeType: folderMimeType }],
+                }
+              : {
+                  files: [{ id: 'snap-a-folder', name: 'snap-a', mimeType: folderMimeType }],
+                  nextPageToken: 'page-2',
+                },
+          ),
+          { headers: { 'Content-Type': 'application/json' } },
+        )
       }
 
       if (query.includes("'snap-a-folder' in parents")) {
-        return new Response(JSON.stringify({
-          files: [{
-            id: 'manifest-a',
-            name: 'manifest.json',
-            mimeType: 'application/json',
-            size: '10',
-            modifiedTime: '2026-05-07T00:00:00.000Z',
-          }],
-        }), { headers: { 'Content-Type': 'application/json' } })
+        return new Response(
+          JSON.stringify({
+            files: [
+              {
+                id: 'manifest-a',
+                name: 'manifest.json',
+                mimeType: 'application/json',
+                size: '10',
+                modifiedTime: '2026-05-07T00:00:00.000Z',
+              },
+            ],
+          }),
+          { headers: { 'Content-Type': 'application/json' } },
+        )
       }
 
       if (query.includes("'snap-b-folder' in parents")) {
-        return new Response(JSON.stringify({
-          files: [{
-            id: 'manifest-b',
-            name: 'manifest.json',
-            mimeType: 'application/json',
-            size: '20',
-            modifiedTime: '2026-05-08T00:00:00.000Z',
-          }],
-        }), { headers: { 'Content-Type': 'application/json' } })
+        return new Response(
+          JSON.stringify({
+            files: [
+              {
+                id: 'manifest-b',
+                name: 'manifest.json',
+                mimeType: 'application/json',
+                size: '20',
+                modifiedTime: '2026-05-08T00:00:00.000Z',
+              },
+            ],
+          }),
+          { headers: { 'Content-Type': 'application/json' } },
+        )
       }
 
       return new Response(JSON.stringify({ files: [] }), {
@@ -870,7 +952,6 @@ describe('remote backup settings', () => {
   it('requires explicit reauthorization only after the actual expiry', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-05-07T00:00:00.000Z'))
-
     ;(window as unknown as { runtime_config: Record<string, unknown> }).runtime_config = {
       GOOGLE_DRIVE_CLIENT_ID: 'expiry-client-id.apps.googleusercontent.com',
     }
@@ -879,7 +960,9 @@ describe('remote backup settings', () => {
     ;(globalThis as unknown as { google: unknown }).google = {
       accounts: {
         oauth2: {
-          initTokenClient: ({ callback }: {
+          initTokenClient: ({
+            callback,
+          }: {
             callback: (response: { access_token: string; expires_in: number }) => void
           }) => ({
             requestAccessToken: () => {
@@ -921,7 +1004,9 @@ describe('remote backup settings', () => {
     ;(globalThis as unknown as { google: unknown }).google = {
       accounts: {
         oauth2: {
-          initTokenClient: ({ callback }: {
+          initTokenClient: ({
+            callback,
+          }: {
             callback: (response: { access_token: string; expires_in: number }) => void
           }) => ({
             requestAccessToken: () => {
@@ -963,7 +1048,9 @@ describe('remote backup settings', () => {
 
     const objectStore = createRemoteObjectStore({ kind: 'google-drive' })
     await objectStore.authorize?.()
-    await expect(objectStore.get('v1/assets/imageCache/test.png')).rejects.toMatchObject({ reason: 'rejected' })
+    await expect(objectStore.get('v1/assets/imageCache/test.png')).rejects.toMatchObject({
+      reason: 'rejected',
+    })
     expect(requestAccessToken).toHaveBeenCalledTimes(1)
     expect(mediaAuthorizations).toEqual(['Bearer first-token'])
   })

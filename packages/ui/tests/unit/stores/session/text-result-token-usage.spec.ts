@@ -8,11 +8,13 @@ import { setOutputTokenUsage } from '../../../../src/utils/token-usage'
 
 describe.each([useBasicSystemSession, useBasicUserSession, useProMultiMessageSession, useProVariableSession])(
   '$id test result usage',
-  useSession => {
+  (useSession) => {
     it('restores reported counts with their column and accepts results without counts', async () => {
       const snapshots = new Map<string, string>()
       const preferenceService = createPreferenceServiceStub({
-        set: async (key, value) => { snapshots.set(key, JSON.stringify(value)) },
+        set: async (key, value) => {
+          snapshots.set(key, JSON.stringify(value))
+        },
         get: async (key, fallback) => {
           const snapshot = snapshots.get(key)
           return snapshot === undefined ? fallback : JSON.parse(snapshot)

@@ -194,7 +194,7 @@ function calculateScoreLevel(score: number | null): ScoreLevel | null {
 
 export function useEvaluation(
   services: Ref<AppServices | null>,
-  options: UseEvaluationOptions
+  options: UseEvaluationOptions,
 ): UseEvaluationReturn {
   const toast = useToast()
   const { t, locale } = useI18n() as unknown as {
@@ -236,18 +236,10 @@ export function useEvaluation(
   const compareLevel = computed(() => calculateScoreLevel(compareScore.value))
   const isEvaluatingCompare = computed(() => state.compare.isEvaluating)
   const hasCompareResult = computed(() => state.compare.result !== null)
-  const compareMode = computed(
-    () => getCompareMode(state.compare.result)
-  )
-  const compareStopSignals = computed(
-    () => getCompareStopSignals(state.compare.result)
-  )
-  const compareSnapshotRoles = computed(
-    () => getCompareSnapshotRoles(state.compare.result)
-  )
-  const compareJudgements = computed(
-    () => getCompareJudgements(state.compare.result)
-  )
+  const compareMode = computed(() => getCompareMode(state.compare.result))
+  const compareStopSignals = computed(() => getCompareStopSignals(state.compare.result))
+  const compareSnapshotRoles = computed(() => getCompareSnapshotRoles(state.compare.result))
+  const compareJudgements = computed(() => getCompareJudgements(state.compare.result))
 
   const promptOnlyScore = computed(() => state['prompt-only'].result?.score?.overall ?? null)
   const promptOnlyLevel = computed(() => calculateScoreLevel(promptOnlyScore.value))
@@ -259,11 +251,12 @@ export function useEvaluation(
   const isEvaluatingPromptIterate = computed(() => state['prompt-iterate'].isEvaluating)
   const hasPromptIterateResult = computed(() => state['prompt-iterate'].result !== null)
 
-  const isAnyEvaluating = computed(() =>
-    Object.values(state.result).some((item) => item.isEvaluating) ||
-    state.compare.isEvaluating ||
-    state['prompt-only'].isEvaluating ||
-    state['prompt-iterate'].isEvaluating
+  const isAnyEvaluating = computed(
+    () =>
+      Object.values(state.result).some((item) => item.isEvaluating) ||
+      state.compare.isEvaluating ||
+      state['prompt-only'].isEvaluating ||
+      state['prompt-iterate'].isEvaluating,
   )
 
   const activeTargetState = computed(() => {
@@ -277,7 +270,7 @@ export function useEvaluation(
   const activeOutputRecord = computed(() => activeTargetState.value?.outputRecord)
   const activeError = computed(() => activeTargetState.value?.error ?? null)
   const activeScoreLevel = computed(() =>
-    calculateScoreLevel(activeTargetState.value?.result?.score?.overall ?? null)
+    calculateScoreLevel(activeTargetState.value?.result?.score?.overall ?? null),
   )
 
   const getModelKey = async (type: EvaluationType): Promise<string> => {
@@ -310,7 +303,11 @@ export function useEvaluation(
   const executeEvaluation = async (
     type: EvaluationType,
     request: EvaluationRequest,
-    options: { variantId?: string; openPanel?: boolean; onResult?: (result: EvaluationResponse) => void } = {}
+    options: {
+      variantId?: string
+      openPanel?: boolean
+      onResult?: (result: EvaluationResponse) => void
+    } = {},
   ): Promise<void> => {
     const evaluationService = services.value?.evaluationService
     if (!evaluationService) {
@@ -321,7 +318,7 @@ export function useEvaluation(
     const targetState = getTargetState(type, options.variantId)
     if (!targetState) return
 
-    const scope = (type === 'prompt-only' || type === 'prompt-iterate') ? captureAssessment?.() : undefined
+    const scope = type === 'prompt-only' || type === 'prompt-iterate' ? captureAssessment?.() : undefined
     const started = Date.now()
     const runId = scope ? globalThis.crypto.randomUUID() : ''
     let persistence: Promise<void> | undefined
@@ -339,12 +336,16 @@ export function useEvaluation(
     const stream = beginOutputStream(outputRecord)
     const ownsRequest = () => activeRequests.get(targetState) === requestId
     const isCurrentRequest = () => ownsRequest() && targetState.isEvaluating && !stream.signal.aborted
-    stream.signal.addEventListener('abort', () => {
-      if (ownsRequest()) {
-        targetState.isEvaluating = false
-        targetState.streamContent = ''
-      }
-    }, { once: true })
+    stream.signal.addEventListener(
+      'abort',
+      () => {
+        if (ownsRequest()) {
+          targetState.isEvaluating = false
+          targetState.streamContent = ''
+        }
+      },
+      { once: true },
+    )
     targetState.outputRecord = outputRecord
 
     if (options.openPanel !== false) {
@@ -357,49 +358,77 @@ export function useEvaluation(
 
     try {
       const evaluationModelKey = await getModelKey(type)
-      const modelConfig = scope ? await services.value?.modelManager?.getModel?.(evaluationModelKey) : undefined
+      const modelConfig = scope
+        ? await services.value?.modelManager?.getModel?.(evaluationModelKey)
+        : undefined
       // Only a digest of effective parameters enters the journal. Never include connectionConfig or credentials.
-      const configHash = scope ? hashText(JSON.stringify([evaluationModelKey, modelConfig?.providerId,
-        modelConfig?.modelId, modelConfig?.modelMeta?.id, modelConfig?.modelMeta?.defaultParameterValues,
-        modelConfig?.paramOverrides, locale.value, request.mode, request.variables, request.focus])) : ''
+      const configHash = scope
+        ? hashText(
+            JSON.stringify([
+              evaluationModelKey,
+              modelConfig?.providerId,
+              modelConfig?.modelId,
+              modelConfig?.modelMeta?.id,
+              modelConfig?.modelMeta?.defaultParameterValues,
+              modelConfig?.paramOverrides,
+              locale.value,
+              request.mode,
+              request.variables,
+              request.focus,
+            ]),
+          )
+        : ''
       if (!isCurrentRequest()) return
-      await evaluationService.evaluateStream({
-        ...request,
-        responseLocale: locale.value,
-        evaluationModelKey,
-      }, {
-        signal: stream.signal,
-        onToken: (token: string) => {
-          if (!isCurrentRequest()) return
-          stream.onToken(token)
+      await evaluationService.evaluateStream(
+        {
+          ...request,
+          responseLocale: locale.value,
+          evaluationModelKey,
         },
-        onComplete: (result: EvaluationResponse) => {
-          if (!isCurrentRequest()) return
-          stream.finish()
-          if (request.type === 'prompt-only' || request.type === 'prompt-iterate') {
-            targetState.targetFingerprint = evaluationTargetFingerprint(
-              request.target.workspacePrompt,
-              request.type === 'prompt-iterate' ? request.iterateRequirement : undefined,
-            )
-          }
-          if (scope && (request.type === 'prompt-only' || request.type === 'prompt-iterate')) {
-            const text = request.target.workspacePrompt
-            const entry = { versionId: scope.versionId, contentHash: hashText(text), originHash: hashText(scope.origin),
-              runId, evaluatedAt: started, modelKey: evaluationModelKey, configHash,
-              targetFingerprint: targetState.targetFingerprint!, result }
-            persistence = scope.save(text, entry).catch(() => { toast.warning(t('toast.warning.saveHistoryFailed')) })
-          }
-          targetState.result = result
-          targetState.isEvaluating = false
-          if (activeRequests.get(targetState) === requestId) options.onResult?.(result)
+        {
+          signal: stream.signal,
+          onToken: (token: string) => {
+            if (!isCurrentRequest()) return
+            stream.onToken(token)
+          },
+          onComplete: (result: EvaluationResponse) => {
+            if (!isCurrentRequest()) return
+            stream.finish()
+            if (request.type === 'prompt-only' || request.type === 'prompt-iterate') {
+              targetState.targetFingerprint = evaluationTargetFingerprint(
+                request.target.workspacePrompt,
+                request.type === 'prompt-iterate' ? request.iterateRequirement : undefined,
+              )
+            }
+            if (scope && (request.type === 'prompt-only' || request.type === 'prompt-iterate')) {
+              const text = request.target.workspacePrompt
+              const entry = {
+                versionId: scope.versionId,
+                contentHash: hashText(text),
+                originHash: hashText(scope.origin),
+                runId,
+                evaluatedAt: started,
+                modelKey: evaluationModelKey,
+                configHash,
+                targetFingerprint: targetState.targetFingerprint!,
+                result,
+              }
+              persistence = scope.save(text, entry).catch(() => {
+                toast.warning(t('toast.warning.saveHistoryFailed'))
+              })
+            }
+            targetState.result = result
+            targetState.isEvaluating = false
+            if (activeRequests.get(targetState) === requestId) options.onResult?.(result)
+          },
+          onError: (error: Error) => {
+            if (!isCurrentRequest()) return
+            targetState.error = getI18nErrorMessage(error)
+            targetState.isEvaluating = false
+            toast.error(t('evaluation.error.failed', { error: targetState.error }))
+          },
         },
-        onError: (error: Error) => {
-          if (!isCurrentRequest()) return
-          targetState.error = getI18nErrorMessage(error)
-          targetState.isEvaluating = false
-          toast.error(t('evaluation.error.failed', { error: targetState.error }))
-        },
-      })
+      )
     } catch (error) {
       if (!isCurrentRequest()) return
       targetState.error = getI18nErrorMessage(error)
@@ -493,7 +522,10 @@ export function useEvaluation(
           }
         : undefined,
     }
-    await executeEvaluation('prompt-only', request, { openPanel: params.openPanel, onResult: params.onResult })
+    await executeEvaluation('prompt-only', request, {
+      openPanel: params.openPanel,
+      onResult: params.onResult,
+    })
   }
 
   const evaluatePromptIterate = async (params: {
@@ -536,10 +568,7 @@ export function useEvaluation(
     targetState.streamContent = ''
     targetState.error = null
 
-    if (
-      !keepPanel && state.activeDetail?.type === type &&
-      state.activeDetail?.variantId === variantId
-    ) {
+    if (!keepPanel && state.activeDetail?.type === type && state.activeDetail?.variantId === variantId) {
       state.activeDetail = null
       isPanelVisible.value = false
     }

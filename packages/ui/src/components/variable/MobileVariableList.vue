@@ -1,19 +1,29 @@
 <template>
   <div class="mobile-variable-list">
     <article v-for="variable in variables" :key="variable.name" class="mobile-variable-item">
-      <button v-if="!readonly" class="mobile-variable-main" :disabled="disabled" @click="$emit('edit', variable)">
+      <button
+        v-if="!readonly"
+        class="mobile-variable-main"
+        :disabled="disabled"
+        @click="$emit('edit', variable)"
+      >
         <strong>{{ formatName(variable.name) }}</strong>
         <span class="mobile-variable-summary">{{ variable.value }}</span>
       </button>
       <details v-else class="mobile-variable-details">
         <summary>
           <strong>{{ formatName(variable.name) }}</strong>
-          <span class="mobile-variable-summary">{{ predefined ? description(variable.name) : variable.value }}</span>
+          <span
+            class="mobile-variable-summary"
+            >{{ predefined ? description(variable.name) : variable.value }}</span
+          >
         </summary>
         <pre>{{ variable.value }}</pre>
       </details>
       <NDropdown trigger="click" :options="actions" @select="key => handleAction(key, variable.name)">
-        <NButton quaternary :disabled="disabled" :aria-label="`${t('common.actions')}: ${variable.name}`">⋯</NButton>
+        <NButton quaternary :disabled="disabled" :aria-label="`${t('common.actions')}: ${variable.name}`"
+          >⋯</NButton
+        >
       </NDropdown>
     </article>
   </div>
@@ -76,7 +86,10 @@ const handleAction = (key: string, name: string) => {
   padding: 0;
   cursor: pointer;
 }
-.mobile-variable-main:disabled { opacity: .6; cursor: default; }
+.mobile-variable-main:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
 .mobile-variable-item strong {
   display: block;
   font-size: 14px;
@@ -94,7 +107,9 @@ const handleAction = (key: string, name: string) => {
   line-height: 1.5;
   margin-top: 4px;
 }
-.mobile-variable-details summary { cursor: pointer; }
+.mobile-variable-details summary {
+  cursor: pointer;
+}
 .mobile-variable-details pre {
   font: inherit;
   white-space: pre-wrap;

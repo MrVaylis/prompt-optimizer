@@ -57,7 +57,7 @@ const stubs = {
         this.$emit('after-leave')
       },
       async confirm() {
-        if (await this.onPositiveClick?.() !== false) this.close()
+        if ((await this.onPositiveClick?.()) !== false) this.close()
       },
     },
     template: `
@@ -75,17 +75,18 @@ const mountBatchButton = (
   handleSaveFavorite: ReturnType<typeof vi.fn>,
   props: Record<string, unknown>,
   addFavorite = vi.fn(async () => 'saved'),
-) => mount(SaveTestResultExamplesBatchButton, {
-  props: {
-    testId: 'save-examples-batch',
-    ...props,
-  },
-  global: {
-    plugins: [pinia],
-    provide: { handleSaveFavorite, services: ref({ favoriteManager: { addFavorite } }) },
-    stubs,
-  },
-})
+) =>
+  mount(SaveTestResultExamplesBatchButton, {
+    props: {
+      testId: 'save-examples-batch',
+      ...props,
+    },
+    global: {
+      plugins: [pinia],
+      provide: { handleSaveFavorite, services: ref({ favoriteManager: { addFavorite } }) },
+      stubs,
+    },
+  })
 
 const basicSystemProps = {
   subModeKey: 'basic-system',
@@ -181,13 +182,13 @@ describe('SaveTestResultExamplesBatchButton', () => {
       'Output B',
       'Output C',
     ])
-    expect(examples.map((example: { metadata?: Record<string, unknown> }) => example.metadata?.modelKey)).toEqual([
-      'model-a',
-      'model-b',
-      'model-c',
-    ])
+    expect(
+      examples.map((example: { metadata?: Record<string, unknown> }) => example.metadata?.modelKey),
+    ).toEqual(['model-a', 'model-b', 'model-c'])
     expect(new Set(examples.map((example: { id?: string }) => example.id)).size).toBe(3)
-    expect(examples.every((example: { text?: string }) => example.text === 'Input about {{topic}}')).toBe(true)
+    expect(examples.every((example: { text?: string }) => example.text === 'Input about {{topic}}')).toBe(
+      true,
+    )
     expect(wrapper.find('[data-testid="batch-modal"]').exists()).toBe(false)
   })
 
@@ -197,10 +198,15 @@ describe('SaveTestResultExamplesBatchButton', () => {
     seedMixedPrompts(pinia)
     const addFavorite = vi.fn(async () => 'saved')
 
-    const wrapper = mountBatchButton(pinia, handleSaveFavorite, {
-      ...basicSystemProps,
-      variantIds: ['a', 'b', 'c'],
-    }, addFavorite)
+    const wrapper = mountBatchButton(
+      pinia,
+      handleSaveFavorite,
+      {
+        ...basicSystemProps,
+        variantIds: ['a', 'b', 'c'],
+      },
+      addFavorite,
+    )
 
     await openSelection(wrapper)
     const checkboxes = wrapper.findAll('input[type="checkbox"]')
@@ -214,57 +220,75 @@ describe('SaveTestResultExamplesBatchButton', () => {
 
     expect(handleSaveFavorite).not.toHaveBeenCalled()
     expect(addFavorite).toHaveBeenCalledTimes(2)
-    expect(addFavorite).toHaveBeenNthCalledWith(1, expect.objectContaining({
-      content: 'Tested prompt 1 {{topic}}',
-      metadata: expect.objectContaining({
-        reproducibility: expect.objectContaining({
-          variables: expect.arrayContaining([expect.objectContaining({ name: 'topic' })]),
-          examples: [
-            expect.objectContaining({ id: 'ex-001', text: 'Input A', outputText: 'Output A' }),
-            expect.objectContaining({ id: 'ex-002', text: 'Input C', outputText: 'Output C' }),
-          ],
+    expect(addFavorite).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        content: 'Tested prompt 1 {{topic}}',
+        metadata: expect.objectContaining({
+          reproducibility: expect.objectContaining({
+            variables: expect.arrayContaining([expect.objectContaining({ name: 'topic' })]),
+            examples: [
+              expect.objectContaining({ id: 'ex-001', text: 'Input A', outputText: 'Output A' }),
+              expect.objectContaining({ id: 'ex-002', text: 'Input C', outputText: 'Output C' }),
+            ],
+          }),
         }),
       }),
-    }))
-    expect(addFavorite).toHaveBeenNthCalledWith(2, expect.objectContaining({
-      content: 'Older tested prompt 2',
-      metadata: expect.objectContaining({
-        reproducibility: expect.objectContaining({
-          examples: [expect.objectContaining({ id: 'ex-001', text: 'Input B', outputText: 'Output B' })],
+    )
+    expect(addFavorite).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        content: 'Older tested prompt 2',
+        metadata: expect.objectContaining({
+          reproducibility: expect.objectContaining({
+            examples: [expect.objectContaining({ id: 'ex-001', text: 'Input B', outputText: 'Output B' })],
+          }),
         }),
       }),
-    }))
+    )
     expect(wrapper.find('[data-testid="batch-modal"]').exists()).toBe(false)
   })
 
   it('excludes unchecked columns and retries only groups that did not save', async () => {
     const { pinia } = createTestPinia()
     seedMixedPrompts(pinia)
-    const addFavorite = vi.fn(async () => 'saved')
+    const addFavorite = vi
+      .fn(async () => 'saved')
       .mockResolvedValueOnce('first')
       .mockRejectedValueOnce(new Error('Storage error'))
-    const wrapper = mountBatchButton(pinia, vi.fn(), {
-      ...basicSystemProps,
-      variantIds: ['a', 'b', 'c'],
-    }, addFavorite)
+    const wrapper = mountBatchButton(
+      pinia,
+      vi.fn(),
+      {
+        ...basicSystemProps,
+        variantIds: ['a', 'b', 'c'],
+      },
+      addFavorite,
+    )
 
     await openSelection(wrapper)
     await wrapper.get('[data-testid="save-examples-batch-item-c"] input').setValue(false)
     await wrapper.get('[data-testid="batch-confirm"]').trigger('click')
     await flushPromises()
-    expect(addFavorite).toHaveBeenNthCalledWith(1, expect.objectContaining({
-      metadata: expect.objectContaining({
-        reproducibility: expect.objectContaining({
-          examples: [expect.objectContaining({ outputText: 'Output A' })],
+    expect(addFavorite).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        metadata: expect.objectContaining({
+          reproducibility: expect.objectContaining({
+            examples: [expect.objectContaining({ outputText: 'Output A' })],
+          }),
         }),
       }),
-    }))
+    )
     expect(wrapper.get('[data-testid="batch-confirm"]').text()).toContain('"count":1')
     expect(toastMock.error).toHaveBeenCalledTimes(1)
     await wrapper.get('[data-testid="batch-confirm"]').trigger('click')
     await flushPromises()
     expect(addFavorite).toHaveBeenCalledTimes(3)
-    expect(addFavorite).toHaveBeenNthCalledWith(3, expect.objectContaining({ content: 'Older tested prompt 2' }))
+    expect(addFavorite).toHaveBeenNthCalledWith(
+      3,
+      expect.objectContaining({ content: 'Older tested prompt 2' }),
+    )
   })
 
   it('disables confirmation when nothing is selected and cancels without saving', async () => {
@@ -361,11 +385,12 @@ describe('SaveTestResultExamplesBatchButton', () => {
 
     await openSelection(wrapper)
     const draft = handleSaveFavorite.mock.calls[0][0].prefill.reproducibilityDraft
-    expect(draft.variables).toEqual([
-      { name: 'scene', required: false, options: [], source: 'test-run' },
-    ])
+    expect(draft.variables).toEqual([{ name: 'scene', required: false, options: [], source: 'test-run' }])
     expect(draft.examples).toHaveLength(2)
-    expect(draft.examples[0]).toMatchObject({ images: ['data:image/png;base64,OUTPUT_A'], parameters: { scene: 'city' } })
+    expect(draft.examples[0]).toMatchObject({
+      images: ['data:image/png;base64,OUTPUT_A'],
+      parameters: { scene: 'city' },
+    })
     expect(draft.examples[1]).toMatchObject({ imageAssetIds: ['output-asset-b'] })
   })
 })

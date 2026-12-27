@@ -39,7 +39,8 @@ const naiveStubs = {
   },
   NButton: {
     name: 'NButton',
-    template: '<button class="n-button" v-bind="$attrs" @click="$emit(\'click\', $event)"><slot name="icon" /><slot /></button>',
+    template:
+      '<button class="n-button" v-bind="$attrs" @click="$emit(\'click\', $event)"><slot name="icon" /><slot /></button>',
     emits: ['click'],
   },
   NEllipsis: {
@@ -49,7 +50,8 @@ const naiveStubs = {
   },
   NThing: {
     name: 'NThing',
-    template: '<div class="n-thing"><div><slot name="header" /></div><div><slot name="description" /></div></div>',
+    template:
+      '<div class="n-thing"><div><slot name="header" /></div><div><slot name="description" /></div></div>',
   },
   NDropdown: {
     name: 'NDropdown',
@@ -174,16 +176,16 @@ describe('FavoriteWorkspaceListItem', () => {
 
     await flushPromises()
 
-    expect(wrapper.text()).toContain("Переменных: 1")
-    expect(wrapper.text()).toContain("Примеров: 1")
+    expect(wrapper.text()).toContain('Переменных: 1')
+    expect(wrapper.text()).toContain('Примеров: 1')
   })
 
   it('keeps quick actions from selecting the card', async () => {
     const wrapper = mountComponent()
 
     await flushPromises()
-    await wrapper.find("[title=\"Использовать\"]").trigger('click')
-    await wrapper.find("[title=\"Скопировать содержимое\"]").trigger('click')
+    await wrapper.find('[title="Использовать"]').trigger('click')
+    await wrapper.find('[title="Скопировать содержимое"]').trigger('click')
     await wrapper.trigger('keydown', { key: 'Enter' })
 
     expect(wrapper.emitted('use')).toHaveLength(1)
@@ -264,16 +266,17 @@ describe('FavoriteWorkspaceListItem', () => {
       assetIds: [],
       urls: [],
     }))
-    resolveAssetIdToDataUrlMock.mockImplementation((assetId: string) =>
-      new Promise<string | null>((resolve) => {
-        if (assetId === 'cover-1') {
-          resolveFirst = resolve
-        } else if (assetId === 'cover-2') {
-          resolveSecond = resolve
-        } else {
-          resolve(null)
-        }
-      }),
+    resolveAssetIdToDataUrlMock.mockImplementation(
+      (assetId: string) =>
+        new Promise<string | null>((resolve) => {
+          if (assetId === 'cover-1') {
+            resolveFirst = resolve
+          } else if (assetId === 'cover-2') {
+            resolveSecond = resolve
+          } else {
+            resolve(null)
+          }
+        }),
     )
 
     const wrapper = mountComponent({ favorite })

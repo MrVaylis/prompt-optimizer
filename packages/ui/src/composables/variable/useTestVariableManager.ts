@@ -38,8 +38,7 @@ export function useTestVariableManager(options: TestVariableManagerOptions) {
   const { t } = useI18n()
   const message = useMessage()
 
-  const hasOwn = (obj: Record<string, unknown>, key: string) =>
-    Object.prototype.hasOwnProperty.call(obj, key)
+  const hasOwn = (obj: Record<string, unknown>, key: string) => Object.prototype.hasOwnProperty.call(obj, key)
 
   // 添加变量对话框状态
   const showAddVariableDialog = ref(false)
@@ -69,7 +68,7 @@ export function useTestVariableManager(options: TestVariableManagerOptions) {
         }
       }
     },
-    { deep: true, immediate: true }
+    { deep: true, immediate: true },
   )
 
   // 三层变量合并（优先级：全局 < 临时 < 预定义）
@@ -94,9 +93,7 @@ export function useTestVariableManager(options: TestVariableManagerOptions) {
   })
 
   // 获取变量来源
-  const getVariableSource = (
-    varName: string
-  ): 'predefined' | 'test' | 'global' | 'empty' => {
+  const getVariableSource = (varName: string): 'predefined' | 'test' | 'global' | 'empty' => {
     // Use key existence (not truthiness) because empty-string values are valid.
     if (hasOwn(options.predefinedVariables.value, varName)) return 'predefined'
     if (hasOwn(testVariables.value as unknown as Record<string, unknown>, varName)) {
@@ -202,8 +199,9 @@ export function useTestVariableManager(options: TestVariableManagerOptions) {
       return false
     }
 
-    const canUpdateExternalStore = Boolean(options.onVariableRename)
-      || (Boolean(options.onVariableRemove) && Boolean(options.onVariableChange))
+    const canUpdateExternalStore =
+      Boolean(options.onVariableRename) ||
+      (Boolean(options.onVariableRemove) && Boolean(options.onVariableChange))
     if (!canUpdateExternalStore) {
       message.warning(t('test.variables.renameNotSupported'))
       return false
@@ -222,10 +220,12 @@ export function useTestVariableManager(options: TestVariableManagerOptions) {
       options.onVariableChange?.(nextName, originalVariable.value)
     }
 
-    message.success(t('test.variables.renameSuccess', {
-      oldName,
-      newName: nextName,
-    }))
+    message.success(
+      t('test.variables.renameSuccess', {
+        oldName,
+        newName: nextName,
+      }),
+    )
 
     return true
   }

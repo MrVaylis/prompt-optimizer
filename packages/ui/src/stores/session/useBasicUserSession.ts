@@ -9,10 +9,21 @@ import { restoreTestVariantMetadata, type TestVariantResult } from '../../utils/
  */
 
 import { defineStore } from 'pinia'
-import { readSessionSnapshot, createSessionSnapshotWriter, runSessionWrite, type SessionWritePermit } from './sessionPersistence'
+import {
+  readSessionSnapshot,
+  createSessionSnapshotWriter,
+  runSessionWrite,
+  type SessionWritePermit,
+} from './sessionPersistence'
 import { ref } from 'vue'
 import { getPiniaServices } from '../../plugins/pinia'
-import { hashText, type VersionAssessment, TEMPLATE_SELECTION_KEYS, type PromptAssetBinding, type PromptSessionOrigin } from '@prompt-optimizer/core'
+import {
+  hashText,
+  type VersionAssessment,
+  TEMPLATE_SELECTION_KEYS,
+  type PromptAssetBinding,
+  type PromptSessionOrigin,
+} from '@prompt-optimizer/core'
 import { coerceTestPanelVersionValue } from '../../utils/testPanelVersion'
 import { createSessionAssetBindingState } from './sessionAssetBinding'
 import {
@@ -200,10 +211,10 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
   const qualityJournal = ref<BasicUserSessionState['qualityJournal']>()
   const evaluationResults = ref<PersistedEvaluationResults>(createDefaultEvaluationResults())
   const compareSnapshotRoles = ref<PersistedCompareSnapshotRoles<TestVariantId>>(
-    createDefaultCompareSnapshotRoles<TestVariantId>()
+    createDefaultCompareSnapshotRoles<TestVariantId>(),
   )
   const compareSnapshotRoleSignatures = ref<PersistedCompareSnapshotRoleSignatures<TestVariantId>>(
-    createDefaultCompareSnapshotRoleSignatures<TestVariantId>()
+    createDefaultCompareSnapshotRoleSignatures<TestVariantId>(),
   )
 
   // 模型和模板选择（只存 ID/key，不存对象）
@@ -294,7 +305,7 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
    * 更新某一列（variant）的版本/模型配置
    */
   const updateTestVariant = (id: TestVariantId, patch: Partial<Omit<TestVariantConfig, 'id'>>) => {
-    const idx = testVariants.value.findIndex(v => v.id === id)
+    const idx = testVariants.value.findIndex((v) => v.id === id)
     if (idx < 0) return
     const prev = testVariants.value[idx]
     const next: TestVariantConfig = { ...prev, ...patch, id }
@@ -481,10 +492,7 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
         lastActiveAt: lastActiveAt.value,
         ...assetBindingState.persistedAssetBinding(),
       }
-      await sessionSnapshot.write($services.preferenceService,
-        'session/v1/basic-user',
-        sessionState
-      )
+      await sessionSnapshot.write($services.preferenceService, 'session/v1/basic-user', sessionState)
       return true
     } catch (error) {
       console.error('[BasicUserSession] Failed to save session:', error)
@@ -504,9 +512,10 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
     }
 
     try {
-      const saved = await readSessionSnapshot<unknown>($services.preferenceService,
+      const saved = await readSessionSnapshot<unknown>(
+        $services.preferenceService,
         'session/v1/basic-user',
-        null
+        null,
       )
 
       if (saved) {
@@ -514,28 +523,54 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
           typeof saved === 'string'
             ? (JSON.parse(saved) as BasicUserSessionState)
             : (saved as BasicUserSessionState)
-        draftAssessments.value = (Array.isArray(parsed.draftAssessments) ? parsed.draftAssessments : []).filter(v =>
-          v?.versionId === 'draft:' + parsed.versionId && v.originHash === hashText(parsed.prompt) && v.contentHash === hashText(parsed.optimizedPrompt) &&
-          (v.result?.type === 'prompt-only' || v.result?.type === 'prompt-iterate')).slice(-2)
+        draftAssessments.value = (Array.isArray(parsed.draftAssessments) ? parsed.draftAssessments : [])
+          .filter(
+            (v) =>
+              v?.versionId === 'draft:' + parsed.versionId &&
+              v.originHash === hashText(parsed.prompt) &&
+              v.contentHash === hashText(parsed.optimizedPrompt) &&
+              (v.result?.type === 'prompt-only' || v.result?.type === 'prompt-iterate'),
+          )
+          .slice(-2)
         const journal = parsed.qualityJournal
         if (journal?.progress && Array.isArray(journal.progress.steps)) {
           const interrupted = ['evaluating', 'patching'].includes(journal.progress.status)
-          if (interrupted && journal.chain === parsed.chainId && journal.origin === hashText(parsed.prompt) &&
-              journal.progress.steps.at(-1)?.versionId === parsed.versionId && journal.progress.bestVersionId) {
+          if (
+            interrupted &&
+            journal.chain === parsed.chainId &&
+            journal.origin === hashText(parsed.prompt) &&
+            journal.progress.steps.at(-1)?.versionId === parsed.versionId &&
+            journal.progress.bestVersionId
+          ) {
             try {
               const chain = await $services.historyManager.getChain(parsed.chainId)
-              const current = chain.versions.find(v => v.id === parsed.versionId)
-              const best = chain.versions.find(v => v.id === journal.progress.bestVersionId)
-              if (best && current?.optimizedPrompt === parsed.optimizedPrompt && best.originalPrompt === parsed.prompt &&
-                  weightedAssessment(best)?.result.score.overall === journal.progress.bestScore) {
-                parsed.versionId = best.id; parsed.optimizedPrompt = best.optimizedPrompt; parsed.reasoning = ''
+              const current = chain.versions.find((v) => v.id === parsed.versionId)
+              const best = chain.versions.find((v) => v.id === journal.progress.bestVersionId)
+              if (
+                best &&
+                current?.optimizedPrompt === parsed.optimizedPrompt &&
+                best.originalPrompt === parsed.prompt &&
+                weightedAssessment(best)?.result.score.overall === journal.progress.bestScore
+              ) {
+                parsed.versionId = best.id
+                parsed.optimizedPrompt = best.optimizedPrompt
+                parsed.reasoning = ''
               }
-            } catch { /* Missing/deleted history must not replace the user's draft. */ }
+            } catch {
+              /* Missing/deleted history must not replace the user's draft. */
+            }
           }
-          qualityJournal.value = { ...journal, progress: { ...journal.progress,
-            score: interrupted ? journal.progress.bestScore ?? null : journal.progress.score,
-            status: interrupted ? 'cancelled' : journal.progress.status,
-            steps: journal.progress.steps.map(row => row.status === 'pending' ? { ...row, status: 'cancelled' } : row) } }
+          qualityJournal.value = {
+            ...journal,
+            progress: {
+              ...journal.progress,
+              score: interrupted ? (journal.progress.bestScore ?? null) : journal.progress.score,
+              status: interrupted ? 'cancelled' : journal.progress.status,
+              steps: journal.progress.steps.map((row) =>
+                row.status === 'pending' ? { ...row, status: 'cancelled' } : row,
+              ),
+            },
+          }
         } else qualityJournal.value = undefined
         prompt.value = parsed.prompt
         optimizedPrompt.value = parsed.optimizedPrompt
@@ -550,12 +585,15 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
           return normalizedValue == null ? null : normalizedValue
         }
 
-        const legacyModelKey = typeof parsed.selectedTestModelKey === 'string' ? parsed.selectedTestModelKey : ''
+        const legacyModelKey =
+          typeof parsed.selectedTestModelKey === 'string' ? parsed.selectedTestModelKey : ''
 
         const savedVariantResults = (parsed as Partial<BasicUserSessionState>).testVariantResults
         const savedFingerprint = (parsed as Partial<BasicUserSessionState>).testVariantLastRunFingerprint
         const nextVariantResults: TestVariantResults = { ...defaultState.testVariantResults }
-        const nextFingerprint: TestVariantLastRunFingerprint = { ...defaultState.testVariantLastRunFingerprint }
+        const nextFingerprint: TestVariantLastRunFingerprint = {
+          ...defaultState.testVariantLastRunFingerprint,
+        }
 
         const coerceVariantResult = (value: unknown): TestVariantResult | null => {
           if (!value || typeof value !== 'object') return null
@@ -585,13 +623,18 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
         testVariantLastRunFingerprint.value = nextFingerprint
 
         const savedLayout = (parsed as Partial<BasicUserSessionState>).layout
-        const savedLeftRaw = savedLayout && typeof savedLayout.mainSplitLeftPct === 'number'
-          ? savedLayout.mainSplitLeftPct
-          : defaultState.layout.mainSplitLeftPct
+        const savedLeftRaw =
+          savedLayout && typeof savedLayout.mainSplitLeftPct === 'number'
+            ? savedLayout.mainSplitLeftPct
+            : defaultState.layout.mainSplitLeftPct
         const savedLeft = Math.min(50, Math.max(25, Math.round(savedLeftRaw)))
-        const savedCols = savedLayout && (savedLayout.testColumnCount === 2 || savedLayout.testColumnCount === 3 || savedLayout.testColumnCount === 4)
-          ? savedLayout.testColumnCount
-          : defaultState.layout.testColumnCount
+        const savedCols =
+          savedLayout &&
+          (savedLayout.testColumnCount === 2 ||
+            savedLayout.testColumnCount === 3 ||
+            savedLayout.testColumnCount === 4)
+            ? savedLayout.testColumnCount
+            : defaultState.layout.testColumnCount
         layout.value = {
           mainSplitLeftPct: savedLeft,
           testColumnCount: savedCols,
@@ -622,11 +665,11 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
         }
         compareSnapshotRoles.value = sanitizeCompareSnapshotRoles(
           (parsed as Partial<BasicUserSessionState>).compareSnapshotRoles,
-          ids
+          ids,
         )
         compareSnapshotRoleSignatures.value = sanitizeCompareSnapshotRoleSignatures(
           (parsed as Partial<BasicUserSessionState>).compareSnapshotRoleSignatures,
-          ids
+          ids,
         )
         selectedOptimizeModelKey.value = parsed.selectedOptimizeModelKey
         selectedTestModelKey.value = parsed.selectedTestModelKey
@@ -641,7 +684,7 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
       if (!selectedTemplateId.value) {
         const legacyTemplateId = await $services.preferenceService.get(
           TEMPLATE_SELECTION_KEYS.USER_OPTIMIZE_TEMPLATE,
-          ''
+          '',
         )
         if (legacyTemplateId) {
           selectedTemplateId.value = legacyTemplateId
@@ -650,7 +693,7 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
       if (!selectedIterateTemplateId.value) {
         const legacyIterateTemplateId = await $services.preferenceService.get(
           TEMPLATE_SELECTION_KEYS.ITERATE_TEMPLATE,
-          ''
+          '',
         )
         if (legacyIterateTemplateId) {
           selectedIterateTemplateId.value = legacyIterateTemplateId
@@ -689,7 +732,6 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
     lastActiveAt,
     assetBinding: assetBindingState.assetBinding,
     origin: assetBindingState.origin,
-
   }
 
   return {

@@ -20,7 +20,9 @@ describe('ImageTokenUsage', () => {
       await wrapper.setProps({ compact: false })
       expect(wrapper.find('details').exists()).toBe(true)
       expect(wrapper.get('.usage-overview').text()).toContain('Токены промпта: 123')
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('keeps single-image input usage rendering intact', () => {

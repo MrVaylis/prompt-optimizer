@@ -2,7 +2,13 @@
  * 数据导入导出管理器实现
  */
 
-import type { DataImportExport, StandardPromptData, ConversionResult, ConversationMessage, OpenAIRequest } from '../types'
+import type {
+  DataImportExport,
+  StandardPromptData,
+  ConversionResult,
+  ConversationMessage,
+  OpenAIRequest,
+} from '../types'
 import { PromptDataConverter } from './PromptDataConverter'
 import { scanVariableNames } from '../utils/prompt-variables'
 
@@ -27,7 +33,7 @@ export class DataImportExportManager implements DataImportExport {
       if (!file) {
         return {
           success: false,
-          error: 'No file provided'
+          error: 'No file provided',
         }
       }
 
@@ -36,13 +42,13 @@ export class DataImportExportManager implements DataImportExport {
       if (!lowerName.endsWith('.json') && !lowerName.endsWith('.txt')) {
         return {
           success: false,
-          error: 'Only JSON or TXT files are supported'
+          error: 'Only JSON or TXT files are supported',
         }
       }
 
       // 读取文件内容
       const text = await this.readFileAsText(file)
-      
+
       // 解析JSON
       let jsonData: unknown
       try {
@@ -50,7 +56,7 @@ export class DataImportExportManager implements DataImportExport {
       } catch (parseError) {
         return {
           success: false,
-          error: `Invalid JSON format: ${parseError instanceof Error ? parseError.message : 'Unknown error'}`
+          error: `Invalid JSON format: ${parseError instanceof Error ? parseError.message : 'Unknown error'}`,
         }
       }
 
@@ -59,7 +65,7 @@ export class DataImportExportManager implements DataImportExport {
     } catch (error) {
       return {
         success: false,
-        error: `File import failed: ${error instanceof Error ? error.message : 'Unknown error'}`
+        error: `File import failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
       }
     }
   }
@@ -72,7 +78,7 @@ export class DataImportExportManager implements DataImportExport {
       if (!jsonText || typeof jsonText !== 'string') {
         return {
           success: false,
-          error: 'No text provided'
+          error: 'No text provided',
         }
       }
 
@@ -83,7 +89,7 @@ export class DataImportExportManager implements DataImportExport {
       } catch (parseError) {
         return {
           success: false,
-          error: `Invalid JSON format: ${parseError instanceof Error ? parseError.message : 'Unknown error'}`
+          error: `Invalid JSON format: ${parseError instanceof Error ? parseError.message : 'Unknown error'}`,
         }
       }
 
@@ -92,7 +98,7 @@ export class DataImportExportManager implements DataImportExport {
     } catch (error) {
       return {
         success: false,
-        error: `Clipboard import failed: ${error instanceof Error ? error.message : 'Unknown error'}`
+        error: `Clipboard import failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
       }
     }
   }
@@ -101,39 +107,36 @@ export class DataImportExportManager implements DataImportExport {
    * 导出为JSON文件
    */
   exportToFile(
-    data: StandardPromptData, 
+    data: StandardPromptData,
     format: 'standard' | 'openai' | 'template',
-    filename?: string
+    filename?: string,
   ): void {
     try {
       const exportData = this.prepareExportData(data, format)
       const jsonString = JSON.stringify(exportData, null, 2)
-      
+
       // 生成文件名
       const rawFilename = filename || this.generateFilename(format)
-      const finalFilename = rawFilename.toLowerCase().endsWith('.json')
-        ? rawFilename
-        : `${rawFilename}.json`
+      const finalFilename = rawFilename.toLowerCase().endsWith('.json') ? rawFilename : `${rawFilename}.json`
 
       // 创建下载链接
       const blob = new Blob([jsonString], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
-      
+
       const link = document.createElement('a')
       link.href = url
       link.download = finalFilename
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)
-      
+
       // 清理URL对象
       URL.revokeObjectURL(url)
     } catch (error) {
       console.error('Export to file failed:', error)
-      throw new Error(
-        `Export failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
-        { cause: error }
-      )
+      throw new Error(`Export failed: ${error instanceof Error ? error.message : 'Unknown error'}`, {
+        cause: error,
+      })
     }
   }
 
@@ -141,13 +144,13 @@ export class DataImportExportManager implements DataImportExport {
    * 导出到剪贴板
    */
   async exportToClipboard(
-    data: StandardPromptData, 
-    format: 'standard' | 'openai' | 'template'
+    data: StandardPromptData,
+    format: 'standard' | 'openai' | 'template',
   ): Promise<boolean> {
     try {
       const exportData = this.prepareExportData(data, format)
       const jsonString = JSON.stringify(exportData, null, 2)
-      
+
       if (navigator.clipboard) {
         await navigator.clipboard.writeText(jsonString)
         return true
@@ -196,22 +199,26 @@ export class DataImportExportManager implements DataImportExport {
       if (Array.isArray(dataObj.input)) {
         return 'langfuse'
       }
-      if (dataObj.input && typeof dataObj.input === 'object' &&
-          Array.isArray((dataObj.input as Record<string, unknown>).messages)) {
+      if (
+        dataObj.input &&
+        typeof dataObj.input === 'object' &&
+        Array.isArray((dataObj.input as Record<string, unknown>).messages)
+      ) {
         return 'langfuse'
       }
     }
 
     const hasMessages = Array.isArray(dataObj.messages)
     const metadata = dataObj.metadata
-    const isInternalStandard = metadata !== null && typeof metadata === 'object' &&
+    const isInternalStandard =
+      metadata !== null &&
+      typeof metadata === 'object' &&
       !Array.isArray(metadata) &&
       (metadata as Record<string, unknown>).origin === 'import_export_dialog'
 
     // StandardPromptData is an OpenAI-compatible superset. Preserve payloads
     // carrying our export marker instead of converting them and losing metadata.
-    if (hasMessages &&
-        (!dataObj.model || dataObj.format === STANDARD_PROMPT_FORMAT || isInternalStandard)) {
+    if (hasMessages && (!dataObj.model || dataObj.format === STANDARD_PROMPT_FORMAT || isInternalStandard)) {
       return 'standard'
     }
 
@@ -226,7 +233,7 @@ export class DataImportExportManager implements DataImportExport {
   // 私有方法：从解析后的数据导入
   private importFromParsedData(jsonData: unknown): ConversionResult<StandardPromptData> {
     const format = this.detectFormat(jsonData)
-    
+
     switch (format) {
       case 'langfuse':
         return this.converter.fromLangFuse(jsonData as Record<string, unknown>)
@@ -240,7 +247,7 @@ export class DataImportExportManager implements DataImportExport {
       case 'conversation':
         return this.converter.fromConversationMessages(jsonData as Array<Partial<ConversationMessage>>, {
           imported_from: 'file',
-          detected_format: 'conversation'
+          detected_format: 'conversation',
         })
 
       case 'standard': {
@@ -254,13 +261,16 @@ export class DataImportExportManager implements DataImportExport {
       default:
         return {
           success: false,
-          error: `Unknown or unsupported data format. Detected: ${format}`
+          error: `Unknown or unsupported data format. Detected: ${format}`,
         }
     }
   }
 
   // 私有方法：准备导出数据
-  private prepareExportData(data: StandardPromptData, format: 'standard' | 'openai' | 'template'): StandardPromptData | Record<string, unknown> {
+  private prepareExportData(
+    data: StandardPromptData,
+    format: 'standard' | 'openai' | 'template',
+  ): StandardPromptData | Record<string, unknown> {
     switch (format) {
       case 'standard':
         return { ...data, format: STANDARD_PROMPT_FORMAT }
@@ -296,9 +306,9 @@ export class DataImportExportManager implements DataImportExport {
   } {
     // 提取变量
     const variables: Record<string, string> = {}
-    
+
     // 扫描所有消息中的变量
-    data.messages.forEach(message => {
+    data.messages.forEach((message) => {
       const found = scanVariableNames(message.content)
       for (const variableName of found) {
         if (!Object.prototype.hasOwnProperty.call(variables, variableName)) {
@@ -313,8 +323,8 @@ export class DataImportExportManager implements DataImportExport {
       export_info: {
         format: 'template',
         exported_at: new Date().toISOString(),
-        variable_count: Object.keys(variables).length
-      }
+        variable_count: Object.keys(variables).length,
+      },
     }
   }
 
@@ -323,10 +333,10 @@ export class DataImportExportManager implements DataImportExport {
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
     const formatPrefix = {
       'standard': 'standard-prompt',
-      'openai': 'openai-request', 
-      'template': 'prompt-template'
+      'openai': 'openai-request',
+      'template': 'prompt-template',
     }[format]
-    
+
     return `${formatPrefix}-${timestamp}.json`
   }
 
@@ -334,7 +344,7 @@ export class DataImportExportManager implements DataImportExport {
   private readFileAsText(file: File): Promise<string> {
     return new Promise((resolve, reject) => {
       const reader = new FileReader()
-      
+
       reader.onload = (event) => {
         if (typeof event.target?.result === 'string') {
           resolve(event.target.result)
@@ -342,11 +352,11 @@ export class DataImportExportManager implements DataImportExport {
           reject(new Error('Failed to read file'))
         }
       }
-      
+
       reader.onerror = () => {
         reject(new Error('File reading failed'))
       }
-      
+
       reader.readAsText(file, 'utf-8')
     })
   }
@@ -359,12 +369,12 @@ export class DataImportExportManager implements DataImportExport {
       textarea.style.position = 'fixed'
       textarea.style.opacity = '0'
       textarea.style.pointerEvents = 'none'
-      
+
       document.body.appendChild(textarea)
       textarea.select()
       const success = document.execCommand('copy')
       document.body.removeChild(textarea)
-      
+
       return success
     } catch {
       return false

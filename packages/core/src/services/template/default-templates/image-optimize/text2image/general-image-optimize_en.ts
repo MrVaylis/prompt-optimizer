@@ -1,4 +1,4 @@
-import type { Template } from '../../../types';
+import type { Template } from '../../../types'
 
 export const template: Template = {
   id: 'image-general-optimize-en',
@@ -55,9 +55,10 @@ JSON ниже — обёртка запроса, а не схема резуль
     version: '1.3.0',
     lastModified: 1704067200000,
     author: 'System',
-    description: "Уточняет объект, действие, свет, палитру и композицию для генерации изображения, сохраняя исходные ограничения и формат.",
+    description:
+      'Уточняет объект, действие, свет, палитру и композицию для генерации изображения, сохраняя исходные ограничения и формат.',
     templateType: 'text2imageOptimize',
-    language: 'en'
+    language: 'en',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

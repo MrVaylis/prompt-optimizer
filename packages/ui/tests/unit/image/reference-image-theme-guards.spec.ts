@@ -3,16 +3,19 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const readWorkspaceSource = () =>
-  readFileSync(
-    resolve(process.cwd(), 'src/components/image-mode/ImageText2ImageWorkspace.vue'),
-    'utf8',
-  )
+  readFileSync(resolve(process.cwd(), 'src/components/image-mode/ImageText2ImageWorkspace.vue'), 'utf8')
 
 describe('reference image workspace theme guards', () => {
   it('shares the themed entry button with video and applies the result from the image picker', () => {
     const source = readWorkspaceSource()
-    const sharedButton = readFileSync(resolve(process.cwd(), 'src/components/media/ReferenceActionButton.vue'), 'utf8')
-    const video = readFileSync(resolve(process.cwd(), 'src/components/video-mode/VideoReverseAction.vue'), 'utf8')
+    const sharedButton = readFileSync(
+      resolve(process.cwd(), 'src/components/media/ReferenceActionButton.vue'),
+      'utf8',
+    )
+    const video = readFileSync(
+      resolve(process.cwd(), 'src/components/video-mode/VideoReverseAction.vue'),
+      'utf8',
+    )
 
     expect(source).toMatch(/referenceActionButtons/)
     expect(source).toContain('<ReferenceActionButton')

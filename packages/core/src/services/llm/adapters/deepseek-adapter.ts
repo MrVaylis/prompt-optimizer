@@ -7,7 +7,7 @@ import type {
   LLMResponse,
   StreamHandlers,
   ToolDefinition,
-  ParameterDefinition
+  ParameterDefinition,
 } from '../types'
 import { OpenAIAdapter } from './openai-adapter'
 
@@ -27,11 +27,11 @@ const DEEPSEEK_STATIC_MODELS: ModelOverride[] = [
     capabilities: {
       supportsTools: true,
       supportsReasoning: true,
-      maxContextLength: 1000000
+      maxContextLength: 1000000,
     },
     defaultParameterValues: {
-      thinking_type: 'disabled'
-    }
+      thinking_type: 'disabled',
+    },
   },
   {
     id: 'deepseek-v4-pro',
@@ -40,12 +40,12 @@ const DEEPSEEK_STATIC_MODELS: ModelOverride[] = [
     capabilities: {
       supportsTools: true,
       supportsReasoning: true,
-      maxContextLength: 1000000
+      maxContextLength: 1000000,
     },
     defaultParameterValues: {
-      thinking_type: 'disabled'
-    }
-  }
+      thinking_type: 'disabled',
+    },
+  },
 ]
 
 type DeepseekThinkingType = 'enabled' | 'disabled'
@@ -65,9 +65,9 @@ export class DeepseekAdapter extends OpenAIAdapter {
         optional: ['baseURL'],
         fieldTypes: {
           apiKey: 'string',
-          baseURL: 'string'
-        }
-      }
+          baseURL: 'string',
+        },
+      },
     }
   }
 
@@ -81,14 +81,14 @@ export class DeepseekAdapter extends OpenAIAdapter {
         description: definition.description,
         capabilities: {
           ...baseModel.capabilities,
-          ...(definition.capabilities ?? {})
+          ...(definition.capabilities ?? {}),
         },
         defaultParameterValues: definition.defaultParameterValues
           ? {
               ...(baseModel.defaultParameterValues ?? {}),
-              ...definition.defaultParameterValues
+              ...definition.defaultParameterValues,
             }
-          : baseModel.defaultParameterValues
+          : baseModel.defaultParameterValues,
       }
     })
   }
@@ -106,8 +106,8 @@ export class DeepseekAdapter extends OpenAIAdapter {
         allowedValues: ['disabled', 'enabled'],
         allowedValueLabelKeys: [
           'params.deepseek.thinking_type.disabled',
-          'params.deepseek.thinking_type.enabled'
-        ]
+          'params.deepseek.thinking_type.enabled',
+        ],
       },
       {
         name: 'reasoning_effort',
@@ -115,7 +115,7 @@ export class DeepseekAdapter extends OpenAIAdapter {
         descriptionKey: 'params.reasoning_effort.description',
         description: 'Reasoning effort for thinking mode. DeepSeek supports high and max.',
         type: 'string',
-        allowedValues: ['high', 'max']
+        allowedValues: ['high', 'max'],
       },
       {
         name: 'temperature',
@@ -129,7 +129,7 @@ export class DeepseekAdapter extends OpenAIAdapter {
         maxValue: 2,
         min: 0,
         max: 2,
-        step: 0.1
+        step: 0.1,
       },
       {
         name: 'top_p',
@@ -143,7 +143,7 @@ export class DeepseekAdapter extends OpenAIAdapter {
         maxValue: 1,
         min: 0,
         max: 1,
-        step: 0.01
+        step: 0.01,
       },
       {
         name: 'max_tokens',
@@ -156,7 +156,7 @@ export class DeepseekAdapter extends OpenAIAdapter {
         min: 1,
         max: 393216,
         step: 1,
-        unitKey: 'params.tokens.unit'
+        unitKey: 'params.tokens.unit',
       },
       {
         name: 'presence_penalty',
@@ -170,7 +170,7 @@ export class DeepseekAdapter extends OpenAIAdapter {
         maxValue: 2,
         min: -2,
         max: 2,
-        step: 0.1
+        step: 0.1,
       },
       {
         name: 'frequency_penalty',
@@ -184,7 +184,7 @@ export class DeepseekAdapter extends OpenAIAdapter {
         maxValue: 2,
         min: -2,
         max: 2,
-        step: 0.1
+        step: 0.1,
       },
       {
         name: 'logprobs',
@@ -193,7 +193,7 @@ export class DeepseekAdapter extends OpenAIAdapter {
         description: 'Return log probabilities of output tokens',
         type: 'boolean',
         defaultValue: false,
-        default: false
+        default: false,
       },
       {
         name: 'top_logprobs',
@@ -205,7 +205,7 @@ export class DeepseekAdapter extends OpenAIAdapter {
         maxValue: 20,
         min: 0,
         max: 20,
-        step: 1
+        step: 1,
       },
       {
         name: 'timeout',
@@ -220,14 +220,14 @@ export class DeepseekAdapter extends OpenAIAdapter {
         min: 1000,
         max: 600000,
         step: 1000,
-        unit: 'ms'
-      }
+        unit: 'ms',
+      },
     ]
   }
 
   protected getDefaultParameterValues(_modelId: string): Record<string, unknown> {
     return {
-      thinking_type: 'disabled'
+      thinking_type: 'disabled',
     }
   }
 
@@ -238,7 +238,7 @@ export class DeepseekAdapter extends OpenAIAdapter {
   protected async doSendMessageStream(
     messages: Message[],
     config: TextModelConfig,
-    callbacks: StreamHandlers
+    callbacks: StreamHandlers,
   ): Promise<void> {
     await super.doSendMessageStream(messages, this.normalizeDeepseekConfig(config), callbacks)
   }
@@ -247,35 +247,30 @@ export class DeepseekAdapter extends OpenAIAdapter {
     messages: Message[],
     config: TextModelConfig,
     tools: ToolDefinition[],
-    callbacks: StreamHandlers
+    callbacks: StreamHandlers,
   ): Promise<void> {
-    await super.sendMessageStreamWithTools(
-      messages,
-      this.normalizeDeepseekConfig(config),
-      tools,
-      callbacks
-    )
+    await super.sendMessageStreamWithTools(messages, this.normalizeDeepseekConfig(config), tools, callbacks)
   }
 
   protected async doSendImageUnderstanding(
     request: ImageUnderstandingRequest,
-    config: TextModelConfig
+    config: TextModelConfig,
   ): Promise<LLMResponse> {
     return super.doSendImageUnderstanding(
       this.normalizeDeepseekImageRequest(request),
-      this.normalizeDeepseekConfig(config)
+      this.normalizeDeepseekConfig(config),
     )
   }
 
   protected async doSendImageUnderstandingStream(
     request: ImageUnderstandingRequest,
     config: TextModelConfig,
-    callbacks: StreamHandlers
+    callbacks: StreamHandlers,
   ): Promise<void> {
     await super.doSendImageUnderstandingStream(
       this.normalizeDeepseekImageRequest(request),
       this.normalizeDeepseekConfig(config),
-      callbacks
+      callbacks,
     )
   }
 
@@ -284,26 +279,24 @@ export class DeepseekAdapter extends OpenAIAdapter {
 
     return {
       ...config,
-      paramOverrides
+      paramOverrides,
     }
   }
 
-  private normalizeDeepseekImageRequest(
-    request: ImageUnderstandingRequest
-  ): ImageUnderstandingRequest {
+  private normalizeDeepseekImageRequest(request: ImageUnderstandingRequest): ImageUnderstandingRequest {
     if (!request.paramOverrides) {
       return request
     }
 
     return {
       ...request,
-      paramOverrides: this.normalizeDeepseekParamOverrides(request.paramOverrides, false)
+      paramOverrides: this.normalizeDeepseekParamOverrides(request.paramOverrides, false),
     }
   }
 
   private normalizeDeepseekParamOverrides(
     paramOverrides?: Record<string, unknown>,
-    defaultDisabled = true
+    defaultDisabled = true,
   ): Record<string, unknown> {
     const {
       thinking_type: thinkingTypeOverride,
@@ -311,9 +304,10 @@ export class DeepseekAdapter extends OpenAIAdapter {
       ...restParams
     } = paramOverrides || {}
 
-    const thinkingType = this.normalizeThinkingType(thinkingTypeOverride)
-      ?? this.extractExplicitThinkingType(explicitThinking)
-      ?? (defaultDisabled ? 'disabled' : undefined)
+    const thinkingType =
+      this.normalizeThinkingType(thinkingTypeOverride) ??
+      this.extractExplicitThinkingType(explicitThinking) ??
+      (defaultDisabled ? 'disabled' : undefined)
 
     if (!thinkingType) {
       return restParams
@@ -322,8 +316,8 @@ export class DeepseekAdapter extends OpenAIAdapter {
     return {
       ...restParams,
       thinking: {
-        type: thinkingType
-      }
+        type: thinkingType,
+      },
     }
   }
 

@@ -41,13 +41,13 @@ describe('ImageModelManager initialization behavior', () => {
         connectionConfig: {
           ...existing!.connectionConfig,
           apiKey: '',
-          accountId: ''
-        }
+          accountId: '',
+        },
       }
 
       await storageProvider.setItem(
         CORE_SERVICE_KEYS.IMAGE_MODELS,
-        JSON.stringify({ 'image-cloudflare-flux-klein': storedCloudflare })
+        JSON.stringify({ 'image-cloudflare-flux-klein': storedCloudflare }),
       )
 
       const reloadedManager = new ImageModelManager(storageProvider, new ImageAdapterRegistry())
@@ -83,14 +83,14 @@ describe('ImageModelManager initialization behavior', () => {
         ...existing!.model,
         capabilities: {
           ...existing!.model.capabilities,
-          multiImage: false
-        }
-      }
+          multiImage: false,
+        },
+      },
     }
 
     await storageProvider.setItem(
       CORE_SERVICE_KEYS.IMAGE_MODELS,
-      JSON.stringify({ 'image-seedream': storedSeedream })
+      JSON.stringify({ 'image-seedream': storedSeedream }),
     )
 
     const reloadedManager = new ImageModelManager(storageProvider, new ImageAdapterRegistry())
@@ -111,62 +111,69 @@ describe('ImageModelManager initialization behavior', () => {
       grok: presets['image-grok-imagine'],
     }
 
-    await storageProvider.setItem(CORE_SERVICE_KEYS.IMAGE_MODELS, JSON.stringify({
-      'image-openrouter-nanobanana': {
-        ...defaults.openrouter,
-        modelId: 'google/gemini-2.5-flash-image',
-        model: { ...defaults.openrouter!.model, id: 'google/gemini-2.5-flash-image' }
-      },
-      'image-gemini-nanobanana': {
-        ...defaults.gemini,
-        modelId: 'gemini-2.5-flash-image',
-        model: { ...defaults.gemini!.model, id: 'gemini-2.5-flash-image' }
-      },
-      'image-openai-gpt': {
-        ...defaults.openai,
-        modelId: 'gpt-image-2',
-        model: { ...defaults.openai!.model, id: 'gpt-image-2' }
-      },
-      'image-dashscope': {
-        ...defaults.dashscope,
-        modelId: 'qwen-image-2.0',
-        model: { ...defaults.dashscope!.model, id: 'qwen-image-2.0' }
-      },
-      'image-seedream': {
-        ...defaults.seedream,
-        modelId: 'doubao-seedream-4-0-250828',
-        model: { ...defaults.seedream!.model, id: 'doubao-seedream-4-0-250828' },
-        paramOverrides: {
-          size: '4K',
-          sequential_image_generation: 'disabled',
-          response_format: 'b64_json',
-          watermark: false
-        }
-      },
-      'image-seedream-50-lite': {
-        ...defaults.seedream,
-        id: 'image-seedream-50-lite',
-        name: 'Doubao Seedream 5.0 Lite',
-        modelId: 'doubao-seedream-5-0-lite-260128',
-        model: { ...defaults.seedream!.model, id: 'doubao-seedream-5-0-lite-260128' },
-        paramOverrides: {
-          size: '2048x2048',
-          output_format: 'webp',
-          tools: []
-        }
-      },
-      'image-grok-imagine': {
-        ...defaults.grok,
-        modelId: 'grok-imagine-image-quality',
-        model: { ...defaults.grok!.model, id: 'grok-imagine-image-quality' }
-      }
-    }))
+    await storageProvider.setItem(
+      CORE_SERVICE_KEYS.IMAGE_MODELS,
+      JSON.stringify({
+        'image-openrouter-nanobanana': {
+          ...defaults.openrouter,
+          modelId: 'google/gemini-2.5-flash-image',
+          model: { ...defaults.openrouter!.model, id: 'google/gemini-2.5-flash-image' },
+        },
+        'image-gemini-nanobanana': {
+          ...defaults.gemini,
+          modelId: 'gemini-2.5-flash-image',
+          model: { ...defaults.gemini!.model, id: 'gemini-2.5-flash-image' },
+        },
+        'image-openai-gpt': {
+          ...defaults.openai,
+          modelId: 'gpt-image-2',
+          model: { ...defaults.openai!.model, id: 'gpt-image-2' },
+        },
+        'image-dashscope': {
+          ...defaults.dashscope,
+          modelId: 'qwen-image-2.0',
+          model: { ...defaults.dashscope!.model, id: 'qwen-image-2.0' },
+        },
+        'image-seedream': {
+          ...defaults.seedream,
+          modelId: 'doubao-seedream-4-0-250828',
+          model: { ...defaults.seedream!.model, id: 'doubao-seedream-4-0-250828' },
+          paramOverrides: {
+            size: '4K',
+            sequential_image_generation: 'disabled',
+            response_format: 'b64_json',
+            watermark: false,
+          },
+        },
+        'image-seedream-50-lite': {
+          ...defaults.seedream,
+          id: 'image-seedream-50-lite',
+          name: 'Doubao Seedream 5.0 Lite',
+          modelId: 'doubao-seedream-5-0-lite-260128',
+          model: { ...defaults.seedream!.model, id: 'doubao-seedream-5-0-lite-260128' },
+          paramOverrides: {
+            size: '2048x2048',
+            output_format: 'webp',
+            tools: [],
+          },
+        },
+        'image-grok-imagine': {
+          ...defaults.grok,
+          modelId: 'grok-imagine-image-quality',
+          model: { ...defaults.grok!.model, id: 'grok-imagine-image-quality' },
+        },
+      }),
+    )
 
     const reloadedManager = new ImageModelManager(storageProvider, new ImageAdapterRegistry())
     await reloadedManager.ensureInitialized()
 
-    expect((await reloadedManager.getConfig('image-openrouter-nanobanana'))?.modelId).toBe('google/gemini-3.1-flash-image')
-    expect((await reloadedManager.getConfig('image-gemini-nanobanana'))?.modelId).toBe('gemini-3.1-flash-image')
+    expect((await reloadedManager.getConfig('image-openrouter-nanobanana'))?.modelId).toBe(
+      'google/gemini-3.1-flash-image',
+    )
+    expect((await reloadedManager.getConfig('image-gemini-nanobanana'))?.modelId).toBe(
+      'gemini-3.1-flash-image',
+    )
     expect((await reloadedManager.getConfig('image-openai-gpt'))?.modelId).toBe('gpt-image-2.5-flare')
     expect((await reloadedManager.getConfig('image-dashscope'))?.modelId).toBe('qwen-image-3.0-pro')
     const migratedSeedream = await reloadedManager.getConfig('image-seedream')
@@ -191,8 +198,8 @@ describe('ImageModelManager initialization behavior', () => {
       modelId: 'gpt-image-2',
       connectionConfig: {
         apiKey: 'openai-key',
-        baseURL: 'https://api.openai.com/v1'
-      }
+        baseURL: 'https://api.openai.com/v1',
+      },
     })
 
     const updated = await modelManager.getConfig(existing!.id)
@@ -213,9 +220,9 @@ describe('ImageModelManager initialization behavior', () => {
       enabled: true,
       connectionConfig: {
         apiKey: 'openai-key',
-        baseURL: 'https://api.openai.com/v1'
+        baseURL: 'https://api.openai.com/v1',
       },
-      paramOverrides: {}
+      paramOverrides: {},
     })
 
     const stored = await modelManager.getConfig('image-identity-only')
@@ -228,21 +235,23 @@ describe('ImageModelManager initialization behavior', () => {
   })
 
   it('should import identity-only configs and export resolved snapshots', async () => {
-    await modelManager.importData([{
-      id: 'image-import-identity-only',
-      name: 'Image Import Identity Only',
-      providerId: 'openai',
-      modelId: 'gpt-image-2',
-      enabled: true,
-      connectionConfig: {
-        apiKey: 'openai-key',
-        baseURL: 'https://api.openai.com/v1'
+    await modelManager.importData([
+      {
+        id: 'image-import-identity-only',
+        name: 'Image Import Identity Only',
+        providerId: 'openai',
+        modelId: 'gpt-image-2',
+        enabled: true,
+        connectionConfig: {
+          apiKey: 'openai-key',
+          baseURL: 'https://api.openai.com/v1',
+        },
+        paramOverrides: {},
       },
-      paramOverrides: {}
-    }])
+    ])
 
     const exported = await modelManager.exportData()
-    const imported = exported.find(config => config.id === 'image-import-identity-only')
+    const imported = exported.find((config) => config.id === 'image-import-identity-only')
 
     expect(imported?.providerId).toBe('openai')
     expect(imported?.provider.id).toBe('openai')
@@ -253,23 +262,36 @@ describe('ImageModelManager initialization behavior', () => {
 
   it('should reject invalid import entries before changing earlier configs', async () => {
     const valid = {
-      id: 'not-written', name: 'Valid', providerId: 'openai', modelId: 'gpt-image-2',
-      enabled: false, connectionConfig: {}, paramOverrides: {},
+      id: 'not-written',
+      name: 'Valid',
+      providerId: 'openai',
+      modelId: 'gpt-image-2',
+      enabled: false,
+      connectionConfig: {},
+      paramOverrides: {},
     }
     const before = await modelManager.exportData()
     expect(await modelManager.validateData([valid, { ...valid, id: 'broken', name: '' }])).toBe(false)
-    await expect(modelManager.importData([valid, { ...valid, id: 'broken', name: '' }]))
-      .rejects.toThrow('Invalid image model configuration at index 1')
+    await expect(modelManager.importData([valid, { ...valid, id: 'broken', name: '' }])).rejects.toThrow(
+      'Invalid image model configuration at index 1',
+    )
     expect(await modelManager.exportData()).toEqual(before)
   })
 
   it('should propagate image model storage failures', async () => {
     const valid = {
-      id: 'write-failed', name: 'Valid', providerId: 'openai', modelId: 'gpt-image-2',
-      enabled: false, connectionConfig: {}, paramOverrides: {},
+      id: 'write-failed',
+      name: 'Valid',
+      providerId: 'openai',
+      modelId: 'gpt-image-2',
+      enabled: false,
+      connectionConfig: {},
+      paramOverrides: {},
     }
     vi.spyOn(storageProvider, 'updateData').mockRejectedValueOnce(new Error('Storage write failed'))
-    await expect(modelManager.importData([valid])).rejects.toThrow('Failed to import 1 image model configurations')
+    await expect(modelManager.importData([valid])).rejects.toThrow(
+      'Failed to import 1 image model configurations',
+    )
     expect(await modelManager.getConfig(valid.id)).toBeNull()
   })
 
@@ -281,12 +303,12 @@ describe('ImageModelManager initialization behavior', () => {
     const legacySnapshot = {
       ...existing!,
       providerId: undefined,
-      modelId: undefined
+      modelId: undefined,
     }
 
     await storageProvider.setItem(
       CORE_SERVICE_KEYS.IMAGE_MODELS,
-      JSON.stringify({ 'legacy-image-snapshot': legacySnapshot })
+      JSON.stringify({ 'legacy-image-snapshot': legacySnapshot }),
     )
 
     const restored = await modelManager.getConfig('legacy-image-snapshot')
@@ -305,16 +327,16 @@ describe('ImageModelManager initialization behavior', () => {
     const legacySnapshot = {
       ...existing!,
       providerId: undefined,
-      modelId: undefined
+      modelId: undefined,
     }
 
     await storageProvider.setItem(
       CORE_SERVICE_KEYS.IMAGE_MODELS,
-      JSON.stringify({ 'legacy-image-export': legacySnapshot })
+      JSON.stringify({ 'legacy-image-export': legacySnapshot }),
     )
 
     const exported = await modelManager.exportData()
-    const repaired = exported.find(config => config.id === 'legacy-image-export')
+    const repaired = exported.find((config) => config.id === 'legacy-image-export')
 
     expect(repaired?.providerId).toBe(existing?.provider.id)
     expect(repaired?.modelId).toBe(existing?.model.id)

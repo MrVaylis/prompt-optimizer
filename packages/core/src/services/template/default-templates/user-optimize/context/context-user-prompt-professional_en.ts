@@ -1,4 +1,4 @@
-import type { Template } from '../../../types';
+import type { Template } from '../../../types'
 
 export const template: Template = {
   id: 'context-user-prompt-professional',
@@ -57,9 +57,15 @@ export const template: Template = {
     },
   ],
   metadata: {
-    version: '1.0.0', lastModified: 1704067200000, author: 'System',
-    description: "Приводит пользовательский промпт к профессиональной структуре с проверяемыми требованиями и учётом контекста.",
-    templateType: 'contextUserOptimize', language: 'en', variant: 'context', tags: ['context','user','optimize','professional']
+    version: '1.0.0',
+    lastModified: 1704067200000,
+    author: 'System',
+    description:
+      'Приводит пользовательский промпт к профессиональной структуре с проверяемыми требованиями и учётом контекста.',
+    templateType: 'contextUserOptimize',
+    language: 'en',
+    variant: 'context',
+    tags: ['context', 'user', 'optimize', 'professional'],
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

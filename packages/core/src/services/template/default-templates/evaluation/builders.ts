@@ -1,4 +1,4 @@
-import type { MessageTemplate, Template } from '../../types';
+import type { MessageTemplate, Template } from '../../types'
 import {
   analysisJsonContractEn,
   analysisJsonContractZh,
@@ -12,27 +12,24 @@ import {
   compareJsonContractZh,
   resultJsonContractEn,
   resultJsonContractZh,
-} from './content';
+} from './content'
 
-type Language = 'zh' | 'en';
+type Language = 'zh' | 'en'
 
 interface TemplateIdentity {
-  id: string;
-  name: string;
-  description: string;
-  language: Language;
-  tags: string[];
+  id: string
+  name: string
+  description: string
+  language: Language
+  tags: string[]
 }
 
 interface SubjectConfig {
-  subjectLabel: string;
-  roleName: string;
+  subjectLabel: string
+  roleName: string
 }
 
-const buildMetadata = (
-  identity: TemplateIdentity,
-  templateType: 'evaluation',
-) => ({
+const buildMetadata = (identity: TemplateIdentity, templateType: 'evaluation') => ({
   version: '5.0.0',
   lastModified: Date.now(),
   author: 'System',
@@ -40,7 +37,7 @@ const buildMetadata = (
   templateType,
   language: identity.language,
   tags: identity.tags,
-});
+})
 
 export const createAnalysisTemplate = (
   identity: TemplateIdentity,
@@ -61,12 +58,9 @@ export const createAnalysisTemplate = (
   ] as MessageTemplate[],
   metadata: buildMetadata(identity, 'evaluation'),
   isBuiltin: true,
-});
+})
 
-export const createResultTemplate = (
-  identity: TemplateIdentity,
-  subject: SubjectConfig,
-): Template => ({
+export const createResultTemplate = (identity: TemplateIdentity, subject: SubjectConfig): Template => ({
   id: identity.id,
   name: identity.name,
   content: [
@@ -81,12 +75,9 @@ export const createResultTemplate = (
   ] as MessageTemplate[],
   metadata: buildMetadata(identity, 'evaluation'),
   isBuiltin: true,
-});
+})
 
-export const createCompareTemplate = (
-  identity: TemplateIdentity,
-  subject: SubjectConfig,
-): Template => ({
+export const createCompareTemplate = (identity: TemplateIdentity, subject: SubjectConfig): Template => ({
   id: identity.id,
   name: identity.name,
   content: [
@@ -101,7 +92,7 @@ export const createCompareTemplate = (
   ] as MessageTemplate[],
   metadata: buildMetadata(identity, 'evaluation'),
   isBuiltin: true,
-});
+})
 
 export {
   analysisJsonContractEn,
@@ -110,4 +101,4 @@ export {
   compareJsonContractZh,
   resultJsonContractEn,
   resultJsonContractZh,
-};
+}

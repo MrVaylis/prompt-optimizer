@@ -1,4 +1,4 @@
-const { DEFAULT_UI_LOCALE, normalizeUiLocale } = require('./ui-locale');
+const { DEFAULT_UI_LOCALE, normalizeUiLocale } = require('./ui-locale')
 
 const DIALOG_COPY = {
   'zh-CN': {
@@ -35,7 +35,8 @@ const DIALOG_COPY = {
     storage: {
       title: '桌面儲存初始化失敗',
       message: '無法開啟或遷移桌面資料儲存，為保護現有資料，應用程式已暫停啟動。',
-      detail: '現有資料檔案未被覆寫或刪除。請開啟資料目錄檢查檔案權限或資料完整性，或查看應用程式日誌後重試。',
+      detail:
+        '現有資料檔案未被覆寫或刪除。請開啟資料目錄檢查檔案權限或資料完整性，或查看應用程式日誌後重試。',
     },
     services: {
       title: '桌面服務啟動失敗',
@@ -50,24 +51,29 @@ const DIALOG_COPY = {
     openDirectoryFailedMessage: 'Откройте каталог данных вручную:',
     wal: {
       title: 'Хранилище не поддерживается в текущем каталоге',
-      message: 'Файловая система каталога данных не поддерживает режим SQLite WAL, поэтому запуск остановлен.',
-      detail: 'Файлы данных не изменены. Перенесите каталог данных на локальный диск с поддержкой блокировки файлов и повторите попытку.',
+      message:
+        'Файловая система каталога данных не поддерживает режим SQLite WAL, поэтому запуск остановлен.',
+      detail:
+        'Файлы данных не изменены. Перенесите каталог данных на локальный диск с поддержкой блокировки файлов и повторите попытку.',
     },
     storage: {
       title: 'Не удалось инициализировать хранилище',
-      message: 'Не удалось открыть или перенести хранилище данных. Запуск остановлен, чтобы защитить ваши данные.',
-      detail: 'Существующие файлы данных не перезаписаны и не удалены. Откройте каталог данных, проверьте права доступа и целостность файлов или проверьте журнал, затем повторите попытку.',
+      message:
+        'Не удалось открыть или перенести хранилище данных. Запуск остановлен, чтобы защитить ваши данные.',
+      detail:
+        'Существующие файлы данных не перезаписаны и не удалены. Откройте каталог данных, проверьте права доступа и целостность файлов или проверьте журнал, затем повторите попытку.',
     },
     services: {
       title: 'Не удалось запустить службы приложения',
       message: 'Хранилище данных открыто, но при инициализации служб приложения произошла ошибка.',
-      detail: 'Сохранённые данные не изменены. Проверьте журнал приложения или откройте каталог данных и проверьте настройки перед повторным запуском.',
+      detail:
+        'Сохранённые данные не изменены. Проверьте журнал приложения или откройте каталог данных и проверьте настройки перед повторным запуском.',
     },
   },
-};
+}
 
 function resolveLocale(locale) {
-  return normalizeUiLocale(locale) || DEFAULT_UI_LOCALE;
+  return normalizeUiLocale(locale) || DEFAULT_UI_LOCALE
 }
 
 function buildStorageStartupErrorDialog({
@@ -77,17 +83,13 @@ function buildStorageStartupErrorDialog({
   stage = 'storage',
   walUnsupportedReason = 'DESKTOP_STORAGE_WAL_UNSUPPORTED',
 } = {}) {
-  const copy = DIALOG_COPY[resolveLocale(locale)];
-  const reason = error?.params?.reason;
-  const category = stage === 'services'
-    ? 'services'
-    : reason === walUnsupportedReason
-      ? 'wal'
-      : 'storage';
-  const entry = copy[category];
-  const detailParts = [entry.detail];
+  const copy = DIALOG_COPY[resolveLocale(locale)]
+  const reason = error?.params?.reason
+  const category = stage === 'services' ? 'services' : reason === walUnsupportedReason ? 'wal' : 'storage'
+  const entry = copy[category]
+  const detailParts = [entry.detail]
   if (typeof userDataPath === 'string' && userDataPath.trim()) {
-    detailParts.push(`${copy.directoryLabel}: ${userDataPath.trim()}`);
+    detailParts.push(`${copy.directoryLabel}: ${userDataPath.trim()}`)
   }
   return {
     type: 'error',
@@ -100,7 +102,7 @@ function buildStorageStartupErrorDialog({
     openDirectoryButtonIndex: 0,
     openDirectoryFailedTitle: copy.openDirectoryFailedTitle,
     openDirectoryFailedMessage: copy.openDirectoryFailedMessage,
-  };
+  }
 }
 
 async function showStorageStartupErrorDialog({
@@ -118,7 +120,7 @@ async function showStorageStartupErrorDialog({
     userDataPath,
     stage,
     walUnsupportedReason,
-  });
+  })
   const result = await dialog.showMessageBox({
     type: config.type,
     title: config.title,
@@ -128,24 +130,28 @@ async function showStorageStartupErrorDialog({
     defaultId: config.defaultId,
     cancelId: config.cancelId,
     noLink: true,
-  });
-  if (result?.response === config.openDirectoryButtonIndex && typeof userDataPath === 'string' && userDataPath.trim()) {
-    let openFailure = '';
+  })
+  if (
+    result?.response === config.openDirectoryButtonIndex &&
+    typeof userDataPath === 'string' &&
+    userDataPath.trim()
+  ) {
+    let openFailure = ''
     try {
-      const outcome = await shell.openPath(userDataPath);
+      const outcome = await shell.openPath(userDataPath)
       if (typeof outcome === 'string' && outcome.trim()) {
-        openFailure = outcome.trim();
+        openFailure = outcome.trim()
       }
     } catch (openError) {
-      openFailure = openError?.message ? String(openError.message) : String(openError || 'Неизвестная ошибка');
+      openFailure = openError?.message ? String(openError.message) : String(openError || 'Неизвестная ошибка')
     }
     if (openFailure) {
       dialog.showErrorBox(
         config.openDirectoryFailedTitle,
         `${config.openDirectoryFailedMessage}\n${userDataPath.trim()}\n\n(${openFailure})`,
-      );
+      )
     }
   }
 }
 
-module.exports = { buildStorageStartupErrorDialog, showStorageStartupErrorDialog };
+module.exports = { buildStorageStartupErrorDialog, showStorageStartupErrorDialog }

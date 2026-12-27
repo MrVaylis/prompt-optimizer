@@ -1,4 +1,4 @@
-import { Template, MessageTemplate } from '../../../types';
+import { Template, MessageTemplate } from '../../../types'
 
 export const template: Template = {
   id: 'image2image-general-optimize',
@@ -84,7 +84,7 @@ export const template: Template = {
 **替换意图**：用户说"把XX改成YY" → 输出应明确"将XX区域替换为YY，保持其他元素不变..."
 **增强意图**：用户说"让花朵更鲜艳" → 输出应明确"增强花朵的色彩饱和度和层次感，保持其他特征..."
 
-❌ 常见错误：假设原图已有用户描述的元素 → 导致输出"保留XX与YY的关系"（但原图根本没有XX）`
+❌ 常见错误：假设原图已有用户描述的元素 → 导致输出"保留XX与YY的关系"（但原图根本没有XX）`,
     },
     {
       role: 'user',
@@ -113,8 +113,8 @@ export const template: Template = {
   "originalPrompt": {{#helpers.toJson}}{{{originalPrompt}}}{{/helpers.toJson}}
 }
 
-输出前核对目标修改已生效、未修改部分得到保留。仅保留 originalPrompt 实际包含的占位符，不新增示例变量或 HTML 标记。只输出最终编辑指令：`
-    }
+输出前核对目标修改已生效、未修改部分得到保留。仅保留 originalPrompt 实际包含的占位符，不新增示例变量或 HTML 标记。只输出最终编辑指令：`,
+    },
   ] as MessageTemplate[],
   metadata: {
     version: '1.1.0',
@@ -122,7 +122,7 @@ export const template: Template = {
     author: 'System',
     description: '使用自然语言进行克制的编辑指导，避免参数与权重语法',
     templateType: 'image2imageOptimize',
-    language: 'zh'
+    language: 'zh',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

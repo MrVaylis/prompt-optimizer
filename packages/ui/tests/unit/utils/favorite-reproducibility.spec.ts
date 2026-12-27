@@ -165,14 +165,16 @@ describe('favorite-reproducibility', () => {
       updatedAt: 2,
     }
 
-    const repro = parseFavoriteReproducibility(createFavorite({
-      metadata: {
-        promptAsset,
-        gardenSnapshot: {
-          variables: [{ name: 'ignored' }],
+    const repro = parseFavoriteReproducibility(
+      createFavorite({
+        metadata: {
+          promptAsset,
+          gardenSnapshot: {
+            variables: [{ name: 'ignored' }],
+          },
         },
-      },
-    }))
+      }),
+    )
 
     expect(repro.source).toBe('promptAsset')
     expect(repro.variables[0]).toEqual({
@@ -267,27 +269,30 @@ describe('favorite-reproducibility', () => {
   })
 
   it('round-trips messages and output text through favorite metadata', () => {
-    const next = applyFavoriteReproducibilityToMetadata({}, {
-      variables: [],
-      examples: [
-        {
-          id: 'conversation-example',
-          basedOnVersionId: 'version-1',
-          source: { kind: 'workspace', id: 'implicit:pro-conversation' },
-          messages: [
-            { id: 'msg-1', role: 'system', content: 'Be concise.' },
-            { id: 'msg-2', role: 'user', content: 'Summarize {{topic}}.' },
-          ],
-          parameters: { topic: 'release' },
-          outputText: 'Concise release summary.',
-          images: [],
-          imageAssetIds: [],
-          inputImages: [],
-          inputImageAssetIds: [],
-          metadata: { testRunId: 'run-1' },
-        },
-      ],
-    })
+    const next = applyFavoriteReproducibilityToMetadata(
+      {},
+      {
+        variables: [],
+        examples: [
+          {
+            id: 'conversation-example',
+            basedOnVersionId: 'version-1',
+            source: { kind: 'workspace', id: 'implicit:pro-conversation' },
+            messages: [
+              { id: 'msg-1', role: 'system', content: 'Be concise.' },
+              { id: 'msg-2', role: 'user', content: 'Summarize {{topic}}.' },
+            ],
+            parameters: { topic: 'release' },
+            outputText: 'Concise release summary.',
+            images: [],
+            imageAssetIds: [],
+            inputImages: [],
+            inputImageAssetIds: [],
+            metadata: { testRunId: 'run-1' },
+          },
+        ],
+      },
+    )
 
     const repro = parseFavoriteReproducibilityFromMetadata(next)
     expect(repro.examples[0]).toMatchObject({
@@ -355,54 +360,57 @@ describe('favorite-reproducibility', () => {
       importCode: 'garden-1',
       variables: [{ name: 'gardenOnly' }],
     }
-    const next = appendFavoriteReproducibilityDraftToMetadata(createFavorite({
-      metadata: {
-        promptAsset,
-        gardenSnapshot,
-        modelKey: 'model-a',
-      },
-    }), {
-      variables: [
-        {
-          name: 'topic',
-          required: false,
-          options: [],
-          source: 'test-run',
+    const next = appendFavoriteReproducibilityDraftToMetadata(
+      createFavorite({
+        metadata: {
+          promptAsset,
+          gardenSnapshot,
+          modelKey: 'model-a',
         },
-        {
-          name: 'audience',
-          required: false,
-          options: [],
-          source: 'test-run',
-        },
-      ],
-      examples: [
-        {
-          id: 'new-example',
-          basedOnVersionId: 'implicit:basic-system:draft',
-          text: 'Summarize for executives.',
-          parameters: {
-            topic: 'roadmap',
-            audience: 'executives',
+      }),
+      {
+        variables: [
+          {
+            name: 'topic',
+            required: false,
+            options: [],
+            source: 'test-run',
           },
-          outputText: 'New output.',
-          images: [],
-          imageAssetIds: [],
-          inputImages: [],
-          inputImageAssetIds: [],
-          source: {
-            kind: 'workspace',
-            id: 'implicit:basic-system',
+          {
+            name: 'audience',
+            required: false,
+            options: [],
+            source: 'test-run',
+          },
+        ],
+        examples: [
+          {
+            id: 'new-example',
+            basedOnVersionId: 'implicit:basic-system:draft',
+            text: 'Summarize for executives.',
+            parameters: {
+              topic: 'roadmap',
+              audience: 'executives',
+            },
+            outputText: 'New output.',
+            images: [],
+            imageAssetIds: [],
+            inputImages: [],
+            inputImageAssetIds: [],
+            source: {
+              kind: 'workspace',
+              id: 'implicit:basic-system',
+              metadata: {
+                origin: { kind: 'favorite', id: 'fav-1' },
+              },
+            },
             metadata: {
-              origin: { kind: 'favorite', id: 'fav-1' },
+              modelKey: 'text-model',
             },
           },
-          metadata: {
-            modelKey: 'text-model',
-          },
-        },
-      ],
-    })
+        ],
+      },
+    )
 
     expect(next.promptAsset).toBe(promptAsset)
     expect(next.gardenSnapshot).toBe(gardenSnapshot)
@@ -431,30 +439,38 @@ describe('favorite-reproducibility', () => {
   })
 
   it('picks favorite examples using the shared asset projection helper', () => {
-    const projection = createFavoriteReproducibilityProjection(createFavorite({
-      metadata: {
-        reproducibility: {
-          variables: [{ name: 'topic' }],
-          examples: [
-            { id: 'first', parameters: { topic: 'alpha' } },
-            { id: 'second', parameters: { topic: 'beta' } },
-          ],
+    const projection = createFavoriteReproducibilityProjection(
+      createFavorite({
+        metadata: {
+          reproducibility: {
+            variables: [{ name: 'topic' }],
+            examples: [
+              { id: 'first', parameters: { topic: 'alpha' } },
+              { id: 'second', parameters: { topic: 'beta' } },
+            ],
+          },
         },
-      },
-    }))
+      }),
+    )
 
-    expect(pickFavoriteReproducibilityExample(
-      projection.reproducibility.examples,
-      { applyExample: true, exampleId: 'second' },
-    )?.parameters).toEqual({ topic: 'beta' })
-    expect(pickFavoriteReproducibilityExample(
-      projection.reproducibility.examples,
-      { applyExample: true, exampleIndex: 0 },
-    )?.id).toBe('first')
-    expect(pickFavoriteReproducibilityExample(
-      projection.reproducibility.examples,
-      { applyExample: false, exampleId: 'first' },
-    )).toBeNull()
+    expect(
+      pickFavoriteReproducibilityExample(projection.reproducibility.examples, {
+        applyExample: true,
+        exampleId: 'second',
+      })?.parameters,
+    ).toEqual({ topic: 'beta' })
+    expect(
+      pickFavoriteReproducibilityExample(projection.reproducibility.examples, {
+        applyExample: true,
+        exampleIndex: 0,
+      })?.id,
+    ).toBe('first')
+    expect(
+      pickFavoriteReproducibilityExample(projection.reproducibility.examples, {
+        applyExample: false,
+        exampleId: 'first',
+      }),
+    ).toBeNull()
   })
 
   it('assigns short sequential ids to implicit test-run examples', () => {
@@ -562,16 +578,19 @@ describe('favorite-reproducibility', () => {
   })
 
   it('stores new non-Garden configuration under namespaced metadata', () => {
-    const next = applyFavoriteReproducibilityToMetadata({}, {
-      variables: [
-        {
-          name: 'audience',
-          required: true,
-          options: [],
-        },
-      ],
-      examples: [],
-    })
+    const next = applyFavoriteReproducibilityToMetadata(
+      {},
+      {
+        variables: [
+          {
+            name: 'audience',
+            required: true,
+            options: [],
+          },
+        ],
+        examples: [],
+      },
+    )
 
     expect(next).toEqual({
       reproducibility: {
@@ -587,29 +606,32 @@ describe('favorite-reproducibility', () => {
   })
 
   it('normalizes legacy metadata variables and examples into reproducibility on write', () => {
-    const next = applyFavoriteReproducibilityToMetadata({
-      variables: [{ name: 'legacyTopic' }],
-      examples: [{ id: 'legacy-example' }],
-      modelKey: 'model-a',
-    }, {
-      variables: [
-        {
-          name: 'topic',
-          required: false,
-          options: [],
-        },
-      ],
-      examples: [
-        {
-          id: 'draft-example',
-          parameters: { topic: 'release' },
-          images: [],
-          imageAssetIds: [],
-          inputImages: [],
-          inputImageAssetIds: [],
-        },
-      ],
-    })
+    const next = applyFavoriteReproducibilityToMetadata(
+      {
+        variables: [{ name: 'legacyTopic' }],
+        examples: [{ id: 'legacy-example' }],
+        modelKey: 'model-a',
+      },
+      {
+        variables: [
+          {
+            name: 'topic',
+            required: false,
+            options: [],
+          },
+        ],
+        examples: [
+          {
+            id: 'draft-example',
+            parameters: { topic: 'release' },
+            images: [],
+            imageAssetIds: [],
+            inputImages: [],
+            inputImageAssetIds: [],
+          },
+        ],
+      },
+    )
 
     expect(next.variables).toBeUndefined()
     expect(next.examples).toBeUndefined()

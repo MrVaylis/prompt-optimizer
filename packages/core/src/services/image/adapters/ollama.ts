@@ -6,7 +6,7 @@ import type {
   ImageRequest,
   ImageResult,
   ImageModelConfig,
-  ImageParameterDefinition
+  ImageParameterDefinition,
 } from '../types'
 import { IMAGE_ERROR_CODES } from '../../../constants/error-codes'
 
@@ -33,9 +33,9 @@ export class OllamaImageAdapter extends AbstractImageProviderAdapter {
         optional: ['baseURL', 'apiKey'],
         fieldTypes: {
           baseURL: 'string',
-          apiKey: 'string'
-        }
-      }
+          apiKey: 'string',
+        },
+      },
     }
   }
 
@@ -57,10 +57,10 @@ export class OllamaImageAdapter extends AbstractImageProviderAdapter {
       capabilities: {
         text2image: true,
         image2image: false,
-        multiImage: false
+        multiImage: false,
       },
       parameterDefinitions: this.getParameterDefinitions(modelId),
-      defaultParameterValues: this.getDefaultParameterValues(modelId)
+      defaultParameterValues: this.getDefaultParameterValues(modelId),
     }
   }
 
@@ -74,7 +74,7 @@ export class OllamaImageAdapter extends AbstractImageProviderAdapter {
 
     const rawApiKey = typeof connectionConfig.apiKey === 'string' ? connectionConfig.apiKey : ''
     const headers: Record<string, string> = {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
     }
     if (rawApiKey.trim()) {
       headers.Authorization = `Bearer ${rawApiKey.trim()}`
@@ -104,7 +104,7 @@ export class OllamaImageAdapter extends AbstractImageProviderAdapter {
     if (testType === 'text2image') {
       return {
         prompt: 'a simple red flower',
-        count: 1
+        count: 1,
       }
     }
 
@@ -120,8 +120,8 @@ export class OllamaImageAdapter extends AbstractImageProviderAdapter {
         descriptionKey: 'image.params.size.description',
         type: 'string',
         defaultValue: '1024x1024',
-        allowedValues: ['1024x1024', '1536x1024', '1024x1536', 'auto']
-      }
+        allowedValues: ['1024x1024', '1536x1024', '1024x1536', 'auto'],
+      },
     ]
   }
 
@@ -132,12 +132,14 @@ export class OllamaImageAdapter extends AbstractImageProviderAdapter {
   protected async doGenerate(request: ImageRequest, config: ImageModelConfig): Promise<ImageResult> {
     // Ollama image API only supports text-to-image for now.
     if (request.inputImage) {
-      throw new ImageError(IMAGE_ERROR_CODES.MODEL_NOT_SUPPORT_IMAGE2IMAGE, undefined, { modelName: config.modelId })
+      throw new ImageError(IMAGE_ERROR_CODES.MODEL_NOT_SUPPORT_IMAGE2IMAGE, undefined, {
+        modelName: config.modelId,
+      })
     }
 
     const merged: Record<string, any> = {
       ...config.paramOverrides,
-      ...request.paramOverrides
+      ...request.paramOverrides,
     }
 
     const size = typeof merged.size === 'string' && merged.size.trim() ? merged.size : '1024x1024'
@@ -146,14 +148,15 @@ export class OllamaImageAdapter extends AbstractImageProviderAdapter {
       model: config.modelId,
       prompt: request.prompt,
       size,
-      response_format: 'b64_json'
+      response_format: 'b64_json',
     }
 
     const url = this.resolveEndpointUrl(config, '/images/generations')
-    const rawApiKey = typeof config.connectionConfig?.apiKey === 'string' ? config.connectionConfig.apiKey : ''
+    const rawApiKey =
+      typeof config.connectionConfig?.apiKey === 'string' ? config.connectionConfig.apiKey : ''
 
     const headers: Record<string, string> = {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
     }
     if (rawApiKey.trim()) {
       headers.Authorization = `Bearer ${rawApiKey.trim()}`
@@ -162,7 +165,7 @@ export class OllamaImageAdapter extends AbstractImageProviderAdapter {
     const response = await fetch(url, {
       method: 'POST',
       headers,
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     })
 
     if (!response.ok) {
@@ -195,7 +198,7 @@ export class OllamaImageAdapter extends AbstractImageProviderAdapter {
       return {
         b64: item.b64_json,
         mimeType: 'image/png',
-        url: dataUrl
+        url: dataUrl,
       }
     })
 
@@ -204,8 +207,8 @@ export class OllamaImageAdapter extends AbstractImageProviderAdapter {
       metadata: {
         providerId: 'ollama',
         modelId: config.modelId,
-        configId: config.id
-      }
+        configId: config.id,
+      },
     }
   }
 }

@@ -15,18 +15,15 @@ export interface TestSourceAreaFeedbackState {
   resolvedVersion: number
 }
 
-const initialState = (
-  sourceTone: TestPanelVersionSourceTone,
-): TestSourceAreaFeedbackState => ({
+const initialState = (sourceTone: TestPanelVersionSourceTone): TestSourceAreaFeedbackState => ({
   key: 0,
   tone: null,
   sourceTone,
   resolvedVersion: sourceTone === 'original' ? 0 : -1,
 })
 
-export const getTestSourceAreaForSelection = (
-  selection: DynamicTestPanelVersionValue,
-): TestSourceAreaId => (selection === 0 ? 'original' : 'workspace')
+export const getTestSourceAreaForSelection = (selection: DynamicTestPanelVersionValue): TestSourceAreaId =>
+  selection === 0 ? 'original' : 'workspace'
 
 export const useTestSourceAreaFeedback = () => {
   const sourceAreaFeedback = reactive<Record<TestSourceAreaId, TestSourceAreaFeedbackState>>({

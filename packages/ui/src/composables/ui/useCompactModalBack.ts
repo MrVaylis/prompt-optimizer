@@ -53,25 +53,36 @@ export const hasCompactModalLayers = () => layers.length > 0
 export async function releaseCompactOverlayHistory() {
   if (typeof window === 'undefined' || history.state?.compactOverlay !== marker) return
   returning = true
-  await new Promise<void>(resolve => {
+  await new Promise<void>((resolve) => {
     window.addEventListener('popstate', () => resolve(), { once: true })
     history.back()
   })
 }
 
-export function useCompactModalBack(show: Ref<boolean | undefined>, compact: Ref<boolean>, close: () => void) {
+export function useCompactModalBack(
+  show: Ref<boolean | undefined>,
+  compact: Ref<boolean>,
+  close: () => void,
+) {
   const id = Symbol('compact-modal')
   const remove = () => {
-    const index = layers.findIndex(layer => layer.id === id)
+    const index = layers.findIndex((layer) => layer.id === id)
     if (index !== -1) layers.splice(index, 1)
   }
-  watch([show, compact], ([visible, enabled]) => {
+  watch(
+    [show, compact],
+    ([visible, enabled]) => {
+      remove()
+      if (visible && enabled && typeof window !== 'undefined') {
+        listen()
+        layers.push({ id, close })
+      }
+      scheduleSync()
+    },
+    { immediate: true, flush: 'post' },
+  )
+  onScopeDispose(() => {
     remove()
-    if (visible && enabled && typeof window !== 'undefined') {
-      listen()
-      layers.push({ id, close })
-    }
     scheduleSync()
-  }, { immediate: true, flush: 'post' })
-  onScopeDispose(() => { remove(); scheduleSync() })
+  })
 }

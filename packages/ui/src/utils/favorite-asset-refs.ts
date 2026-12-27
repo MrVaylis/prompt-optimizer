@@ -5,15 +5,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const collectStringArray = (value: unknown): string[] => {
   if (!Array.isArray(value)) return []
-  return value
-    .map((item) => (typeof item === 'string' ? item.trim() : ''))
-    .filter(Boolean)
+  return value.map((item) => (typeof item === 'string' ? item.trim() : '')).filter(Boolean)
 }
 
-const collectPromptImageRefs = (
-  refs: unknown,
-  assetIds: Set<string>,
-) => {
+const collectPromptImageRefs = (refs: unknown, assetIds: Set<string>) => {
   if (!Array.isArray(refs)) return
 
   refs.forEach((ref) => {
@@ -26,10 +21,7 @@ const collectPromptImageRefs = (
   })
 }
 
-const collectPromptAssetImageRefs = (
-  promptAsset: unknown,
-  assetIds: Set<string>,
-) => {
+const collectPromptAssetImageRefs = (promptAsset: unknown, assetIds: Set<string>) => {
   if (!isRecord(promptAsset)) return
 
   if (Array.isArray(promptAsset.versions)) {
@@ -56,10 +48,7 @@ const collectPromptAssetImageRefs = (
   }
 }
 
-const collectFromExampleItems = (
-  items: unknown,
-  assetIds: Set<string>,
-) => {
+const collectFromExampleItems = (items: unknown, assetIds: Set<string>) => {
   if (!Array.isArray(items)) return
 
   items.forEach((item) => {
@@ -70,9 +59,7 @@ const collectFromExampleItems = (
   })
 }
 
-export const collectFavoriteAssetIds = (
-  favorite: FavoritePrompt | null | undefined,
-): Set<string> => {
+export const collectFavoriteAssetIds = (favorite: FavoritePrompt | null | undefined): Set<string> => {
   const assetIds = new Set<string>()
   if (!favorite || !isRecord(favorite.metadata)) {
     return assetIds
@@ -90,9 +77,7 @@ export const collectFavoriteAssetIds = (
 
   collectPromptAssetImageRefs(favorite.metadata.promptAsset, assetIds)
 
-  const gardenSnapshot = isRecord(favorite.metadata.gardenSnapshot)
-    ? favorite.metadata.gardenSnapshot
-    : null
+  const gardenSnapshot = isRecord(favorite.metadata.gardenSnapshot) ? favorite.metadata.gardenSnapshot : null
 
   if (gardenSnapshot && isRecord(gardenSnapshot.assets)) {
     const cover = isRecord(gardenSnapshot.assets.cover) ? gardenSnapshot.assets.cover : null
@@ -119,9 +104,7 @@ export const collectFavoriteAssetIds = (
   return assetIds
 }
 
-export const collectFavoritesAssetIds = (
-  favorites: FavoritePrompt[],
-): string[] => {
+export const collectFavoritesAssetIds = (favorites: FavoritePrompt[]): string[] => {
   const assetIds = new Set<string>()
   favorites.forEach((favorite) => {
     collectFavoriteAssetIds(favorite).forEach((id) => assetIds.add(id))

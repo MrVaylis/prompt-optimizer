@@ -7,10 +7,7 @@ import {
 } from '../../../src/utils/test-result-example-draft'
 import type { FavoriteReproducibilityExample } from '../../../src/utils/favorite-reproducibility'
 
-const example = (
-  parameters: Record<string, string>,
-  outputText: string,
-): FavoriteReproducibilityExample => ({
+const example = (parameters: Record<string, string>, outputText: string): FavoriteReproducibilityExample => ({
   parameters,
   outputText,
   images: [],
@@ -31,9 +28,7 @@ describe('test-result-example-draft', () => {
   })
 
   it('drops parameter names that are not valid variable names', () => {
-    const variables = buildTestResultVariableDraft([
-      example({ valid_name: 'x', 'not valid': 'y' }, 'A'),
-    ])
+    const variables = buildTestResultVariableDraft([example({ valid_name: 'x', 'not valid': 'y' }, 'A')])
 
     expect(variables.map((variable) => variable.name)).toEqual(['valid_name'])
   })

@@ -4,17 +4,27 @@ import LocalServiceDiscovery from '../../../src/components/LocalServiceDiscovery
 import type { LocalServiceResult, TextModelConfig } from '@prompt-optimizer/core'
 
 const { discover } = vi.hoisted(() => ({ discover: vi.fn() }))
-vi.mock('@prompt-optimizer/core', async original => ({
-  ...await original<typeof import('@prompt-optimizer/core')>(), discoverLocalServices: discover,
+vi.mock('@prompt-optimizer/core', async (original) => ({
+  ...(await original<typeof import('@prompt-optimizer/core')>()),
+  discoverLocalServices: discover,
 }))
-vi.mock('vue-i18n', async original => ({
-  ...await original<typeof import('vue-i18n')>(), useI18n: () => ({ t: (key: string) => key }),
+vi.mock('vue-i18n', async (original) => ({
+  ...(await original<typeof import('vue-i18n')>()),
+  useI18n: () => ({ t: (key: string) => key }),
 }))
 const service: LocalServiceResult = {
-  kind: 'magpie', name: 'Magpie', baseURL: 'http://127.0.0.1:3425/v1', status: 'ready',
+  kind: 'magpie',
+  name: 'Magpie',
+  baseURL: 'http://127.0.0.1:3425/v1',
+  status: 'ready',
   models: [{ id: 'first', name: 'First model' }],
 }
-const ollama: LocalServiceResult = { ...service, kind: 'ollama', name: 'Ollama', baseURL: 'http://localhost:11434/v1' }
+const ollama: LocalServiceResult = {
+  ...service,
+  kind: 'ollama',
+  name: 'Ollama',
+  baseURL: 'http://localhost:11434/v1',
+}
 const wrappers: VueWrapper[] = []
 function setup(active = true, models: TextModelConfig[] = []) {
   const wrapper = mount(LocalServiceDiscovery, { props: { active, models } })
@@ -22,7 +32,7 @@ function setup(active = true, models: TextModelConfig[] = []) {
   return wrapper
 }
 afterEach(() => {
-  wrappers.splice(0).forEach(wrapper => wrapper.unmount())
+  wrappers.splice(0).forEach((wrapper) => wrapper.unmount())
   delete window.electronAPI
   vi.unstubAllGlobals()
   vi.clearAllMocks()
@@ -49,12 +59,15 @@ describe('local provider discovery shortcuts', () => {
     expect(wrapper.emitted('select')?.[0]).toEqual([service])
   })
 
-  it.each(['unavailable', 'timeout', 'unauthorized', 'incompatible'] as const)('stays empty for %s services', async status => {
-    discover.mockResolvedValue([{ ...service, status, models: [] }])
-    const wrapper = setup()
-    await flushPromises()
-    expect(wrapper.find('[data-testid="local-service-discovery"]').exists()).toBe(false)
-  })
+  it.each(['unavailable', 'timeout', 'unauthorized', 'incompatible'] as const)(
+    'stays empty for %s services',
+    async (status) => {
+      discover.mockResolvedValue([{ ...service, status, models: [] }])
+      const wrapper = setup()
+      await flushPromises()
+      expect(wrapper.find('[data-testid="local-service-discovery"]').exists()).toBe(false)
+    },
+  )
 
   it('stays empty when the discovery request fails', async () => {
     discover.mockRejectedValue(new Error('connection refused'))
@@ -65,12 +78,16 @@ describe('local provider discovery shortcuts', () => {
 
   it('hides existing addresses regardless of model ID or enabled state', async () => {
     discover.mockResolvedValue([service, ollama])
-    const models = [{ modelId: 'different-model', enabled: false, connectionConfig: { baseURL: 'http://localhost:3425/' } }] as TextModelConfig[]
+    const models = [
+      { modelId: 'different-model', enabled: false, connectionConfig: { baseURL: 'http://localhost:3425/' } },
+    ] as TextModelConfig[]
     const wrapper = setup(true, models)
     await flushPromises()
     expect(wrapper.find('[data-testid="local-service-create-magpie"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="local-service-create-ollama"]').exists()).toBe(true)
-    await wrapper.setProps({ models: [...models, { connectionConfig: { baseURL: 'http://127.0.0.1:11434/v1/' } } as TextModelConfig] })
+    await wrapper.setProps({
+      models: [...models, { connectionConfig: { baseURL: 'http://127.0.0.1:11434/v1/' } } as TextModelConfig],
+    })
     expect(wrapper.find('[data-testid="local-service-discovery"]').exists()).toBe(false)
     await wrapper.setProps({ models: [] })
     expect(wrapper.findAll('button')).toHaveLength(2)
@@ -121,23 +138,37 @@ describe('local provider discovery shortcuts', () => {
 })
 
 describe('browser AI in the shared discovery row', () => {
-  it.each(['available', 'downloadable', 'downloading'] as const)('shows %s Chrome AI without creating a session or downloading', async availability => {
-    const create = vi.fn()
-    vi.stubGlobal('LanguageModel', { availability: vi.fn().mockResolvedValue(availability), create })
-    discover.mockResolvedValue([])
-    const wrapper = setup()
-    await flushPromises()
-    const chip = wrapper.get('[data-testid="local-service-create-chrome-built-in"]')
-    expect(chip.text()).toContain('Chrome AI')
-    expect(wrapper.text().includes('localDiscovery.download')).toBe(availability !== 'available')
-    await chip.trigger('click')
-    expect(wrapper.emitted('select')?.[0]?.[0]).toMatchObject({ kind: 'chrome-built-in', availability, baseURL: '' })
-    expect(create).not.toHaveBeenCalled()
-  })
+  it.each(['available', 'downloadable', 'downloading'] as const)(
+    'shows %s Chrome AI without creating a session or downloading',
+    async (availability) => {
+      const create = vi.fn()
+      vi.stubGlobal('LanguageModel', { availability: vi.fn().mockResolvedValue(availability), create })
+      discover.mockResolvedValue([])
+      const wrapper = setup()
+      await flushPromises()
+      const chip = wrapper.get('[data-testid="local-service-create-chrome-built-in"]')
+      expect(chip.text()).toContain('Chrome AI')
+      expect(wrapper.text().includes('localDiscovery.download')).toBe(availability !== 'available')
+      await chip.trigger('click')
+      expect(wrapper.emitted('select')?.[0]?.[0]).toMatchObject({
+        kind: 'chrome-built-in',
+        availability,
+        baseURL: '',
+      })
+      expect(create).not.toHaveBeenCalled()
+    },
+  )
   it('keeps Chrome discoverable alongside an untouched placeholder but hides any saved or explicitly disabled connection', async () => {
     vi.stubGlobal('LanguageModel', { availability: vi.fn().mockResolvedValue('available') })
     discover.mockResolvedValue([])
-    const placeholder = { id: 'chrome-built-in', providerId: 'chrome-built-in', providerMeta: { id: 'chrome-built-in' }, enabled: false, connectionConfig: {}, activationState: { userConfigured: false } } as TextModelConfig
+    const placeholder = {
+      id: 'chrome-built-in',
+      providerId: 'chrome-built-in',
+      providerMeta: { id: 'chrome-built-in' },
+      enabled: false,
+      connectionConfig: {},
+      activationState: { userConfigured: false },
+    } as TextModelConfig
     const wrapper = setup(true, [placeholder])
     await flushPromises()
     expect(wrapper.findAll('button')).toHaveLength(1)

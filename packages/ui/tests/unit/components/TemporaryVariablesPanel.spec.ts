@@ -41,9 +41,7 @@ vi.mock('naive-ui', async (importOriginal) => {
         onBlur,
         onKeydown,
       }
-      return () => (isTextarea
-        ? h('textarea', commonProps)
-        : h('input', { ...commonProps, type: 'text' }))
+      return () => (isTextarea ? h('textarea', commonProps) : h('input', { ...commonProps, type: 'text' }))
     },
   })
 
@@ -54,20 +52,29 @@ vi.mock('naive-ui', async (importOriginal) => {
     },
     emits: ['select'],
     setup(props, { emit, slots }) {
-      return () => h('div', {
-        'data-testid': 'ndropdown',
-      }, [
-        slots.default?.(),
-        ...(props.options as any[]).map((opt) => {
-          const label = typeof opt?.label === 'string' ? opt.label : String(opt?.label ?? '')
-          return h('button', {
-            type: 'button',
-            disabled: Boolean(opt?.disabled),
-            'data-key': String(opt?.key),
-            onClick: () => emit('select', opt?.key),
-          }, label)
-        }),
-      ])
+      return () =>
+        h(
+          'div',
+          {
+            'data-testid': 'ndropdown',
+          },
+          [
+            slots.default?.(),
+            ...(props.options as any[]).map((opt) => {
+              const label = typeof opt?.label === 'string' ? opt.label : String(opt?.label ?? '')
+              return h(
+                'button',
+                {
+                  type: 'button',
+                  disabled: Boolean(opt?.disabled),
+                  'data-key': String(opt?.key),
+                  onClick: () => emit('select', opt?.key),
+                },
+                label,
+              )
+            }),
+          ],
+        )
     },
   })
 
@@ -84,11 +91,14 @@ vi.mock('naive-ui', async (importOriginal) => {
       title: { type: String, default: '' },
     },
     setup(props, { slots }) {
-      return () => h('section', { 'data-testid': 'ncard' }, [
-        props.title ? h('div', { 'data-testid': 'ncard-title' }, props.title) : null,
-        slots['header-extra'] ? h('div', { 'data-testid': 'ncard-header-extra' }, slots['header-extra']()) : null,
-        slots.default?.(),
-      ])
+      return () =>
+        h('section', { 'data-testid': 'ncard' }, [
+          props.title ? h('div', { 'data-testid': 'ncard-title' }, props.title) : null,
+          slots['header-extra']
+            ? h('div', { 'data-testid': 'ncard-header-extra' }, slots['header-extra']())
+            : null,
+          slots.default?.(),
+        ])
     },
   })
 
@@ -106,12 +116,17 @@ vi.mock('naive-ui', async (importOriginal) => {
       loading: { type: Boolean, default: false },
     },
     setup(props, { slots, attrs }) {
-      return () => h('button', {
-        type: 'button',
-        ...attrs,
-        disabled: props.disabled,
-        'data-loading': props.loading ? '1' : '0',
-      }, slots.default?.())
+      return () =>
+        h(
+          'button',
+          {
+            type: 'button',
+            ...attrs,
+            disabled: props.disabled,
+            'data-loading': props.loading ? '1' : '0',
+          },
+          slots.default?.(),
+        )
     },
   })
 
@@ -355,7 +370,7 @@ describe('TemporaryVariablesPanel', () => {
 
     expect(dialogWarningSpy).toHaveBeenCalledTimes(1)
     const opts = dialogWarningSpy.mock.calls[0]?.[0]
-    expect(String(opts?.content)).toContain("временные переменные")
+    expect(String(opts?.content)).toContain('временные переменные')
     expect(String(opts?.content)).toContain('1') // includes count
     expect(fixture.handleClearAllVariables).not.toHaveBeenCalled()
 
@@ -381,8 +396,8 @@ describe('TemporaryVariablesPanel', () => {
       },
     })
 
-    expect(wrapper.text()).toContain("Переменные не найдены")
-    expect(wrapper.text()).not.toContain("Временных переменных: 0")
+    expect(wrapper.text()).toContain('Переменные не найдены')
+    expect(wrapper.text()).not.toContain('Временных переменных: 0')
   })
 
   it('行内“更多”选择删除会调用 handleDeleteVariable', async () => {
@@ -415,7 +430,7 @@ describe('TemporaryVariablesPanel', () => {
     })
 
     expect(wrapper.find('[data-testid="ncard"]').exists()).toBe(false)
-    expect(wrapper.text()).not.toContain("Переменные не найдены")
+    expect(wrapper.text()).not.toContain('Переменные не найдены')
     await wrapper.get('.compact-empty-variables button').trigger('click')
     expect(fixture.manager.showAddVariableDialog.value).toBe(true)
 
@@ -435,7 +450,9 @@ describe('TemporaryVariablesPanel', () => {
 
     // Desktop keeps the original direct action, with no duplicate menu item.
     expect(wrapper.find('button[data-key="generate-values"]').exists()).toBe(false)
-    const desktopGenerate = wrapper.findAll('button').find(button => button.text() === "Заполнить переменные с помощью ИИ")
+    const desktopGenerate = wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'Заполнить переменные с помощью ИИ')
     expect(desktopGenerate).toBeTruthy()
     await desktopGenerate!.trigger('click')
     expect(wrapper.emitted('generate-values')).toHaveLength(1)

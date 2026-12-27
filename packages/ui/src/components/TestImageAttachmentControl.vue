@@ -101,13 +101,16 @@ import AppPreviewImage from './media/AppPreviewImage.vue'
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 const SUPPORTED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg'])
 
-const props = withDefaults(defineProps<{
-  modelValue?: ImageInputRef | null
-  disabled?: boolean
-}>(), {
-  modelValue: null,
-  disabled: false,
-})
+const props = withDefaults(
+  defineProps<{
+    modelValue?: ImageInputRef | null
+    disabled?: boolean
+  }>(),
+  {
+    modelValue: null,
+    disabled: false,
+  },
+)
 
 const emit = defineEmits<{
   'update:modelValue': [value: ImageInputRef | null]
@@ -122,25 +125,24 @@ const previewSrc = computed(() => {
   const image = props.modelValue
   if (!image?.b64) return ''
   const b64 = image.b64.trim()
-  return b64.startsWith('data:')
-    ? b64
-    : `data:${image.mimeType || 'image/png'};base64,${b64}`
+  return b64.startsWith('data:') ? b64 : `data:${image.mimeType || 'image/png'};base64,${b64}`
 })
 
-const readBlobAsBase64 = (blob: Blob) => new Promise<string>((resolve, reject) => {
-  const reader = new FileReader()
-  reader.onerror = () => reject(new Error('image-read-failed'))
-  reader.onload = () => {
-    const dataUrl = String(reader.result || '')
-    const commaIndex = dataUrl.indexOf(',')
-    if (commaIndex < 0 || !dataUrl.slice(commaIndex + 1)) {
-      reject(new Error('image-read-failed'))
-      return
+const readBlobAsBase64 = (blob: Blob) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onerror = () => reject(new Error('image-read-failed'))
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '')
+      const commaIndex = dataUrl.indexOf(',')
+      if (commaIndex < 0 || !dataUrl.slice(commaIndex + 1)) {
+        reject(new Error('image-read-failed'))
+        return
+      }
+      resolve(dataUrl.slice(commaIndex + 1))
     }
-    resolve(dataUrl.slice(commaIndex + 1))
-  }
-  reader.readAsDataURL(blob)
-})
+    reader.readAsDataURL(blob)
+  })
 
 const handleBeforeUpload = async (options: { file: UploadFileInfo }) => {
   if (props.disabled) return false

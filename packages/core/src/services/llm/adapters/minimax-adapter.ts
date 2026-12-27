@@ -14,14 +14,14 @@ const MINIMAX_REGIONAL_ENDPOINTS = [
     region: 'global_en',
     openaiBaseURL: 'https://api.minimax.io/v1',
     anthropicBaseURL: 'https://api.minimax.io/anthropic',
-    docsRoot: 'https://platform.minimax.io/docs'
+    docsRoot: 'https://platform.minimax.io/docs',
   },
   {
     region: 'cn_zh',
     openaiBaseURL: 'https://api.minimaxi.com/v1',
     anthropicBaseURL: 'https://api.minimaxi.com/anthropic',
-    docsRoot: 'https://platform.minimaxi.com/docs'
-  }
+    docsRoot: 'https://platform.minimaxi.com/docs',
+  },
 ] as const
 
 const MINIMAX_STATIC_MODELS: ModelOverride[] = [
@@ -32,8 +32,8 @@ const MINIMAX_STATIC_MODELS: ModelOverride[] = [
     capabilities: {
       supportsTools: true,
       supportsReasoning: true,
-      maxContextLength: 1000000
-    }
+      maxContextLength: 1000000,
+    },
   },
   {
     id: 'MiniMax-M3',
@@ -42,8 +42,8 @@ const MINIMAX_STATIC_MODELS: ModelOverride[] = [
     capabilities: {
       supportsTools: true,
       supportsReasoning: true,
-      maxContextLength: 1000000
-    }
+      maxContextLength: 1000000,
+    },
   },
   {
     id: 'MiniMax-M3.1-Flash',
@@ -52,9 +52,9 @@ const MINIMAX_STATIC_MODELS: ModelOverride[] = [
     capabilities: {
       supportsTools: true,
       supportsReasoning: true,
-      maxContextLength: 1000000
-    }
-  }
+      maxContextLength: 1000000,
+    },
+  },
 ]
 
 export class MinimaxAdapter extends OpenAIAdapter {
@@ -62,7 +62,8 @@ export class MinimaxAdapter extends OpenAIAdapter {
     return {
       id: 'minimax',
       name: 'MiniMax',
-      description: 'MiniMax AI models via OpenAI-compatible API. The default endpoint is global; Mainland China users should use https://api.minimaxi.com/v1.',
+      description:
+        'MiniMax AI models via OpenAI-compatible API. The default endpoint is global; Mainland China users should use https://api.minimaxi.com/v1.',
       requiresApiKey: true,
       defaultBaseURL: 'https://api.minimax.io/v1',
       regionalEndpoints: MINIMAX_REGIONAL_ENDPOINTS,
@@ -73,9 +74,9 @@ export class MinimaxAdapter extends OpenAIAdapter {
         optional: ['baseURL'],
         fieldTypes: {
           apiKey: 'string',
-          baseURL: 'string'
-        }
-      }
+          baseURL: 'string',
+        },
+      },
     }
   }
 
@@ -89,14 +90,14 @@ export class MinimaxAdapter extends OpenAIAdapter {
         description: definition.description,
         capabilities: {
           ...baseModel.capabilities,
-          ...(definition.capabilities ?? {})
+          ...(definition.capabilities ?? {}),
         },
         defaultParameterValues: definition.defaultParameterValues
           ? {
               ...(baseModel.defaultParameterValues ?? {}),
-              ...definition.defaultParameterValues
+              ...definition.defaultParameterValues,
             }
-          : baseModel.defaultParameterValues
+          : baseModel.defaultParameterValues,
       }
     })
   }

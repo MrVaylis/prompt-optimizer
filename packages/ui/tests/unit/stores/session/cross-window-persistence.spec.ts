@@ -9,13 +9,20 @@ import { useProVariableSession } from '../../../../src/stores/session/useProVari
 import { useImageText2ImageSession } from '../../../../src/stores/session/useImageText2ImageSession'
 import { useImageImage2ImageSession } from '../../../../src/stores/session/useImageImage2ImageSession'
 import { useImageMultiImageSession } from '../../../../src/stores/session/useImageMultiImageSession'
-import { hasSessionConflicts, readSessionSnapshot, writeSessionSnapshot } from '../../../../src/stores/session/sessionPersistence'
+import {
+  hasSessionConflicts,
+  readSessionSnapshot,
+  writeSessionSnapshot,
+} from '../../../../src/stores/session/sessionPersistence'
 import { useSessionManager } from '../../../../src/stores/session/useSessionManager'
 
 const workspaces = [
-  ['basic-system', useBasicSystemSession], ['basic-user', useBasicUserSession],
-  ['pro-multi', useProMultiMessageSession], ['pro-variable', useProVariableSession],
-  ['image-text2image', useImageText2ImageSession], ['image-image2image', useImageImage2ImageSession],
+  ['basic-system', useBasicSystemSession],
+  ['basic-user', useBasicUserSession],
+  ['pro-multi', useProMultiMessageSession],
+  ['pro-variable', useProVariableSession],
+  ['image-text2image', useImageText2ImageSession],
+  ['image-image2image', useImageImage2ImageSession],
   ['image-multiimage', useImageMultiImageSession],
 ] as const
 afterEach(() => vi.restoreAllMocks())
@@ -27,8 +34,10 @@ describe('independent window sessions', () => {
     const firstPreferences = new PreferenceService(storage)
     const secondPreferences = new PreferenceService(storage)
     const imageStorageService = {
-      getImage: vi.fn(async () => null), getMetadata: vi.fn(async () => null),
-      listAllMetadata: vi.fn(async () => []), deleteImages: vi.fn(async () => {}),
+      getImage: vi.fn(async () => null),
+      getMetadata: vi.fn(async () => null),
+      listAllMetadata: vi.fn(async () => []),
+      deleteImages: vi.fn(async () => {}),
     } as unknown as IImageStorageService
     const first = createTestPinia({ preferenceService: firstPreferences, imageStorageService })
     const firstStore = factory(first.pinia)
@@ -48,12 +57,17 @@ describe('independent window sessions', () => {
     // Merely opening/closing a tab is not a conflicting edit.
     expect(await secondStore.saveSession()).toBe(true)
     expect(hasSessionConflicts(secondPreferences)).toBe(false)
-    expect((await firstPreferences.get<{ optimizedPrompt: string }>(`session/v1/${mode}`, { optimizedPrompt: '' })).optimizedPrompt).toBe('newer saved result')
+    expect(
+      (await firstPreferences.get<{ optimizedPrompt: string }>(`session/v1/${mode}`, { optimizedPrompt: '' }))
+        .optimizedPrompt,
+    ).toBe('newer saved result')
     secondStore.optimizedPrompt = 'keep this local draft'
     expect(await secondStore.saveSession().catch(() => false)).toBe(false)
     expect(secondStore.optimizedPrompt).toBe('keep this local draft')
     expect(hasSessionConflicts(secondPreferences)).toBe(true)
-    const persisted = await firstPreferences.get<{ optimizedPrompt: string }>(`session/v1/${mode}`, { optimizedPrompt: '' })
+    const persisted = await firstPreferences.get<{ optimizedPrompt: string }>(`session/v1/${mode}`, {
+      optimizedPrompt: '',
+    })
     expect(persisted.optimizedPrompt).toBe('newer saved result')
     // Returning to this workspace must keep the unsaved draft available to copy.
     await useSessionManager(second.pinia).restoreSubModeSession(mode)

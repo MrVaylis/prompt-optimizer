@@ -1,12 +1,12 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
+const test = require('node:test')
+const assert = require('node:assert/strict')
 
 const {
   buildReleaseUrl,
   getPublishRepositoryInfo,
   getRepositoryInfo,
   resolveUpdateRepositoryConfig,
-} = require('./update-config');
+} = require('./update-config')
 
 const packageMetadata = {
   repository: {
@@ -19,7 +19,7 @@ const packageMetadata = {
       repo: 'publish-repo',
     },
   },
-};
+}
 
 test('runtime repository resolution uses one explicit precedence order', () => {
   assert.deepEqual(
@@ -32,7 +32,7 @@ test('runtime repository resolution uses one explicit precedence order', () => {
       packageMetadata,
     }),
     { owner: 'actions-owner', repo: 'actions-repo' },
-  );
+  )
 
   assert.deepEqual(
     getRepositoryInfo({
@@ -43,7 +43,7 @@ test('runtime repository resolution uses one explicit precedence order', () => {
       packageMetadata,
     }),
     { owner: 'dev-owner', repo: 'dev-repo' },
-  );
+  )
 
   assert.deepEqual(
     getRepositoryInfo({
@@ -51,19 +51,19 @@ test('runtime repository resolution uses one explicit precedence order', () => {
       packageMetadata,
     }),
     { owner: 'publish-owner', repo: 'publish-repo' },
-  );
-});
+  )
+})
 
 test('packaged updater source prioritizes build.publish over repository metadata', () => {
-  assert.deepEqual(
-    getPublishRepositoryInfo(packageMetadata),
-    { owner: 'publish-owner', repo: 'publish-repo' },
-  );
-  assert.deepEqual(
-    getRepositoryInfo({ environment: {}, packageMetadata }),
-    { owner: 'publish-owner', repo: 'publish-repo' },
-  );
-});
+  assert.deepEqual(getPublishRepositoryInfo(packageMetadata), {
+    owner: 'publish-owner',
+    repo: 'publish-repo',
+  })
+  assert.deepEqual(getRepositoryInfo({ environment: {}, packageMetadata }), {
+    owner: 'publish-owner',
+    repo: 'publish-repo',
+  })
+})
 
 test('fork runtime override stays distinct from a conflicting packaged updater source', () => {
   const forkPackageMetadata = {
@@ -75,7 +75,7 @@ test('fork runtime override stays distinct from a conflicting packaged updater s
         repo: 'upstream-repo',
       },
     },
-  };
+  }
 
   const resolved = resolveUpdateRepositoryConfig({
     environment: {
@@ -83,14 +83,14 @@ test('fork runtime override stays distinct from a conflicting packaged updater s
       DEV_REPO_NAME: 'fork-repo',
     },
     packageMetadata: forkPackageMetadata,
-  });
+  })
 
-  assert.deepEqual(resolved.packagedRepositoryInfo, { owner: 'upstream-owner', repo: 'upstream-repo' });
-  assert.deepEqual(resolved.repositoryInfo, { owner: 'fork-owner', repo: 'fork-repo' });
-  assert.equal(resolved.packagedRepositorySlug, 'upstream-owner/upstream-repo');
-  assert.equal(resolved.repositorySlug, 'fork-owner/fork-repo');
-  assert.equal(resolved.shouldOverrideFeed, true);
-});
+  assert.deepEqual(resolved.packagedRepositoryInfo, { owner: 'upstream-owner', repo: 'upstream-repo' })
+  assert.deepEqual(resolved.repositoryInfo, { owner: 'fork-owner', repo: 'fork-repo' })
+  assert.equal(resolved.packagedRepositorySlug, 'upstream-owner/upstream-repo')
+  assert.equal(resolved.repositorySlug, 'fork-owner/fork-repo')
+  assert.equal(resolved.shouldOverrideFeed, true)
+})
 
 test('unsupported publish shapes fail closed instead of selecting a different GitHub provider', () => {
   for (const publish of [
@@ -103,15 +103,15 @@ test('unsupported publish shapes fail closed instead of selecting a different Gi
     const metadata = {
       repository: { url: 'https://github.com/metadata-owner/metadata-repo.git' },
       build: { publish },
-    };
+    }
 
-    assert.equal(getPublishRepositoryInfo(metadata), null);
-    assert.deepEqual(
-      getRepositoryInfo({ environment: {}, packageMetadata: metadata }),
-      { owner: 'unknown', repo: 'unknown' },
-    );
+    assert.equal(getPublishRepositoryInfo(metadata), null)
+    assert.deepEqual(getRepositoryInfo({ environment: {}, packageMetadata: metadata }), {
+      owner: 'unknown',
+      repo: 'unknown',
+    })
   }
-});
+})
 
 test('repository metadata remains a fallback when publish config is absent', () => {
   for (const url of [
@@ -125,9 +125,9 @@ test('repository metadata remains a fallback when publish config is absent', () 
         packageMetadata: { repository: { url } },
       }),
       { owner: 'package-owner', repo: 'package.repo' },
-    );
+    )
   }
-});
+})
 
 test('repository metadata fallback rejects non-GitHub and lookalike hosts', () => {
   for (const url of [
@@ -141,9 +141,9 @@ test('repository metadata fallback rejects non-GitHub and lookalike hosts', () =
         packageMetadata: { repository: { url } },
       }),
       { owner: 'unknown', repo: 'unknown' },
-    );
+    )
   }
-});
+})
 
 test('malformed runtime repository overrides fall back to packaged publish config', () => {
   for (const environment of [
@@ -154,12 +154,12 @@ test('malformed runtime repository overrides fall back to packaged publish confi
     { DEV_REPO_OWNER: '\\\\evil.example', DEV_REPO_NAME: 'repo' },
     { DEV_REPO_OWNER: 'valid-owner', DEV_REPO_NAME: '../repo' },
   ]) {
-    assert.deepEqual(
-      getRepositoryInfo({ environment, packageMetadata }),
-      { owner: 'publish-owner', repo: 'publish-repo' },
-    );
+    assert.deepEqual(getRepositoryInfo({ environment, packageMetadata }), {
+      owner: 'publish-owner',
+      repo: 'publish-repo',
+    })
   }
-});
+})
 
 test('release URL uses the same resolved repository as the update feed', () => {
   const repositoryInfo = getRepositoryInfo({
@@ -168,25 +168,22 @@ test('release URL uses the same resolved repository as the update feed', () => {
       DEV_REPO_NAME: 'custom-repo',
     },
     packageMetadata,
-  });
+  })
 
   assert.equal(
     buildReleaseUrl('2.12.0', repositoryInfo),
     'https://github.com/custom-owner/custom-repo/releases/tag/v2.12.0',
-  );
-});
+  )
+})
 
 test('release URL rejects malformed repository information', () => {
   assert.throws(
     () => buildReleaseUrl('2.12.0', { owner: '\\\\evil.example', repo: 'repo' }),
     /Repository information not available/,
-  );
+  )
   assert.throws(
     () => buildReleaseUrl('2.12.0', { owner: 'unknown', repo: 'unknown' }),
     /Repository information not available/,
-  );
-  assert.throws(
-    () => buildReleaseUrl('2.12.0', {}),
-    /Repository information not available/,
-  );
-});
+  )
+  assert.throws(() => buildReleaseUrl('2.12.0', {}), /Repository information not available/)
+})

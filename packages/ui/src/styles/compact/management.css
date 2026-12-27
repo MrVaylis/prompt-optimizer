@@ -19,7 +19,9 @@
   padding-bottom: 6px;
 }
 
-.workspace-compact .favorites-manager-toolbar :is(.favorites-manager-search, .favorites-manager-filters, .favorites-manager-tag-select) {
+.workspace-compact
+  .favorites-manager-toolbar
+  :is(.favorites-manager-search, .favorites-manager-filters, .favorites-manager-tag-select) {
   min-width: 0;
   width: 100%;
 }

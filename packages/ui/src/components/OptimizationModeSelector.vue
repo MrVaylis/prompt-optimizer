@@ -1,5 +1,6 @@
 <template>
-  <NRadioGroup data-testid="optimization-mode-selector"
+  <NRadioGroup
+    data-testid="optimization-mode-selector"
     :value="modelValue"
     @update:value="updateOptimizationMode"
     size="small"
@@ -97,9 +98,7 @@ const systemHelp = computed(() => {
 })
 
 const userHelp = computed(() => {
-  return props.functionMode === 'pro'
-    ? t('contextMode.user.tooltip')
-    : t('promptOptimizer.userPromptHelp')
+  return props.functionMode === 'pro' ? t('contextMode.user.tooltip') : t('promptOptimizer.userPromptHelp')
 })
 
 const updateOptimizationMode = (mode: SubMode) => {

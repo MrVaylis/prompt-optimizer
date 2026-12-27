@@ -56,10 +56,7 @@ import {
   type RemoteSnapshotProgressEvent,
   type RemoteSnapshotEntry,
 } from '../../utils/remote-snapshot-backup'
-import {
-  computeDurableAssetFingerprint,
-  recordDataBackupCompleted,
-} from '../../utils/data-backup-reminder'
+import { computeDurableAssetFingerprint, recordDataBackupCompleted } from '../../utils/data-backup-reminder'
 import {
   BACKUP_IMPORT_QR_MAX_LENGTH,
   BackupImportCodeError,
@@ -147,9 +144,7 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
   const isImporting = ref(false)
   const selectedFile = ref<UploadFileInfo | null>(null)
   const importPreviewText = ref('')
-  const allPackageSections = Object.keys(
-    DEFAULT_DATA_MANAGER_PACKAGE_SECTIONS,
-  ) as DataManagerPackageSection[]
+  const allPackageSections = Object.keys(DEFAULT_DATA_MANAGER_PACKAGE_SECTIONS) as DataManagerPackageSection[]
   const availableImportSections = ref(new Set<DataManagerPackageSection>(allPackageSections))
   const exportAppData = ref(true)
   const exportAppDataImages = ref(true)
@@ -185,9 +180,9 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
     provider.kind === 'cloudflare-r2' &&
     Boolean(
       provider.accountId.trim() &&
-        provider.bucket.trim() &&
-        provider.accessKeyId.trim() &&
-        provider.secretAccessKey.trim(),
+      provider.bucket.trim() &&
+      provider.accessKeyId.trim() &&
+      provider.secretAccessKey.trim(),
     )
   const isAuthorizingRemote = ref(false)
   const isGoogleDriveAuthorized = ref(isGoogleDriveRemoteBackupAuthorized())
@@ -217,10 +212,7 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
   const remoteImportQrUrl = computed(() => {
     if (!exportedRemoteImportCode.value) return ''
     try {
-      const url = createRemoteBackupImportUrl(
-        exportedRemoteImportCode.value,
-        remoteImportWebAddress.value,
-      )
+      const url = createRemoteBackupImportUrl(exportedRemoteImportCode.value, remoteImportWebAddress.value)
       return new TextEncoder().encode(url).length <= BACKUP_IMPORT_QR_MAX_LENGTH ? url : ''
     } catch {
       return ''
@@ -399,9 +391,9 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
     if (provider.kind === 's3-compatible') {
       return Boolean(
         provider.endpoint.trim() &&
-          provider.bucket.trim() &&
-          provider.accessKeyId.trim() &&
-          provider.secretAccessKey.trim(),
+        provider.bucket.trim() &&
+        provider.accessKeyId.trim() &&
+        provider.secretAccessKey.trim(),
       )
     }
     return Boolean(provider.endpoint.trim() && provider.directory.trim())
@@ -438,8 +430,7 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
 
   const resetConnectionSettingsVisibility = () => {
     showConnectionSettings.value =
-      remoteSettings.value.provider.kind !== 'google-drive' &&
-      !isCurrentRemoteProviderConfigured.value
+      remoteSettings.value.provider.kind !== 'google-drive' && !isCurrentRemoteProviderConfigured.value
   }
 
   const currentRemoteConnectionLabel = computed(() =>
@@ -455,22 +446,21 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
   const currentRemoteConnectionMessage = computed(() => {
     const state = currentRemoteConnection.value
     if (state.message) return state.message
-    if (!isCurrentRemoteProviderConfigured.value)
-      return t('dataManager.remote.connectionMissingConfig')
+    if (!isCurrentRemoteProviderConfigured.value) return t('dataManager.remote.connectionMissingConfig')
     if (state.status === 'connected') return remoteConnectionSummary.value
     if (state.status === 'checking') return t('dataManager.remote.connectionChecking')
     return t('dataManager.remote.connectionNeedsCheck')
   })
 
-  const currentRemoteConnectionTagType = computed<
-    'default' | 'success' | 'warning' | 'error' | 'info'
-  >(() => {
-    const status = currentRemoteConnection.value.status
-    if (status === 'connected') return 'success'
-    if (status === 'failed') return 'error'
-    if (status === 'checking') return 'info'
-    return isCurrentRemoteProviderConfigured.value ? 'warning' : 'default'
-  })
+  const currentRemoteConnectionTagType = computed<'default' | 'success' | 'warning' | 'error' | 'info'>(
+    () => {
+      const status = currentRemoteConnection.value.status
+      if (status === 'connected') return 'success'
+      if (status === 'failed') return 'error'
+      if (status === 'checking') return 'info'
+      return isCurrentRemoteProviderConfigured.value ? 'warning' : 'default'
+    },
+  )
 
   const remoteConnectionSummary = computed(() => {
     const provider = remoteSettings.value.provider
@@ -527,9 +517,7 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
     () => storageSummary.value?.items.find((item) => item.key === 'backupData') ?? null,
   )
 
-  const canUseDesktopStorageTools = computed(
-    () => isDesktopRuntime && Boolean(window.electronAPI?.data),
-  )
+  const canUseDesktopStorageTools = computed(() => isDesktopRuntime && Boolean(window.electronAPI?.data))
 
   const refreshStorageSummary = async () => {
     if (isRefreshingStorage.value) return
@@ -675,10 +663,7 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
     return message === key ? t('dataManager.remote.progress.working') : message
   }
 
-  const startRemoteProgress = (
-    operation: 'backup' | 'list' | 'restore' | 'cleanup',
-    messageKey: string,
-  ) => {
+  const startRemoteProgress = (operation: 'backup' | 'list' | 'restore' | 'cleanup', messageKey: string) => {
     remoteProgress.value = {
       active: true,
       percent: 3,
@@ -798,8 +783,7 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
   }
 
   const remoteOperationErrorMessage = (error: unknown): string => {
-    if (error instanceof UnreadableRemoteSnapshotsError)
-      return t('dataManager.remote.unreadableBackups')
+    if (error instanceof UnreadableRemoteSnapshotsError) return t('dataManager.remote.unreadableBackups')
     if (error instanceof GoogleDriveAuthorizationError) {
       isGoogleDriveAuthorized.value = false
       googleAuthorizationState.value = error.reason
@@ -981,9 +965,7 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
     } catch (error) {
       backupResult.value = { type: 'error', message: remoteOperationErrorMessage(error) }
       console.error('[DataManager] Remote backup failed:', error)
-      toast.error(
-        t('dataManager.remote.backupFailed', { message: remoteOperationErrorMessage(error) }),
-      )
+      toast.error(t('dataManager.remote.backupFailed', { message: remoteOperationErrorMessage(error) }))
     } finally {
       isUploadingRemote.value = false
       finishRemoteProgress()
@@ -1060,9 +1042,7 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
       releaseSessionRestore?.()
       restoreError.value = remoteOperationErrorMessage(error)
       console.error('[DataManager] Remote restore failed:', error)
-      toast.error(
-        t('dataManager.remote.restoreFailed', { message: remoteOperationErrorMessage(error) }),
-      )
+      toast.error(t('dataManager.remote.restoreFailed', { message: remoteOperationErrorMessage(error) }))
     } finally {
       isRestoringRemote.value = false
       finishRemoteProgress()
@@ -1071,21 +1051,14 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
 
   const handleRemoteCodeExport = (id?: string) => {
     const entry =
-      typeof id === 'string'
-        ? remoteBackups.value.find((item) => item.id === id)
-        : selectedRemoteBackup.value
+      typeof id === 'string' ? remoteBackups.value.find((item) => item.id === id) : selectedRemoteBackup.value
     if (!entry || isRemoteDataOperationActive.value) return
     try {
-      exportedRemoteImportCode.value = createRemoteBackupImportCode(
-        remoteSettings.value.provider,
-        entry.id,
-      )
+      exportedRemoteImportCode.value = createRemoteBackupImportCode(remoteSettings.value.provider, entry.id)
       showRemoteImportCode.value = true
     } catch (error) {
       toast.error(
-        t(
-          `dataManager.remote.importCode.${error instanceof BackupImportCodeError ? error.kind : 'invalid'}`,
-        ),
+        t(`dataManager.remote.importCode.${error instanceof BackupImportCodeError ? error.kind : 'invalid'}`),
       )
     }
   }
@@ -1121,8 +1094,7 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
         codeError.value = remoteListMessage.value
         return
       }
-      if (!props.show || revision !== remoteConfigRevision || input !== remoteImportCode.value)
-        return
+      if (!props.show || revision !== remoteConfigRevision || input !== remoteImportCode.value) return
       const entry = remoteBackups.value.find((backup) => backup.id === decoded.snapshotId)
       if (!entry) {
         // Never let refreshRemoteBackups' normal "select first" behavior turn a
@@ -1143,9 +1115,7 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
       )
       // Codes contain credentials: do not log the input or the parser exception.
       toast.error(
-        t(
-          `dataManager.remote.importCode.${error instanceof BackupImportCodeError ? error.kind : 'invalid'}`,
-        ),
+        t(`dataManager.remote.importCode.${error instanceof BackupImportCodeError ? error.kind : 'invalid'}`),
       )
     } finally {
       isImportingRemoteCode.value = false
@@ -1202,9 +1172,7 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
       }
     } catch (error) {
       console.error('[DataManager] Remote asset cleanup failed:', error)
-      toast.error(
-        t('dataManager.remote.cleanupFailed', { message: remoteOperationErrorMessage(error) }),
-      )
+      toast.error(t('dataManager.remote.cleanupFailed', { message: remoteOperationErrorMessage(error) }))
     } finally {
       isCleaningRemoteAssets.value = false
       finishRemoteProgress()
@@ -1227,16 +1195,13 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
     appData: importAppData.value && availableImportSections.value.has('appData'),
     favorites: importFavorites.value && availableImportSections.value.has('favorites'),
     imageCache:
-      importAppData.value &&
-      importAppDataImages.value &&
-      availableImportSections.value.has('imageCache'),
+      importAppData.value && importAppDataImages.value && availableImportSections.value.has('imageCache'),
     favoriteImages: importFavorites.value && availableImportSections.value.has('favoriteImages'),
   })
 
   const toRemoteRestoreSectionSelection = (): DataManagerPackageSectionSelection => ({
     appData: remoteRestoreAppData.value && availableRemoteRestoreSections.value.has('appData'),
-    favorites:
-      remoteRestoreFavorites.value && availableRemoteRestoreSections.value.has('favorites'),
+    favorites: remoteRestoreFavorites.value && availableRemoteRestoreSections.value.has('favorites'),
     imageCache:
       remoteRestoreAppData.value &&
       remoteRestoreAppDataImages.value &&
@@ -1281,8 +1246,7 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
         const includedSections = getIncludedDataManagerPackageSections(packageContent.manifest)
         availableImportSections.value = new Set(includedSections)
         importAppData.value = availableImportSections.value.has('appData')
-        importAppDataImages.value =
-          importAppData.value && availableImportSections.value.has('imageCache')
+        importAppDataImages.value = importAppData.value && availableImportSections.value.has('imageCache')
         importFavorites.value = canImportFavoritesBundle.value
         importPreviewText.value = t('dataManager.import.packagePreview', {
           sections: getBusinessSectionLabels(includedSections).join(', '),
@@ -1344,9 +1308,7 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
     document.removeEventListener('keydown', handleKeyDown)
   })
 
-  const currentProviderName = computed(() =>
-    t(providerLabelKeys[remoteSettings.value.provider.kind]),
-  )
+  const currentProviderName = computed(() => t(providerLabelKeys[remoteSettings.value.provider.kind]))
   const backupScopeSummary = computed(
     () =>
       getBusinessSectionLabels(
@@ -1393,9 +1355,9 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
     if (!backupResult.value?.snapshotId) return
     backupSearch.value = ''
     void nextTick(() => {
-      const row = Array.from(
-        scrollShell.value?.querySelectorAll<HTMLElement>('[data-backup-id]') ?? [],
-      ).find((element) => element.dataset.backupId === backupResult.value?.snapshotId)
+      const row = Array.from(scrollShell.value?.querySelectorAll<HTMLElement>('[data-backup-id]') ?? []).find(
+        (element) => element.dataset.backupId === backupResult.value?.snapshotId,
+      )
       row?.scrollIntoView?.({ block: 'nearest' })
       row?.focus()
     })
@@ -1455,9 +1417,7 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
   const canRestoreSelection = computed(() =>
     restoreSource.value === 'local'
       ? importPreviewState.value === 'success' && (importAppData.value || importFavorites.value)
-      : !!restoreSource.value &&
-        !!selectedRemoteBackup.value &&
-        hasSelectedRemoteRestoreSection.value,
+      : !!restoreSource.value && !!selectedRemoteBackup.value && hasSelectedRemoteRestoreSection.value,
   )
   const confirmSelectedRestore = () => {
     if (!restoreSource.value) return
@@ -1639,11 +1599,7 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
   }
 
   const handleImport = async () => {
-    if (
-      !selectedFile.value ||
-      importPreviewState.value !== 'success' ||
-      isRemoteDataOperationActive.value
-    )
+    if (!selectedFile.value || importPreviewState.value !== 'success' || isRemoteDataOperationActive.value)
       return
     restoreError.value = ''
 
@@ -1735,9 +1691,7 @@ export function useDataManager(props: DataManagerProps, emit: DataManagerEmits) 
     return formatFileSize(bytes)
   }
 
-  const getStorageItemDetail = (
-    item: Pick<StorageBreakdownItem, 'key' | 'count'>,
-  ): string | null => {
+  const getStorageItemDetail = (item: Pick<StorageBreakdownItem, 'key' | 'count'>): string | null => {
     if (item.key === 'appMainData') {
       return t('dataManager.storage.appMainDataNote')
     }

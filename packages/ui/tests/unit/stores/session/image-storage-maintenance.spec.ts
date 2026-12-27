@@ -19,13 +19,24 @@ const flushScheduledGc = async () => {
 describe('imageStorageMaintenance GC', () => {
   it('retains Arena input, prior request and output assets while collecting unreferenced images', async () => {
     const ref = (id: string) => ({ _type: 'image-ref', id })
-    const preferenceService = { get: vi.fn(async (key: string) => key === 'session/v1/arena'
-      ? { images: [ref('input')], results: { a: { inputs: [ref('prior-input')], images: [ref('output')] } } } : null) }
+    const preferenceService = {
+      get: vi.fn(async (key: string) =>
+        key === 'session/v1/arena'
+          ? {
+              images: [ref('input')],
+              results: { a: { inputs: [ref('prior-input')], images: [ref('output')] } },
+            }
+          : null,
+      ),
+    }
     const imageStorageService = {
-      listAllMetadata: vi.fn(async () => ['input', 'prior-input', 'output', 'orphan'].map(id => ({ id }))),
+      listAllMetadata: vi.fn(async () => ['input', 'prior-input', 'output', 'orphan'].map((id) => ({ id }))),
       deleteImages: vi.fn(async (_ids: string[]) => {}),
     }
-    scheduleImageStorageGc(preferenceService as any, imageStorageService as any, { delayMs: 0, getFavoritesPayload: null })
+    scheduleImageStorageGc(preferenceService as any, imageStorageService as any, {
+      delayMs: 0,
+      getFavoritesPayload: null,
+    })
     await flushScheduledGc()
     expect(imageStorageService.deleteImages).toHaveBeenCalledExactlyOnceWith(['orphan'])
   })
@@ -42,17 +53,23 @@ describe('imageStorageMaintenance GC', () => {
 
   it('defers both queued and newly scheduled GC until imported assets have references', async () => {
     let releaseJob!: () => void
-    const blocked = new Promise<void>(resolve => { releaseJob = resolve })
-    const oldJob = queueImageStorageMaintenance(async () => { await blocked })
+    const blocked = new Promise<void>((resolve) => {
+      releaseJob = resolve
+    })
+    const oldJob = queueImageStorageMaintenance(async () => {
+      await blocked
+    })
     let importedSnapshot: unknown = null
     const preferenceService = {
-      get: vi.fn(async (key: string) => key === IMAGE_TEXT2IMAGE_SESSION_KEY ? importedSnapshot : null),
+      get: vi.fn(async (key: string) => (key === IMAGE_TEXT2IMAGE_SESSION_KEY ? importedSnapshot : null)),
     }
     const imageStorageService = {
       listAllMetadata: vi.fn(async () => [{ id: 'imported-image' }, { id: 'orphan' }]),
       deleteImages: vi.fn(async (_ids: string[]) => {}),
     }
-    scheduleImageStorageGc(preferenceService as any, imageStorageService as any, { getFavoritesPayload: null })
+    scheduleImageStorageGc(preferenceService as any, imageStorageService as any, {
+      getFavoritesPayload: null,
+    })
     await vi.advanceTimersByTimeAsync(0) // GC queued behind an existing writer
     const resume = pauseImageStorageGc()
     releaseJob()
@@ -62,7 +79,9 @@ describe('imageStorageMaintenance GC', () => {
     await vi.advanceTimersByTimeAsync(2000) // import writes images before references
     expect(imageStorageService.listAllMetadata).not.toHaveBeenCalled()
     expect(imageStorageService.deleteImages).not.toHaveBeenCalled()
-    importedSnapshot = { testVariantResults: { a: { images: [{ _type: 'image-ref', id: 'imported-image' }] } } }
+    importedSnapshot = {
+      testVariantResults: { a: { images: [{ _type: 'image-ref', id: 'imported-image' }] } },
+    }
     resume()
     resume() // safe failure cleanup calls cannot release another lease
     await flushScheduledGc()
@@ -75,7 +94,10 @@ describe('imageStorageMaintenance GC', () => {
       listAllMetadata: vi.fn(async () => [{ id: 'orphan' }]),
       deleteImages: vi.fn(async (_ids: string[]) => {}),
     }
-    scheduleImageStorageGc(preferenceService as any, imageStorageService as any, { delayMs: 100, getFavoritesPayload: null })
+    scheduleImageStorageGc(preferenceService as any, imageStorageService as any, {
+      delayMs: 100,
+      getFavoritesPayload: null,
+    })
     const outer = pauseImageStorageGc()
     const inner = pauseImageStorageGc()
     await vi.advanceTimersByTimeAsync(200)
@@ -90,7 +112,11 @@ describe('imageStorageMaintenance GC', () => {
   it('keeps Prompt Garden favorite asset ids referenced in metadata', async () => {
     const preferenceService = {
       get: vi.fn(async (key: string, defaultValue: unknown) => {
-        if (key === IMAGE_TEXT2IMAGE_SESSION_KEY || key === IMAGE_IMAGE2IMAGE_SESSION_KEY || key === FAVORITES_STORAGE_KEY) {
+        if (
+          key === IMAGE_TEXT2IMAGE_SESSION_KEY ||
+          key === IMAGE_IMAGE2IMAGE_SESSION_KEY ||
+          key === FAVORITES_STORAGE_KEY
+        ) {
           return null
         }
 
@@ -172,7 +198,11 @@ describe('imageStorageMaintenance GC', () => {
   it('reuses registered favorites provider on later GC schedules', async () => {
     const preferenceService = {
       get: vi.fn(async (key: string, defaultValue: unknown) => {
-        if (key === IMAGE_TEXT2IMAGE_SESSION_KEY || key === IMAGE_IMAGE2IMAGE_SESSION_KEY || key === FAVORITES_STORAGE_KEY) {
+        if (
+          key === IMAGE_TEXT2IMAGE_SESSION_KEY ||
+          key === IMAGE_IMAGE2IMAGE_SESSION_KEY ||
+          key === FAVORITES_STORAGE_KEY
+        ) {
           return null
         }
         return defaultValue
@@ -211,7 +241,11 @@ describe('imageStorageMaintenance GC', () => {
   it('keeps multiimage input asset ids referenced by the multiimage session snapshot', async () => {
     const preferenceService = {
       get: vi.fn(async (key: string, defaultValue: unknown) => {
-        if (key === IMAGE_TEXT2IMAGE_SESSION_KEY || key === IMAGE_IMAGE2IMAGE_SESSION_KEY || key === FAVORITES_STORAGE_KEY) {
+        if (
+          key === IMAGE_TEXT2IMAGE_SESSION_KEY ||
+          key === IMAGE_IMAGE2IMAGE_SESSION_KEY ||
+          key === FAVORITES_STORAGE_KEY
+        ) {
           return null
         }
 
@@ -258,10 +292,7 @@ describe('imageStorageMaintenance GC', () => {
       }),
     }
     const imageStorageService = {
-      listAllMetadata: vi.fn(async () => [
-        { id: 'img-basic-test' },
-        { id: 'img-orphan-basic' },
-      ]),
+      listAllMetadata: vi.fn(async () => [{ id: 'img-basic-test' }, { id: 'img-orphan-basic' }]),
       deleteImages: vi.fn(async (_ids: string[]) => {}),
     }
 
@@ -313,7 +344,10 @@ describe('imageStorageMaintenance GC', () => {
       deleteImages: vi.fn(async (_ids: string[]) => {}),
     }
 
-    scheduleImageStorageGc(preferenceService as any, imageStorageService as any, { delayMs: 0, getFavoritesPayload: null })
+    scheduleImageStorageGc(preferenceService as any, imageStorageService as any, {
+      delayMs: 0,
+      getFavoritesPayload: null,
+    })
     await flushScheduledGc()
 
     expect(imageStorageService.deleteImages).toHaveBeenCalledTimes(1)

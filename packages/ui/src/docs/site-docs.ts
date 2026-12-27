@@ -76,7 +76,6 @@ export const DOCS_URL_LABEL = documentationSite.bundled
   ? new URL(DOCS_BASE_URL).pathname.replace(/\/+$/, '') + '/'
   : new URL(DOCS_BASE_URL).host
 
-
 interface SiteDocEntry {
   docPath: string
   content: Record<DocHelpLocale, string>
@@ -177,11 +176,10 @@ export const normalizeDocHelpLocale = (rawLocale?: string): DocHelpLocale => {
 export function getDocLocalePrefix(locale: DocHelpLocale, bundled = documentationSite.bundled): string {
   // The fork's web image publishes Russian docs at the root and Chinese under /zh/.
   // The original external site retains its own historic /en/ structure.
-  return bundled ? (locale === 'ru' ? '/' : '/zh/') : (locale === 'ru' ? '/en/' : '/')
+  return bundled ? (locale === 'ru' ? '/' : '/zh/') : locale === 'ru' ? '/en/' : '/'
 }
 export const getDocumentationHomeUrl = (rawLocale?: string): string =>
   DOCS_BASE_URL + getDocLocalePrefix(normalizeDocHelpLocale(rawLocale))
-
 
 const resolveRelativeDocHref = (href: string, currentDocPath: string, locale: DocHelpLocale): string => {
   if (/^(?:https?:|mailto:|#)/i.test(href)) return href
@@ -291,7 +289,7 @@ export const parseSiteDocMarkdown = (
   const hasDetails = seenMoreMarker && summaryMarkdown.length > 0 && detailMarkdown.length > 0
   const bodyMarkdown = hasDetails
     ? `${summaryMarkdown}\n\n${detailMarkdown}`
-    : (summaryMarkdown || detailMarkdown)
+    : summaryMarkdown || detailMarkdown
 
   return {
     title: extractedTitle,
@@ -301,11 +299,8 @@ export const parseSiteDocMarkdown = (
   }
 }
 
-export const formatSiteDocMarkdown = (
-  raw: string,
-  currentDocPath: string,
-  locale: DocHelpLocale,
-): string => parseSiteDocMarkdown(raw, currentDocPath, locale).bodyMarkdown
+export const formatSiteDocMarkdown = (raw: string, currentDocPath: string, locale: DocHelpLocale): string =>
+  parseSiteDocMarkdown(raw, currentDocPath, locale).bodyMarkdown
 
 export const getSiteDocUrl = (topic: DocHelpTopic, rawLocale?: string): string => {
   const locale = normalizeDocHelpLocale(rawLocale)

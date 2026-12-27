@@ -20,8 +20,10 @@
 
     <div v-if="isCompact && result && result.variables.length > 0" class="extraction-mobile-list">
       <div v-for="variable in result.variables" :key="variable.name" class="extraction-mobile-item">
-        <NCheckbox :checked="selectedKeys.includes(variable.name)"
-          @update:checked="checked => toggleSelection(variable.name, checked)">
+        <NCheckbox
+          :checked="selectedKeys.includes(variable.name)"
+          @update:checked="checked => toggleSelection(variable.name, checked)"
+        >
           {{ variable.name }}
         </NCheckbox>
         <div class="extraction-mobile-value">{{ variable.value }}</div>
@@ -52,7 +54,8 @@
     <template v-if="result && result.variables.length > 0" #footer>
       <NSpace justify="space-between" style="width: 100%">
         <NText depth="3">
-          {{ t('evaluation.variableExtraction.selected') }}: {{ selectedKeys.length }} / {{ result.variables.length }}
+          {{ t('evaluation.variableExtraction.selected') }}: {{ selectedKeys.length }} /
+          {{ result.variables.length }}
         </NText>
       </NSpace>
     </template>
@@ -61,15 +64,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-import {
-  NAlert,
-  NCheckbox,
-  NDataTable,
-  NEmpty,
-  NSpace,
-  NText,
-  type DataTableColumns,
-} from 'naive-ui'
+import { NAlert, NCheckbox, NDataTable, NEmpty, NSpace, NText, type DataTableColumns } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
 import AdaptiveModal from '../common/AdaptiveModal.vue'
 import { useWorkspaceLayout } from '../../composables/ui/useWorkspaceLayout'
@@ -120,7 +115,7 @@ watch(
       selectedKeys.value = []
     }
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 // 表格列定义
@@ -164,7 +159,7 @@ const handleSelectionChange = (keys: Array<string | number>) => {
 const toggleSelection = (name: string, checked: boolean) => {
   selectedKeys.value = checked
     ? [...new Set([...selectedKeys.value, name])]
-    : selectedKeys.value.filter(key => key !== name)
+    : selectedKeys.value.filter((key) => key !== name)
 }
 
 // 处理确认
@@ -174,9 +169,7 @@ const handleConfirm = () => {
   }
 
   // 获取选中的变量对象
-  const selectedVariables = props.result.variables.filter((v) =>
-    selectedKeys.value.includes(v.name)
-  )
+  const selectedVariables = props.result.variables.filter((v) => selectedKeys.value.includes(v.name))
 
   emit('confirm', selectedVariables)
 }
@@ -199,5 +192,7 @@ const handleCancel = () => {
   gap: 4px;
   overflow-wrap: anywhere;
 }
-.extraction-mobile-value { white-space: pre-wrap; }
+.extraction-mobile-value {
+  white-space: pre-wrap;
+}
 </style>

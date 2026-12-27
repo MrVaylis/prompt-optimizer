@@ -48,9 +48,20 @@
                 {{ t('favorites.manager.tagManager.useCount') }} · {{ tag.count }}
               </n-text>
             </button>
-            <n-dropdown trigger="click" :options="mobileActions" @select="(key: string | number) => handleMobileAction(key, tag)">
-              <n-button quaternary size="small" class="tag-manager__menu" :aria-label="`${t('favorites.manager.tagManager.actions')}: ${tag.name}`">
-                <template #icon><n-icon><DotsVertical /></n-icon></template>
+            <n-dropdown
+              trigger="click"
+              :options="mobileActions"
+              @select="(key: string | number) => handleMobileAction(key, tag)"
+            >
+              <n-button
+                quaternary
+                size="small"
+                class="tag-manager__menu"
+                :aria-label="`${t('favorites.manager.tagManager.actions')}: ${tag.name}`"
+              >
+                <template #icon
+                  ><n-icon><DotsVertical /></n-icon
+                ></template>
               </n-button>
             </n-dropdown>
           </article>
@@ -106,7 +117,9 @@
       @positive-click="handleRenameConfirm"
     >
       <n-space vertical :size="12">
-        <n-text>{{ t('favorites.manager.tagManager.renameDialog.currentName', { name: currentTag?.name }) }}</n-text>
+        <n-text
+          >{{ t('favorites.manager.tagManager.renameDialog.currentName', { name: currentTag?.name }) }}</n-text
+        >
         <n-input
           v-model:value="newTagName"
           :placeholder="t('favorites.manager.tagManager.renameDialog.newNamePlaceholder')"
@@ -125,7 +138,9 @@
       @positive-click="handleMergeConfirm"
     >
       <n-space vertical :size="12">
-        <n-text>{{ t('favorites.manager.tagManager.mergeDialog.sourceTag', { name: currentTag?.name }) }}</n-text>
+        <n-text
+          >{{ t('favorites.manager.tagManager.mergeDialog.sourceTag', { name: currentTag?.name }) }}</n-text
+        >
         <n-select
           v-model:value="mergeTargetTag"
           :options="mergeTargetOptions"
@@ -171,105 +186,118 @@ import {
   NEmpty,
   NSpin,
   NPagination,
-  type DataTableColumns
-} from 'naive-ui';
-import { Search, SquarePen as Edit, Trash2 as Trash, GitMerge, EllipsisVertical as DotsVertical } from '@lucide/vue'
-import { useI18n } from 'vue-i18n';
-import { useToast } from '../composables/ui/useToast';
-import type { AppServices } from '../types/services';
-import { TagTypeConverter, type TagStatistics } from '@prompt-optimizer/core';
-import { getI18nErrorMessage } from '../utils/error';
-import ThemedTooltip from './common/ThemedTooltip.vue';
-import NModal from './common/AdaptiveModal.vue';
-import { useWorkspaceLayout } from '../composables/ui/useWorkspaceLayout';
+  type DataTableColumns,
+} from 'naive-ui'
+import {
+  Search,
+  SquarePen as Edit,
+  Trash2 as Trash,
+  GitMerge,
+  EllipsisVertical as DotsVertical,
+} from '@lucide/vue'
+import { useI18n } from 'vue-i18n'
+import { useToast } from '../composables/ui/useToast'
+import type { AppServices } from '../types/services'
+import { TagTypeConverter, type TagStatistics } from '@prompt-optimizer/core'
+import { getI18nErrorMessage } from '../utils/error'
+import ThemedTooltip from './common/ThemedTooltip.vue'
+import NModal from './common/AdaptiveModal.vue'
+import { useWorkspaceLayout } from '../composables/ui/useWorkspaceLayout'
 
-const { t } = useI18n();
-const { isCompact } = useWorkspaceLayout();
+const { t } = useI18n()
+const { isCompact } = useWorkspaceLayout()
 
 interface Props {
-  show: boolean;
+  show: boolean
 }
 
-const props = defineProps<Props>();
+const props = defineProps<Props>()
 
 const emit = defineEmits<{
-  'update:show': [value: boolean];
-  'updated': [];
-}>();
+  'update:show': [value: boolean]
+  'updated': []
+}>()
 
-const services = inject<Ref<AppServices | null>>('services');
-const message = useToast();
-const getLocalizedErrorDetail = (error: unknown) => getI18nErrorMessage(error, t('common.error'));
+const services = inject<Ref<AppServices | null>>('services')
+const message = useToast()
+const getLocalizedErrorDetail = (error: unknown) => getI18nErrorMessage(error, t('common.error'))
 
-const loading = ref(false);
-const allTags = ref<TagStatistics[]>([]);
-const searchQuery = ref('');
+const loading = ref(false)
+const allTags = ref<TagStatistics[]>([])
+const searchQuery = ref('')
 
 // 新增相关
-const showAddDialog = ref(false);
+const showAddDialog = ref(false)
 
 // 重命名相关
-const showRenameDialog = ref(false);
-const currentTag = ref<TagStatistics | null>(null);
-const newTagName = ref('');
+const showRenameDialog = ref(false)
+const currentTag = ref<TagStatistics | null>(null)
+const newTagName = ref('')
 
 // 合并相关
-const showMergeDialog = ref(false);
-const mergeTargetTag = ref<string>('');
-const showDeleteDialog = ref(false);
-const pendingDeleteTag = ref<TagStatistics | null>(null);
+const showMergeDialog = ref(false)
+const mergeTargetTag = ref<string>('')
+const showDeleteDialog = ref(false)
+const pendingDeleteTag = ref<TagStatistics | null>(null)
 
 // 分页配置
 const pagination = {
   pageSize: 10,
   showSizePicker: true,
-  pageSizes: [10, 20, 50, 100]
-};
+  pageSizes: [10, 20, 50, 100],
+}
 
 // 过滤后的标签
 const filteredTags = computed(() => {
   if (!searchQuery.value) {
-    return allTags.value;
+    return allTags.value
   }
-  const query = searchQuery.value.toLowerCase();
-  return allTags.value.filter(tag => tag.name.toLowerCase().includes(query));
-});
+  const query = searchQuery.value.toLowerCase()
+  return allTags.value.filter((tag) => tag.name.toLowerCase().includes(query))
+})
 
-const mobilePageSize = 20;
-const requestedMobilePage = ref(1);
+const mobilePageSize = 20
+const requestedMobilePage = ref(1)
 const mobilePage = computed({
-  get: () => Math.min(requestedMobilePage.value, Math.max(1, Math.ceil(filteredTags.value.length / mobilePageSize))),
-  set: (page: number) => { requestedMobilePage.value = page; },
-});
-const mobileTags = computed(() => filteredTags.value.slice((mobilePage.value - 1) * mobilePageSize, mobilePage.value * mobilePageSize));
-watch(searchQuery, () => { requestedMobilePage.value = 1; });
+  get: () =>
+    Math.min(requestedMobilePage.value, Math.max(1, Math.ceil(filteredTags.value.length / mobilePageSize))),
+  set: (page: number) => {
+    requestedMobilePage.value = page
+  },
+})
+const mobileTags = computed(() =>
+  filteredTags.value.slice((mobilePage.value - 1) * mobilePageSize, mobilePage.value * mobilePageSize),
+)
+watch(searchQuery, () => {
+  requestedMobilePage.value = 1
+})
 const mobileActions = computed(() => [
   { key: 'rename', label: t('favorites.manager.tagManager.rename') },
   { key: 'merge', label: t('favorites.manager.tagManager.merge') },
   { key: 'delete', label: t('favorites.manager.tagManager.delete') },
-]);
+])
 const handleMobileAction = (action: string | number, tag: TagStatistics) => {
-  if (action === 'rename') handleRename(tag);
-  else if (action === 'merge') handleMerge(tag);
+  if (action === 'rename') handleRename(tag)
+  else if (action === 'merge') handleMerge(tag)
   else if (action === 'delete') {
-    pendingDeleteTag.value = tag;
-    showDeleteDialog.value = true;
+    pendingDeleteTag.value = tag
+    showDeleteDialog.value = true
   }
-};
+}
 const handleMobileDeleteConfirm = async () => {
-  if (pendingDeleteTag.value) await handleDelete(pendingDeleteTag.value);
-  showDeleteDialog.value = false;
-};
+  if (pendingDeleteTag.value) await handleDelete(pendingDeleteTag.value)
+  showDeleteDialog.value = false
+}
 
 // 合并目标选项(排除当前标签)
 const mergeTargetOptions = computed(() => {
   return allTags.value
-    .filter(tag => tag.name !== currentTag.value?.name)
-    .map(tag => ({
+    .filter((tag) => tag.name !== currentTag.value?.name)
+    .map((tag) => ({
       label: `${tag.name} (${tag.count})`,
-      value: tag.name
-    }));
-});
+      value: tag.name,
+    }))
+})
 
 // 表格列定义
 const columns = computed<DataTableColumns<TagStatistics>>(() => [
@@ -278,18 +306,18 @@ const columns = computed<DataTableColumns<TagStatistics>>(() => [
     key: 'name',
     width: 250,
     ellipsis: {
-      tooltip: true
+      tooltip: true,
     },
     render: (row) => {
-      return h(NTag, { type: 'info' }, { default: () => row.name });
-    }
+      return h(NTag, { type: 'info' }, { default: () => row.name })
+    },
   },
   {
     title: t('favorites.manager.tagManager.useCount'),
     key: 'count',
     width: 150,
     align: 'center' as const,
-    sorter: (a, b) => a.count - b.count
+    sorter: (a, b) => a.count - b.count,
   },
   {
     title: t('favorites.manager.tagManager.actions'),
@@ -297,215 +325,236 @@ const columns = computed<DataTableColumns<TagStatistics>>(() => [
     width: 250,
     align: 'center' as const,
     render: (row) => {
-      return h(NSpace, { size: 4, justify: 'center' }, {
-        default: () => [
-          h(
-            NButton,
-            {
-              size: 'small',
-              quaternary: true,
-              onClick: () => handleRename(row)
-            },
-            {
-              icon: () => h(NIcon, null, { default: () => h(Edit) }),
-              default: () => t('favorites.manager.tagManager.rename')
-            }
-          ),
-          h(
-            ThemedTooltip,
-            {
-              label: t('favorites.manager.tagManager.mergeTooltip')
-            },
-            {
-              default: () => h(
-                NButton,
-                {
-                  size: 'small',
-                  quaternary: true,
-                  onClick: () => handleMerge(row)
-                },
-                {
-                  icon: () => h(NIcon, null, { default: () => h(GitMerge) }),
-                  default: () => t('favorites.manager.tagManager.merge')
-                }
-              )
-            }
-          ),
-          h(
-            NPopconfirm,
-            {
-              onPositiveClick: () => handleDelete(row),
-              positiveText: t('favorites.manager.tagManager.renameDialog.confirm'),
-              negativeText: t('favorites.manager.tagManager.renameDialog.cancel')
-            },
-            {
-              trigger: () => h(
-                NButton,
-                {
-                  size: 'small',
-                  quaternary: true,
-                  type: 'error'
-                },
-                {
-                  icon: () => h(NIcon, null, { default: () => h(Trash) }),
-                  default: () => t('favorites.manager.tagManager.delete')
-                }
-              ),
-              default: () => t('favorites.manager.tagManager.deleteConfirm', { name: row.name, count: row.count })
-            }
-          )
-        ]
-      });
-    }
-  }
-]);
+      return h(
+        NSpace,
+        { size: 4, justify: 'center' },
+        {
+          default: () => [
+            h(
+              NButton,
+              {
+                size: 'small',
+                quaternary: true,
+                onClick: () => handleRename(row),
+              },
+              {
+                icon: () => h(NIcon, null, { default: () => h(Edit) }),
+                default: () => t('favorites.manager.tagManager.rename'),
+              },
+            ),
+            h(
+              ThemedTooltip,
+              {
+                label: t('favorites.manager.tagManager.mergeTooltip'),
+              },
+              {
+                default: () =>
+                  h(
+                    NButton,
+                    {
+                      size: 'small',
+                      quaternary: true,
+                      onClick: () => handleMerge(row),
+                    },
+                    {
+                      icon: () => h(NIcon, null, { default: () => h(GitMerge) }),
+                      default: () => t('favorites.manager.tagManager.merge'),
+                    },
+                  ),
+              },
+            ),
+            h(
+              NPopconfirm,
+              {
+                onPositiveClick: () => handleDelete(row),
+                positiveText: t('favorites.manager.tagManager.renameDialog.confirm'),
+                negativeText: t('favorites.manager.tagManager.renameDialog.cancel'),
+              },
+              {
+                trigger: () =>
+                  h(
+                    NButton,
+                    {
+                      size: 'small',
+                      quaternary: true,
+                      type: 'error',
+                    },
+                    {
+                      icon: () => h(NIcon, null, { default: () => h(Trash) }),
+                      default: () => t('favorites.manager.tagManager.delete'),
+                    },
+                  ),
+                default: () =>
+                  t('favorites.manager.tagManager.deleteConfirm', { name: row.name, count: row.count }),
+              },
+            ),
+          ],
+        },
+      )
+    },
+  },
+])
 
 // 加载标签数据
 const loadTags = async () => {
-  const servicesValue = services?.value;
+  const servicesValue = services?.value
   if (!servicesValue?.favoriteManager) {
-    return;
+    return
   }
 
-  loading.value = true;
+  loading.value = true
   try {
-    const tags = await servicesValue.favoriteManager.getAllTags();
+    const tags = await servicesValue.favoriteManager.getAllTags()
     // 使用统一的类型转换器转换数据格式
-    allTags.value = TagTypeConverter.toTagStatistics(tags);
+    allTags.value = TagTypeConverter.toTagStatistics(tags)
   } catch (error: unknown) {
-    message.error(`${t('favorites.manager.tagManager.messages.loadFailed')}: ${getLocalizedErrorDetail(error)}`);
+    message.error(
+      `${t('favorites.manager.tagManager.messages.loadFailed')}: ${getLocalizedErrorDetail(error)}`,
+    )
   } finally {
-    loading.value = false;
+    loading.value = false
   }
-};
+}
 
 // 新增标签
 const handleAdd = () => {
-  newTagName.value = '';
-  showAddDialog.value = true;
-};
+  newTagName.value = ''
+  showAddDialog.value = true
+}
 
 const handleAddConfirm = async () => {
-  const servicesValue = services?.value;
+  const servicesValue = services?.value
   if (!servicesValue?.favoriteManager) {
-    return;
+    return
   }
 
-  const trimmedName = newTagName.value.trim();
+  const trimmedName = newTagName.value.trim()
   if (!trimmedName) {
-    message.warning(t('favorites.manager.tagManager.addDialog.emptyWarning'));
-    return false;
+    message.warning(t('favorites.manager.tagManager.addDialog.emptyWarning'))
+    return false
   }
 
   // 检查标签是否已存在
-  if (allTags.value.some(tag => tag.name === trimmedName)) {
-    message.warning(t('favorites.manager.tagManager.addDialog.existWarning'));
-    return false;
+  if (allTags.value.some((tag) => tag.name === trimmedName)) {
+    message.warning(t('favorites.manager.tagManager.addDialog.existWarning'))
+    return false
   }
 
   try {
     // 调用 addTag API 持久化标签
-    await servicesValue.favoriteManager.addTag(trimmedName);
+    await servicesValue.favoriteManager.addTag(trimmedName)
 
     // 重新加载标签列表
-    await loadTags();
+    await loadTags()
 
-    message.success(t('favorites.manager.tagManager.messages.addSuccess'));
-    showAddDialog.value = false;
-    return true;
+    message.success(t('favorites.manager.tagManager.messages.addSuccess'))
+    showAddDialog.value = false
+    return true
   } catch (error: unknown) {
-    message.error(`${t('favorites.manager.tagManager.messages.addFailed')}: ${getLocalizedErrorDetail(error)}`);
-    return false;
+    message.error(
+      `${t('favorites.manager.tagManager.messages.addFailed')}: ${getLocalizedErrorDetail(error)}`,
+    )
+    return false
   }
-};
+}
 
 // 重命名标签
 const handleRename = (tag: TagStatistics) => {
-  currentTag.value = tag;
-  newTagName.value = tag.name;
-  showRenameDialog.value = true;
-};
+  currentTag.value = tag
+  newTagName.value = tag.name
+  showRenameDialog.value = true
+}
 
 const handleRenameConfirm = async () => {
-  const servicesValue = services?.value;
+  const servicesValue = services?.value
   if (!servicesValue?.favoriteManager || !currentTag.value) {
-    return;
+    return
   }
 
-  const trimmedName = newTagName.value.trim();
+  const trimmedName = newTagName.value.trim()
   if (!trimmedName) {
-    message.warning(t('favorites.manager.tagManager.renameDialog.emptyWarning'));
-    return false;
+    message.warning(t('favorites.manager.tagManager.renameDialog.emptyWarning'))
+    return false
   }
 
   if (trimmedName === currentTag.value.name) {
-    showRenameDialog.value = false;
-    return true;
+    showRenameDialog.value = false
+    return true
   }
 
   try {
-    await servicesValue.favoriteManager.renameTag(currentTag.value.name, trimmedName);
-    message.success(t('favorites.manager.tagManager.messages.renameSuccess'));
-    await loadTags();
-    emit('updated');
-    showRenameDialog.value = false;
-    return true;
+    await servicesValue.favoriteManager.renameTag(currentTag.value.name, trimmedName)
+    message.success(t('favorites.manager.tagManager.messages.renameSuccess'))
+    await loadTags()
+    emit('updated')
+    showRenameDialog.value = false
+    return true
   } catch (error: unknown) {
-    message.error(`${t('favorites.manager.tagManager.messages.renameFailed')}: ${getLocalizedErrorDetail(error)}`);
-    return false;
+    message.error(
+      `${t('favorites.manager.tagManager.messages.renameFailed')}: ${getLocalizedErrorDetail(error)}`,
+    )
+    return false
   }
-};
+}
 
 // 合并标签
 const handleMerge = (tag: TagStatistics) => {
-  currentTag.value = tag;
-  mergeTargetTag.value = '';
-  showMergeDialog.value = true;
-};
+  currentTag.value = tag
+  mergeTargetTag.value = ''
+  showMergeDialog.value = true
+}
 
 const handleMergeConfirm = async () => {
-  const servicesValue = services?.value;
+  const servicesValue = services?.value
   if (!servicesValue?.favoriteManager || !currentTag.value || !mergeTargetTag.value) {
-    message.warning(t('favorites.manager.tagManager.mergeDialog.selectTargetWarning'));
-    return false;
+    message.warning(t('favorites.manager.tagManager.mergeDialog.selectTargetWarning'))
+    return false
   }
 
   try {
-    await servicesValue.favoriteManager.mergeTags([currentTag.value.name], mergeTargetTag.value);
-    message.success(t('favorites.manager.tagManager.messages.mergeSuccess'));
-    await loadTags();
-    emit('updated');
-    showMergeDialog.value = false;
-    return true;
+    await servicesValue.favoriteManager.mergeTags([currentTag.value.name], mergeTargetTag.value)
+    message.success(t('favorites.manager.tagManager.messages.mergeSuccess'))
+    await loadTags()
+    emit('updated')
+    showMergeDialog.value = false
+    return true
   } catch (error: unknown) {
-    message.error(`${t('favorites.manager.tagManager.messages.mergeFailed')}: ${getLocalizedErrorDetail(error)}`);
-    return false;
+    message.error(
+      `${t('favorites.manager.tagManager.messages.mergeFailed')}: ${getLocalizedErrorDetail(error)}`,
+    )
+    return false
   }
-};
+}
 
 // 删除标签
 const handleDelete = async (tag: TagStatistics) => {
-  const servicesValue = services?.value;
+  const servicesValue = services?.value
   if (!servicesValue?.favoriteManager) {
-    return;
+    return
   }
 
   try {
-    await servicesValue.favoriteManager.deleteTag(tag.name);
-    message.success(t('favorites.manager.tagManager.messages.deleteSuccess'));
-    await loadTags();
-    emit('updated');
+    await servicesValue.favoriteManager.deleteTag(tag.name)
+    message.success(t('favorites.manager.tagManager.messages.deleteSuccess'))
+    await loadTags()
+    emit('updated')
   } catch (error: unknown) {
-    message.error(`${t('favorites.manager.tagManager.messages.deleteFailed')}: ${getLocalizedErrorDetail(error)}`);
+    message.error(
+      `${t('favorites.manager.tagManager.messages.deleteFailed')}: ${getLocalizedErrorDetail(error)}`,
+    )
   }
-};
+}
 
 // 监听对话框显示状态,打开时加载数据
-watch(() => props.show, (newShow) => {
-  if (newShow) {
-    loadTags();
-  }
-}, { immediate: true });
+watch(
+  () => props.show,
+  (newShow) => {
+    if (newShow) {
+      loadTags()
+    }
+  },
+  { immediate: true },
+)
 </script>
 
 <style scoped>

@@ -1,4 +1,4 @@
-import type { Template } from '../../../types';
+import type { Template } from '../../../types'
 
 export const template: Template = {
   id: 'image2image-design-text-edit-optimize-en',
@@ -42,9 +42,9 @@ JSON ниже — обёртка запроса, а не схема резуль
     version: '1.0.0',
     lastModified: 1704067200000,
     author: 'System',
-    description: "Заменяет надписи в макете, сохраняя палитру, типографику, иерархию, выравнивание и сетку.",
+    description: 'Заменяет надписи в макете, сохраняя палитру, типографику, иерархию, выравнивание и сетку.',
     templateType: 'image2imageOptimize',
-    language: 'en'
+    language: 'en',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

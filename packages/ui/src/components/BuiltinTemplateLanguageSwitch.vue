@@ -8,7 +8,7 @@
     :loading="isChanging"
   >
     <template #icon>
-      <UiLanguages  :size="12" />
+      <UiLanguages :size="12" />
     </template>
     {{ getCurrentLanguageShort }}
   </NButton>
@@ -37,18 +37,24 @@ const globalSettings = useGlobalSettings()
 // 统一使用inject获取services
 const services = inject<Ref<AppServices | null>>('services')
 if (!services) {
-  throw new Error('[BuiltinTemplateLanguageSwitch] Services were not injected correctly. Make sure App provides the services dependency.')
+  throw new Error(
+    '[BuiltinTemplateLanguageSwitch] Services were not injected correctly. Make sure App provides the services dependency.',
+  )
 }
 
 const getTemplateManager = computed(() => {
   const servicesValue = services.value
   if (!servicesValue) {
-    throw new Error('[BuiltinTemplateLanguageSwitch] Services are not initialized. Make sure the app has finished bootstrapping.')
+    throw new Error(
+      '[BuiltinTemplateLanguageSwitch] Services are not initialized. Make sure the app has finished bootstrapping.',
+    )
   }
 
   const manager = servicesValue.templateManager
   if (!manager) {
-    throw new Error('[BuiltinTemplateLanguageSwitch] Template manager is not initialized. Check the service configuration.')
+    throw new Error(
+      '[BuiltinTemplateLanguageSwitch] Template manager is not initialized. Check the service configuration.',
+    )
   }
 
   return manager
@@ -57,12 +63,16 @@ const getTemplateManager = computed(() => {
 const getTemplateLanguageService = computed(() => {
   const servicesValue = services.value
   if (!servicesValue) {
-    throw new Error('[BuiltinTemplateLanguageSwitch] Services are not initialized. Make sure the app has finished bootstrapping.')
+    throw new Error(
+      '[BuiltinTemplateLanguageSwitch] Services are not initialized. Make sure the app has finished bootstrapping.',
+    )
   }
 
   const service = servicesValue.templateLanguageService
   if (!service) {
-    throw new Error('[BuiltinTemplateLanguageSwitch] Template language service is not initialized. Check the service configuration.')
+    throw new Error(
+      '[BuiltinTemplateLanguageSwitch] Template language service is not initialized. Check the service configuration.',
+    )
   }
 
   return service
@@ -147,7 +157,7 @@ const handleLanguageToggle = async () => {
 
   try {
     isChanging.value = true
-    
+
     const manager = getTemplateManager.value
     if (!manager) {
       throw new Error('Template manager not available')
@@ -174,7 +184,6 @@ const handleLanguageToggle = async () => {
     } catch (toastError) {
       console.error('Failed to show success toast:', toastError)
     }
-
   } catch (error) {
     console.error('Failed to toggle builtin template language:', error)
 
@@ -206,7 +215,7 @@ const refresh = async () => {
 
 // Expose methods for parent components
 defineExpose({
-  refresh
+  refresh,
 })
 </script>
 

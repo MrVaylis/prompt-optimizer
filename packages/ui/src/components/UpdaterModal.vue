@@ -1,8 +1,5 @@
 <template>
-  <Modal
-    :model-value="modelValue"
-    @update:model-value="$emit('update:modelValue', $event)"
-  >
+  <Modal :model-value="modelValue" @update:model-value="$emit('update:modelValue', $event)">
     <template #title>
       {{ t('updater.title') }}
     </template>
@@ -162,7 +159,12 @@
         </div>
       </NCard>
 
-      <NCard v-else-if="!state.isCheckingUpdate && state.stableVersion" size="small" embedded class="updater-card">
+      <NCard
+        v-else-if="!state.isCheckingUpdate && state.stableVersion"
+        size="small"
+        embedded
+        class="updater-card"
+      >
         <template #header>
           <div class="updater-heading">
             <NText class="ui-panel-title">{{ t('updater.latestPrereleaseVersion') }}</NText>
@@ -223,8 +225,8 @@
             :height="8"
           />
           <NText depth="3" class="updater-caption">
-            {{ Math.round(state.downloadProgress.percent) }}%
-            ({{ formatBytes(state.downloadProgress.transferred) }} / {{ formatBytes(state.downloadProgress.total) }})
+            {{ Math.round(state.downloadProgress.percent) }}% ({{ formatBytes(state.downloadProgress.transferred) }}
+            / {{ formatBytes(state.downloadProgress.total) }})
           </NText>
         </div>
       </div>
@@ -289,30 +291,30 @@ const {
   unignoreUpdate,
   openVersionReleaseUrl,
   downloadStableVersion,
-  downloadPrereleaseVersion
+  downloadPrereleaseVersion,
 } = useUpdater()
 
 const isManualUpdateMode = computed(() => state.updateDelivery?.mode !== 'in-app')
 
-const showManualUpdateGuidance = computed(() => (
-  isManualUpdateMode.value && (state.hasStableUpdate || state.hasPrereleaseUpdate)
-))
+const showManualUpdateGuidance = computed(
+  () => isManualUpdateMode.value && (state.hasStableUpdate || state.hasPrereleaseUpdate),
+)
 
-const isUpdatePolicyUnavailable = computed(() => (
-  !state.updateDelivery || state.updateDelivery.reason === 'policy-unavailable'
-))
+const isUpdatePolicyUnavailable = computed(
+  () => !state.updateDelivery || state.updateDelivery.reason === 'policy-unavailable',
+)
 
-const manualUpdateTitle = computed(() => (
+const manualUpdateTitle = computed(() =>
   isUpdatePolicyUnavailable.value
     ? t('updater.updatePolicyUnavailableTitle')
-    : t('updater.manualUpdateTitle')
-))
+    : t('updater.manualUpdateTitle'),
+)
 
-const manualUpdateDescription = computed(() => (
+const manualUpdateDescription = computed(() =>
   isUpdatePolicyUnavailable.value
     ? t('updater.updatePolicyUnavailableDescription')
-    : t('updater.manualUpdateDescription')
-))
+    : t('updater.manualUpdateDescription'),
+)
 
 const stablePrimaryActionLabel = computed(() => {
   if (isManualUpdateMode.value) return t('updater.openReleasePage')
@@ -343,14 +345,9 @@ const handleCheckUpdate = async () => {
   await checkUpdate()
 }
 
-
 const handleInstallUpdate = async () => {
   await installUpdate()
 }
-
-
-
-
 
 const openStableReleaseUrl = async () => {
   await openVersionReleaseUrl('stable')
@@ -395,10 +392,6 @@ const handleUnignoreStableUpdate = async () => {
 const handleUnignorePrereleaseUpdate = async () => {
   await unignoreUpdate('prerelease')
 }
-
-
-
-
 
 // 格式化字节数
 const formatBytes = (bytes: number) => {

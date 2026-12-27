@@ -1,4 +1,4 @@
-import { Template, MessageTemplate } from '../../../types';
+import { Template, MessageTemplate } from '../../../types'
 
 export const template: Template = {
   id: 'image-chinese-optimize',
@@ -93,7 +93,7 @@ export const template: Template = {
 - 每个关键名词配2-3个精准修饰词，强调中式美学特征
 - 若待优化内容为结构化 JSON：优先沿用原有 JSON 结构，并保留所有原始占位符逐字不变
 - 使用地道中文表达，不使用参数/权重/负面清单
-- 适度融入文化元素，营造中式意境`
+- 适度融入文化元素，营造中式意境`,
     },
     {
       role: 'user',
@@ -119,8 +119,8 @@ export const template: Template = {
   "originalPrompt": {{#helpers.toJson}}{{{originalPrompt}}}{{/helpers.toJson}}
 }
 
-请输出适合中文图像模型的优化提示词：`
-    }
+请输出适合中文图像模型的优化提示词：`,
+    },
   ] as MessageTemplate[],
   metadata: {
     version: '1.0.0',
@@ -128,7 +128,7 @@ export const template: Template = {
     author: 'System',
     description: '面向中文图像生成模型做美学增强，擅长中文语境和文化元素融合',
     templateType: 'text2imageOptimize',
-    language: 'zh'
+    language: 'zh',
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

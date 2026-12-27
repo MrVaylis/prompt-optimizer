@@ -29,7 +29,7 @@ vi.mock('../../src/composables/ui/useToast', () => ({
 }))
 
 vi.mock('@vueuse/core', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@vueuse/core')>(),
+  ...(await importOriginal<typeof import('@vueuse/core')>()),
   useElementSize: () => ({
     width: ref(0),
     height: ref(0),
@@ -39,10 +39,11 @@ vi.mock('@vueuse/core', async (importOriginal) => ({
 vi.mock('naive-ui', async (importOriginal) => {
   const actual = await importOriginal<typeof import('naive-ui')>()
 
-  const passthrough = (name: string) => defineComponent({
-    name,
-    template: `<div class="${name}" v-bind="$attrs"><slot /><slot name="header" /><slot name="footer" /><slot name="icon" /></div>`,
-  })
+  const passthrough = (name: string) =>
+    defineComponent({
+      name,
+      template: `<div class="${name}" v-bind="$attrs"><slot /><slot name="header" /><slot name="footer" /><slot name="icon" /></div>`,
+    })
 
   return {
     ...actual,

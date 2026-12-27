@@ -6,9 +6,7 @@ const { mockUnderstand, mockProcessTemplate } = vi.hoisted(() => ({
 }))
 
 vi.mock('@prompt-optimizer/core', async () => {
-  const actual = await vi.importActual<typeof import('@prompt-optimizer/core')>(
-    '@prompt-optimizer/core',
-  )
+  const actual = await vi.importActual<typeof import('@prompt-optimizer/core')>('@prompt-optimizer/core')
 
   return {
     ...actual,
@@ -111,7 +109,9 @@ describe('ImageStyleExtractor reference migration pipeline', () => {
     const templateManager = core.createTemplateManager(storage, language)
     await language.initialize()
     await templateManager.changeBuiltinTemplateLanguage('en-US')
-    mockProcessTemplate.mockImplementationOnce((template, context) => core.TemplateProcessor.processTemplate(template, context))
+    mockProcessTemplate.mockImplementationOnce((template, context) =>
+      core.TemplateProcessor.processTemplate(template, context),
+    )
     mockUnderstand.mockResolvedValueOnce({
       content: JSON.stringify({ prompt: { sign: '营业中' }, defaults: {} }),
     })
@@ -126,7 +126,9 @@ describe('ImageStyleExtractor reference migration pipeline', () => {
     })
 
     const [request] = mockUnderstand.mock.calls[0]
-    expect(request.systemPrompt).toContain('write descriptive values inside prompt and descriptive defaults in Russian by default')
+    expect(request.systemPrompt).toContain(
+      'write descriptive values inside prompt and descriptive defaults in Russian by default',
+    )
     expect(request.systemPrompt).toContain('in its original language')
     expect(request.systemPrompt).not.toContain('Default to Chinese')
     expect(request.userPrompt).toContain('No original prompt is provided')

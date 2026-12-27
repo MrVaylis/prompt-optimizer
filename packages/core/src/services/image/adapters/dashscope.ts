@@ -5,7 +5,7 @@ import type {
   ImageRequest,
   ImageResult,
   ImageModelConfig,
-  ImageParameterDefinition
+  ImageParameterDefinition,
 } from '../types'
 import { ImageError } from '../errors'
 import { IMAGE_ERROR_CODES } from '../../../constants/error-codes'
@@ -35,7 +35,8 @@ export class DashScopeImageAdapter extends AbstractImageProviderAdapter {
     return {
       id: 'dashscope',
       name: 'DashScope',
-      description: 'Alibaba Cloud DashScope image generation service with Qwen image models for text-to-image and image editing',
+      description:
+        'Alibaba Cloud DashScope image generation service with Qwen image models for text-to-image and image editing',
       corsRestricted: true,
       requiresApiKey: true,
       defaultBaseURL: 'https://dashscope.aliyuncs.com',
@@ -46,9 +47,9 @@ export class DashScopeImageAdapter extends AbstractImageProviderAdapter {
         optional: ['baseURL'],
         fieldTypes: {
           apiKey: 'string',
-          baseURL: 'string'
-        }
-      }
+          baseURL: 'string',
+        },
+      },
     }
   }
 
@@ -62,14 +63,14 @@ export class DashScopeImageAdapter extends AbstractImageProviderAdapter {
         capabilities: {
           text2image: true,
           image2image: true,
-          multiImage: true
+          multiImage: true,
         },
         parameterDefinitions: this.getQwenImageParameterDefinitions(),
         defaultParameterValues: {
           size: '1328*1328',
           prompt_extend: true,
-          watermark: false
-        }
+          watermark: false,
+        },
       },
       {
         id: 'qwen-image-3.0',
@@ -79,32 +80,33 @@ export class DashScopeImageAdapter extends AbstractImageProviderAdapter {
         capabilities: {
           text2image: true,
           image2image: true,
-          multiImage: true
+          multiImage: true,
         },
         parameterDefinitions: this.getQwenImageParameterDefinitions(),
         defaultParameterValues: {
           size: '1328*1328',
           prompt_extend: true,
-          watermark: false
-        }
+          watermark: false,
+        },
       },
       // Qwen-Image-Edit 图生图模型
       {
         id: 'qwen-image-edit',
         name: 'Qwen Image Edit',
-        description: 'Qwen image editing model with multi-image input support for text edits, object changes, action changes, and style transfer',
+        description:
+          'Qwen image editing model with multi-image input support for text edits, object changes, action changes, and style transfer',
         providerId: 'dashscope',
         capabilities: {
           text2image: false,
           image2image: true,
-          multiImage: true
+          multiImage: true,
         },
         parameterDefinitions: this.getQwenImageEditParameterDefinitions(),
         defaultParameterValues: {
           prompt_extend: true,
-          watermark: false
-        }
-      }
+          watermark: false,
+        },
+      },
     ]
   }
 
@@ -116,28 +118,28 @@ export class DashScopeImageAdapter extends AbstractImageProviderAdapter {
         descriptionKey: 'image.params.size.description',
         type: 'string',
         defaultValue: '1328*1328',
-        allowedValues: ['1664*928', '1472*1140', '1328*1328', '1140*1472', '928*1664']
+        allowedValues: ['1664*928', '1472*1140', '1328*1328', '1140*1472', '928*1664'],
       },
       {
         name: 'negative_prompt',
         labelKey: 'image.params.negativePrompt.label',
         descriptionKey: 'image.params.negativePrompt.description',
         type: 'string',
-        defaultValue: ''
+        defaultValue: '',
       },
       {
         name: 'prompt_extend',
         labelKey: 'image.params.promptExtend.label',
         descriptionKey: 'image.params.promptExtend.description',
         type: 'boolean',
-        defaultValue: true
+        defaultValue: true,
       },
       {
         name: 'watermark',
         labelKey: 'image.params.watermark.label',
         descriptionKey: 'image.params.watermark.description',
         type: 'boolean',
-        defaultValue: false
+        defaultValue: false,
       },
       {
         name: 'seed',
@@ -145,8 +147,8 @@ export class DashScopeImageAdapter extends AbstractImageProviderAdapter {
         descriptionKey: 'image.params.seed.description',
         type: 'integer',
         minValue: 0,
-        maxValue: 2147483647
-      }
+        maxValue: 2147483647,
+      },
     ]
   }
 
@@ -160,21 +162,21 @@ export class DashScopeImageAdapter extends AbstractImageProviderAdapter {
         labelKey: 'image.params.negativePrompt.label',
         descriptionKey: 'image.params.negativePrompt.description',
         type: 'string',
-        defaultValue: ''
+        defaultValue: '',
       },
       {
         name: 'prompt_extend',
         labelKey: 'image.params.promptExtend.label',
         descriptionKey: 'image.params.promptExtend.description',
         type: 'boolean',
-        defaultValue: true
+        defaultValue: true,
       },
       {
         name: 'watermark',
         labelKey: 'image.params.watermark.label',
         descriptionKey: 'image.params.watermark.description',
         type: 'boolean',
-        defaultValue: false
+        defaultValue: false,
       },
       {
         name: 'seed',
@@ -182,8 +184,8 @@ export class DashScopeImageAdapter extends AbstractImageProviderAdapter {
         descriptionKey: 'image.params.seed.description',
         type: 'integer',
         minValue: 0,
-        maxValue: 2147483647
-      }
+        maxValue: 2147483647,
+      },
     ]
   }
 
@@ -192,8 +194,7 @@ export class DashScopeImageAdapter extends AbstractImageProviderAdapter {
       return {
         prompt: '一朵简单的红色花朵',
         count: 1,
-        paramOverrides: {
-        }
+        paramOverrides: {},
       }
     }
 
@@ -202,9 +203,9 @@ export class DashScopeImageAdapter extends AbstractImageProviderAdapter {
         prompt: 'make this image more colorful',
         inputImage: {
           b64: AbstractImageProviderAdapter.TEST_IMAGE_BASE64.split(',')[1],
-          mimeType: 'image/png'
+          mimeType: 'image/png',
         },
-        count: 1
+        count: 1,
       }
     }
 
@@ -222,13 +223,13 @@ export class DashScopeImageAdapter extends AbstractImageProviderAdapter {
     if (this.isQwenImageEditModel(modelId)) {
       return {
         prompt_extend: true,
-        watermark: false
+        watermark: false,
       }
     }
     return {
       size: '1328*1328',
       prompt_extend: true,
-      watermark: false
+      watermark: false,
     }
   }
 
@@ -242,7 +243,10 @@ export class DashScopeImageAdapter extends AbstractImageProviderAdapter {
 
   protected async doGenerate(request: ImageRequest, config: ImageModelConfig): Promise<ImageResult> {
     const hasInputImages = !!request.inputImage || !!request.inputImages?.length
-    if (this.isQwenImageEditModel(config.modelId) || (this.isQwenImageUnifiedModel(config.modelId) && hasInputImages)) {
+    if (
+      this.isQwenImageEditModel(config.modelId) ||
+      (this.isQwenImageUnifiedModel(config.modelId) && hasInputImages)
+    ) {
       // Qwen-Image-Edit 图生图使用同步 API
       return await this.generateWithQwenImageEdit(request, config)
     }
@@ -259,7 +263,7 @@ export class DashScopeImageAdapter extends AbstractImageProviderAdapter {
 
     const merged: Record<string, any> = {
       ...config.paramOverrides,
-      ...request.paramOverrides
+      ...request.paramOverrides,
     }
 
     const payload = {
@@ -270,28 +274,28 @@ export class DashScopeImageAdapter extends AbstractImageProviderAdapter {
             role: 'user',
             content: [
               {
-                text: request.prompt
-              }
-            ]
-          }
-        ]
+                text: request.prompt,
+              },
+            ],
+          },
+        ],
       },
       parameters: {
         size: merged.size || '1328*1328',
         ...(merged.negative_prompt ? { negative_prompt: merged.negative_prompt } : {}),
         ...(merged.prompt_extend !== undefined ? { prompt_extend: merged.prompt_extend } : {}),
         ...(merged.watermark !== undefined ? { watermark: merged.watermark } : {}),
-        ...(merged.seed !== undefined ? { seed: merged.seed } : {})
-      }
+        ...(merged.seed !== undefined ? { seed: merged.seed } : {}),
+      },
     }
 
     const response = await fetch(url, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${config.connectionConfig?.apiKey}`,
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
       },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     })
 
     if (!response.ok) {
@@ -311,7 +315,10 @@ export class DashScopeImageAdapter extends AbstractImageProviderAdapter {
 
     // 检查是否有错误
     if (data.code) {
-      throw new ImageError(IMAGE_ERROR_CODES.GENERATION_FAILED, data.message || `DashScope API error: ${data.code}`)
+      throw new ImageError(
+        IMAGE_ERROR_CODES.GENERATION_FAILED,
+        data.message || `DashScope API error: ${data.code}`,
+      )
     }
 
     // 解析 Qwen-Image 响应
@@ -329,29 +336,34 @@ export class DashScopeImageAdapter extends AbstractImageProviderAdapter {
     }
 
     return {
-      images: [{
-        url: imageContent.image,
-        mimeType: 'image/png'
-      }],
+      images: [
+        {
+          url: imageContent.image,
+          mimeType: 'image/png',
+        },
+      ],
       metadata: {
         providerId: 'dashscope',
         modelId: config.modelId,
         configId: config.id,
-        usage: data.usage
-      }
+        usage: data.usage,
+      },
     }
   }
 
   /**
    * 使用 Qwen-Image-Edit 模型编辑图像（同步接口）
    */
-  private async generateWithQwenImageEdit(request: ImageRequest, config: ImageModelConfig): Promise<ImageResult> {
+  private async generateWithQwenImageEdit(
+    request: ImageRequest,
+    config: ImageModelConfig,
+  ): Promise<ImageResult> {
     const baseUrl = config.connectionConfig?.baseURL || this.getProvider().defaultBaseURL
     const url = `${baseUrl}/api/v1/services/aigc/multimodal-generation/generation`
 
     const merged: Record<string, any> = {
       ...config.paramOverrides,
-      ...request.paramOverrides
+      ...request.paramOverrides,
     }
 
     // 构建 content 数组，包含输入图像和文本提示词
@@ -382,26 +394,26 @@ export class DashScopeImageAdapter extends AbstractImageProviderAdapter {
         messages: [
           {
             role: 'user',
-            content
-          }
-        ]
+            content,
+          },
+        ],
       },
       parameters: {
         ...(this.isQwenImageUnifiedModel(config.modelId) ? { size: merged.size || '1328*1328' } : {}),
         ...(merged.negative_prompt ? { negative_prompt: merged.negative_prompt } : {}),
         ...(merged.prompt_extend !== undefined ? { prompt_extend: merged.prompt_extend } : {}),
         ...(merged.watermark !== undefined ? { watermark: merged.watermark } : {}),
-        ...(merged.seed !== undefined ? { seed: merged.seed } : {})
-      }
+        ...(merged.seed !== undefined ? { seed: merged.seed } : {}),
+      },
     }
 
     const response = await fetch(url, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${config.connectionConfig?.apiKey}`,
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
       },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     })
 
     if (!response.ok) {
@@ -421,7 +433,10 @@ export class DashScopeImageAdapter extends AbstractImageProviderAdapter {
 
     // 检查是否有错误
     if (data.code) {
-      throw new ImageError(IMAGE_ERROR_CODES.GENERATION_FAILED, data.message || `DashScope API error: ${data.code}`)
+      throw new ImageError(
+        IMAGE_ERROR_CODES.GENERATION_FAILED,
+        data.message || `DashScope API error: ${data.code}`,
+      )
     }
 
     // 解析响应 - 只取第一张图像
@@ -436,16 +451,18 @@ export class DashScopeImageAdapter extends AbstractImageProviderAdapter {
       for (const item of contentArr) {
         if (item.image) {
           return {
-            images: [{
-              url: item.image,
-              mimeType: 'image/png'
-            }],
+            images: [
+              {
+                url: item.image,
+                mimeType: 'image/png',
+              },
+            ],
             metadata: {
               providerId: 'dashscope',
               modelId: config.modelId,
               configId: config.id,
-              usage: data.usage
-            }
+              usage: data.usage,
+            },
           }
         }
       }

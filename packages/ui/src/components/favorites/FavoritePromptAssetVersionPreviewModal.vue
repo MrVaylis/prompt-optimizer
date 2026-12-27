@@ -1,8 +1,5 @@
 <template>
-  <NModal
-    :show="show"
-    @update:show="$emit('update:show', $event)"
-  >
+  <NModal :show="show" @update:show="$emit('update:show', $event)">
     <NCard
       class="favorite-prompt-asset-version-preview-modal"
       :title="modalTitle"
@@ -56,11 +53,7 @@ const modalTitle = computed(() =>
     : t('favorites.version.title'),
 )
 
-const previewText = computed(() =>
-  props.version
-    ? promptContentToEditableText(props.version.content)
-    : '',
-)
+const previewText = computed(() => (props.version ? promptContentToEditableText(props.version.content) : ''))
 </script>
 
 <style scoped>

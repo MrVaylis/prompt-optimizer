@@ -10,7 +10,7 @@ vi.mock('openai', () => {
       constructor() {
         return mockOpenAIInstance
       }
-    }
+    },
   }
 })
 
@@ -18,9 +18,7 @@ describe('XiaomiMimoTokenPlanAdapter', () => {
   let adapter: XiaomiMimoTokenPlanAdapter
   let config: TextModelConfig
 
-  const messages: Message[] = [
-    { role: 'user', content: 'Hello' }
-  ]
+  const messages: Message[] = [{ role: 'user', content: 'Hello' }]
 
   beforeEach(() => {
     adapter = new XiaomiMimoTokenPlanAdapter()
@@ -35,25 +33,25 @@ describe('XiaomiMimoTokenPlanAdapter', () => {
       modelMeta: model,
       connectionConfig: {
         apiKey: 'test-mimo-key',
-        baseURL: provider.defaultBaseURL
+        baseURL: provider.defaultBaseURL,
       },
       paramOverrides: {
-        max_completion_tokens: 1024
-      }
+        max_completion_tokens: 1024,
+      },
     }
 
     mockOpenAIInstance = {
       chat: {
         completions: {
-          create: vi.fn()
-        }
+          create: vi.fn(),
+        },
       },
       models: {
-        list: vi.fn()
+        list: vi.fn(),
       },
       responses: {
-        create: vi.fn()
-      }
+        create: vi.fn(),
+      },
     }
   })
 
@@ -71,10 +69,10 @@ describe('XiaomiMimoTokenPlanAdapter', () => {
   it('should expose MiMo 2.6 series as static defaults', () => {
     const models = adapter.getModels()
 
-    expect(models.map(model => model.id)).toEqual([
+    expect(models.map((model) => model.id)).toEqual([
       'mimo-v2.6-pro',
       'mimo-v2.6-flash',
-      'mimo-v2.6-pro-ultraspeed'
+      'mimo-v2.6-pro-ultraspeed',
     ])
     expect(models[0].capabilities.maxContextLength).toBe(1000000)
     expect(models[1].capabilities.supportsTools).toBe(true)
@@ -85,11 +83,11 @@ describe('XiaomiMimoTokenPlanAdapter', () => {
       choices: [
         {
           message: {
-            content: 'ok'
+            content: 'ok',
           },
-          finish_reason: 'stop'
-        }
-      ]
+          finish_reason: 'stop',
+        },
+      ],
     })
 
     await adapter.sendMessage(messages, config)
@@ -98,8 +96,8 @@ describe('XiaomiMimoTokenPlanAdapter', () => {
       expect.objectContaining({
         model: 'mimo-v2.6-pro',
         messages: [{ role: 'user', content: 'Hello' }],
-        max_completion_tokens: 1024
-      })
+        max_completion_tokens: 1024,
+      }),
     )
     expect(mockOpenAIInstance.responses.create).not.toHaveBeenCalled()
   })

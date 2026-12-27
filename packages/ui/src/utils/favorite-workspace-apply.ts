@@ -51,11 +51,10 @@ export type FavoriteWorkspaceApplyDraft = {
   selectedExampleText: string | null
 }
 
-export const promptModeKeyToWorkspaceTargetKey = (
-  modeKey: PromptModeKey,
-): FavoriteWorkspaceTargetKey => {
+export const promptModeKeyToWorkspaceTargetKey = (modeKey: PromptModeKey): FavoriteWorkspaceTargetKey => {
   switch (modeKey) {
-    case 'video-create': return 'video-create'
+    case 'video-create':
+      return 'video-create'
     case 'basic-user':
       return 'basic-user'
     case 'pro-variable':
@@ -74,9 +73,7 @@ export const promptModeKeyToWorkspaceTargetKey = (
   }
 }
 
-const favoriteModeToWorkspaceTargetKey = (
-  mode: FavoriteModeCompat,
-): FavoriteWorkspaceTargetKey => {
+const favoriteModeToWorkspaceTargetKey = (mode: FavoriteModeCompat): FavoriteWorkspaceTargetKey => {
   if (mode.functionMode === 'video') return 'video-create'
   if (mode.functionMode === 'image') {
     return `image-${mode.imageSubMode || 'text2image'}`
@@ -89,9 +86,7 @@ const favoriteModeToWorkspaceTargetKey = (
   return mode.optimizationMode === 'user' ? 'basic-user' : 'basic-system'
 }
 
-const legacyFavoriteModeFromSource = (
-  favorite: FavoriteWorkspaceApplySource,
-): FavoriteModeCompat | null => {
+const legacyFavoriteModeFromSource = (favorite: FavoriteWorkspaceApplySource): FavoriteModeCompat | null => {
   if (favorite.functionMode === 'video') return { functionMode: 'video' }
   if (favorite.functionMode === 'image') {
     return {
@@ -134,11 +129,7 @@ const normalizeGeneratedMessageIdPart = (value: string | undefined): string => {
   return normalized || 'favorite'
 }
 
-const createGeneratedMessageId = (
-  sourceKey: string,
-  index: number,
-  usedIds: Set<string>,
-): string => {
+const createGeneratedMessageId = (sourceKey: string, index: number, usedIds: Set<string>): string => {
   const base = `${normalizeGeneratedMessageIdPart(sourceKey)}-message-${index + 1}`
   let candidate = base
   let suffix = 2
@@ -176,10 +167,7 @@ const normalizeConversationMessages = (
       ...message,
       id,
       content,
-      originalContent:
-        typeof message.originalContent === 'string'
-          ? message.originalContent
-          : content,
+      originalContent: typeof message.originalContent === 'string' ? message.originalContent : content,
     }
   })
 }
@@ -205,10 +193,7 @@ const conversationMessagesFromDraftSources = (
   return null
 }
 
-const promptContentToWorkspaceText = (
-  content: PromptContent,
-  fallback: string,
-): string => {
+const promptContentToWorkspaceText = (content: PromptContent, fallback: string): string => {
   if (content.kind === 'text') {
     return content.text
   }
@@ -226,9 +211,7 @@ const promptContentToWorkspaceText = (
 
   if (messageTexts.length === 0) return fallback
 
-  return messageTexts
-    .map((message) => `[${message.role}]\n${message.content}`)
-    .join('\n\n')
+  return messageTexts.map((message) => `[${message.role}]\n${message.content}`).join('\n\n')
 }
 
 export const createFavoriteWorkspaceApplyDraft = (
@@ -246,10 +229,7 @@ export const createFavoriteWorkspaceApplyDraft = (
     : favoriteMode
       ? favoriteModeToWorkspaceTargetKey(favoriteMode)
       : null
-  const selectedExample = pickFavoriteReproducibilityExample(
-    projection.reproducibility.examples,
-    options,
-  )
+  const selectedExample = pickFavoriteReproducibilityExample(projection.reproducibility.examples, options)
   const conversationMessages = conversationMessagesFromDraftSources(
     targetKey,
     selectedExample,

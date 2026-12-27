@@ -53,7 +53,9 @@ export interface UseEvaluationHandlerOptions {
   subMode: Ref<string> | ComputedRef<string>
   proContext?: Ref<ProEvaluationContext | undefined> | ComputedRef<ProEvaluationContext | undefined>
   analysisContext?: Ref<ProEvaluationContext | undefined> | ComputedRef<ProEvaluationContext | undefined>
-  resultTargets?: Ref<Record<string, ResultEvaluationTarget>> | ComputedRef<Record<string, ResultEvaluationTarget>>
+  resultTargets?:
+    | Ref<Record<string, ResultEvaluationTarget>>
+    | ComputedRef<Record<string, ResultEvaluationTarget>>
   comparePayload?: Ref<CompareEvaluationPayload | null> | ComputedRef<CompareEvaluationPayload | null>
   currentIterateRequirement?: Ref<string> | ComputedRef<string>
   externalEvaluation?: UseEvaluationReturn
@@ -79,21 +81,21 @@ export interface UseEvaluationHandlerReturn {
   evaluation: UseEvaluationReturn
   handleEvaluate: (
     type: EvaluationType,
-    options?: { userFeedback?: string; variantId?: string; openPanel?: boolean }
+    options?: { userFeedback?: string; variantId?: string; openPanel?: boolean },
   ) => Promise<void>
   handleEvaluateWithFeedback: (
     type: EvaluationType,
     userFeedback: string,
-    options?: { variantId?: string }
+    options?: { variantId?: string },
   ) => Promise<void>
   handleReEvaluate: () => Promise<void>
   handleEvaluateActiveWithFeedback: (userFeedback: string) => Promise<void>
   clearBeforeTest: () => void
   createApplyImprovementHandler: (
-    promptPanelRef: Ref<PromptPanelRef | null>
+    promptPanelRef: Ref<PromptPanelRef | null>,
   ) => (payload: { improvement: string; type: EvaluationType }) => void
   createRewriteFromEvaluationHandler: (
-    promptPanelRef: Ref<PromptPanelRef | null>
+    promptPanelRef: Ref<PromptPanelRef | null>,
   ) => (payload: { result: EvaluationResponse; type: EvaluationType }) => void
   getResultEvaluationProps: (variantId: string) => ResultEvaluationViewProps
   compareEvaluation: {
@@ -129,9 +131,7 @@ const normalizeInlineText = (content: string | undefined): string =>
 const summarizeText = (content: string | undefined, maxLength = 80): string => {
   const normalized = normalizeInlineText(content)
   if (!normalized) return ''
-  return normalized.length > maxLength
-    ? `${normalized.slice(0, maxLength)}...`
-    : normalized
+  return normalized.length > maxLength ? `${normalized.slice(0, maxLength)}...` : normalized
 }
 
 const WORKSPACE_PROMPT_MARKER = '[Current workspace prompt under optimization]'
@@ -153,11 +153,7 @@ const toVariableDesignContextBlock = (
   if (!isProUserEvaluationContext(context)) return undefined
 
   const variableNames = Array.from(
-    new Set(
-      context.variables
-        .map((variable) => variable.name?.trim() || '')
-        .filter(Boolean)
-    )
+    new Set(context.variables.map((variable) => variable.name?.trim() || '').filter(Boolean)),
   )
 
   if (!variableNames.length) return undefined
@@ -179,9 +175,7 @@ const toConversationDesignContextBlock = (
   const conversationLines = context.conversationMessages
     .map((message) => {
       const role = message.role?.trim() || 'unknown'
-      const content = message.isTarget
-        ? WORKSPACE_PROMPT_MARKER
-        : summarizeText(message.content)
+      const content = message.isTarget ? WORKSPACE_PROMPT_MARKER : summarizeText(message.content)
       if (!content) return null
       return {
         isTarget: !!message.isTarget,
@@ -197,15 +191,10 @@ const toConversationDesignContextBlock = (
 
     const targetIndex = conversationLines.findIndex((line) => line.isTarget)
     if (targetIndex < 0) {
-      return conversationLines
-        .slice(0, ANALYSIS_CONVERSATION_CONTEXT_MAX_LINES)
-        .map((line) => line.text)
+      return conversationLines.slice(0, ANALYSIS_CONVERSATION_CONTEXT_MAX_LINES).map((line) => line.text)
     }
 
-    let start = Math.max(
-      0,
-      targetIndex - Math.floor((ANALYSIS_CONVERSATION_CONTEXT_MAX_LINES - 1) / 2)
-    )
+    let start = Math.max(0, targetIndex - Math.floor((ANALYSIS_CONVERSATION_CONTEXT_MAX_LINES - 1) / 2))
     let end = start + ANALYSIS_CONVERSATION_CONTEXT_MAX_LINES
 
     if (end > conversationLines.length) {
@@ -216,10 +205,7 @@ const toConversationDesignContextBlock = (
     return conversationLines.slice(start, end).map((line) => line.text)
   })()
 
-  const contentLines = [
-    `Target message role: ${targetRole}`,
-    'Conversation context:',
-  ]
+  const contentLines = [`Target message role: ${targetRole}`, 'Conversation context:']
 
   if (visibleConversationLines.length) {
     contentLines.push(...visibleConversationLines)
@@ -264,9 +250,7 @@ const toDesignContextBlock = (
   }
 }
 
-export function useEvaluationHandler(
-  options: UseEvaluationHandlerOptions
-): UseEvaluationHandlerReturn {
+export function useEvaluationHandler(options: UseEvaluationHandlerOptions): UseEvaluationHandlerReturn {
   const { locale, t } = useI18n() as unknown as {
     locale: Ref<string>
     t: (key: string) => string
@@ -290,13 +274,15 @@ export function useEvaluationHandler(
     persistedResults,
   } = options
 
-  const evaluation = externalEvaluation ?? useEvaluation(services, {
-    evaluationModelKey,
-    resolveEvaluationModelKey,
-    functionMode,
-    subMode,
-    captureAssessment: options.captureAssessment,
-  })
+  const evaluation =
+    externalEvaluation ??
+    useEvaluation(services, {
+      evaluationModelKey,
+      resolveEvaluationModelKey,
+      functionMode,
+      subMode,
+      captureAssessment: options.captureAssessment,
+    })
 
   if (persistedResults) {
     Object.entries(persistedResults.value.result || {}).forEach(([variantId, result]) => {
@@ -309,34 +295,44 @@ export function useEvaluationHandler(
     }
 
     watch(
-      () => Object.fromEntries(
-        Object.entries(evaluation.state.result)
-          .filter(([, item]) => item.result !== null)
-          .map(([variantId, item]) => [variantId, item.result])
-      ),
+      () =>
+        Object.fromEntries(
+          Object.entries(evaluation.state.result)
+            .filter(([, item]) => item.result !== null)
+            .map(([variantId, item]) => [variantId, item.result]),
+        ),
       (next) => {
         persistedResults.value.result = { ...next }
       },
-      { deep: true }
+      { deep: true },
     )
 
-    watch(() => evaluation.state.compare.result, (next) => {
-      if (persistedResults.value.compare === next) return
-      persistedResults.value.compare = next ?? null
-    })
-    watch(() => evaluation.state['prompt-only'].result, (next) => {
-      if (persistedResults.value['prompt-only'] === next) return
-      persistedResults.value['prompt-only'] = next ?? null
-    })
-    watch(() => evaluation.state['prompt-iterate'].result, (next) => {
-      if (persistedResults.value['prompt-iterate'] === next) return
-      persistedResults.value['prompt-iterate'] = next ?? null
-    })
+    watch(
+      () => evaluation.state.compare.result,
+      (next) => {
+        if (persistedResults.value.compare === next) return
+        persistedResults.value.compare = next ?? null
+      },
+    )
+    watch(
+      () => evaluation.state['prompt-only'].result,
+      (next) => {
+        if (persistedResults.value['prompt-only'] === next) return
+        persistedResults.value['prompt-only'] = next ?? null
+      },
+    )
+    watch(
+      () => evaluation.state['prompt-iterate'].result,
+      (next) => {
+        if (persistedResults.value['prompt-iterate'] === next) return
+        persistedResults.value['prompt-iterate'] = next ?? null
+      },
+    )
   }
 
   const handleEvaluate = async (
     type: EvaluationType,
-    options?: { userFeedback?: string; variantId?: string; openPanel?: boolean }
+    options?: { userFeedback?: string; variantId?: string; openPanel?: boolean },
   ): Promise<void> => {
     const focus = options?.userFeedback?.trim() || ''
     const evaluationContext = proContext?.value
@@ -382,9 +378,7 @@ export function useEvaluationHandler(
         return value.trim().length > 0
       })
 
-      return entries.length
-        ? Object.fromEntries(entries)
-        : undefined
+      return entries.length ? Object.fromEntries(entries) : undefined
     })()
     const analysisDesignContext = toDesignContextBlock(
       promptAnalysisContext,
@@ -393,10 +387,7 @@ export function useEvaluationHandler(
     )
     const defaultAnalysisTarget: EvaluationTarget = {
       workspacePrompt: analysisOptimized,
-      designContext:
-        functionMode.value === 'basic'
-          ? undefined
-          : analysisDesignContext,
+      designContext: functionMode.value === 'basic' ? undefined : analysisDesignContext,
     }
     const analysisTarget = analysisTargetResolver?.(defaultAnalysisTarget) ?? defaultAnalysisTarget
 
@@ -433,7 +424,7 @@ export function useEvaluationHandler(
   const handleEvaluateWithFeedback = async (
     type: EvaluationType,
     userFeedback: string,
-    options?: { variantId?: string }
+    options?: { variantId?: string },
   ): Promise<void> => {
     await handleEvaluate(type, {
       userFeedback,
@@ -502,10 +493,7 @@ export function useEvaluationHandler(
         active.type === 'compare'
           ? compareTarget?.workspacePrompt || analysisOptimizedPrompt.value || ''
           : analysisOptimizedPrompt.value || ''
-      const referencePrompt =
-        active.type === 'compare'
-          ? compareTarget?.referencePrompt
-          : undefined
+      const referencePrompt = active.type === 'compare' ? compareTarget?.referencePrompt : undefined
       const language = normalizeRewriteLocaleLanguage(locale.value)
 
       return buildRewritePayload({
@@ -544,9 +532,7 @@ export function useEvaluationHandler(
     evaluation.clearResult('compare')
   }
 
-  const createApplyImprovementHandler = (
-    promptPanelRef: Ref<PromptPanelRef | null>
-  ) => {
+  const createApplyImprovementHandler = (promptPanelRef: Ref<PromptPanelRef | null>) => {
     return (payload: { improvement: string; type: EvaluationType }): void => {
       const { improvement } = payload
       evaluation.closePanel()
@@ -556,9 +542,7 @@ export function useEvaluationHandler(
     }
   }
 
-  const createRewriteFromEvaluationHandler = (
-    promptPanelRef: Ref<PromptPanelRef | null>
-  ) => {
+  const createRewriteFromEvaluationHandler = (promptPanelRef: Ref<PromptPanelRef | null>) => {
     return (payload: { result: EvaluationResponse; type: EvaluationType }): void => {
       if (!payload.result) return
 
@@ -567,10 +551,7 @@ export function useEvaluationHandler(
         payload.type === 'compare'
           ? compareTarget?.workspacePrompt || analysisOptimizedPrompt.value || ''
           : analysisOptimizedPrompt.value || ''
-      const referencePrompt =
-        payload.type === 'compare'
-          ? compareTarget?.referencePrompt
-          : undefined
+      const referencePrompt = payload.type === 'compare' ? compareTarget?.referencePrompt : undefined
       const language = normalizeRewriteLocaleLanguage(locale.value)
       const rewritePayload = buildRewritePayload({
         result: payload.result,

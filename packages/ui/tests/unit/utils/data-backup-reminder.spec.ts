@@ -46,9 +46,7 @@ const createMockServices = (overrides?: {
     ]),
   },
   modelManager: {
-    exportData: vi.fn(async () => [
-      { id: 'model-1', name: overrides?.modelName ?? 'OpenAI', enabled: true },
-    ]),
+    exportData: vi.fn(async () => [{ id: 'model-1', name: overrides?.modelName ?? 'OpenAI', enabled: true }]),
   },
   imageModelManager: {
     exportData: vi.fn(async () => []),
@@ -77,7 +75,9 @@ describe('data backup reminder', () => {
     const now = new Date('2026-05-06T00:00:00.000Z')
 
     expect(isDataBackupReminderDue({}, now, { hasCloudBackup: true })).toBe(false)
-    expect(isDataBackupReminderDue({ lastBackupAt: 'invalid-date' }, now, { hasCloudBackup: true })).toBe(false)
+    expect(isDataBackupReminderDue({ lastBackupAt: 'invalid-date' }, now, { hasCloudBackup: true })).toBe(
+      false,
+    )
   })
 
   it('is due only after 30 days since the last backup when cloud backup is configured', () => {

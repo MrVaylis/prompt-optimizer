@@ -6,7 +6,7 @@ import type {
   ImageRequest,
   ImageResult,
   ImageModelConfig,
-  ImageParameterDefinition
+  ImageParameterDefinition,
 } from '../types'
 import { IMAGE_ERROR_CODES } from '../../../constants/error-codes'
 
@@ -29,9 +29,9 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
         optional: ['baseURL'],
         fieldTypes: {
           apiKey: 'string',
-          baseURL: 'string'
-        }
-      }
+          baseURL: 'string',
+        },
+      },
     }
   }
 
@@ -46,7 +46,7 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
         capabilities: {
           text2image: true,
           image2image: true,
-          multiImage: false
+          multiImage: false,
         },
         parameterDefinitions: [
           {
@@ -55,7 +55,7 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
             descriptionKey: 'params.imageSize.description',
             type: 'string',
             defaultValue: '1024x1024',
-            allowedValues: ['1024x1024', '960x1280', '768x1024', '720x1440', '720x1280']
+            allowedValues: ['1024x1024', '960x1280', '768x1024', '720x1440', '720x1280'],
           },
           {
             name: 'num_inference_steps',
@@ -64,7 +64,7 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
             type: 'integer',
             defaultValue: 20,
             minValue: 1,
-            maxValue: 100
+            maxValue: 100,
           },
           {
             name: 'guidance_scale',
@@ -74,7 +74,7 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
             defaultValue: 7.5,
             minValue: 1.0,
             maxValue: 20.0,
-            step: 0.5
+            step: 0.5,
           },
           {
             name: 'seed',
@@ -82,20 +82,20 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
             descriptionKey: 'params.seed.description',
             type: 'integer',
             minValue: 0,
-            maxValue: 9999999999
+            maxValue: 9999999999,
           },
           {
             name: 'negative_prompt',
             labelKey: 'params.negativePrompt.label',
             descriptionKey: 'params.negativePrompt.description',
-            type: 'string'
-          }
+            type: 'string',
+          },
         ],
         defaultParameterValues: {
           image_size: '1024x1024',
           num_inference_steps: 20,
-          guidance_scale: 7.5
-        }
+          guidance_scale: 7.5,
+        },
       },
       {
         id: 'Qwen/Qwen-Image',
@@ -105,7 +105,7 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
         capabilities: {
           text2image: true,
           image2image: false,
-          multiImage: false
+          multiImage: false,
         },
         parameterDefinitions: [
           {
@@ -114,7 +114,15 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
             descriptionKey: 'params.imageSize.description',
             type: 'string',
             defaultValue: '1328x1328',
-            allowedValues: ['1328x1328', '1664x928', '928x1664', '1472x1140', '1140x1472', '1584x1056', '1056x1584']
+            allowedValues: [
+              '1328x1328',
+              '1664x928',
+              '928x1664',
+              '1472x1140',
+              '1140x1472',
+              '1584x1056',
+              '1056x1584',
+            ],
           },
           {
             name: 'num_inference_steps',
@@ -123,7 +131,7 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
             type: 'integer',
             defaultValue: 50,
             minValue: 1,
-            maxValue: 100
+            maxValue: 100,
           },
           {
             name: 'cfg',
@@ -133,15 +141,15 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
             defaultValue: 4.0,
             minValue: 0.1,
             maxValue: 20.0,
-            step: 0.1
-          }
+            step: 0.1,
+          },
         ],
         defaultParameterValues: {
           image_size: '1328x1328',
           num_inference_steps: 50,
-          cfg: 4.0
-        }
-      }
+          cfg: 4.0,
+        },
+      },
     ]
   }
 
@@ -150,7 +158,7 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
     this.validateConnectionConfig(connectionConfig)
 
     const headers = {
-      'Authorization': `Bearer ${connectionConfig.apiKey}`
+      'Authorization': `Bearer ${connectionConfig.apiKey}`,
     }
     const baseURL = connectionConfig.baseURL || this.getProvider().defaultBaseURL
 
@@ -164,26 +172,23 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
         enabled: true,
         connectionConfig: { apiKey: connectionConfig.apiKey, baseURL },
         provider: this.getProvider(),
-        model: this.buildDefaultModel('')
+        model: this.buildDefaultModel(''),
       } as any
 
       // 分别获取不同能力的模型
       const [text2imageResponse, image2imageResponse] = await Promise.all([
         this.apiCall(tmpConfig, '/models?type=image&sub_type=text-to-image', {
           method: 'GET',
-          headers
+          headers,
         }),
         this.apiCall(tmpConfig, '/models?type=image&sub_type=image-to-image', {
           method: 'GET',
-          headers
-        })
+          headers,
+        }),
       ])
 
       // 组装模型能力
-      return this.assembleModelCapabilities(
-        text2imageResponse.data || [],
-        image2imageResponse.data || []
-      )
+      return this.assembleModelCapabilities(text2imageResponse.data || [], image2imageResponse.data || [])
     } catch (error) {
       console.warn('Failed to load dynamic models, using static list:', error)
       return this.getModels()
@@ -204,10 +209,10 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
         capabilities: {
           text2image: true,
           image2image: image2imageSet.has(model.id), // 检查是否也支持图生图
-          multiImage: false
+          multiImage: false,
         },
         parameterDefinitions: this.getParameterDefinitions(model.id),
-        defaultParameterValues: this.getDefaultParameterValues(model.id)
+        defaultParameterValues: this.getDefaultParameterValues(model.id),
       })
     })
 
@@ -220,12 +225,12 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
           description: `SiliconFlow ${model.id} model (Image-to-Image only)`,
           providerId: 'siliconflow',
           capabilities: {
-            text2image: false,    // 纯图生图模型
+            text2image: false, // 纯图生图模型
             image2image: true,
-            multiImage: false
+            multiImage: false,
           },
           parameterDefinitions: this.getParameterDefinitions(model.id),
-          defaultParameterValues: this.getDefaultParameterValues(model.id)
+          defaultParameterValues: this.getDefaultParameterValues(model.id),
         })
       }
     })
@@ -247,7 +252,7 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
     if (testType === 'text2image') {
       return {
         prompt: 'a flower',
-        count: 1
+        count: 1,
       }
     }
 
@@ -257,8 +262,8 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
         count: 1,
         inputImage: {
           b64: AbstractImageProviderAdapter.TEST_IMAGE_BASE64.split(',')[1], // 去掉data:前缀
-          mimeType: 'image/png'
-        }
+          mimeType: 'image/png',
+        },
       }
     }
 
@@ -270,7 +275,7 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
     const mergedParams: Record<string, any> = {
       // 使用默认参数和覆盖参数
       ...config.paramOverrides,
-      ...request.paramOverrides
+      ...request.paramOverrides,
     }
     delete mergedParams.n
     delete mergedParams.batch_size
@@ -279,7 +284,7 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${config.connectionConfig?.apiKey}`,
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         model: config.modelId, // 直接使用配置中的模型ID
@@ -289,26 +294,27 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
         batch_size: 1,
         // 处理输入图像（如果有）
         ...(request.inputImage?.b64 && {
-          image: `data:${request.inputImage.mimeType || 'image/png'};base64,${request.inputImage.b64}`
-        })
-      })
+          image: `data:${request.inputImage.mimeType || 'image/png'};base64,${request.inputImage.b64}`,
+        }),
+      }),
     })
 
     return {
-      images: response.images?.map((img: any) => ({
-        url: img.url,
-        b64: img.b64,
-        mimeType: img.mimeType || 'image/png'
-      })) || [],
+      images:
+        response.images?.map((img: any) => ({
+          url: img.url,
+          b64: img.b64,
+          mimeType: img.mimeType || 'image/png',
+        })) || [],
       metadata: {
         providerId: 'siliconflow',
         modelId: config.modelId,
         configId: config.id,
         seed: response.seed,
         usage: {
-          inference_time: response.timings?.inference
-        }
-      }
+          inference_time: response.timings?.inference,
+        },
+      },
     }
   }
 
@@ -336,7 +342,7 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
         IMAGE_ERROR_CODES.GENERATION_FAILED,
         `SiliconFlow API error: ${response.status} ${response.statusText}` +
           (requestId ? ` (requestId=${requestId})` : '') +
-          (bodyText ? `\n\n${bodyText}` : '')
+          (bodyText ? `\n\n${bodyText}` : ''),
       )
     }
     return await response.json()
@@ -353,7 +359,7 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
         descriptionKey: 'params.imageSize.description',
         type: 'string',
         defaultValue: '1024x1024',
-        allowedValues: ['1024x1024', '768x1024', '1024x768']
+        allowedValues: ['1024x1024', '768x1024', '1024x768'],
       },
       {
         name: 'num_inference_steps',
@@ -362,8 +368,8 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
         type: 'integer',
         defaultValue: 20,
         minValue: 1,
-        maxValue: 100
-      }
+        maxValue: 100,
+      },
     ]
 
     // Qwen-Image 模型特定参数
@@ -374,7 +380,15 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
         descriptionKey: 'params.imageSize.description',
         type: 'string',
         defaultValue: '1328x1328',
-        allowedValues: ['1328x1328', '1664x928', '928x1664', '1472x1140', '1140x1472', '1584x1056', '1056x1584']
+        allowedValues: [
+          '1328x1328',
+          '1664x928',
+          '928x1664',
+          '1472x1140',
+          '1140x1472',
+          '1584x1056',
+          '1056x1584',
+        ],
       }
       baseParams[1] = {
         name: 'num_inference_steps',
@@ -383,7 +397,7 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
         type: 'integer',
         defaultValue: 50,
         minValue: 1,
-        maxValue: 100
+        maxValue: 100,
       }
       baseParams.push({
         name: 'cfg',
@@ -393,7 +407,7 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
         defaultValue: 4.0,
         minValue: 0.1,
         maxValue: 20.0,
-        step: 0.1
+        step: 0.1,
       })
     }
 
@@ -405,7 +419,7 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
         descriptionKey: 'params.imageSize.description',
         type: 'string',
         defaultValue: '1024x1024',
-        allowedValues: ['1024x1024', '960x1280', '768x1024', '720x1440', '720x1280']
+        allowedValues: ['1024x1024', '960x1280', '768x1024', '720x1440', '720x1280'],
       }
       baseParams.push(
         {
@@ -416,14 +430,14 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
           defaultValue: 7.5,
           minValue: 1.0,
           maxValue: 20.0,
-          step: 0.5
+          step: 0.5,
         },
         {
           name: 'negative_prompt',
           labelKey: 'params.negativePrompt.label',
           descriptionKey: 'params.negativePrompt.description',
-          type: 'string'
-        }
+          type: 'string',
+        },
       )
     }
 
@@ -435,7 +449,7 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
 
     const baseDefaults = {
       image_size: '1024x1024',
-      num_inference_steps: 20
+      num_inference_steps: 20,
     }
 
     // Qwen-Image 模型默认值
@@ -443,7 +457,7 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
       return {
         image_size: '1328x1328',
         num_inference_steps: 50,
-        cfg: 4.0
+        cfg: 4.0,
       }
     }
 
@@ -451,7 +465,7 @@ export class SiliconFlowImageAdapter extends AbstractImageProviderAdapter {
     if (modelName.includes('kolors')) {
       return {
         ...baseDefaults,
-        guidance_scale: 7.5
+        guidance_scale: 7.5,
       }
     }
 

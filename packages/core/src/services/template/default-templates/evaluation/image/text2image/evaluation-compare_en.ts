@@ -1,4 +1,4 @@
-import type { MessageTemplate, Template } from '../../../../types';
+import type { MessageTemplate, Template } from '../../../../types'
 
 export const template: Template = {
   id: 'evaluation-image-text2image-compare',
@@ -116,10 +116,11 @@ Please use the attached image evidence to perform a generic compare across snaps
     version: '1.0.0',
     lastModified: Date.now(),
     author: 'System',
-    description: 'Сравнивает результаты по общему замыслу генерации, применённым промптам и полученным изображениям.',
+    description:
+      'Сравнивает результаты по общему замыслу генерации, применённым промптам и полученным изображениям.',
     templateType: 'evaluation',
     language: 'en',
     tags: ['evaluation', 'image', 'text2image', 'compare'],
   },
   isBuiltin: true,
-};
+}

@@ -6,12 +6,12 @@ import { ModelConfigError } from '../llm/errors'
 import {
   getTextModelConfigIdentity,
   hasTextModelMetadataIdentityMismatch,
-  resolveTextModelParameterDefinitions
+  resolveTextModelParameterDefinitions,
 } from './metadata-resolver'
 import {
   validateOverrides,
   type ParameterValidationError,
-  type ParameterValidationWarning
+  type ParameterValidationWarning,
 } from './parameter-utils'
 
 export interface LLMValidationResult {
@@ -34,18 +34,17 @@ export interface ValidationWarning {
   message: string
 }
 
-
 /**
  * 验证llmParams中的已知参数（增强安全版本）
  */
 export function validateLLMParams(
   llmParams: Record<string, any> | undefined,
-  provider: string
+  provider: string,
 ): LLMValidationResult {
   const result: LLMValidationResult = {
     isValid: true,
     errors: [],
-    warnings: []
+    warnings: [],
   }
 
   if (!llmParams) {
@@ -56,7 +55,7 @@ export function validateLLMParams(
   const validationResult = validateOverrides({
     schema,
     overrides: llmParams,
-    allowUnknown: true
+    allowUnknown: true,
   })
 
   if (validationResult.errors.length > 0) {
@@ -73,9 +72,7 @@ export function validateLLMParams(
  * 获取提供商支持的参数列表
  */
 export function getSupportedParameters(provider: string): AdvancedParameterDefinition[] {
-  return advancedParameterDefinitions.filter(
-    def => def.appliesToProviders.includes(provider)
-  )
+  return advancedParameterDefinitions.filter((def) => def.appliesToProviders.includes(provider))
 }
 
 function mapAdvancedDefinitionToUnified(def: AdvancedParameterDefinition): UnifiedParameterDefinition {
@@ -89,7 +86,7 @@ function mapAdvancedDefinitionToUnified(def: AdvancedParameterDefinition): Unifi
     maxValue: def.maxValue,
     step: def.step,
     unit: (def as any).unit,
-    unitKey: def.unitKey
+    unitKey: def.unitKey,
   }
 
   if (def.name === 'stopSequences') {
@@ -105,7 +102,7 @@ function mapValidationError(error: ParameterValidationError): ValidationError {
     parameterValue: error.parameterValue,
     message: error.message,
     expectedType: error.expectedType,
-    expectedRange: error.expectedRange
+    expectedRange: error.expectedRange,
   }
 }
 
@@ -113,7 +110,7 @@ function mapValidationWarning(warning: ParameterValidationWarning): ValidationWa
   return {
     parameterName: warning.parameterName,
     parameterValue: warning.parameterValue,
-    message: warning.message
+    message: warning.message,
   }
 }
 
@@ -126,7 +123,7 @@ export function validateTextModelConfig(
   options?: {
     previousConfig?: TextModelConfig
     registry?: ITextAdapterRegistry
-  }
+  },
 ): void {
   const previousConfig = options?.previousConfig
   const registry = options?.registry
@@ -146,17 +143,17 @@ export function validateTextModelConfig(
   }
   if (hasTextModelMetadataIdentityMismatch(config.providerMeta, config.modelMeta)) {
     errors.push(
-      `Provider/model metadata mismatch: providerMeta.id '${config.providerMeta?.id}' does not match modelMeta.providerId '${config.modelMeta?.providerId}'`
+      `Provider/model metadata mismatch: providerMeta.id '${config.providerMeta?.id}' does not match modelMeta.providerId '${config.modelMeta?.providerId}'`,
     )
   }
   if (config.providerId && config.providerMeta?.id && config.providerId !== config.providerMeta.id) {
     errors.push(
-      `Provider identity mismatch: providerId '${config.providerId}' does not match providerMeta.id '${config.providerMeta.id}'`
+      `Provider identity mismatch: providerId '${config.providerId}' does not match providerMeta.id '${config.providerMeta.id}'`,
     )
   }
   if (config.modelId && config.modelMeta?.id && config.modelId !== config.modelMeta.id) {
     errors.push(
-      `Model identity mismatch: modelId '${config.modelId}' does not match modelMeta.id '${config.modelMeta.id}'`
+      `Model identity mismatch: modelId '${config.modelId}' does not match modelMeta.id '${config.modelMeta.id}'`,
     )
   }
   if (!config.connectionConfig) {
@@ -193,14 +190,14 @@ export function validateTextModelConfig(
           ...identity,
           connectionConfig: config.connectionConfig,
           savedDefinitions: config.modelMeta?.parameterDefinitions ?? [],
-          registry
+          registry,
         })
-      : config.modelMeta?.parameterDefinitions ?? []
+      : (config.modelMeta?.parameterDefinitions ?? [])
   const validation = validateOverrides({
     schema,
     overrides: config.paramOverrides,
     customOverrides: config.customParamOverrides,
-    allowUnknown: true
+    allowUnknown: true,
   })
 
   if (validation.errors.length > 0) {

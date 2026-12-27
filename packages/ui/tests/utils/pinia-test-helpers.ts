@@ -29,11 +29,9 @@ import type { IPreferenceService } from '@prompt-optimizer/core'
  * })
  * ```
  */
-export function createPreferenceServiceStub(
-  overrides: Partial<IPreferenceService> = {}
-): IPreferenceService {
+export function createPreferenceServiceStub(overrides: Partial<IPreferenceService> = {}): IPreferenceService {
   return {
-    get: async <T,>(_key: string, defaultValue: T) => defaultValue,
+    get: async <T>(_key: string, defaultValue: T) => defaultValue,
     set: async () => {},
     delete: async () => {},
     keys: async () => [],
@@ -75,9 +73,7 @@ export function createPreferenceServiceStub(
  * })
  * ```
  */
-export function createTestPinia(
-  servicesOverrides: Partial<AppServices> = {}
-): {
+export function createTestPinia(servicesOverrides: Partial<AppServices> = {}): {
   pinia: Pinia
   services: AppServices
   cleanup: () => void
@@ -155,7 +151,7 @@ export function createTestPinia(
  */
 export async function withMockPiniaServices(
   servicesOverrides: Partial<AppServices>,
-  testFn: (ctx: { pinia: Pinia; services: AppServices }) => void | Promise<void>
+  testFn: (ctx: { pinia: Pinia; services: AppServices }) => void | Promise<void>,
 ): Promise<void> {
   // ✅ Codex 建议：保存调用前的 services，结束时恢复
   const previousServices = getPiniaServices()

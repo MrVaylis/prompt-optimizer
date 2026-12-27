@@ -24,7 +24,5 @@ export const formatVariableEvidenceEntries = (
 ): string => {
   if (!entries.length) return emptyFallback
 
-  return entries
-    .map((entry) => `${entry.name}=${String(entry.value ?? '')}`)
-    .join('\n')
+  return entries.map((entry) => `${entry.name}=${String(entry.value ?? '')}`).join('\n')
 }

@@ -6,11 +6,7 @@
     :aria-busy="loading ? 'true' : 'false'"
   >
     <template v-if="loading && normalizedOptions.length === 0">
-      <span
-        v-for="index in 4"
-        :key="index"
-        class="provider-pill-select__skeleton"
-      />
+      <span v-for="index in 4" :key="index" class="provider-pill-select__skeleton" />
     </template>
     <button
       v-for="option in leadingOptions"
@@ -127,7 +123,7 @@ const providerOrder = [
   'xiaomi-mimo-token-plan',
   'modelscope',
   'cloudflare',
-  'openai-compatible'
+  'openai-compatible',
 ]
 
 const overflowProviderIds = new Set([
@@ -135,14 +131,14 @@ const overflowProviderIds = new Set([
   'minimax',
   'xiaomi-mimo-token-plan',
   'modelscope',
-  'cloudflare'
+  'cloudflare',
 ])
 
 const normalizeProviderId = (value: string) => value.trim().toLowerCase()
 
 const getProviderOrderIndex = (value: string) => {
   const normalizedValue = normalizeProviderId(value)
-  const index = providerOrder.findIndex(id => id === normalizedValue)
+  const index = providerOrder.findIndex((id) => id === normalizedValue)
   return index === -1 ? providerOrder.length : index
 }
 
@@ -150,9 +146,10 @@ const isCustomProvider = (value: string) => normalizeProviderId(value) === 'open
 
 const shouldOverflowProvider = (value: string) => {
   const normalizedValue = normalizeProviderId(value)
-  return !isCustomProvider(normalizedValue) && (
-    overflowProviderIds.has(normalizedValue) ||
-    getProviderOrderIndex(normalizedValue) === providerOrder.length
+  return (
+    !isCustomProvider(normalizedValue) &&
+    (overflowProviderIds.has(normalizedValue) ||
+      getProviderOrderIndex(normalizedValue) === providerOrder.length)
   )
 }
 
@@ -160,60 +157,53 @@ const normalizedOptions = computed<NormalizedProviderOption[]>(() =>
   props.options
     .map((option) => {
       const value = String(option.value ?? '')
-      const rawLabel = typeof option.label === 'string' || typeof option.label === 'number'
-        ? String(option.label)
-        : value
+      const rawLabel =
+        typeof option.label === 'string' || typeof option.label === 'number' ? String(option.label) : value
       const label = props.labelOverrides?.[normalizeProviderId(value)] ?? rawLabel
 
       return {
         label,
         value,
-        disabled: !!option.disabled || !value
+        disabled: !!option.disabled || !value,
       }
     })
-    .filter(option => option.value)
+    .filter((option) => option.value)
     .sort((a, b) => {
       const orderDelta = getProviderOrderIndex(a.value) - getProviderOrderIndex(b.value)
       if (orderDelta !== 0) return orderDelta
       return a.label.localeCompare(b.label)
-    })
+    }),
 )
 
 const primaryOptions = computed(() =>
-  normalizedOptions.value.filter(option =>
-    !shouldOverflowProvider(option.value)
-  )
+  normalizedOptions.value.filter((option) => !shouldOverflowProvider(option.value)),
 )
 
-const customOption = computed(() =>
-  primaryOptions.value.find(option => isCustomProvider(option.value)) || null
+const customOption = computed(
+  () => primaryOptions.value.find((option) => isCustomProvider(option.value)) || null,
 )
 
 const leadingOptions = computed(() =>
-  primaryOptions.value.filter(option => !isCustomProvider(option.value))
+  primaryOptions.value.filter((option) => !isCustomProvider(option.value)),
 )
 
 const overflowOptions = computed(() =>
-  normalizedOptions.value.filter(option =>
-    shouldOverflowProvider(option.value)
-  )
+  normalizedOptions.value.filter((option) => shouldOverflowProvider(option.value)),
 )
 
 const isOverflowSelected = computed(() =>
-  overflowOptions.value.some(option => option.value === props.value)
+  overflowOptions.value.some((option) => option.value === props.value),
 )
 
 const { t } = useI18n()
 const moreLabel = computed(() => props.moreLabel || t('modelManager.provider.more'))
 
 const moreButtonText = computed(() => {
-  const selected = overflowOptions.value.find(option => option.value === props.value)
+  const selected = overflowOptions.value.find((option) => option.value === props.value)
   return selected && !isOverflowExpanded.value ? selected.label : moreLabel.value
 })
 
-const visibleOverflowOptions = computed(() =>
-  isOverflowExpanded.value ? overflowOptions.value : []
-)
+const visibleOverflowOptions = computed(() => (isOverflowExpanded.value ? overflowOptions.value : []))
 
 const selectOption = (option: NormalizedProviderOption) => {
   if (props.loading || option.disabled || option.value === props.value) return
@@ -259,8 +249,16 @@ const toggleOverflow = () => {
   color: var(--ui-text-1);
 }
 
-.provider-pill-select__pill--icon { display: inline-flex; align-items: center; gap: 5px; }
-.provider-pill-select__icon { width: 16px; height: 16px; flex: none; }
+.provider-pill-select__pill--icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.provider-pill-select__icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
 
 .provider-pill-select__pill:focus-visible {
   outline: 2px solid var(--ui-accent);

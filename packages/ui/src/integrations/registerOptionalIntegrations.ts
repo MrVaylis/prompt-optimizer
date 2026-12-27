@@ -32,9 +32,7 @@ const discoveredIntegrations = import.meta.glob('./*.integration.ts', {
   import: 'integration',
 }) as Record<string, OptionalIntegration>
 
-export async function registerOptionalIntegrations(
-  ctx: OptionalIntegrationsContext
-): Promise<void> {
+export async function registerOptionalIntegrations(ctx: OptionalIntegrationsContext): Promise<void> {
   const integrations = Object.values(discoveredIntegrations)
   const enabled = integrations.filter((i) => isEnvEnabled(getEnvValue(i.envFlag)))
 

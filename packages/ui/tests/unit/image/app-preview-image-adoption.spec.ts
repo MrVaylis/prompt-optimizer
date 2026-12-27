@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import ts from 'typescript'
 
-const readSource = (relativePath: string) =>
-  readFileSync(resolve(process.cwd(), relativePath), 'utf8')
+const readSource = (relativePath: string) => readFileSync(resolve(process.cwd(), relativePath), 'utf8')
 
 describe('app preview image adoption guards', () => {
   it('replaces direct preview image usage with AppPreviewImage in key UI surfaces', () => {
@@ -47,10 +47,30 @@ describe('app preview image adoption guards', () => {
     expect(dialogSource).not.toMatch(/\bNImageGroup\b/)
 
     const entrySource = readSource('src/index.ts')
-    expect(entrySource).toContain('export { default as AppPreviewImage } from "./components/media/AppPreviewImage.vue";')
-    expect(entrySource).toContain(
-      'export { default as AppPreviewImageGroup } from "./components/media/AppPreviewImageGroup.vue";',
-    )
+    const entry = ts.createSourceFile('index.ts', entrySource, ts.ScriptTarget.Latest, true)
+    const previewExports = entry.statements.flatMap((statement) => {
+      if (
+        !ts.isExportDeclaration(statement) ||
+        !statement.moduleSpecifier ||
+        !ts.isStringLiteral(statement.moduleSpecifier) ||
+        !statement.exportClause ||
+        !ts.isNamedExports(statement.exportClause)
+      ) {
+        return []
+      }
+      const modulePath = statement.moduleSpecifier.text
+      return statement.exportClause.elements
+        .filter((element) => element.propertyName?.text === 'default')
+        .map((element) => ({ name: element.name.text, modulePath }))
+    })
+    expect(previewExports).toContainEqual({
+      name: 'AppPreviewImage',
+      modulePath: './components/media/AppPreviewImage.vue',
+    })
+    expect(previewExports).toContainEqual({
+      name: 'AppPreviewImageGroup',
+      modulePath: './components/media/AppPreviewImageGroup.vue',
+    })
     expect(entrySource).toMatch(/\bNImage\b/)
   })
 })

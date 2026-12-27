@@ -34,7 +34,7 @@ const NButtonStub = defineComponent({
           disabled: props.disabled,
           onClick: (event: MouseEvent) => emit('click', event),
         },
-        slots.default?.()
+        slots.default?.(),
       )
   },
 })
@@ -75,7 +75,7 @@ describe('FocusAnalyzeButton', () => {
     })
 
     expect(wrapper.get('.focus-analyze-tooltip-trigger').attributes('title')).toBe(
-      '对比评估至少需要一个工作区测试结果。'
+      '对比评估至少需要一个工作区测试结果。',
     )
   })
 })

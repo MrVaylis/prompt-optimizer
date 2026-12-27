@@ -21,13 +21,13 @@ describe('GrokImageAdapter', () => {
       enabled: true,
       connectionConfig: {
         apiKey: 'test-grok-key',
-        baseURL: provider.defaultBaseURL
+        baseURL: provider.defaultBaseURL,
       },
       paramOverrides: {
-        ...(model.defaultParameterValues || {})
+        ...(model.defaultParameterValues || {}),
       },
       provider,
-      model
+      model,
     }
   })
 
@@ -38,19 +38,20 @@ describe('GrokImageAdapter', () => {
   it('should expose current non-retired Grok Imagine model', () => {
     const models = adapter.getModels()
 
-    expect(models.map(model => model.id)).toEqual(['grok-imagine-image-2.0'])
-    expect(models[0].parameterDefinitions.find(parameter => parameter.name === 'quality')?.allowedValues)
-      .toEqual(['auto', 'low', 'medium'])
+    expect(models.map((model) => model.id)).toEqual(['grok-imagine-image-2.0'])
+    expect(
+      models[0].parameterDefinitions.find((parameter) => parameter.name === 'quality')?.allowedValues,
+    ).toEqual(['auto', 'low', 'medium'])
     expect(models[0].providerId).toBe('grok')
     expect(models[0].capabilities).toEqual({
       text2image: true,
       image2image: true,
-      multiImage: true
+      multiImage: true,
     })
     expect(models[0].defaultParameterValues).toEqual(
       expect.objectContaining({
-        response_format: 'b64_json'
-      })
+        response_format: 'b64_json',
+      }),
     )
   })
 
@@ -58,14 +59,15 @@ describe('GrokImageAdapter', () => {
     const request: ImageRequest = {
       prompt: 'a city at dawn',
       configId: config.id,
-      count: 1
+      count: 1,
     }
 
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve({
-        data: [{ b64_json: 'aW1hZ2U=' }]
-      })
+      json: () =>
+        Promise.resolve({
+          data: [{ b64_json: 'aW1hZ2U=' }],
+        }),
     })
 
     const result = await adapter.generate(request, config)
@@ -78,8 +80,8 @@ describe('GrokImageAdapter', () => {
     expect(options.headers).toEqual(
       expect.objectContaining({
         Authorization: 'Bearer test-grok-key',
-        'Content-Type': 'application/json'
-      })
+        'Content-Type': 'application/json',
+      }),
     )
 
     const payload = JSON.parse(options.body)
@@ -88,8 +90,8 @@ describe('GrokImageAdapter', () => {
         model: 'grok-imagine-image-2.0',
         prompt: 'a city at dawn',
         response_format: 'b64_json',
-        n: 1
-      })
+        n: 1,
+      }),
     )
   })
 
@@ -99,16 +101,17 @@ describe('GrokImageAdapter', () => {
       configId: config.id,
       inputImage: {
         b64: 'cmVmZXJlbmNl',
-        mimeType: 'image/png'
+        mimeType: 'image/png',
       },
-      count: 1
+      count: 1,
     }
 
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve({
-        data: [{ b64_json: 'ZWRpdA==' }]
-      })
+      json: () =>
+        Promise.resolve({
+          data: [{ b64_json: 'ZWRpdA==' }],
+        }),
     })
 
     await adapter.generate(request, config)
@@ -126,9 +129,9 @@ describe('GrokImageAdapter', () => {
         n: 1,
         image: {
           type: 'image_url',
-          url: 'data:image/png;base64,cmVmZXJlbmNl'
-        }
-      })
+          url: 'data:image/png;base64,cmVmZXJlbmNl',
+        },
+      }),
     )
   })
 
@@ -138,9 +141,9 @@ describe('GrokImageAdapter', () => {
       configId: config.id,
       inputImages: Array.from({ length: 6 }, () => ({
         b64: 'cmVmZXJlbmNl',
-        mimeType: 'image/png'
+        mimeType: 'image/png',
       })),
-      count: 1
+      count: 1,
     }
 
     global.fetch = vi.fn()
@@ -149,8 +152,8 @@ describe('GrokImageAdapter', () => {
       code: IMAGE_ERROR_CODES.INPUT_IMAGE_TOO_MANY,
       params: {
         maxCount: 5,
-        actualCount: 6
-      }
+        actualCount: 6,
+      },
     })
     expect(global.fetch).not.toHaveBeenCalled()
   })

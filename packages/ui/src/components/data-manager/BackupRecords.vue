@@ -1,10 +1,6 @@
 <template>
   <div class="task-stack" data-testid="remote-backup-list">
-    <div
-      v-if="filtered.length"
-      class="backup-records"
-      :aria-label="t('dataManager.tasks.cloudBackups')"
-    >
+    <div v-if="filtered.length" class="backup-records" :aria-label="t('dataManager.tasks.cloudBackups')">
       <article
         v-for="entry in pageEntries"
         :key="entry.id"
@@ -93,15 +89,14 @@ const filtered = computed(() => {
           .includes(search),
     )
     .slice()
-    .sort((a, b) =>
-      (b.manifest?.createdAt ?? b.updatedAt ?? b.id).localeCompare(
-        a.manifest?.createdAt ?? a.updatedAt ?? a.id,
-      ) || b.id.localeCompare(a.id),
+    .sort(
+      (a, b) =>
+        (b.manifest?.createdAt ?? b.updatedAt ?? b.id).localeCompare(
+          a.manifest?.createdAt ?? a.updatedAt ?? a.id,
+        ) || b.id.localeCompare(a.id),
     )
 })
-const pageEntries = computed(() =>
-  filtered.value.slice((page.value - 1) * pageSize, page.value * pageSize),
-)
+const pageEntries = computed(() => filtered.value.slice((page.value - 1) * pageSize, page.value * pageSize))
 watch(
   () => props.search,
   () => {

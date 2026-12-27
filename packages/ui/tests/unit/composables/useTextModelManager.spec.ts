@@ -7,7 +7,7 @@ import {
   LLMService,
   MemoryStorageProvider,
   ElectronModelManagerProxy,
-  type TextModelConfig
+  type TextModelConfig,
 } from '@prompt-optimizer/core'
 import { useTextModelManager } from '../../../src/composables/model/useTextModelManager'
 import { createDesktopServiceBridge } from '../../../../core/tests/utils/desktop-service-bridge'
@@ -33,65 +33,93 @@ vi.mock('../../../src/composables/ui/useToast', () => ({
 
 describe('useTextModelManager', () => {
   it.each([
-    ['web', true], ['desktop', true], ['web', false], ['desktop', false],
-  ] as const)('persists explicit connection clears and preserves untouched credentials (%s, clear=%s)', async (platform, clear) => {
-    const registry = new TextAdapterRegistry()
-    const adapter = registry.getAdapter('openai-compatible')
-    const storage = new MemoryStorageProvider()
-    const backend = new ModelManager(storage, registry)
-    await backend.addModel('connection-clears', {
-      id: 'connection-clears', name: 'Connection', enabled: false,
-      providerId: adapter.getProvider().id, modelId: 'custom-model',
-      providerMeta: adapter.getProvider(), modelMeta: adapter.buildDefaultModel('custom-model'),
-      connectionConfig: { apiKey: 'fixture-key', baseURL: 'https://example.invalid/v1', customHeaders: { 'X-Old': 'value' } },
-      paramOverrides: {},
-    })
-    if (platform === 'desktop') {
-      Object.defineProperty(window, 'electronAPI', {
-        configurable: true, value: createDesktopServiceBridge({ modelManager: backend }),
+    ['web', true],
+    ['desktop', true],
+    ['web', false],
+    ['desktop', false],
+  ] as const)(
+    'persists explicit connection clears and preserves untouched credentials (%s, clear=%s)',
+    async (platform, clear) => {
+      const registry = new TextAdapterRegistry()
+      const adapter = registry.getAdapter('openai-compatible')
+      const storage = new MemoryStorageProvider()
+      const backend = new ModelManager(storage, registry)
+      await backend.addModel('connection-clears', {
+        id: 'connection-clears',
+        name: 'Connection',
+        enabled: false,
+        providerId: adapter.getProvider().id,
+        modelId: 'custom-model',
+        providerMeta: adapter.getProvider(),
+        modelMeta: adapter.buildDefaultModel('custom-model'),
+        connectionConfig: {
+          apiKey: 'fixture-key',
+          baseURL: 'https://example.invalid/v1',
+          customHeaders: { 'X-Old': 'value' },
+        },
+        paramOverrides: {},
       })
-    }
-    let testedProviderId: string | undefined
-    let testedDraft: { providerId?: string; modelId?: string; paramOverrides?: Record<string, unknown>; connectionConfig?: TextModelConfig['connectionConfig'] } | undefined
-    const Harness = defineComponent({
-      setup: () => ({ manager: useTextModelManager() }),
-      template: '<div />',
-    })
-    const wrapper = mount(Harness, { global: { provide: { services: shallowRef({
-      modelManager: platform === 'desktop' ? new ElectronModelManagerProxy() : backend,
-      textAdapterRegistry: registry,
-      llmService: {
-        testConnection: vi.fn(async (id: string, draft?: typeof testedDraft) => {
-          testedProviderId = id
-          testedDraft = draft
-        }),
-        fetchModelList: vi.fn().mockResolvedValue([]),
-      },
-    }) } } })
-    try {
-      const manager = (wrapper.vm as any).manager as ReturnType<typeof useTextModelManager>
-      await manager.prepareForEdit('connection-clears')
-      if (clear) {
-        manager.form.value.connectionConfig.apiKey = ''
-        manager.form.value.connectionConfig.customHeaders = {}
-        await nextTick()
+      if (platform === 'desktop') {
+        Object.defineProperty(window, 'electronAPI', {
+          configurable: true,
+          value: createDesktopServiceBridge({ modelManager: backend }),
+        })
       }
-      await manager.testFormConnection()
-      expect(testedProviderId).toBe('connection-clears')
-      expect(testedDraft?.connectionConfig).toBeDefined()
-      expect(testedDraft?.connectionConfig?.apiKey || '').toBe(clear ? '' : 'fixture-key')
-      expect(testedDraft?.connectionConfig?.customHeaders).toEqual(clear ? undefined : { 'X-Old': 'value' })
-      expect((await backend.getAllModels()).some(m => m.id.startsWith('temp-test-'))).toBe(false)
-      await manager.saveForm()
-      const saved = await backend.getModel('connection-clears')
-      expect(saved?.connectionConfig.apiKey).toBe(clear ? undefined : 'fixture-key')
-      expect(saved?.connectionConfig.customHeaders).toEqual(clear ? undefined : { 'X-Old': 'value' })
-      expect(saved?.connectionConfig.baseURL).toBe('https://example.invalid/v1')
-    } finally {
-      wrapper.unmount()
-      Reflect.deleteProperty(window, 'electronAPI')
-    }
-  })
+      let testedProviderId: string | undefined
+      let testedDraft:
+        | {
+            providerId?: string
+            modelId?: string
+            paramOverrides?: Record<string, unknown>
+            connectionConfig?: TextModelConfig['connectionConfig']
+          }
+        | undefined
+      const Harness = defineComponent({
+        setup: () => ({ manager: useTextModelManager() }),
+        template: '<div />',
+      })
+      const wrapper = mount(Harness, {
+        global: {
+          provide: {
+            services: shallowRef({
+              modelManager: platform === 'desktop' ? new ElectronModelManagerProxy() : backend,
+              textAdapterRegistry: registry,
+              llmService: {
+                testConnection: vi.fn(async (id: string, draft?: typeof testedDraft) => {
+                  testedProviderId = id
+                  testedDraft = draft
+                }),
+                fetchModelList: vi.fn().mockResolvedValue([]),
+              },
+            }),
+          },
+        },
+      })
+      try {
+        const manager = (wrapper.vm as any).manager as ReturnType<typeof useTextModelManager>
+        await manager.prepareForEdit('connection-clears')
+        if (clear) {
+          manager.form.value.connectionConfig.apiKey = ''
+          manager.form.value.connectionConfig.customHeaders = {}
+          await nextTick()
+        }
+        await manager.testFormConnection()
+        expect(testedProviderId).toBe('connection-clears')
+        expect(testedDraft?.connectionConfig).toBeDefined()
+        expect(testedDraft?.connectionConfig?.apiKey || '').toBe(clear ? '' : 'fixture-key')
+        expect(testedDraft?.connectionConfig?.customHeaders).toEqual(clear ? undefined : { 'X-Old': 'value' })
+        expect((await backend.getAllModels()).some((m) => m.id.startsWith('temp-test-'))).toBe(false)
+        await manager.saveForm()
+        const saved = await backend.getModel('connection-clears')
+        expect(saved?.connectionConfig.apiKey).toBe(clear ? undefined : 'fixture-key')
+        expect(saved?.connectionConfig.customHeaders).toEqual(clear ? undefined : { 'X-Old': 'value' })
+        expect(saved?.connectionConfig.baseURL).toBe('https://example.invalid/v1')
+      } finally {
+        wrapper.unmount()
+        Reflect.deleteProperty(window, 'electronAPI')
+      }
+    },
+  )
 
   it('uses the newly selected provider metadata when testing and saving an edited model', async () => {
     const registry = new TextAdapterRegistry()
@@ -159,18 +187,21 @@ describe('useTextModelManager', () => {
 
     expect(modelManager.addModel).not.toHaveBeenCalled()
     expect(modelManager.deleteModel).not.toHaveBeenCalled()
-    expect(llmService.testConnection).toHaveBeenCalledWith('openai', expect.objectContaining({
-      providerId: 'openai-compatible',
-      modelId: 'custom-model',
-      skipStoredLookup: false,
-      connectionConfig: expect.objectContaining({
-        baseURL: 'https://gateway.example.com/v1',
-        apiKey: 'gateway-key',
-        customHeaders: {
-          'x-auth-token': 'gateway-token',
-        },
+    expect(llmService.testConnection).toHaveBeenCalledWith(
+      'openai',
+      expect.objectContaining({
+        providerId: 'openai-compatible',
+        modelId: 'custom-model',
+        skipStoredLookup: false,
+        connectionConfig: expect.objectContaining({
+          baseURL: 'https://gateway.example.com/v1',
+          apiKey: 'gateway-key',
+          customHeaders: {
+            'x-auth-token': 'gateway-token',
+          },
+        }),
       }),
-    }))
+    )
 
     await manager.saveForm()
 
@@ -276,46 +307,60 @@ describe('useTextModelManager', () => {
     expect(manager.canSaveForm.value).toBe(true)
   })
 
-  it.each(['gemini', 'openai', 'anthropic'])('creates a direct %s connection and routes saved-model requests through its adapter', async (providerId) => {
-    const registry = new TextAdapterRegistry()
-    const backend = new ModelManager(new MemoryStorageProvider(), registry)
-    const llmService = new LLMService(backend, registry)
-    const adapter = registry.getAdapter(providerId)
-    const send = vi.spyOn(adapter, 'sendMessage').mockResolvedValue({ content: 'fixture response' })
-    const Harness = defineComponent({
-      setup: () => ({ manager: useTextModelManager() }),
-      template: '<div />',
-    })
-    const wrapper = mount(Harness, { global: { provide: { services: shallowRef({
-      modelManager: backend, textAdapterRegistry: registry, llmService,
-    }) } } })
-    try {
-      const manager = (wrapper.vm as any).manager as ReturnType<typeof useTextModelManager>
-      await manager.prepareForCreate(providerId)
-      expect(manager.form.value.providerId).toBe(providerId)
-      expect(manager.form.value.connectionConfig.baseURL).toBe(adapter.getProvider().defaultBaseURL)
-      expect(manager.form.value.connectionConfig.apiKey).toBeFalsy()
-      manager.form.value.connectionConfig.apiKey = 'fixture-project-api-key'
-      if (providerId === 'openai') manager.form.value.connectionConfig.requestStyle = 'responses'
-      await nextTick()
-      const id = await manager.saveForm()
-      expect(id).toBeTruthy()
-      expect(await backend.getModel(id!)).toMatchObject({
-        providerId,
-        modelId: manager.form.value.modelId,
-        connectionConfig: expect.objectContaining({ baseURL: adapter.getProvider().defaultBaseURL }),
+  it.each(['gemini', 'openai', 'anthropic'])(
+    'creates a direct %s connection and routes saved-model requests through its adapter',
+    async (providerId) => {
+      const registry = new TextAdapterRegistry()
+      const backend = new ModelManager(new MemoryStorageProvider(), registry)
+      const llmService = new LLMService(backend, registry)
+      const adapter = registry.getAdapter(providerId)
+      const send = vi.spyOn(adapter, 'sendMessage').mockResolvedValue({ content: 'fixture response' })
+      const Harness = defineComponent({
+        setup: () => ({ manager: useTextModelManager() }),
+        template: '<div />',
       })
-      const messages = [{ role: 'user' as const, content: 'Synthetic request' }]
-      expect(await llmService.sendMessage(messages, id!)).toBe('fixture response')
-      expect(send).toHaveBeenCalledWith(messages, expect.objectContaining({
-        providerMeta: expect.objectContaining({ id: providerId }),
-        connectionConfig: expect.objectContaining({ apiKey: 'fixture-project-api-key' }),
-      }))
-    } finally {
-      send.mockRestore()
-      wrapper.unmount()
-    }
-  })
+      const wrapper = mount(Harness, {
+        global: {
+          provide: {
+            services: shallowRef({
+              modelManager: backend,
+              textAdapterRegistry: registry,
+              llmService,
+            }),
+          },
+        },
+      })
+      try {
+        const manager = (wrapper.vm as any).manager as ReturnType<typeof useTextModelManager>
+        await manager.prepareForCreate(providerId)
+        expect(manager.form.value.providerId).toBe(providerId)
+        expect(manager.form.value.connectionConfig.baseURL).toBe(adapter.getProvider().defaultBaseURL)
+        expect(manager.form.value.connectionConfig.apiKey).toBeFalsy()
+        manager.form.value.connectionConfig.apiKey = 'fixture-project-api-key'
+        if (providerId === 'openai') manager.form.value.connectionConfig.requestStyle = 'responses'
+        await nextTick()
+        const id = await manager.saveForm()
+        expect(id).toBeTruthy()
+        expect(await backend.getModel(id!)).toMatchObject({
+          providerId,
+          modelId: manager.form.value.modelId,
+          connectionConfig: expect.objectContaining({ baseURL: adapter.getProvider().defaultBaseURL }),
+        })
+        const messages = [{ role: 'user' as const, content: 'Synthetic request' }]
+        expect(await llmService.sendMessage(messages, id!)).toBe('fixture response')
+        expect(send).toHaveBeenCalledWith(
+          messages,
+          expect.objectContaining({
+            providerMeta: expect.objectContaining({ id: providerId }),
+            connectionConfig: expect.objectContaining({ apiKey: 'fixture-project-api-key' }),
+          }),
+        )
+      } finally {
+        send.mockRestore()
+        wrapper.unmount()
+      }
+    },
+  )
 
   it('sets skipStoredLookup=true when testing a brand-new draft so colliding built-in keys are bypassed', async () => {
     const registry = new TextAdapterRegistry()
@@ -356,11 +401,14 @@ describe('useTextModelManager', () => {
     await manager.testFormConnection()
 
     expect(modelManager.addModel).not.toHaveBeenCalled()
-    expect(llmService.testConnection).toHaveBeenCalledWith('openai', expect.objectContaining({
-      providerId: 'openai',
-      modelId: 'custom-openai-model',
-      skipStoredLookup: true,
-      connectionConfig: expect.objectContaining({ apiKey: 'sk-second' }),
-    }))
+    expect(llmService.testConnection).toHaveBeenCalledWith(
+      'openai',
+      expect.objectContaining({
+        providerId: 'openai',
+        modelId: 'custom-openai-model',
+        skipStoredLookup: true,
+        connectionConfig: expect.objectContaining({ apiKey: 'sk-second' }),
+      }),
+    )
   })
 })

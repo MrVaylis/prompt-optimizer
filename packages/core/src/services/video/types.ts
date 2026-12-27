@@ -1,10 +1,10 @@
 export const VIDEO_CAPABILITY_MODES = ['text2video', 'frames', 'references'] as const
-export type VideoCapabilityMode = typeof VIDEO_CAPABILITY_MODES[number]
+export type VideoCapabilityMode = (typeof VIDEO_CAPABILITY_MODES)[number]
 export const VIDEO_ROLES = ['reference_image', 'first_frame', 'last_frame'] as const
-export type VideoReferenceRole = typeof VIDEO_ROLES[number]
+export type VideoReferenceRole = (typeof VIDEO_ROLES)[number]
 export const MAX_STORED_VIDEO_REFERENCES = 9
 export const VIDEO_STATUSES = ['queued', 'running', 'succeeded', 'failed', 'cancelled', 'expired'] as const
-export type VideoTaskStatus = typeof VIDEO_STATUSES[number]
+export type VideoTaskStatus = (typeof VIDEO_STATUSES)[number]
 
 export interface VideoCapabilities {
   text2video: boolean
@@ -24,7 +24,9 @@ export interface VideoInputContext {
   mode: VideoCapabilityMode
   images: readonly { role: VideoReferenceRole }[]
 }
-export interface VideoPricingContext extends VideoInputContext { baseURL: string }
+export interface VideoPricingContext extends VideoInputContext {
+  baseURL: string
+}
 export interface VideoCostEstimate {
   amount: number
   currency: 'CNY' | 'USD'
@@ -37,7 +39,7 @@ export interface VideoUsage {
   outputSeconds?: number
 }
 export const VIDEO_PROVIDER_IDS = ['ark', 'byteplus', 'minimax', 'minimax-intl'] as const
-export type VideoProviderId = typeof VIDEO_PROVIDER_IDS[number]
+export type VideoProviderId = (typeof VIDEO_PROVIDER_IDS)[number]
 export interface VideoModelSpec {
   id: string
   providerId: VideoProviderId
@@ -52,7 +54,10 @@ export interface VideoModelSpec {
     actual?(usage: VideoUsage, params: VideoParams, context: VideoPricingContext): VideoCostEstimate | null
   }
 }
-export interface VideoReference { role: VideoReferenceRole; url: string }
+export interface VideoReference {
+  role: VideoReferenceRole
+  url: string
+}
 export interface VideoGenerationInput {
   model: string
   modelId?: string
@@ -73,4 +78,9 @@ export interface VideoTaskResult {
   usage?: VideoUsage
   error?: string
 }
-export type VideoRunIdentity = { providerId: VideoProviderId; modelId: string; configModelId?: string; model?: string }
+export type VideoRunIdentity = {
+  providerId: VideoProviderId
+  modelId: string
+  configModelId?: string
+  model?: string
+}

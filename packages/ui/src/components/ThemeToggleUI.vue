@@ -1,10 +1,5 @@
 <template>
-  <NDropdown
-    :options="dropdownOptions"
-    @select="handleThemeSelect"
-    placement="bottom-end"
-    trigger="click"
-  >
+  <NDropdown :options="dropdownOptions" @select="handleThemeSelect" placement="bottom-end" trigger="click">
     <NButton
       quaternary
       size="small"
@@ -67,10 +62,10 @@ const currentThemeLabel = computed(() => {
 })
 
 const dropdownOptions = computed<DropdownOption[]>(() => {
-  return availableThemes.map(theme => ({
+  return availableThemes.map((theme) => ({
     key: theme.id,
     label: t(`theme.${theme.id}`),
-    icon: () => createThemeSwatch(theme.id)
+    icon: () => createThemeSwatch(theme.id),
   }))
 })
 

@@ -39,7 +39,8 @@ export const template: Template = {
     version: '1.0.2',
     lastModified: 1795770000000,
     author: 'System',
-    description: "Готовит промпт Seedance 2.0 с плавной физикой, одной траекторией камеры на план и корректными ссылками на референсы.",
+    description:
+      'Готовит промпт Seedance 2.0 с плавной физикой, одной траекторией камеры на план и корректными ссылками на референсы.',
     templateType: 'videoOptimize',
     language: 'en',
   },

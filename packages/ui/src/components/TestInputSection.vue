@@ -7,7 +7,11 @@
           <span class="test-input-section__label ui-panel-title">
             {{ label }}
           </span>
-          <span v-if="isCollapsed && collapsedSummary" class="test-input-section__summary" :title="modelValue">
+          <span
+            v-if="isCollapsed && collapsedSummary"
+            class="test-input-section__summary"
+            :title="modelValue"
+          >
             {{ collapsedSummary }}
           </span>
         </div>
@@ -130,7 +134,7 @@ const props = withDefaults(defineProps<Props>(), {
   collapsible: false,
   minRows: 3,
   maxRows: 8,
-  testId: undefined
+  testId: undefined,
 })
 
 const emit = defineEmits<{
@@ -138,25 +142,28 @@ const emit = defineEmits<{
 }>()
 
 const isCollapsed = ref(false)
-watch(() => props.collapsible, (allowed) => {
-  if (!allowed) isCollapsed.value = false
-})
+watch(
+  () => props.collapsible,
+  (allowed) => {
+    if (!allowed) isCollapsed.value = false
+  },
+)
 const collapsedSummary = computed(() => props.modelValue.replace(/\s+/g, ' ').trim())
 
 // autosize 配置
 const autosizeConfig = computed(() => {
   const baseConfig = {
     minRows: props.mode === 'compact' ? Math.max(2, props.minRows - 1) : props.minRows,
-    maxRows: props.mode === 'compact' ? Math.max(4, props.maxRows - 2) : props.maxRows
+    maxRows: props.mode === 'compact' ? Math.max(4, props.maxRows - 2) : props.maxRows,
   }
-  
+
   return baseConfig
 })
 
 // 全屏功能
 const { isFullscreen, fullscreenValue, openFullscreen } = useFullscreen(
   computed(() => props.modelValue),
-  (value) => emit('update:modelValue', value)
+  (value) => emit('update:modelValue', value),
 )
 </script>
 

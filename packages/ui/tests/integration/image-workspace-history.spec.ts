@@ -15,38 +15,75 @@ import { createTestPinia } from '../utils/pinia-test-helpers'
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() }))
 vi.mock('../../src/composables/ui/useToast', () => ({ useToast: () => toast }))
 vi.mock('naive-ui', async (original) => ({
-  ...await original<typeof import('naive-ui')>(),
+  ...(await original<typeof import('naive-ui')>()),
   useMessage: () => toast,
 }))
 vi.mock('vue-i18n', async (original) => ({
-  ...await original<typeof import('vue-i18n')>(),
+  ...(await original<typeof import('vue-i18n')>()),
   useI18n: () => ({ t: (key: string) => key, locale: ref('ru-RU') }),
 }))
 
 const modes = [
-  { name: 'text2image', component: ImageText2ImageWorkspace, useStore: useImageText2ImageSession, metadata: { hasInputImage: false } },
-  { name: 'image2image', component: ImageImage2ImageWorkspace, useStore: useImageImage2ImageSession, metadata: { hasInputImage: true } },
-  { name: 'multiimage', component: ImageMultiImageWorkspace, useStore: useImageMultiImageSession, metadata: { inputImageCount: 2 } },
+  {
+    name: 'text2image',
+    component: ImageText2ImageWorkspace,
+    useStore: useImageText2ImageSession,
+    metadata: { hasInputImage: false },
+  },
+  {
+    name: 'image2image',
+    component: ImageImage2ImageWorkspace,
+    useStore: useImageImage2ImageSession,
+    metadata: { hasInputImage: true },
+  },
+  {
+    name: 'multiimage',
+    component: ImageMultiImageWorkspace,
+    useStore: useImageMultiImageSession,
+    metadata: { inputImageCount: 2 },
+  },
 ] as const
 
 // Two distinct 1×1 PNGs keep the image order observable through file preparation.
 const multiImageInputs = [
-  { b64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC', mimeType: 'image/png' },
-  { b64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC', mimeType: 'image/png' },
+  {
+    b64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC',
+    mimeType: 'image/png',
+  },
+  {
+    b64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC',
+    mimeType: 'image/png',
+  },
 ]
 
-const template = (id: string) => ({ id, name: id, content: 'template', isBuiltin: false, metadata: { templateType: id, version: '1', lastModified: 1 } })
+const template = (id: string) => ({
+  id,
+  name: id,
+  content: 'template',
+  isBuiltin: false,
+  metadata: { templateType: id, version: '1', lastModified: 1 },
+})
 const record = (id: string, extra: Partial<PromptRecord> = {}): PromptRecord => ({
-  id, chainId: 'chain', originalPrompt: 'source', optimizedPrompt: id, type: 'iterate',
-  version: 1, timestamp: 1, modelKey: 'history-model', templateId: 'history-template', ...extra,
+  id,
+  chainId: 'chain',
+  originalPrompt: 'source',
+  optimizedPrompt: id,
+  type: 'iterate',
+  version: 1,
+  timestamp: 1,
+  modelKey: 'history-model',
+  templateId: 'history-template',
+  ...extra,
 })
 const chain = (id: string): PromptRecordChain => {
   const currentRecord = record(id)
   return { chainId: 'chain', rootRecord: currentRecord, currentRecord, versions: [currentRecord] }
 }
-const deferred = <T,>() => {
+const deferred = <T>() => {
   let resolve!: (value: T) => void
-  const promise = new Promise<T>((done) => { resolve = done })
+  const promise = new Promise<T>((done) => {
+    resolve = done
+  })
   return { promise, resolve }
 }
 const mounted: VueWrapper[] = []
@@ -58,18 +95,24 @@ beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => {})
 })
 afterEach(() => {
-  mounted.splice(0).forEach(wrapper => wrapper.unmount())
-  removeListeners.splice(0).forEach(remove => remove())
+  mounted.splice(0).forEach((wrapper) => wrapper.unmount())
+  removeListeners.splice(0).forEach((remove) => remove())
   resetFunctionModelManagerSingleton()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 
-async function setup(mode: typeof modes[number]) {
+async function setup(mode: (typeof modes)[number]) {
   const order: string[] = []
   const historyManager = {
-    createNewChain: vi.fn(async () => { order.push('history'); return chain('created') }),
-    addIteration: vi.fn(async () => { order.push('history'); return chain('iteration') }),
+    createNewChain: vi.fn(async () => {
+      order.push('history')
+      return chain('created')
+    }),
+    addIteration: vi.fn(async () => {
+      order.push('history')
+      return chain('iteration')
+    }),
     getChain: vi.fn(async () => chain('restored')),
   }
   const promptService = { optimizePromptStream: vi.fn(), iteratePromptStream: vi.fn() }
@@ -77,7 +120,11 @@ async function setup(mode: typeof modes[number]) {
     historyManager: historyManager as never,
     promptService: promptService as never,
     imageStorageService: { getImage: vi.fn(async () => undefined) } as never,
-    modelManager: { ensureInitialized: async () => {}, getAllModels: async () => [], getEnabledModels: async () => [] } as never,
+    modelManager: {
+      ensureInitialized: async () => {},
+      getAllModels: async () => [],
+      getEnabledModels: async () => [],
+    } as never,
     templateManager: {
       listTemplatesByType: async (type: string) => [template(type)],
       getTemplate: async (id: string) => template(id),
@@ -90,7 +137,11 @@ async function setup(mode: typeof modes[number]) {
     global: {
       plugins: [pinia],
       provide: { services: serviceRef, openModelManager: vi.fn(), openTemplateManager: vi.fn() },
-      stubs: { OptimizeWorkspaceLayout: false, TestWorkspaceLayout: false, VariantTestWorkspaceLayout: false },
+      stubs: {
+        OptimizeWorkspaceLayout: false,
+        TestWorkspaceLayout: false,
+        VariantTestWorkspaceLayout: false,
+      },
     },
   })
   mounted.push(wrapper)
@@ -105,14 +156,24 @@ async function setup(mode: typeof modes[number]) {
   store.selectedImageModelKey = 'image-model'
   store.assetBinding = { assetId: 'asset', versionId: 'asset-v1', status: 'linked' }
   store.origin = { kind: 'favorite', id: 'favorite-id' }
-  if ('inputImageB64' in store) { store.inputImageB64 = 'input'; store.inputImageMime = 'image/png' }
+  if ('inputImageB64' in store) {
+    store.inputImageB64 = 'input'
+    store.inputImageMime = 'image/png'
+  }
   if ('inputImages' in store) {
     // jsdom has no native image decoder. Chromium covers the actual resize and encode.
     vi.stubGlobal('createImageBitmap', async () => ({ width: 1, height: 1, close() {} }))
-    store.inputImages = multiImageInputs.map((image, index) => ({ ...image, id: String(index), assetId: null }))
+    store.inputImages = multiImageInputs.map((image, index) => ({
+      ...image,
+      id: String(index),
+      assetId: null,
+    }))
   }
   await nextTick()
-  const save = vi.spyOn(store, 'saveSession').mockImplementation(async () => { order.push('save'); return true })
+  const save = vi.spyOn(store, 'saveSession').mockImplementation(async () => {
+    order.push('save')
+    return true
+  })
   const refresh = vi.fn(() => order.push('refresh'))
   window.addEventListener('prompt-optimizer:history-refresh', refresh)
   removeListeners.push(() => window.removeEventListener('prompt-optimizer:history-refresh', refresh))
@@ -124,17 +185,27 @@ describe.each(modes)('$name image history behavior', (mode) => {
   it('creates a local-edit chain with its mode metadata and commits before notifying', async () => {
     const { page, store, historyManager, save, order } = await setup(mode)
     const pending = deferred<PromptRecordChain>()
-    historyManager.createNewChain.mockImplementationOnce(() => { order.push('history'); return pending.promise })
+    historyManager.createNewChain.mockImplementationOnce(() => {
+      order.push('history')
+      return pending.promise
+    })
     const action = page.handleSaveLocalEdit({ note: 'manual note' })
     expect(save).not.toHaveBeenCalled()
     expect(store.versionId).toBe('')
     const input = historyManager.createNewChain.mock.calls[0]![0] as any
     expect(input).toMatchObject({
-      originalPrompt: 'source', optimizedPrompt: 'edited', type: `${mode.name}Optimize`,
-      modelKey: 'selected-model', templateId: 'imageIterate',
+      originalPrompt: 'source',
+      optimizedPrompt: 'edited',
+      type: `${mode.name}Optimize`,
+      modelKey: 'selected-model',
+      templateId: 'imageIterate',
       metadata: {
-        optimizationMode: 'user', functionMode: 'image', imageModelKey: 'image-model',
-        ...mode.metadata, localEdit: true, localEditSource: 'manual',
+        optimizationMode: 'user',
+        functionMode: 'image',
+        imageModelKey: 'image-model',
+        ...mode.metadata,
+        localEdit: true,
+        localEditSource: 'manual',
         assetBinding: { assetId: 'asset', versionId: 'asset-v1', status: 'linked' },
         origin: { kind: 'favorite', id: 'favorite-id' },
       },
@@ -145,7 +216,12 @@ describe.each(modes)('$name image history behavior', (mode) => {
     store.optimizedPrompt = 'subsequent edit while saving'
     pending.resolve(chain('created'))
     await action
-    expect(store).toMatchObject({ chainId: 'chain', versionId: 'created', optimizedPrompt: 'edited', reasoning: '' })
+    expect(store).toMatchObject({
+      chainId: 'chain',
+      versionId: 'created',
+      optimizedPrompt: 'edited',
+      reasoning: '',
+    })
     expect(order).toEqual(['history', 'save', 'refresh'])
     expect(toast.success).toHaveBeenCalledWith('toast.success.localEditSaved')
   })
@@ -166,7 +242,12 @@ describe.each(modes)('$name image history behavior', (mode) => {
     const { page, store, historyManager, serviceRef } = await setup(mode)
     serviceRef.value.preferenceService.get = vi.fn(async (_key: string, defaultValue: unknown) => {
       return _key.startsWith('session/')
-        ? { originalPrompt: 'restored source', optimizedPrompt: 'restored edit', chainId: 'restored-chain', versionId: 'restored-version' }
+        ? {
+            originalPrompt: 'restored source',
+            optimizedPrompt: 'restored edit',
+            chainId: 'restored-chain',
+            versionId: 'restored-version',
+          }
         : defaultValue
     }) as never
     await store.restoreSession()
@@ -178,10 +259,15 @@ describe.each(modes)('$name image history behavior', (mode) => {
     page.selectedTemplate = null
     page.selectedIterateTemplate = null
     await page.handleSaveLocalEdit({})
-    expect(historyManager.addIteration).toHaveBeenLastCalledWith(expect.objectContaining({
-      chainId: 'restored-chain', originalPrompt: 'restored source', optimizedPrompt: 'restored edit',
-      modelKey: 'local-edit', templateId: 'local-edit',
-    }))
+    expect(historyManager.addIteration).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        chainId: 'restored-chain',
+        originalPrompt: 'restored source',
+        optimizedPrompt: 'restored edit',
+        modelKey: 'local-edit',
+        templateId: 'local-edit',
+      }),
+    )
   })
 
   it('appends local edits using the selected historical model/template and session chain fallback', async () => {
@@ -191,9 +277,14 @@ describe.each(modes)('$name image history behavior', (mode) => {
     page.currentVersionId = 'chosen'
     await page.handleSaveLocalEdit({ note: 'manual note' })
     expect(historyManager.createNewChain).not.toHaveBeenCalled()
-    expect(historyManager.addIteration).toHaveBeenCalledWith(expect.objectContaining({
-      chainId: 'restored-chain', modelKey: 'history-model', templateId: 'history-template', iterationNote: 'manual note',
-    }))
+    expect(historyManager.addIteration).toHaveBeenCalledWith(
+      expect.objectContaining({
+        chainId: 'restored-chain',
+        modelKey: 'history-model',
+        templateId: 'history-template',
+        iterationNote: 'manual note',
+      }),
+    )
     expect(store.versionId).toBe('iteration')
   })
 
@@ -217,7 +308,8 @@ describe.each(modes)('$name image history behavior', (mode) => {
     const { page, store, historyManager, promptService, save, order } = await setup(mode)
     promptService.optimizePromptStream.mockImplementationOnce(async (request, handlers) => {
       expect(request.targetPrompt).toBe('source')
-      if (mode.name === 'image2image') expect(request.inputImages).toEqual([{ b64: 'input', mimeType: 'image/png' }])
+      if (mode.name === 'image2image')
+        expect(request.inputImages).toEqual([{ b64: 'input', mimeType: 'image/png' }])
       if (mode.name === 'multiimage') expect(request.inputImages).toEqual(multiImageInputs)
       if (mode.name === 'text2image') expect(request.inputImages).toBeUndefined()
       handlers.onToken('optimized')
@@ -228,26 +320,35 @@ describe.each(modes)('$name image history behavior', (mode) => {
     })
     await (page.handleOptimizePrompt ?? page.optimizePrompt)()
     expect(store).toMatchObject({ optimizedPrompt: 'optimized', reasoning: 'thought', versionId: 'created' })
-    expect(order).toEqual(mode.name === 'multiimage' ? ['history', 'save', 'refresh', 'save'] : ['history', 'save', 'refresh'])
+    expect(order).toEqual(
+      mode.name === 'multiimage' ? ['history', 'save', 'refresh', 'save'] : ['history', 'save', 'refresh'],
+    )
     expect(page.isOptimizing ?? page.optimizing).toBe(false)
     order.length = 0
     save.mockClear()
     store.assetBinding = { assetId: 'iteration-asset', status: 'linked' }
     store.origin = { kind: 'favorite', id: 'iteration-origin' }
-    promptService.iteratePromptStream.mockImplementationOnce(async (_original, _optimized, _input, _model, handlers) => {
-      handlers.onToken('iterated')
-      handlers.onReasoningToken('new thought')
-      expect(save).not.toHaveBeenCalled()
-      expect(page.isIterating).toBe(true)
-      await handlers.onComplete()
-    })
+    promptService.iteratePromptStream.mockImplementationOnce(
+      async (_original, _optimized, _input, _model, handlers) => {
+        handlers.onToken('iterated')
+        handlers.onReasoningToken('new thought')
+        expect(save).not.toHaveBeenCalled()
+        expect(page.isIterating).toBe(true)
+        await handlers.onComplete()
+      },
+    )
     const payload = { originalPrompt: 'source', optimizedPrompt: 'optimized', iterateInput: 'shorter' }
     await page.handleIteratePrompt(payload)
     expect(order).toEqual(['history', 'save', 'refresh'])
-    expect(store).toMatchObject({ optimizedPrompt: 'iterated', reasoning: 'new thought', versionId: 'iteration' })
+    expect(store).toMatchObject({
+      optimizedPrompt: 'iterated',
+      reasoning: 'new thought',
+      versionId: 'iteration',
+    })
     const iteration = historyManager.addIteration.mock.calls[0]![0] as any
     expect(iteration.metadata).toMatchObject({ assetBinding: store.assetBinding, origin: store.origin })
-    if (mode.name === 'multiimage') expect(iteration.metadata).toMatchObject({ inputImageCount: 2, imageModelKey: 'image-model' })
+    if (mode.name === 'multiimage')
+      expect(iteration.metadata).toMatchObject({ inputImageCount: 2, imageModelKey: 'image-model' })
     else expect(iteration.metadata).not.toHaveProperty('imageModelKey')
     promptService.iteratePromptStream.mockImplementationOnce(async (_a, _b, _c, _d, handlers) => {
       handlers.onToken('partial')
@@ -304,7 +405,9 @@ describe('multi-image optimization', () => {
     promptService.optimizePromptStream.mockImplementationOnce(async (_request, handlers) => {
       if (partial) handlers.onToken(partial)
       started.resolve()
-      await new Promise<void>(resolve => handlers.signal.addEventListener('abort', () => resolve(), { once: true }))
+      await new Promise<void>((resolve) =>
+        handlers.signal.addEventListener('abort', () => resolve(), { once: true }),
+      )
     })
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     try {

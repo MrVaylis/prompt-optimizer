@@ -9,13 +9,7 @@
     <!-- 有评估结果 -->
     <template v-else-if="result">
       <div class="hover-card-scroll">
-        <NAlert
-          v-if="stale"
-          type="info"
-          :show-icon="false"
-          :bordered="false"
-          class="stale-alert"
-        >
+        <NAlert v-if="stale" type="info" :show-icon="false" :bordered="false" class="stale-alert">
           {{ staleMessage || t('evaluation.stale.default') }}
         </NAlert>
         <NAlert
@@ -37,22 +31,22 @@
           @click="handleShowDetail"
         >
           <NSpace align="center" :size="12" class="score-header">
-          <NProgress
-            type="circle"
-            :percentage="result.score.overall"
-            :status="getDimensionStatus(result.score.overall)"
-            :stroke-width="8"
-            :circle-gap="0"
-            :show-indicator="true"
-            :indicator-text-color="undefined"
-            :processing="false"
-            class="overall-progress"
-          />
-          <div class="score-info">
-            <NTag :type="getScoreLevelType(result.score.overall)" size="small" round>
-              {{ getScoreLevelText(result.score.overall) }}
-            </NTag>
-          </div>
+            <NProgress
+              type="circle"
+              :percentage="result.score.overall"
+              :status="getDimensionStatus(result.score.overall)"
+              :stroke-width="8"
+              :circle-gap="0"
+              :show-indicator="true"
+              :indicator-text-color="undefined"
+              :processing="false"
+              class="overall-progress"
+            />
+            <div class="score-info">
+              <NTag :type="getScoreLevelType(result.score.overall)" size="small" round>
+                {{ getScoreLevelText(result.score.overall) }}
+              </NTag>
+            </div>
           </NSpace>
         </button>
 
@@ -79,13 +73,7 @@
         </NCard>
 
         <!-- 精准修复（诊断分析） -->
-        <NCard
-          v-if="pendingPatches.length > 0"
-          embedded
-          size="small"
-          :bordered="false"
-          class="section-card"
-        >
+        <NCard v-if="pendingPatches.length > 0" embedded size="small" :bordered="false" class="section-card">
           <template #header>
             <NSpace align="center" :size="6">
               <NIcon size="14" depth="3" aria-hidden="true">
@@ -95,9 +83,19 @@
             </NSpace>
           </template>
           <div class="diagnostic-list" role="list">
-            <div v-for="{ operation: op, key } in pendingPatches" :key="key" class="compact-list-item" role="listitem" data-testid="diagnostic-patch-item">
+            <div
+              v-for="{ operation: op, key } in pendingPatches"
+              :key="key"
+              class="compact-list-item"
+              role="listitem"
+              data-testid="diagnostic-patch-item"
+            >
               <NSpace vertical :size="8" class="full-width">
-                <NText v-if="op.occurrence !== undefined" depth="3">{{ t('evaluation.diagnose.occurrence', { occurrence: op.occurrence }) }}</NText>
+                <NText
+                  v-if="op.occurrence !== undefined"
+                  depth="3"
+                  >{{ t('evaluation.diagnose.occurrence', { occurrence: op.occurrence }) }}</NText
+                >
                 <NText class="patch-instruction">{{ op.instruction }}</NText>
                 <div class="patch-diff-inline">
                   <InlineDiff :old-text="op.oldText" :new-text="op.newText" />
@@ -165,21 +163,12 @@
               </NTag>
             </NSpace>
           </template>
-          <FeedbackEditor
-            v-model="feedbackDraft"
-            :show-actions="false"
-            :disabled="disableEvaluate"
-          />
+          <FeedbackEditor v-model="feedbackDraft" :show-actions="false" :disabled="disableEvaluate" />
         </NCard>
 
         <NDivider class="section-divider" />
         <NSpace justify="space-between" class="full-width">
-          <NButton
-            text
-            size="tiny"
-            data-testid="evaluation-hover-view-details"
-            @click="handleShowDetail"
-          >
+          <NButton text size="tiny" data-testid="evaluation-hover-view-details" @click="handleShowDetail">
             {{ t('evaluation.viewDetails') }}
           </NButton>
           <NButton
@@ -232,11 +221,7 @@
             </NTag>
           </NSpace>
         </template>
-        <FeedbackEditor
-          v-model="feedbackDraft"
-          :show-actions="false"
-          :disabled="disableEvaluate"
-        />
+        <FeedbackEditor v-model="feedbackDraft" :show-actions="false" :disabled="disableEvaluate" />
       </NCard>
     </div>
   </div>
@@ -247,7 +232,21 @@ import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { evaluationDimensionLabel } from '../../utils/evaluation-dimension-label'
 import { usePendingDiagnosticPatches } from '../../composables/prompt/usePatchVisibility'
-import { NAlert, NButton, NCard, NDivider, NEmpty, NIcon, NList, NListItem, NProgress, NSpace, NSpin, NTag, NText } from 'naive-ui'
+import {
+  NAlert,
+  NButton,
+  NCard,
+  NDivider,
+  NEmpty,
+  NIcon,
+  NList,
+  NListItem,
+  NProgress,
+  NSpace,
+  NSpin,
+  NTag,
+  NText,
+} from 'naive-ui'
 import type { EvaluationResponse, EvaluationType, PatchOperation } from '@prompt-optimizer/core'
 import { Lightbulb as Bulb, Wrench as Tool } from '@lucide/vue'
 import InlineDiff from './InlineDiff.vue'
@@ -283,7 +282,7 @@ watch(
     if (visible === false) {
       feedbackDraft.value = ''
     }
-  }
+  },
 )
 
 // 获取分数等级标签类型
@@ -337,13 +336,17 @@ const handleApplyImprovement = (improvement: string) => {
 
 // 处理应用单个补丁
 const handleApplyPatch = (operation: PatchOperation) => {
-  if (!pendingPatches.value.some(item => item.operation === operation)) return
+  if (!pendingPatches.value.some((item) => item.operation === operation)) return
   emit('apply-patch', { operation })
 }
 </script>
 
 <style scoped>
-.diagnostic-list { display: flex; flex-direction: column; gap: 8px; }
+.diagnostic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .evaluation-hover-card {
   width: min(360px, calc(100vw - 32px));
   /* 避免在视口底部被截断：高度随视口缩放，内容内部滚动 */

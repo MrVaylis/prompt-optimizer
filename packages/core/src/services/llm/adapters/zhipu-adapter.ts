@@ -17,8 +17,8 @@ const ZHIPU_STATIC_MODELS: ModelOverride[] = [
     capabilities: {
       supportsTools: true,
       supportsReasoning: true,
-      maxContextLength: 1000000
-    }
+      maxContextLength: 1000000,
+    },
   },
   {
     id: 'glm-5.4',
@@ -27,8 +27,8 @@ const ZHIPU_STATIC_MODELS: ModelOverride[] = [
     capabilities: {
       supportsTools: true,
       supportsReasoning: true,
-      maxContextLength: 1000000
-    }
+      maxContextLength: 1000000,
+    },
   },
   {
     id: 'glm-5.3',
@@ -37,9 +37,9 @@ const ZHIPU_STATIC_MODELS: ModelOverride[] = [
     capabilities: {
       supportsTools: true,
       supportsReasoning: true,
-      maxContextLength: 1000000
-    }
-  }
+      maxContextLength: 1000000,
+    },
+  },
 ]
 
 export class ZhipuAdapter extends OpenAIAdapter {
@@ -57,9 +57,9 @@ export class ZhipuAdapter extends OpenAIAdapter {
         optional: ['baseURL'],
         fieldTypes: {
           apiKey: 'string',
-          baseURL: 'string'
-        }
-      }
+          baseURL: 'string',
+        },
+      },
     }
   }
 
@@ -73,14 +73,14 @@ export class ZhipuAdapter extends OpenAIAdapter {
         description: definition.description,
         capabilities: {
           ...baseModel.capabilities,
-          ...(definition.capabilities ?? {})
+          ...(definition.capabilities ?? {}),
         },
         defaultParameterValues: definition.defaultParameterValues
           ? {
               ...(baseModel.defaultParameterValues ?? {}),
-              ...definition.defaultParameterValues
+              ...definition.defaultParameterValues,
             }
-          : baseModel.defaultParameterValues
+          : baseModel.defaultParameterValues,
       }
     })
   }
@@ -97,7 +97,7 @@ export class ZhipuAdapter extends OpenAIAdapter {
         description: 'Reasoning effort for current GLM models.',
         defaultValue: 'max',
         default: 'max',
-        allowedValues
+        allowedValues,
       }
     })
   }

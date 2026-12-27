@@ -5,7 +5,7 @@ import type {
   ImageRequest,
   ImageResult,
   ImageModelConfig,
-  ImageParameterDefinition
+  ImageParameterDefinition,
 } from '../types'
 import { ImageError } from '../errors'
 import { IMAGE_ERROR_CODES } from '../../../constants/error-codes'
@@ -18,13 +18,18 @@ const GPT_IMAGE_SIZE_VALUES = [
   '2048x1152',
   '3840x2160',
   '2160x3840',
-  'auto'
+  'auto',
 ] as const
 
 const GPT_IMAGE_BACKGROUND_VALUES = ['auto', 'opaque'] as const
 
 export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
-  private static readonly FORCED_SINGLE_OUTPUT_PARAM_KEYS = ['n', 'batch_size', 'outputMimeType', 'response_format']
+  private static readonly FORCED_SINGLE_OUTPUT_PARAM_KEYS = [
+    'n',
+    'batch_size',
+    'outputMimeType',
+    'response_format',
+  ]
 
   protected normalizeBaseUrl(base: string): string {
     const trimmed = base.replace(/\/$/, '')
@@ -44,9 +49,9 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
         optional: ['baseURL'],
         fieldTypes: {
           apiKey: 'string',
-          baseURL: 'string'
-        }
-      }
+          baseURL: 'string',
+        },
+      },
     }
   }
 
@@ -55,28 +60,28 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
       {
         id: 'gpt-image-2.5-flare',
         name: 'GPT Image 2.5 Flare',
-        description: 'OpenAI fast, high-quality image generation and editing model for everyday use'
+        description: 'OpenAI fast, high-quality image generation and editing model for everyday use',
       },
       {
         id: 'gpt-image-2.6-flare',
         name: 'GPT Image 2.6 Flare',
-        description: 'OpenAI image generation and editing model with animated GIF output'
+        description: 'OpenAI image generation and editing model with animated GIF output',
       },
       {
         id: 'gpt-image-2.6-sunburst',
         name: 'GPT Image 2.6 Sunburst',
-        description: 'OpenAI detailed image generation and editing model with animated GIF output'
-      }
-    ].map(model => ({
+        description: 'OpenAI detailed image generation and editing model with animated GIF output',
+      },
+    ].map((model) => ({
       ...model,
       providerId: 'openai',
       capabilities: {
         text2image: true,
         image2image: true,
-        multiImage: true
+        multiImage: true,
       },
       parameterDefinitions: this.getParameterDefinitions(model.id),
-      defaultParameterValues: this.getDefaultParameterValues(model.id)
+      defaultParameterValues: this.getDefaultParameterValues(model.id),
     }))
   }
 
@@ -90,8 +95,8 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
-          ...(apiKey ? { 'Authorization': `Bearer ${apiKey}` } : {})
-        }
+          ...(apiKey ? { 'Authorization': `Bearer ${apiKey}` } : {}),
+        },
       })
 
       if (!response.ok) {
@@ -100,16 +105,15 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
       }
 
       const data = await response.json()
-      const rawModels = Array.isArray(data?.data)
-        ? data.data
-        : Array.isArray(data)
-          ? data
-          : []
+      const rawModels = Array.isArray(data?.data) ? data.data : Array.isArray(data) ? data : []
 
       const models = rawModels
         .map((model: any) => this.toDynamicModel(model))
         .filter((model: ImageModel | null): model is ImageModel => !!model)
-        .sort((a: ImageModel, b: ImageModel) => Number(this.isImageModelHint(b)) - Number(this.isImageModelHint(a)))
+        .sort(
+          (a: ImageModel, b: ImageModel) =>
+            Number(this.isImageModelHint(b)) - Number(this.isImageModelHint(a)),
+        )
 
       return models.length > 0 ? models : this.getModels()
     } catch (error) {
@@ -122,7 +126,7 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
     if (testType === 'text2image') {
       return {
         prompt: 'a simple red flower',
-        count: 1
+        count: 1,
       }
     }
 
@@ -131,9 +135,9 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
         prompt: 'make this image more colorful',
         inputImage: {
           b64: AbstractImageProviderAdapter.TEST_IMAGE_BASE64.split(',')[1], // 去除data URL前缀
-          mimeType: 'image/png'
+          mimeType: 'image/png',
         },
-        count: 1
+        count: 1,
       }
     }
 
@@ -153,7 +157,7 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
         descriptionKey: 'image.params.size.description',
         type: 'string',
         defaultValue: supportsGif ? 'auto' : '1024x1024',
-        allowedValues: [...GPT_IMAGE_SIZE_VALUES]
+        allowedValues: [...GPT_IMAGE_SIZE_VALUES],
       },
       {
         name: 'quality',
@@ -161,7 +165,7 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
         descriptionKey: 'image.params.quality.description',
         type: 'string',
         defaultValue: 'auto',
-        allowedValues: ['auto', 'max', 'xhigh', 'high', 'medium', 'low']
+        allowedValues: ['auto', 'max', 'xhigh', 'high', 'medium', 'low'],
       },
       {
         name: 'background',
@@ -169,8 +173,8 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
         descriptionKey: 'image.params.background.description',
         type: 'string',
         defaultValue: 'auto',
-        allowedValues: [...GPT_IMAGE_BACKGROUND_VALUES]
-      }
+        allowedValues: [...GPT_IMAGE_BACKGROUND_VALUES],
+      },
     ]
     if (/(?:^|\/)gpt-image-/i.test(modelId)) {
       definitions.push({
@@ -180,7 +184,9 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
         type: 'string',
         defaultValue: 'png',
         allowedValues: supportsGif ? ['png', 'gif', 'jpeg', 'webp'] : ['png', 'jpeg', 'webp'],
-        allowedValueLabelKeys: supportsGif ? ['image.params.outputFormat.png', 'image.params.outputFormat.gif'] : ['image.params.outputFormat.png']
+        allowedValueLabelKeys: supportsGif
+          ? ['image.params.outputFormat.png', 'image.params.outputFormat.gif']
+          : ['image.params.outputFormat.png'],
       })
     }
     if (supportsGif) {
@@ -193,7 +199,7 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
           defaultValue: 9,
           minValue: 2,
           maxValue: 16,
-          step: 1
+          step: 1,
         },
         {
           name: 'frame_duration_ms',
@@ -203,8 +209,8 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
           defaultValue: 200,
           minValue: 20,
           maxValue: 2000,
-          step: 10
-        }
+          step: 10,
+        },
       )
     }
     return definitions
@@ -222,10 +228,8 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
     }
 
     const name = typeof model?.name === 'string' ? model.name : id
-    const description = typeof model?.description === 'string'
-      ? model.description
-      : `${name} model`
-    const knownModel = this.getModels().find(candidate => candidate.id === id)
+    const description = typeof model?.description === 'string' ? model.description : `${name} model`
+    const knownModel = this.getModels().find((candidate) => candidate.id === id)
 
     return {
       id,
@@ -236,10 +240,10 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
         inferred: true,
         text2image: true,
         image2image: true,
-        multiImage: true
+        multiImage: true,
       },
       parameterDefinitions: this.getParameterDefinitions(id),
-      defaultParameterValues: this.getDefaultParameterValues(id)
+      defaultParameterValues: this.getDefaultParameterValues(id),
     }
   }
 
@@ -265,7 +269,7 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
       model: config.modelId,
       prompt: request.prompt,
       // 合并参数覆盖（先合并，后强制覆盖）
-      ...this.getOpenAIParamOverrides(request, config)
+      ...this.getOpenAIParamOverrides(request, config),
     }
     const payload = { ...merged, n: 1 }
 
@@ -273,9 +277,9 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${config.connectionConfig?.apiKey}`,
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
       },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     })
 
     return this.parseImageResponse(response, config, merged.output_format)
@@ -284,7 +288,7 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
   private async generateImageEdit(
     request: ImageRequest,
     config: ImageModelConfig,
-    inputImages: NonNullable<ImageRequest['inputImages']>
+    inputImages: NonNullable<ImageRequest['inputImages']>,
   ): Promise<ImageResult> {
     if (inputImages.length === 0) {
       throw new ImageError(IMAGE_ERROR_CODES.IMAGE2IMAGE_INPUT_IMAGE_REQUIRED)
@@ -316,10 +320,10 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
     const response = await this.apiCall(config, '/images/edits', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${config.connectionConfig?.apiKey}`
+        'Authorization': `Bearer ${config.connectionConfig?.apiKey}`,
         // 不设置Content-Type，让浏览器自动设置multipart/form-data边界
       },
-      body: formData
+      body: formData,
     })
 
     return this.parseImageResponse(response, config, allParams.output_format)
@@ -333,10 +337,7 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
     return request.inputImage ? [request.inputImage] : []
   }
 
-  private getOpenAIParamOverrides(
-    request: ImageRequest,
-    config: ImageModelConfig
-  ): Record<string, any> {
+  private getOpenAIParamOverrides(request: ImageRequest, config: ImageModelConfig): Record<string, any> {
     const params: Record<string, any> = { ...config.paramOverrides, ...request.paramOverrides }
     for (const key of OpenAIImageAdapter.FORCED_SINGLE_OUTPUT_PARAM_KEYS) {
       delete params[key]
@@ -344,7 +345,13 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
     if (params.output_format === 'gif') {
       // GIF responses contain the complete animation; partial/streaming output is unsupported.
       delete params.stream
-      for (const key of ['partial_images', 'output_compression', 'prompt_rewriter', 'mask', 'input_image_mask']) {
+      for (const key of [
+        'partial_images',
+        'output_compression',
+        'prompt_rewriter',
+        'mask',
+        'input_image_mask',
+      ]) {
         delete params[key]
       }
     } else {
@@ -374,7 +381,14 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
         // Fall back to the response/request format if header inspection is unavailable.
       }
     }
-    return ({ png: 'image/png', gif: 'image/gif', jpeg: 'image/jpeg', webp: 'image/webp' } as Record<string, string>)[format] || 'image/png'
+    return (
+      (
+        { png: 'image/png', gif: 'image/gif', jpeg: 'image/jpeg', webp: 'image/webp' } as Record<
+          string,
+          string
+        >
+      )[format] || 'image/png'
+    )
   }
 
   private parseImageResponse(response: any, config: ImageModelConfig, requestedFormat?: string): ImageResult {
@@ -391,18 +405,18 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
         return {
           b64: item.b64_json,
           mimeType,
-          url: dataUrl
+          url: dataUrl,
         }
       }
 
       if (item.url) {
         return {
           url: item.url,
-          mimeType
+          mimeType,
         }
       }
 
-        throw new ImageError(IMAGE_ERROR_CODES.INVALID_RESPONSE_FORMAT)
+      throw new ImageError(IMAGE_ERROR_CODES.INVALID_RESPONSE_FORMAT)
     })
 
     return {
@@ -412,8 +426,8 @@ export class OpenAIImageAdapter extends AbstractImageProviderAdapter {
         providerId: 'openai',
         modelId: config.modelId,
         configId: config.id,
-        usage: response.usage
-      }
+        usage: response.usage,
+      },
     }
   }
 

@@ -12,10 +12,15 @@ describe('mobile keyboard viewport', () => {
     vi.stubGlobal('innerHeight', 669)
     vi.stubGlobal('innerWidth', 360)
     let layout!: ReturnType<typeof useWorkspaceLayout>
-    const wrapper = mount(defineComponent({ setup() {
-      layout = useWorkspaceLayout()
-      return () => h('input')
-    } }), { attachTo: document.body })
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          layout = useWorkspaceLayout()
+          return () => h('input')
+        },
+      }),
+      { attachTo: document.body },
+    )
     try {
       await nextTick()
       const input = wrapper.element as HTMLInputElement
@@ -31,7 +36,9 @@ describe('mobile keyboard viewport', () => {
       viewport.dispatchEvent(new Event('resize'))
       expect(layout.keyboardOpen.value).toBe(false)
       expect(layout.keyboardViewportHeight.value).toBeUndefined()
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('retains browser zoom and tracks keyboard panning without resizing desktop by default', async () => {
@@ -40,10 +47,15 @@ describe('mobile keyboard viewport', () => {
     vi.stubGlobal('innerHeight', 669)
     vi.stubGlobal('innerWidth', 1440)
     let layout!: ReturnType<typeof useWorkspaceLayout>
-    const wrapper = mount(defineComponent({ setup() {
-      layout = useWorkspaceLayout()
-      return () => h('textarea')
-    } }), { attachTo: document.body })
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          layout = useWorkspaceLayout()
+          return () => h('textarea')
+        },
+      }),
+      { attachTo: document.body },
+    )
     try {
       await nextTick()
       expect(layout.isCompact.value).toBe(false)
@@ -61,6 +73,8 @@ describe('mobile keyboard viewport', () => {
       viewport.height = 669
       viewport.dispatchEvent(new Event('resize'))
       expect(layout.keyboardViewportTop.value).toBe(0)
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 })

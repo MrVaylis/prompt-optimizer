@@ -15,7 +15,7 @@ export async function waitForAppReady(page: Page): Promise<void> {
 export async function navigateToMode(
   page: Page,
   mode: 'basic' | 'pro' | 'image',
-  subMode: string
+  subMode: string,
 ): Promise<void> {
   // 模拟真实用户：从 / 进入，由 RootBootstrapRoute 决定初始工作区，
   // 然后通过顶部 CoreNav 切换到目标模式/子模式。
@@ -34,7 +34,7 @@ export async function navigateToMode(
 export async function switchModeViaUI(
   page: Page,
   mode: 'basic' | 'pro' | 'image',
-  subMode: string
+  subMode: string,
 ): Promise<void> {
   // 功能模式（basic/pro/image）
   const functionModeSelector = page.getByTestId('function-mode-selector')

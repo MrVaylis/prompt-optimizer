@@ -34,7 +34,11 @@
           remoteSettings.provider.kind !== option.value && handleRemoteProviderChange(option.value)
         "
       >
-        <Check :size="15" aria-hidden="true" :style="{ visibility: remoteSettings.provider.kind === option.value ? 'visible' : 'hidden' }" />
+        <Check
+          :size="15"
+          aria-hidden="true"
+          :style="{ visibility: remoteSettings.provider.kind === option.value ? 'visible' : 'hidden' }"
+        />
         <span>{{ option.label }}</span>
       </NButton>
     </div>

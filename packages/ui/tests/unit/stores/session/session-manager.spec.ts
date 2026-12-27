@@ -1,7 +1,10 @@
 import { describe, it, expect, vi } from 'vitest'
 import type { PromptRecordChain } from '@prompt-optimizer/core'
 import { useVideoCreateSession } from '../../../../src/stores/session/useVideoCreateSession'
-import { buildLegacyPromptSessionSnapshot, type PromptSessionProjectionStoreMap } from '../../../../src/stores/session/promptSessionProjection'
+import {
+  buildLegacyPromptSessionSnapshot,
+  type PromptSessionProjectionStoreMap,
+} from '../../../../src/stores/session/promptSessionProjection'
 
 import { createTestPinia, createPreferenceServiceStub } from '../../../utils/pinia-test-helpers'
 import { useSessionManager } from '../../../../src/stores/session/useSessionManager'
@@ -69,10 +72,7 @@ describe('SessionManager', () => {
 
     expect(deleteMock).toHaveBeenCalledTimes(1)
     expect(deleteMock).toHaveBeenCalledWith('session/v1/image-multiimage')
-    expect(services.preferenceService.get).toHaveBeenCalledWith(
-      'session/v1/image-multiimage',
-      null,
-    )
+    expect(services.preferenceService.get).toHaveBeenCalledWith('session/v1/image-multiimage', null)
   })
 
   it('cleans the damaged session key when restore fails because a referenced image asset is missing', async () => {
@@ -103,16 +103,13 @@ describe('SessionManager', () => {
 
     expect(deleteMock).toHaveBeenCalledTimes(1)
     expect(deleteMock).toHaveBeenCalledWith('session/v1/image-multiimage')
-    expect(services.preferenceService.get).toHaveBeenCalledWith(
-      'session/v1/image-multiimage',
-      null,
-    )
+    expect(services.preferenceService.get).toHaveBeenCalledWith('session/v1/image-multiimage', null)
   })
 
   it('repairs a Basic/System snapshot whose optional test image asset is missing', async () => {
     const deleteMock = vi.fn(async () => {})
     const setMock = vi.fn(async () => {})
-    const getMock = vi.fn(async <T,>(key: string, defaultValue: T) => {
+    const getMock = vi.fn(async <T>(key: string, defaultValue: T) => {
       if (key === 'session/v1/basic-system') {
         return {
           prompt: 'preserved system prompt',
@@ -148,9 +145,7 @@ describe('SessionManager', () => {
 
     await manager.restoreSubModeSession('basic-system')
 
-    expect(services.imageStorageService?.getImage).toHaveBeenCalledWith(
-      'missing-basic-test-image',
-    )
+    expect(services.imageStorageService?.getImage).toHaveBeenCalledWith('missing-basic-test-image')
     expect(deleteMock).not.toHaveBeenCalled()
 
     const restored = useBasicSystemSession(pinia)
@@ -411,10 +406,7 @@ describe('SessionManager', () => {
       recordId: 'legacy-version:2',
       version: 2,
     })
-    expect(hydratedSession.optimization.records.map((record) => record.id)).toEqual([
-      'record-1',
-      'record-2',
-    ])
+    expect(hydratedSession.optimization.records.map((record) => record.id)).toEqual(['record-1', 'record-2'])
     expect(hydratedSession.optimization.currentRecordId).toBe('record-2')
     expect(hydratedSession.testRuns[0].runs[0].revision).toEqual({
       kind: 'record',
@@ -617,8 +609,14 @@ it('projects video input images and hydrates the selected optimization record', 
   store.applyPrompt(chain.rootRecord.originalPrompt, current.optimizedPrompt, current.id, chain.chainId)
   store.state.images = [{ _type: 'image-ref', id: 'image-1', name: 'reference.png', role: 'reference_image' }]
 
-  expect(buildLegacyPromptSessionSnapshot('video-create', { 'video-create': store } as PromptSessionProjectionStoreMap)).toMatchObject({
-    chainId: chain.chainId, versionId: current.id, inputImages: [{ _type: 'image-ref', id: 'image-1' }],
+  expect(
+    buildLegacyPromptSessionSnapshot('video-create', {
+      'video-create': store,
+    } as PromptSessionProjectionStoreMap),
+  ).toMatchObject({
+    chainId: chain.chainId,
+    versionId: current.id,
+    inputImages: [{ _type: 'image-ref', id: 'image-1' }],
   })
   const hydrated = await useSessionManager(pinia).getHydratedPromptSession('video-create')
   expect(getChain).toHaveBeenCalledWith(chain.chainId)

@@ -6,7 +6,7 @@ import type {
   ImageRequest,
   ImageResult,
   ImageModelConfig,
-  ImageParameterDefinition
+  ImageParameterDefinition,
 } from '../types'
 import { IMAGE_ERROR_CODES } from '../../../constants/error-codes'
 
@@ -31,9 +31,9 @@ export class OpenRouterImageAdapter extends AbstractImageProviderAdapter {
         optional: ['baseURL'],
         fieldTypes: {
           apiKey: 'string',
-          baseURL: 'string'
-        }
-      }
+          baseURL: 'string',
+        },
+      },
     }
   }
 
@@ -43,15 +43,16 @@ export class OpenRouterImageAdapter extends AbstractImageProviderAdapter {
       {
         id: 'google/gemini-3.1-flash-image',
         name: 'Gemini 3.1 Flash Image (Nano Banana 2)',
-        description: 'Google Gemini 3.1 Flash image model via OpenRouter with text-to-image, image editing, and multi-turn editing support',
+        description:
+          'Google Gemini 3.1 Flash image model via OpenRouter with text-to-image, image editing, and multi-turn editing support',
         providerId: 'openrouter',
         capabilities: {
           text2image: true,
           image2image: true,
-          multiImage: true
+          multiImage: true,
         },
         parameterDefinitions: [],
-        defaultParameterValues: {}
+        defaultParameterValues: {},
       },
       {
         id: 'openai/gpt-5-image-mini',
@@ -61,11 +62,11 @@ export class OpenRouterImageAdapter extends AbstractImageProviderAdapter {
         capabilities: {
           text2image: true,
           image2image: true,
-          multiImage: true
+          multiImage: true,
         },
         parameterDefinitions: [],
-        defaultParameterValues: {}
-      }
+        defaultParameterValues: {},
+      },
     ]
   }
 
@@ -81,8 +82,8 @@ export class OpenRouterImageAdapter extends AbstractImageProviderAdapter {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
-          ...(apiKey ? { 'Authorization': `Bearer ${apiKey}` } : {})
-        }
+          ...(apiKey ? { 'Authorization': `Bearer ${apiKey}` } : {}),
+        },
       })
 
       if (!response.ok) {
@@ -111,10 +112,10 @@ export class OpenRouterImageAdapter extends AbstractImageProviderAdapter {
             capabilities: {
               text2image: true,
               image2image: supportsImageInput,
-              multiImage: supportsImageInput
+              multiImage: supportsImageInput,
             },
             parameterDefinitions: [],
-            defaultParameterValues: {}
+            defaultParameterValues: {},
           }
         })
 
@@ -129,7 +130,7 @@ export class OpenRouterImageAdapter extends AbstractImageProviderAdapter {
     if (testType === 'text2image') {
       return {
         prompt: 'a simple red flower',
-        count: 1
+        count: 1,
       }
     }
 
@@ -138,9 +139,9 @@ export class OpenRouterImageAdapter extends AbstractImageProviderAdapter {
         prompt: 'make this image more colorful',
         inputImage: {
           b64: AbstractImageProviderAdapter.TEST_IMAGE_BASE64.split(',')[1], // 去除data URL前缀
-          mimeType: 'image/png'
+          mimeType: 'image/png',
         },
-        count: 1
+        count: 1,
       }
     }
 
@@ -162,8 +163,8 @@ export class OpenRouterImageAdapter extends AbstractImageProviderAdapter {
     const messages: any[] = [
       {
         role: 'user',
-        content: request.prompt
-      }
+        content: request.prompt,
+      },
     ]
 
     const inputImages =
@@ -180,9 +181,9 @@ export class OpenRouterImageAdapter extends AbstractImageProviderAdapter {
         ...inputImages.map((inputImage) => ({
           type: 'image_url',
           image_url: {
-            url: `data:${inputImage.mimeType || 'image/png'};base64,${inputImage.b64}`
-          }
-        }))
+            url: `data:${inputImage.mimeType || 'image/png'};base64,${inputImage.b64}`,
+          },
+        })),
       ]
     }
 
@@ -190,7 +191,7 @@ export class OpenRouterImageAdapter extends AbstractImageProviderAdapter {
       model: config.modelId,
       messages,
       // modalities 是OpenRouter内部参数，固定设置
-      modalities: ['image', 'text']
+      modalities: ['image', 'text'],
       // 不合并用户参数覆盖，因为OpenRouter图像生成不需要额外配置
     }
 
@@ -198,9 +199,9 @@ export class OpenRouterImageAdapter extends AbstractImageProviderAdapter {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${config.connectionConfig?.apiKey}`,
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
       },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     })
 
     // 解析响应
@@ -227,7 +228,7 @@ export class OpenRouterImageAdapter extends AbstractImageProviderAdapter {
       return {
         b64: base64Data,
         mimeType,
-        url: dataUrl // 保留原始 data URL
+        url: dataUrl, // 保留原始 data URL
       }
     })
 
@@ -239,8 +240,8 @@ export class OpenRouterImageAdapter extends AbstractImageProviderAdapter {
         modelId: config.modelId,
         configId: config.id,
         finishReason: choice.finish_reason,
-        usage: response.usage
-      }
+        usage: response.usage,
+      },
     }
   }
 
@@ -253,7 +254,7 @@ export class OpenRouterImageAdapter extends AbstractImageProviderAdapter {
       const errorText = await response.text()
       throw new ImageError(
         IMAGE_ERROR_CODES.GENERATION_FAILED,
-        `OpenRouter API error: ${response.status} ${response.statusText}${errorText ? ': ' + errorText : ''}`
+        `OpenRouter API error: ${response.status} ${response.statusText}${errorText ? ': ' + errorText : ''}`,
       )
     }
 

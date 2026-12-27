@@ -53,24 +53,23 @@ const mountButton = (
   handleSaveFavorite: ReturnType<typeof vi.fn>,
   props: Record<string, unknown>,
   services?: unknown,
-) => mount(SaveTestResultExampleButton, {
-  props: {
-    testId: 'save-example',
-    ...props,
-  },
-  global: {
-    plugins: [pinia],
-    provide: {
-      handleSaveFavorite,
-      ...(services ? { services } : {}),
+) =>
+  mount(SaveTestResultExampleButton, {
+    props: {
+      testId: 'save-example',
+      ...props,
     },
-    stubs: naiveStubs,
-  },
-})
+    global: {
+      plugins: [pinia],
+      provide: {
+        handleSaveFavorite,
+        ...(services ? { services } : {}),
+      },
+      stubs: naiveStubs,
+    },
+  })
 
-const triggerSaveExample = async (
-  wrapper: ReturnType<typeof mountButton>,
-) => {
+const triggerSaveExample = async (wrapper: ReturnType<typeof mountButton>) => {
   await wrapper.get('[data-testid="save-example"]').trigger('click')
   await flushPromises()
 }
@@ -438,13 +437,11 @@ describe('SaveTestResultExampleButton', () => {
       wrapper.unmount()
     }
 
-    expect(handleSaveFavorite.mock.calls.map((call) =>
-      call[0].prefill.reproducibilityDraft.examples[0].basedOnVersionId,
-    )).toEqual([
-      'chain-1:root',
-      'legacy-version:2',
-      'implicit:basic-system:draft',
-    ])
+    expect(
+      handleSaveFavorite.mock.calls.map(
+        (call) => call[0].prefill.reproducibilityDraft.examples[0].basedOnVersionId,
+      ),
+    ).toEqual(['chain-1:root', 'legacy-version:2', 'implicit:basic-system:draft'])
   })
 
   it('uses hydrated history ids for root, previous, and numeric record test runs when available', async () => {
@@ -490,8 +487,8 @@ describe('SaveTestResultExampleButton', () => {
     }
 
     expect(historyManager.getChain).toHaveBeenCalledWith('chain-1')
-    const savedExamples = handleSaveFavorite.mock.calls.map((call) =>
-      call[0].prefill.reproducibilityDraft.examples[0],
+    const savedExamples = handleSaveFavorite.mock.calls.map(
+      (call) => call[0].prefill.reproducibilityDraft.examples[0],
     )
     expect(savedExamples.map((example) => example.basedOnVersionId)).toEqual([
       'chain-1:root',
@@ -558,8 +555,9 @@ describe('SaveTestResultExampleButton', () => {
     await triggerSaveExample(wrapper)
 
     expect(handleSaveFavorite).toHaveBeenCalledTimes(1)
-    expect(handleSaveFavorite.mock.calls[0][0].prefill.reproducibilityDraft.examples[0].basedOnVersionId)
-      .toBe('legacy-version:2')
+    expect(
+      handleSaveFavorite.mock.calls[0][0].prefill.reproducibilityDraft.examples[0].basedOnVersionId,
+    ).toBe('legacy-version:2')
 
     consoleWarnSpy.mockRestore()
   })
@@ -772,11 +770,13 @@ describe('SaveTestResultExampleButton', () => {
       content: 'Original system prompt',
       prefill: {
         reproducibilityDraft: {
-          examples: [{
-            text: 'Original user input',
-            outputText: 'Original run answer',
-            metadata: { modelKey: 'original-model' },
-          }],
+          examples: [
+            {
+              text: 'Original user input',
+              outputText: 'Original run answer',
+              metadata: { modelKey: 'original-model' },
+            },
+          ],
         },
       },
     })

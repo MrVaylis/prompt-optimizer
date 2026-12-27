@@ -1,4 +1,6 @@
-export function normalizeResponsesParams(paramOverrides: Record<string, unknown> | undefined): Record<string, unknown> {
+export function normalizeResponsesParams(
+  paramOverrides: Record<string, unknown> | undefined,
+): Record<string, unknown> {
   const {
     timeout: _timeout,
     model: _paramModel,
@@ -18,8 +20,7 @@ export function normalizeResponsesParams(paramOverrides: Record<string, unknown>
   } = (paramOverrides || {}) as Record<string, unknown>
 
   const normalizedParams: Record<string, unknown> = { ...restParams }
-  const normalizedMaxOutputTokens =
-    max_completion_tokens ?? max_tokens ?? normalizedParams.max_output_tokens
+  const normalizedMaxOutputTokens = max_completion_tokens ?? max_tokens ?? normalizedParams.max_output_tokens
 
   if (normalizedMaxOutputTokens !== undefined) {
     normalizedParams.max_output_tokens = normalizedMaxOutputTokens
@@ -33,7 +34,7 @@ export function normalizeResponsesParams(paramOverrides: Record<string, unknown>
     const existingReasoning = normalizedParams.reasoning
     normalizedParams.reasoning = {
       ...(existingReasoning && typeof existingReasoning === 'object' ? existingReasoning : {}),
-      effort: reasoning_effort
+      effort: reasoning_effort,
     }
   }
 

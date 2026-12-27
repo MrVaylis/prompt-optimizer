@@ -5,7 +5,7 @@ const toast = {
   error: vi.fn(),
   warning: vi.fn(),
   info: vi.fn(),
-  loading: vi.fn()
+  loading: vi.fn(),
 }
 
 vi.mock('vue-i18n', async (importOriginal) => {
@@ -19,7 +19,7 @@ vi.mock('vue-i18n', async (importOriginal) => {
 })
 
 vi.mock('../../src/composables/ui/useToast', () => ({
-  useToast: () => toast
+  useToast: () => toast,
 }))
 
 import { ref, reactive } from 'vue'
@@ -73,41 +73,47 @@ describe('Basic workspace logic (smoke)', () => {
       updateIterateTemplate: (id: string | null) => {
         sessionStore.selectedIterateTemplateId = id
       },
-      saveSession: vi.fn(async () => {})
+      saveSession: vi.fn(async () => {}),
     }) as any
 
     const saveSession = sessionStore.saveSession
     const promptService = {
-      iteratePromptStream: vi.fn(async (_orig: any, _last: any, _note: any, _modelKey: any, handlers: any) => {
-        handlers.onToken('new ')
-        expect(saveSession).not.toHaveBeenCalled()
-        handlers.onToken('prompt')
-        handlers.onReasoningToken('why')
-        await handlers.onComplete()
-      })
+      iteratePromptStream: vi.fn(
+        async (_orig: any, _last: any, _note: any, _modelKey: any, handlers: any) => {
+          handlers.onToken('new ')
+          expect(saveSession).not.toHaveBeenCalled()
+          handlers.onToken('prompt')
+          handlers.onReasoningToken('why')
+          await handlers.onComplete()
+        },
+      ),
     }
 
     const historyManager = {
       addIteration: vi.fn(async (_payload: any) => ({
         chainId: 'chain-1',
         versions: [{ id: 'v0' }, { id: 'v1' }],
-        currentRecord: { id: 'v1' }
-      }))
+        currentRecord: { id: 'v1' },
+      })),
     }
 
     const services = ref({
       promptService,
-      historyManager
+      historyManager,
     } as unknown as AppServices)
 
     const logic = useBasicWorkspaceLogic({
       services,
       sessionStore,
       optimizationMode: 'system',
-      promptRecordType: 'optimize'
+      promptRecordType: 'optimize',
     })
 
-    await logic.handleIterate({ iterateInput: 'more', originalPrompt: 'original', optimizedPrompt: 'last' } as any)
+    await logic.handleIterate({
+      iterateInput: 'more',
+      originalPrompt: 'original',
+      optimizedPrompt: 'last',
+    } as any)
 
     expect(promptService.iteratePromptStream).toHaveBeenCalledTimes(1)
     expect(historyManager.addIteration).toHaveBeenCalledTimes(1)
@@ -167,7 +173,7 @@ describe('Basic workspace logic (smoke)', () => {
         sessionStore.selectedIterateTemplateId = id
       },
       clearAssetBinding: vi.fn(),
-      saveSession: vi.fn(async () => {})
+      saveSession: vi.fn(async () => {}),
     }) as any
 
     const saveSession = sessionStore.saveSession
@@ -178,27 +184,27 @@ describe('Basic workspace logic (smoke)', () => {
         handlers.onToken('prompt')
         handlers.onReasoningToken('reason')
         await handlers.onComplete()
-      })
+      }),
     }
 
     const historyManager = {
       createNewChain: vi.fn(async (recordData: any) => ({
         chainId: 'chain-1',
         versions: [recordData],
-        currentRecord: recordData
-      }))
+        currentRecord: recordData,
+      })),
     }
 
     const services = ref({
       promptService,
-      historyManager
+      historyManager,
     } as unknown as AppServices)
 
     const logic = useBasicWorkspaceLogic({
       services,
       sessionStore,
       optimizationMode: 'system',
-      promptRecordType: 'optimize'
+      promptRecordType: 'optimize',
     })
 
     await logic.handleOptimize()
@@ -271,26 +277,26 @@ describe('Basic workspace logic (smoke)', () => {
       updateIterateTemplate: (id: string | null) => {
         sessionStore.selectedIterateTemplateId = id
       },
-      saveSession: vi.fn(async () => {})
+      saveSession: vi.fn(async () => {}),
     }) as any
 
     const historyManager = {
       addIteration: vi.fn(async (_payload: any) => ({
         chainId: 'chain-1',
         versions: [{ id: 'ver-1' }, { id: 'ver-2' }],
-        currentRecord: { id: 'ver-2', modelKey: 'model-1', templateId: 'template-1' }
-      }))
+        currentRecord: { id: 'ver-2', modelKey: 'model-1', templateId: 'template-1' },
+      })),
     }
 
     const services = ref({
-      historyManager
+      historyManager,
     } as unknown as AppServices)
 
     const logic = useBasicWorkspaceLogic({
       services,
       sessionStore,
       optimizationMode: 'system',
-      promptRecordType: 'optimize'
+      promptRecordType: 'optimize',
     })
 
     await logic.handleSaveLocalEdit({ optimizedPrompt: 'edited prompt', note: 'manual edit' })
@@ -347,7 +353,7 @@ describe('Basic workspace logic (smoke)', () => {
       updateIterateTemplate: (id: string | null) => {
         sessionStore.selectedIterateTemplateId = id
       },
-      clearAssetBinding: vi.fn()
+      clearAssetBinding: vi.fn(),
     }) as any
 
     const services = ref({} as unknown as AppServices)
@@ -356,7 +362,7 @@ describe('Basic workspace logic (smoke)', () => {
       services,
       sessionStore,
       optimizationMode: 'system',
-      promptRecordType: 'optimize'
+      promptRecordType: 'optimize',
     })
 
     logic.handleAnalyze()
@@ -416,7 +422,7 @@ describe('Basic workspace logic (smoke)', () => {
       },
       updateIterateTemplate: (id: string | null) => {
         sessionStore.selectedIterateTemplateId = id
-      }
+      },
     }) as any
 
     const historyManager = {
@@ -435,7 +441,7 @@ describe('Basic workspace logic (smoke)', () => {
       services,
       sessionStore,
       optimizationMode: 'system',
-      promptRecordType: 'optimize'
+      promptRecordType: 'optimize',
     })
 
     await logic.loadVersions()
@@ -453,25 +459,48 @@ describe('Basic workspace logic (smoke)', () => {
   })
   it('restores the exact workspace and reasoning after a failed iteration so it can be retried', async () => {
     const sessionStore = reactive({
-      prompt: 'original', optimizedPrompt: 'edited draft', reasoning: 'previous reasoning',
-      chainId: 'chain-1', versionId: 'ver-1', testContent: 'test',
-      selectedOptimizeModelKey: 'model-1', selectedTestModelKey: 'model-1',
-      selectedTemplateId: 'template-1', selectedIterateTemplateId: 'iterate-1', isCompareMode: false,
-      updatePrompt: vi.fn(), updateOptimizedResult: vi.fn(), updateTestContent: vi.fn(),
-      updateOptimizeModel: vi.fn(), updateTestModel: vi.fn(), updateTemplate: vi.fn(),
-      updateIterateTemplate: vi.fn(), saveSession: vi.fn(),
+      prompt: 'original',
+      optimizedPrompt: 'edited draft',
+      reasoning: 'previous reasoning',
+      chainId: 'chain-1',
+      versionId: 'ver-1',
+      testContent: 'test',
+      selectedOptimizeModelKey: 'model-1',
+      selectedTestModelKey: 'model-1',
+      selectedTemplateId: 'template-1',
+      selectedIterateTemplateId: 'iterate-1',
+      isCompareMode: false,
+      updatePrompt: vi.fn(),
+      updateOptimizedResult: vi.fn(),
+      updateTestContent: vi.fn(),
+      updateOptimizeModel: vi.fn(),
+      updateTestModel: vi.fn(),
+      updateTemplate: vi.fn(),
+      updateIterateTemplate: vi.fn(),
+      saveSession: vi.fn(),
     })
     const services = ref({
-      promptService: { iteratePromptStream: vi.fn(async (_original, previous, _note, _model, callbacks) => {
-        expect(previous).toBe('edited draft')
-        callbacks.onToken('partial response')
-        callbacks.onReasoningToken('partial reasoning')
-        throw new Error('network interrupted')
-      }) },
+      promptService: {
+        iteratePromptStream: vi.fn(async (_original, previous, _note, _model, callbacks) => {
+          expect(previous).toBe('edited draft')
+          callbacks.onToken('partial response')
+          callbacks.onReasoningToken('partial reasoning')
+          throw new Error('network interrupted')
+        }),
+      },
       historyManager: { addIteration: vi.fn() },
     } as unknown as AppServices)
-    const logic = useBasicWorkspaceLogic({ services, sessionStore, optimizationMode: 'system', promptRecordType: 'optimize' })
-    await logic.handleIterate({ originalPrompt: 'original', optimizedPrompt: 'edited draft', iterateInput: 'shorter' })
+    const logic = useBasicWorkspaceLogic({
+      services,
+      sessionStore,
+      optimizationMode: 'system',
+      promptRecordType: 'optimize',
+    })
+    await logic.handleIterate({
+      originalPrompt: 'original',
+      optimizedPrompt: 'edited draft',
+      iterateInput: 'shorter',
+    })
     expect(sessionStore.optimizedPrompt).toBe('edited draft')
     expect(sessionStore.reasoning).toBe('previous reasoning')
     expect(sessionStore.versionId).toBe('ver-1')
@@ -479,5 +508,4 @@ describe('Basic workspace logic (smoke)', () => {
     expect(services.value.historyManager.addIteration).not.toHaveBeenCalled()
     expect(logic.isIterating.value).toBe(false)
   })
-
 })

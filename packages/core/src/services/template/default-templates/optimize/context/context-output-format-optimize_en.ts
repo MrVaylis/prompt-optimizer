@@ -1,4 +1,4 @@
-import type { Template } from '../../../types';
+import type { Template } from '../../../types'
 
 export const template: Template = {
   id: 'context-output-format-optimize-en',
@@ -115,11 +115,11 @@ export const template: Template = {
     version: '3.0.0',
     lastModified: Date.now(),
     author: 'System',
-    description: "Структурирует сообщения о данных: поля, типы, примеры формата и проверка результата.",
+    description: 'Структурирует сообщения о данных: поля, типы, примеры формата и проверка результата.',
     templateType: 'conversationMessageOptimize',
     language: 'en',
     variant: 'context',
-    tags: ['context', 'message', 'optimize', 'format', 'english']
+    tags: ['context', 'message', 'optimize', 'format', 'english'],
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

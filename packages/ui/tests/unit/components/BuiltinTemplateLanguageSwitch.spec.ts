@@ -44,7 +44,9 @@ describe('built-in template language persistence', () => {
     await flushPromises()
     expect(change).toHaveBeenCalledWith('en-US')
     expect(settings.state.builtinTemplateLanguage).toBe('en-US')
-    expect(JSON.parse(await preferenceService.get('global-settings/v1', '{}')).builtinTemplateLanguage).toBe('en-US')
+    expect(JSON.parse(await preferenceService.get('global-settings/v1', '{}')).builtinTemplateLanguage).toBe(
+      'en-US',
+    )
     expect(await preferenceService.get(UI_SETTINGS_KEYS.BUILTIN_TEMPLATE_LANGUAGE, '')).toBe('en-US')
     expect(wrapper.emitted('languageChanged')).toEqual([['en-US']])
     wrapper.unmount()

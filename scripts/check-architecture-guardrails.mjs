@@ -63,14 +63,15 @@ export const LEGACY_LINE_BUDGETS = Object.freeze({
   'packages/ui/src/utils/remote-snapshot-backup.ts': 850,
   'packages/ui/src/stores/session/useBasicSystemSession.ts': 840,
   'packages/ui/src/stores/session/useImageMultiImageSession.ts': 840,
-  'packages/ui/src/components/variable-extraction/codemirror-extensions.ts': 820,
 })
 
 // 禁止手写非贪婪 Markdown 围栏正则（易被 JSON 字符串值内部的 ``` 截断）：
 // - 任意含 json 标记的非贪婪围栏正则（含 *? / +?、字面量与 new RegExp）一律禁止；
 // - 任意未首尾锚定（缺少 ^...$）的非贪婪通用围栏正则一律禁止。
-const NON_GREEDY_FENCE_LITERAL_RE = /\/((?:\\\/|[^/\n])*```(?:\\\/|[^/\n])*[+*]\?(?:\\\/|[^/\n])*```(?:\\\/|[^/\n])*)\/[a-z]*/gi
-const NON_GREEDY_FENCE_CTOR_RE = /(?:\bnew\s+)?\bRegExp\(\s*(['"`])((?:\\.|(?!\1)[^\n])*```(?:\\.|(?!\1)[^\n])*[+*]\?(?:\\.|(?!\1)[^\n])*```(?:\\.|(?!\1)[^\n])*)\1/gi
+const NON_GREEDY_FENCE_LITERAL_RE =
+  /\/((?:\\\/|[^/\n])*```(?:\\\/|[^/\n])*[+*]\?(?:\\\/|[^/\n])*```(?:\\\/|[^/\n])*)\/[a-z]*/gi
+const NON_GREEDY_FENCE_CTOR_RE =
+  /(?:\bnew\s+)?\bRegExp\(\s*(['"`])((?:\\.|(?!\1)[^\n])*```(?:\\.|(?!\1)[^\n])*[+*]\?(?:\\.|(?!\1)[^\n])*```(?:\\.|(?!\1)[^\n])*)\1/gi
 
 function stripInlineCommentsFromLine(line) {
   let quote = null
@@ -99,7 +100,7 @@ function stripInlineCommentsFromLine(line) {
       if (ch === '/') inRegex = false
       continue
     }
-    if (ch === '\'' || ch === '"' || ch === '`') {
+    if (ch === "'" || ch === '"' || ch === '`') {
       quote = ch
       result += ch
       continue
@@ -143,9 +144,7 @@ function isFragileFenceRegexLine(line) {
   return false
 }
 
-const ALLOWED_LEGACY_STATS_KEY_FILES = new Set([
-  'packages/core/src/services/mcp-business/services.ts',
-])
+const ALLOWED_LEGACY_STATS_KEY_FILES = new Set(['packages/core/src/services/mcp-business/services.ts'])
 
 export function isTrackedSourcePath(filePath) {
   const normalized = filePath.replace(/\\/g, '/')
@@ -183,7 +182,8 @@ export function findFragileFenceRegexViolations(contents, filePath) {
         rule: 'no-fragile-fence-regex',
         file: normalized,
         line: index + 1,
-        message: 'Use extractJsonFence/extractCodeFences/parseModelJsonObject from @prompt-optimizer/core instead of a non-greedy backtick fence regex.',
+        message:
+          'Use extractJsonFence/extractCodeFences/parseModelJsonObject from @prompt-optimizer/core instead of a non-greedy backtick fence regex.',
       })
     }
   })
@@ -205,7 +205,8 @@ export function findLegacyStatsKeyViolations(contents, filePath) {
         rule: 'no-favorite-stats-key',
         file: normalized,
         line: index + 1,
-        message: 'favorite_stats storage cache is retired; compute stats dynamically via FavoriteManager.getStats().',
+        message:
+          'favorite_stats storage cache is retired; compute stats dynamically via FavoriteManager.getStats().',
       })
     }
   })
@@ -241,7 +242,7 @@ function getCandidateSourceFiles(cwd) {
     {
       cwd,
       encoding: 'utf8',
-    }
+    },
   )
 
   return Array.from(
@@ -249,8 +250,8 @@ function getCandidateSourceFiles(cwd) {
       output
         .split(/\r?\n/)
         .map((entry) => entry.trim().replace(/\\/g, '/'))
-        .filter((entry) => entry && isTrackedSourcePath(entry))
-    )
+        .filter((entry) => entry && isTrackedSourcePath(entry)),
+    ),
   )
 }
 

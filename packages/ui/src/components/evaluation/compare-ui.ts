@@ -1,13 +1,7 @@
 import ruRU from '../../i18n/locales/ru-RU'
-import type {
-  EvaluationPromptRef,
-  StructuredCompareRole,
-} from '@prompt-optimizer/core'
+import type { EvaluationPromptRef, StructuredCompareRole } from '@prompt-optimizer/core'
 
-export type CompareUiTranslator = (
-  key: string,
-  params?: Record<string, unknown>
-) => string
+export type CompareUiTranslator = (key: string, params?: Record<string, unknown>) => string
 
 export type CompareRoleUiEntry = {
   effectiveRole?: StructuredCompareRole
@@ -23,17 +17,9 @@ export type CompareRoleReasonCandidate<Id extends string = string> = {
   modelKey?: string
 }
 
-export const PRIMARY_COMPARE_ROLES: StructuredCompareRole[] = [
-  'target',
-  'baseline',
-  'reference',
-  'replica',
-]
+export const PRIMARY_COMPARE_ROLES: StructuredCompareRole[] = ['target', 'baseline', 'reference', 'replica']
 
-export const SECONDARY_COMPARE_ROLES: StructuredCompareRole[] = [
-  'referenceBaseline',
-  'auxiliary',
-]
+export const SECONDARY_COMPARE_ROLES: StructuredCompareRole[] = ['referenceBaseline', 'auxiliary']
 
 const UNIQUE_COMPARE_ROLE_SET = new Set<StructuredCompareRole>([
   'target',
@@ -50,10 +36,9 @@ export const COMPARE_PAIR_PREVIEW_ORDER = [
   'targetReplica',
 ] as const
 
-type ComparePairPreviewKey = typeof COMPARE_PAIR_PREVIEW_ORDER[number]
+type ComparePairPreviewKey = (typeof COMPARE_PAIR_PREVIEW_ORDER)[number]
 
-const normalizeInlineText = (value: string | undefined): string =>
-  (value || '').replace(/\s+/gu, ' ').trim()
+const normalizeInlineText = (value: string | undefined): string => (value || '').replace(/\s+/gu, ' ').trim()
 
 // The interface uses Russian as its fallback locale. Keep this pure helper
 // useful also for callers whose translator cannot resolve a comparison key.
@@ -73,36 +58,27 @@ export const translateCompareLabel = (
   if (typeof value !== 'string') return fallback
   return params
     ? value.replace(/\{([A-Za-z0-9_]+)\}/g, (match, name: string) =>
-        Object.hasOwn(params, name) ? String(params[name]) : match)
+        Object.hasOwn(params, name) ? String(params[name]) : match,
+      )
     : value
 }
 
-export const getCompareRoleLabel = (
-  t: CompareUiTranslator,
-  role: StructuredCompareRole
-): string =>
+export const getCompareRoleLabel = (t: CompareUiTranslator, role: StructuredCompareRole): string =>
   translateCompareLabel(t, `evaluation.compareShared.roleValues.${role}`, undefined, role)
 
-export const getCompareRoleDescription = (
-  t: CompareUiTranslator,
-  role: StructuredCompareRole
-): string =>
+export const getCompareRoleDescription = (t: CompareUiTranslator, role: StructuredCompareRole): string =>
   translateCompareLabel(t, `evaluation.compareShared.roleDescriptions.${role}`)
 
-export const getCompareModeLabel = (
-  t: CompareUiTranslator,
-  mode: 'structured' | 'generic'
-): string =>
+export const getCompareModeLabel = (t: CompareUiTranslator, mode: 'structured' | 'generic'): string =>
   translateCompareLabel(t, `evaluation.compareShared.modeValues.${mode}`)
 
 export const getCompareRecommendationLabel = (
   t: CompareUiTranslator,
-  recommendation: 'continue' | 'stop' | 'review'
-): string =>
-  translateCompareLabel(t, `evaluation.compareShared.recommendationValues.${recommendation}`)
+  recommendation: 'continue' | 'stop' | 'review',
+): string => translateCompareLabel(t, `evaluation.compareShared.recommendationValues.${recommendation}`)
 
 export const getCompareRoleTagType = (
-  role?: StructuredCompareRole
+  role?: StructuredCompareRole,
 ): 'success' | 'warning' | 'error' | 'info' | 'default' => {
   switch (role) {
     case 'target':
@@ -121,7 +97,7 @@ export const getCompareRoleTagType = (
 export const buildCompareToolbarStatus = (
   t: CompareUiTranslator,
   needsTargetSelection: boolean,
-  needsManualReview: boolean
+  needsManualReview: boolean,
 ): { label: string; type: 'warning' | 'info' } | null => {
   if (needsTargetSelection) {
     return {
@@ -143,7 +119,7 @@ export const buildCompareToolbarStatus = (
 export const buildCompareRoleAssignmentSummary = (
   t: CompareUiTranslator,
   role: StructuredCompareRole | undefined,
-  source: 'auto' | 'manual' | undefined
+  source: 'auto' | 'manual' | undefined,
 ): string => {
   if (!role) {
     return translateCompareLabel(t, 'evaluation.compareShared.assignment.unassigned')
@@ -159,7 +135,7 @@ export const buildCompareRoleAssignmentSummary = (
 
 export const buildCompareRoleTooltipCopy = (
   t: CompareUiTranslator,
-  entry: CompareRoleUiEntry
+  entry: CompareRoleUiEntry,
 ): {
   label: string
   description: string
@@ -168,9 +144,7 @@ export const buildCompareRoleTooltipCopy = (
   action: string
 } | null => {
   const effectiveRole =
-    entry.effectiveRole && entry.effectiveRole !== 'auxiliary'
-      ? entry.effectiveRole
-      : null
+    entry.effectiveRole && entry.effectiveRole !== 'auxiliary' ? entry.effectiveRole : null
   const unresolved = !effectiveRole
 
   const label = unresolved
@@ -202,9 +176,8 @@ export const buildCompareRoleTooltipCopy = (
   }
 }
 
-export const isUniqueCompareRole = (
-  role: StructuredCompareRole | undefined,
-): boolean => !!role && UNIQUE_COMPARE_ROLE_SET.has(role)
+export const isUniqueCompareRole = (role: StructuredCompareRole | undefined): boolean =>
+  !!role && UNIQUE_COMPARE_ROLE_SET.has(role)
 
 export const applyCompareManualRoleSelection = <Id extends string = string>(
   selectedRoles: Partial<Record<Id, StructuredCompareRole>>,
@@ -212,16 +185,13 @@ export const applyCompareManualRoleSelection = <Id extends string = string>(
     entryId: Id
     nextRole?: StructuredCompareRole
     suggestedRole?: StructuredCompareRole
-  }
+  },
 ): Partial<Record<Id, StructuredCompareRole>> => {
   const nextSelectedRoles = { ...selectedRoles }
 
   if (isUniqueCompareRole(params.nextRole)) {
     Object.entries(nextSelectedRoles).forEach(([snapshotId, role]) => {
-      if (
-        snapshotId !== params.entryId &&
-        role === params.nextRole
-      ) {
+      if (snapshotId !== params.entryId && role === params.nextRole) {
         delete nextSelectedRoles[snapshotId as Id]
       }
     })
@@ -260,16 +230,12 @@ export const buildCompareRoleSuggestionReason = (
     suggestedRole?: StructuredCompareRole
     candidates: CompareRoleReasonCandidate[]
     snapshotRoles: Record<string, StructuredCompareRole | undefined>
-  }
+  },
 ): string => {
   const { candidate, suggestedRole, candidates, snapshotRoles } = params
-  const workspaceCandidates = candidates.filter(
-    (entry) => entry.promptRef.kind === 'workspace',
-  )
+  const workspaceCandidates = candidates.filter((entry) => entry.promptRef.kind === 'workspace')
 
-  const findCandidateByRole = (
-    role: StructuredCompareRole,
-  ): CompareRoleReasonCandidate | undefined =>
+  const findCandidateByRole = (role: StructuredCompareRole): CompareRoleReasonCandidate | undefined =>
     candidates.find((entry) => snapshotRoles[entry.id] === role)
 
   const targetCandidate = findCandidateByRole('target')
@@ -298,7 +264,10 @@ export const buildCompareRoleSuggestionReason = (
         normalizedCandidateModel === normalizedTargetModel &&
         normalizedCandidatePrompt !== normalizedTargetPrompt
       ) {
-        return translateCompareLabel(t, 'evaluation.compareConfig.suggestionReasons.baseline.sameModelDifferentPrompt')
+        return translateCompareLabel(
+          t,
+          'evaluation.compareConfig.suggestionReasons.baseline.sameModelDifferentPrompt',
+        )
       }
 
       break
@@ -308,7 +277,10 @@ export const buildCompareRoleSuggestionReason = (
         normalizedCandidateModel !== normalizedTargetModel &&
         normalizedCandidatePrompt === normalizedTargetPrompt
       ) {
-        return translateCompareLabel(t, 'evaluation.compareConfig.suggestionReasons.reference.samePromptDifferentModel')
+        return translateCompareLabel(
+          t,
+          'evaluation.compareConfig.suggestionReasons.reference.samePromptDifferentModel',
+        )
       }
 
       if (normalizedCandidateModel && normalizedCandidateModel !== normalizedTargetModel) {
@@ -322,7 +294,10 @@ export const buildCompareRoleSuggestionReason = (
         normalizedCandidateModel === normalizedReferenceModel &&
         normalizedCandidatePrompt !== normalizedReferencePrompt
       ) {
-        return translateCompareLabel(t, 'evaluation.compareConfig.suggestionReasons.referenceBaseline.sameModelDifferentPrompt')
+        return translateCompareLabel(
+          t,
+          'evaluation.compareConfig.suggestionReasons.referenceBaseline.sameModelDifferentPrompt',
+        )
       }
 
       break
@@ -331,7 +306,10 @@ export const buildCompareRoleSuggestionReason = (
         candidate.promptRef.dynamicAlias === 'previous' &&
         normalizedCandidatePrompt === normalizedTargetPrompt
       ) {
-        return translateCompareLabel(t, 'evaluation.compareConfig.suggestionReasons.replica.previousMatchesWorkspace')
+        return translateCompareLabel(
+          t,
+          'evaluation.compareConfig.suggestionReasons.replica.previousMatchesWorkspace',
+        )
       }
 
       if (
@@ -339,7 +317,10 @@ export const buildCompareRoleSuggestionReason = (
         normalizedCandidateModel === normalizedTargetModel &&
         normalizedCandidatePrompt === normalizedTargetPrompt
       ) {
-        return translateCompareLabel(t, 'evaluation.compareConfig.suggestionReasons.replica.samePromptAsTarget')
+        return translateCompareLabel(
+          t,
+          'evaluation.compareConfig.suggestionReasons.replica.samePromptAsTarget',
+        )
       }
 
       break

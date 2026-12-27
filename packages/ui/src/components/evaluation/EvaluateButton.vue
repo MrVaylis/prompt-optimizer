@@ -1,15 +1,6 @@
 <template>
-  <NDropdown
-    trigger="click"
-    :options="evaluationOptions"
-    @select="handleSelect"
-  >
-    <NButton
-      :disabled="!hasAnyResult || isEvaluating"
-      :loading="isEvaluating"
-      quaternary
-      size="small"
-    >
+  <NDropdown trigger="click" :options="evaluationOptions" @select="handleSelect">
+    <NButton :disabled="!hasAnyResult || isEvaluating" :loading="isEvaluating" quaternary size="small">
       <template #icon>
         <NIcon :size="16"><ChartIcon /></NIcon>
       </template>
@@ -80,5 +71,4 @@ const handleSelect = (key: string) => {
 }
 </script>
 
-<style scoped>
-</style>
+<style scoped></style>

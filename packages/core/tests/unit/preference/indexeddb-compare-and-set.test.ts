@@ -12,7 +12,7 @@ beforeEach(() => {
   Dexie.dependencies.IDBKeyRange = IDBKeyRange
 })
 afterEach(async () => {
-  await Promise.all(providers.splice(0).map(provider => provider.close()))
+  await Promise.all(providers.splice(0).map((provider) => provider.close()))
   Object.assign(Dexie.dependencies, originalDependencies)
 })
 
@@ -20,7 +20,7 @@ describe('IndexedDB conditional commits across connections', () => {
   it('keeps a second connection repair when cleanup follows an oversized read', async () => {
     const connections = [new DexieStorageProvider(), new DexieStorageProvider()]
     providers.push(...connections)
-    const [first, second] = connections.map(provider => new PreferenceService(new StorageAdapter(provider)))
+    const [first, second] = connections.map((provider) => new PreferenceService(new StorageAdapter(provider)))
     const key = 'session/v1/basic-user'
     await connections[0].setItem(`pref:${key}`, 'x'.repeat(MAX_SESSION_SNAPSHOT_BYTES + 1))
     const snapshot = await first.readSnapshot!(key, null)
@@ -34,12 +34,12 @@ describe('IndexedDB conditional commits across connections', () => {
   it('serializes two cleanup handles and matches the exact formatted JSON', async () => {
     const connections = [new DexieStorageProvider(), new DexieStorageProvider()]
     providers.push(...connections)
-    const [first, second] = connections.map(provider => new PreferenceService(new StorageAdapter(provider)))
+    const [first, second] = connections.map((provider) => new PreferenceService(new StorageAdapter(provider)))
     const key = 'session/v1/basic-user'
     await connections[0].setItem(`pref:${key}`, '{\n  "prompt": "legacy format"\n}')
     const snapshots = await Promise.all([first.readSnapshot!(key, null), second.readSnapshot!(key, null)])
 
-    const results = await Promise.all(snapshots.map(snapshot => snapshot.removeIfUnchanged()))
+    const results = await Promise.all(snapshots.map((snapshot) => snapshot.removeIfUnchanged()))
     expect(results.filter(Boolean)).toHaveLength(1)
     expect(await second.get(key, null)).toBeNull()
   })
@@ -47,7 +47,7 @@ describe('IndexedDB conditional commits across connections', () => {
   it('serializes two independent window connections without an unlocked fallback', async () => {
     const connections = [new DexieStorageProvider(), new DexieStorageProvider()]
     providers.push(...connections)
-    const [first, second] = connections.map(provider => new PreferenceService(new StorageAdapter(provider)))
+    const [first, second] = connections.map((provider) => new PreferenceService(new StorageAdapter(provider)))
     const key = 'session/v1/basic-user'
     await first.set(key, { prompt: 'shared baseline' })
     const original = await first.get(key, null)

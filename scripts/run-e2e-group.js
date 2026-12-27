@@ -19,7 +19,7 @@ function runGroup(groupName, extraArgs = []) {
 
   const result = spawnPnpmSync(['exec', 'playwright', 'test', ...specs, ...extraArgs], {
     stdio: 'inherit',
-    env: process.env
+    env: process.env,
   })
 
   if (result.error) {
@@ -35,5 +35,5 @@ if (require.main === module) {
 }
 
 module.exports = {
-  runGroup
+  runGroup,
 }

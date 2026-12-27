@@ -51,10 +51,7 @@ test('downloads a local backup and restores its favorite and image only after co
   await page.goto('/#/favorites')
   await page.getByTestId('favorites-manager-add').click()
   await page.getByTestId('favorite-editor-title').locator('input').fill(title)
-  await page
-    .getByTestId('favorite-editor-content')
-    .locator('textarea')
-    .fill('Local backup content survives.')
+  await page.getByTestId('favorite-editor-content').locator('textarea').fill('Local backup content survives.')
   await page
     .locator('[data-testid="favorite-editor-image-upload-empty"] input[type="file"]')
     .setInputFiles(resolve('tests/e2e/fixtures/images/text2image-output.png'))
@@ -111,9 +108,7 @@ test('downloads a local backup and restores its favorite and image only after co
     await target.waitForTimeout(1800) // App intentionally reloads after applying restored settings.
     await target.goto('/#/favorites')
     await target.getByTestId('favorite-workspace-list-item').filter({ hasText: title }).click()
-    await expect(target.getByTestId('favorite-detail-panel')).toContainText(
-      'Local backup content survives.',
-    )
+    await expect(target.getByTestId('favorite-detail-panel')).toContainText('Local backup content survives.')
     await expect
       .poll(() =>
         target
@@ -140,10 +135,7 @@ test('shows device usage first and retains drafts on narrow screens and after re
   await expect(providers.getByRole('button')).toHaveCount(4)
   for (const provider of ['google-drive', 'cloudflare-r2', 's3-compatible', 'webdav']) {
     await page.getByTestId(`cloud-provider-${provider}`).click()
-    await expect(page.getByTestId(`cloud-provider-${provider}`)).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+    await expect(page.getByTestId(`cloud-provider-${provider}`)).toHaveAttribute('aria-pressed', 'true')
     await expect(page.getByTestId('remote-backup-create')).toBeHidden()
     await expect(page.getByTestId('remote-backup-refresh')).toBeHidden()
     await expect(page.getByTestId('remote-list-status')).toBeHidden()
@@ -159,11 +151,7 @@ test('shows device usage first and retains drafts on narrow screens and after re
   await page.getByTestId('open-import-code').click()
   await page.getByTestId('remote-import-code-input').locator('textarea').fill('draft-code')
   await page.getByTestId('manage-cloud-connection').click()
-  await page
-    .getByTestId('data-storage-panel')
-    .locator('input')
-    .first()
-    .fill('https://draft.invalid/dav')
+  await page.getByTestId('data-storage-panel').locator('input').first().fill('https://draft.invalid/dav')
   await assertNoHorizontalOverflow(page)
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.getByTestId('manage-cloud-connection').focus()
@@ -176,9 +164,7 @@ test('shows device usage first and retains drafts on narrow screens and after re
     'https://draft.invalid/dav',
   )
   await page.getByTestId('manage-cloud-connection').click()
-  await expect(page.getByTestId('remote-import-code-input').locator('textarea')).toHaveValue(
-    'draft-code',
-  )
+  await expect(page.getByTestId('remote-import-code-input').locator('textarea')).toHaveValue('draft-code')
   await page.getByTestId('open-import-code').click()
   await page.getByTestId('device-storage-total').scrollIntoViewIfNeeded()
   await page.screenshot({ path: testInfo.outputPath('desktop-overview.png') })
@@ -246,9 +232,7 @@ test('creates and browses a cloud backup in place, restoring only after the expl
     await page.screenshot({ path: testInfo.outputPath('cloud-records.png') })
     await page.getByTestId('record-restore').first().click()
     await expect(page.getByTestId('restore-confirmation')).toBeVisible()
-    await expect(page.locator('[data-testid="record-restore"][aria-expanded="true"]')).toHaveCount(
-      1,
-    )
+    await expect(page.locator('[data-testid="record-restore"][aria-expanded="true"]')).toHaveCount(1)
     await page.screenshot({ path: testInfo.outputPath('cloud-confirmation.png') })
     await page.setViewportSize({ width: 320, height: 740 })
     await assertNoHorizontalOverflow(page)
@@ -259,9 +243,7 @@ test('creates and browses a cloud backup in place, restoring only after the expl
     await page.getByTestId('backup-restore-confirm').click()
     await expect(page.getByTestId('data-manager-overview')).toBeHidden({ timeout: 30_000 })
     expect(
-      dav.requests
-        .slice(beforeRestore)
-        .every((request) => ['GET', 'PROPFIND'].includes(request.method)),
+      dav.requests.slice(beforeRestore).every((request) => ['GET', 'PROPFIND'].includes(request.method)),
     ).toBe(true)
   } finally {
     await dav.close()

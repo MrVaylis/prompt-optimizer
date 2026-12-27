@@ -25,7 +25,9 @@ def on_config(config):
     for original, locale in (("en", "ru"), ("zh", "zh"), ("assets", "assets")):
         folder = source / original
         if folder.is_symlink() or any(item.is_symlink() for item in folder.rglob("*")):
-            raise ValueError(f"Only regular documentation sources are supported: {original}")
+            raise ValueError(
+                f"Only regular documentation sources are supported: {original}"
+            )
         copytree(folder, destination / locale)
     config.docs_dir = str(destination)
     if str(source) not in config.watch:

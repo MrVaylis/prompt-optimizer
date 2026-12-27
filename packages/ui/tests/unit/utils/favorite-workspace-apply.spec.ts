@@ -108,11 +108,13 @@ describe('favorite-workspace-apply', () => {
   })
 
   it('keeps legacy favorites behavior when no prompt asset is present', () => {
-    expect(createFavoriteWorkspaceApplyDraft({
-      content: 'Legacy pro prompt',
-      functionMode: 'context',
-      optimizationMode: 'system',
-    }).targetKey).toBe('pro-multi')
+    expect(
+      createFavoriteWorkspaceApplyDraft({
+        content: 'Legacy pro prompt',
+        functionMode: 'context',
+        optimizationMode: 'system',
+      }).targetKey,
+    ).toBe('pro-multi')
 
     const defaultProDraft = createFavoriteWorkspaceApplyDraft({
       content: 'Legacy default pro prompt',
@@ -121,11 +123,13 @@ describe('favorite-workspace-apply', () => {
     expect(defaultProDraft.targetKey).toBe('pro-variable')
     expect(defaultProDraft.favoriteMode).toEqual({ functionMode: 'context' })
 
-    expect(createFavoriteWorkspaceApplyDraft({
-      content: 'Legacy image prompt',
-      functionMode: 'image',
-      imageSubMode: 'multiimage',
-    }).targetKey).toBe('image-multiimage')
+    expect(
+      createFavoriteWorkspaceApplyDraft({
+        content: 'Legacy image prompt',
+        functionMode: 'image',
+        imageSubMode: 'multiimage',
+      }).targetKey,
+    ).toBe('image-multiimage')
   })
 
   it('selects examples through the prompt asset projection before legacy metadata', () => {
@@ -147,21 +151,24 @@ describe('favorite-workspace-apply', () => {
       ],
     })
 
-    const draft = createFavoriteWorkspaceApplyDraft({
-      content: 'Write about {{topic}}',
-      functionMode: 'context',
-      optimizationMode: 'user',
-      metadata: {
-        promptAsset,
-        reproducibility: {
-          variables: [{ name: 'topic', defaultValue: 'legacy' }],
-          examples: [{ id: 'legacy-example', parameters: { topic: 'legacy' } }],
+    const draft = createFavoriteWorkspaceApplyDraft(
+      {
+        content: 'Write about {{topic}}',
+        functionMode: 'context',
+        optimizationMode: 'user',
+        metadata: {
+          promptAsset,
+          reproducibility: {
+            variables: [{ name: 'topic', defaultValue: 'legacy' }],
+            examples: [{ id: 'legacy-example', parameters: { topic: 'legacy' } }],
+          },
         },
       },
-    }, {
-      applyExample: true,
-      exampleId: 'asset-second',
-    })
+      {
+        applyExample: true,
+        exampleId: 'asset-second',
+      },
+    )
 
     expect(draft.targetKey).toBe('pro-variable')
     expect(draft.reproducibility.source).toBe('promptAsset')
@@ -274,18 +281,23 @@ describe('favorite-workspace-apply', () => {
       ],
     })
 
-    const draft = createFavoriteWorkspaceApplyDraft({
-      content: 'Legacy message fallback',
-      functionMode: 'context',
-      optimizationMode: 'system',
-      metadata: { promptAsset },
-    }, {
-      applyExample: true,
-      exampleId: 'example-1',
-    })
+    const draft = createFavoriteWorkspaceApplyDraft(
+      {
+        content: 'Legacy message fallback',
+        functionMode: 'context',
+        optimizationMode: 'system',
+        metadata: { promptAsset },
+      },
+      {
+        applyExample: true,
+        exampleId: 'example-1',
+      },
+    )
 
     expect(draft.targetKey).toBe('pro-multi')
-    expect(draft.content).toBe('[system]\nExample system\n\n[user]\nExample user\n\n[assistant]\nTool call\n\n[tool]\nTool result')
+    expect(draft.content).toBe(
+      '[system]\nExample system\n\n[user]\nExample user\n\n[assistant]\nTool call\n\n[tool]\nTool result',
+    )
     expect(draft.selectedExample?.id).toBe('example-1')
     expect(draft.conversationMessages).toEqual([
       expect.objectContaining({

@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { EditorHistory, editorHistoryDirection, textareaText, projectTextareaEdit, modelOffset, textareaOffset } from '../../../src/utils/editor-history'
+import {
+  EditorHistory,
+  editorHistoryDirection,
+  textareaText,
+  projectTextareaEdit,
+  modelOffset,
+  textareaOffset,
+} from '../../../src/utils/editor-history'
 import InlineDiff from '../../../src/components/evaluation/InlineDiff.vue'
 
 describe('editor undo/redo history', () => {
@@ -43,14 +50,23 @@ describe('editor undo/redo history', () => {
     expect(second.text).toBe('unrelated external value')
   })
   it.each([
-    ['z', false, 'undo'], ['Z', true, 'redo'], ['y', false, 'redo'], ['Enter', false, undefined],
+    ['z', false, 'undo'],
+    ['Z', true, 'redo'],
+    ['y', false, 'redo'],
+    ['Enter', false, undefined],
   ] as const)('handles Windows Ctrl+%s shortcut (shift=%s)', (key, shiftKey, expected) => {
-    expect(editorHistoryDirection(new KeyboardEvent('keydown', { key, ctrlKey: true, shiftKey }))).toBe(expected)
+    expect(editorHistoryDirection(new KeyboardEvent('keydown', { key, ctrlKey: true, shiftKey }))).toBe(
+      expected,
+    )
   })
   it('leaves other shortcuts and IME composition to the editor', () => {
     expect(editorHistoryDirection(new KeyboardEvent('keydown', { key: 'z' }))).toBeUndefined()
-    expect(editorHistoryDirection(new KeyboardEvent('keydown', { key: 'y', ctrlKey: true, altKey: true }))).toBeUndefined()
-    expect(editorHistoryDirection(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, isComposing: true }))).toBeUndefined()
+    expect(
+      editorHistoryDirection(new KeyboardEvent('keydown', { key: 'y', ctrlKey: true, altKey: true })),
+    ).toBeUndefined()
+    expect(
+      editorHistoryDirection(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, isComposing: true })),
+    ).toBeUndefined()
   })
   it('shows exact original and replacement text in separate blocks, including multiline Markdown', () => {
     const oldText = '**word**\n\nword  word\n## Report'
@@ -64,7 +80,8 @@ describe('editor undo/redo history', () => {
 })
 
 it('keeps AI/external source replacement as one local edit and resets native history on a different document', async () => {
-  const { default: VariableAwareInput } = await import('../../../src/components/variable-extraction/VariableAwareInput.vue')
+  const { default: VariableAwareInput } =
+    await import('../../../src/components/variable-extraction/VariableAwareInput.vue')
   const { undo, redo } = await import('@codemirror/commands')
   const wrapper = mount(VariableAwareInput, { props: { modelValue: 'alpha alpha' } })
   try {
@@ -83,5 +100,7 @@ it('keeps AI/external source replacement as one local edit and resets native his
     await wrapper.setProps({ modelValue: 'new document' })
     expect(undo(view)).toBe(false)
     expect(wrapper.vm.getValue()).toBe('new document')
-  } finally { wrapper.unmount() }
+  } finally {
+    wrapper.unmount()
+  }
 })

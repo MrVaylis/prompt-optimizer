@@ -30,8 +30,14 @@ export function usePwa(prepare: PrepareForUpdate) {
   let applyingWorker: ServiceWorker | null = null
   let activationTimer: ReturnType<typeof setTimeout> | undefined
 
-  const installAvailable = computed(() => supported.value && offlineReady.value && !standalone.value && !dismissedInstall.value &&
-    (Boolean(installPrompt.value) || ios.value))
+  const installAvailable = computed(
+    () =>
+      supported.value &&
+      offlineReady.value &&
+      !standalone.value &&
+      !dismissedInstall.value &&
+      (Boolean(installPrompt.value) || ios.value),
+  )
   const showUpdate = computed(() => updateAvailable.value && !dismissedUpdate.value)
   const showOffline = computed(() => supported.value && offline.value && !dismissedOffline.value)
   const syncKeyboard = () => {
@@ -43,7 +49,9 @@ export function usePwa(prepare: PrepareForUpdate) {
     if (!offline.value) dismissedOffline.value = false
   }
   const syncStandalone = () => {
-    standalone.value = Boolean(media?.matches || (navigator as Navigator & { standalone?: boolean }).standalone)
+    standalone.value = Boolean(
+      media?.matches || (navigator as Navigator & { standalone?: boolean }).standalone,
+    )
     document.documentElement.classList.toggle('web-app-standalone', standalone.value)
   }
   const onInstallPrompt = (event: Event) => {
@@ -67,8 +75,8 @@ export function usePwa(prepare: PrepareForUpdate) {
     offlineReady.value = registration?.active?.state === 'activated'
   }
   const onUpdateFound = () => {
-    const installing = registration?.installing ||
-      (registration?.active?.state !== 'activated' ? registration?.active : null)
+    const installing =
+      registration?.installing || (registration?.active?.state !== 'activated' ? registration?.active : null)
     if (!installing) return
     installing.addEventListener('statechange', () => {
       if (disposed) return
@@ -80,7 +88,9 @@ export function usePwa(prepare: PrepareForUpdate) {
   }
   const checkForUpdate = () => {
     if (!disposed && document.visibilityState === 'visible' && navigator.onLine) {
-      void registration?.update().catch(() => { /* Connection can disappear while resuming. */ })
+      void registration?.update().catch(() => {
+        /* Connection can disappear while resuming. */
+      })
     }
   }
 
@@ -97,12 +107,15 @@ export function usePwa(prepare: PrepareForUpdate) {
     syncStandalone()
     syncNetwork()
     syncKeyboard()
-    ios.value = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    ios.value =
+      /iPhone|iPad|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
     try {
       const dismissed = Number(localStorage.getItem(INSTALL_DISMISSED_KEY))
       dismissedInstall.value = dismissed > 0 && Date.now() - dismissed < INSTALL_REMINDER_INTERVAL
-    } catch { /* Installation is still usable when persistent storage is unavailable. */ }
+    } catch {
+      /* Installation is still usable when persistent storage is unavailable. */
+    }
     media.addEventListener('change', syncStandalone)
     window.addEventListener('online', syncNetwork)
     window.addEventListener('offline', syncNetwork)
@@ -129,7 +142,11 @@ export function usePwa(prepare: PrepareForUpdate) {
 
   const dismissInstall = () => {
     dismissedInstall.value = true
-    try { localStorage.setItem(INSTALL_DISMISSED_KEY, String(Date.now())) } catch { /* optional preference */ }
+    try {
+      localStorage.setItem(INSTALL_DISMISSED_KEY, String(Date.now()))
+    } catch {
+      /* optional preference */
+    }
   }
   const install = async () => {
     const prompt = installPrompt.value
@@ -146,7 +163,11 @@ export function usePwa(prepare: PrepareForUpdate) {
   const applyUpdate = async () => {
     if (updating.value) return
     const worker = registration?.waiting
-    if (!worker) { updateOutcome.value = 'unavailable'; inspectWaiting(); return }
+    if (!worker) {
+      updateOutcome.value = 'unavailable'
+      inspectWaiting()
+      return
+    }
     updating.value = true
     updateOutcome.value = null
     const preparation = await prepareUpdate(prepare)
@@ -198,9 +219,22 @@ export function usePwa(prepare: PrepareForUpdate) {
   })
 
   return {
-    installAvailable, showUpdate, showOffline, offlineReady, updating, updateOutcome, ios, keyboardVisible,
-    install, applyUpdate, dismissInstall,
-    dismissUpdate: () => { dismissedUpdate.value = true },
-    dismissOffline: () => { dismissedOffline.value = true },
+    installAvailable,
+    showUpdate,
+    showOffline,
+    offlineReady,
+    updating,
+    updateOutcome,
+    ios,
+    keyboardVisible,
+    install,
+    applyUpdate,
+    dismissInstall,
+    dismissUpdate: () => {
+      dismissedUpdate.value = true
+    },
+    dismissOffline: () => {
+      dismissedOffline.value = true
+    },
   }
 }

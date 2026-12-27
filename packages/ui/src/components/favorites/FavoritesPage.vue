@@ -1,5 +1,9 @@
 <template>
-  <section class="favorites-page" :class="{ 'favorites-page--compact': isCompact }" data-testid="favorites-page">
+  <section
+    class="favorites-page"
+    :class="{ 'favorites-page--compact': isCompact }"
+    data-testid="favorites-page"
+  >
     <h1 v-if="!isCompact" class="favorites-page-heading">{{ t('favorites.page.title') }}</h1>
 
     <FavoriteLibraryWorkspace
@@ -108,21 +112,29 @@ const nestedEscapeTargetSelector = [
 const hasActiveNestedEscapeSurface = () => {
   if (typeof document === 'undefined') return false
 
-  return document.querySelector([
-    '.n-modal',
-    '.n-popover',
-    '.n-dropdown-menu',
-    '.n-base-select-menu',
-    '.n-select-menu',
-    '.n-dialog',
-    '.n-drawer',
-    '.n-drawer-container',
-  ].join(', ')) !== null
+  return (
+    document.querySelector(
+      [
+        '.n-modal',
+        '.n-popover',
+        '.n-dropdown-menu',
+        '.n-base-select-menu',
+        '.n-select-menu',
+        '.n-dialog',
+        '.n-drawer',
+        '.n-drawer-container',
+      ].join(', '),
+    ) !== null
+  )
 }
 
 const shouldKeepEscapeInsidePage = (event: KeyboardEvent) => {
   const target = event.target
-  if (typeof Element !== 'undefined' && target instanceof Element && target.closest(nestedEscapeTargetSelector)) {
+  if (
+    typeof Element !== 'undefined' &&
+    target instanceof Element &&
+    target.closest(nestedEscapeTargetSelector)
+  ) {
     return true
   }
 

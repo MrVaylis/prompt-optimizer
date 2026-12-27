@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type {
-  PromptRecord,
-  PromptRecordChain,
-  PromptRecordType,
-} from '../../../src/services/history/types'
+import type { PromptRecord, PromptRecordChain, PromptRecordType } from '../../../src/services/history/types'
 import {
   createRootOnlyPromptOptimizationChain,
   hydratePromptSessionWithOptimizationChain,
@@ -12,9 +8,7 @@ import {
   promptRecordChainToOptimizationChain,
 } from '../../../src/services/prompt-model'
 
-const createRecord = (
-  overrides: Partial<PromptRecord> = {},
-): PromptRecord => ({
+const createRecord = (overrides: Partial<PromptRecord> = {}): PromptRecord => ({
   id: 'record-1',
   originalPrompt: 'raw prompt',
   optimizedPrompt: 'optimized prompt',
@@ -84,15 +78,12 @@ describe('promptRecordChainToOptimizationChain', () => {
     ['text2imageOptimize', 'image-text2image'],
     ['image2imageOptimize', 'image-image2image'],
     ['multiimageOptimize', 'image-multiimage'],
-  ] as Array<[PromptRecordType, string]>)(
-    'infers %s as %s',
-    (type, expectedModeKey) => {
-      const root = createRecord({ type })
-      const chain = promptRecordChainToOptimizationChain(createChain(root, [root], root))
+  ] as Array<[PromptRecordType, string]>)('infers %s as %s', (type, expectedModeKey) => {
+    const root = createRecord({ type })
+    const chain = promptRecordChainToOptimizationChain(createChain(root, [root], root))
 
-      expect(chain.modeKey).toBe(expectedModeKey)
-    },
-  )
+    expect(chain.modeKey).toBe(expectedModeKey)
+  })
 
   it('projects message optimization metadata into a target', () => {
     const root = createRecord({
@@ -203,10 +194,7 @@ describe('hydratePromptSessionWithOptimizationChain', () => {
       kind: 'record',
       recordId: 'legacy-version:2',
     })
-    expect(hydrated.optimization.records.map((record) => record.id)).toEqual([
-      'record-1',
-      'record-2',
-    ])
+    expect(hydrated.optimization.records.map((record) => record.id)).toEqual(['record-1', 'record-2'])
     expect(hydrated.optimization.currentRecordId).toBe('record-2')
     expect(hydrated.testRuns[0].runs.map((run) => run.revision)).toEqual([
       { kind: 'root', chainId: 'chain-1' },

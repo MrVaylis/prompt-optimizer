@@ -29,7 +29,11 @@ export const createWorkspaceRouteSwitchController = (options: WorkspaceRouteSwit
     currentKey = toKey
     if (fromKey === toKey) return latest?.promise ?? switchQueue
 
-    const save = fromKey ? switchQueue.then(async () => { await options.flushWorkspace(fromKey) }) : switchQueue
+    const save = fromKey
+      ? switchQueue.then(async () => {
+          await options.flushWorkspace(fromKey)
+        })
+      : switchQueue
     switchQueue = save.catch(() => {})
     // The displayed workspace can sync its already hydrated state while saving
     // the source. Explicit navigation waits for both before applying external data.

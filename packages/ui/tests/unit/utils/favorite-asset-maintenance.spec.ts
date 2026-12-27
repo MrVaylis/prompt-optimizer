@@ -1,9 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 
-import {
-  attachFavoriteAssetGc,
-  runFavoriteAssetGc,
-} from '../../../src/utils/favorite-asset-maintenance'
+import { attachFavoriteAssetGc, runFavoriteAssetGc } from '../../../src/utils/favorite-asset-maintenance'
 
 describe('favoriteAssetMaintenance', () => {
   it('leaves assets intact when startup finishes during the metadata scan', async () => {
@@ -97,18 +94,13 @@ describe('favoriteAssetMaintenance', () => {
       deleteImages: vi.fn(async (_ids: string[]) => {}),
     }
 
-    const result = await runFavoriteAssetGc(
-      favoriteManager as any,
-      favoriteImageStorageService as any,
-    )
+    const result = await runFavoriteAssetGc(favoriteManager as any, favoriteImageStorageService as any)
 
     expect(favoriteImageStorageService.deleteImages).toHaveBeenCalledWith(['orphan-1'])
     expect(result.deletedIds).toEqual(['orphan-1'])
-    expect(result.referencedIds).toEqual(expect.arrayContaining([
-      'asset-version-input',
-      'asset-example-input',
-      'asset-example-output',
-    ]))
+    expect(result.referencedIds).toEqual(
+      expect.arrayContaining(['asset-version-input', 'asset-example-input', 'asset-example-output']),
+    )
   })
 
   it('keeps images that are referenced only by promptAsset metadata', async () => {
@@ -154,10 +146,7 @@ describe('favoriteAssetMaintenance', () => {
       deleteImages: vi.fn(async (_ids: string[]) => {}),
     }
 
-    const result = await runFavoriteAssetGc(
-      favoriteManager as any,
-      favoriteImageStorageService as any,
-    )
+    const result = await runFavoriteAssetGc(favoriteManager as any, favoriteImageStorageService as any)
 
     expect(favoriteImageStorageService.deleteImages).toHaveBeenCalledWith(['orphan-asset'])
     expect(result.referencedIds.sort()).toEqual([
@@ -219,17 +208,11 @@ describe('favoriteAssetMaintenance', () => {
     }
 
     const favoriteImageStorageService = {
-      listAllMetadata: vi.fn(async () => [
-        { id: 'shared-asset' },
-        { id: 'soon-orphaned' },
-      ]),
+      listAllMetadata: vi.fn(async () => [{ id: 'shared-asset' }, { id: 'soon-orphaned' }]),
       deleteImages: vi.fn(async (_ids: string[]) => {}),
     }
 
-    const guardedManager = attachFavoriteAssetGc(
-      favoriteManager as any,
-      favoriteImageStorageService as any,
-    )
+    const guardedManager = attachFavoriteAssetGc(favoriteManager as any, favoriteImageStorageService as any)
 
     await guardedManager.deleteFavorite('fav-1')
 
@@ -284,17 +267,11 @@ describe('favoriteAssetMaintenance', () => {
     }
 
     const favoriteImageStorageService = {
-      listAllMetadata: vi.fn(async () => [
-        { id: 'old-asset' },
-        { id: 'new-asset' },
-      ]),
+      listAllMetadata: vi.fn(async () => [{ id: 'old-asset' }, { id: 'new-asset' }]),
       deleteImages: vi.fn(async (_ids: string[]) => {}),
     }
 
-    const guardedManager = attachFavoriteAssetGc(
-      favoriteManager as any,
-      favoriteImageStorageService as any,
-    )
+    const guardedManager = attachFavoriteAssetGc(favoriteManager as any, favoriteImageStorageService as any)
 
     await guardedManager.updateFavorite('fav-1', {
       metadata: {
@@ -363,17 +340,11 @@ describe('favoriteAssetMaintenance', () => {
     }
 
     const favoriteImageStorageService = {
-      listAllMetadata: vi.fn(async () => [
-        { id: 'old-asset' },
-        { id: 'new-asset' },
-      ]),
+      listAllMetadata: vi.fn(async () => [{ id: 'old-asset' }, { id: 'new-asset' }]),
       deleteImages: vi.fn(async (_ids: string[]) => {}),
     }
 
-    const guardedManager = attachFavoriteAssetGc(
-      favoriteManager as any,
-      favoriteImageStorageService as any,
-    )
+    const guardedManager = attachFavoriteAssetGc(favoriteManager as any, favoriteImageStorageService as any)
 
     await guardedManager.importFavorites(JSON.stringify({ favorites: [] }), {
       mergeStrategy: 'overwrite',

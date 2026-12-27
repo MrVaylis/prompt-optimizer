@@ -8,11 +8,7 @@ import {
 } from '@aws-sdk/client-s3'
 import { getEnvVar } from '@prompt-optimizer/core'
 
-export type RemoteBackupProviderKind =
-  | 'google-drive'
-  | 'cloudflare-r2'
-  | 's3-compatible'
-  | 'webdav'
+export type RemoteBackupProviderKind = 'google-drive' | 'cloudflare-r2' | 's3-compatible' | 'webdav'
 
 export type RemoteBackupRuntime = 'web' | 'desktop' | 'server'
 
@@ -54,9 +50,7 @@ export type RemoteBackupSettings = {
   providers?: RemoteBackupProviderMap
 }
 
-const cloneRemoteBackupProviderConfig = (
-  provider: RemoteBackupProviderConfig,
-): RemoteBackupProviderConfig => {
+const cloneRemoteBackupProviderConfig = (provider: RemoteBackupProviderConfig): RemoteBackupProviderConfig => {
   if (provider.kind === 'google-drive') {
     return { kind: 'google-drive' }
   }
@@ -110,22 +104,18 @@ export type RemoteObjectStore = {
   detect(): Promise<RemoteBackupDetectionResult>
   head?(path: string): Promise<RemoteObjectEntry | null>
   exists(path: string): Promise<boolean>
-  put(path: string, body: Blob | ArrayBuffer | Uint8Array | string, options?: { contentType?: string }): Promise<RemoteObjectEntry>
+  put(
+    path: string,
+    body: Blob | ArrayBuffer | Uint8Array | string,
+    options?: { contentType?: string },
+  ): Promise<RemoteObjectEntry>
   get(path: string): Promise<ArrayBuffer>
   getText(path: string): Promise<string>
   list(prefix: string): Promise<RemoteObjectEntry[]>
   delete?(path: string): Promise<void>
 }
 
-export type RemoteStorageIpcOperation =
-  | 'authorize'
-  | 'head'
-  | 'exists'
-  | 'put'
-  | 'get'
-  | 'getText'
-  | 'list'
-  | 'delete'
+export type RemoteStorageIpcOperation = 'authorize' | 'head' | 'exists' | 'put' | 'get' | 'getText' | 'list' | 'delete'
 
 export type RemoteStorageIpcRequest = {
   provider: RemoteBackupProviderConfig
@@ -224,19 +214,15 @@ const textDecoder = new TextDecoder()
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value)
 
-const isGoogleAccessTokenUsable = (
-  entry: GoogleAccessTokenEntry | null | undefined,
-): entry is GoogleAccessTokenEntry =>
+const isGoogleAccessTokenUsable = (entry: GoogleAccessTokenEntry | null | undefined): entry is GoogleAccessTokenEntry =>
   Boolean(entry && entry.expiresAt > Date.now())
 
-const toGoogleAccessTokenEntry = (
-  accessToken: string,
-  expiresInSeconds: unknown,
-): GoogleAccessTokenEntry => {
+const toGoogleAccessTokenEntry = (accessToken: string, expiresInSeconds: unknown): GoogleAccessTokenEntry => {
   const normalizedExpiresIn = Number(expiresInSeconds)
-  const safeExpiresIn = Number.isFinite(normalizedExpiresIn) && normalizedExpiresIn > 0
-    ? normalizedExpiresIn
-    : GOOGLE_ACCESS_TOKEN_DEFAULT_EXPIRES_IN_SECONDS
+  const safeExpiresIn =
+    Number.isFinite(normalizedExpiresIn) && normalizedExpiresIn > 0
+      ? normalizedExpiresIn
+      : GOOGLE_ACCESS_TOKEN_DEFAULT_EXPIRES_IN_SECONDS
   return {
     accessToken,
     expiresAt: Date.now() + safeExpiresIn * 1000,
@@ -249,8 +235,13 @@ const readGoogleAccessToken = (clientId: string): GoogleAccessTokenEntry | null 
   try {
     const raw = window.localStorage.getItem(`${GOOGLE_DRIVE_TOKEN_STORAGE_PREFIX}${clientId}`)
     const entry: unknown = raw ? JSON.parse(raw) : null
-    if (isRecord(entry) && typeof entry.accessToken === 'string' && entry.accessToken &&
-        typeof entry.expiresAt === 'number' && Number.isFinite(entry.expiresAt)) {
+    if (
+      isRecord(entry) &&
+      typeof entry.accessToken === 'string' &&
+      entry.accessToken &&
+      typeof entry.expiresAt === 'number' &&
+      Number.isFinite(entry.expiresAt)
+    ) {
       return { accessToken: entry.accessToken, expiresAt: entry.expiresAt }
     }
   } catch {
@@ -279,27 +270,23 @@ export const getGoogleDriveAuthorizationState = (): 'missing' | 'expired' | 'rea
   return isGoogleAccessTokenUsable(entry) ? 'ready' : 'expired'
 }
 
-export const isGoogleDriveRemoteBackupAuthorized = (): boolean =>
-  getGoogleDriveAuthorizationState() === 'ready'
+export const isGoogleDriveRemoteBackupAuthorized = (): boolean => getGoogleDriveAuthorizationState() === 'ready'
 
 export const isGoogleDriveAuthorizationPersistent = (): boolean =>
   !googleAccessTokenFallback.has(resolveGoogleDriveClientId())
 
-const nowIsoForFileName = (): string =>
-  new Date().toISOString().replace(/[:.]/g, '-')
+const nowIsoForFileName = (): string => new Date().toISOString().replace(/[:.]/g, '-')
 
-export const createRemoteBackupFileName = (): string =>
-  `${nowIsoForFileName()}.po-backup.zip`
+export const createRemoteBackupFileName = (): string => `${nowIsoForFileName()}.po-backup.zip`
 
 export const getCloudflareR2Endpoint = (accountId: string): string => {
   const normalized = accountId.trim()
   return normalized ? `https://${normalized}.r2.cloudflarestorage.com` : ''
 }
 
-export const getCloudflareR2DashboardLinks = (accountId: string): Record<
-  'dashboard' | 'buckets' | 'apiTokens' | 'docs',
-  string
-> => {
+export const getCloudflareR2DashboardLinks = (
+  accountId: string,
+): Record<'dashboard' | 'buckets' | 'apiTokens' | 'docs', string> => {
   const normalized = accountId.trim()
   return {
     dashboard: normalized
@@ -323,22 +310,26 @@ const CLOUDFLARE_R2_DEFAULT_CORS_ORIGINS = [
 
 export const createCloudflareR2CorsConfig = (origin: string): string => {
   const normalizedOrigin = origin.trim()
-  const allowedOrigins = Array.from(new Set([
-    ...CLOUDFLARE_R2_DEFAULT_CORS_ORIGINS,
-    ...(normalizedOrigin && !CLOUDFLARE_R2_DEFAULT_CORS_ORIGINS.includes(normalizedOrigin)
-      ? [normalizedOrigin]
-      : []),
-  ]))
+  const allowedOrigins = Array.from(
+    new Set([
+      ...CLOUDFLARE_R2_DEFAULT_CORS_ORIGINS,
+      ...(normalizedOrigin && !CLOUDFLARE_R2_DEFAULT_CORS_ORIGINS.includes(normalizedOrigin) ? [normalizedOrigin] : []),
+    ]),
+  )
 
-  return JSON.stringify([
-    {
-      AllowedOrigins: allowedOrigins,
-      AllowedMethods: ['GET', 'PUT', 'HEAD', 'DELETE'],
-      AllowedHeaders: ['*'],
-      ExposeHeaders: ['ETag'],
-      MaxAgeSeconds: 3600,
-    },
-  ], null, 2)
+  return JSON.stringify(
+    [
+      {
+        AllowedOrigins: allowedOrigins,
+        AllowedMethods: ['GET', 'PUT', 'HEAD', 'DELETE'],
+        AllowedHeaders: ['*'],
+        ExposeHeaders: ['ETag'],
+        MaxAgeSeconds: 3600,
+      },
+    ],
+    null,
+    2,
+  )
 }
 
 const toCloudflareR2S3Config = (
@@ -354,27 +345,19 @@ const toCloudflareR2S3Config = (
   forcePathStyle: true,
 })
 
-export const getRecommendedRemoteBackupProvider = (
-  runtime: RemoteBackupRuntime,
-): RemoteBackupProviderKind =>
+export const getRecommendedRemoteBackupProvider = (runtime: RemoteBackupRuntime): RemoteBackupProviderKind =>
   runtime === 'web' ? 'google-drive' : 'cloudflare-r2'
 
-export const getSupportedRemoteBackupProviders = (
-  runtime: RemoteBackupRuntime,
-): RemoteBackupProviderKind[] =>
+export const getSupportedRemoteBackupProviders = (runtime: RemoteBackupRuntime): RemoteBackupProviderKind[] =>
   runtime === 'web'
     ? ['google-drive', 'cloudflare-r2', 's3-compatible', 'webdav']
     : ['cloudflare-r2', 's3-compatible', 'webdav']
 
-export const createDefaultRemoteBackupSettings = (
-  runtime: RemoteBackupRuntime,
-): RemoteBackupSettings => ({
+export const createDefaultRemoteBackupSettings = (runtime: RemoteBackupRuntime): RemoteBackupSettings => ({
   provider: createDefaultRemoteBackupProvider(getRecommendedRemoteBackupProvider(runtime)),
 })
 
-export const createDefaultRemoteBackupProvider = (
-  kind: RemoteBackupProviderKind,
-): RemoteBackupProviderConfig => {
+export const createDefaultRemoteBackupProvider = (kind: RemoteBackupProviderKind): RemoteBackupProviderConfig => {
   if (kind === 's3-compatible') {
     return {
       kind,
@@ -468,16 +451,15 @@ const normalizeRemoteBackupProviderConfig = (
   }
 }
 
-export const normalizeRemoteBackupSettings = (
-  input: unknown,
-  runtime: RemoteBackupRuntime,
-): RemoteBackupSettings => {
+export const normalizeRemoteBackupSettings = (input: unknown, runtime: RemoteBackupRuntime): RemoteBackupSettings => {
   const fallback = createDefaultRemoteBackupSettings(runtime)
   if (!isRecord(input) || !isRecord(input.provider)) return fallback
 
   const activeProvider = normalizeRemoteBackupProviderConfig(
     getSupportedRemoteBackupProviders(runtime).includes(
-      isRecord(input.provider) ? input.provider.kind as RemoteBackupProviderKind : getRecommendedRemoteBackupProvider(runtime),
+      isRecord(input.provider)
+        ? (input.provider.kind as RemoteBackupProviderKind)
+        : getRecommendedRemoteBackupProvider(runtime),
     )
       ? input.provider
       : null,
@@ -491,10 +473,7 @@ export const normalizeRemoteBackupSettings = (
     for (const kind of getSupportedRemoteBackupProviders(runtime)) {
       const savedProvider = input.providers[kind]
       if (isRecord(savedProvider)) {
-        providers[kind] = normalizeRemoteBackupProviderConfig(
-          { ...savedProvider, kind },
-          kind,
-        ) as never
+        providers[kind] = normalizeRemoteBackupProviderConfig({ ...savedProvider, kind }, kind) as never
       }
     }
     providers[activeProvider.kind] = activeProvider as never
@@ -506,9 +485,7 @@ export const normalizeRemoteBackupSettings = (
   }
 }
 
-export const rememberRemoteBackupProvider = (
-  settings: RemoteBackupSettings,
-): RemoteBackupSettings => ({
+export const rememberRemoteBackupProvider = (settings: RemoteBackupSettings): RemoteBackupSettings => ({
   ...settings,
   providers: {
     ...settings.providers,
@@ -536,9 +513,7 @@ export const switchRemoteBackupProvider = (
   }
 }
 
-export const loadRemoteBackupSettings = (
-  runtime: RemoteBackupRuntime,
-): RemoteBackupSettings => {
+export const loadRemoteBackupSettings = (runtime: RemoteBackupRuntime): RemoteBackupSettings => {
   if (typeof window === 'undefined') {
     return createDefaultRemoteBackupSettings(runtime)
   }
@@ -572,16 +547,14 @@ const assertOkResponse = async (response: Response, context: string): Promise<Re
   throw new Error(`${context}: ${response.status} ${message || response.statusText}`)
 }
 
-const sleep = (ms: number): Promise<void> =>
-  new Promise((resolve) => setTimeout(resolve, ms))
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
 const isRetryableHttpStatus = (status: number): boolean =>
   status === 408 || status === 425 || status === 429 || status >= 500
 
 const isRetryableFetchError = (error: unknown): boolean => {
   const message = String((error as Error)?.message || error)
-  return error instanceof TypeError ||
-    /ERR_QUIC_PROTOCOL_ERROR|Failed to fetch|NetworkError|Load failed/i.test(message)
+  return error instanceof TypeError || /ERR_QUIC_PROTOCOL_ERROR|Failed to fetch|NetworkError|Load failed/i.test(message)
 }
 
 const fetchGoogleDriveDownloadWithRetry = async (
@@ -639,14 +612,9 @@ const encodePathSegments = (path: string): string =>
     .map((segment) => encodeURIComponent(segment))
     .join('/')
 
-const bodyToBlob = (
-  body: Blob | ArrayBuffer | Uint8Array | string,
-  contentType = 'application/octet-stream',
-): Blob => {
+const bodyToBlob = (body: Blob | ArrayBuffer | Uint8Array | string, contentType = 'application/octet-stream'): Blob => {
   if (body instanceof Blob) {
-    return body.type || body.type === contentType
-      ? body
-      : new Blob([body], { type: contentType })
+    return body.type || body.type === contentType ? body : new Blob([body], { type: contentType })
   }
   if (typeof body === 'string') {
     return new Blob([body], { type: contentType })
@@ -659,9 +627,7 @@ const bodyToBlob = (
   return new Blob([view.buffer], { type: contentType })
 }
 
-const bodyToUint8Array = async (
-  body: Blob | ArrayBuffer | Uint8Array | string,
-): Promise<Uint8Array> => {
+const bodyToUint8Array = async (body: Blob | ArrayBuffer | Uint8Array | string): Promise<Uint8Array> => {
   if (typeof body === 'string') return textEncoder.encode(body)
   if (body instanceof Uint8Array) {
     const bytes = new Uint8Array(body.byteLength)
@@ -741,15 +707,16 @@ const isS3NotFoundError = (error: unknown): boolean => {
     code?: string
     $metadata?: { httpStatusCode?: number }
   }
-  return value?.$metadata?.httpStatusCode === 404 ||
+  return (
+    value?.$metadata?.httpStatusCode === 404 ||
     value?.name === 'NotFound' ||
     value?.name === 'NoSuchKey' ||
     value?.Code === 'NoSuchKey' ||
     value?.code === 'NoSuchKey'
+  )
 }
 
-const s3ErrorMessage = (error: unknown): string =>
-  (error as Error)?.message || String(error)
+const s3ErrorMessage = (error: unknown): string => (error as Error)?.message || String(error)
 
 const isRetryableS3DownloadError = (error: unknown): boolean => {
   const value = error as {
@@ -760,21 +727,23 @@ const isRetryableS3DownloadError = (error: unknown): boolean => {
   const status = value?.$metadata?.httpStatusCode
   if (typeof status === 'number' && isRetryableHttpStatus(status)) return true
   const message = s3ErrorMessage(error)
-  return error instanceof TypeError ||
-    /ERR_CONTENT_LENGTH_MISMATCH|ERR_QUIC_PROTOCOL_ERROR|Failed to fetch|NetworkError|Load failed|aborted|timeout/i.test(message) ||
+  return (
+    error instanceof TypeError ||
+    /ERR_CONTENT_LENGTH_MISMATCH|ERR_QUIC_PROTOCOL_ERROR|Failed to fetch|NetworkError|Load failed|aborted|timeout/i.test(
+      message,
+    ) ||
     value?.name === 'TimeoutError' ||
     value?.name === 'AbortError' ||
     value?.code === 'ECONNRESET' ||
     value?.code === 'ETIMEDOUT'
+  )
 }
 
-const parseXml = (xml: string): Document =>
-  new DOMParser().parseFromString(xml, 'application/xml')
+const parseXml = (xml: string): Document => new DOMParser().parseFromString(xml, 'application/xml')
 
 const parseWebDavListing = (xml: string): Document => {
   const doc = parseXml(xml)
-  if (doc.getElementsByTagName('parsererror').length ||
-      !doc.getElementsByTagNameNS('*', 'multistatus').length) {
+  if (doc.getElementsByTagName('parsererror').length || !doc.getElementsByTagNameNS('*', 'multistatus').length) {
     throw new Error('WebDAV endpoint did not return a directory listing')
   }
   for (const node of Array.from(doc.getElementsByTagNameNS('*', 'response'))) {
@@ -789,19 +758,22 @@ const parseWebDavListing = (xml: string): Document => {
   return doc
 }
 
-const isCollectionNode = (node: Element): boolean =>
-  node.getElementsByTagNameNS('*', 'collection').length > 0
+const isCollectionNode = (node: Element): boolean => node.getElementsByTagNameNS('*', 'collection').length > 0
 
 abstract class BaseRemoteObjectStore implements RemoteBackupAdapter {
   abstract provider: RemoteBackupProviderKind
   abstract exists(path: string): Promise<boolean>
-  abstract put(path: string, body: Blob | ArrayBuffer | Uint8Array | string, options?: { contentType?: string }): Promise<RemoteObjectEntry>
+  abstract put(
+    path: string,
+    body: Blob | ArrayBuffer | Uint8Array | string,
+    options?: { contentType?: string },
+  ): Promise<RemoteObjectEntry>
   abstract get(path: string): Promise<ArrayBuffer>
   abstract list(prefix: string): Promise<RemoteObjectEntry[]>
   abstract delete?(path: string): Promise<void>
 
   async head(path: string): Promise<RemoteObjectEntry | null> {
-    return await this.exists(path) ? { path: normalizeObjectPath(path) } : null
+    return (await this.exists(path)) ? { path: normalizeObjectPath(path) } : null
   }
 
   async getText(path: string): Promise<string> {
@@ -937,13 +909,16 @@ class GoogleDriveRemoteObjectStore extends BaseRemoteObjectStore {
       mimeType: blob.type || JSON_MIME_TYPE,
       parents: [parentId],
     }
-    const body = new Blob([
-      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`,
-      JSON.stringify(metadata),
-      `\r\n--${boundary}\r\nContent-Type: ${blob.type || JSON_MIME_TYPE}\r\n\r\n`,
-      blob,
-      `\r\n--${boundary}--`,
-    ], { type: `multipart/related; boundary=${boundary}` })
+    const body = new Blob(
+      [
+        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`,
+        JSON.stringify(metadata),
+        `\r\n--${boundary}\r\nContent-Type: ${blob.type || JSON_MIME_TYPE}\r\n\r\n`,
+        blob,
+        `\r\n--${boundary}--`,
+      ],
+      { type: `multipart/related; boundary=${boundary}` },
+    )
     const response = await this.fetchGoogleDrive(
       'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,size,modifiedTime,mimeType',
       {
@@ -989,13 +964,17 @@ class GoogleDriveRemoteObjectStore extends BaseRemoteObjectStore {
     const uploadUrl = sessionResponse.headers.get('Location')
     if (!uploadUrl) throw new Error('Google Drive resumable upload session did not return a location')
 
-    const uploadResponse = await this.fetchGoogleDrive(uploadUrl, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': blob.type || JSON_MIME_TYPE,
+    const uploadResponse = await this.fetchGoogleDrive(
+      uploadUrl,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': blob.type || JSON_MIME_TYPE,
+        },
+        body: blob,
       },
-      body: blob,
-    }, 'Google Drive resumable upload failed')
+      'Google Drive resumable upload failed',
+    )
     const file = await uploadResponse.json()
     this.pathIdCache.set(path, String(file.id || ''))
     return {
@@ -1047,7 +1026,7 @@ class GoogleDriveRemoteObjectStore extends BaseRemoteObjectStore {
         const mimeType = String(file.mimeType || '')
         if (mimeType === GOOGLE_DRIVE_FOLDER_MIME_TYPE) {
           this.pathIdCache.set(childPath, String(file.id || ''))
-          entries.push(...await this.listFolderRecursive(String(file.id || ''), childPath))
+          entries.push(...(await this.listFolderRecursive(String(file.id || ''), childPath)))
         } else {
           this.pathIdCache.set(childPath, String(file.id || ''))
           entries.push({
@@ -1058,9 +1037,7 @@ class GoogleDriveRemoteObjectStore extends BaseRemoteObjectStore {
           })
         }
       }
-      pageToken = typeof payload.nextPageToken === 'string' && payload.nextPageToken
-        ? payload.nextPageToken
-        : undefined
+      pageToken = typeof payload.nextPageToken === 'string' && payload.nextPageToken ? payload.nextPageToken : undefined
     } while (pageToken)
 
     return entries
@@ -1197,11 +1174,7 @@ class GoogleDriveRemoteObjectStore extends BaseRemoteObjectStore {
     return currentId
   }
 
-  private async findChild(
-    parentId: string,
-    name: string,
-    mimeType?: string,
-  ): Promise<GoogleDriveFileMetadata | null> {
+  private async findChild(parentId: string, name: string, mimeType?: string): Promise<GoogleDriveFileMetadata | null> {
     const query = [
       `'${parentId}' in parents`,
       `name='${escapeDriveQueryValue(name)}'`,
@@ -1259,8 +1232,8 @@ class GoogleDriveRemoteObjectStore extends BaseRemoteObjectStore {
     const requestInit = { ...init, headers }
     const response = options?.downloadRetry
       ? await fetchGoogleDriveDownloadWithRetry(String(url), requestInit, context, {
-        returnAuthFailures: true,
-      })
+          returnAuthFailures: true,
+        })
       : await fetch(url, requestInit)
     if (response.status === 401) {
       await response.body?.cancel().catch(() => undefined)
@@ -1282,20 +1255,19 @@ class GoogleDriveRemoteObjectStore extends BaseRemoteObjectStore {
   }
 }
 
-const escapeDriveQueryValue = (value: string): string =>
-  value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")
+const escapeDriveQueryValue = (value: string): string => value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")
 
 const loadGoogleIdentityScript = (): Promise<void> => {
   const maybeGoogle = (globalThis as GoogleIdentityGlobal).google
   if (maybeGoogle?.accounts?.oauth2) return Promise.resolve()
 
   return new Promise((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>(
-      `script[src="${GOOGLE_IDENTITY_SCRIPT_URL}"]`,
-    )
+    const existing = document.querySelector<HTMLScriptElement>(`script[src="${GOOGLE_IDENTITY_SCRIPT_URL}"]`)
     if (existing) {
       existing.addEventListener('load', () => resolve(), { once: true })
-      existing.addEventListener('error', () => reject(new Error('Failed to load Google Identity Services')), { once: true })
+      existing.addEventListener('error', () => reject(new Error('Failed to load Google Identity Services')), {
+        once: true,
+      })
       return
     }
     const script = document.createElement('script')
@@ -1373,14 +1345,17 @@ class WebDavRemoteObjectStore extends BaseRemoteObjectStore {
     const bytes = await bodyToUint8Array(body)
     const contentType = options?.contentType || JSON_MIME_TYPE
     await this.ensureDirectoryPath(parentPathOf(normalized))
-    await assertOkResponse(await fetch(this.fileUrl(normalized), {
-      method: 'PUT',
-      headers: {
-        ...this.authHeaders(),
-        'Content-Type': contentType,
-      },
-      body: copyUint8ArrayToArrayBuffer(bytes),
-    }), 'WebDAV upload failed')
+    await assertOkResponse(
+      await fetch(this.fileUrl(normalized), {
+        method: 'PUT',
+        headers: {
+          ...this.authHeaders(),
+          'Content-Type': contentType,
+        },
+        body: copyUint8ArrayToArrayBuffer(bytes),
+      }),
+      'WebDAV upload failed',
+    )
     return {
       path: normalized,
       sizeBytes: bytes.byteLength,
@@ -1390,9 +1365,12 @@ class WebDavRemoteObjectStore extends BaseRemoteObjectStore {
   }
 
   async get(path: string): Promise<ArrayBuffer> {
-    const response = await assertOkResponse(await fetch(this.fileUrl(path), {
-      headers: this.authHeaders(),
-    }), 'WebDAV download failed')
+    const response = await assertOkResponse(
+      await fetch(this.fileUrl(path), {
+        headers: this.authHeaders(),
+      }),
+      'WebDAV download failed',
+    )
     return response.arrayBuffer()
   }
 
@@ -1439,9 +1417,13 @@ class WebDavRemoteObjectStore extends BaseRemoteObjectStore {
     })
     if (allowMissing && response.status === 404) {
       // A missing backup directory is empty only when the configured DAV root works.
-      const root = await assertOkResponse(await fetch(`${this.config.endpoint.replace(/\/+$/g, '')}/`, {
-        method: 'PROPFIND', headers: { ...this.authHeaders(), Depth: '0' },
-      }), 'WebDAV endpoint lookup failed')
+      const root = await assertOkResponse(
+        await fetch(`${this.config.endpoint.replace(/\/+$/g, '')}/`, {
+          method: 'PROPFIND',
+          headers: { ...this.authHeaders(), Depth: '0' },
+        }),
+        'WebDAV endpoint lookup failed',
+      )
       const rootDoc = parseWebDavListing(await root.text())
       if (!rootDoc.getElementsByTagNameNS('*', 'response').length) {
         throw new Error('WebDAV endpoint did not return a directory listing')
@@ -1461,7 +1443,7 @@ class WebDavRemoteObjectStore extends BaseRemoteObjectStore {
       if (!name) continue
       const childPath = joinRemotePath(normalizedPrefix, name)
       if (isCollectionNode(node as Element)) {
-        entries.push(...await this.listDirectoryRecursive(childPath))
+        entries.push(...(await this.listDirectoryRecursive(childPath)))
         continue
       }
       const sizeText = node.getElementsByTagNameNS('*', 'getcontentlength')[0]?.textContent
@@ -1598,10 +1580,12 @@ class S3CompatibleRemoteObjectStore extends BaseRemoteObjectStore {
   async head(path: string): Promise<RemoteObjectEntry | null> {
     const normalized = normalizeObjectPath(path)
     try {
-      const response = await this.client.send(new HeadObjectCommand({
-        Bucket: this.config.bucket,
-        Key: this.keyForPath(normalized),
-      }))
+      const response = await this.client.send(
+        new HeadObjectCommand({
+          Bucket: this.config.bucket,
+          Key: this.keyForPath(normalized),
+        }),
+      )
       return {
         path: normalized,
         sizeBytes: typeof response.ContentLength === 'number' ? response.ContentLength : undefined,
@@ -1624,12 +1608,14 @@ class S3CompatibleRemoteObjectStore extends BaseRemoteObjectStore {
     const bytes = await bodyToUint8Array(blob)
     const contentType = blob.type || options?.contentType || JSON_MIME_TYPE
     try {
-      await this.client.send(new PutObjectCommand({
-        Bucket: this.config.bucket,
-        Key: this.keyForPath(normalized),
-        Body: bytes,
-        ContentType: contentType,
-      }))
+      await this.client.send(
+        new PutObjectCommand({
+          Bucket: this.config.bucket,
+          Key: this.keyForPath(normalized),
+          Body: bytes,
+          ContentType: contentType,
+        }),
+      )
     } catch (error) {
       throw new Error(`S3 upload failed: ${s3ErrorMessage(error)}`, { cause: error })
     }
@@ -1647,10 +1633,12 @@ class S3CompatibleRemoteObjectStore extends BaseRemoteObjectStore {
 
     for (let attempt = 1; attempt <= S3_DOWNLOAD_RETRY_ATTEMPTS; attempt += 1) {
       try {
-        const response = await this.client.send(new GetObjectCommand({
-          Bucket: this.config.bucket,
-          Key: this.keyForPath(normalized),
-        }))
+        const response = await this.client.send(
+          new GetObjectCommand({
+            Bucket: this.config.bucket,
+            Key: this.keyForPath(normalized),
+          }),
+        )
         return await s3BodyToArrayBuffer(response.Body)
       } catch (error) {
         if (isS3NotFoundError(error)) {
@@ -1673,11 +1661,13 @@ class S3CompatibleRemoteObjectStore extends BaseRemoteObjectStore {
 
     try {
       do {
-        const response = await this.client.send(new ListObjectsV2Command({
-          Bucket: this.config.bucket,
-          Prefix: this.listPrefixForPath(prefix),
-          ContinuationToken: continuationToken,
-        }))
+        const response = await this.client.send(
+          new ListObjectsV2Command({
+            Bucket: this.config.bucket,
+            Prefix: this.listPrefixForPath(prefix),
+            ContinuationToken: continuationToken,
+          }),
+        )
         for (const object of response.Contents ?? []) {
           const key = object.Key || ''
           const path = this.pathFromKey(key)
@@ -1685,9 +1675,7 @@ class S3CompatibleRemoteObjectStore extends BaseRemoteObjectStore {
           entries.push({
             path,
             sizeBytes: typeof object.Size === 'number' ? object.Size : undefined,
-            updatedAt: object.LastModified instanceof Date
-              ? object.LastModified.toISOString()
-              : undefined,
+            updatedAt: object.LastModified instanceof Date ? object.LastModified.toISOString() : undefined,
           })
         }
         continuationToken = response.IsTruncated ? response.NextContinuationToken : undefined
@@ -1701,10 +1689,12 @@ class S3CompatibleRemoteObjectStore extends BaseRemoteObjectStore {
 
   async delete(path: string): Promise<void> {
     try {
-      await this.client.send(new DeleteObjectCommand({
-        Bucket: this.config.bucket,
-        Key: this.keyForPath(path),
-      }))
+      await this.client.send(
+        new DeleteObjectCommand({
+          Bucket: this.config.bucket,
+          Key: this.keyForPath(path),
+        }),
+      )
     } catch (error) {
       throw new Error(`S3 delete failed: ${s3ErrorMessage(error)}`, { cause: error })
     }
@@ -1724,11 +1714,7 @@ class S3CompatibleRemoteObjectStore extends BaseRemoteObjectStore {
 
   private pathFromKey(key: string): string {
     const prefix = this.prefix()
-    return key === prefix
-      ? ''
-      : key.startsWith(`${prefix}/`)
-        ? key.slice(prefix.length + 1)
-        : key
+    return key === prefix ? '' : key.startsWith(`${prefix}/`) ? key.slice(prefix.length + 1) : key
   }
 
   private assertConfigured(): void {
@@ -1767,8 +1753,6 @@ export const createRemoteBackupAdapter = (
   runtime: RemoteBackupRuntime = 'web',
 ): RemoteBackupAdapter => createRemoteObjectStore(provider, runtime) as RemoteBackupAdapter
 
-export const remoteBackupBlobToImportBuffer = async (blob: Blob): Promise<ArrayBuffer> =>
-  blob.arrayBuffer()
+export const remoteBackupBlobToImportBuffer = async (blob: Blob): Promise<ArrayBuffer> => blob.arrayBuffer()
 
-export const remoteBackupArrayBufferToText = (buffer: ArrayBuffer): string =>
-  textDecoder.decode(buffer)
+export const remoteBackupArrayBufferToText = (buffer: ArrayBuffer): string => textDecoder.decode(buffer)

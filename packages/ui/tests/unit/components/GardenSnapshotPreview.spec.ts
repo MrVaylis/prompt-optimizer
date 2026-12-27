@@ -171,17 +171,30 @@ describe('GardenSnapshotPreview', () => {
     const coverFile = new File(['cover'], 'cover.png', { type: 'image/png' })
     const showcaseFile = new File(['shot'], 'shot.png', { type: 'image/png' })
 
-    await (wrapper.vm as unknown as {
-      handleCoverUploadChange: (arg: { file: UploadFileInfo | null; fileList: UploadFileInfo[] }) => Promise<void>
-      handleShowcaseUploadChange: (arg: { file: UploadFileInfo | null; fileList: UploadFileInfo[] }) => Promise<void>
-    }).handleCoverUploadChange({
+    await (
+      wrapper.vm as unknown as {
+        handleCoverUploadChange: (arg: {
+          file: UploadFileInfo | null
+          fileList: UploadFileInfo[]
+        }) => Promise<void>
+        handleShowcaseUploadChange: (arg: {
+          file: UploadFileInfo | null
+          fileList: UploadFileInfo[]
+        }) => Promise<void>
+      }
+    ).handleCoverUploadChange({
       file: { file: coverFile } as UploadFileInfo,
       fileList: [{ file: coverFile } as UploadFileInfo],
     })
 
-    await (wrapper.vm as unknown as {
-      handleShowcaseUploadChange: (arg: { file: UploadFileInfo | null; fileList: UploadFileInfo[] }) => Promise<void>
-    }).handleShowcaseUploadChange({
+    await (
+      wrapper.vm as unknown as {
+        handleShowcaseUploadChange: (arg: {
+          file: UploadFileInfo | null
+          fileList: UploadFileInfo[]
+        }) => Promise<void>
+      }
+    ).handleShowcaseUploadChange({
       file: { file: showcaseFile } as UploadFileInfo,
       fileList: [{ file: showcaseFile } as UploadFileInfo],
     })

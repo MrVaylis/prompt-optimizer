@@ -45,7 +45,7 @@ Hard constraints:
 20. A dedicated style or medium field is optional, not required. If adding one would force you into brand/IP names, software names, resolution labels, quality clichés, or unsupported style claims, omit that field and keep only visible facts such as image type, subject, environment, composition, lighting, and material.
 21. The prompt object structure may remain flexible, but it must be directly usable for image generation, editable, and reusable. Do not output commentary or analytical narration.
 
-Current workflow mode: {{generationGoal}}`
+Current workflow mode: {{generationGoal}}`,
     },
     {
       role: 'user',
@@ -55,18 +55,19 @@ Additional requirements:
 - {{{promptRequirement}}}
 - Translate the visual style into structured JSON data: color, layout, composition, effects, materials, lighting, camera feel, and layout relationships. Capture as many visible details as possible so this type of image can be reconstructed.
 - The result should read like reconstruction instructions, not like a more glamorous rewritten prompt.
-- If variableization would weaken fidelity, skip variables entirely; if there are obvious reusable control slots that do not hurt reconstruction, you may include 1 to 3 of them.`
-    }
+- If variableization would weaken fidelity, skip variables entirely; if there are obvious reusable control slots that do not hurt reconstruction, you may include 1 to 3 of them.`,
+    },
   ] as MessageTemplate[],
   metadata: {
     version: '1.0.1',
     lastModified: Date.now(),
     author: 'System',
-    description: 'Преобразует референсное изображение в структурированный JSON-промпт с необязательными значениями переменных.',
+    description:
+      'Преобразует референсное изображение в структурированный JSON-промпт с необязательными значениями переменных.',
     templateType: 'image-prompt-composition',
     language: 'en',
     tags: ['image', 'json', 'prompt', 'composition', 'internal'],
     internalOnly: true,
   },
-  isBuiltin: true
+  isBuiltin: true,
 }

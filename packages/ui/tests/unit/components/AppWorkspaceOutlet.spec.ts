@@ -12,11 +12,18 @@ describe('AppWorkspaceOutlet', () => {
     const prompt = activity.observePromptService({
       optimizePrompt: async () => 'Synthetic result',
     } as IPromptService)
-    await prompt.optimizePrompt({ targetPrompt: 'Synthetic input', modelKey: 'fixture', optimizationMode: 'user' })
-    const workspace = (label: string) => defineComponent({
-      template: '<article data-testid="workspace">{{ label }}</article>',
-      setup() { return { label } },
+    await prompt.optimizePrompt({
+      targetPrompt: 'Synthetic input',
+      modelKey: 'fixture',
+      optimizationMode: 'user',
     })
+    const workspace = (label: string) =>
+      defineComponent({
+        template: '<article data-testid="workspace">{{ label }}</article>',
+        setup() {
+          return { label }
+        },
+      })
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [

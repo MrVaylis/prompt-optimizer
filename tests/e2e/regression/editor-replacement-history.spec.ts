@@ -15,13 +15,16 @@ for (const [mode, route, storeKey, codeMirror] of [
     const after = before.replace('red red', 'blue blue')
     await page.goto('/#/' + route)
     await expect(page.getByTestId('workspace')).toBeVisible({ timeout: 25000 })
-    await page.evaluate(async ({ storeKey, original, before }) => {
-      const app = (document.querySelector('#app') as any).__vue_app__
-      const session = app.config.globalProperties.$pinia._s.get(storeKey)
-      session.updatePrompt(original)
-      session.updateOptimizedResult({ optimizedPrompt: before, reasoning: '', chainId: '', versionId: '' })
-      await session.saveSession()
-    }, { storeKey, original, before })
+    await page.evaluate(
+      async ({ storeKey, original, before }) => {
+        const app = (document.querySelector('#app') as any).__vue_app__
+        const session = app.config.globalProperties.$pinia._s.get(storeKey)
+        session.updatePrompt(original)
+        session.updateOptimizedResult({ optimizedPrompt: before, reasoning: '', chainId: '', versionId: '' })
+        await session.saveSession()
+      },
+      { storeKey, original, before },
+    )
     await page.reload()
     const output = page.getByTestId(mode + '-output')
     await expect(output).toBeVisible()
@@ -34,10 +37,14 @@ for (const [mode, route, storeKey, codeMirror] of [
       } else {
         await expect(editor).toHaveValue(shown)
       }
-      await expect.poll(() => page.evaluate(key => {
-        const app = (document.querySelector('#app') as any).__vue_app__
-        return app.config.globalProperties.$pinia._s.get(key).optimizedPrompt
-      }, storeKey)).toBe(value)
+      await expect
+        .poll(() =>
+          page.evaluate((key) => {
+            const app = (document.querySelector('#app') as any).__vue_app__
+            return app.config.globalProperties.$pinia._s.get(key).optimizedPrompt
+          }, storeKey),
+        )
+        .toBe(value)
     }
     await expectText(before)
 
@@ -47,15 +54,25 @@ for (const [mode, route, storeKey, codeMirror] of [
       let evaluation: any
       while (provides && !evaluation) {
         evaluation = Object.getOwnPropertySymbols(provides)
-          .map(key => provides[key]).find(value => value?.state?.['prompt-only'] && value.showDetail)
+          .map((key) => provides[key])
+          .find((value) => value?.state?.['prompt-only'] && value.showDetail)
         provides = Object.getPrototypeOf(provides)
       }
       if (!evaluation) throw new Error('Evaluation state not found')
       evaluation.state['prompt-only'].result = {
         type: 'prompt-only',
         score: { overall: 80, dimensions: [{ key: 'goal', label: 'Goal', score: 80 }] },
-        summary: 'Synthetic exact replacement', improvements: [],
-        patchPlan: [{ op: 'replace', oldText: 'red red', newText: 'blue blue', instruction: 'Replace both words', occurrence: 1 }],
+        summary: 'Synthetic exact replacement',
+        improvements: [],
+        patchPlan: [
+          {
+            op: 'replace',
+            oldText: 'red red',
+            newText: 'blue blue',
+            instruction: 'Replace both words',
+            occurrence: 1,
+          },
+        ],
       }
       evaluation.showDetail('prompt-only')
     })
@@ -74,10 +91,16 @@ for (const [mode, route, storeKey, codeMirror] of [
     const expandedEditor = codeMirror ? expanded.locator('.cm-content') : expanded.locator('textarea:visible')
     await expandedEditor.focus()
     await expandedEditor.press('Control+z')
-    if (codeMirror) await expect(expandedEditor.locator('.cm-line')).toHaveText(before.split(/\r?\n/), { useInnerText: true })
+    if (codeMirror)
+      await expect(expandedEditor.locator('.cm-line')).toHaveText(before.split(/\r?\n/), {
+        useInnerText: true,
+      })
     else await expect(expandedEditor).toHaveValue(before.replace(/\r\n/g, '\n'))
     await expandedEditor.press('Control+y')
-    if (codeMirror) await expect(expandedEditor.locator('.cm-line')).toHaveText(after.split(/\r?\n/), { useInnerText: true })
+    if (codeMirror)
+      await expect(expandedEditor.locator('.cm-line')).toHaveText(after.split(/\r?\n/), {
+        useInnerText: true,
+      })
     else await expect(expandedEditor).toHaveValue(after.replace(/\r\n/g, '\n'))
     await page.keyboard.press('Escape')
     await expect(expanded).not.toBeVisible()
@@ -116,9 +139,11 @@ for (const [mode, route, storeKey, codeMirror] of [
       await editor.press('Control+Shift+z')
       await expectText((before + '!').replaceAll('red', 'green'))
     }
-    expect(await page.evaluate(key => {
-      const app = (document.querySelector('#app') as any).__vue_app__
-      return app.config.globalProperties.$pinia._s.get(key).prompt
-    }, storeKey)).toBe(original)
+    expect(
+      await page.evaluate((key) => {
+        const app = (document.querySelector('#app') as any).__vue_app__
+        return app.config.globalProperties.$pinia._s.get(key).prompt
+      }, storeKey),
+    ).toBe(original)
   })
 }

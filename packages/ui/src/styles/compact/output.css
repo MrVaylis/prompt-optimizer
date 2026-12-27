@@ -65,7 +65,7 @@
   padding: 0 8px;
 }
 
-.compact-two-region .output-view-modes > .n-button[aria-pressed="true"] {
+.compact-two-region .output-view-modes > .n-button[aria-pressed='true'] {
   color: var(--compact-ink);
   background: var(--compact-soft);
   font-weight: 600;

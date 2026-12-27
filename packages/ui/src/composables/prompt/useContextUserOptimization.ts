@@ -11,7 +11,7 @@ import type {
   PromptRecord,
   PromptRecordChain,
   PromptSessionOrigin,
-  OptimizationRequest
+  OptimizationRequest,
 } from '@prompt-optimizer/core'
 import type { AppServices } from '../../types/services'
 import { withHistorySourceBindingMetadata } from '../../utils/history-source-binding'
@@ -57,13 +57,21 @@ export interface UseContextUserOptimization {
 
   // 方法
   optimize: () => Promise<string | null>
-  iterate: (payload: { originalPrompt: string, optimizedPrompt: string, iterateInput: string }) => Promise<void>
+  iterate: (payload: {
+    originalPrompt: string
+    optimizedPrompt: string
+    iterateInput: string
+  }) => Promise<void>
   switchVersion: (version: PromptChain['versions'][number]) => Promise<void>
-  switchToV0: (version: PromptChain['versions'][number]) => Promise<void>  // 🆕 V0 切换
-  loadFromHistory: (payload: { rootPrompt?: string, chain: PromptChain, record: PromptRecord }) => void
-  saveLocalEdit: (payload: { optimizedPrompt: string; note?: string; source?: 'patch' | 'manual' }) => Promise<void>
+  switchToV0: (version: PromptChain['versions'][number]) => Promise<void> // 🆕 V0 切换
+  loadFromHistory: (payload: { rootPrompt?: string; chain: PromptChain; record: PromptRecord }) => void
+  saveLocalEdit: (payload: {
+    optimizedPrompt: string
+    note?: string
+    source?: 'patch' | 'manual'
+  }) => Promise<void>
   clearContent: () => void
-  handleAnalyze: () => void  // 🆕 分析功能
+  handleAnalyze: () => void // 🆕 分析功能
 }
 
 /**
@@ -99,7 +107,7 @@ export function useContextUserOptimization(
   selectedOptimizeModel: Ref<string>,
   selectedTemplate: Ref<Template | null>,
   selectedIterateTemplate: Ref<Template | null>,
-  bindings?: ContextUserOptimizationBindings
+  bindings?: ContextUserOptimizationBindings,
 ): UseContextUserOptimization {
   const toast = useToast()
   const { t } = useI18n()
@@ -114,8 +122,11 @@ export function useContextUserOptimization(
   const boundCurrentChainId = bindings?.currentChainId ?? ref('')
   const boundCurrentVersionId = bindings?.currentVersionId ?? ref('')
   const getSourceBindingSession = () => bindings?.getSourceBindingSession?.() ?? bindings
-  const outputChannel = createOutputChannel(boundOptimizedPrompt, boundOptimizedReasoning, getSourceBindingSession())
-
+  const outputChannel = createOutputChannel(
+    boundOptimizedPrompt,
+    boundOptimizedReasoning,
+    getSourceBindingSession(),
+  )
 
   const saveSessionSnapshot = async (reason: string) => {
     const sourceSession = getSourceBindingSession()
@@ -162,8 +173,11 @@ export function useContextUserOptimization(
       const modelKey = selectedOptimizeModel.value
       const templateId = selectedTemplate.value.id
       let expectedVersion = state.currentVersionId
-      const promptSnapshotIsCurrent = () => state.prompt === originalPrompt &&
-        selectedOptimizeModel.value === modelKey && selectedTemplate.value?.id === templateId && state.currentVersionId === expectedVersion
+      const promptSnapshotIsCurrent = () =>
+        state.prompt === originalPrompt &&
+        selectedOptimizeModel.value === modelKey &&
+        selectedTemplate.value?.id === templateId &&
+        state.currentVersionId === expectedVersion
 
       // 在开始优化前立即清空状态
       state.isOptimizing = true
@@ -181,66 +195,70 @@ export function useContextUserOptimization(
         if (!current()) return null
         // 构建优化请求
         const request: OptimizationRequest = {
-          optimizationMode: 'user',  // ContextUser 固定为 user 模式
+          optimizationMode: 'user', // ContextUser 固定为 user 模式
           targetPrompt: originalPrompt,
           templateId,
-          modelKey
+          modelKey,
         }
 
         // 使用流式优化 API
-        await promptService.value!.optimizePromptStream(
-          request,
-          {
+        await promptService.value!.optimizePromptStream(request, {
           signal: stream.signal,
-            onToken: token => { if (current()) stream.onToken(token) },
-            onReasoningToken: token => { if (current()) stream.onReasoningToken(token) },
-            onComplete: async () => {
-              if (!current() || completed !== null) return
-              stream.finish()
-              if (!state.optimizedPrompt.trim()) return
-              completed = state.optimizedPrompt
+          onToken: (token) => {
+            if (current()) stream.onToken(token)
+          },
+          onReasoningToken: (token) => {
+            if (current()) stream.onReasoningToken(token)
+          },
+          onComplete: async () => {
+            if (!current() || completed !== null) return
+            stream.finish()
+            if (!state.optimizedPrompt.trim()) return
+            completed = state.optimizedPrompt
 
-              try {
-                // 创建历史记录
-                const recordData = {
-                  id: uuidv4(),
-                  originalPrompt,
-                  optimizedPrompt: completed,
-                  type: 'contextUserOptimize' as const,  // ContextUser 专用类型
-                  modelKey,
-                  templateId,
-                  timestamp: Date.now(),
-                  metadata: withHistorySourceBindingMetadata({
+            try {
+              // 创建历史记录
+              const recordData = {
+                id: uuidv4(),
+                originalPrompt,
+                optimizedPrompt: completed,
+                type: 'contextUserOptimize' as const, // ContextUser 专用类型
+                modelKey,
+                templateId,
+                timestamp: Date.now(),
+                metadata: withHistorySourceBindingMetadata(
+                  {
                     optimizationMode: 'user' as const,
-                    functionMode: 'pro' as const  // ContextUser 属于 pro 模式
-                  }, getSourceBindingSession())
-                }
-
-                const newRecord = await historyManager.value!.createNewChain(recordData)
-                if (!current() || state.optimizedPrompt !== completed) return
-
-                state.currentChainId = newRecord.chainId
-                state.currentVersions = newRecord.versions
-                expectedVersion = newRecord.currentRecord.id
-                state.currentVersionId = expectedVersion
-                await saveSessionSnapshot('optimization commit')
-                if (!current() || state.optimizedPrompt !== completed) return
-
-                toast.success(t('toast.success.optimizeSuccess'))
-              } catch (error: unknown) {
-                console.error('Failed to create history record:', error)
-                toast.warning(t('toast.warning.saveHistoryFailed'))
+                    functionMode: 'pro' as const, // ContextUser 属于 pro 模式
+                  },
+                  getSourceBindingSession(),
+                ),
               }
-            },
-            onError: (error: Error) => {
+
+              const newRecord = await historyManager.value!.createNewChain(recordData)
+              if (!current() || state.optimizedPrompt !== completed) return
+
+              state.currentChainId = newRecord.chainId
+              state.currentVersions = newRecord.versions
+              expectedVersion = newRecord.currentRecord.id
+              state.currentVersionId = expectedVersion
+              await saveSessionSnapshot('optimization commit')
+              if (!current() || state.optimizedPrompt !== completed) return
+
+              toast.success(t('toast.success.optimizeSuccess'))
+            } catch (error: unknown) {
+              console.error('Failed to create history record:', error)
+              toast.warning(t('toast.warning.saveHistoryFailed'))
+            }
+          },
+          onError: (error: Error) => {
             completed = null
             stream.finish(true)
-              if (!current()) return
-              console.error(t('toast.error.optimizeProcessFailed'), error)
-              toast.error(getI18nErrorMessage(error, t('toast.error.optimizeFailed')))
-            }
-          }
-        )
+            if (!current()) return
+            console.error(t('toast.error.optimizeProcessFailed'), error)
+            toast.error(getI18nErrorMessage(error, t('toast.error.optimizeFailed')))
+          },
+        })
       } catch (error: unknown) {
         completed = null
         if (!current()) return null
@@ -255,17 +273,15 @@ export function useContextUserOptimization(
     },
 
     // 迭代优化
-    iterate: async (
-      {
-        originalPrompt,
-        optimizedPrompt: lastOptimizedPrompt,
-        iterateInput,
-      }: {
-        originalPrompt: string,
-        optimizedPrompt: string,
-        iterateInput: string,
-      },
-    ) => {
+    iterate: async ({
+      originalPrompt,
+      optimizedPrompt: lastOptimizedPrompt,
+      iterateInput,
+    }: {
+      originalPrompt: string
+      optimizedPrompt: string
+      iterateInput: string
+    }) => {
       // 🔧 修复：迭代模板实际上不需要 originalPrompt，只需要 lastOptimizedPrompt 和 iterateInput
       // 移除 !originalPrompt 检查，允许用户直接在工作区编辑后迭代
       if (!lastOptimizedPrompt || state.isIterating) return
@@ -292,7 +308,7 @@ export function useContextUserOptimization(
           iterateInput,
           selectedOptimizeModel.value,
           {
-          signal: stream.signal,
+            signal: stream.signal,
             onToken: stream.onToken,
             onReasoningToken: stream.onReasoningToken,
             onComplete: async () => {
@@ -318,11 +334,14 @@ export function useContextUserOptimization(
                     templateId: selectedIterateTemplate.value.id,
                     iterationNote: iterateInput,
                     timestamp: Date.now(),
-                    metadata: withHistorySourceBindingMetadata({
-                      optimizationMode: 'user' as const,
-                      functionMode: 'pro' as const,
-                      createdFromAnalyzeV0: true,
-                    }, getSourceBindingSession())
+                    metadata: withHistorySourceBindingMetadata(
+                      {
+                        optimizationMode: 'user' as const,
+                        functionMode: 'pro' as const,
+                        createdFromAnalyzeV0: true,
+                      },
+                      getSourceBindingSession(),
+                    ),
                   })
                   if (!stream.document.isCurrent) return
                 } else {
@@ -356,12 +375,12 @@ export function useContextUserOptimization(
               }
             },
             onError: (error: Error) => {
-            stream.finish(true)
+              stream.finish(true)
               if (stream.signal.aborted || !stream.document.isCurrent) return
               console.error('[Iterate] Iteration failed:', error)
               toast.error(t('toast.error.iterateFailed'))
               state.isIterating = false
-            }
+            },
           },
           selectedIterateTemplate.value.id,
         )
@@ -431,7 +450,15 @@ export function useContextUserOptimization(
      * @param payload.chain - 提示链数据（包含所有版本）
      * @param payload.record - 当前选中的提示记录
      */
-    loadFromHistory: ({ rootPrompt, chain, record }: { rootPrompt?: string; chain: PromptChain; record: PromptRecord }) => {
+    loadFromHistory: ({
+      rootPrompt,
+      chain,
+      record,
+    }: {
+      rootPrompt?: string
+      chain: PromptChain
+      record: PromptRecord
+    }) => {
       state.prompt = rootPrompt || record.originalPrompt || ''
       state.optimizedPrompt = record.optimizedPrompt || ''
       state.optimizedReasoning = ''
@@ -444,7 +471,15 @@ export function useContextUserOptimization(
      * 保存本地修改为一个新版本（不触发 LLM）
      * - 用于"直接修复"与手动编辑后的显式保存
      */
-    saveLocalEdit: async ({ optimizedPrompt, note, source }: { optimizedPrompt: string; note?: string; source?: 'patch' | 'manual' }) => {
+    saveLocalEdit: async ({
+      optimizedPrompt,
+      note,
+      source,
+    }: {
+      optimizedPrompt: string
+      note?: string
+      source?: 'patch' | 'manual'
+    }) => {
       try {
         if (!historyManager.value) throw new Error('History service unavailable')
         if (!optimizedPrompt) return
@@ -467,12 +502,15 @@ export function useContextUserOptimization(
             modelKey,
             templateId,
             timestamp: Date.now(),
-            metadata: withHistorySourceBindingMetadata({
-              optimizationMode: 'user' as const,
-              functionMode: 'pro' as const,
-              localEdit: true,
-              localEditSource: source || 'manual',
-            }, getSourceBindingSession())
+            metadata: withHistorySourceBindingMetadata(
+              {
+                optimizationMode: 'user' as const,
+                functionMode: 'pro' as const,
+                localEdit: true,
+                localEditSource: source || 'manual',
+              },
+              getSourceBindingSession(),
+            ),
           }
           const newRecord = await historyManager.value.createNewChain(recordData)
           state.currentChainId = newRecord.chainId
@@ -489,12 +527,15 @@ export function useContextUserOptimization(
           modelKey,
           templateId,
           iterationNote: note || (source === 'patch' ? 'Direct fix' : 'Manual edit'),
-          metadata: withHistorySourceBindingMetadata({
-            optimizationMode: 'user' as const,
-            functionMode: 'pro' as const,
-            localEdit: true,
-            localEditSource: source || 'manual',
-          }, getSourceBindingSession())
+          metadata: withHistorySourceBindingMetadata(
+            {
+              optimizationMode: 'user' as const,
+              functionMode: 'pro' as const,
+              localEdit: true,
+              localEditSource: source || 'manual',
+            },
+            getSourceBindingSession(),
+          ),
         })
 
         state.currentVersions = updatedChain.versions
@@ -543,7 +584,7 @@ export function useContextUserOptimization(
       state.currentVersions = [virtualV0]
       state.currentVersionId = virtualV0Id
       state.optimizedPrompt = state.prompt
-    }
+    },
   })
 
   // 同步 selectedTemplate 和 selectedIterateTemplate
@@ -569,7 +610,7 @@ export function useContextUserOptimization(
     ([chainId, versionId, optimized]) => {
       if (chainId || versionId || optimized) return
       state.currentVersions = []
-    }
+    },
   )
 
   watch(
@@ -580,14 +621,22 @@ export function useContextUserOptimization(
       const versions = state.currentVersions
       if (!history || !chainId || versions.length) return
       let cancelled = false
-      onCleanup(() => { cancelled = true })
+      onCleanup(() => {
+        cancelled = true
+      })
       try {
         const chain = await history.getChain(chainId)
-        if (!cancelled && state.currentChainId === chainId && state.currentVersionId === versionId && state.currentVersions === versions) {
+        if (
+          !cancelled &&
+          state.currentChainId === chainId &&
+          state.currentVersionId === versionId &&
+          state.currentVersions === versions
+        ) {
           state.currentVersions = chain.versions
         }
       } catch (error) {
-        if (!cancelled) console.warn('[ContextUserOptimization] Failed to restore the workspace history chain:', error)
+        if (!cancelled)
+          console.warn('[ContextUserOptimization] Failed to restore the workspace history chain:', error)
       }
     },
     { immediate: true },

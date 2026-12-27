@@ -19,7 +19,15 @@ import * as crypto from 'crypto'
 /**
  * LLM API 提供商
  */
-type LLMProvider = 'openai' | 'deepseek' | 'anthropic' | 'gemini' | 'zhipu' | 'modelscope' | 'siliconflow' | 'dashscope'
+type LLMProvider =
+  | 'openai'
+  | 'deepseek'
+  | 'anthropic'
+  | 'gemini'
+  | 'zhipu'
+  | 'modelscope'
+  | 'siliconflow'
+  | 'dashscope'
 
 /**
  * VCR 模式
@@ -184,7 +192,7 @@ class E2EVCR {
     method: string,
     headers: Record<string, string>,
     body: string | null,
-    attempts = 3
+    attempts = 3,
   ): Promise<{
     status: number
     headers: Record<string, string>
@@ -211,9 +219,7 @@ class E2EVCR {
         if (attempt === attempts) break
 
         const delayMs = attempt * 1000
-        console.warn(
-          `[VCR] live fetch failed (attempt ${attempt}/${attempts}) for ${url}: ${String(error)}`
-        )
+        console.warn(`[VCR] live fetch failed (attempt ${attempt}/${attempts}) for ${url}: ${String(error)}`)
         await new Promise((resolve) => setTimeout(resolve, delayMs))
       }
     }
@@ -288,11 +294,7 @@ class E2EVCR {
   private getFixturePath(): string {
     const sanitizedTestName = this.sanitizeFilename(this.currentTestName)
     const sanitizedTestCase = this.sanitizeFilename(this.currentTestCase)
-    return path.join(
-      this.config.fixtureDir,
-      sanitizedTestName,
-      `${sanitizedTestCase}.json`
-    )
+    return path.join(this.config.fixtureDir, sanitizedTestName, `${sanitizedTestCase}.json`)
   }
 
   /**
@@ -446,7 +448,9 @@ class E2EVCR {
         return Object.fromEntries(
           Object.entries(value).map(([entryKey, entryValue]) => [
             entryKey,
-            entryKey === 'messages' ? normalizedMessages : this.normalizeRequestValue(entryValue, entryKey, provider),
+            entryKey === 'messages'
+              ? normalizedMessages
+              : this.normalizeRequestValue(entryValue, entryKey, provider),
           ]),
         )
       }
@@ -578,9 +582,18 @@ class E2EVCR {
     if (fixture && (fixture as any).rawSSE) {
       const legacyProvider = (fixture as any).provider as LLMProvider
       const legacyUrl = (fixture as any).url as string
-      const legacyRequestBody = this.normalizeRequestValue((fixture as any).requestBody, undefined, legacyProvider)
+      const legacyRequestBody = this.normalizeRequestValue(
+        (fixture as any).requestBody,
+        undefined,
+        legacyProvider,
+      )
       const legacyMethod = 'POST'
-      const legacyRequestHash = this.computeRequestHash(legacyProvider, legacyUrl, legacyMethod, legacyRequestBody)
+      const legacyRequestHash = this.computeRequestHash(
+        legacyProvider,
+        legacyUrl,
+        legacyMethod,
+        legacyRequestBody,
+      )
 
       const rawBody = String((fixture as any).rawSSE || '')
 
@@ -630,7 +643,7 @@ class E2EVCR {
     rawBody: string,
     responseHeaders: Record<string, string>,
     method: string,
-    status: number
+    status: number,
   ): Promise<void> {
     if (!this.recordingEnabled) return
 
@@ -706,7 +719,12 @@ class E2EVCR {
       const debugPath = path.join(debugDir, filename)
 
       const candidateInteractions = payload.fixture.interactions
-        .filter((interaction) => interaction.provider === payload.provider && interaction.method === payload.method && interaction.url.split('?')[0] === payload.url.split('?')[0])
+        .filter(
+          (interaction) =>
+            interaction.provider === payload.provider &&
+            interaction.method === payload.method &&
+            interaction.url.split('?')[0] === payload.url.split('?')[0],
+        )
         .map((interaction, index) => ({
           index,
           requestHash: interaction.requestHash,
@@ -789,9 +807,12 @@ class E2EVCR {
             contentType: 'application/json',
             body: JSON.stringify({
               object: 'list',
-              data: models.map(model => ({ id: model.id, object: 'model' })),
-              models: models.map(model => ({ name: `models/${model.id}`, displayName: model.name,
-                supportedGenerationMethods: ['generateContent'] })),
+              data: models.map((model) => ({ id: model.id, object: 'model' })),
+              models: models.map((model) => ({
+                name: `models/${model.id}`,
+                displayName: model.name,
+                supportedGenerationMethods: ['generateContent'],
+              })),
               has_more: false,
             }),
           })
@@ -840,7 +861,7 @@ class E2EVCR {
                   'access-control-allow-origin': '*',
                   'access-control-allow-headers': '*',
                 },
-                body: responseBody
+                body: responseBody,
               })
               return
             }
@@ -860,7 +881,7 @@ class E2EVCR {
                 responseBody,
                 { 'content-type': contentType || 'application/octet-stream' },
                 method,
-                response.status
+                response.status,
               )
 
               const headers = { ...response.headers }
@@ -875,7 +896,7 @@ class E2EVCR {
                   'access-control-allow-origin': '*',
                   'access-control-allow-headers': '*',
                 },
-                body: responseBody
+                body: responseBody,
               })
               return
             }
@@ -890,8 +911,8 @@ class E2EVCR {
               // 解析 SSE 响应，提取完整内容（OpenAI 兼容格式）
               const lines = responseBody
                 .split('\n')
-                .map(line => line.trim())
-                .filter(line => line.startsWith('data:'))
+                .map((line) => line.trim())
+                .filter((line) => line.startsWith('data:'))
 
               let fullContent = ''
               let lastChunk: any = null
@@ -914,13 +935,15 @@ class E2EVCR {
               if (lastChunk) {
                 responseJson = {
                   ...lastChunk,
-                  choices: [{
-                    ...lastChunk.choices?.[0],
-                    message: {
-                      role: 'assistant',
-                      content: fullContent
-                    }
-                  }]
+                  choices: [
+                    {
+                      ...lastChunk.choices?.[0],
+                      message: {
+                        role: 'assistant',
+                        content: fullContent,
+                      },
+                    },
+                  ],
                 }
               }
 
@@ -935,21 +958,21 @@ class E2EVCR {
               }
             }
 
-              await this.saveFixture(
-                provider,
-                url,
-                JSON.parse(requestBody || '{}'),
-                responseJson,
-                endTime - startTime,
-                rawBody,
-                {
-                  'content-type': responseContentType,
-                },
-                method,
-                response.status
-              )
+            await this.saveFixture(
+              provider,
+              url,
+              JSON.parse(requestBody || '{}'),
+              responseJson,
+              endTime - startTime,
+              rawBody,
+              {
+                'content-type': responseContentType,
+              },
+              method,
+              response.status,
+            )
 
-              // 返回真实响应（补齐 CORS，避免浏览器端 fetch 被拦）
+            // 返回真实响应（补齐 CORS，避免浏览器端 fetch 被拦）
             const headers = { ...response.headers }
             // route.fetch() 已经解码了 body；若保留 content-encoding/content-length 等头会导致浏览器二次解码/长度不匹配
             delete (headers as any)['content-encoding']
@@ -968,7 +991,7 @@ class E2EVCR {
                 'access-control-allow-origin': '*',
                 'access-control-allow-headers': '*',
               },
-              body: responseBody
+              body: responseBody,
             })
           } else {
             // replay 模式：使用 fixture（支持同一个测试内多次请求，通过 requestHash 精准匹配）
@@ -981,9 +1004,7 @@ class E2EVCR {
               // 直接返回原始 SSE 文本（格式完全一致）
               const contentType = interaction.responseHeaders?.['content-type'] || 'application/json'
               const isSSE = /text\/event-stream/i.test(contentType)
-              const responseBody = isSSE
-                ? interaction.rawBody || ''
-                : this.getReplayFulfillBody(interaction)
+              const responseBody = isSSE ? interaction.rawBody || '' : this.getReplayFulfillBody(interaction)
 
               await route.fulfill({
                 status: interaction.status || 200,
@@ -999,7 +1020,7 @@ class E2EVCR {
                   'access-control-allow-origin': '*',
                   'access-control-allow-headers': '*',
                 },
-                body: responseBody
+                body: responseBody,
               })
             } else {
               const shouldFailFast = mode === 'replay' || !this.recordingEnabled

@@ -13,7 +13,7 @@ import type {
   LLMResponse,
   StreamHandlers,
   ParameterDefinition,
-  ToolDefinition
+  ToolDefinition,
 } from '../types'
 
 // Anthropic 建议对于非流式请求使用较小的 max_tokens 值
@@ -54,8 +54,8 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
         fieldTypes: {
           apiKey: 'string',
           baseURL: 'string',
-        }
-      }
+        },
+      },
     }
   }
 
@@ -75,10 +75,10 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
         capabilities: {
           supportsTools: true,
           supportsReasoning: true,
-          maxContextLength: 1000000
+          maxContextLength: 1000000,
         },
         parameterDefinitions: this.getParameterDefinitions('claude-sonnet-5-5'),
-        defaultParameterValues: this.getDefaultParameterValues('claude-sonnet-5-5')
+        defaultParameterValues: this.getDefaultParameterValues('claude-sonnet-5-5'),
       },
       {
         id: 'claude-opus-5-5',
@@ -88,10 +88,10 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
         capabilities: {
           supportsTools: true,
           supportsReasoning: true,
-          maxContextLength: 1000000
+          maxContextLength: 1000000,
         },
         parameterDefinitions: this.getParameterDefinitions('claude-opus-5-5'),
-        defaultParameterValues: this.getDefaultParameterValues('claude-opus-5-5')
+        defaultParameterValues: this.getDefaultParameterValues('claude-opus-5-5'),
       },
       {
         id: 'claude-haiku-5-5',
@@ -101,11 +101,11 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
         capabilities: {
           supportsTools: true,
           supportsReasoning: true,
-          maxContextLength: 1000000
+          maxContextLength: 1000000,
         },
         parameterDefinitions: this.getParameterDefinitions('claude-haiku-5-5'),
-        defaultParameterValues: this.getDefaultParameterValues('claude-haiku-5-5')
-      }
+        defaultParameterValues: this.getDefaultParameterValues('claude-haiku-5-5'),
+      },
     ]
   }
 
@@ -143,10 +143,13 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
       console.error('[AnthropicAdapter] Failed to fetch models:', error)
 
       // 连接错误处理（包括跨域检测）
-      if (error.message && (error.message.includes('Failed to fetch') ||
+      if (
+        error.message &&
+        (error.message.includes('Failed to fetch') ||
           error.message.includes('NetworkError') ||
           error.message.includes('ECONNREFUSED') ||
-          error.message.includes('CORS'))) {
+          error.message.includes('CORS'))
+      ) {
         throw new APIError(`Network error: ${error.message}`)
       }
 
@@ -179,7 +182,7 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
         maxValue: 1,
         min: 0,
         max: 1,
-        step: 0.1
+        step: 0.1,
       },
       {
         name: 'top_p',
@@ -193,7 +196,7 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
         maxValue: 1,
         min: 0,
         max: 1,
-        step: 0.01
+        step: 0.01,
       },
       {
         name: 'top_k',
@@ -203,7 +206,7 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
         type: 'integer' as const,
         minValue: 1,
         min: 1,
-        step: 1
+        step: 1,
       },
     ]
     const sharedDefinitions: ParameterDefinition[] = [
@@ -218,29 +221,35 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
         minValue: 1,
         min: 1,
         unitKey: 'params.tokens.unit',
-        step: 1
-      },
-      ...(this.isAdaptiveThinkingModel(modelId) ? [{
-        name: 'effort',
-        labelKey: 'params.reasoning_effort.label',
-        descriptionKey: 'params.reasoning_effort.description',
-        description: 'Adaptive reasoning effort for Claude models with adaptive thinking.',
-        type: 'string' as const,
-        defaultValue: 'high',
-        default: 'high',
-        allowedValues: ['low', 'medium', 'high', 'xhigh', 'max']
-      }] : [{
-        name: 'thinking_budget_tokens',
-        labelKey: 'params.thinkingBudget.label',
-        descriptionKey: 'params.thinkingBudget.description',
-        description: 'Extended thinking budget in tokens (requires ≥1024)',
-        type: 'integer' as const,
-        minValue: 1024,
-        min: 1024,
-        unitKey: 'params.tokens.unit',
         step: 1,
-        tags: ['advanced']
-      }])
+      },
+      ...(this.isAdaptiveThinkingModel(modelId)
+        ? [
+            {
+              name: 'effort',
+              labelKey: 'params.reasoning_effort.label',
+              descriptionKey: 'params.reasoning_effort.description',
+              description: 'Adaptive reasoning effort for Claude models with adaptive thinking.',
+              type: 'string' as const,
+              defaultValue: 'high',
+              default: 'high',
+              allowedValues: ['low', 'medium', 'high', 'xhigh', 'max'],
+            },
+          ]
+        : [
+            {
+              name: 'thinking_budget_tokens',
+              labelKey: 'params.thinkingBudget.label',
+              descriptionKey: 'params.thinkingBudget.description',
+              description: 'Extended thinking budget in tokens (requires ≥1024)',
+              type: 'integer' as const,
+              minValue: 1024,
+              min: 1024,
+              unitKey: 'params.tokens.unit',
+              step: 1,
+              tags: ['advanced'],
+            },
+          ]),
     ]
 
     return this.isAdaptiveThinkingModel(modelId)
@@ -255,7 +264,7 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
   protected getDefaultParameterValues(modelId: string): Record<string, unknown> {
     return {
       max_tokens: DEFAULT_MAX_TOKENS, // 8192 - Anthropic API 强制要求
-      ...(this.isAdaptiveThinkingModel(modelId) ? { effort: 'high' } : {})
+      ...(this.isAdaptiveThinkingModel(modelId) ? { effort: 'high' } : {}),
     }
   }
 
@@ -271,14 +280,14 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
     requestParams: Record<string, any>,
     modelId: string,
     thinkingBudgetTokens: unknown,
-    effort: unknown
+    effort: unknown,
   ): void {
     if (this.isAdaptiveThinkingModel(modelId)) {
       requestParams.thinking = { type: 'adaptive' }
       if (['low', 'medium', 'high', 'xhigh', 'max'].includes(String(effort))) {
         requestParams.output_config = {
           ...(requestParams.output_config || {}),
-          effort
+          effort,
         }
       }
       return
@@ -287,7 +296,7 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
     if (typeof thinkingBudgetTokens === 'number' && thinkingBudgetTokens >= 1024) {
       requestParams.thinking = {
         type: 'enabled',
-        budget_tokens: thinkingBudgetTokens
+        budget_tokens: thinkingBudgetTokens,
       }
     }
   }
@@ -297,10 +306,7 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
   /**
    * 发送消息（使用官方 SDK）
    */
-  protected async doSendMessage(
-    messages: Message[],
-    config: TextModelConfig
-  ): Promise<LLMResponse> {
+  protected async doSendMessage(messages: Message[], config: TextModelConfig): Promise<LLMResponse> {
     const client = this.createClient(config)
 
     try {
@@ -318,7 +324,7 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
       const requestParams: any = {
         model: config.modelMeta.id,
         messages: this.convertMessages(messages),
-        max_tokens: max_tokens ?? DEFAULT_MAX_TOKENS // 强制预设值，Anthropic API 必需
+        max_tokens: max_tokens ?? DEFAULT_MAX_TOKENS, // 强制预设值，Anthropic API 必需
       }
 
       // 只在用户明确设置时才添加参数，避免使用客户端默认值
@@ -350,7 +356,7 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
       return {
         content: this.extractContent(response),
         reasoning,
-        metadata: this.buildResponseMetadata(response)
+        metadata: this.buildResponseMetadata(response),
       }
     } catch (error) {
       throw this.handleError(error)
@@ -359,35 +365,51 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
 
   protected async doSendImageUnderstanding(
     request: ImageUnderstandingRequest,
-    config: TextModelConfig
+    config: TextModelConfig,
   ): Promise<LLMResponse> {
     const content = [
       { type: 'text', text: request.userPrompt },
-      ...request.images.map(image => ({
+      ...request.images.map((image) => ({
         type: 'image',
-        source: { type: 'base64', media_type: image.mimeType || 'image/png', data: image.b64 }
-      }))
+        source: { type: 'base64', media_type: image.mimeType || 'image/png', data: image.b64 },
+      })),
     ]
     return this.sendMediaMessage(content, config, request.systemPrompt, request.paramOverrides)
   }
 
-  async sendVideoUnderstanding({ prompt, video }: VideoUnderstandingRequest, config: TextModelConfig): Promise<LLMResponse> {
-    const source = video.kind === 'url'
-      ? { type: 'url', url: video.url }
-      : { type: 'base64', media_type: video.mimeType, data: video.data }
-    return this.sendMediaMessage([{ type: 'document', source }, { type: 'text', text: prompt }], config, undefined, undefined, { maxRetries: 0 })
+  async sendVideoUnderstanding(
+    { prompt, video }: VideoUnderstandingRequest,
+    config: TextModelConfig,
+  ): Promise<LLMResponse> {
+    const source =
+      video.kind === 'url'
+        ? { type: 'url', url: video.url }
+        : { type: 'base64', media_type: video.mimeType, data: video.data }
+    return this.sendMediaMessage(
+      [
+        { type: 'document', source },
+        { type: 'text', text: prompt },
+      ],
+      config,
+      undefined,
+      undefined,
+      { maxRetries: 0 },
+    )
   }
 
   private async sendMediaMessage(
-    content: unknown[], config: TextModelConfig, systemPrompt?: string,
-    paramOverrides?: Record<string, unknown>, options?: { maxRetries: number }
+    content: unknown[],
+    config: TextModelConfig,
+    systemPrompt?: string,
+    paramOverrides?: Record<string, unknown>,
+    options?: { maxRetries: number },
   ): Promise<LLMResponse> {
     const client = this.createClient(config)
 
     try {
       const mergedParams = {
         ...(config.paramOverrides || {}),
-        ...(paramOverrides || {})
+        ...(paramOverrides || {}),
       } as Record<string, unknown>
 
       const {
@@ -404,7 +426,7 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
       const requestParams: any = {
         model: config.modelMeta.id,
         messages: [{ role: 'user', content }],
-        max_tokens: max_tokens ?? DEFAULT_MAX_TOKENS
+        max_tokens: max_tokens ?? DEFAULT_MAX_TOKENS,
       }
 
       if (!this.isAdaptiveThinkingModel(config.modelMeta.id) && temperature !== undefined) {
@@ -428,7 +450,7 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
       return {
         content: this.extractContent(response),
         reasoning,
-        metadata: this.buildResponseMetadata(response)
+        metadata: this.buildResponseMetadata(response),
       }
     } catch (error) {
       throw this.handleError(error)
@@ -438,7 +460,7 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
   protected async doSendImageUnderstandingStream(
     request: ImageUnderstandingRequest,
     config: TextModelConfig,
-    callbacks: StreamHandlers
+    callbacks: StreamHandlers,
   ): Promise<void> {
     const client = this.createClient(config)
     const thinkState = { isInThinkMode: false, buffer: '' }
@@ -446,7 +468,7 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
     try {
       const mergedParams = {
         ...(config.paramOverrides || {}),
-        ...(request.paramOverrides || {})
+        ...(request.paramOverrides || {}),
       } as Record<string, unknown>
 
       const {
@@ -468,20 +490,20 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
             content: [
               {
                 type: 'text',
-                text: request.userPrompt
+                text: request.userPrompt,
               },
               ...request.images.map((image) => ({
                 type: 'image',
                 source: {
                   type: 'base64',
                   media_type: image.mimeType || 'image/png',
-                  data: image.b64
-                }
-              }))
-            ]
-          }
+                  data: image.b64,
+                },
+              })),
+            ],
+          },
         ],
-        max_tokens: max_tokens ?? DEFAULT_MAX_TOKENS
+        max_tokens: max_tokens ?? DEFAULT_MAX_TOKENS,
       }
 
       if (!this.isAdaptiveThinkingModel(config.modelMeta.id) && temperature !== undefined) {
@@ -509,11 +531,9 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
         accumulatedReasoning += thinkingDelta
         callbacks.onReasoningToken?.(thinkingDelta)
       })
-
       ;(stream as any).on('text', (text: string) => {
         this.processStreamContentWithThinkTags(text, callbacks, thinkState)
       })
-
       ;(stream as any).on('error', (error: any) => {
         callbacks.onError(error)
       })
@@ -523,9 +543,8 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
       await callbacks.onComplete({
         content: this.extractContent(message),
         reasoning: accumulatedReasoning || undefined,
-        metadata: this.buildResponseMetadata(message)
+        metadata: this.buildResponseMetadata(message),
       })
-
     } catch (error) {
       callbacks.onError(this.handleError(error))
       throw error
@@ -538,7 +557,7 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
   protected async doSendMessageStream(
     messages: Message[],
     config: TextModelConfig,
-    callbacks: StreamHandlers
+    callbacks: StreamHandlers,
   ): Promise<void> {
     const client = this.createClient(config)
     const thinkState = { isInThinkMode: false, buffer: '' }
@@ -558,7 +577,7 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
       const requestParams: any = {
         model: config.modelMeta.id,
         messages: this.convertMessages(messages),
-        max_tokens: max_tokens ?? DEFAULT_MAX_TOKENS // 强制预设值，Anthropic API 必需
+        max_tokens: max_tokens ?? DEFAULT_MAX_TOKENS, // 强制预设值，Anthropic API 必需
       }
 
       // 只在用户明确设置时才添加参数，避免使用客户端默认值
@@ -612,10 +631,9 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
       const response: LLMResponse = {
         content: this.extractContent(message),
         reasoning: accumulatedReasoning || undefined,
-        metadata: this.buildResponseMetadata(message)
+        metadata: this.buildResponseMetadata(message),
       }
       await callbacks.onComplete(response)
-
     } catch (error) {
       callbacks.onError(this.handleError(error))
       throw error
@@ -630,7 +648,7 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
     messages: Message[],
     config: TextModelConfig,
     tools: ToolDefinition[],
-    callbacks: StreamHandlers
+    callbacks: StreamHandlers,
   ): Promise<void> {
     const client = this.createClient(config)
     const thinkState = { isInThinkMode: false, buffer: '' }
@@ -651,7 +669,7 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
         model: config.modelMeta.id,
         messages: this.convertMessages(messages),
         tools: this.convertTools(tools),
-        max_tokens: max_tokens ?? DEFAULT_MAX_TOKENS // 强制预设值，Anthropic API 必需
+        max_tokens: max_tokens ?? DEFAULT_MAX_TOKENS, // 强制预设值，Anthropic API 必需
       }
 
       // 只在用户明确设置时才添加参数，避免使用客户端默认值
@@ -701,8 +719,8 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
             type: 'function' as const,
             function: {
               name: event.contentBlock.name,
-              arguments: ''
-            }
+              arguments: '',
+            },
           })
         }
       })
@@ -744,10 +762,9 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
         content: accumulatedContent,
         reasoning: accumulatedReasoning || undefined,
         toolCalls: toolCalls.length > 0 ? toolCalls : undefined,
-        metadata: this.buildResponseMetadata(message)
+        metadata: this.buildResponseMetadata(message),
       }
       await callbacks.onComplete(response)
-
     } catch (error) {
       callbacks.onError(this.handleError(error))
       throw error
@@ -762,7 +779,7 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
   private createClient(config: TextModelConfig): Anthropic {
     const options: any = {
       apiKey: config.connectionConfig?.apiKey || '',
-      dangerouslyAllowBrowser: true // 根据实际环境配置
+      dangerouslyAllowBrowser: true, // 根据实际环境配置
     }
 
     // Local Anthropic-compatible proxies can be unauthenticated. Explicitly omit
@@ -792,10 +809,10 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
    */
   private convertMessages(messages: Message[]) {
     return messages
-      .filter(msg => msg.role !== 'system')
-      .map(msg => ({
+      .filter((msg) => msg.role !== 'system')
+      .map((msg) => ({
         role: msg.role as 'user' | 'assistant',
-        content: msg.content
+        content: msg.content,
       }))
   }
 
@@ -803,16 +820,15 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
    * 提取系统消息
    */
   private extractSystemMessage(messages: Message[]): string | undefined {
-    const systemMessages = messages.filter(msg => msg.role === 'system')
-    return systemMessages.length > 0
-      ? systemMessages.map(msg => msg.content).join('\n')
-      : undefined
+    const systemMessages = messages.filter((msg) => msg.role === 'system')
+    return systemMessages.length > 0 ? systemMessages.map((msg) => msg.content).join('\n') : undefined
   }
 
   private buildResponseMetadata(message: Anthropic.Message): NonNullable<LLMResponse['metadata']> {
     const usage = normalizeAnthropicUsage(message?.usage)
-    const tokens = usage?.totalTokens
-      ?? (usage && (usage.inputTokens !== null || usage.outputTokens !== null)
+    const tokens =
+      usage?.totalTokens ??
+      (usage && (usage.inputTokens !== null || usage.outputTokens !== null)
         ? (usage.inputTokens ?? 0) + (usage.outputTokens ?? 0)
         : undefined)
 
@@ -820,7 +836,7 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
       model: message.model,
       finishReason: message.stop_reason || undefined,
       tokens,
-      ...(usage ? { usage } : {})
+      ...(usage ? { usage } : {}),
     }
   }
 
@@ -842,14 +858,14 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
    * 转换工具定义
    */
   private convertTools(tools: ToolDefinition[]) {
-    return tools.map(tool => ({
+    return tools.map((tool) => ({
       name: tool.function.name,
       description: tool.function.description || '',
       input_schema: {
         type: 'object' as const,
         properties: (tool.function.parameters as any)?.properties || {},
-        required: (tool.function.parameters as any)?.required || []
-      }
+        required: (tool.function.parameters as any)?.required || [],
+      },
     }))
   }
 
@@ -861,17 +877,13 @@ export class AnthropicAdapter extends AbstractTextProviderAdapter {
       return undefined
     }
 
-    const thinkingBlocks = response.content.filter(
-      (block: any) => block.type === 'thinking'
-    )
+    const thinkingBlocks = response.content.filter((block: any) => block.type === 'thinking')
 
     if (thinkingBlocks.length === 0) {
       return undefined
     }
 
-    return thinkingBlocks
-      .map((block: any) => block.thinking)
-      .join('\n')
+    return thinkingBlocks.map((block: any) => block.thinking).join('\n')
   }
 
   /**

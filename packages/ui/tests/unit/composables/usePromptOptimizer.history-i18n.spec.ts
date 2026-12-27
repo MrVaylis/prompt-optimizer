@@ -53,11 +53,7 @@ describe('usePromptOptimizer history failure i18n', () => {
       promptService: promptService as never,
     })
 
-    const optimizer = usePromptOptimizer(
-      services,
-      ref<'system' | 'user'>('system'),
-      ref('test-model'),
-    )
+    const optimizer = usePromptOptimizer(services, ref<'system' | 'user'>('system'), ref('test-model'))
 
     optimizer.prompt = 'rewrite this prompt'
     optimizer.selectedOptimizeTemplate = {

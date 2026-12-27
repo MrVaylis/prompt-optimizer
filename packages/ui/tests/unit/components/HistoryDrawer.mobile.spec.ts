@@ -15,17 +15,34 @@ vi.mock('../../../src/composables/ui/useConfirmDialog', () => ({
 
 const chain = (id: string, type: PromptRecord['type'] = 'optimize'): PromptRecordChain => {
   const root: PromptRecord = {
-    id: `${id}-v1`, chainId: id, type, version: 1,
-    originalPrompt: `${id} original`, optimizedPrompt: `${id} first answer`,
-    modelKey: 'preview', templateId: 'template', timestamp: 100,
+    id: `${id}-v1`,
+    chainId: id,
+    type,
+    version: 1,
+    originalPrompt: `${id} original`,
+    optimizedPrompt: `${id} first answer`,
+    modelKey: 'preview',
+    templateId: 'template',
+    timestamp: 100,
   }
-  const current: PromptRecord = { ...root, id: `${id}-v2`, type: 'iterate', version: 2, timestamp: 200, optimizedPrompt: `${id} latest answer` }
+  const current: PromptRecord = {
+    ...root,
+    id: `${id}-v2`,
+    type: 'iterate',
+    version: 2,
+    timestamp: 200,
+    optimizedPrompt: `${id} latest answer`,
+  }
   return { chainId: id, rootRecord: root, currentRecord: current, versions: [root, current] }
 }
-const mountHistory = (history: PromptRecordChain[]) => mount(HistoryDrawer, {
-  props: { show: true, history }, global: { stubs: mobileManagementStubs },
+const mountHistory = (history: PromptRecordChain[]) =>
+  mount(HistoryDrawer, {
+    props: { show: true, history },
+    global: { stubs: mobileManagementStubs },
+  })
+beforeEach(() => {
+  compact.value = true
 })
-beforeEach(() => { compact.value = true })
 
 describe('HistoryDrawer mobile flow', () => {
   it('keeps the chain list mounted and restores the explicitly selected version with the original payload', async () => {
@@ -36,15 +53,21 @@ describe('HistoryDrawer mobile flow', () => {
     await wrapper.get('.mobile-history-open').trigger('click')
     expect(wrapper.emitted('reuse')).toBeUndefined()
     expect(wrapper.get('.mobile-history-body').text()).toBe('poetry latest answer')
-    expect(wrapper.get('.mobile-history-restore').text()).toContain("Переменная")
+    expect(wrapper.get('.mobile-history-restore').text()).toContain('Переменная')
 
     await wrapper.get('.test-modal .test-modal select').setValue('poetry-v1')
     expect(wrapper.get('.mobile-history-body').text()).toBe('poetry first answer')
     await wrapper.get('.mobile-history-restore button').trigger('click')
-    expect(wrapper.emitted('reuse')).toEqual([[{
-      record: history.rootRecord, chainId: history.chainId,
-      rootPrompt: history.rootRecord.originalPrompt, chain: history,
-    }]])
+    expect(wrapper.emitted('reuse')).toEqual([
+      [
+        {
+          record: history.rootRecord,
+          chainId: history.chainId,
+          rootPrompt: history.rootRecord.originalPrompt,
+          chain: history,
+        },
+      ],
+    ])
     expect(wrapper.get('[data-testid="mobile-history-list"]').element).toBe(list)
     expect((wrapper.get('.mobile-history-filters input').element as HTMLInputElement).value).toBe('poetry')
     expect(wrapper.emitted('update:show')).toEqual([[false]])
@@ -53,10 +76,12 @@ describe('HistoryDrawer mobile flow', () => {
 
   it('filters video history and returns to the same list without applying a version', async () => {
     const wrapper = mountHistory([
-      chain('poetry'), chain('pictures', 'multiimageOptimize'), chain('harbor', 'videoOptimize'),
+      chain('poetry'),
+      chain('pictures', 'multiimageOptimize'),
+      chain('harbor', 'videoOptimize'),
     ])
     const filter = wrapper.get('.mobile-history-filters select')
-    expect(filter.findAll('option').map(option => option.attributes('value'))).toContain('video')
+    expect(filter.findAll('option').map((option) => option.attributes('value'))).toContain('video')
     await filter.setValue('multiimage')
     expect(wrapper.findAll('.mobile-history-open')).toHaveLength(1)
     expect(wrapper.get('.mobile-history-open').text()).toContain('pictures')
@@ -93,7 +118,9 @@ describe('HistoryDrawer mobile flow', () => {
       expect(wrapper.emitted('deleteChain')).toEqual([['first']])
       await wrapper.setProps({ history: [second] })
       expect(selected()).toContain('second original')
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('keeps desktop version actions and emits the same reuse contract', async () => {
@@ -101,9 +128,12 @@ describe('HistoryDrawer mobile flow', () => {
     const history = chain('desktop')
     const wrapper = mountHistory([history])
     expect(wrapper.find('[data-testid="mobile-history-list"]').exists()).toBe(false)
-    const use = wrapper.findAll('button').find(button => button.text() === "Использовать")!
+    const use = wrapper.findAll('button').find((button) => button.text() === 'Использовать')!
     await use.trigger('click')
-    expect(wrapper.emitted('reuse')?.[0]?.[0]).toMatchObject({ chainId: 'desktop', record: history.currentRecord })
+    expect(wrapper.emitted('reuse')?.[0]?.[0]).toMatchObject({
+      chainId: 'desktop',
+      record: history.currentRecord,
+    })
     wrapper.unmount()
   })
 })

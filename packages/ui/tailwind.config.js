@@ -3,10 +3,7 @@ import typography from '@tailwindcss/typography'
 
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{vue,js,ts,jsx,tsx}",
-  ],
+  content: ['./index.html', './src/**/*.{vue,js,ts,jsx,tsx}'],
   darkMode: 'class', // 启用基于类的暗黑模式
   theme: {
     extend: {
@@ -23,11 +20,11 @@ export default {
   plugins: [
     forms,
     typography,
-    function({ addVariant, e }) {
+    function ({ addVariant, e }) {
       // 添加自定义主题变体
       addVariant('theme-blue', ['.theme-blue &', ':root.theme-blue &'])
       addVariant('theme-green', ['.theme-green &', ':root.theme-green &'])
       addVariant('theme-purple', ['.theme-purple &', ':root.theme-purple &'])
-    }
+    },
   ],
 }

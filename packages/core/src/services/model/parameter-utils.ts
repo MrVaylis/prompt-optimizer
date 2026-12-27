@@ -2,13 +2,13 @@ import {
   type UnifiedParameterDefinition,
   type UnifiedParameterValueType,
   isSafeCustomKey,
-  isValueEmpty
+  isValueEmpty,
 } from './parameter-schema'
 
 const PYTHON_LITERAL_REPLACEMENTS: Array<[string, string]> = [
   ['True', 'true'],
   ['False', 'false'],
-  ['None', 'null']
+  ['None', 'null'],
 ]
 
 function isIdentifierChar(char: string | undefined): boolean {
@@ -41,10 +41,11 @@ function normalizePythonLiterals(input: string): string {
       continue
     }
 
-    const replacement = PYTHON_LITERAL_REPLACEMENTS.find(([token]) =>
-      input.startsWith(token, index) &&
-      !isIdentifierChar(input[index - 1]) &&
-      !isIdentifierChar(input[index + token.length])
+    const replacement = PYTHON_LITERAL_REPLACEMENTS.find(
+      ([token]) =>
+        input.startsWith(token, index) &&
+        !isIdentifierChar(input[index - 1]) &&
+        !isIdentifierChar(input[index + token.length]),
     )
 
     if (replacement) {
@@ -90,8 +91,10 @@ export function parseCustomValue(value: string): unknown {
   }
 
   // JSON 对象或数组
-  if ((trimmed.startsWith('{') && trimmed.endsWith('}')) ||
-      (trimmed.startsWith('[') && trimmed.endsWith(']'))) {
+  if (
+    (trimmed.startsWith('{') && trimmed.endsWith('}')) ||
+    (trimmed.startsWith('[') && trimmed.endsWith(']'))
+  ) {
     try {
       return JSON.parse(trimmed)
     } catch {
@@ -115,7 +118,7 @@ export interface SplitOverridesResult {
 
 export function splitOverridesBySchema(
   schema: readonly UnifiedParameterDefinition[],
-  overrides?: Record<string, unknown>
+  overrides?: Record<string, unknown>,
 ): SplitOverridesResult {
   const builtIn: Record<string, unknown> = {}
   const custom: Record<string, unknown> = {}
@@ -150,7 +153,7 @@ export function mergeOverrides({
   includeDefaults = false,
   builtInOverrides,
   customOverrides,
-  requestOverrides
+  requestOverrides,
 }: MergeOverridesOptions): Record<string, unknown> {
   const result: Record<string, unknown> = {}
   const schemaMap = new Map(schema.map((def) => [def.name, def]))
@@ -227,7 +230,7 @@ export function validateOverrides({
   schema,
   overrides,
   customOverrides,
-  allowUnknown = true
+  allowUnknown = true,
 }: ValidateOverridesOptions): ParameterValidationResult {
   const errors: ParameterValidationError[] = []
   const warnings: ParameterValidationWarning[] = []
@@ -243,20 +246,20 @@ export function validateOverrides({
           errors.push({
             parameterName: key,
             parameterValue: value,
-            message: `Parameter '${key}' is not defined in schema.`
+            message: `Parameter '${key}' is not defined in schema.`,
           })
         } else {
           if (!isSafeCustomKey(key)) {
             errors.push({
               parameterName: key,
               parameterValue: value,
-              message: `Parameter '${key}' is potentially dangerous and not allowed.`
+              message: `Parameter '${key}' is potentially dangerous and not allowed.`,
             })
           } else {
             warnings.push({
               parameterName: key,
               parameterValue: value,
-              message: `Parameter '${key}' is not defined in schema and will be passed through as-is.`
+              message: `Parameter '${key}' is not defined in schema and will be passed through as-is.`,
             })
           }
         }
@@ -276,7 +279,7 @@ export function validateOverrides({
         errors.push({
           parameterName: key,
           parameterValue: value,
-          message: `Custom parameter '${key}' is potentially dangerous and not allowed.`
+          message: `Custom parameter '${key}' is potentially dangerous and not allowed.`,
         })
         continue
       }
@@ -285,7 +288,7 @@ export function validateOverrides({
         warnings.push({
           parameterName: key,
           parameterValue: value,
-          message: `Custom parameter '${key}' is empty and will be ignored.`
+          message: `Custom parameter '${key}' is empty and will be ignored.`,
         })
       }
     }
@@ -295,9 +298,12 @@ export function validateOverrides({
 }
 
 /** Retain settings that the newly selected model still accepts. */
-export function compatibleParameterOverrides(schema: readonly UnifiedParameterDefinition[], overrides: Record<string, unknown> = {}): Record<string, unknown> {
+export function compatibleParameterOverrides(
+  schema: readonly UnifiedParameterDefinition[],
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
   const { errors } = validateOverrides({ schema, overrides, allowUnknown: false })
-  const invalid = new Set(errors.map(error => error.parameterName))
+  const invalid = new Set(errors.map((error) => error.parameterName))
   return Object.fromEntries(Object.entries(overrides).filter(([name]) => !invalid.has(name)))
 }
 
@@ -322,7 +328,7 @@ function shouldEmitValue(def: UnifiedParameterDefinition, value: unknown): boole
 
 function validateValueAgainstDefinition(
   value: unknown,
-  def: UnifiedParameterDefinition
+  def: UnifiedParameterDefinition,
 ): ParameterValidationError | null {
   if (def.tags?.includes('string-array')) {
     if (!Array.isArray(value)) {
@@ -330,7 +336,7 @@ function validateValueAgainstDefinition(
         parameterName: def.name,
         parameterValue: value,
         message: `Parameter '${def.name}' should be a string array, but received ${typeof value}.`,
-        expectedType: 'string'
+        expectedType: 'string',
       }
     }
 
@@ -339,7 +345,7 @@ function validateValueAgainstDefinition(
         parameterName: def.name,
         parameterValue: value,
         message: `Parameter '${def.name}' cannot be an empty array.`,
-        expectedType: 'string'
+        expectedType: 'string',
       }
     }
 
@@ -349,7 +355,7 @@ function validateValueAgainstDefinition(
         parameterName: def.name,
         parameterValue: value,
         message: `Parameter '${def.name}' array entries must all be strings.`,
-        expectedType: 'string'
+        expectedType: 'string',
       }
     }
 
@@ -361,7 +367,7 @@ function validateValueAgainstDefinition(
       parameterName: def.name,
       parameterValue: value,
       message: `Parameter '${def.name}' is empty and will be ignored. Provide a value to override.`,
-      expectedType: def.type
+      expectedType: def.type,
     }
   }
 
@@ -370,7 +376,7 @@ function validateValueAgainstDefinition(
       parameterName: def.name,
       parameterValue: value,
       message: `Parameter '${def.name}' should be of type ${def.type}, but received ${typeof value}.`,
-      expectedType: def.type
+      expectedType: def.type,
     }
   }
 
@@ -384,7 +390,7 @@ function validateValueAgainstDefinition(
         parameterValue: value,
         message: `Parameter '${def.name}' value ${value} is less than minimum value ${min}.`,
         expectedType: def.type,
-        expectedRange: buildExpectedRange(def)
+        expectedRange: buildExpectedRange(def),
       }
     }
 
@@ -394,7 +400,7 @@ function validateValueAgainstDefinition(
         parameterValue: value,
         message: `Parameter '${def.name}' value ${value} is greater than maximum value ${max}.`,
         expectedType: def.type,
-        expectedRange: buildExpectedRange(def)
+        expectedRange: buildExpectedRange(def),
       }
     }
   }
@@ -405,7 +411,7 @@ function validateValueAgainstDefinition(
         parameterName: def.name,
         parameterValue: value,
         message: `Parameter '${def.name}' must be one of: ${def.allowedValues.join(', ')}.`,
-        expectedType: def.type
+        expectedType: def.type,
       }
     }
   }

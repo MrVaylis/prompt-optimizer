@@ -1,40 +1,39 @@
-
-import { IPreferenceService } from '../preference/types';
-import { UI_SETTINGS_KEYS } from '../../constants/storage-keys';
-import { TemplateValidationError } from './errors';
+import { IPreferenceService } from '../preference/types'
+import { UI_SETTINGS_KEYS } from '../../constants/storage-keys'
+import { TemplateValidationError } from './errors'
 
 /**
  * Supported built-in template languages
  */
-export type BuiltinTemplateLanguage = 'zh-CN' | 'en-US';
+export type BuiltinTemplateLanguage = 'zh-CN' | 'en-US'
 
 /**
  * Template language service interface
  */
 export interface ITemplateLanguageService {
-  initialize(): Promise<void>;
-  getCurrentLanguage(): Promise<BuiltinTemplateLanguage>;
-  setLanguage(language: BuiltinTemplateLanguage): Promise<void>;
-  toggleLanguage(): Promise<BuiltinTemplateLanguage>;
-  isValidLanguage(language: string): Promise<boolean>;
-  getSupportedLanguages(): Promise<BuiltinTemplateLanguage[]>;
-  getLanguageDisplayName(language: BuiltinTemplateLanguage): string;
-  isInitialized(): boolean;
+  initialize(): Promise<void>
+  getCurrentLanguage(): Promise<BuiltinTemplateLanguage>
+  setLanguage(language: BuiltinTemplateLanguage): Promise<void>
+  toggleLanguage(): Promise<BuiltinTemplateLanguage>
+  isValidLanguage(language: string): Promise<boolean>
+  getSupportedLanguages(): Promise<BuiltinTemplateLanguage[]>
+  getLanguageDisplayName(language: BuiltinTemplateLanguage): string
+  isInitialized(): boolean
 }
 
 /**
  * Simplified built-in template language service
  */
 export class TemplateLanguageService implements ITemplateLanguageService {
-  private readonly SUPPORTED_LANGUAGES: BuiltinTemplateLanguage[] = ['zh-CN', 'en-US'];
-  private readonly DEFAULT_LANGUAGE: BuiltinTemplateLanguage = 'en-US';
+  private readonly SUPPORTED_LANGUAGES: BuiltinTemplateLanguage[] = ['zh-CN', 'en-US']
+  private readonly DEFAULT_LANGUAGE: BuiltinTemplateLanguage = 'en-US'
 
-  private currentLanguage: BuiltinTemplateLanguage = this.DEFAULT_LANGUAGE;
-  private preferenceService: IPreferenceService;
-  private initialized = false;
+  private currentLanguage: BuiltinTemplateLanguage = this.DEFAULT_LANGUAGE
+  private preferenceService: IPreferenceService
+  private initialized = false
 
   constructor(preferenceService: IPreferenceService) {
-    this.preferenceService = preferenceService;
+    this.preferenceService = preferenceService
   }
 
   /**
@@ -42,25 +41,25 @@ export class TemplateLanguageService implements ITemplateLanguageService {
    */
   async initialize(): Promise<void> {
     if (this.initialized) {
-      return;
+      return
     }
 
     try {
-      const savedLanguage = await this.preferenceService.get(UI_SETTINGS_KEYS.BUILTIN_TEMPLATE_LANGUAGE, null);
+      const savedLanguage = await this.preferenceService.get(UI_SETTINGS_KEYS.BUILTIN_TEMPLATE_LANGUAGE, null)
 
-      if (savedLanguage && await this.isValidLanguage(savedLanguage)) {
-        this.currentLanguage = savedLanguage as BuiltinTemplateLanguage;
+      if (savedLanguage && (await this.isValidLanguage(savedLanguage))) {
+        this.currentLanguage = savedLanguage as BuiltinTemplateLanguage
       } else {
         // A new profile uses the default prompt catalog, independently of the UI locale.
-        this.currentLanguage = this.DEFAULT_LANGUAGE;
-        await this.preferenceService.set(UI_SETTINGS_KEYS.BUILTIN_TEMPLATE_LANGUAGE, this.currentLanguage);
+        this.currentLanguage = this.DEFAULT_LANGUAGE
+        await this.preferenceService.set(UI_SETTINGS_KEYS.BUILTIN_TEMPLATE_LANGUAGE, this.currentLanguage)
       }
-      
-      this.initialized = true;
+
+      this.initialized = true
     } catch (error) {
-      console.error('Failed to initialize template language service:', error);
-      this.currentLanguage = this.DEFAULT_LANGUAGE;
-      this.initialized = true;
+      console.error('Failed to initialize template language service:', error)
+      this.currentLanguage = this.DEFAULT_LANGUAGE
+      this.initialized = true
     }
   }
 
@@ -69,12 +68,15 @@ export class TemplateLanguageService implements ITemplateLanguageService {
    */
   async getCurrentLanguage(): Promise<BuiltinTemplateLanguage> {
     try {
-      const language = await this.preferenceService.get(UI_SETTINGS_KEYS.BUILTIN_TEMPLATE_LANGUAGE, this.currentLanguage);
-      if (this.SUPPORTED_LANGUAGES.includes(language)) this.currentLanguage = language;
+      const language = await this.preferenceService.get(
+        UI_SETTINGS_KEYS.BUILTIN_TEMPLATE_LANGUAGE,
+        this.currentLanguage,
+      )
+      if (this.SUPPORTED_LANGUAGES.includes(language)) this.currentLanguage = language
     } catch {
       // Keep serving built-in templates with the last known language if preferences are unavailable.
     }
-    return this.currentLanguage;
+    return this.currentLanguage
   }
 
   /**
@@ -82,34 +84,34 @@ export class TemplateLanguageService implements ITemplateLanguageService {
    */
   async setLanguage(language: BuiltinTemplateLanguage): Promise<void> {
     if (!(await this.isValidLanguage(language))) {
-      throw new TemplateValidationError(`Unsupported language: ${language}`);
+      throw new TemplateValidationError(`Unsupported language: ${language}`)
     }
 
-    this.currentLanguage = language;
-    await this.preferenceService.set(UI_SETTINGS_KEYS.BUILTIN_TEMPLATE_LANGUAGE, language);
+    this.currentLanguage = language
+    await this.preferenceService.set(UI_SETTINGS_KEYS.BUILTIN_TEMPLATE_LANGUAGE, language)
   }
 
   /**
    * Toggle between Chinese and English
    */
   async toggleLanguage(): Promise<BuiltinTemplateLanguage> {
-    const newLanguage = this.currentLanguage === 'zh-CN' ? 'en-US' : 'zh-CN';
-    await this.setLanguage(newLanguage);
-    return newLanguage;
+    const newLanguage = this.currentLanguage === 'zh-CN' ? 'en-US' : 'zh-CN'
+    await this.setLanguage(newLanguage)
+    return newLanguage
   }
 
   /**
    * Check if language is valid
    */
   async isValidLanguage(language: string): Promise<boolean> {
-    return this.SUPPORTED_LANGUAGES.includes(language as BuiltinTemplateLanguage);
+    return this.SUPPORTED_LANGUAGES.includes(language as BuiltinTemplateLanguage)
   }
 
   /**
    * Get supported languages list
    */
   async getSupportedLanguages(): Promise<BuiltinTemplateLanguage[]> {
-    return ['zh-CN', 'en-US'];
+    return ['zh-CN', 'en-US']
   }
 
   /**
@@ -118,11 +120,11 @@ export class TemplateLanguageService implements ITemplateLanguageService {
   getLanguageDisplayName(language: BuiltinTemplateLanguage): string {
     switch (language) {
       case 'zh-CN':
-        return '中文';
+        return '中文'
       case 'en-US':
-        return 'Русский';
+        return 'Русский'
       default:
-        return language;
+        return language
     }
   }
 
@@ -130,7 +132,7 @@ export class TemplateLanguageService implements ITemplateLanguageService {
    * Check if initialized
    */
   isInitialized(): boolean {
-    return this.initialized;
+    return this.initialized
   }
 }
 
@@ -140,7 +142,7 @@ export class TemplateLanguageService implements ITemplateLanguageService {
  * @returns 模板语言服务实例
  */
 export function createTemplateLanguageService(
-  preferenceService: IPreferenceService
+  preferenceService: IPreferenceService,
 ): TemplateLanguageService {
-  return new TemplateLanguageService(preferenceService);
+  return new TemplateLanguageService(preferenceService)
 }

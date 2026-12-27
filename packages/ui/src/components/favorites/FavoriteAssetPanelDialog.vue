@@ -43,11 +43,7 @@
         @category-updated="$emit('category-updated')"
       />
 
-      <FavoriteImportPanel
-        v-else
-        @cancel="close"
-        @imported="handleImported"
-      />
+      <FavoriteImportPanel v-else @cancel="close" @imported="handleImported" />
     </FavoritePanelShell>
   </NModal>
 </template>
@@ -67,20 +63,26 @@ import FavoritePanelShell from './FavoritePanelShell.vue'
 
 type AssetPanelMode = 'detail' | 'edit' | 'create' | 'import'
 
-const props = withDefaults(defineProps<{
-  show: boolean
-  mode: AssetPanelMode
-  favorite?: FavoritePrompt | null
-  category?: FavoriteCategory
-}>(), {
-  favorite: null,
-  category: undefined,
-})
+const props = withDefaults(
+  defineProps<{
+    show: boolean
+    mode: AssetPanelMode
+    favorite?: FavoritePrompt | null
+    category?: FavoriteCategory
+  }>(),
+  {
+    favorite: null,
+    category: undefined,
+  },
+)
 
 const emit = defineEmits<{
   'update:show': [value: boolean]
   'copy': [favorite: FavoritePrompt]
-  'use': [favorite: FavoritePrompt, options?: { applyExample?: boolean; exampleId?: string; exampleIndex?: number }]
+  'use': [
+    favorite: FavoritePrompt,
+    options?: { applyExample?: boolean; exampleId?: string; exampleIndex?: number },
+  ]
   'share': [favorite: FavoritePrompt]
   'edit': [favorite: FavoritePrompt]
   'delete': [favorite: FavoritePrompt]
@@ -116,8 +118,10 @@ const close = async () => {
       confirmingClose = true
       try {
         const discard = await confirmDialog.warning({
-          title: t('common.confirm'), content: t('workspace.unsavedForm'),
-          positiveText: t('common.confirm'), negativeText: t('common.cancel'),
+          title: t('common.confirm'),
+          content: t('workspace.unsavedForm'),
+          positiveText: t('common.confirm'),
+          negativeText: t('common.cancel'),
         })
         if (!discard) return
       } finally {
@@ -168,7 +172,9 @@ const handleImported = () => {
 :global(.workspace-compact .favorite-asset-panel--compact.adaptive-modal-page > .n-card-header) {
   padding: 8px 12px;
 }
-:global(.workspace-compact .favorite-asset-panel--compact.adaptive-modal-page > .n-card-header > .n-base-close) {
+:global(
+  .workspace-compact .favorite-asset-panel--compact.adaptive-modal-page > .n-card-header > .n-base-close
+) {
   width: 36px;
   height: 36px;
 }

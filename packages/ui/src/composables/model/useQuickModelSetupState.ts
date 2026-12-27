@@ -29,14 +29,13 @@ export function hasTestVariantOutput(
   results: Record<string, VariantOutputLike | undefined> | null | undefined,
 ): boolean {
   if (!results) return false
-  return Object.values(results).some(
-    (entry) =>
-      Boolean(
-        entry &&
-          (entry.result?.trim() ||
-            entry.reasoning?.trim() ||
-            entry.requestPrompt !== undefined ||
-            entry.status === 'running'),
-      ),
+  return Object.values(results).some((entry) =>
+    Boolean(
+      entry &&
+      (entry.result?.trim() ||
+        entry.reasoning?.trim() ||
+        entry.requestPrompt !== undefined ||
+        entry.status === 'running'),
+    ),
   )
 }

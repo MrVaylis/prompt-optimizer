@@ -110,7 +110,14 @@
 import { computed, h, inject, nextTick, onMounted, onUnmounted, ref, type CSSProperties } from 'vue'
 import { routerKey, type LocationQueryRaw } from 'vue-router'
 import { NButton, NDropdown, NIcon, NModal, type DropdownOption } from 'naive-ui'
-import { Bookmark, ListX as ClearAll, EllipsisVertical as DotsVertical, ExternalLink, Sprout as Plant2, FileInput as FileImport } from '@lucide/vue'
+import {
+  Bookmark,
+  ListX as ClearAll,
+  EllipsisVertical as DotsVertical,
+  ExternalLink,
+  Sprout as Plant2,
+  FileInput as FileImport,
+} from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { getEnvVar } from '@prompt-optimizer/core'
 import SourceAssetBadge from '../source/SourceAssetBadge.vue'
@@ -120,19 +127,22 @@ import { openExternalUrl } from '../../utils/open-external-url'
 import type { PromptGardenImportRequest } from '../../utils/prompt-garden-import'
 import type { SourceAssetRef } from '../../utils/source-asset'
 
-const props = withDefaults(defineProps<{
-  compact?: boolean
-  docked?: boolean
-  disabled?: boolean
-  testId?: string
-  source?: SourceAssetRef | null
-  actions?: DropdownOption[]
-}>(), {
-  compact: false,
-  disabled: false,
-  testId: undefined,
-  source: null,
-})
+const props = withDefaults(
+  defineProps<{
+    compact?: boolean
+    docked?: boolean
+    disabled?: boolean
+    testId?: string
+    source?: SourceAssetRef | null
+    actions?: DropdownOption[]
+  }>(),
+  {
+    compact: false,
+    disabled: false,
+    testId: undefined,
+    source: null,
+  },
+)
 
 const emit = defineEmits<{
   clear: []
@@ -204,11 +214,7 @@ const menuOptions = computed<DropdownOption[]>(() => [
     key: 'clear-content',
     label: t('common.clearContent'),
     icon: () => h(NIcon, null, { default: () => h(ClearAll) }),
-    renderLabel: () => h(
-      'span',
-      { style: { color: 'var(--n-color-error)' } },
-      t('common.clearContent'),
-    ),
+    renderLabel: () => h('span', { style: { color: 'var(--n-color-error)' } }, t('common.clearContent')),
   },
 ])
 
@@ -245,7 +251,7 @@ const promptGardenImportDialogHint = computed(() =>
 const handleSelect = (key: string) => {
   if (key === 'clear-content') {
     showClearConfirm.value = true
-  } else if (props.actions?.some(action => action.key === key)) {
+  } else if (props.actions?.some((action) => action.key === key)) {
     emit('action', key)
   } else if (props.compact) {
     handleGardenSelect(key)
@@ -372,5 +378,4 @@ const handleConfirmPromptGardenImport = async (request: PromptGardenImportReques
 .workspace-clear-content-confirm-row span {
   color: var(--n-text-color-2);
 }
-
 </style>

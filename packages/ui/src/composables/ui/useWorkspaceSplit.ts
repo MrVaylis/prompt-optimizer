@@ -10,11 +10,15 @@ interface WorkspaceSplitOptions {
 export function useWorkspaceSplit(options: WorkspaceSplitOptions) {
   const clamp = (percent: number) => Math.min(50, Math.max(25, percent))
   const mainSplitLeftPct = ref(50)
-  watch(options.getPercent, percent => {
-    if (typeof percent === 'number' && Number.isFinite(percent)) {
-      mainSplitLeftPct.value = clamp(Math.round(percent))
-    }
-  }, { immediate: true })
+  watch(
+    options.getPercent,
+    (percent) => {
+      if (typeof percent === 'number' && Number.isFinite(percent)) {
+        mainSplitLeftPct.value = clamp(Math.round(percent))
+      }
+    },
+    { immediate: true },
+  )
 
   let dragging = false
   let startX = 0
@@ -22,7 +26,7 @@ export function useWorkspaceSplit(options: WorkspaceSplitOptions) {
   const move = (event: PointerEvent) => {
     const width = options.root.value?.getBoundingClientRect().width
     if (!width) return
-    mainSplitLeftPct.value = clamp(startPercent + (event.clientX - startX) / width * 100)
+    mainSplitLeftPct.value = clamp(startPercent + ((event.clientX - startX) / width) * 100)
   }
   const finish = () => {
     if (!dragging) return

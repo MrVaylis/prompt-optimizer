@@ -28,18 +28,18 @@ theme:
     - navigation.top
     - navigation.footer
   palette:
-    - media: "(prefers-color-scheme)"
+    - media: '(prefers-color-scheme)'
       toggle:
         icon: material/brightness-auto
         name: 跟随系统主题
-    - media: "(prefers-color-scheme: light)"
+    - media: '(prefers-color-scheme: light)'
       scheme: default
       primary: custom
       accent: custom
       toggle:
         icon: material/weather-sunny
         name: 切换到浅色主题
-    - media: "(prefers-color-scheme: dark)"
+    - media: '(prefers-color-scheme: dark)'
       scheme: slate
       primary: custom
       accent: custom
@@ -228,4 +228,4 @@ edit_uri: edit/main/mkdocs/docs/
 strict: true
 
 # 版权信息（页脚显示）
-copyright: "© 2025 Prompt Optimizer"
+copyright: '© 2025 Prompt Optimizer'

@@ -14,8 +14,8 @@ const result = spawnPnpmSync(['exec', 'playwright', 'test', ...extraArgs], {
   stdio: 'inherit',
   env: {
     ...process.env,
-    E2E_VCR_MODE: 'record'
-  }
+    E2E_VCR_MODE: 'record',
+  },
 })
 
 if (result.error) {

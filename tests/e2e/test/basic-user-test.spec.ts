@@ -17,7 +17,9 @@ const STALE_COMPARE_MESSAGE =
   /测试或工作区已变更，建议重新对比。|The test setup or workspace has changed\. Re-run the comparison if needed\.|Настройки проверки или рабочая область изменились\. При необходимости повторите сравнение\./i
 
 async function clearWorkspacePrompt(page: import('@playwright/test').Page) {
-  const workspaceOutput = page.locator('[data-testid="workspace"][data-mode="basic-user"]').first()
+  const workspaceOutput = page
+    .locator('[data-testid="workspace"][data-mode="basic-user"]')
+    .first()
     .locator('[data-testid="basic-user-output"]')
     .first()
 
@@ -142,7 +144,9 @@ test.describe('Basic User - 测试（无需填写测试内容）', () => {
 
     await compareBadge.click()
     await expect(page.getByTestId('evaluation-hover-re-evaluate')).toBeDisabled()
-    await expect(page.locator('.evaluation-hover-card:visible').getByText(STALE_COMPARE_MESSAGE)).toBeVisible()
+    await expect(
+      page.locator('.evaluation-hover-card:visible').getByText(STALE_COMPARE_MESSAGE),
+    ).toBeVisible()
 
     const drawer = await openEvaluationDrawerFromHoverCard(page)
 

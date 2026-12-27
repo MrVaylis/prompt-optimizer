@@ -32,7 +32,7 @@ describe('persistent workspace HTTP lifecycle', () => {
         'content-type': 'application/json',
       }
       expect((await fetch(site.api, { headers })).status).toBe(401)
-      expect(await (await fetch(site.api+'/ready',{headers})).json()).toEqual({ready:true})
+      expect(await (await fetch(site.api + '/ready', { headers })).json()).toEqual({ ready: true })
       const open = await fetch(site.api + '/open', { method: 'POST', headers })
       expect(open.ok).toBe(true)
       expect(open.headers.get('cache-control')).toContain('no-store')

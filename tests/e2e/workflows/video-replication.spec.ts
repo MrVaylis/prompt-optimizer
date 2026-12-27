@@ -3,9 +3,13 @@ import { expect, test } from '@playwright/test'
 
 test.use({ locale: 'en-US' })
 
-test('replicates a URL or file in the selected template language and keeps only the prompt', async ({ page }) => {
+test('replicates a URL or file in the selected template language and keeps only the prompt', async ({
+  page,
+}) => {
   const dbName = 'video-replication-' + Date.now()
-  await page.addInitScript(name => { Object.assign(window, { __TEST_DB_NAME__: name }) }, dbName)
+  await page.addInitScript((name) => {
+    Object.assign(window, { __TEST_DB_NAME__: name })
+  }, dbName)
   const endpoint = 'https://video-understanding.invalid/v1'
   const wireModel = 'alternate-video-model'
   const videoUrl = 'https://media.invalid/signed?clip=sample&sig=abc'
@@ -15,30 +19,54 @@ test('replicates a URL or file in the selected template language and keeps only 
   const reportedIntro = '这是一段根据视频内容生成的提示词：'
   const wireInputs: string[] = []
   const unexpected: string[] = []
-  await page.route('**/*', route => {
+  await page.route('**/*', (route) => {
     const { hostname } = new URL(route.request().url())
     if (hostname === 'localhost' || hostname === '127.0.0.1') return route.continue()
-    if (route.request().method() === 'POST' || hostname === 'media.invalid') unexpected.push(route.request().url())
+    if (route.request().method() === 'POST' || hostname === 'media.invalid')
+      unexpected.push(route.request().url())
     return route.abort()
   })
-  await page.route('**/config.js', route => route.fulfill({ contentType: 'application/javascript',
-    body: 'window.runtime_config=' + JSON.stringify({ CUSTOM_API_KEY: 'fixture', CUSTOM_API_BASE_URL: endpoint, CUSTOM_API_MODEL: 'connection-default' }) }))
-  await page.route(endpoint + '/models', route => route.fulfill({
-    json: { object: 'list', data: [wireModel, 'connection-default'].map(id => ({ id, object: 'model' })) },
-  }))
-  await page.route(endpoint + '/chat/completions', async route => {
+  await page.route('**/config.js', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body:
+        'window.runtime_config=' +
+        JSON.stringify({
+          CUSTOM_API_KEY: 'fixture',
+          CUSTOM_API_BASE_URL: endpoint,
+          CUSTOM_API_MODEL: 'connection-default',
+        }),
+    }),
+  )
+  await page.route(endpoint + '/models', (route) =>
+    route.fulfill({
+      json: {
+        object: 'list',
+        data: [wireModel, 'connection-default'].map((id) => ({ id, object: 'model' })),
+      },
+    }),
+  )
+  await page.route(endpoint + '/chat/completions', async (route) => {
     const body = route.request().postDataJSON()
     expect(body.model).toBe(wireModel)
     const [user] = body.messages
     expect(user.role).toBe('user')
-    expect(user.content[0]).toMatchObject({ type: 'text', text: expect.stringContaining(wireInputs.length === 0 ? 'на русском языке' : '中文提示词') })
+    expect(user.content[0]).toMatchObject({
+      type: 'text',
+      text: expect.stringContaining(wireInputs.length === 0 ? 'на русском языке' : '中文提示词'),
+    })
     expect(user.content[0].text).toMatch(/непрерывный план|连续镜头/i)
     expect(user.content[0].text).toContain('{"prompt":')
     expect(user.content[1].type).toBe('video_url')
     wireInputs.push(user.content[1].video_url.url)
-    if (wireInputs.length === 2) return route.fulfill({ status: 415, json: { error: { message: 'This deployment rejects the supplied video codec' } } })
+    if (wireInputs.length === 2)
+      return route.fulfill({
+        status: 415,
+        json: { error: { message: 'This deployment rejects the supplied video codec' } },
+      })
     let content = reportedIntro + '\n\n' + chineseBrief
-    if (wireInputs.length === 1) content = 'Here is the prompt based on the video:\n\n' + JSON.stringify({ prompt: englishBrief })
+    if (wireInputs.length === 1)
+      content = 'Here is the prompt based on the video:\n\n' + JSON.stringify({ prompt: englishBrief })
     if (wireInputs.length === 3) content = JSON.stringify({ prompt: [] })
     return route.fulfill({ json: { choices: [{ message: { role: 'assistant', content } }] } })
   })
@@ -60,7 +88,10 @@ test('replicates a URL or file in the selected template language and keeps only 
   await expect(submit).toBeVisible()
   expect(wireInputs).toHaveLength(0)
   await selector.click()
-  await page.locator('.text-model-menu:visible [data-config-id="custom"] [data-model-choice]').filter({ hasText: wireModel }).click()
+  await page
+    .locator('.text-model-menu:visible [data-config-id="custom"] [data-model-choice]')
+    .filter({ hasText: wireModel })
+    .click()
   await expect(selector).toContainText(wireModel)
   await page.evaluate(() => history.back())
   await expect(page.getByTestId('model-manager-dialog')).toBeHidden()
@@ -90,10 +121,14 @@ test('replicates a URL or file in the selected template language and keeps only 
   expect(await filePicker.getAttribute('accept')).toBe('video/*')
   await filePicker.setInputFiles(clip)
   await submit.click()
-  await expect(page.getByTestId('video-reverse-error')).toContainText('This deployment rejects the supplied video codec')
+  await expect(page.getByTestId('video-reverse-error')).toContainText(
+    'This deployment rejects the supplied video codec',
+  )
   await expect(brief).toHaveValue(englishBrief)
   await submit.click()
-  await expect(page.getByTestId('video-reverse-error')).toContainText('Не удалось извлечь промпт из ответа модели.')
+  await expect(page.getByTestId('video-reverse-error')).toContainText(
+    'Не удалось извлечь промпт из ответа модели.',
+  )
   await expect(brief).toHaveValue(englishBrief)
   await submit.click()
   await expect(brief).toHaveValue(chineseBrief)
@@ -103,16 +138,23 @@ test('replicates a URL or file in the selected template language and keeps only 
 
   await page.reload()
   await expect(brief).toHaveValue(chineseBrief)
-  const stored = await page.evaluate(name => new Promise<string>((resolve, reject) => {
-    const open = indexedDB.open(name)
-    open.onerror = () => reject(open.error)
-    open.onsuccess = () => {
-      const db = open.result
-      const get = db.transaction('storage').objectStore('storage').get('pref:session/v1/video-create')
-      get.onsuccess = () => { db.close(); resolve(JSON.stringify(get.result)) }
-      get.onerror = () => reject(get.error)
-    }
-  }), dbName)
+  const stored = await page.evaluate(
+    (name) =>
+      new Promise<string>((resolve, reject) => {
+        const open = indexedDB.open(name)
+        open.onerror = () => reject(open.error)
+        open.onsuccess = () => {
+          const db = open.result
+          const get = db.transaction('storage').objectStore('storage').get('pref:session/v1/video-create')
+          get.onsuccess = () => {
+            db.close()
+            resolve(JSON.stringify(get.result))
+          }
+          get.onerror = () => reject(get.error)
+        }
+      }),
+    dbName,
+  )
   expect(stored).toContain(chineseBrief)
   expect(stored).not.toContain(reportedIntro)
   expect(stored).not.toContain(videoUrl)

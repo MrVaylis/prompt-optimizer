@@ -17,15 +17,15 @@ describe('PromptService Enhanced Features', () => {
         id: 'test-model',
         enabled: true,
         providerMeta: { id: 'openai', name: 'OpenAI' },
-        modelMeta: { id: 'gpt-test', name: 'GPT Test' }
-      })
+        modelMeta: { id: 'gpt-test', name: 'GPT Test' },
+      }),
     }
-    
+
     mockLLMService = {
       sendMessage: vi.fn().mockResolvedValue('optimized result'),
-      sendMessageStream: vi.fn()
+      sendMessageStream: vi.fn(),
     }
-    
+
     mockTemplateManager = {
       getTemplate: vi.fn().mockImplementation((id: string) => {
         // Return null for non-existent templates
@@ -36,25 +36,25 @@ describe('PromptService Enhanced Features', () => {
         return {
           id: id,
           content: 'test template content {{originalPrompt}}',
-          metadata: { optimizationMode: 'system' }
+          metadata: { optimizationMode: 'system' },
         }
       }),
       listTemplatesByType: vi.fn().mockReturnValue([
         {
           id: 'user-prompt-optimize',
           content: 'user prompt template {{originalPrompt}}',
-          metadata: { templateType: 'optimize', version: '1.0', lastModified: Date.now(), language: 'zh' }
-        }
-      ])
+          metadata: { templateType: 'optimize', version: '1.0', lastModified: Date.now(), language: 'zh' },
+        },
+      ]),
     }
-    
+
     mockHistoryManager = {
-      addRecord: vi.fn().mockResolvedValue(undefined)
+      addRecord: vi.fn().mockResolvedValue(undefined),
     }
 
     mockImageUnderstandingService = {
       understand: vi.fn().mockResolvedValue({ content: 'multimodal optimized result' }),
-      understandStream: vi.fn()
+      understandStream: vi.fn(),
     }
 
     promptService = new PromptService(
@@ -62,7 +62,7 @@ describe('PromptService Enhanced Features', () => {
       mockLLMService,
       mockTemplateManager,
       mockHistoryManager,
-      mockImageUnderstandingService
+      mockImageUnderstandingService,
     )
   })
 
@@ -72,7 +72,7 @@ describe('PromptService Enhanced Features', () => {
         optimizationMode: 'system' as const,
         targetPrompt: 'test system prompt',
         modelKey: 'test-model',
-        templateId: 'test-template'
+        templateId: 'test-template',
       }
 
       const result = await promptService.optimizePrompt(request)
@@ -87,7 +87,7 @@ describe('PromptService Enhanced Features', () => {
         optimizationMode: 'user' as const,
         targetPrompt: 'test user prompt',
         modelKey: 'test-model',
-        templateId: 'test-template'
+        templateId: 'test-template',
       }
 
       const result = await promptService.optimizePrompt(request)
@@ -161,7 +161,7 @@ describe('PromptService Enhanced Features', () => {
       const request: OptimizationRequest = {
         optimizationMode: 'user' as const,
         targetPrompt: 'test user prompt',
-        modelKey: 'test-model'
+        modelKey: 'test-model',
       }
 
       const result = await promptService.optimizePrompt(request)
@@ -205,57 +205,45 @@ describe('PromptService Enhanced Features', () => {
       const request: OptimizationRequest = {
         optimizationMode: 'system' as const,
         targetPrompt: '',
-        modelKey: 'test-model'
+        modelKey: 'test-model',
       }
 
-      await expect(promptService.optimizePrompt(request))
-        .rejects.toThrow('Target prompt is required')
+      await expect(promptService.optimizePrompt(request)).rejects.toThrow('Target prompt is required')
     })
 
     it('should throw error for empty model key', async () => {
       const request: OptimizationRequest = {
         optimizationMode: 'system' as const,
         targetPrompt: 'test prompt',
-        modelKey: ''
+        modelKey: '',
       }
 
-      await expect(promptService.optimizePrompt(request))
-        .rejects.toThrow('Model key is required')
+      await expect(promptService.optimizePrompt(request)).rejects.toThrow('Model key is required')
     })
   })
 
   describe('testPrompt', () => {
     it('should test prompts with proper context', async () => {
-      const result = await promptService.testPrompt(
-        'system prompt',
-        'user prompt',
-        'test-model'
-      )
+      const result = await promptService.testPrompt('system prompt', 'user prompt', 'test-model')
 
       expect(result).toBe('optimized result')
       expect(mockLLMService.sendMessage).toHaveBeenCalledWith(
         [
           { role: 'system', content: 'system prompt' },
-          { role: 'user', content: 'user prompt' }
+          { role: 'user', content: 'user prompt' },
         ],
-        'test-model'
+        'test-model',
       )
       expect(mockImageUnderstandingService.understand).not.toHaveBeenCalled()
     })
 
     it('should test user prompt without system prompt', async () => {
-      const result = await promptService.testPrompt(
-        '',
-        'user prompt only',
-        'test-model'
-      )
+      const result = await promptService.testPrompt('', 'user prompt only', 'test-model')
 
       expect(result).toBe('optimized result')
       expect(mockLLMService.sendMessage).toHaveBeenCalledWith(
-        [
-          { role: 'user', content: 'user prompt only' }
-        ],
-        'test-model'
+        [{ role: 'user', content: 'user prompt only' }],
+        'test-model',
       )
     })
 
@@ -288,17 +276,12 @@ describe('PromptService Enhanced Features', () => {
     })
 
     it('should preserve provider error details for image-aware prompt testing', async () => {
-      mockImageUnderstandingService.understand.mockRejectedValue(
-        new Error('provider rejected image input'),
-      )
+      mockImageUnderstandingService.understand.mockRejectedValue(new Error('provider rejected image input'))
 
       await expect(
-        promptService.testPrompt(
-          '',
-          'describe this image',
-          'test-model',
-          [{ b64: 'dGVzdA==', mimeType: 'image/jpeg' }],
-        ),
+        promptService.testPrompt('', 'describe this image', 'test-model', [
+          { b64: 'dGVzdA==', mimeType: 'image/jpeg' },
+        ]),
       ).rejects.toThrow('provider rejected image input')
     })
 
@@ -308,33 +291,24 @@ describe('PromptService Enhanced Features', () => {
         new Error(`provider rejected data:image/jpeg;base64,${imagePayload} for this model`),
       )
 
-      const promise = promptService.testPrompt(
-        '',
-        'describe this image',
-        'test-model',
-        [{ b64: imagePayload, mimeType: 'image/jpeg' }],
-      )
+      const promise = promptService.testPrompt('', 'describe this image', 'test-model', [
+        { b64: imagePayload, mimeType: 'image/jpeg' },
+      ])
 
-      await expect(promise).rejects.toThrow(
-        'provider rejected [redacted-image] for this model',
-      )
+      await expect(promise).rejects.toThrow('provider rejected [redacted-image] for this model')
       await expect(promise).rejects.not.toThrow(imagePayload)
     })
 
     it('should throw error for empty user prompt', async () => {
-      await expect(promptService.testPrompt(
-        'system prompt',
-        '',
-        'test-model'
-      )).rejects.toThrow('User prompt is required')
+      await expect(promptService.testPrompt('system prompt', '', 'test-model')).rejects.toThrow(
+        'User prompt is required',
+      )
     })
 
     it('should throw error for empty model key', async () => {
-      await expect(promptService.testPrompt(
-        'system prompt',
-        'user prompt',
-        ''
-      )).rejects.toThrow('Model key is required')
+      await expect(promptService.testPrompt('system prompt', 'user prompt', '')).rejects.toThrow(
+        'Model key is required',
+      )
     })
   })
 
@@ -343,13 +317,13 @@ describe('PromptService Enhanced Features', () => {
       const request: OptimizationRequest = {
         optimizationMode: 'system' as const,
         targetPrompt: 'test prompt',
-        modelKey: 'test-model'
+        modelKey: 'test-model',
       }
 
       const callbacks = {
         onToken: vi.fn(),
         onComplete: vi.fn(),
-        onError: vi.fn()
+        onError: vi.fn(),
       }
 
       // Mock streaming behavior
@@ -359,7 +333,7 @@ describe('PromptService Enhanced Features', () => {
         // 模拟结构化响应
         const mockResponse = {
           content: 'test result',
-          reasoning: 'some reasoning'
+          reasoning: 'some reasoning',
         }
         await streamCallbacks.onComplete(mockResponse)
       })
@@ -394,18 +368,20 @@ describe('PromptService Enhanced Features', () => {
         onToken: vi.fn(),
         onReasoningToken: vi.fn(),
         onComplete: vi.fn(),
-        onError: vi.fn()
+        onError: vi.fn(),
       }
 
-      mockImageUnderstandingService.understandStream.mockImplementation(async (_request: any, streamCallbacks: any) => {
-        streamCallbacks.onToken('视觉')
-        streamCallbacks.onToken('优化结果')
-        streamCallbacks.onReasoningToken?.('分析中')
-        await streamCallbacks.onComplete({
-          content: '视觉优化结果',
-          reasoning: '分析中',
-        })
-      })
+      mockImageUnderstandingService.understandStream.mockImplementation(
+        async (_request: any, streamCallbacks: any) => {
+          streamCallbacks.onToken('视觉')
+          streamCallbacks.onToken('优化结果')
+          streamCallbacks.onReasoningToken?.('分析中')
+          await streamCallbacks.onComplete({
+            content: '视觉优化结果',
+            reasoning: '分析中',
+          })
+        },
+      )
 
       await promptService.optimizePromptStream(request, callbacks)
 
@@ -426,57 +402,57 @@ describe('PromptService Enhanced Features', () => {
       const callbacks = {
         onToken: vi.fn(),
         onComplete: vi.fn(),
-        onError: vi.fn()
+        onError: vi.fn(),
       }
 
       const request: OptimizationRequest = {
         optimizationMode: 'system' as const,
         targetPrompt: 'Test prompt',
         templateId: 'general-optimize',
-        modelKey: '' // Empty model key
+        modelKey: '', // Empty model key
       }
 
-      await expect(
-        promptService.optimizePromptStream(request, callbacks)
-      ).rejects.toThrow('Model key is required')
+      await expect(promptService.optimizePromptStream(request, callbacks)).rejects.toThrow(
+        'Model key is required',
+      )
     })
 
     it('should handle undefined model key', async () => {
       const callbacks = {
         onToken: vi.fn(),
         onComplete: vi.fn(),
-        onError: vi.fn()
+        onError: vi.fn(),
       }
 
       const request: OptimizationRequest = {
         optimizationMode: 'system' as const,
         targetPrompt: 'Test prompt',
         templateId: 'general-optimize',
-        modelKey: undefined as any // Undefined model key
+        modelKey: undefined as any, // Undefined model key
       }
 
-      await expect(
-        promptService.optimizePromptStream(request, callbacks)
-      ).rejects.toThrow('Model key is required')
+      await expect(promptService.optimizePromptStream(request, callbacks)).rejects.toThrow(
+        'Model key is required',
+      )
     })
 
     it('should handle missing template gracefully', async () => {
       const callbacks = {
         onToken: vi.fn(),
         onComplete: vi.fn(),
-        onError: vi.fn()
+        onError: vi.fn(),
       }
 
       const request: OptimizationRequest = {
         optimizationMode: 'system' as const,
         targetPrompt: 'Test prompt',
         templateId: 'non-existent-template',
-        modelKey: 'test-model'
+        modelKey: 'test-model',
       }
 
-      await expect(
-        promptService.optimizePromptStream(request, callbacks)
-      ).rejects.toThrow('Template not found or invalid')
+      await expect(promptService.optimizePromptStream(request, callbacks)).rejects.toThrow(
+        'Template not found or invalid',
+      )
     })
   })
 
@@ -485,7 +461,7 @@ describe('PromptService Enhanced Features', () => {
       const callbacks = {
         onToken: vi.fn(),
         onComplete: vi.fn(),
-        onError: vi.fn()
+        onError: vi.fn(),
       }
 
       mockLLMService.sendMessageStream.mockImplementation(async (messages, modelKey, streamCallbacks) => {
@@ -494,20 +470,15 @@ describe('PromptService Enhanced Features', () => {
         await streamCallbacks.onComplete()
       })
 
-      await promptService.testPromptStream(
-        'system prompt',
-        'user prompt',
-        'test-model',
-        callbacks
-      )
+      await promptService.testPromptStream('system prompt', 'user prompt', 'test-model', callbacks)
 
       expect(mockLLMService.sendMessageStream).toHaveBeenCalledWith(
         [
           { role: 'system', content: 'system prompt' },
-          { role: 'user', content: 'user prompt' }
+          { role: 'user', content: 'user prompt' },
         ],
         'test-model',
-        callbacks
+        callbacks,
       )
       expect(mockImageUnderstandingService.understandStream).not.toHaveBeenCalled()
     })
@@ -517,7 +488,7 @@ describe('PromptService Enhanced Features', () => {
         onToken: vi.fn(),
         onReasoningToken: vi.fn(),
         onComplete: vi.fn(),
-        onError: vi.fn()
+        onError: vi.fn(),
       }
       const inputImages = [
         {
@@ -538,13 +509,7 @@ describe('PromptService Enhanced Features', () => {
         },
       )
 
-      await promptService.testPromptStream(
-        '',
-        'describe this image',
-        'test-model',
-        callbacks,
-        inputImages,
-      )
+      await promptService.testPromptStream('', 'describe this image', 'test-model', callbacks, inputImages)
 
       expect(mockLLMService.sendMessageStream).not.toHaveBeenCalled()
       expect(mockImageUnderstandingService.understandStream).toHaveBeenCalledWith(
@@ -581,8 +546,8 @@ describe('PromptService Enhanced Features', () => {
         metadata: {
           version: '1.0',
           lastModified: Date.now(),
-          templateType: 'iterate'
-        }
+          templateType: 'iterate',
+        },
       })
 
       await expect(
@@ -590,8 +555,8 @@ describe('PromptService Enhanced Features', () => {
           'original prompt',
           'last optimized prompt',
           'iterate input',
-          'test-model'
-        )
+          'test-model',
+        ),
       ).rejects.toThrow('Iteration requires advanced template (message array format)')
     })
 
@@ -603,27 +568,27 @@ describe('PromptService Enhanced Features', () => {
         content: [
           {
             role: 'system',
-            content: 'You are a prompt optimizer'
+            content: 'You are a prompt optimizer',
           },
           {
             role: 'user',
-            content: 'Optimize: {{lastOptimizedPrompt}}\nRequirement: {{iterateInput}}'
-          }
+            content: 'Optimize: {{lastOptimizedPrompt}}\nRequirement: {{iterateInput}}',
+          },
         ],
         metadata: {
           version: '1.0',
           lastModified: Date.now(),
-          templateType: 'iterate'
-        }
+          templateType: 'iterate',
+        },
       })
 
       mockLLMService.sendMessage.mockResolvedValue('iterated result')
 
       const result = await promptService.iteratePrompt(
-        '',  // originalPrompt can be empty
+        '', // originalPrompt can be empty
         'last optimized prompt',
         'iterate input',
-        'test-model'
+        'test-model',
       )
 
       expect(result).toBe('iterated result')
@@ -641,14 +606,14 @@ describe('PromptService Enhanced Features', () => {
         metadata: {
           version: '1.0',
           lastModified: Date.now(),
-          templateType: 'iterate'
-        }
+          templateType: 'iterate',
+        },
       })
 
       const callbacks = {
         onContent: vi.fn(),
         onComplete: vi.fn(),
-        onError: vi.fn()
+        onError: vi.fn(),
       }
 
       await expect(
@@ -657,8 +622,8 @@ describe('PromptService Enhanced Features', () => {
           'last optimized prompt',
           'iterate input',
           'test-model',
-          callbacks
-        )
+          callbacks,
+        ),
       ).rejects.toThrow('Iteration requires advanced template (message array format)')
     })
   })

@@ -77,7 +77,15 @@ interface UseBasicWorkspaceLogicOptions {
 }
 
 export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
-  const { services, sessionStore, optimizationMode, promptRecordType, onOptimizeComplete, onIterateComplete, onLocalEditComplete } = options
+  const {
+    services,
+    sessionStore,
+    optimizationMode,
+    promptRecordType,
+    onOptimizeComplete,
+    onIterateComplete,
+    onLocalEditComplete,
+  } = options
   const toast = useToast()
   const { t } = useI18n()
 
@@ -93,7 +101,7 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
   // 状态代理（从 session store 读取）
   const prompt = computed<string>({
     get: () => sessionStore.prompt || '',
-    set: (value) => sessionStore.updatePrompt(value || '')
+    set: (value) => sessionStore.updatePrompt(value || ''),
   })
 
   const optimizedPrompt = computed<string>({
@@ -103,9 +111,9 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
         optimizedPrompt: value || '',
         reasoning: sessionStore.reasoning || '',
         chainId: sessionStore.chainId || '',
-        versionId: sessionStore.versionId || ''
+        versionId: sessionStore.versionId || '',
       })
-    }
+    },
   })
 
   const optimizedReasoning = computed<string>({
@@ -115,16 +123,15 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
         optimizedPrompt: sessionStore.optimizedPrompt || '',
         reasoning: value || '',
         chainId: sessionStore.chainId || '',
-        versionId: sessionStore.versionId || ''
+        versionId: sessionStore.versionId || '',
       })
-    }
+    },
   })
   const outputChannel = createOutputChannel(optimizedPrompt, optimizedReasoning, sessionStore)
 
-
   const testContent = computed<string>({
     get: () => sessionStore.testContent || '',
-    set: (value) => sessionStore.updateTestContent(value || '')
+    set: (value) => sessionStore.updateTestContent(value || ''),
   })
 
   const saveSessionSnapshot = async (reason: string) => {
@@ -140,22 +147,22 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
 
   const selectedOptimizeModelKey = computed<string>({
     get: () => sessionStore.selectedOptimizeModelKey || '',
-    set: (value) => sessionStore.updateOptimizeModel(value || '')
+    set: (value) => sessionStore.updateOptimizeModel(value || ''),
   })
 
   const selectedTestModelKey = computed<string>({
     get: () => sessionStore.selectedTestModelKey || '',
-    set: (value) => sessionStore.updateTestModel(value || '')
+    set: (value) => sessionStore.updateTestModel(value || ''),
   })
 
   const selectedTemplateId = computed<string | null>({
     get: () => sessionStore.selectedTemplateId || null,
-    set: (value) => sessionStore.updateTemplate(value)
+    set: (value) => sessionStore.updateTemplate(value),
   })
 
   const selectedIterateTemplateId = computed<string | null>({
     get: () => sessionStore.selectedIterateTemplateId || null,
-    set: (value) => sessionStore.updateIterateTemplate(value)
+    set: (value) => sessionStore.updateIterateTemplate(value),
   })
 
   // ==================== 核心业务逻辑 ====================
@@ -203,14 +210,17 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
       optimizedPrompt: '',
       reasoning: '',
       chainId: '',
-      versionId: ''
+      versionId: '',
     })
 
     const stream = outputChannel.begin()
     const id = Symbol('basic-optimization')
     activeOptimize = { id, stream }
-    const current = () => activeOptimize?.id === id && !stream.signal.aborted
-      && stream.document.isCurrent && prompt.value === originalPrompt
+    const current = () =>
+      activeOptimize?.id === id &&
+      !stream.signal.aborted &&
+      stream.document.isCurrent &&
+      prompt.value === originalPrompt
     let completedText: string | null = null
     try {
       const request: OptimizationRequest = {
@@ -222,8 +232,12 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
 
       await promptService.optimizePromptStream(request, {
         signal: stream.signal,
-        onToken: token => { if (current()) stream.onToken(token) },
-        onReasoningToken: token => { if (current()) stream.onReasoningToken(token) },
+        onToken: (token) => {
+          if (current()) stream.onToken(token)
+        },
+        onReasoningToken: (token) => {
+          if (current()) stream.onReasoningToken(token)
+        },
         onComplete: async () => {
           if (!current() || completedText !== null) return
           stream.finish()
@@ -243,10 +257,13 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
                 modelKey,
                 templateId,
                 timestamp: Date.now(),
-                metadata: withHistorySourceBindingMetadata({
-                  optimizationMode,
-                  functionMode: 'basic',
-                }, sessionStore),
+                metadata: withHistorySourceBindingMetadata(
+                  {
+                    optimizationMode,
+                    functionMode: 'basic',
+                  },
+                  sessionStore,
+                ),
               }
               const chain = await historyManager.createNewChain(recordData)
               if (!stillCurrent()) return
@@ -270,7 +287,10 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
               currentChainId.value = ''
               currentVersionId.value = ''
               sessionStore.updateOptimizedResult({
-                optimizedPrompt: text, reasoning, chainId: '', versionId: '',
+                optimizedPrompt: text,
+                reasoning,
+                chainId: '',
+                versionId: '',
               })
               toast.warning(t('toast.warning.optimizeCompleteButHistoryFailed'))
             }
@@ -279,7 +299,10 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
             currentChainId.value = ''
             currentVersionId.value = ''
             sessionStore.updateOptimizedResult({
-              optimizedPrompt: text, reasoning, chainId: '', versionId: '',
+              optimizedPrompt: text,
+              reasoning,
+              chainId: '',
+              versionId: '',
             })
             toast.success(t('toast.success.optimizeCompleteNoHistory'))
           }
@@ -288,10 +311,11 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
           if (!current()) return
           stream.finish(true)
           throw error
-        }
+        },
       })
       return current() && completedText !== null && optimizedPrompt.value === completedText
-        ? completedText : null
+        ? completedText
+        : null
     } catch (error) {
       if (!current()) return null
       const fallback = t('toast.error.optimizeFailed')
@@ -352,55 +376,70 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
         modelKey,
         {
           signal: stream.signal,
-        onToken: stream.onToken,
-        onReasoningToken: stream.onReasoningToken,
-        onComplete: async () => {
-          if (stream.signal.aborted || !stream.document.isCurrent) return
-          stream.finish()
-          const historyManager = services.value?.historyManager
-          if (historyManager) {
-            try {
-              const chainId = currentChainId.value || sessionStore.chainId || ''
+          onToken: stream.onToken,
+          onReasoningToken: stream.onReasoningToken,
+          onComplete: async () => {
+            if (stream.signal.aborted || !stream.document.isCurrent) return
+            stream.finish()
+            const historyManager = services.value?.historyManager
+            if (historyManager) {
+              try {
+                const chainId = currentChainId.value || sessionStore.chainId || ''
 
-              // 如果当前没有链（例如：历史服务存在但此前未写入/被清空），先创建新链再继续
-              const chain = chainId
-                ? await historyManager.addIteration({
-                    chainId,
-                    originalPrompt: originalPromptValue,
-                    optimizedPrompt: optimizedPrompt.value,
-                    iterationNote: iterateInput,
-                    modelKey,
-                    templateId: iterateTemplateId,
-                  })
-                : await historyManager.createNewChain({
-                    id: uuidv4(),
-                    originalPrompt: originalPromptValue,
-                    optimizedPrompt: optimizedPrompt.value,
-                    type: promptRecordType,
-                    modelKey,
-                    templateId: iterateTemplateId,
-                    timestamp: Date.now(),
-                    metadata: withHistorySourceBindingMetadata({ optimizationMode, functionMode: 'basic' }, sessionStore),
-                  })
-              if (!stream.document.isCurrent) return
+                // 如果当前没有链（例如：历史服务存在但此前未写入/被清空），先创建新链再继续
+                const chain = chainId
+                  ? await historyManager.addIteration({
+                      chainId,
+                      originalPrompt: originalPromptValue,
+                      optimizedPrompt: optimizedPrompt.value,
+                      iterationNote: iterateInput,
+                      modelKey,
+                      templateId: iterateTemplateId,
+                    })
+                  : await historyManager.createNewChain({
+                      id: uuidv4(),
+                      originalPrompt: originalPromptValue,
+                      optimizedPrompt: optimizedPrompt.value,
+                      type: promptRecordType,
+                      modelKey,
+                      templateId: iterateTemplateId,
+                      timestamp: Date.now(),
+                      metadata: withHistorySourceBindingMetadata(
+                        { optimizationMode, functionMode: 'basic' },
+                        sessionStore,
+                      ),
+                    })
+                if (!stream.document.isCurrent) return
 
-              currentChainId.value = chain.chainId
-              currentVersions.value = chain.versions
-              currentVersionId.value = chain.currentRecord.id
+                currentChainId.value = chain.chainId
+                currentVersions.value = chain.versions
+                currentVersionId.value = chain.currentRecord.id
 
-              sessionStore.updateOptimizedResult({
-                optimizedPrompt: optimizedPrompt.value,
-                reasoning: optimizedReasoning.value,
-                chainId: chain.chainId,
-                versionId: chain.currentRecord.id
-              })
-              await saveSessionSnapshot('iteration commit')
-              if (!stream.document.isCurrent) return
+                sessionStore.updateOptimizedResult({
+                  optimizedPrompt: optimizedPrompt.value,
+                  reasoning: optimizedReasoning.value,
+                  chainId: chain.chainId,
+                  versionId: chain.currentRecord.id,
+                })
+                await saveSessionSnapshot('iteration commit')
+                if (!stream.document.isCurrent) return
 
-              onIterateComplete?.(chain)
-              toast.success(t('toast.success.iterateComplete'))
-            } catch (error) {
-              console.error('[useBasicWorkspaceLogic] Failed to save the iteration record:', error)
+                onIterateComplete?.(chain)
+                toast.success(t('toast.success.iterateComplete'))
+              } catch (error) {
+                console.error('[useBasicWorkspaceLogic] Failed to save the iteration record:', error)
+                currentVersions.value = []
+                currentChainId.value = ''
+                currentVersionId.value = ''
+                sessionStore.updateOptimizedResult({
+                  optimizedPrompt: optimizedPrompt.value,
+                  reasoning: optimizedReasoning.value,
+                  chainId: '',
+                  versionId: '',
+                })
+                toast.warning(t('toast.warning.iterateCompleteButHistoryFailed'))
+              }
+            } else {
               currentVersions.value = []
               currentChainId.value = ''
               currentVersionId.value = ''
@@ -408,27 +447,15 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
                 optimizedPrompt: optimizedPrompt.value,
                 reasoning: optimizedReasoning.value,
                 chainId: '',
-                versionId: ''
+                versionId: '',
               })
-              toast.warning(t('toast.warning.iterateCompleteButHistoryFailed'))
+              toast.success(t('toast.success.iterateCompleteNoHistory'))
             }
-          } else {
-            currentVersions.value = []
-            currentChainId.value = ''
-            currentVersionId.value = ''
-            sessionStore.updateOptimizedResult({
-              optimizedPrompt: optimizedPrompt.value,
-              reasoning: optimizedReasoning.value,
-              chainId: '',
-              versionId: ''
-            })
-            toast.success(t('toast.success.iterateCompleteNoHistory'))
-          }
-        },
-        onError: (error: Error) => {
+          },
+          onError: (error: Error) => {
             stream.finish(true)
-          throw error
-        }
+            throw error
+          },
         },
         iterateTemplateId,
       )
@@ -453,7 +480,11 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
    * - 将当前编辑后的 optimizedPrompt 写入历史链
    * - 清空 reasoning（避免误用旧的推理内容）
    */
-  const handleSaveLocalEdit = async (payload: { optimizedPrompt: string; note?: string; source?: 'patch' | 'manual' }) => {
+  const handleSaveLocalEdit = async (payload: {
+    optimizedPrompt: string
+    note?: string
+    source?: 'patch' | 'manual'
+  }) => {
     const historyManager = services.value?.historyManager
     if (!historyManager) {
       toast.error(t('toast.error.historyUnavailable'))
@@ -484,12 +515,15 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
             modelKey,
             templateId,
             iterationNote: note,
-            metadata: withHistorySourceBindingMetadata({
-              optimizationMode,
-              functionMode: 'basic',
-              localEdit: true,
-              localEditSource: payload.source || 'manual',
-            }, sessionStore),
+            metadata: withHistorySourceBindingMetadata(
+              {
+                optimizationMode,
+                functionMode: 'basic',
+                localEdit: true,
+                localEditSource: payload.source || 'manual',
+              },
+              sessionStore,
+            ),
           })
         : await historyManager.createNewChain({
             id: uuidv4(),
@@ -499,12 +533,15 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
             modelKey,
             templateId,
             timestamp: Date.now(),
-            metadata: withHistorySourceBindingMetadata({
-              optimizationMode,
-              functionMode: 'basic',
-              localEdit: true,
-              localEditSource: payload.source || 'manual',
-            }, sessionStore),
+            metadata: withHistorySourceBindingMetadata(
+              {
+                optimizationMode,
+                functionMode: 'basic',
+                localEdit: true,
+                localEditSource: payload.source || 'manual',
+              },
+              sessionStore,
+            ),
           })
 
       currentChainId.value = chain.chainId
@@ -542,7 +579,7 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
       optimizedPrompt: version.optimizedPrompt || '',
       reasoning: '',
       chainId: currentChainId.value || '',
-      versionId: version.id
+      versionId: version.id,
     })
   }
 
@@ -663,7 +700,7 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
       currentChainId.value = ''
       currentVersions.value = []
       currentVersionId.value = ''
-    }
+    },
   )
 
   return {
@@ -696,6 +733,6 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
     handleSwitchToV0,
     loadVersions,
     handleAnalyze,
-    clearContent
+    clearContent,
   }
 }

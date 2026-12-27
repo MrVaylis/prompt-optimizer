@@ -15,7 +15,7 @@ describe('MarkdownRenderer responsive reading', () => {
     })
     vi.useFakeTimers()
     try {
-      expect(wrapper.findAll('.code-language-label').map(label => label.text())).toEqual(['js', 'Код'])
+      expect(wrapper.findAll('.code-language-label').map((label) => label.text())).toEqual(['js', 'Код'])
       const [first, second] = wrapper.findAll('.code-copy-button')
       expect(second!.attributes('aria-label')).toBe('Копировать')
       await second!.trigger('click')

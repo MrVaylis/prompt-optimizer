@@ -7,7 +7,8 @@ import { takeBrowserAuthorization } from '../../../src/browser-bridge/authorizat
 import BrowserBridgePanel from '../../../src/components/app-layout/BrowserBridgePanel.vue'
 
 vi.mock('../../../src/browser-bridge/client', () => ({
-  browserLabel: () => 'Test browser', connectBrowserPage: vi.fn(),
+  browserLabel: () => 'Test browser',
+  connectBrowserPage: vi.fn(),
 }))
 vi.mock('../../../src/browser-bridge/authorization-link', () => ({ takeBrowserAuthorization: vi.fn() }))
 
@@ -19,9 +20,16 @@ it('replaces pending controls with exactly one accessible alert on a connection 
   })
   const wrapper = mount(BrowserBridgePanel, {
     props: { host: {} as BrowserBridgeHost, productVersion: '1.0.0' },
-    global: { stubs: { NSpace: false, NAlert: false, NModal: {
-      props: ['show'], template: '<section v-if="show"><slot /></section>',
-    } } },
+    global: {
+      stubs: {
+        NSpace: false,
+        NAlert: false,
+        NModal: {
+          props: ['show'],
+          template: '<section v-if="show"><slot /></section>',
+        },
+      },
+    },
   })
   try {
     await wrapper.get('[data-testid="browser-bridge-authorize"]').trigger('click')
@@ -36,5 +44,7 @@ it('replaces pending controls with exactly one accessible alert on a connection 
     expect(wrapper.find('[data-testid="browser-bridge-cancel"]').exists()).toBe(false)
     await wrapper.get('button').trigger('click')
     expect(wrapper.find('[role="alert"]').exists()).toBe(false)
-  } finally { wrapper.unmount() }
+  } finally {
+    wrapper.unmount()
+  }
 })

@@ -106,9 +106,7 @@ const baseResult = {
   type: 'compare',
   score: {
     overall: 85,
-    dimensions: [
-      { key: 'goal', label: '目标达成度', score: 90 },
-    ],
+    dimensions: [{ key: 'goal', label: '目标达成度', score: 90 }],
   },
   summary: 'summary',
   improvements: [],
@@ -299,11 +297,14 @@ describe('EvaluationPanel stale state', () => {
 
     expect(wrapper.text()).toContain('Рекомендации по доработке')
     expect(wrapper.text()).toContain('Продолжить доработку')
-    expect(wrapper.text()).toContain('Целевая версия стала лучше, и остаются конкретные возможности для дальнейшей доработки.')
+    expect(wrapper.text()).toContain(
+      'Целевая версия стала лучше, и остаются конкретные возможности для дальнейшей доработки.',
+    )
     expect(wrapper.text()).toContain('summary')
     expect(wrapper.get('[data-testid="evaluation-panel-summary-card"]').text()).toBe('summary')
-    expect(wrapper.get('[data-testid="evaluation-panel-compare-secondary-headline"]').text())
-      .toContain('Целевая версия стала лучше')
+    expect(wrapper.get('[data-testid="evaluation-panel-compare-secondary-headline"]').text()).toContain(
+      'Целевая версия стала лучше',
+    )
     expect(wrapper.find('.score-section').exists()).toBe(true)
     expect(wrapper.text()).toContain('Предыдущая версия')
     expect(wrapper.text()).toContain('Эталон')
@@ -319,7 +320,9 @@ describe('EvaluationPanel stale state', () => {
     expect(roleText.indexOf('B')).toBeLessThan(roleText.indexOf('C'))
     expect(wrapper.text()).not.toContain('Режим сравнения')
     expect(wrapper.text()).not.toContain('Умное сравнение')
-    expect(wrapper.find('[data-testid="evaluation-panel-compare-metadata-stop-signals"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="evaluation-panel-compare-metadata-stop-signals"]').exists()).toBe(
+      false,
+    )
     expect(wrapper.find('[data-testid="evaluation-panel-compare-insights"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="evaluation-panel-compare-judgements"]').exists()).toBe(false)
   })
@@ -374,10 +377,13 @@ describe('EvaluationPanel stale state', () => {
 
     expect(wrapper.text()).toContain('Рекомендации по доработке')
     expect(wrapper.text()).toContain('Нужна проверка')
-    expect(wrapper.text()).toContain('Целевая версия, вероятно, хуже предыдущей. Не принимайте эту правку без проверки.')
+    expect(wrapper.text()).toContain(
+      'Целевая версия, вероятно, хуже предыдущей. Не принимайте эту правку без проверки.',
+    )
     expect(wrapper.get('[data-testid="evaluation-panel-summary-card"]').text()).toBe('summary')
-    expect(wrapper.get('[data-testid="evaluation-panel-compare-secondary-headline"]').text())
-      .toContain('Целевая версия, вероятно, хуже предыдущей')
+    expect(wrapper.get('[data-testid="evaluation-panel-compare-secondary-headline"]').text()).toContain(
+      'Целевая версия, вероятно, хуже предыдущей',
+    )
     expect(wrapper.find('.score-section').exists()).toBe(true)
     expect(wrapper.text()).toContain('Предыдущая версия')
     expect(wrapper.text()).not.toContain('Эталон')
@@ -550,7 +556,7 @@ describe('EvaluationPanel stale state', () => {
     })
 
     expect(
-      wrapper.get('[data-testid="evaluation-panel-rewrite-from-evaluation"]').attributes('disabled')
+      wrapper.get('[data-testid="evaluation-panel-rewrite-from-evaluation"]').attributes('disabled'),
     ).toBeDefined()
   })
 

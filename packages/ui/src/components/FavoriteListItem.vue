@@ -2,10 +2,7 @@
   <n-list-item class="favorite-list-item">
     <template #prefix>
       <div class="item-checkbox">
-        <n-checkbox
-          :checked="isSelected"
-          @update:checked="$emit('select', favorite, $event)"
-        />
+        <n-checkbox :checked="isSelected" @update:checked="$emit('select', favorite, $event)" />
       </div>
     </template>
 
@@ -87,10 +84,7 @@
                 </template>
                 {{ favorite.useCount }}
               </n-text>
-              <n-dropdown
-                :options="actionMenuOptions"
-                @select="handleActionSelect"
-              >
+              <n-dropdown :options="actionMenuOptions" @select="handleActionSelect">
                 <n-button quaternary size="small">
                   <template #icon>
                     <n-icon><DotsVertical /></n-icon>
@@ -119,107 +113,116 @@ import {
   NButtonGroup,
   NCheckbox,
   NSpace,
-  NDropdown
-} from 'naive-ui';
-import { Copy, Play as PlayerPlay, Eye, EllipsisVertical as DotsVertical, SquarePen as Edit, Trash2 as Trash, Share, Tag } from '@lucide/vue'
-import type { FavoritePrompt, FavoriteCategory } from '@prompt-optimizer/core';
+  NDropdown,
+} from 'naive-ui'
+import {
+  Copy,
+  Play as PlayerPlay,
+  Eye,
+  EllipsisVertical as DotsVertical,
+  SquarePen as Edit,
+  Trash2 as Trash,
+  Share,
+  Tag,
+} from '@lucide/vue'
+import type { FavoritePrompt, FavoriteCategory } from '@prompt-optimizer/core'
 
 interface Props {
-  favorite: FavoritePrompt;
-  category?: FavoriteCategory;
-  isSelected?: boolean;
+  favorite: FavoritePrompt
+  category?: FavoriteCategory
+  isSelected?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  isSelected: false
-});
+  isSelected: false,
+})
 
-const { t } = useI18n();
+const { t } = useI18n()
 
 const emit = defineEmits<{
-  'select': [favorite: FavoritePrompt, selected: boolean];
-  'edit': [favorite: FavoritePrompt];
-  'copy': [favorite: FavoritePrompt];
-  'delete': [favorite: FavoritePrompt];
-  'use': [favorite: FavoritePrompt];
-  'toggle-category': [favorite: FavoritePrompt];
-  'share': [favorite: FavoritePrompt];
-}>();
+  'select': [favorite: FavoritePrompt, selected: boolean]
+  'edit': [favorite: FavoritePrompt]
+  'copy': [favorite: FavoritePrompt]
+  'delete': [favorite: FavoritePrompt]
+  'use': [favorite: FavoritePrompt]
+  'toggle-category': [favorite: FavoritePrompt]
+  'share': [favorite: FavoritePrompt]
+}>()
 
 const actionMenuOptions = computed(() => [
   {
     label: t('favorites.library.card.edit'),
     key: 'edit',
-    icon: () => h(NIcon, null, { default: () => h(Edit) })
+    icon: () => h(NIcon, null, { default: () => h(Edit) }),
   },
   {
     label: t('favorites.library.card.copyContent'),
     key: 'copy',
-    icon: () => h(NIcon, null, { default: () => h(Copy) })
+    icon: () => h(NIcon, null, { default: () => h(Copy) }),
   },
   {
     label: t('prompt.share'),
     key: 'share',
-    icon: () => h(NIcon, null, { default: () => h(Share) })
+    icon: () => h(NIcon, null, { default: () => h(Share) }),
   },
   {
     label: t('favorites.library.card.toggleCategory'),
     key: 'category',
-    icon: () => h(NIcon, null, { default: () => h(Tag) })
+    icon: () => h(NIcon, null, { default: () => h(Tag) }),
   },
   {
-    type: 'divider'
+    type: 'divider',
   },
   {
     label: t('favorites.library.card.delete'),
     key: 'delete',
-    icon: () => h(NIcon, null, { default: () => h(Trash) })
-  }
-]);
+    icon: () => h(NIcon, null, { default: () => h(Trash) }),
+  },
+])
 
 const formatDate = (timestamp: number) => {
-  const date = new Date(timestamp);
-  const now = new Date();
-  const diff = now.getTime() - date.getTime();
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const date = new Date(timestamp)
+  const now = new Date()
+  const diff = now.getTime() - date.getTime()
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24))
 
   if (days === 0) {
-    const hours = Math.floor(diff / (1000 * 60 * 60));
+    const hours = Math.floor(diff / (1000 * 60 * 60))
     if (hours === 0) {
-      const minutes = Math.floor(diff / (1000 * 60));
+      const minutes = Math.floor(diff / (1000 * 60))
       return minutes <= 1
         ? t('favorites.library.time.justNow')
-        : t('favorites.library.time.minutesAgo', { minutes });
+        : t('favorites.library.time.minutesAgo', { minutes })
     }
-    return t('favorites.library.time.hoursAgo', { hours });
+    return t('favorites.library.time.hoursAgo', { hours })
   } else if (days === 1) {
-    return t('favorites.library.time.yesterday');
+    return t('favorites.library.time.yesterday')
   } else if (days < 7) {
-    return t('favorites.library.time.daysAgo', { days });
+    return t('favorites.library.time.daysAgo', { days })
   } else {
-    return date.toLocaleDateString();
+    return date.toLocaleDateString()
   }
-};
+}
 
 const handleActionSelect = (key: string) => {
   switch (key) {
     case 'edit':
-      emit('edit', props.favorite);
-      break;
+      emit('edit', props.favorite)
+      break
     case 'copy':
-      emit('copy', props.favorite);
-      break;
+      emit('copy', props.favorite)
+      break
     case 'share':
-      emit('share', props.favorite);
-      break;
+      emit('share', props.favorite)
+      break
     case 'category':
-      emit('toggle-category', props.favorite);
-      break;
+      emit('toggle-category', props.favorite)
+      break
     case 'delete':
-      emit('delete', props.favorite);
-      break;
+      emit('delete', props.favorite)
+      break
   }
-};
+}
 </script>
 
 <style scoped>

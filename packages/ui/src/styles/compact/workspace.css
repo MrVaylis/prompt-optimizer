@@ -97,7 +97,6 @@
     padding-left: 10px;
     padding-right: 10px;
   }
-
 }
 
 @container mobile-viewport (max-height: 620px) {
@@ -108,5 +107,4 @@
   .compact-two-region .optimize-original-scroll {
     gap: 6px;
   }
-
 }

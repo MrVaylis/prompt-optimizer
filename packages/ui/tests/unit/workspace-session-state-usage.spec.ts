@@ -1,8 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 
-const readSource = (relativePath: string) =>
-  readFileSync(new URL(relativePath, import.meta.url), 'utf8')
+const readSource = (relativePath: string) => readFileSync(new URL(relativePath, import.meta.url), 'utf8')
 
 describe('workspace session state usage guards', () => {
   it('text workspaces use storeToRefs for replaceable test variant state', () => {
@@ -18,8 +17,12 @@ describe('workspace session state usage guards', () => {
       expect(source).toMatch(/storeToRefs/)
       expect(source).toMatch(/testVariantResults:\s*variantResults/)
       expect(source).toMatch(/testVariantLastRunFingerprint:\s*variantLastRunFingerprint/)
-      expect(source).not.toMatch(/const\s+variantResults\s*=\s*(session|proMultiSession|proVariableSession)\.testVariantResults/)
-      expect(source).not.toMatch(/const\s+variantLastRunFingerprint\s*=\s*(session|proMultiSession|proVariableSession)\.testVariantLastRunFingerprint/)
+      expect(source).not.toMatch(
+        /const\s+variantResults\s*=\s*(session|proMultiSession|proVariableSession)\.testVariantResults/,
+      )
+      expect(source).not.toMatch(
+        /const\s+variantLastRunFingerprint\s*=\s*(session|proMultiSession|proVariableSession)\.testVariantLastRunFingerprint/,
+      )
     }
   })
 

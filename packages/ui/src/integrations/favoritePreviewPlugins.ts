@@ -13,9 +13,7 @@ type FavoritePreviewModule = {
   favoritePreviewPlugin?: FavoritePreviewPlugin
 }
 
-const discoveredFavoritePreviewModules = import.meta.glob<FavoritePreviewModule>(
-  './*.favorite-preview.ts'
-)
+const discoveredFavoritePreviewModules = import.meta.glob<FavoritePreviewModule>('./*.favorite-preview.ts')
 
 const isEnvEnabled = (value: unknown): boolean => {
   return value === '1' || value === 'true'

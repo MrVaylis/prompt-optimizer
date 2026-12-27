@@ -22,25 +22,25 @@ const IPC_EVENTS = {
   UPDATE_NOT_AVAILABLE: 'update-not-available',
   UPDATE_DOWNLOAD_PROGRESS: 'update-download-progress',
   UPDATE_DOWNLOADED: 'update-downloaded',
-  UPDATE_ERROR: 'update-error'
-};
+  UPDATE_ERROR: 'update-error',
+}
 
 // 偏好设置键名常量
 const PREFERENCE_KEYS = {
   ALLOW_PRERELEASE: 'updater.allowPrerelease',
-  IGNORED_VERSIONS: 'updater.ignoredVersions' // 多版本忽略存储
-};
+  IGNORED_VERSIONS: 'updater.ignoredVersions', // 多版本忽略存储
+}
 
 // 默认配置
 const DEFAULT_CONFIG = {
   autoDownload: false,
   allowPrerelease: false,
   checkInterval: 24 * 60 * 60 * 1000, // 24小时
-  timeout: 30000 // 30秒
-};
+  timeout: 30000, // 30秒
+}
 
 module.exports = {
   IPC_EVENTS,
   PREFERENCE_KEYS,
-  DEFAULT_CONFIG
-};
+  DEFAULT_CONFIG,
+}

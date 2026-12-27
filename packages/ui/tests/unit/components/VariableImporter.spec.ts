@@ -5,12 +5,19 @@ import VariableImporter from '../../../src/components/variable/VariableImporter.
 import VariableManagerModal from '../../../src/components/variable/VariableManagerModal.vue'
 
 const wrappers: VueWrapper[] = []
-afterEach(() => { wrappers.splice(0).forEach(wrapper => wrapper.unmount()) })
+afterEach(() => {
+  wrappers.splice(0).forEach((wrapper) => wrapper.unmount())
+})
 
 function exportVariables(variables: Record<string, string>, format: 'csv' | 'txt' = 'csv'): string {
-  const wrapper = shallowMount(VariableManagerModal, { props: { visible: true, variableManager: {
-    variableManager: ref({ resolveAllVariables: () => variables, getVariableSource: () => 'custom' }),
-  } as any } })
+  const wrapper = shallowMount(VariableManagerModal, {
+    props: {
+      visible: true,
+      variableManager: {
+        variableManager: ref({ resolveAllVariables: () => variables, getVariableSource: () => 'custom' }),
+      } as any,
+    },
+  })
   wrappers.push(wrapper)
   const vm = wrapper.vm as any
   vm.exportFormat = format
@@ -83,7 +90,7 @@ describe('VariableImporter CSV', () => {
   it('refuses a file with an unclosed quote instead of dropping the rows after it', async () => {
     const { imported, error } = await importText('name,value\nfirst,"no end\nsecond,kept')
     expect(imported).toBeUndefined()
-    expect(error).toBe("Не удалось разобрать файл")
+    expect(error).toBe('Не удалось разобрать файл')
   })
 
   it.each(['foo bar', '1st', '{{tone}}', '__proto__'])('refuses the invalid name %s', async (name) => {
@@ -104,7 +111,10 @@ describe('VariableImporter TXT', () => {
 
   it('reads back single-line variables from the TXT export file and pasted text', async () => {
     const exported = exportVariables(txtVariables, 'txt')
-    expect(await importFile(exported, 'variables.txt', 'text/plain')).toEqual({ imported: txtVariables, error: '' })
+    expect(await importFile(exported, 'variables.txt', 'text/plain')).toEqual({
+      imported: txtVariables,
+      error: '',
+    })
     expect(await importText(exported, 'txt')).toEqual({ imported: txtVariables, error: '' })
   })
 

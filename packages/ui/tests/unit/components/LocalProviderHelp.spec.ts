@@ -5,14 +5,24 @@ import LocalProviderHelp from '../../../src/components/LocalProviderHelp.vue'
 
 const copyText = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
 vi.mock('../../../src/composables/ui/useClipboard', () => ({ useClipboard: () => ({ copyText }) }))
-vi.mock('../../../src/composables/ui/useToast', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }))
-afterEach(() => { vi.restoreAllMocks(); copyText.mockClear() })
-const render = (providerId: string, serviceKind?: unknown) => mount(LocalProviderHelp, {
-  props: { providerId, serviceKind },
+vi.mock('../../../src/composables/ui/useToast', () => ({
+  useToast: () => ({ success: vi.fn(), error: vi.fn() }),
+}))
+afterEach(() => {
+  vi.restoreAllMocks()
+  copyText.mockClear()
 })
+const render = (providerId: string, serviceKind?: unknown) =>
+  mount(LocalProviderHelp, {
+    props: { providerId, serviceKind },
+  })
 
 describe('provider connection help', () => {
-  it.each([['Win32', 'windows'], ['MacIntel', 'macos'], ['Linux x86_64', 'linux']])('defaults to the current system %s', (platform, expected) => {
+  it.each([
+    ['Win32', 'windows'],
+    ['MacIntel', 'macos'],
+    ['Linux x86_64', 'linux'],
+  ])('defaults to the current system %s', (platform, expected) => {
     vi.spyOn(navigator, 'platform', 'get').mockReturnValue(platform)
     const wrapper = render('magpie')
     expect(wrapper.get('details').attributes('open')).toBeUndefined()
@@ -26,24 +36,25 @@ describe('provider connection help', () => {
     for (const system of ['windows', 'macos', 'linux']) {
       wrapper.getComponent(NRadioGroup).vm.$emit('update:value', system)
       await flushPromises()
-      const expected = system === 'windows'
-        ? String.raw`& "$env:LOCALAPPDATA\Programs\Magpie\magpie-cli.exe" gateway-key add "Prompt Optimizer"`
-        : 'magpie gateway-key add "Prompt Optimizer"'
+      const expected =
+        system === 'windows'
+          ? String.raw`& "$env:LOCALAPPDATA\Programs\Magpie\magpie-cli.exe" gateway-key add "Prompt Optimizer"`
+          : 'magpie gateway-key add "Prompt Optimizer"'
       expect(wrapper.get('pre').text()).toBe(expected)
       await wrapper.get('button').trigger('click')
       expect(copyText).toHaveBeenLastCalledWith(expected)
     }
-    expect(wrapper.text()).toContain("создаёт новый ключ шлюза")
-    expect(wrapper.text()).toContain("доступ из локальной сети не требуется")
+    expect(wrapper.text()).toContain('создаёт новый ключ шлюза')
+    expect(wrapper.text()).toContain('доступ из локальной сети не требуется')
     wrapper.unmount()
   })
 
   it('explains Ollama key and origin configuration without a key-creation command', () => {
     const wrapper = render('ollama')
     expect(wrapper.get('details').attributes('open')).toBeUndefined()
-    expect(wrapper.text()).toContain("оставьте поле пустым")
+    expect(wrapper.text()).toContain('оставьте поле пустым')
     expect(wrapper.text()).toContain('OLLAMA_ORIGINS')
-    expect(wrapper.text()).toContain("перезапустите Ollama")
+    expect(wrapper.text()).toContain('перезапустите Ollama')
     expect(wrapper.find('pre').exists()).toBe(false)
     expect(wrapper.get('a').attributes('href')).toContain('docs.ollama.com/faq')
     wrapper.unmount()
@@ -55,21 +66,24 @@ describe('provider connection help', () => {
     wrapper.unmount()
   })
 
-  it.each(['lmstudio', 'cc-switch'])('hides paused %s help', serviceKind => {
+  it.each(['lmstudio', 'cc-switch'])('hides paused %s help', (serviceKind) => {
     const wrapper = render('openai-compatible', serviceKind)
     expect(wrapper.find('details').exists()).toBe(false)
     wrapper.unmount()
   })
 
-  it.each(['cliproxyapi', 'litellm', 'llamacpp'])('uses explicit discovery identity for %s help', serviceKind => {
-    const wrapper = render('openai-compatible', serviceKind)
-    expect(wrapper.get('details').attributes('data-testid')).toBe(`${serviceKind}-connection-help`)
-    expect(wrapper.get('details').attributes('open')).toBeUndefined()
-    expect(wrapper.text()).not.toContain('modelManager.localProviderHelp.')
-    expect(wrapper.find('pre').exists()).toBe(false)
-    expect(wrapper.get('a').attributes('href')).toMatch(/^https:\/\//)
-    wrapper.unmount()
-  })
+  it.each(['cliproxyapi', 'litellm', 'llamacpp'])(
+    'uses explicit discovery identity for %s help',
+    (serviceKind) => {
+      const wrapper = render('openai-compatible', serviceKind)
+      expect(wrapper.get('details').attributes('data-testid')).toBe(`${serviceKind}-connection-help`)
+      expect(wrapper.get('details').attributes('open')).toBeUndefined()
+      expect(wrapper.text()).not.toContain('modelManager.localProviderHelp.')
+      expect(wrapper.find('pre').exists()).toBe(false)
+      expect(wrapper.get('a').attributes('href')).toMatch(/^https:\/\//)
+      wrapper.unmount()
+    },
+  )
 
   it('hides paused CC Switch help on Anthropic and other providers', async () => {
     const wrapper = render('anthropic', 'cc-switch')

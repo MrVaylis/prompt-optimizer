@@ -38,7 +38,8 @@ export const template: Template = {
     version: '1.0.1',
     lastModified: 1795770000000,
     author: 'System',
-    description: "Описывает движение от кадра или референса: развитие действия, вторичную динамику и единую траекторию камеры.",
+    description:
+      'Описывает движение от кадра или референса: развитие действия, вторичную динамику и единую траекторию камеры.',
     templateType: 'videoOptimize',
     language: 'en',
   },

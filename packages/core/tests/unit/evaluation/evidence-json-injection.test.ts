@@ -126,11 +126,7 @@ class CapturingLLM implements ILLMService {
     return { content: await this.sendMessage(messages, provider) }
   }
 
-  async sendMessageStream(
-    _messages: Message[],
-    _provider: string,
-    callbacks: StreamHandlers
-  ): Promise<void> {
+  async sendMessageStream(_messages: Message[], _provider: string, callbacks: StreamHandlers): Promise<void> {
     callbacks.onError(new Error('CapturingLLM.sendMessageStream is not used in this test'))
   }
 
@@ -138,7 +134,7 @@ class CapturingLLM implements ILLMService {
     _messages: Message[],
     _provider: string,
     _tools: ToolDefinition[],
-    callbacks: StreamHandlers
+    callbacks: StreamHandlers,
   ): Promise<void> {
     callbacks.onError(new Error('CapturingLLM.sendMessageStreamWithTools is not used in this test'))
   }
@@ -156,7 +152,7 @@ const createService = () => {
   const modelKey = 'test-model'
   const templateManager = new TemplateManager(
     new MemoryStorageProvider(),
-    new StubTemplateLanguageService('zh-CN')
+    new StubTemplateLanguageService('zh-CN'),
   )
   const modelManager = new StubModelManager({
     [modelKey]: {
@@ -212,7 +208,9 @@ describe('Evaluation template JSON evidence injection', () => {
 
     const promptText = llm.lastMessages.map((message) => message.content).join('\n\n')
     expect(promptText).toContain('分析证据（JSON）')
-    expect(promptText).toContain('"workspacePrompt": "# Role\\n请输出 {\\"mode\\":\\"strict\\"}\\n保留 {{topic}} 占位符"')
+    expect(promptText).toContain(
+      '"workspacePrompt": "# Role\\n请输出 {\\"mode\\":\\"strict\\"}\\n保留 {{topic}} 占位符"',
+    )
     expect(promptText).toContain('"focusBrief": "检查输出约束是否足够清晰"')
   })
 
@@ -253,7 +251,9 @@ describe('Evaluation template JSON evidence injection', () => {
     expect(promptText).toContain('测试用例输入证据（JSON）')
     expect(promptText).toContain('"content": "风格=中文古典\\n主题=程序员加班"')
     expect(promptText).toContain('执行快照证据（JSON）')
-    expect(promptText).toContain('"promptText": "你是一位{{风格}}的诗人。请写一首关于“{{主题}}”的诗，不要解释。"')
+    expect(promptText).toContain(
+      '"promptText": "你是一位{{风格}}的诗人。请写一首关于“{{主题}}”的诗，不要解释。"',
+    )
     expect(promptText).toContain('"output": "《夜半敲键》"')
   })
 

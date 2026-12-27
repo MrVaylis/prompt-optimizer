@@ -5,13 +5,13 @@ export const config = {
      * 仅在 middleware 内部按完整 pathname 精确放行 /api/auth 与 /favicon.ico，
      * 避免通过 /index.html 或静态资源路径绕过 ACCESS_PASSWORD 认证。
      */
-    '/(.*)'
+    '/(.*)',
   ],
-};
+}
 
-const ACCESS_TOKEN_DOMAIN = 'prompt-optimizer:vercel-access-token:v1';
-const PUBLIC_EXACT_PATHS = new Set(['/api/auth', '/favicon.ico']);
-const textEncoder = new TextEncoder();
+const ACCESS_TOKEN_DOMAIN = 'prompt-optimizer:vercel-access-token:v1'
+const PUBLIC_EXACT_PATHS = new Set(['/api/auth', '/favicon.ico'])
+const textEncoder = new TextEncoder()
 
 async function deriveAccessToken(password) {
   const key = await crypto.subtle.importKey(
@@ -19,72 +19,66 @@ async function deriveAccessToken(password) {
     textEncoder.encode(password),
     { name: 'HMAC', hash: 'SHA-256' },
     false,
-    ['sign']
-  );
-  const signature = await crypto.subtle.sign(
-    'HMAC',
-    key,
-    textEncoder.encode(ACCESS_TOKEN_DOMAIN)
-  );
-  return Array.from(new Uint8Array(signature), byte => byte.toString(16).padStart(2, '0')).join('');
+    ['sign'],
+  )
+  const signature = await crypto.subtle.sign('HMAC', key, textEncoder.encode(ACCESS_TOKEN_DOMAIN))
+  return Array.from(new Uint8Array(signature), (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
 function constantTimeEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string') {
-    return false;
+    return false
   }
-  const bytesA = textEncoder.encode(a);
-  const bytesB = textEncoder.encode(b);
-  const maxLength = Math.max(bytesA.length, bytesB.length);
-  let diff = bytesA.length ^ bytesB.length;
+  const bytesA = textEncoder.encode(a)
+  const bytesB = textEncoder.encode(b)
+  const maxLength = Math.max(bytesA.length, bytesB.length)
+  let diff = bytesA.length ^ bytesB.length
   for (let i = 0; i < maxLength; i += 1) {
-    diff |= (bytesA[i] ?? 0) ^ (bytesB[i] ?? 0);
+    diff |= (bytesA[i] ?? 0) ^ (bytesB[i] ?? 0)
   }
-  return diff === 0;
+  return diff === 0
 }
 
 export default async function middleware(request) {
-  const url = new URL(request.url);
-  const pathname = url.pathname;
+  const url = new URL(request.url)
+  const pathname = url.pathname
 
   // 登录/登出接口与站点图标仅按完整路径精确放行，避免前缀或扩展名绕过认证。
   if (PUBLIC_EXACT_PATHS.has(pathname)) {
-    return;
+    return
   }
 
   // 访问环境变量
-  const accessPassword = process.env.ACCESS_PASSWORD;
-  
+  const accessPassword = process.env.ACCESS_PASSWORD
+
   // 如果没有设置密码，直接允许访问
   if (!accessPassword) {
-    return; // 什么都不返回，表示继续处理请求
+    return // 什么都不返回，表示继续处理请求
   }
 
   // 检查认证状态（校验服务端 HMAC 派生令牌，避免明文密码 Cookie 与非常量时间比较）
-  const cookieHeader = request.headers.get('cookie');
-  let authenticated = false;
-  
+  const cookieHeader = request.headers.get('cookie')
+  let authenticated = false
+
   if (cookieHeader) {
-    const cookies = cookieHeader.split(';');
-    const accessTokenCookie = cookies.find(cookie => 
-      cookie.trim().startsWith('vercel_access_token=')
-    );
-    
+    const cookies = cookieHeader.split(';')
+    const accessTokenCookie = cookies.find((cookie) => cookie.trim().startsWith('vercel_access_token='))
+
     if (accessTokenCookie) {
-      const accessToken = accessTokenCookie.trim().slice('vercel_access_token='.length);
-      const expectedToken = await deriveAccessToken(accessPassword);
-      authenticated = constantTimeEqual(accessToken, expectedToken);
+      const accessToken = accessTokenCookie.trim().slice('vercel_access_token='.length)
+      const expectedToken = await deriveAccessToken(accessPassword)
+      authenticated = constantTimeEqual(accessToken, expectedToken)
     }
   }
-  
+
   // 如果已认证，允许访问
   if (authenticated) {
-    return; // 什么都不返回，表示继续处理请求
+    return // 什么都不返回，表示继续处理请求
   }
 
   // 获取浏览器语言设置
-  const acceptLanguage = request.headers.get('accept-language') || '';
-  const preferChinese = acceptLanguage.includes('zh');
+  const acceptLanguage = request.headers.get('accept-language') || ''
+  const preferChinese = acceptLanguage.includes('zh')
 
   // 未认证，返回认证页面
   return new Response(generateAuthPage(preferChinese), {
@@ -93,7 +87,7 @@ export default async function middleware(request) {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-cache, no-store, must-revalidate',
     },
-  });
+  })
 }
 
 function generateAuthPage(isChinese = true) {
@@ -108,7 +102,7 @@ function generateAuthPage(isChinese = true) {
     loading: isChinese ? '验证中，请稍候...' : 'Verifying, please wait...',
     footer: isChinese ? '安全访问控制 | Powered by Vercel' : 'Secure Access Control | Powered by Vercel',
     errorNetwork: isChinese ? '网络错误，请重试' : 'Network error, please try again',
-  };
+  }
 
   return `
 <!DOCTYPE html>
@@ -358,5 +352,5 @@ function generateAuthPage(isChinese = true) {
         });
     </script>
 </body>
-</html>`;
+</html>`
 }

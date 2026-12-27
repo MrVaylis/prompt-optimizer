@@ -1,4 +1,4 @@
-import type { Template } from '../../types';
+import type { Template } from '../../types'
 
 export const user_prompt_professional_en: Template = {
   id: 'user-prompt-professional',
@@ -74,9 +74,10 @@ export const user_prompt_professional_en: Template = {
     version: '2.0.0',
     lastModified: 1704067200000, // 2024-01-01 00:00:00 UTC (fixed value, built-in templates are immutable)
     author: 'System',
-    description: "Уточняет постановку задачи, подбирает измеримые критерии и конкретные требования. Подходит для разных областей.",
+    description:
+      'Уточняет постановку задачи, подбирает измеримые критерии и конкретные требования. Подходит для разных областей.',
     templateType: 'userOptimize',
-    language: 'en'
+    language: 'en',
   },
-  isBuiltin: true
-}; 
+  isBuiltin: true,
+}

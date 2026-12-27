@@ -36,11 +36,7 @@
             </NEllipsis>
           </template>
           <template #description>
-            <NEllipsis
-              :line-clamp="2"
-              :tooltip="false"
-              class="favorite-workspace-list-item__summary"
-            >
+            <NEllipsis :line-clamp="2" :tooltip="false" class="favorite-workspace-list-item__summary">
               {{ summaryText }}
             </NEllipsis>
           </template>
@@ -105,29 +101,13 @@
         <NTag v-if="subModeLabel" size="small" :bordered="false" :type="getSubModeTagType(favorite)">
           {{ subModeLabel }}
         </NTag>
-        <NTag
-          v-if="reproducibility.variableCount > 0"
-          size="small"
-          type="info"
-          :bordered="false"
-        >
+        <NTag v-if="reproducibility.variableCount > 0" size="small" type="info" :bordered="false">
           {{ t('favorites.manager.card.variableCount', { count: reproducibility.variableCount }) }}
         </NTag>
-        <NTag
-          v-if="reproducibility.exampleCount > 0"
-          size="small"
-          type="success"
-          :bordered="false"
-        >
+        <NTag v-if="reproducibility.exampleCount > 0" size="small" type="success" :bordered="false">
           {{ t('favorites.manager.card.exampleCount', { count: reproducibility.exampleCount }) }}
         </NTag>
-        <NTag
-          v-for="tag in displayedTags"
-          :key="tag"
-          size="small"
-          type="info"
-          :bordered="false"
-        >
+        <NTag v-for="tag in displayedTags" :key="tag" size="small" type="info" :bordered="false">
           {{ tag }}
         </NTag>
       </NSpace>
@@ -142,17 +122,14 @@
 <script setup lang="ts">
 import { computed, h, inject, ref, watch, type Ref } from 'vue'
 
+import { NButton, NDropdown, NEllipsis, NIcon, NSpace, NTag, NText, NThing } from 'naive-ui'
 import {
-  NButton,
-  NDropdown,
-  NEllipsis,
-  NIcon,
-  NSpace,
-  NTag,
-  NText,
-  NThing,
-} from 'naive-ui'
-import { Copy, EllipsisVertical as DotsVertical, SquarePen as Edit, Play as PlayerPlay, Trash2 as Trash } from '@lucide/vue'
+  Copy,
+  EllipsisVertical as DotsVertical,
+  SquarePen as Edit,
+  Play as PlayerPlay,
+  Trash2 as Trash,
+} from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import type { FavoriteCategory, FavoritePrompt } from '@prompt-optimizer/core'
 
@@ -261,9 +238,10 @@ const mediaSignature = computed(() => {
   if (!media || typeof media !== 'object' || Array.isArray(media)) return ''
 
   const rawMedia = media as Record<string, unknown>
-  const stringArraySignature = (value: unknown) => Array.isArray(value)
-    ? value.filter((item): item is string => typeof item === 'string').join('\u0000')
-    : ''
+  const stringArraySignature = (value: unknown) =>
+    Array.isArray(value)
+      ? value.filter((item): item is string => typeof item === 'string').join('\u0000')
+      : ''
 
   return JSON.stringify({
     coverAssetId: typeof rawMedia.coverAssetId === 'string' ? rawMedia.coverAssetId : '',
@@ -300,7 +278,11 @@ const refreshCoverImage = async () => {
           return
         }
       } catch (error) {
-        console.warn('[FavoriteWorkspaceListItem] Failed to resolve cover asset id:', media.coverAssetId, error)
+        console.warn(
+          '[FavoriteWorkspaceListItem] Failed to resolve cover asset id:',
+          media.coverAssetId,
+          error,
+        )
       }
     }
   }
@@ -386,7 +368,9 @@ const formatDate = (timestamp: number) => {
     const hours = Math.floor(diff / (1000 * 60 * 60))
     if (hours === 0) {
       const minutes = Math.floor(diff / (1000 * 60))
-      return minutes <= 1 ? t('favorites.manager.time.justNow') : t('favorites.manager.time.minutesAgo', { minutes })
+      return minutes <= 1
+        ? t('favorites.manager.time.justNow')
+        : t('favorites.manager.time.minutesAgo', { minutes })
     }
     return t('favorites.manager.time.hoursAgo', { hours })
   }
@@ -417,7 +401,9 @@ const formatDate = (timestamp: number) => {
   background: var(--n-card-color);
   padding: 10px;
   text-align: left;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
   cursor: pointer;
   overflow: hidden;
 }

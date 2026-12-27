@@ -61,6 +61,6 @@ export function useImageSubMode(services: Ref<AppServices | null>): UseImageSubM
     switchToText2Image,
     switchToImage2Image,
     switchToMultiImage,
-    ensureInitialized
+    ensureInitialized,
   }
 }

@@ -1,4 +1,4 @@
-import { createImageAnalysisTemplate } from '../builders';
+import { createImageAnalysisTemplate } from '../builders'
 
 export const template = createImageAnalysisTemplate(
   {
@@ -64,4 +64,4 @@ export const template = createImageAnalysisTemplate(
       },
     ],
   },
-);
+)

@@ -70,10 +70,7 @@ const parseStoredJsonDocument = (raw: string): unknown => {
     return parsed
   }
 
-  if (
-    (nested.startsWith('{') && nested.endsWith('}')) ||
-    (nested.startsWith('[') && nested.endsWith(']'))
-  ) {
+  if ((nested.startsWith('{') && nested.endsWith('}')) || (nested.startsWith('[') && nested.endsWith(']'))) {
     return JSON.parse(nested)
   }
 
@@ -162,23 +159,24 @@ const isValidGlobalSettings = (value: unknown): boolean => {
     (value.selectedThemeId === undefined || typeof value.selectedThemeId === 'string') &&
     (value.preferredLanguage === undefined || typeof value.preferredLanguage === 'string') &&
     (value.builtinTemplateLanguage === undefined || typeof value.builtinTemplateLanguage === 'string') &&
-    (functionMode === undefined || functionMode === 'basic' || functionMode === 'pro' || functionMode === 'image' || functionMode === 'video' || functionMode === 'arena') &&
+    (functionMode === undefined ||
+      functionMode === 'basic' ||
+      functionMode === 'pro' ||
+      functionMode === 'image' ||
+      functionMode === 'video' ||
+      functionMode === 'arena') &&
     (basicSubMode === undefined || basicSubMode === 'system' || basicSubMode === 'user') &&
     (proSubMode === undefined || proSubMode === 'multi' || proSubMode === 'variable') &&
-    (
-      imageSubMode === undefined ||
+    (imageSubMode === undefined ||
       imageSubMode === 'text2image' ||
       imageSubMode === 'image2image' ||
-      imageSubMode === 'multiimage'
-    ) &&
+      imageSubMode === 'multiimage') &&
     (value.lastActiveAt === undefined || typeof value.lastActiveAt === 'number')
   )
 }
 
 const isValidContextStore = (value: unknown): boolean =>
-  isPlainObject(value) &&
-  typeof value.currentId === 'string' &&
-  isPlainObject(value.contexts)
+  isPlainObject(value) && typeof value.currentId === 'string' && isPlainObject(value.contexts)
 
 const isValidVariableStorage = (value: unknown): boolean => {
   if (!isPlainObject(value)) return false
@@ -192,15 +190,11 @@ const isValidVariableStorage = (value: unknown): boolean => {
 
   return (
     (value.advancedModeEnabled === undefined || typeof value.advancedModeEnabled === 'boolean') &&
-    (
-      value.lastConversationMessages === undefined ||
-      Array.isArray(value.lastConversationMessages)
-    )
+    (value.lastConversationMessages === undefined || Array.isArray(value.lastConversationMessages))
   )
 }
 
-const isValidSessionSnapshot = (value: unknown): boolean =>
-  Array.isArray(value) || isPlainObject(value)
+const isValidSessionSnapshot = (value: unknown): boolean => Array.isArray(value) || isPlainObject(value)
 
 const removeKeyAndReport = async (
   storageProvider: IStorageProvider,
@@ -226,10 +220,7 @@ const validateStructuredKey = async (
     return
   }
 
-  if (
-    typeof options.hardLimitBytes === 'number' &&
-    getSerializedByteLength(raw) > options.hardLimitBytes
-  ) {
+  if (typeof options.hardLimitBytes === 'number' && getSerializedByteLength(raw) > options.hardLimitBytes) {
     await removeKeyAndReport(storageProvider, report, {
       key: options.key,
       action: 'removed',
@@ -282,7 +273,7 @@ const validateStructuredKey = async (
 }
 
 const sortFavoritesByUpdatedAtDesc = (favorites: FavoritePrompt[]): FavoritePrompt[] =>
-  [...favorites].sort((left, right) => (right.updatedAt - left.updatedAt) || left.id.localeCompare(right.id))
+  [...favorites].sort((left, right) => right.updatedAt - left.updatedAt || left.id.localeCompare(right.id))
 
 const trimFavoritesToBudget = (favorites: FavoritePrompt[]): FavoritePrompt[] => {
   const kept: FavoritePrompt[] = []
@@ -371,16 +362,17 @@ const repairFavoritesKey = async (
   }
 }
 
-const collectSessionStorageKeys = async (storageProvider: StorageWithOptionalKeyEnumeration): Promise<string[]> => {
-  const enumeratedKeys = typeof storageProvider.getAllKeys === 'function'
-    ? await storageProvider.getAllKeys()
-    : []
+const collectSessionStorageKeys = async (
+  storageProvider: StorageWithOptionalKeyEnumeration,
+): Promise<string[]> => {
+  const enumeratedKeys =
+    typeof storageProvider.getAllKeys === 'function' ? await storageProvider.getAllKeys() : []
 
   return Array.from(
     new Set([
       ...DEFAULT_SESSION_STORAGE_KEYS,
-      ...enumeratedKeys.filter((key) =>
-        key.startsWith('pref:session/v1/') && key !== 'pref:session/v1/video-create',
+      ...enumeratedKeys.filter(
+        (key) => key.startsWith('pref:session/v1/') && key !== 'pref:session/v1/video-create',
       ),
     ]),
   )
@@ -395,10 +387,7 @@ export async function writeStartupRepairReport(
     return
   }
 
-  await storageProvider.setItem(
-    STARTUP_REPAIR_REPORT_STORAGE_KEY,
-    JSON.stringify(report),
-  )
+  await storageProvider.setItem(STARTUP_REPAIR_REPORT_STORAGE_KEY, JSON.stringify(report))
 }
 
 export async function runStorageStartupSafetyCheck(

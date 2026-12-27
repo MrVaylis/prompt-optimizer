@@ -5,7 +5,9 @@ import { NModal } from 'naive-ui'
 import AdaptiveModal from '../../../src/components/common/AdaptiveModal.vue'
 
 const layout = vi.hoisted(() => ({ compact: null as unknown }))
-vi.mock('../../../src/composables/ui/useWorkspaceLayout', () => ({ useWorkspaceLayout: () => ({ isCompact: layout.compact }) }))
+vi.mock('../../../src/composables/ui/useWorkspaceLayout', () => ({
+  useWorkspaceLayout: () => ({ isCompact: layout.compact }),
+}))
 vi.mock('../../../src/composables/ui/useCompactModalBack', () => ({ useCompactModalBack: vi.fn() }))
 
 let wrapper: VueWrapper | undefined
@@ -34,7 +36,14 @@ describe('AdaptiveModal mobile presentation contract', () => {
       setup() {
         mounted()
         const value = ref('initial')
-        return () => h('input', { class: 'draft-probe', value: value.value, onInput: (event: Event) => { value.value = (event.target as HTMLInputElement).value } })
+        return () =>
+          h('input', {
+            class: 'draft-probe',
+            value: value.value,
+            onInput: (event: Event) => {
+              value.value = (event.target as HTMLInputElement).value
+            },
+          })
       },
     })
     wrapper = mount(AdaptiveModal, {

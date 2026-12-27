@@ -114,11 +114,7 @@ const handleModalShowUpdate = (value: boolean) => {
   }
 }
 
-const {
-  tooltipThemeOverrides,
-  tooltipOverlayStyle,
-  tooltipContentStyle,
-} = useTooltipTheme({
+const { tooltipThemeOverrides, tooltipOverlayStyle, tooltipContentStyle } = useTooltipTheme({
   maxWidth: '260px',
   whiteSpace: 'normal',
   overflowWrap: 'break-word',

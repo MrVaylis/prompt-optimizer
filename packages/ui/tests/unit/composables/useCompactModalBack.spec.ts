@@ -1,20 +1,29 @@
 import { effectScope, nextTick, ref } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { hasCompactModalLayers, releaseCompactOverlayHistory, useCompactModalBack } from '../../../src/composables/ui/useCompactModalBack'
+import {
+  hasCompactModalLayers,
+  releaseCompactOverlayHistory,
+  useCompactModalBack,
+} from '../../../src/composables/ui/useCompactModalBack'
 
 const scopes: ReturnType<typeof effectScope>[] = []
-const settle = async () => { await nextTick(); await nextTick() }
+const settle = async () => {
+  await nextTick()
+  await nextTick()
+}
 const openLayer = () => {
   const show = ref(true)
   const scope = effectScope()
   scopes.push(scope)
-  const close = vi.fn(() => { show.value = false })
+  const close = vi.fn(() => {
+    show.value = false
+  })
   scope.run(() => useCompactModalBack(show, ref(true), close))
   return { show, close, scope }
 }
 
 afterEach(async () => {
-  scopes.splice(0).forEach(scope => scope.stop())
+  scopes.splice(0).forEach((scope) => scope.stop())
   await settle()
   await vi.waitFor(() => expect(history.state?.compactOverlay).toBeUndefined())
 })

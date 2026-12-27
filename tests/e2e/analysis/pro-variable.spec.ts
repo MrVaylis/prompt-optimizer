@@ -4,7 +4,7 @@ import {
   fillOriginalPrompt,
   clickAnalyzeButton,
   getEvaluationScore,
-  verifyAnalyzeButtonDisabledWhenEmpty
+  verifyAnalyzeButtonDisabledWhenEmpty,
 } from '../helpers/analysis'
 
 /**

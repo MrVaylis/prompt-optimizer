@@ -34,8 +34,15 @@
         </NTag>
       </NSpace>
 
-      <section v-if="showVariables && reproducibility.variables.length > 0" class="favorite-reproducibility-display__section">
-        <NText v-if="showSectionHeadings" strong>{{ t('favorites.manager.preview.reproducibility.variables') }}</NText>
+      <section
+        v-if="showVariables && reproducibility.variables.length > 0"
+        class="favorite-reproducibility-display__section"
+      >
+        <NText
+          v-if="showSectionHeadings"
+          strong
+          >{{ t('favorites.manager.preview.reproducibility.variables') }}</NText
+        >
         <div class="favorite-reproducibility-display__table-scroll">
           <NTable size="small" striped :single-line="false">
             <thead>
@@ -47,10 +54,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr
-                v-for="variable in reproducibility.variables"
-                :key="variable.name"
-              >
+              <tr v-for="variable in reproducibility.variables" :key="variable.name">
                 <td>{{ variable.name }}</td>
                 <td>{{ variable.defaultValue || '-' }}</td>
                 <td>
@@ -67,8 +71,15 @@
         </div>
       </section>
 
-      <section v-if="showExamples && reproducibility.examples.length > 0" class="favorite-reproducibility-display__section">
-        <NText v-if="showSectionHeadings" strong>{{ t('favorites.manager.preview.reproducibility.examples') }}</NText>
+      <section
+        v-if="showExamples && reproducibility.examples.length > 0"
+        class="favorite-reproducibility-display__section"
+      >
+        <NText
+          v-if="showSectionHeadings"
+          strong
+          >{{ t('favorites.manager.preview.reproducibility.examples') }}</NText
+        >
         <NSpace vertical :size="8">
           <NCard
             v-for="(example, index) in reproducibility.examples"
@@ -102,13 +113,14 @@
                   <NText v-if="example.text" class="favorite-reproducibility-display__example-text">
                     {{ example.text }}
                   </NText>
-                  <NText v-if="example.description" depth="3" class="favorite-reproducibility-display__example-text">
+                  <NText
+                    v-if="example.description"
+                    depth="3"
+                    class="favorite-reproducibility-display__example-text"
+                  >
                     {{ example.description }}
                   </NText>
-                  <div
-                    v-if="example.outputText"
-                    class="favorite-reproducibility-display__output-text"
-                  >
+                  <div v-if="example.outputText" class="favorite-reproducibility-display__output-text">
                     <NText strong>{{ t('favorites.manager.preview.reproducibility.outputText') }}</NText>
                     <NText>{{ example.outputText }}</NText>
                   </div>
@@ -164,7 +176,9 @@
                   >
                     <NText strong>{{ t('favorites.manager.preview.reproducibility.inputImages') }}</NText>
                     <AppPreviewImageGroup>
-                      <div class="favorite-reproducibility-display__image-grid favorite-reproducibility-display__image-grid--compact">
+                      <div
+                        class="favorite-reproducibility-display__image-grid favorite-reproducibility-display__image-grid--compact"
+                      >
                         <AppPreviewImage
                           v-for="(source, imageIndex) in getExampleImageSources(index, 'inputImages', example)"
                           :key="`example-${index}-input-image-${imageIndex}-${source.slice(0, 24)}`"
@@ -187,16 +201,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  NButton,
-  NCard,
-  NEmpty,
-  NIcon,
-  NSpace,
-  NTable,
-  NTag,
-  NText,
-} from 'naive-ui'
+import { NButton, NCard, NEmpty, NIcon, NSpace, NTable, NTag, NText } from 'naive-ui'
 import { Play as PlayerPlay } from '@lucide/vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -213,20 +218,23 @@ type FavoriteReproducibilityExamplePreviews = {
   inputImages: Array<{ assetId: string; source: string }>
 }
 
-const props = withDefaults(defineProps<{
-  reproducibility: FavoriteReproducibility
-  examplePreviews?: FavoriteReproducibilityExamplePreviews[]
-  showApplyExample?: boolean
-  showVariables?: boolean
-  showExamples?: boolean
-  showSectionHeadings?: boolean
-}>(), {
-  examplePreviews: undefined,
-  showApplyExample: false,
-  showVariables: true,
-  showExamples: true,
-  showSectionHeadings: true,
-})
+const props = withDefaults(
+  defineProps<{
+    reproducibility: FavoriteReproducibility
+    examplePreviews?: FavoriteReproducibilityExamplePreviews[]
+    showApplyExample?: boolean
+    showVariables?: boolean
+    showExamples?: boolean
+    showSectionHeadings?: boolean
+  }>(),
+  {
+    examplePreviews: undefined,
+    showApplyExample: false,
+    showVariables: true,
+    showExamples: true,
+    showSectionHeadings: true,
+  },
+)
 
 defineEmits<{
   'apply-example': [options: { exampleId?: string; exampleIndex: number }]
@@ -234,9 +242,10 @@ defineEmits<{
 
 const { t } = useI18n()
 
-const hasVisibleData = computed(() =>
-  (props.showVariables && props.reproducibility.variables.length > 0) ||
-  (props.showExamples && props.reproducibility.examples.length > 0),
+const hasVisibleData = computed(
+  () =>
+    (props.showVariables && props.reproducibility.variables.length > 0) ||
+    (props.showExamples && props.reproducibility.examples.length > 0),
 )
 
 const dedupeStrings = (items: string[]) => Array.from(new Set(items.filter(Boolean)))
@@ -247,10 +256,7 @@ const getExampleImageSources = (
   example: FavoriteReproducibilityExample,
 ) => {
   const resolvedSources = props.examplePreviews?.[index]?.[field] || []
-  return dedupeStrings([
-    ...(example[field] || []),
-    ...resolvedSources.map((item) => item.source),
-  ])
+  return dedupeStrings([...(example[field] || []), ...resolvedSources.map((item) => item.source)])
 }
 
 const getParameterEntries = (example: FavoriteReproducibilityExample) =>

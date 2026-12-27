@@ -30,7 +30,7 @@ Output:
 
 Context:
 - Total attached images: {{inputImageCount}}
-- The first image is Image 1, the second is Image 2, and so on.`
+- The first image is Image 1, the second is Image 2, and so on.`,
     },
     {
       role: 'user',
@@ -48,8 +48,8 @@ Request wrapper (JSON):
   "originalPrompt": {{#helpers.toJson}}{{{originalPrompt}}}{{/helpers.toJson}}
 }
 
-Internally identify the edited object and scope, reference attributes and their sources, and preserved properties and their sources. Express transfers and preservation in separate clauses, check that preserved properties are not copied from a reference instead, then output only the final prompt:`
-    }
+Internally identify the edited object and scope, reference attributes and their sources, and preserved properties and their sources. Express transfers and preservation in separate clauses, check that preserved properties are not copied from a reference instead, then output only the final prompt:`,
+    },
   ] as MessageTemplate[],
   metadata: {
     version: '1.1.0',

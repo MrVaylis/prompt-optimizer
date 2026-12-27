@@ -30,11 +30,7 @@
         <NAlert v-if="!favorite" type="warning" :show-icon="false">
           {{ t('favorites.sourceAsset.unavailableDescription') }}
         </NAlert>
-        <FavoriteDetailPanel
-          v-else
-          :favorite="favorite"
-          :show-actions="false"
-        />
+        <FavoriteDetailPanel v-else :favorite="favorite" :show-actions="false" />
       </FavoritePanelShell>
     </NModal>
   </span>
@@ -51,21 +47,21 @@ import type { AppServices } from '../../types/services'
 import ThemedTooltip from '../common/ThemedTooltip.vue'
 import FavoritePanelShell from '../favorites/FavoritePanelShell.vue'
 import FavoriteDetailPanel from '../FavoriteDetailPanel.vue'
-import {
-  findFavoriteBySourceAssetRef,
-  type SourceAssetRef,
-} from '../../utils/source-asset'
+import { findFavoriteBySourceAssetRef, type SourceAssetRef } from '../../utils/source-asset'
 
-const props = withDefaults(defineProps<{
-  source: SourceAssetRef
-  buttonSize?: 'tiny' | 'small'
-  buttonVariant?: 'quaternary' | 'secondary'
-  buttonClass?: string
-}>(), {
-  buttonSize: 'tiny',
-  buttonVariant: 'quaternary',
-  buttonClass: undefined,
-})
+const props = withDefaults(
+  defineProps<{
+    source: SourceAssetRef
+    buttonSize?: 'tiny' | 'small'
+    buttonVariant?: 'quaternary' | 'secondary'
+    buttonClass?: string
+  }>(),
+  {
+    buttonSize: 'tiny',
+    buttonVariant: 'quaternary',
+    buttonClass: undefined,
+  },
+)
 
 const { t } = useI18n()
 const services = inject<Ref<AppServices | null> | null>('services', null)

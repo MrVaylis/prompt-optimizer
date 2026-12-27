@@ -37,7 +37,7 @@ export function useConversationTester(
   optimizationContext: Ref<ConversationMessage[]>,
   optimizationContextTools: Ref<ToolDefinition[]>,
   variableManager: VariableManagerHooks | null,
-  selectedMessageId?: Ref<string>
+  selectedMessageId?: Ref<string>,
 ) {
   const toast = useToast()
   const { t } = useI18n()
@@ -54,7 +54,7 @@ export function useConversationTester(
     executeTest: async (
       isCompareMode: boolean,
       testVariables?: Record<string, string>,
-      testPanelRef?: TestAreaPanelInstance | null
+      testPanelRef?: TestAreaPanelInstance | null,
     ) => {
       if (!services.value?.promptService) {
         toast.error(t('toast.error.serviceInit'))
@@ -77,7 +77,7 @@ export function useConversationTester(
           [COMPARE_BASELINE_VARIANT_ID, COMPARE_CANDIDATE_VARIANT_ID] as const,
           async (variantId) => {
             await state.testConversation(variantId, testVariables, testPanelRef)
-          }
+          },
         )
       } else {
         // 单一模式：只测试优化后的会话
@@ -91,7 +91,7 @@ export function useConversationTester(
     testConversation: async (
       variantId: CompareTestVariantId,
       testVars?: Record<string, string>,
-      testPanelRef?: TestAreaPanelInstance | null
+      testPanelRef?: TestAreaPanelInstance | null,
     ) => {
       const isOriginal = variantId === COMPARE_BASELINE_VARIANT_ID
       const targetState = state.variantStates[variantId]
@@ -133,11 +133,12 @@ export function useConversationTester(
         // - 原始会话（original）：只有选中的消息使用 originalContent（V0），其他消息使用当前版本
         // - 优化会话（optimized）：所有消息都使用当前版本
         const messages: ConversationMessage[] = isOriginal
-          ? optimizationContext.value.map(msg => ({
+          ? optimizationContext.value.map((msg) => ({
               ...msg,
-              content: (selectedMessageId?.value && msg.id === selectedMessageId.value)
-                ? (msg.originalContent || msg.content)
-                : msg.content
+              content:
+                selectedMessageId?.value && msg.id === selectedMessageId.value
+                  ? msg.originalContent || msg.content
+                  : msg.content,
             }))
           : optimizationContext.value
 
@@ -156,10 +157,7 @@ export function useConversationTester(
             ...streamHandler,
             onToolCall: (toolCall: ToolCall) => {
               if (!hasTools) return
-              console.log(
-                `[useConversationTester] ${variantId} test tool call received:`,
-                toolCall
-              )
+              console.log(`[useConversationTester] ${variantId} test tool call received:`, toolCall)
               const toolCallResult: ToolCallResult = {
                 toolCall,
                 status: 'success',
@@ -167,7 +165,7 @@ export function useConversationTester(
               }
               testPanelRef?.handleToolCall(toolCallResult, variantId)
             },
-          }
+          },
         )
       } catch (error: unknown) {
         console.error(`[useConversationTester] ${variantId} test error:`, error)

@@ -1,14 +1,14 @@
 import { test, expect } from '../fixtures'
 
 async function waitForWorkspace(page: any, mode: string) {
-  const workspace = page
-    .locator(`[data-testid="workspace"][data-mode="${mode}"]`)
-    .first()
+  const workspace = page.locator(`[data-testid="workspace"][data-mode="${mode}"]`).first()
   await expect(workspace).toBeVisible({ timeout: 45000 })
 }
 
 test.describe('Root route bootstrap', () => {
-  test('restores the text workspace when storage takes over ten seconds and the favorite image store is pending', async ({ page }) => {
+  test('restores the text workspace when storage takes over ten seconds and the favorite image store is pending', async ({
+    page,
+  }) => {
     await page.clock.install()
     await page.addInitScript(() => {
       const open = IDBFactory.prototype.open
@@ -26,7 +26,9 @@ test.describe('Root route bootstrap', () => {
           Object.defineProperty(request, 'onsuccess', {
             set(handler) {
               success.set!.call(request, (event: Event) => {
-                window.addEventListener('release-startup-database', () => handler.call(request, event), { once: true })
+                window.addEventListener('release-startup-database', () => handler.call(request, event), {
+                  once: true,
+                })
                 document.documentElement.dataset.startupDatabase = 'waiting'
               })
             },

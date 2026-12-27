@@ -1,4 +1,4 @@
-import type { Template } from '../../../types';
+import type { Template } from '../../../types'
 
 export const template: Template = {
   id: 'context-user-prompt-basic',
@@ -62,11 +62,11 @@ export const template: Template = {
     version: '1.0.0',
     lastModified: 1704067200000,
     author: 'System',
-    description: "Уточняет запрос с учётом контекста, доступных инструментов и критериев приёмки.",
+    description: 'Уточняет запрос с учётом контекста, доступных инструментов и критериев приёмки.',
     templateType: 'contextUserOptimize',
     language: 'en',
     variant: 'context',
-    tags: ['context','user','optimize','basic']
+    tags: ['context', 'user', 'optimize', 'basic'],
   },
-  isBuiltin: true
-};
+  isBuiltin: true,
+}

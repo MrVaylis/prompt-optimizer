@@ -77,7 +77,7 @@ const props = withDefaults(
     loading: false,
     size: 'tiny',
     compact: true,
-  }
+  },
 )
 
 const emit = defineEmits<{

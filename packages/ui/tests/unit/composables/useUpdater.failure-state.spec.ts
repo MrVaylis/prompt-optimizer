@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  invalidateActionableCheckState,
-  type UpdaterState,
-} from '../../../src/composables/system/useUpdater'
+import { invalidateActionableCheckState, type UpdaterState } from '../../../src/composables/system/useUpdater'
 
 const createState = (overrides: Partial<UpdaterState> = {}): UpdaterState => ({
   hasUpdate: true,

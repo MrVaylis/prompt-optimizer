@@ -8,9 +8,7 @@ import {
   verifyAnalyzeButtonDisabledWhenEmpty,
   getWorkspace,
 } from '../helpers/analysis'
-import {
-  expectPromptVersionTagVisible,
-} from '../helpers/evaluation'
+import { expectPromptVersionTagVisible } from '../helpers/evaluation'
 import {
   clickOptimizeButton,
   expectOptimizedResultNotEmpty,
@@ -111,9 +109,10 @@ test.describe('Basic System - 提示词分析', () => {
     await workspace.getByTestId('prompt-panel-continue-optimize').click()
     const iterateModal = page.getByTestId('prompt-panel-iterate-modal')
     await expect(iterateModal).toBeVisible({ timeout: 15000 })
-    await iterateModal.getByTestId('prompt-panel-iterate-input').locator('textarea').fill(
-      '请进一步强化输出格式约束，并补充关键注意事项。'
-    )
+    await iterateModal
+      .getByTestId('prompt-panel-iterate-input')
+      .locator('textarea')
+      .fill('请进一步强化输出格式约束，并补充关键注意事项。')
     await iterateModal.getByTestId('prompt-panel-iterate-submit').click()
 
     await expectPromptVersionTagVisible(page, 2)

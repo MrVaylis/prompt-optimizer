@@ -88,7 +88,12 @@
             @dragend="handleImageDragEnd"
           >
             <NText strong class="image-card__label" :title="item.title || item.label">{{ item.label }}</NText>
-            <GripVertical v-if="canDragReorder" class="image-card__drag-handle" :size="16" aria-hidden="true" />
+            <GripVertical
+              v-if="canDragReorder"
+              class="image-card__drag-handle"
+              :size="16"
+              aria-hidden="true"
+            />
             <div v-else-if="reorderable && compact && items.length > 1" class="image-card__reorder">
               <NButton
                 quaternary
@@ -96,14 +101,16 @@
                 :disabled="disabled || loading || index === 0"
                 :aria-label="t('workspace.moveImageEarlier', { index: index + 1 })"
                 @click.stop="emitReorder(index, index - 1)"
-              >‹</NButton>
+                >‹</NButton
+              >
               <NButton
                 quaternary
                 size="tiny"
                 :disabled="disabled || loading || index === items.length - 1"
                 :aria-label="t('workspace.moveImageLater', { index: index + 1 })"
                 @click.stop="emitReorder(index, index + 1)"
-              >›</NButton>
+                >›</NButton
+              >
             </div>
             <NButton
               v-else-if="replaceable"
@@ -178,46 +185,49 @@ export interface ReferenceImageItem {
   removeAriaLabel?: string
 }
 
-const props = withDefaults(defineProps<{
-  items: ReferenceImageItem[]
-  label?: string
-  hint?: string
-  uploadText?: string
-  accept?: string
-  multiple?: boolean
-  max?: number
-  reorderable?: boolean
-  replaceable?: boolean
-  compact?: boolean
-  disabled?: boolean
-  loading?: boolean
-  uploadTestId?: string
-  listTestId?: string
-  cardTestIdPrefix?: string
-  uploadCardTestId?: string
-  previewFit?: 'cover' | 'contain'
-  previewTestId?: string
-  replaceTestId?: string
-}>(), {
-  label: '',
-  hint: '',
-  uploadText: '',
-  accept: 'image/png,image/jpeg',
-  multiple: true,
-  max: undefined,
-  reorderable: false,
-  replaceable: false,
-  compact: false,
-  disabled: false,
-  loading: false,
-  uploadTestId: undefined,
-  listTestId: undefined,
-  cardTestIdPrefix: undefined,
-  uploadCardTestId: undefined,
-  previewFit: 'cover',
-  previewTestId: undefined,
-  replaceTestId: undefined,
-})
+const props = withDefaults(
+  defineProps<{
+    items: ReferenceImageItem[]
+    label?: string
+    hint?: string
+    uploadText?: string
+    accept?: string
+    multiple?: boolean
+    max?: number
+    reorderable?: boolean
+    replaceable?: boolean
+    compact?: boolean
+    disabled?: boolean
+    loading?: boolean
+    uploadTestId?: string
+    listTestId?: string
+    cardTestIdPrefix?: string
+    uploadCardTestId?: string
+    previewFit?: 'cover' | 'contain'
+    previewTestId?: string
+    replaceTestId?: string
+  }>(),
+  {
+    label: '',
+    hint: '',
+    uploadText: '',
+    accept: 'image/png,image/jpeg',
+    multiple: true,
+    max: undefined,
+    reorderable: false,
+    replaceable: false,
+    compact: false,
+    disabled: false,
+    loading: false,
+    uploadTestId: undefined,
+    listTestId: undefined,
+    cardTestIdPrefix: undefined,
+    uploadCardTestId: undefined,
+    previewFit: 'cover',
+    previewTestId: undefined,
+    replaceTestId: undefined,
+  },
+)
 
 const emit = defineEmits<{
   'select-files': [files: File[]]
@@ -235,9 +245,11 @@ const fileDragDepth = ref(0)
 
 const hasCardExtra = computed(() => Boolean(slots['card-extra']))
 const canAddMore = computed(() => props.max === undefined || props.items.length < props.max)
-const canDragReorder = computed(() => props.reorderable && !props.compact && !props.disabled && !props.loading && props.items.length > 1)
-const externalDragOver = computed(() =>
-  fileDragDepth.value > 0 && draggingImageIndex.value === null && !props.disabled && !props.loading,
+const canDragReorder = computed(
+  () => props.reorderable && !props.compact && !props.disabled && !props.loading && props.items.length > 1,
+)
+const externalDragOver = computed(
+  () => fileDragDepth.value > 0 && draggingImageIndex.value === null && !props.disabled && !props.loading,
 )
 
 const triggerUpload = () => {
@@ -436,7 +448,11 @@ defineExpose({ triggerUpload })
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-md);
   background: var(--ui-surface);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease, opacity 0.18s ease;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease,
+    opacity 0.18s ease;
 }
 .reference-image-picker--with-extra .image-card,
 .reference-image-picker--with-extra .image-upload-card:not(.image-upload-card--empty) {
@@ -562,7 +578,9 @@ defineExpose({ triggerUpload })
   appearance: none;
   font: inherit;
   text-align: center;
-  transition: border-color var(--ui-duration-fast), box-shadow var(--ui-duration-fast);
+  transition:
+    border-color var(--ui-duration-fast),
+    box-shadow var(--ui-duration-fast);
 }
 .image-upload-card--empty {
   width: 100%;

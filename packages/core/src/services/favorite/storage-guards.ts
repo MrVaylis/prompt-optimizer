@@ -14,19 +14,13 @@ const FAVORITES_SOFT_WARNING_HEADROOM_BYTES = 8 * 1024
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value)
 
-const isFunctionMode = (
-  value: unknown,
-): value is FavoritePrompt['functionMode'] =>
+const isFunctionMode = (value: unknown): value is FavoritePrompt['functionMode'] =>
   value === 'basic' || value === 'context' || value === 'image' || value === 'video'
 
-const isOptimizationMode = (
-  value: unknown,
-): value is NonNullable<FavoritePrompt['optimizationMode']> =>
+const isOptimizationMode = (value: unknown): value is NonNullable<FavoritePrompt['optimizationMode']> =>
   value === 'system' || value === 'user'
 
-const isImageSubMode = (
-  value: unknown,
-): value is NonNullable<FavoritePrompt['imageSubMode']> =>
+const isImageSubMode = (value: unknown): value is NonNullable<FavoritePrompt['imageSubMode']> =>
   value === 'text2image' || value === 'image2image' || value === 'multiimage'
 
 const toTrimmedString = (value: unknown): string | undefined => {
@@ -58,17 +52,10 @@ const parseTimestamp = (value: unknown, fallback: number): number => {
 const normalizeTags = (value: unknown): string[] => {
   if (!Array.isArray(value)) return []
 
-  return Array.from(
-    new Set(
-      value
-        .map((tag) => (typeof tag === 'string' ? tag.trim() : ''))
-        .filter(Boolean),
-    ),
-  )
+  return Array.from(new Set(value.map((tag) => (typeof tag === 'string' ? tag.trim() : '')).filter(Boolean)))
 }
 
-export const getSerializedByteLength = (value: string): number =>
-  TEXT_ENCODER.encode(value).byteLength
+export const getSerializedByteLength = (value: string): number => TEXT_ENCODER.encode(value).byteLength
 
 export const assertFavoriteMetadataHasNoInlineImages = (
   value: unknown,
@@ -77,9 +64,7 @@ export const assertFavoriteMetadataHasNoInlineImages = (
 ): void => {
   if (typeof value === 'string') {
     if (INLINE_IMAGE_DATA_URL_RE.test(value.trim())) {
-      throw new FavoriteValidationError(
-        `Favorite metadata cannot contain inline image data URLs (${path})`,
-      )
+      throw new FavoriteValidationError(`Favorite metadata cannot contain inline image data URLs (${path})`)
     }
     return
   }
@@ -140,8 +125,7 @@ export const assertFavoritesPayloadWithinBudget = (
     )
   }
 
-  const softLimitExceeded =
-    totalBytes > FAVORITES_SOFT_LIMIT_BYTES - FAVORITES_SOFT_WARNING_HEADROOM_BYTES
+  const softLimitExceeded = totalBytes > FAVORITES_SOFT_LIMIT_BYTES - FAVORITES_SOFT_WARNING_HEADROOM_BYTES
   if (softLimitExceeded && options?.warnOnSoftLimit) {
     const logWarning = options.logWarning ?? console.warn
     logWarning(
@@ -155,10 +139,7 @@ export const assertFavoritesPayloadWithinBudget = (
   }
 }
 
-export const normalizeFavoriteRecord = (
-  value: unknown,
-  fallbackTimestamp = Date.now(),
-): FavoritePrompt => {
+export const normalizeFavoriteRecord = (value: unknown, fallbackTimestamp = Date.now()): FavoritePrompt => {
   if (!isPlainObject(value)) {
     throw new FavoriteValidationError('Favorite entry must be an object')
   }
@@ -172,18 +153,14 @@ export const normalizeFavoriteRecord = (
   const content = rawContent
   const metadata = isPlainObject(raw.metadata) ? { ...raw.metadata } : undefined
   const originalContent = toTrimmedString(raw.originalContent)
-  const nextMetadata = originalContent
-    ? { ...(metadata || {}), originalContent }
-    : metadata
+  const nextMetadata = originalContent ? { ...(metadata || {}), originalContent } : metadata
 
   assertFavoriteMetadataHasNoInlineImages(nextMetadata)
 
   const functionMode: FavoritePrompt['functionMode'] = isFunctionMode(raw.functionMode)
     ? raw.functionMode
     : 'basic'
-  let optimizationMode: FavoritePrompt['optimizationMode'] = isOptimizationMode(
-    raw.optimizationMode,
-  )
+  let optimizationMode: FavoritePrompt['optimizationMode'] = isOptimizationMode(raw.optimizationMode)
     ? raw.optimizationMode
     : undefined
   let imageSubMode: FavoritePrompt['imageSubMode'] = isImageSubMode(raw.imageSubMode)
@@ -217,14 +194,10 @@ export const normalizeFavoriteRecord = (
 
   const createdAt = parseTimestamp(raw.createdAt, fallbackTimestamp)
   const updatedAt = parseTimestamp(raw.updatedAt, createdAt)
-  const title =
-    toTrimmedString(raw.title) ||
-    (content.length > 50 ? `${content.slice(0, 50)}...` : content)
+  const title = toTrimmedString(raw.title) || (content.length > 50 ? `${content.slice(0, 50)}...` : content)
 
   const favorite: FavoritePrompt = {
-    id:
-      toTrimmedString(raw.id) ||
-      `fav_salvaged_${createdAt}_${Math.random().toString(36).slice(2, 11)}`,
+    id: toTrimmedString(raw.id) || `fav_salvaged_${createdAt}_${Math.random().toString(36).slice(2, 11)}`,
     title,
     content,
     description: typeof raw.description === 'string' ? raw.description : undefined,
@@ -242,9 +215,7 @@ export const normalizeFavoriteRecord = (
         ? (optimizationMode as 'system' | 'user')
         : undefined,
     imageSubMode:
-      functionMode === 'image'
-        ? (imageSubMode as 'text2image' | 'image2image' | 'multiimage')
-        : undefined,
+      functionMode === 'image' ? (imageSubMode as 'text2image' | 'image2image' | 'multiimage') : undefined,
     metadata: nextMetadata,
   }
 

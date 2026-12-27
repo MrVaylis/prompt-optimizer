@@ -1,4 +1,4 @@
-import { createAnalysisTemplate } from '../../builders';
+import { createAnalysisTemplate } from '../../builders'
 
 export const template = createAnalysisTemplate(
   {
@@ -12,5 +12,5 @@ export const template = createAnalysisTemplate(
     subjectLabel: '用户提示词',
     roleName: '用户提示词迭代分析专家',
   },
-  true
-);
+  true,
+)

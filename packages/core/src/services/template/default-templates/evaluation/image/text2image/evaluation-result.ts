@@ -1,4 +1,4 @@
-import type { MessageTemplate, Template } from '../../../../types';
+import type { MessageTemplate, Template } from '../../../../types'
 
 export const template: Template = {
   id: 'evaluation-image-text2image-result',
@@ -101,4 +101,4 @@ improvements 与 patchPlan 规则：
     tags: ['evaluation', 'image', 'text2image', 'result'],
   },
   isBuiltin: true,
-};
+}

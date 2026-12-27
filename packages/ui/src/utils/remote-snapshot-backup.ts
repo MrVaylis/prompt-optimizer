@@ -1,10 +1,4 @@
-import type {
-  FullImageData,
-  IDataManager,
-  IFavoriteManager,
-  IImageStorageService,
-  ImageMetadata,
-} from '@prompt-optimizer/core'
+import type { FullImageData, IDataManager, IFavoriteManager, IImageStorageService, ImageMetadata } from '@prompt-optimizer/core'
 
 import {
   DEFAULT_DATA_MANAGER_PACKAGE_SECTIONS,
@@ -179,24 +173,18 @@ type PreparedImageCheck = { store: DataManagerImageStoreKey; id: string; bytes: 
 
 const EMPTY_APP_DATA_JSON = JSON.stringify({ version: 1, data: {} }, null, 2)
 const EMPTY_FAVORITES_JSON = JSON.stringify({ version: '1.0', favorites: [], categories: [], tags: [] }, null, 2)
-const ALL_DATA_MANAGER_PACKAGE_SECTIONS = Object.keys(
-  DEFAULT_DATA_MANAGER_PACKAGE_SECTIONS,
-) as DataManagerPackageSection[]
+const ALL_DATA_MANAGER_PACKAGE_SECTIONS = Object.keys(DEFAULT_DATA_MANAGER_PACKAGE_SECTIONS) as DataManagerPackageSection[]
 
-const resolveSectionSelection = (
-  sections?: Partial<DataManagerPackageSectionSelection>,
-): DataManagerPackageSectionSelection => ({
+const resolveSectionSelection = (sections?: Partial<DataManagerPackageSectionSelection>): DataManagerPackageSectionSelection => ({
   ...DEFAULT_DATA_MANAGER_PACKAGE_SECTIONS,
   ...(sections ?? {}),
 })
 
-const getManifestIncludedSectionSet = (
-  manifest: RemoteSnapshotManifest,
-): Set<DataManagerPackageSection> => {
+const getManifestIncludedSectionSet = (manifest: RemoteSnapshotManifest): Set<DataManagerPackageSection> => {
   const included = Array.isArray(manifest.includedSections)
     ? manifest.includedSections.filter((section): section is DataManagerPackageSection =>
-      ALL_DATA_MANAGER_PACKAGE_SECTIONS.includes(section as DataManagerPackageSection),
-    )
+        ALL_DATA_MANAGER_PACKAGE_SECTIONS.includes(section as DataManagerPackageSection),
+      )
     : []
 
   if (included.length > 0) {
@@ -209,7 +197,10 @@ const getManifestIncludedSectionSet = (
     ...manifest.assets.map((asset) => asset.store),
     ...manifest.missingAssets.map((asset) => asset.store),
     // Older snapshots could keep favorite assets in imageCache.
-    ...(manifest.assets.some(asset => asset.store === 'imageCache') || manifest.missingAssets.some(asset => asset.store === 'imageCache') ? ['favoriteImages' as const] : []),
+    ...(manifest.assets.some((asset) => asset.store === 'imageCache') ||
+    manifest.missingAssets.some((asset) => asset.store === 'imageCache')
+      ? ['favoriteImages' as const]
+      : []),
   ])
 }
 
@@ -226,32 +217,22 @@ const resolveRestoreSectionSelection = (
   }, {} as DataManagerPackageSectionSelection)
 }
 
-const snapshotDirectory = (snapshotId: string): string =>
-  joinRemotePath(REMOTE_SNAPSHOT_ROOT, 'snapshots', snapshotId)
+const snapshotDirectory = (snapshotId: string): string => joinRemotePath(REMOTE_SNAPSHOT_ROOT, 'snapshots', snapshotId)
 
-const snapshotManifestPath = (snapshotId: string): string =>
-  joinRemotePath(snapshotDirectory(snapshotId), MANIFEST_FILE_NAME)
+const snapshotManifestPath = (snapshotId: string): string => joinRemotePath(snapshotDirectory(snapshotId), MANIFEST_FILE_NAME)
 
-const snapshotAppDataPath = (snapshotId: string): string =>
-  joinRemotePath(snapshotDirectory(snapshotId), APP_DATA_FILE_NAME)
+const snapshotAppDataPath = (snapshotId: string): string => joinRemotePath(snapshotDirectory(snapshotId), APP_DATA_FILE_NAME)
 
-const snapshotFavoritesPath = (snapshotId: string): string =>
-  joinRemotePath(snapshotDirectory(snapshotId), FAVORITES_FILE_NAME)
+const snapshotFavoritesPath = (snapshotId: string): string => joinRemotePath(snapshotDirectory(snapshotId), FAVORITES_FILE_NAME)
 
-export const createRemoteSnapshotId = (date = new Date()): string =>
-  date.toISOString().replace(/[:.]/g, '-')
+export const createRemoteSnapshotId = (date = new Date()): string => date.toISOString().replace(/[:.]/g, '-')
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value)
 
 const textEncoder = new TextEncoder()
 
-const remoteAssetPath = (
-  store: DataManagerImageStoreKey,
-  id: string,
-  mimeType: string,
-  contentHash?: string,
-): string =>
+const remoteAssetPath = (store: DataManagerImageStoreKey, id: string, mimeType: string, contentHash?: string): string =>
   joinRemotePath(REMOTE_SNAPSHOT_ROOT, 'assets', store, safeImageResourceFileName(id, mimeType, contentHash))
 
 const parseManifest = (json: string): RemoteSnapshotManifest => {
@@ -269,10 +250,15 @@ const parseManifest = (json: string): RemoteSnapshotManifest => {
   }
   const identities = new Set<string>()
   for (const asset of parsed.assets) {
-    if (!isRecord(asset) || asset.kind !== 'image' ||
+    if (
+      !isRecord(asset) ||
+      asset.kind !== 'image' ||
       (asset.store !== 'imageCache' && asset.store !== 'favoriteImages') ||
-      typeof asset.id !== 'string' || !asset.id.trim() ||
-      typeof asset.path !== 'string' || !asset.path.startsWith(`${REMOTE_SNAPSHOT_ROOT}/assets/${asset.store}/`)) {
+      typeof asset.id !== 'string' ||
+      !asset.id.trim() ||
+      typeof asset.path !== 'string' ||
+      !asset.path.startsWith(`${REMOTE_SNAPSHOT_ROOT}/assets/${asset.store}/`)
+    ) {
       throw new Error('Invalid remote snapshot image resource')
     }
     const identity = `${asset.store}:${asset.id}`
@@ -280,18 +266,28 @@ const parseManifest = (json: string): RemoteSnapshotManifest => {
     identities.add(identity)
   }
   for (const missing of parsed.missingAssets) {
-    if (!isRecord(missing) || (missing.store !== 'imageCache' && missing.store !== 'favoriteImages') ||
-      typeof missing.id !== 'string' || !missing.id.trim()) throw new Error('Invalid missing image resource')
+    if (
+      !isRecord(missing) ||
+      (missing.store !== 'imageCache' && missing.store !== 'favoriteImages') ||
+      typeof missing.id !== 'string' ||
+      !missing.id.trim()
+    )
+      throw new Error('Invalid missing image resource')
   }
-  if (parsed.includedSections !== undefined && (!Array.isArray(parsed.includedSections) ||
-    !parsed.includedSections.every(section => ALL_DATA_MANAGER_PACKAGE_SECTIONS.includes(section)))) {
+  if (
+    parsed.includedSections !== undefined &&
+    (!Array.isArray(parsed.includedSections) ||
+      !parsed.includedSections.every((section) => ALL_DATA_MANAGER_PACKAGE_SECTIONS.includes(section)))
+  ) {
     throw new Error('Invalid remote snapshot included sections')
   }
   if (parsed.assetCounts !== undefined) {
     const counts = parsed.assetCounts
     const assets = parsed.assets
-    if (!isRecord(counts) || ['imageCache', 'favoriteImages'].some(store =>
-      counts[store] !== assets.filter(asset => asset.store === store).length)) {
+    if (
+      !isRecord(counts) ||
+      ['imageCache', 'favoriteImages'].some((store) => counts[store] !== assets.filter((asset) => asset.store === store).length)
+    ) {
       throw new Error('Remote snapshot asset counts do not match its manifest')
     }
   }
@@ -312,9 +308,7 @@ const getImportStorageService = (
   store: DataManagerImageStoreKey,
   options: RestoreRemoteSnapshotOptions,
 ): BackupImageRestoreStorage | null | undefined =>
-  store === 'favoriteImages'
-    ? options.favoriteImageStorageService
-    : options.imageStorageService
+  store === 'favoriteImages' ? options.favoriteImageStorageService : options.imageStorageService
 
 const getRemoteObjectEntry = async (
   objectStore: RemoteObjectStore,
@@ -323,7 +317,7 @@ const getRemoteObjectEntry = async (
   if (typeof objectStore.head === 'function') {
     return objectStore.head(path)
   }
-  return await objectStore.exists(path) ? { path } : null
+  return (await objectStore.exists(path)) ? { path } : null
 }
 
 const remoteObjectCanReuseContentAddressedBytes = (
@@ -349,8 +343,8 @@ const collectStoreAssets = async (
   uploaded: number
   skipped: number
 }> => {
-  const metadataList = await config.service?.listAllMetadata() ?? []
-  const metadataById = new Map(metadataList.map(metadata => [metadata.id, metadata]))
+  const metadataList = (await config.service?.listAllMetadata()) ?? []
+  const metadataById = new Map(metadataList.map((metadata) => [metadata.id, metadata]))
   const ids = [...new Set([...metadataById.keys(), ...requiredIds])]
   onProgress?.({
     phase: 'scan',
@@ -419,18 +413,13 @@ const collectStoreAssets = async (
   return { assets, missing, uploaded, skipped }
 }
 
-export const createRemoteSnapshotBackup = async (
-  options: ExportRemoteSnapshotOptions,
-): Promise<RemoteSnapshotBackupResult> => {
+export const createRemoteSnapshotBackup = async (options: ExportRemoteSnapshotOptions): Promise<RemoteSnapshotBackupResult> => {
   const sections = resolveSectionSelection(options.sections)
   const snapshotId = createRemoteSnapshotId()
   options.onProgress?.({ phase: 'prepare' })
-  const appDataJson = sections.appData
-    ? await options.dataManager.exportAllData()
-    : EMPTY_APP_DATA_JSON
-  const favoritesJson = sections.favorites && options.favoriteManager
-    ? await options.favoriteManager.exportFavorites()
-    : EMPTY_FAVORITES_JSON
+  const appDataJson = sections.appData ? await options.dataManager.exportAllData() : EMPTY_APP_DATA_JSON
+  const favoritesJson =
+    sections.favorites && options.favoriteManager ? await options.favoriteManager.exportFavorites() : EMPTY_FAVORITES_JSON
 
   validateJsonText(appDataJson, 'app-data.json')
   validateJsonText(favoritesJson, 'favorites.json')
@@ -454,15 +443,20 @@ export const createRemoteSnapshotBackup = async (
 
   for (const config of storeConfigs) {
     if (!sections[config.key]) continue
-    const result = await collectStoreAssets(options.objectStore, config, options.onProgress, references[config.key],
-      config.key === 'favoriteImages' ? options.imageStorageService : undefined)
+    const result = await collectStoreAssets(
+      options.objectStore,
+      config,
+      options.onProgress,
+      references[config.key],
+      config.key === 'favoriteImages' ? options.imageStorageService : undefined,
+    )
     assets.push(...result.assets)
     missingAssets.push(...result.missing)
     uploadedAssets += result.uploaded
     skippedAssets += result.skipped
   }
   for (const missing of findMissingBackupImageReferences(references, assets)) {
-    if (sections[missing.store] && !missingAssets.some(item => item.store === missing.store && item.id === missing.id)) {
+    if (sections[missing.store] && !missingAssets.some((item) => item.store === missing.store && item.id === missing.id)) {
       missingAssets.push(missing)
     }
   }
@@ -479,8 +473,7 @@ export const createRemoteSnapshotBackup = async (
       imageCache: assets.filter((asset) => asset.store === 'imageCache').length,
       favoriteImages: assets.filter((asset) => asset.store === 'favoriteImages').length,
     },
-    includedSections: (Object.keys(sections) as DataManagerPackageSection[])
-      .filter((section) => sections[section]),
+    includedSections: (Object.keys(sections) as DataManagerPackageSection[]).filter((section) => sections[section]),
   }
 
   options.onProgress?.({ phase: 'metadata-upload', current: 1, total: 2, item: APP_DATA_FILE_NAME })
@@ -542,9 +535,7 @@ export const listRemoteSnapshotBackups = async (
   if (manifests.length > 0 && snapshots.length === 0) {
     throw new UnreadableRemoteSnapshotsError()
   }
-  return snapshots.sort(
-    (a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')) || b.id.localeCompare(a.id),
-  )
+  return snapshots.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')) || b.id.localeCompare(a.id))
 }
 
 const prepareRemoteSnapshotRestore = async (
@@ -575,16 +566,18 @@ const prepareRemoteSnapshotRestore = async (
     ...(sections.favoriteImages ? ['favoriteImages' as const] : []),
   ])
 
-  const appDataJson = sections.appData
-    ? await options.objectStore.getText(manifest.appDataPath)
-    : null
-  const favoritesJson = sections.favorites
-    ? await options.objectStore.getText(manifest.favoritesPath)
-    : null
+  const appDataJson = sections.appData ? await options.objectStore.getText(manifest.appDataPath) : null
+  const favoritesJson = sections.favorites ? await options.objectStore.getText(manifest.favoritesPath) : null
 
   if (appDataJson !== null) validateJsonText(appDataJson, 'app-data.json')
   if (favoritesJson !== null) validateJsonText(favoritesJson, 'favorites.json')
-  await preflightBackupData(appDataJson, favoritesJson, options.dataManager, options.favoriteManager, options.favoriteMergeStrategy)
+  await preflightBackupData(
+    appDataJson,
+    favoritesJson,
+    options.dataManager,
+    options.favoriteManager,
+    options.favoriteMergeStrategy,
+  )
 
   const images: PreparedImageRestore[] = []
   const checks: PreparedImageCheck[] = []
@@ -637,7 +630,10 @@ const prepareRemoteSnapshotRestore = async (
 
   report.missing.push(...manifest.missingAssets.filter((asset) => selectedStores.has(asset.store)))
   for (const missing of findMissingBackupImageReferences(references, restoreAssets)) {
-    if (selectedStores.has(missing.store) && !report.missing.some(item => item.store === missing.store && item.id === missing.id)) {
+    if (
+      selectedStores.has(missing.store) &&
+      !report.missing.some((item) => item.store === missing.store && item.id === missing.id)
+    ) {
       report.missing.push(missing)
     }
   }
@@ -647,12 +643,18 @@ const prepareRemoteSnapshotRestore = async (
       report.missing.length ? `missing=${report.missing.length}` : '',
       report.corrupt.length ? `corrupt=${report.corrupt.length}` : '',
       report.errors.length ? `errors=${report.errors.length}` : '',
-    ].filter(Boolean).join(', ')
+    ]
+      .filter(Boolean)
+      .join(', ')
     throw new Error(`Remote snapshot restore validation failed: ${details}`)
   }
   for (const store of selectedStores) {
     const storage = getImportStorageService(store, options)
-    if (storage) await assertImageRestoreCapacity(images.filter(item => item.store === store).map(item => item.image), storage)
+    if (storage)
+      await assertImageRestoreCapacity(
+        images.filter((item) => item.store === store).map((item) => item.image),
+        storage,
+      )
   }
 
   return {
@@ -690,14 +692,16 @@ export const restoreRemoteSnapshotBackup = async (
     }
     for (const check of prepared.checks) {
       const storage = getImportStorageService(check.store, options)!
-      if (!await hasMatchingImageResource(check, check.bytes, storage)) throw new Error(`Restored image is missing: ${check.id}`)
+      if (!(await hasMatchingImageResource(check, check.bytes, storage)))
+        throw new Error(`Restored image is missing: ${check.id}`)
     }
 
     if (prepared.favoritesJson !== null && options.favoriteManager) {
       publishingReferences = true
       options.onProgress?.({ phase: 'restore-write', item: FAVORITES_FILE_NAME })
       const result = await options.favoriteManager.importFavorites(prepared.favoritesJson, {
-        mergeStrategy: options.favoriteMergeStrategy ?? 'overwrite', matchBy: 'id',
+        mergeStrategy: options.favoriteMergeStrategy ?? 'overwrite',
+        matchBy: 'id',
       })
       if (result.errors.length > 0) {
         throw new Error(`Favorites import failed: ${result.errors.join('; ')}`)
@@ -711,8 +715,14 @@ export const restoreRemoteSnapshotBackup = async (
       await options.dataManager.importAllData(prepared.appDataJson)
     }
   } catch (error) {
-    try { if (!publishingReferences) await rollbackAddedBackupImages(written) } catch (rollbackError) {
-      throw new AggregateError([error, rollbackError], `${error instanceof Error ? error.message : String(error)}; ${(rollbackError as Error).message}`, { cause: rollbackError })
+    try {
+      if (!publishingReferences) await rollbackAddedBackupImages(written)
+    } catch (rollbackError) {
+      throw new AggregateError(
+        [error, rollbackError],
+        `${error instanceof Error ? error.message : String(error)}; ${(rollbackError as Error).message}`,
+        { cause: rollbackError },
+      )
     }
     throw error
   }
@@ -725,9 +735,7 @@ export const restoreRemoteSnapshotBackup = async (
   return prepared.report
 }
 
-const readCommittedSnapshotManifests = async (
-  objectStore: RemoteObjectStore,
-): Promise<RemoteSnapshotManifest[]> => {
+const readCommittedSnapshotManifests = async (objectStore: RemoteObjectStore): Promise<RemoteSnapshotManifest[]> => {
   const entries = await objectStore.list(joinRemotePath(REMOTE_SNAPSHOT_ROOT, 'snapshots'))
   const manifestEntries = entries.filter((entry) => entry.path.endsWith(`/${MANIFEST_FILE_NAME}`))
   const manifests: RemoteSnapshotManifest[] = []

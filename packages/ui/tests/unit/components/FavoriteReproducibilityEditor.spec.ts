@@ -26,7 +26,8 @@ const naiveStubs = {
   },
   NCheckbox: {
     name: 'NCheckbox',
-    template: '<label class="n-checkbox"><input type="checkbox" :checked="checked" @change="$emit(\'update:checked\', $event.target.checked)" /><slot /></label>',
+    template:
+      '<label class="n-checkbox"><input type="checkbox" :checked="checked" @change="$emit(\'update:checked\', $event.target.checked)" /><slot /></label>',
     props: ['checked'],
     emits: ['update:checked'],
   },
@@ -50,13 +51,15 @@ const naiveStubs = {
   },
   NInput: {
     name: 'NInput',
-    template: '<input class="n-input" :placeholder="placeholder" :value="value" @input="$emit(\'update:value\', $event.target.value)" />',
+    template:
+      '<input class="n-input" :placeholder="placeholder" :value="value" @input="$emit(\'update:value\', $event.target.value)" />',
     props: ['value', 'placeholder', 'type', 'autosize'],
     emits: ['update:value'],
   },
   NSelect: {
     name: 'NSelect',
-    template: '<select class="n-select" :value="value" @change="$emit(\'update:value\', $event.target.value)"><option value=""></option><option v-for="option in options" :key="option.value" :value="option.value">{{ option.label }}</option></select>',
+    template:
+      '<select class="n-select" :value="value" @change="$emit(\'update:value\', $event.target.value)"><option value=""></option><option v-for="option in options" :key="option.value" :value="option.value">{{ option.label }}</option></select>',
     props: ['value', 'options', 'clearable', 'placeholder'],
     emits: ['update:value'],
   },
@@ -107,9 +110,9 @@ const naiveStubs = {
 const findField = (wrapper: any, testId: string) =>
   wrapper.find(
     `[data-testid="${testId}"] textarea, ` +
-    `[data-testid="${testId}"] input, ` +
-    `textarea[data-testid="${testId}"], ` +
-    `input[data-testid="${testId}"]`,
+      `[data-testid="${testId}"] input, ` +
+      `textarea[data-testid="${testId}"], ` +
+      `input[data-testid="${testId}"]`,
   )
 
 const mountComponent = () =>
@@ -150,7 +153,15 @@ describe('FavoriteReproducibilityEditor', () => {
       props: {
         variables: [],
         examples: [
-          { id: 'ex-001', text: 'Existing example', parameters: {}, images: [], imageAssetIds: [], inputImages: [], inputImageAssetIds: [] },
+          {
+            id: 'ex-001',
+            text: 'Existing example',
+            parameters: {},
+            images: [],
+            imageAssetIds: [],
+            inputImages: [],
+            inputImageAssetIds: [],
+          },
         ],
         panelMode: 'review',
       },
@@ -172,7 +183,15 @@ describe('FavoriteReproducibilityEditor', () => {
       props: {
         variables: [],
         examples: [
-          { id: 'ex-001', text: 'First favorite example', parameters: {}, images: [], imageAssetIds: [], inputImages: [], inputImageAssetIds: [] },
+          {
+            id: 'ex-001',
+            text: 'First favorite example',
+            parameters: {},
+            images: [],
+            imageAssetIds: [],
+            inputImages: [],
+            inputImageAssetIds: [],
+          },
         ],
         panelMode: 'review',
       },
@@ -186,7 +205,15 @@ describe('FavoriteReproducibilityEditor', () => {
 
     await wrapper.setProps({
       examples: [
-        { id: 'ex-001', text: 'Second favorite example', parameters: {}, images: [], imageAssetIds: [], inputImages: [], inputImageAssetIds: [] },
+        {
+          id: 'ex-001',
+          text: 'Second favorite example',
+          parameters: {},
+          images: [],
+          imageAssetIds: [],
+          inputImages: [],
+          inputImageAssetIds: [],
+        },
       ],
     })
 
@@ -422,8 +449,12 @@ describe('FavoriteReproducibilityEditor', () => {
     const remainingExamples = wrapper.emitted('update:examples')?.at(-1)?.[0]
     await wrapper.setProps({ examples: remainingExamples })
 
-    expect((findField(wrapper, 'favorite-repro-example-parameter-key').element as HTMLInputElement).value).toBe('')
-    expect((findField(wrapper, 'favorite-repro-example-parameter-new-value').element as HTMLInputElement).value).toBe('')
+    expect(
+      (findField(wrapper, 'favorite-repro-example-parameter-key').element as HTMLInputElement).value,
+    ).toBe('')
+    expect(
+      (findField(wrapper, 'favorite-repro-example-parameter-new-value').element as HTMLInputElement).value,
+    ).toBe('')
     expect((findField(wrapper, 'favorite-repro-example-images').element as HTMLInputElement).value).toBe('')
   })
 
@@ -458,7 +489,9 @@ describe('FavoriteReproducibilityEditor', () => {
       'data:image/png;base64,input-preview',
     ])
     expect((findField(wrapper, 'favorite-repro-example-images').element as HTMLInputElement).value).toBe('')
-    expect((findField(wrapper, 'favorite-repro-example-input-images').element as HTMLInputElement).value).toBe('')
+    expect(
+      (findField(wrapper, 'favorite-repro-example-input-images').element as HTMLInputElement).value,
+    ).toBe('')
   })
 
   it('emits an explicit request to add example images to the favorite image list', async () => {

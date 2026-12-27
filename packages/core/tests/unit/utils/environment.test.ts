@@ -1,10 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import {
-  clearCustomModelEnvCache,
-  getEnvVar,
-  scanCustomModelEnvVars,
-} from '../../../src/utils/environment'
+import { clearCustomModelEnvCache, getEnvVar, scanCustomModelEnvVars } from '../../../src/utils/environment'
 
 const TEST_ENV_KEYS = [
   'VITE_CUSTOM_API_KEY_nvidia_test',
@@ -85,8 +81,8 @@ describe('scanCustomModelEnvVars', () => {
     expect(models.nvidia_test.params).not.toHaveProperty('stream')
     expect(
       warnSpy.mock.calls.some(([message]) =>
-        String(message).includes('Ignored forbidden PARAMS keys for nvidia_test: model, messages, stream')
-      )
+        String(message).includes('Ignored forbidden PARAMS keys for nvidia_test: model, messages, stream'),
+      ),
     ).toBe(true)
   })
 
@@ -125,8 +121,8 @@ describe('scanCustomModelEnvVars', () => {
     expect(models.invalid_json_test.params).toBeUndefined()
     expect(
       warnSpy.mock.calls.some(([message]) =>
-        String(message).includes('Failed to parse PARAMS for invalid_json_test:')
-      )
+        String(message).includes('Failed to parse PARAMS for invalid_json_test:'),
+      ),
     ).toBe(true)
   })
 
@@ -143,8 +139,8 @@ describe('scanCustomModelEnvVars', () => {
     expect(models.invalid_json_test.customHeaders).toBeUndefined()
     expect(
       warnSpy.mock.calls.some(([message]) =>
-        String(message).includes('Failed to parse HEADERS for invalid_json_test:')
-      )
+        String(message).includes('Failed to parse HEADERS for invalid_json_test:'),
+      ),
     ).toBe(true)
   })
 
@@ -164,8 +160,10 @@ describe('scanCustomModelEnvVars', () => {
     expect(models.forbidden_test.customHeaders).toBeUndefined()
     expect(
       warnSpy.mock.calls.some(([message]) =>
-        String(message).includes('Ignored invalid HEADERS for forbidden_test: Authorization (forbidden-name)')
-      )
+        String(message).includes(
+          'Ignored invalid HEADERS for forbidden_test: Authorization (forbidden-name)',
+        ),
+      ),
     ).toBe(true)
   })
 
@@ -182,8 +180,8 @@ describe('scanCustomModelEnvVars', () => {
     expect(models.invalid_shape_test.params).toBeUndefined()
     expect(
       warnSpy.mock.calls.some(([message]) =>
-        String(message).includes('Invalid PARAMS for invalid_shape_test: must be a JSON object')
-      )
+        String(message).includes('Invalid PARAMS for invalid_shape_test: must be a JSON object'),
+      ),
     ).toBe(true)
   })
 

@@ -1,76 +1,136 @@
 import { computed, inject, provide, shallowRef, toRaw, watch, type InjectionKey, type Ref } from 'vue'
-import { applyPatchOperationsToText, diagnosticPatchKey, uniqueDiagnosticPatches, type PatchOperation } from '@prompt-optimizer/core'
+import {
+  applyPatchOperationsToText,
+  diagnosticPatchKey,
+  uniqueDiagnosticPatches,
+  type PatchOperation,
+} from '@prompt-optimizer/core'
 import type { UseEvaluationReturn } from './useEvaluation'
 import type { useBasicWorkspaceLogic } from '../workspaces/useBasicWorkspaceLogic'
 import { useI18n } from 'vue-i18n'
 import { useToast } from '../ui/useToast'
 
 const kinds = ['prompt-only', 'prompt-iterate'] as const
-type PromptKind = typeof kinds[number]
-const key: InjectionKey<Readonly<Ref<{ type: PromptKind; operations: readonly PatchOperation[] } | undefined>>> = Symbol('previous basic prompt diagnosis')
-export function usePreviousDiagnosis() { return inject(key, computed(() => undefined)) }
+type PromptKind = (typeof kinds)[number]
+const key: InjectionKey<
+  Readonly<Ref<{ type: PromptKind; operations: readonly PatchOperation[] } | undefined>>
+> = Symbol('previous basic prompt diagnosis')
+export function usePreviousDiagnosis() {
+  return inject(
+    key,
+    computed(() => undefined),
+  )
+}
 const sameInstance = (a: PatchOperation, b: PatchOperation) => toRaw(a) === toRaw(b)
 
 // Rebase by the original exact range, never by blindly reusing an occurrence
 // number. A sibling occurrence survives if its original span was not touched.
-export function remainingCompatible(before: string, operation: PatchOperation, operations: readonly PatchOperation[]) {
+export function remainingCompatible(
+  before: string,
+  operation: PatchOperation,
+  operations: readonly PatchOperation[],
+) {
   const change = applyPatchOperationsToText(before, operation)
   if (!change.ok || !change.report.range) return []
   const { from, to } = change.report.range
   const delta = change.text.length - before.length
-  return uniqueDiagnosticPatches(operations.flatMap(op => {
-    const prior = applyPatchOperationsToText(before, op)
-    const range = prior.report.range
-    if (!prior.ok || !range) return []
-    const expected = range.to <= from ? range.from : range.from >= to ? range.from + delta : -1
-    if (expected < 0 || !op.oldText) return []
+  return uniqueDiagnosticPatches(
+    operations.flatMap((op) => {
+      const prior = applyPatchOperationsToText(before, op)
+      const range = prior.report.range
+      if (!prior.ok || !range) return []
+      const expected = range.to <= from ? range.from : range.from >= to ? range.from + delta : -1
+      if (expected < 0 || !op.oldText) return []
 
-    let occurrence = 1, position = change.text.indexOf(op.oldText)
-    while (position >= 0 && position < expected) {
-      position = change.text.indexOf(op.oldText, position + 1)
-      occurrence++
-    }
-    if (position !== expected) return []
-    // A changed occurrence gets a new identity, so an event queued for the
-    // earlier applied card can never be interpreted as this surviving card.
-    const rebased = occurrence === (op.occurrence ?? 1) ? op : { ...op, occurrence }
-    const verified = applyPatchOperationsToText(change.text, rebased)
-    return verified.ok && verified.report.range?.from === expected &&
-      verified.report.range.to === expected + op.oldText.length ? [rebased] : []
-  }))
+      let occurrence = 1,
+        position = change.text.indexOf(op.oldText)
+      while (position >= 0 && position < expected) {
+        position = change.text.indexOf(op.oldText, position + 1)
+        occurrence++
+      }
+      if (position !== expected) return []
+      // A changed occurrence gets a new identity, so an event queued for the
+      // earlier applied card can never be interpreted as this surviving card.
+      const rebased = occurrence === (op.occurrence ?? 1) ? op : { ...op, occurrence }
+      const verified = applyPatchOperationsToText(change.text, rebased)
+      return verified.ok &&
+        verified.report.range?.from === expected &&
+        verified.report.range.to === expected + op.oldText.length
+        ? [rebased]
+        : []
+    }),
+  )
 }
 
-export function useBasicPatchReview(logic: ReturnType<typeof useBasicWorkspaceLogic>, evaluation: UseEvaluationReturn,
-  panel: Readonly<Ref<{ recordTextReplacement?: (before: string, after: string, operations?: readonly PatchOperation[]) => void; isPatchApplied?: (operation: PatchOperation) => boolean } | null>>,
-  blocked: () => boolean = () => false) {
-  const { t } = useI18n(), toast = useToast()
-  const snapshot = () => [logic.prompt.value, logic.currentVersionId.value, logic.optimizedPrompt.value] as const
-  const carry = shallowRef<{ scope: ReturnType<typeof snapshot>; type: typeof kinds[number]; operations: PatchOperation[] }>()
+export function useBasicPatchReview(
+  logic: ReturnType<typeof useBasicWorkspaceLogic>,
+  evaluation: UseEvaluationReturn,
+  panel: Readonly<
+    Ref<{
+      recordTextReplacement?: (before: string, after: string, operations?: readonly PatchOperation[]) => void
+      isPatchApplied?: (operation: PatchOperation) => boolean
+    } | null>
+  >,
+  blocked: () => boolean = () => false,
+) {
+  const { t } = useI18n(),
+    toast = useToast()
+  const snapshot = () =>
+    [logic.prompt.value, logic.currentVersionId.value, logic.optimizedPrompt.value] as const
+  const carry = shallowRef<{
+    scope: ReturnType<typeof snapshot>
+    type: (typeof kinds)[number]
+    operations: PatchOperation[]
+  }>()
   provide(key, carry)
-  watch(snapshot, scope => {
-    if (carry.value && scope.some((part, i) => part !== carry.value!.scope[i])) carry.value = undefined
-  }, { flush: 'sync' })
-  watch(() => kinds.some(kind => evaluation.state[kind].isEvaluating), running => {
-    if (running) carry.value = undefined
-  }, { flush: 'sync' })
+  watch(
+    snapshot,
+    (scope) => {
+      if (carry.value && scope.some((part, i) => part !== carry.value!.scope[i])) carry.value = undefined
+    },
+    { flush: 'sync' },
+  )
+  watch(
+    () => kinds.some((kind) => evaluation.state[kind].isEvaluating),
+    (running) => {
+      if (running) carry.value = undefined
+    },
+    { flush: 'sync' },
+  )
   const apply = ({ operation }: { operation: PatchOperation }) => {
     if (blocked() || !operation) return
-    const source = kinds.find(kind => evaluation.state[kind].result?.patchPlan?.some(op => sameInstance(op, operation)))
-    const prior = source ? { type: source, operations: evaluation.state[source].result!.patchPlan }
-      : carry.value?.operations.some(op => sameInstance(op, operation)) ? carry.value : undefined
+    const source = kinds.find((kind) =>
+      evaluation.state[kind].result?.patchPlan?.some((op) => sameInstance(op, operation)),
+    )
+    const prior = source
+      ? { type: source, operations: evaluation.state[source].result!.patchPlan }
+      : carry.value?.operations.some((op) => sameInstance(op, operation))
+        ? carry.value
+        : undefined
     const other = [evaluation.state.compare, ...Object.values(evaluation.state.result)]
-      .map(state => state.result?.patchPlan ?? []).find(plan => plan.some(op => sameInstance(op, operation)))
+      .map((state) => state.result?.patchPlan ?? [])
+      .find((plan) => plan.some((op) => sameInstance(op, operation)))
     const plan = prior?.operations ?? other
     // Events can arrive from an already removed card, even when its oldText
     // still exists elsewhere. Only the current receipt's actual object may
     // initiate an edit; matching text alone is never permission to retarget.
-    if (!plan || plan.some(op => diagnosticPatchKey(op) === diagnosticPatchKey(operation) && panel.value?.isPatchApplied?.(op))) return
+    if (
+      !plan ||
+      plan.some(
+        (op) => diagnosticPatchKey(op) === diagnosticPatchKey(operation) && panel.value?.isPatchApplied?.(op),
+      )
+    )
+      return
     const before = logic.optimizedPrompt.value
     const change = applyPatchOperationsToText(before, operation)
-    if (!change.ok) { toast.warning(t('toast.warning.patchApplyFailed')); return }
+    if (!change.ok) {
+      toast.warning(t('toast.warning.patchApplyFailed'))
+      return
+    }
     const operations = prior ? remainingCompatible(before, operation, prior.operations) : []
     const active = evaluation.state.activeDetail
-    const keepOpen = evaluation.isPanelVisible.value && (!active || kinds.some(kind => active.type === kind))
+    const keepOpen =
+      evaluation.isPanelVisible.value && (!active || kinds.some((kind) => active.type === kind))
     panel.value?.recordTextReplacement?.(before, change.text, [operation])
     logic.optimizedPrompt.value = change.text
     if (prior) {

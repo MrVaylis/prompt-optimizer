@@ -10,7 +10,13 @@ export const VARIABLE_VALIDATION = {
 export type ReservedVariableName = (typeof VARIABLE_VALIDATION.RESERVED_NAMES)[number]
 export const isReservedVariableName = (name: string): name is ReservedVariableName =>
   (VARIABLE_VALIDATION.RESERVED_NAMES as readonly string[]).includes(name)
-export type VariableNameValidationError = 'required' | 'tooLong' | 'forbiddenPrefix' | 'noNumberStart' | 'reservedName' | 'invalidCharacters'
+export type VariableNameValidationError =
+  | 'required'
+  | 'tooLong'
+  | 'forbiddenPrefix'
+  | 'noNumberStart'
+  | 'reservedName'
+  | 'invalidCharacters'
 export const getVariableNameValidationError = (name: string): VariableNameValidationError | null => {
   if (!name) return 'required'
   if (name.length > VARIABLE_VALIDATION.MAX_NAME_LENGTH) return 'tooLong'

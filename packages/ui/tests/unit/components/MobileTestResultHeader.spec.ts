@@ -4,11 +4,20 @@ import MobileTestResultHeader from '../../../src/components/common/MobileTestRes
 import TestSourcePreview from '../../../src/components/common/TestSourcePreview.vue'
 
 vi.mock('../../../src/components/common/TestSourcePreview.vue', () => ({
-  default: { name: 'TestSourcePreview', props: ['show', 'title', 'content', 'editable'], template: '<div />' },
+  default: {
+    name: 'TestSourcePreview',
+    props: ['show', 'title', 'content', 'editable'],
+    template: '<div />',
+  },
 }))
 
-const variant = { id: 'b', sourceLabel: 'Workspace', running: false,
-  promptContent: 'Request captured before editing\n'.repeat(50) + 'FINAL REQUEST LINE', hasPromptSnapshot: true }
+const variant = {
+  id: 'b',
+  sourceLabel: 'Workspace',
+  running: false,
+  promptContent: 'Request captured before editing\n'.repeat(50) + 'FINAL REQUEST LINE',
+  hasPromptSnapshot: true,
+}
 const options = { props: { variant, busy: false }, global: { stubs: { TestSourcePreview: true } } }
 
 describe('mobile comparison result header', () => {
@@ -19,14 +28,16 @@ describe('mobile comparison result header', () => {
       const preview = wrapper.getComponent(TestSourcePreview)
       expect(preview.props('show')).toBe(true)
       expect(preview.props('content')).toBe(variant.promptContent)
-      expect(preview.props('title')).toContain("B · Промпт, по которому получен ответ")
+      expect(preview.props('title')).toContain('B · Промпт, по которому получен ответ')
       expect(preview.props('editable')).toBe(false)
       preview.vm.$emit('update:show', false)
       await wrapper.vm.$nextTick()
       expect(preview.props('show')).toBe(false)
       await wrapper.get('[data-testid="mobile-result-run-b"]').trigger('click')
       expect(wrapper.emitted('run')).toHaveLength(1)
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('guards runs during other requests and for unsupported models', async () => {
@@ -38,7 +49,9 @@ describe('mobile comparison result header', () => {
       expect(wrapper.get('[data-testid="mobile-result-run-b"]').attributes('disabled')).toBeDefined()
       await wrapper.setProps({ variant: { ...variant, promptContent: '', hasPromptSnapshot: false } })
       expect(wrapper.get('.mobile-result-prompt').attributes('disabled')).toBeDefined()
-      expect(wrapper.getComponent(TestSourcePreview).props('title')).toContain("Текущий источник промпта")
-    } finally { wrapper.unmount() }
+      expect(wrapper.getComponent(TestSourcePreview).props('title')).toContain('Текущий источник промпта')
+    } finally {
+      wrapper.unmount()
+    }
   })
 })

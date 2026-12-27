@@ -45,7 +45,7 @@ export const template: Template = {
 20. 风格或媒介字段不是必填。如果一旦写它就会落入品牌/IP/软件名、分辨率词、质量套话或无法证实的风格判断，就直接省略该字段，只保留画面类型、主体、环境、构图、光线、材质等可见事实。
 21. prompt 对象结构可以灵活，但必须直接面向生图、可编辑、可复用；不要输出分析过程或说明文字。
 
-当前工作模式：{{generationGoal}}`
+当前工作模式：{{generationGoal}}`,
     },
     {
       role: 'user',
@@ -55,8 +55,8 @@ export const template: Template = {
 - {{{promptRequirement}}}
 - 将这种视觉风格提取为 JSON 结构化数据：颜色、排版、构图、特效、材质、光线、镜头、版式关系……尽量捕捉每一个细节，帮助我重现这种类型的图像。
 - 结果应该像“重建指令”，不是“更华丽的生图润色稿”。
-- 如果变量化会破坏还原度，宁可完全不提变量；如果存在明显不伤复刻的可复用控制位，可以顺带给出 1 到 3 个。`
-    }
+- 如果变量化会破坏还原度，宁可完全不提变量；如果存在明显不伤复刻的可复用控制位，可以顺带给出 1 到 3 个。`,
+    },
   ] as MessageTemplate[],
   metadata: {
     version: '1.0.1',
@@ -68,5 +68,5 @@ export const template: Template = {
     tags: ['image', 'json', 'prompt', 'composition', 'internal'],
     internalOnly: true,
   },
-  isBuiltin: true
+  isBuiltin: true,
 }

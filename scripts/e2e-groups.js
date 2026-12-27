@@ -1,6 +1,4 @@
-const uiSmoke = [
-  'tests/e2e/regression/model-configuration-smoke.spec.ts',
-]
+const uiSmoke = ['tests/e2e/regression/model-configuration-smoke.spec.ts']
 
 const groups = {
   uiSmoke,
@@ -43,10 +41,10 @@ const groups = {
     'tests/e2e/test/basic-system-compare-test.spec.ts',
     'tests/e2e/test/basic-user-test.spec.ts',
     'tests/e2e/test/pro-multi-test.spec.ts',
-    'tests/e2e/test/pro-variable-test.spec.ts'
-  ]
+    'tests/e2e/test/pro-variable-test.spec.ts',
+  ],
 }
 
 module.exports = {
-  groups
+  groups,
 }

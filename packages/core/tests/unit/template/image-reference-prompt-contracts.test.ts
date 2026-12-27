@@ -36,7 +36,8 @@ describe('image reference prompt contracts', () => {
   it('renders the literal double-brace placeholder guidance for reference-only generation', () => {
     const messages = TemplateProcessor.processTemplate(imagePromptCompositionTemplate, {
       generationGoal: '文生图参考生成',
-      promptRequirement: '当前没有原始提示词，请直接根据参考图反推一份可复用、可直接生图的结构化 JSON 提示词。',
+      promptRequirement:
+        '当前没有原始提示词，请直接根据参考图反推一份可复用、可直接生图的结构化 JSON 提示词。',
     })
     const systemPrompt = messages.find((message) => message.role === 'system')?.content ?? ''
 

@@ -52,14 +52,16 @@ describe.each(['raw', 'fenced'])('Markdown in %s variable responses', (format) =
 })
 
 it('still repairs the first JSON block when the model adds prose and another example', async () => {
-  const { extraction } = services([
-    'Result:',
-    '```JSON',
-    '{"variables": [], "summary": "No variables",}',
-    '```',
-    'Example:',
-    '```json {"variables": [], "summary": "Example"} ```',
-  ].join('\r\n'))
+  const { extraction } = services(
+    [
+      'Result:',
+      '```JSON',
+      '{"variables": [], "summary": "No variables",}',
+      '```',
+      'Example:',
+      '```json {"variables": [], "summary": "Example"} ```',
+    ].join('\r\n'),
+  )
   const result = await extraction.extract({ promptContent, extractionModelKey: 'model-1' })
   expect(result.summary).toBe('No variables')
 })

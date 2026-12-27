@@ -27,7 +27,7 @@ export function replaceTemporaryVariablesForPrompt(
   defaults: Record<string, string>,
   listVariables: () => Record<string, string>,
   setVariable: (name: string, value: string) => void,
-  deleteVariable: (name: string) => void
+  deleteVariable: (name: string) => void,
 ): number {
   const variableNames = scanPromptVariables(content)
   const variableNameSet = new Set(variableNames)

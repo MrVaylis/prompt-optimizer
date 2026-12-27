@@ -1,5 +1,6 @@
 <template>
-  <NRadioGroup data-testid="function-mode-selector"
+  <NRadioGroup
+    data-testid="function-mode-selector"
     :value="modelValue"
     @update:value="updateFunctionMode"
     size="small"

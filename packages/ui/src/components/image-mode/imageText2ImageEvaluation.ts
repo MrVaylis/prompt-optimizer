@@ -40,12 +40,9 @@ const TEST_CASE_ID = 'image-text2image-intent'
 const TEST_CASE_LABEL = 'Generation Intent'
 const OUTPUT_BLOCK_LABEL = 'Generated Output'
 
-const normalizeInlineText = (value: string | undefined): string =>
-  (value || '').replace(/\s+/gu, ' ').trim()
+const normalizeInlineText = (value: string | undefined): string => (value || '').replace(/\s+/gu, ' ').trim()
 
-const buildTarget = (
-  context: ImageText2ImageEvaluationContext
-): EvaluationTarget | null => {
+const buildTarget = (context: ImageText2ImageEvaluationContext): EvaluationTarget | null => {
   const workspacePrompt = context.workspacePrompt.trim()
   if (!workspacePrompt) {
     return null
@@ -58,9 +55,7 @@ const buildTarget = (
   }
 }
 
-const buildTestCase = (
-  context: ImageText2ImageEvaluationContext
-): EvaluationTestCase | null => {
+const buildTestCase = (context: ImageText2ImageEvaluationContext): EvaluationTestCase | null => {
   const originalIntent = context.originalIntent.trim()
   if (!originalIntent) {
     return null
@@ -79,7 +74,7 @@ const buildTestCase = (
 
 const toEvaluationMediaItem = (
   image: ImageResult['images'][number] | null | undefined,
-  label: string
+  label: string,
 ): EvaluationMediaItem | null => {
   if (!image) return null
 
@@ -102,9 +97,7 @@ const toEvaluationMediaItem = (
   }
 }
 
-const buildOutputBlock = (
-  variant: ImageText2ImageEvaluationVariant
-): EvaluationContentBlock | undefined => {
+const buildOutputBlock = (variant: ImageText2ImageEvaluationVariant): EvaluationContentBlock | undefined => {
   const media = (variant.result?.images || [])
     .map((image, index) => toEvaluationMediaItem(image, `${variant.label}-${index + 1}`))
     .filter((item): item is EvaluationMediaItem => !!item)
@@ -147,20 +140,15 @@ const buildSnapshot = (
     versionLabel: formatTestPanelVersionSelectionLabel(
       variant.resolvedPrompt.selection,
       variant.resolvedPrompt.resolvedVersion,
-      versionLabels
+      versionLabels,
     ),
   }
 }
 
-const buildCompareHints = (
-  snapshots: EvaluationSnapshot[]
-): CompareAnalysisHints => {
+const buildCompareHints = (snapshots: EvaluationSnapshot[]): CompareAnalysisHints => {
   const promptCount = new Set(snapshots.map((snapshot) => snapshot.promptText.trim())).size
-  const modelCount = new Set(
-    snapshots
-      .map((snapshot) => (snapshot.modelKey || '').trim())
-      .filter(Boolean)
-  ).size
+  const modelCount = new Set(snapshots.map((snapshot) => (snapshot.modelKey || '').trim()).filter(Boolean))
+    .size
 
   return {
     mode: 'generic',

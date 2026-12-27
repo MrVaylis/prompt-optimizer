@@ -46,7 +46,7 @@ describe('EvaluationService', () => {
   })
 
   const createPromptOnlyRequest = (
-    overrides: Partial<PromptOnlyEvaluationRequest> = {}
+    overrides: Partial<PromptOnlyEvaluationRequest> = {},
   ): PromptOnlyEvaluationRequest => ({
     type: 'prompt-only',
     target: {
@@ -58,7 +58,7 @@ describe('EvaluationService', () => {
   })
 
   const createPromptIterateRequest = (
-    overrides: Partial<PromptIterateEvaluationRequest> = {}
+    overrides: Partial<PromptIterateEvaluationRequest> = {},
   ): PromptIterateEvaluationRequest => ({
     type: 'prompt-iterate',
     target: {
@@ -71,7 +71,7 @@ describe('EvaluationService', () => {
   })
 
   const createResultRequest = (
-    overrides: Partial<ResultEvaluationRequest> = {}
+    overrides: Partial<ResultEvaluationRequest> = {},
   ): ResultEvaluationRequest => ({
     type: 'result',
     target: {
@@ -99,7 +99,7 @@ describe('EvaluationService', () => {
   })
 
   const createCompareRequest = (
-    overrides: Partial<CompareEvaluationRequest> = {}
+    overrides: Partial<CompareEvaluationRequest> = {},
   ): CompareEvaluationRequest => ({
     type: 'compare',
     target: {
@@ -162,11 +162,7 @@ describe('EvaluationService', () => {
       }),
     }
 
-    evaluationService = new EvaluationService(
-      mockLLMService,
-      mockModelManager,
-      mockTemplateManager
-    )
+    evaluationService = new EvaluationService(mockLLMService, mockModelManager, mockTemplateManager)
   })
 
   afterEach(() => {
@@ -183,8 +179,8 @@ describe('EvaluationService', () => {
         evaluationService.evaluate(
           createPromptOnlyRequest({
             target: { workspacePrompt: '' },
-          })
-        )
+          }),
+        ),
       ).rejects.toThrow(EvaluationValidationError)
     })
 
@@ -197,8 +193,8 @@ describe('EvaluationService', () => {
         evaluationService.evaluate(
           createPromptIterateRequest({
             iterateRequirement: '   ',
-          })
-        )
+          }),
+        ),
       ).rejects.toThrow(EvaluationValidationError)
     })
 
@@ -209,8 +205,8 @@ describe('EvaluationService', () => {
             target: {
               workspacePrompt: 'Workspace prompt',
             },
-          })
-        )
+          }),
+        ),
       ).resolves.toBeDefined()
     })
 
@@ -228,8 +224,8 @@ describe('EvaluationService', () => {
                 output: 'Output A',
               },
             ],
-          })
-        )
+          }),
+        ),
       ).rejects.toThrow(EvaluationValidationError)
     })
 
@@ -238,8 +234,8 @@ describe('EvaluationService', () => {
         evaluationService.evaluate(
           createPromptOnlyRequest({
             evaluationModelKey: '',
-          })
-        )
+          }),
+        ),
       ).rejects.toThrow(EvaluationValidationError)
     })
 
@@ -248,7 +244,7 @@ describe('EvaluationService', () => {
         evaluationService.evaluate({
           ...createPromptOnlyRequest(),
           mode: undefined as any,
-        })
+        }),
       ).rejects.toThrow(EvaluationValidationError)
     })
 
@@ -257,7 +253,7 @@ describe('EvaluationService', () => {
         evaluationService.evaluate({
           ...createPromptOnlyRequest(),
           type: 'unknown-type' as any,
-        })
+        }),
       ).rejects.toThrow(EvaluationValidationError)
     })
   })
@@ -266,9 +262,7 @@ describe('EvaluationService', () => {
     it('includes workspacePrompt only for prompt-only', async () => {
       await evaluationService.evaluate(createPromptOnlyRequest())
 
-      expect(mockTemplateManager.getTemplate).toHaveBeenCalledWith(
-        'evaluation-basic-system-prompt-only'
-      )
+      expect(mockTemplateManager.getTemplate).toHaveBeenCalledWith('evaluation-basic-system-prompt-only')
 
       const sentMessages = mockLLMService.sendMessage.mock.calls[0][0]
       expect(sentMessages[1].content).toContain('Optimized prompt')
@@ -282,12 +276,10 @@ describe('EvaluationService', () => {
             source: 'user',
             priority: 'highest',
           },
-        })
+        }),
       )
 
-      expect(mockTemplateManager.getTemplate).toHaveBeenCalledWith(
-        'evaluation-basic-system-prompt-iterate'
-      )
+      expect(mockTemplateManager.getTemplate).toHaveBeenCalledWith('evaluation-basic-system-prompt-iterate')
 
       const sentMessages = mockLLMService.sendMessage.mock.calls[0][0]
       expect(sentMessages[1].content).toContain('Make it more concise')
@@ -307,24 +299,20 @@ describe('EvaluationService', () => {
       await evaluationService.evaluate(
         createPromptOnlyRequest({
           mode: { functionMode: 'pro', subMode: 'variable' },
-        })
+        }),
       )
 
-      expect(mockTemplateManager.getTemplate).toHaveBeenCalledWith(
-        'evaluation-pro-variable-prompt-only'
-      )
+      expect(mockTemplateManager.getTemplate).toHaveBeenCalledWith('evaluation-pro-variable-prompt-only')
     })
 
     it('generates the correct template ID for prompt-iterate', async () => {
       await evaluationService.evaluate(
         createPromptIterateRequest({
           mode: { functionMode: 'basic', subMode: 'user' },
-        })
+        }),
       )
 
-      expect(mockTemplateManager.getTemplate).toHaveBeenCalledWith(
-        'evaluation-basic-user-prompt-iterate'
-      )
+      expect(mockTemplateManager.getTemplate).toHaveBeenCalledWith('evaluation-basic-user-prompt-iterate')
     })
   })
 
@@ -336,8 +324,8 @@ describe('EvaluationService', () => {
         evaluationService.evaluate(
           createPromptOnlyRequest({
             evaluationModelKey: 'non-existent-model',
-          })
-        )
+          }),
+        ),
       ).rejects.toThrow(EvaluationModelError)
     })
   })
@@ -347,7 +335,7 @@ describe('EvaluationService', () => {
       mockTemplateManager.getTemplate.mockResolvedValue(null)
 
       await expect(evaluationService.evaluate(createPromptOnlyRequest())).rejects.toThrow(
-        EvaluationTemplateError
+        EvaluationTemplateError,
       )
     })
   })
@@ -386,10 +374,10 @@ describe('EvaluationService', () => {
         async (_messages: any, _model: any, handlers: any) => {
           handlers.onToken('{"score":')
           handlers.onToken(
-            '{"overall":85,"dimensions":[{"key":"test","label":"Test","score":85}]},"summary":"done","improvements":[],"patchPlan":[]}'
+            '{"overall":85,"dimensions":[{"key":"test","label":"Test","score":85}]},"summary":"done","improvements":[],"patchPlan":[]}',
           )
           handlers.onComplete()
-        }
+        },
       )
 
       await evaluationService.evaluateStream(createPromptOnlyRequest(), {
@@ -416,7 +404,7 @@ describe('EvaluationService', () => {
           onToken,
           onComplete,
           onError,
-        }
+        },
       )
 
       expect(onError).toHaveBeenCalled()
@@ -427,18 +415,20 @@ describe('EvaluationService', () => {
 
   it('does not coerce malformed diagnostic operations into applicable replacements', async () => {
     const good = { op: 'replace', oldText: 'A', newText: 'B', instruction: 'fix', occurrence: 2 }
-    mockLLMService.sendMessage.mockResolvedValueOnce(JSON.stringify({
-      ...JSON.parse(mockEvaluationResult),
-      patchPlan: [
-        { ...good, occurrence: 1.5 },
-        { ...good, occurrence: 0 },
-        { ...good, occurrence: '2' },
-        { ...good, op: 'unknown' },
-        { ...good, newText: undefined },
-        { ...good, oldText: 123 },
-        good,
-      ],
-    }))
+    mockLLMService.sendMessage.mockResolvedValueOnce(
+      JSON.stringify({
+        ...JSON.parse(mockEvaluationResult),
+        patchPlan: [
+          { ...good, occurrence: 1.5 },
+          { ...good, occurrence: 0 },
+          { ...good, occurrence: '2' },
+          { ...good, op: 'unknown' },
+          { ...good, newText: undefined },
+          { ...good, oldText: 123 },
+          good,
+        ],
+      }),
+    )
     expect((await evaluationService.evaluate(createPromptOnlyRequest())).patchPlan).toEqual([good])
   })
 
@@ -446,11 +436,25 @@ describe('EvaluationService', () => {
     const first = { op: 'replace', oldText: 'A', newText: 'B', instruction: 'first' }
     const second = { ...first, occurrence: 2, instruction: 'different location' }
     const alternative = { ...first, newText: 'C', instruction: 'alternative' }
-    mockLLMService.sendMessage.mockResolvedValueOnce(JSON.stringify({
-      ...JSON.parse(mockEvaluationResult),
-      patchPlan: [first, {...first}, {...first, occurrence: 1}, {...first, instruction: 'duplicate'}, {...first}, second, alternative],
-    }))
-    expect((await evaluationService.evaluate(createPromptOnlyRequest())).patchPlan).toEqual([first, second, alternative])
+    mockLLMService.sendMessage.mockResolvedValueOnce(
+      JSON.stringify({
+        ...JSON.parse(mockEvaluationResult),
+        patchPlan: [
+          first,
+          { ...first },
+          { ...first, occurrence: 1 },
+          { ...first, instruction: 'duplicate' },
+          { ...first },
+          second,
+          alternative,
+        ],
+      }),
+    )
+    expect((await evaluationService.evaluate(createPromptOnlyRequest())).patchPlan).toEqual([
+      first,
+      second,
+      alternative,
+    ])
   })
 
   describe('evaluation response locale', () => {
@@ -459,7 +463,7 @@ describe('EvaluationService', () => {
       createPromptIterateRequest(),
       createResultRequest(),
       createCompareRequest(),
-    ])('requests Russian explanations without altering $type evidence or patches', async request => {
+    ])('requests Russian explanations without altering $type evidence or patches', async (request) => {
       const original = JSON.parse(mockEvaluationResult)
       await evaluationService.evaluate(request)
       const [legacyMessages] = mockLLMService.sendMessage.mock.calls[0]
@@ -480,79 +484,119 @@ describe('EvaluationService', () => {
     })
 
     it('passes the same locale to streaming requests and parses the original JSON contract', async () => {
-      const onComplete = vi.fn(), onError = vi.fn()
-      const russian = JSON.stringify({ ...JSON.parse(mockEvaluationResult), summary: 'Уточните результат.', improvements: ['Добавьте формат результата.'] })
-      mockLLMService.sendMessageStream.mockImplementation(async (_messages: unknown, _model: unknown, handlers: any) => {
-        handlers.onToken(russian)
-        handlers.onComplete()
+      const onComplete = vi.fn(),
+        onError = vi.fn()
+      const russian = JSON.stringify({
+        ...JSON.parse(mockEvaluationResult),
+        summary: 'Уточните результат.',
+        improvements: ['Добавьте формат результата.'],
       })
+      mockLLMService.sendMessageStream.mockImplementation(
+        async (_messages: unknown, _model: unknown, handlers: any) => {
+          handlers.onToken(russian)
+          handlers.onComplete()
+        },
+      )
       await evaluationService.evaluateStream(createPromptOnlyRequest({ responseLocale: 'ru-RU' }), {
-        onToken: vi.fn(), onComplete, onError,
+        onToken: vi.fn(),
+        onComplete,
+        onError,
       })
       expect(mockLLMService.sendMessageStream.mock.calls[0][0][0].content).toContain('Язык ответа (ru-RU)')
       expect(onError).not.toHaveBeenCalled()
-      expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({
-        summary: 'Уточните результат.',
-        improvements: ['Добавьте формат результата.'],
-        patchPlan: JSON.parse(mockEvaluationResult).patchPlan,
-      }))
+      expect(onComplete).toHaveBeenCalledWith(
+        expect.objectContaining({
+          summary: 'Уточните результат.',
+          improvements: ['Добавьте формат результата.'],
+          patchPlan: JSON.parse(mockEvaluationResult).patchPlan,
+        }),
+      )
     })
   })
 
   describe('prompt design scoring', () => {
     const strongCore = {
-      goalClarity: 100, instructionCompleteness: 100, structuralExecutability: 100,
-      ambiguityControl: 0, robustness: 0,
+      goalClarity: 100,
+      instructionCompleteness: 100,
+      structuralExecutability: 100,
+      ambiguityControl: 0,
+      robustness: 0,
     }
     const rows = Object.entries(strongCore).map(([key, score]) => ({ key, score }))
 
-    it.each([createPromptOnlyRequest(), createPromptIterateRequest({ mode: { functionMode: 'pro', subMode: 'system' } })])(
-      'weights $type dimensions independently of model overall, labels and order',
-      async (request) => {
-        mockLLMService.sendMessage.mockResolvedValueOnce(JSON.stringify({
+    it.each([
+      createPromptOnlyRequest(),
+      createPromptIterateRequest({ mode: { functionMode: 'pro', subMode: 'system' } }),
+    ])('weights $type dimensions independently of model overall, labels and order', async (request) => {
+      mockLLMService.sendMessage.mockResolvedValueOnce(
+        JSON.stringify({
           score: { overall: 23, dimensions: [...rows].reverse() },
-        }))
-        const result = await evaluationService.evaluate(request)
-        expect(result.score.overall).toBe(75)
-        expect(result.metadata).toMatchObject({ overallSource: 'weighted-dimensions', modelOverall: 23 })
-        expect(result.score.dimensions.map(d => d.score)).toEqual([...rows].reverse().map(d => d.score))
-      }
-    )
+        }),
+      )
+      const result = await evaluationService.evaluate(request)
+      expect(result.score.overall).toBe(75)
+      expect(result.metadata).toMatchObject({ overallSource: 'weighted-dimensions', modelOverall: 23 })
+      expect(result.score.dimensions.map((d) => d.score)).toEqual([...rows].reverse().map((d) => d.score))
+    })
 
     it('uses the same weighted score on the streaming entry point', async () => {
       const onComplete = vi.fn()
       const onError = vi.fn()
       mockLLMService.sendMessageStream.mockImplementation(
-        async (_messages: unknown, _model: unknown, handlers: { onToken: (s: string) => void; onComplete: () => void }) => {
+        async (
+          _messages: unknown,
+          _model: unknown,
+          handlers: { onToken: (s: string) => void; onComplete: () => void },
+        ) => {
           handlers.onToken(JSON.stringify({ score: { overall: 23, dimensions: strongCore } }))
           handlers.onComplete()
-        }
+        },
       )
-      await evaluationService.evaluateStream(createPromptOnlyRequest(), { onToken: vi.fn(), onComplete, onError })
+      await evaluationService.evaluateStream(createPromptOnlyRequest(), {
+        onToken: vi.fn(),
+        onComplete,
+        onError,
+      })
       expect(onError).not.toHaveBeenCalled()
-      expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({
-        score: expect.objectContaining({ overall: 75 }),
-        metadata: expect.objectContaining({ overallSource: 'weighted-dimensions', modelOverall: 23 }),
-      }))
+      expect(onComplete).toHaveBeenCalledWith(
+        expect.objectContaining({
+          score: expect.objectContaining({ overall: 75 }),
+          metadata: expect.objectContaining({ overallSource: 'weighted-dimensions', modelOverall: 23 }),
+        }),
+      )
     })
 
     it.each([
-      [0, 0, 0], [100, 100, 100], [0, 100, 25], [0, 2, 1],
-    ])('rounds and preserves endpoints for primary=%i, secondary=%i', async (primary, secondary, expected) => {
-      const dimensions = { goalClarity: primary, instructionCompleteness: primary,
-        structuralExecutability: primary, ambiguityControl: secondary, robustness: secondary }
-      mockLLMService.sendMessage.mockResolvedValueOnce(JSON.stringify({ score: { dimensions } }))
-      const result = await evaluationService.evaluate(createPromptOnlyRequest())
-      expect(result.score.overall).toBe(expected)
-      expect(result.metadata?.overallSource).toBe('weighted-dimensions')
-      expect(result.metadata?.modelOverall).toBeUndefined()
-    })
+      [0, 0, 0],
+      [100, 100, 100],
+      [0, 100, 25],
+      [0, 2, 1],
+    ])(
+      'rounds and preserves endpoints for primary=%i, secondary=%i',
+      async (primary, secondary, expected) => {
+        const dimensions = {
+          goalClarity: primary,
+          instructionCompleteness: primary,
+          structuralExecutability: primary,
+          ambiguityControl: secondary,
+          robustness: secondary,
+        }
+        mockLLMService.sendMessage.mockResolvedValueOnce(JSON.stringify({ score: { dimensions } }))
+        const result = await evaluationService.evaluate(createPromptOnlyRequest())
+        expect(result.score.overall).toBe(expected)
+        expect(result.metadata?.overallSource).toBe('weighted-dimensions')
+        expect(result.metadata?.modelOverall).toBeUndefined()
+      },
+    )
 
     it.each([
       { description: 'missing', dimensions: rows.slice(0, -1) },
       { description: 'duplicate', dimensions: [...rows.slice(0, -1), rows[0]] },
       { description: 'conflicting key alias', dimensions: [{ ...rows[0], name: 'other' }, ...rows.slice(1)] },
-      { description: 'conflicting score alias', dimensions: { ...strongCore, robustness: { score: 0, value: 100 } } },
+      {
+        description: 'conflicting score alias',
+        dimensions: { ...strongCore, robustness: { score: 0, value: 100 } },
+      },
       { description: 'unknown', dimensions: [...rows.slice(0, -1), { key: 'other', score: 50 }] },
       { description: 'extra invalid entry', dimensions: [...rows, null] },
       { description: 'clamped score', dimensions: { ...strongCore, robustness: 101 } },
@@ -565,18 +609,23 @@ describe('EvaluationService', () => {
     })
 
     it('uses the existing arithmetic fallback for an incomplete rubric without overall', async () => {
-      mockLLMService.sendMessage.mockResolvedValueOnce(JSON.stringify({ score: { dimensions: rows.slice(0, 4) } }))
+      mockLLMService.sendMessage.mockResolvedValueOnce(
+        JSON.stringify({ score: { dimensions: rows.slice(0, 4) } }),
+      )
       const result = await evaluationService.evaluate(createPromptOnlyRequest())
       expect(result.score.overall).toBe(75)
       expect(result.metadata?.overallSource).toBe('dimension-mean')
     })
 
     it.each([
-      createResultRequest(), createCompareRequest(),
+      createResultRequest(),
+      createCompareRequest(),
       createPromptOnlyRequest({ mode: { functionMode: 'video', subMode: 'create' } }),
       createPromptOnlyRequest({ mode: { functionMode: 'image', subMode: 'text2image' } }),
     ])('leaves non-text-design $type / $mode.functionMode scores untouched', async (request) => {
-      mockLLMService.sendMessage.mockResolvedValueOnce(JSON.stringify({ score: { overall: 23, dimensions: strongCore } }))
+      mockLLMService.sendMessage.mockResolvedValueOnce(
+        JSON.stringify({ score: { overall: 23, dimensions: strongCore } }),
+      )
       const result = await evaluationService.evaluate(request)
       expect(result.score.overall).toBe(23)
       expect(result.metadata?.overallSource).toBeUndefined()
@@ -588,7 +637,7 @@ describe('EvaluationService', () => {
 
     it('parses JSON inside a fenced code block without a language tag', async () => {
       mockLLMService.sendMessage.mockResolvedValueOnce(
-        `Here is the result:\n\n\`\`\`\n${mockEvaluationResult}\n\`\`\`\n`
+        `Here is the result:\n\n\`\`\`\n${mockEvaluationResult}\n\`\`\`\n`,
       )
 
       const res = await evaluationService.evaluate(baseRequest)
@@ -600,7 +649,7 @@ describe('EvaluationService', () => {
       mockLLMService.sendMessage.mockResolvedValueOnce(
         JSON.stringify({
           evaluation: JSON.parse(mockEvaluationResult),
-        })
+        }),
       )
 
       const res = await evaluationService.evaluate(baseRequest)
@@ -620,7 +669,7 @@ describe('EvaluationService', () => {
           improvements: [],
           patchPlan: [],
           summary: 'OK',
-        })
+        }),
       )
 
       const res = await evaluationService.evaluate(baseRequest)
@@ -638,7 +687,7 @@ describe('EvaluationService', () => {
           improvements: [],
           patchPlan: [],
           summary: 'OK',
-        })
+        }),
       )
 
       const res = await evaluationService.evaluate(baseRequest)
@@ -663,7 +712,7 @@ describe('EvaluationService', () => {
       mockLLMService.sendMessage.mockResolvedValueOnce(content)
 
       await expect(evaluationService.evaluate(baseRequest)).rejects.toThrow(
-        /no valid score JSON or recognizable overall score/
+        /no valid score JSON or recognizable overall score/,
       )
     })
 
@@ -674,7 +723,7 @@ describe('EvaluationService', () => {
 
         const res = await evaluationService.evaluate(baseRequest)
         expect(res.score.overall).toBe(85)
-      }
+      },
     )
   })
 })

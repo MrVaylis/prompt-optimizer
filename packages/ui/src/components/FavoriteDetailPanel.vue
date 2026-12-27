@@ -17,11 +17,7 @@
         align="center"
         class="favorite-detail-panel__action-bar"
       >
-        <NButton
-          v-if="showBack"
-          quaternary
-          @click="$emit('back')"
-        >
+        <NButton v-if="showBack" quaternary @click="$emit('back')">
           <template #icon>
             <NIcon :size="16"><ArrowLeft /></NIcon>
           </template>
@@ -30,19 +26,22 @@
         <div v-else />
 
         <NSpace :size="8" align="center" wrap>
-          <NButton
-            data-testid="favorite-detail-use"
-            type="primary"
-            @click="$emit('use', favorite)"
-          >
+          <NButton data-testid="favorite-detail-use" type="primary" @click="$emit('use', favorite)">
             <template #icon>
               <NIcon :size="16"><PlayerPlay /></NIcon>
             </template>
             {{ t('favorites.manager.card.useNow') }}
           </NButton>
-          <NDropdown v-if="isCompact" trigger="click" :options="mobileActionOptions" @select="handleMobileAction">
+          <NDropdown
+            v-if="isCompact"
+            trigger="click"
+            :options="mobileActionOptions"
+            @select="handleMobileAction"
+          >
             <NButton secondary data-testid="favorite-detail-more" :aria-label="t('common.actions')">
-              <template #icon><NIcon :size="16"><DotsVertical /></NIcon></template>
+              <template #icon
+                ><NIcon :size="16"><DotsVertical /></NIcon
+              ></template>
             </NButton>
           </NDropdown>
           <NButton
@@ -102,10 +101,7 @@
         >
           <template v-if="detailVariant === 'image'">
             <div class="favorite-detail-panel__hero-layout">
-              <FavoriteSurfaceSection
-                variant="media"
-                class="favorite-detail-panel__media-card"
-              >
+              <FavoriteSurfaceSection variant="media" class="favorite-detail-panel__media-card">
                 <NSpace vertical :size="12">
                   <AppPreviewImageGroup v-if="activeImage">
                     <AppPreviewImage
@@ -117,10 +113,7 @@
                     />
                   </AppPreviewImageGroup>
 
-                  <div
-                    v-if="displayImages.length > 1"
-                    class="favorite-detail-panel__thumb-grid"
-                  >
+                  <div v-if="displayImages.length > 1" class="favorite-detail-panel__thumb-grid">
                     <button
                       v-for="(src, index) in displayImages"
                       :key="`${index}-${src.slice(0, 32)}`"
@@ -143,10 +136,7 @@
               </FavoriteSurfaceSection>
 
               <div class="favorite-detail-panel__side-stack">
-                <FavoriteSurfaceSection
-                  variant="identity"
-                  class="favorite-detail-panel__meta-card"
-                >
+                <FavoriteSurfaceSection variant="identity" class="favorite-detail-panel__meta-card">
                   <NSpace vertical :size="12">
                     <div class="favorite-detail-panel__title-block">
                       <NText strong class="favorite-detail-panel__title">
@@ -166,33 +156,29 @@
                       :aria-expanded="metadataExpanded"
                       @click="metadataExpanded = !metadataExpanded"
                     >
-                      {{ t('favorites.manager.preview.extraTitle') }} · {{ metadataExpanded ? t('common.collapse') : t('common.expand') }}
+                      {{ t('favorites.manager.preview.extraTitle') }} ·
+                      {{ metadataExpanded ? t('common.collapse') : t('common.expand') }}
                     </NButton>
                     <NSpace v-if="!isCompact || metadataExpanded" :size="8" wrap>
-                      <NTag
-                        v-if="category"
-                        class="favorite-detail-panel__category"
-                        :bordered="false"
-                      >
-                        <span v-if="category.color" class="favorite-detail-panel__category-swatch" :style="{ backgroundColor: category.color }" aria-hidden="true" />
+                      <NTag v-if="category" class="favorite-detail-panel__category" :bordered="false">
+                        <span
+                          v-if="category.color"
+                          class="favorite-detail-panel__category-swatch"
+                          :style="{ backgroundColor: category.color }"
+                          aria-hidden="true"
+                        />
                         {{ category.name }}
                       </NTag>
-                      <NTag :bordered="false" :type="getFunctionModeTagType(getNormalizedFunctionMode(favorite))">
+                      <NTag
+                        :bordered="false"
+                        :type="getFunctionModeTagType(getNormalizedFunctionMode(favorite))"
+                      >
                         {{ getFunctionModeLabel(favorite) }}
                       </NTag>
-                      <NTag
-                        v-if="subModeLabel"
-                        :bordered="false"
-                        :type="getSubModeTagType(favorite)"
-                      >
+                      <NTag v-if="subModeLabel" :bordered="false" :type="getSubModeTagType(favorite)">
                         {{ subModeLabel }}
                       </NTag>
-                      <NTag
-                        v-for="tag in favorite.tags"
-                        :key="tag"
-                        :bordered="false"
-                        type="info"
-                      >
+                      <NTag v-for="tag in favorite.tags" :key="tag" :bordered="false" type="info">
                         {{ tag }}
                       </NTag>
                       <NTag
@@ -205,15 +191,15 @@
                       </NTag>
                     </NSpace>
 
-                    <NText v-if="favorite.description && (!isCompact || metadataExpanded)" depth="3" class="favorite-detail-panel__description">
+                    <NText
+                      v-if="favorite.description && (!isCompact || metadataExpanded)"
+                      depth="3"
+                      class="favorite-detail-panel__description"
+                    >
                       {{ favorite.description }}
                     </NText>
 
-                    <NEllipsis
-                      v-if="!isLinkedDialog && !isCompact"
-                      :line-clamp="4"
-                      :tooltip="false"
-                    >
+                    <NEllipsis v-if="!isLinkedDialog && !isCompact" :line-clamp="4" :tooltip="false">
                       <NText depth="2">
                         {{ favorite.content }}
                       </NText>
@@ -227,7 +213,9 @@
                   variant="content"
                   class="favorite-detail-panel__content-card favorite-detail-panel__content-card--side"
                 >
-                  <div class="favorite-detail-panel__content-shell favorite-detail-panel__content-shell--side">
+                  <div
+                    class="favorite-detail-panel__content-shell favorite-detail-panel__content-shell--side"
+                  >
                     <OutputDisplayCore
                       :fit-content="isCompact"
                       :content="displayContent"
@@ -259,12 +247,11 @@
               </div>
             </FavoriteSurfaceSection>
 
-            <NCollapse :default-expanded-names="isCompact ? [] : imageExpandedSectionNames" class="favorite-detail-panel__sections">
-              <NCollapseItem
-                v-if="promptAsset"
-                name="versions"
-                :title="t('favorites.version.title')"
-              >
+            <NCollapse
+              :default-expanded-names="isCompact ? [] : imageExpandedSectionNames"
+              class="favorite-detail-panel__sections"
+            >
+              <NCollapseItem v-if="promptAsset" name="versions" :title="t('favorites.version.title')">
                 <FavoritePromptAssetVersionList
                   :prompt-asset="promptAsset"
                   @view-version="handleViewVersion"
@@ -308,10 +295,7 @@
           </template>
 
           <template v-else>
-            <FavoriteSurfaceSection
-              variant="identity"
-              class="favorite-detail-panel__meta-card"
-            >
+            <FavoriteSurfaceSection variant="identity" class="favorite-detail-panel__meta-card">
               <NSpace vertical :size="12">
                 <div class="favorite-detail-panel__title-block">
                   <NText strong class="favorite-detail-panel__title">
@@ -331,33 +315,26 @@
                   :aria-expanded="metadataExpanded"
                   @click="metadataExpanded = !metadataExpanded"
                 >
-                  {{ t('favorites.manager.preview.extraTitle') }} · {{ metadataExpanded ? t('common.collapse') : t('common.expand') }}
+                  {{ t('favorites.manager.preview.extraTitle') }} ·
+                  {{ metadataExpanded ? t('common.collapse') : t('common.expand') }}
                 </NButton>
                 <NSpace v-if="!isCompact || metadataExpanded" :size="8" wrap>
-                  <NTag
-                    v-if="category"
-                    class="favorite-detail-panel__category"
-                    :bordered="false"
-                  >
-                    <span v-if="category.color" class="favorite-detail-panel__category-swatch" :style="{ backgroundColor: category.color }" aria-hidden="true" />
+                  <NTag v-if="category" class="favorite-detail-panel__category" :bordered="false">
+                    <span
+                      v-if="category.color"
+                      class="favorite-detail-panel__category-swatch"
+                      :style="{ backgroundColor: category.color }"
+                      aria-hidden="true"
+                    />
                     {{ category.name }}
                   </NTag>
                   <NTag :bordered="false" :type="getFunctionModeTagType(getNormalizedFunctionMode(favorite))">
                     {{ getFunctionModeLabel(favorite) }}
                   </NTag>
-                  <NTag
-                    v-if="subModeLabel"
-                    :bordered="false"
-                    :type="getSubModeTagType(favorite)"
-                  >
+                  <NTag v-if="subModeLabel" :bordered="false" :type="getSubModeTagType(favorite)">
                     {{ subModeLabel }}
                   </NTag>
-                  <NTag
-                    v-for="tag in favorite.tags"
-                    :key="tag"
-                    :bordered="false"
-                    type="info"
-                  >
+                  <NTag v-for="tag in favorite.tags" :key="tag" :bordered="false" type="info">
                     {{ tag }}
                   </NTag>
                   <NTag
@@ -370,7 +347,11 @@
                   </NTag>
                 </NSpace>
 
-                <NText v-if="favorite.description && (!isCompact || metadataExpanded)" depth="3" class="favorite-detail-panel__description">
+                <NText
+                  v-if="favorite.description && (!isCompact || metadataExpanded)"
+                  depth="3"
+                  class="favorite-detail-panel__description"
+                >
                   {{ favorite.description }}
                 </NText>
               </NSpace>
@@ -393,12 +374,11 @@
               </div>
             </FavoriteSurfaceSection>
 
-            <NCollapse :default-expanded-names="isCompact ? [] : textExpandedSectionNames" class="favorite-detail-panel__sections">
-              <NCollapseItem
-                v-if="promptAsset"
-                name="versions"
-                :title="t('favorites.version.title')"
-              >
+            <NCollapse
+              :default-expanded-names="isCompact ? [] : textExpandedSectionNames"
+              class="favorite-detail-panel__sections"
+            >
+              <NCollapseItem v-if="promptAsset" name="versions" :title="t('favorites.version.title')">
                 <FavoritePromptAssetVersionList
                   :prompt-asset="promptAsset"
                   @view-version="handleViewVersion"
@@ -461,10 +441,7 @@
         </div>
       </NScrollbar>
 
-      <FavoritePromptAssetVersionPreviewModal
-        v-model:show="showVersionPreview"
-        :version="previewVersion"
-      />
+      <FavoritePromptAssetVersionPreviewModal v-model:show="showVersionPreview" :version="previewVersion" />
     </template>
   </div>
 </template>
@@ -485,7 +462,15 @@ import {
   NTag,
   NText,
 } from 'naive-ui'
-import { ArrowLeft, EllipsisVertical as DotsVertical, Copy, SquarePen as Edit, Play as PlayerPlay, Share, Trash2 as Trash } from '@lucide/vue'
+import {
+  ArrowLeft,
+  EllipsisVertical as DotsVertical,
+  Copy,
+  SquarePen as Edit,
+  Play as PlayerPlay,
+  Share,
+  Trash2 as Trash,
+} from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import type { FavoriteCategory, FavoritePrompt, PromptContentVersion } from '@prompt-optimizer/core'
 
@@ -508,22 +493,28 @@ import FavoriteSurfaceSection from './favorites/FavoriteSurfaceSection.vue'
 import AppPreviewImage from './media/AppPreviewImage.vue'
 import AppPreviewImageGroup from './media/AppPreviewImageGroup.vue'
 
-const props = withDefaults(defineProps<{
-  favorite: FavoritePrompt | null
-  category?: FavoriteCategory
-  showBack?: boolean
-  showActions?: boolean
-  presentation?: 'default' | 'linked-dialog'
-}>(), {
-  category: undefined,
-  showBack: false,
-  showActions: true,
-  presentation: 'default',
-})
+const props = withDefaults(
+  defineProps<{
+    favorite: FavoritePrompt | null
+    category?: FavoriteCategory
+    showBack?: boolean
+    showActions?: boolean
+    presentation?: 'default' | 'linked-dialog'
+  }>(),
+  {
+    category: undefined,
+    showBack: false,
+    showActions: true,
+    presentation: 'default',
+  },
+)
 
 const emit = defineEmits<{
   'back': []
-  'use': [favorite: FavoritePrompt, options?: { applyExample?: boolean; exampleId?: string; exampleIndex?: number }]
+  'use': [
+    favorite: FavoritePrompt,
+    options?: { applyExample?: boolean; exampleId?: string; exampleIndex?: number },
+  ]
   'copy': [favorite: FavoritePrompt]
   'share': [favorite: FavoritePrompt]
   'edit': [favorite: FavoritePrompt]
@@ -547,16 +538,23 @@ const handleMobileAction = (key: string) => {
   else if (key === 'edit') emit('edit', props.favorite)
   else if (key === 'delete') emit('delete', props.favorite)
 }
-watch(() => props.favorite?.id, () => { metadataExpanded.value = false })
+watch(
+  () => props.favorite?.id,
+  () => {
+    metadataExpanded.value = false
+  },
+)
 const services = inject<Ref<AppServices | null> | null>('services', null)
 
 const assetDataUrlCache = new Map<string, string>()
 const displayImages = ref<string[]>([])
 const promotedGardenSnapshotSections = ['metaInfo', 'cover', 'showcases', 'examples', 'variables']
-const reproducibilityExamplePreviews = ref<Array<{
-  images: Array<{ assetId: string; source: string }>
-  inputImages: Array<{ assetId: string; source: string }>
-}>>([])
+const reproducibilityExamplePreviews = ref<
+  Array<{
+    images: Array<{ assetId: string; source: string }>
+    inputImages: Array<{ assetId: string; source: string }>
+  }>
+>([])
 const activeImageIndex = ref(0)
 const showVersionPreview = ref(false)
 const previewVersion = ref<PromptContentVersion | null>(null)
@@ -568,8 +566,9 @@ const isLinkedDialog = computed(() => props.presentation === 'linked-dialog')
 const activeImage = computed(() => displayImages.value[activeImageIndex.value] || '')
 const reproducibility = computed(() => parseFavoriteReproducibility(props.favorite))
 const promptAsset = computed(() => getEmbeddedFavoritePromptAsset(props.favorite))
-const currentPromptAssetVersion = computed(() =>
-  promptAsset.value?.versions.find((version) => version.id === promptAsset.value?.currentVersionId) || null,
+const currentPromptAssetVersion = computed(
+  () =>
+    promptAsset.value?.versions.find((version) => version.id === promptAsset.value?.currentVersionId) || null,
 )
 const displayContent = computed(() => {
   if (!props.favorite) return ''
@@ -584,9 +583,11 @@ const reproducibilityExpandedSectionNames = computed(() => [
   ...(hasReproducibilityExamples.value ? ['examples'] : []),
 ])
 const versionExpandedSectionNames = computed(() => (promptAsset.value ? ['versions'] : []))
-const imageExpandedSectionNames = computed(() =>
-  [...versionExpandedSectionNames.value, ...reproducibilityExpandedSectionNames.value, 'extra'],
-)
+const imageExpandedSectionNames = computed(() => [
+  ...versionExpandedSectionNames.value,
+  ...reproducibilityExpandedSectionNames.value,
+  'extra',
+])
 const textExpandedSectionNames = computed(() => {
   const names: string[] = []
   names.push(...versionExpandedSectionNames.value)
@@ -606,7 +607,7 @@ const originalContent = computed(() => {
   return props.favorite.metadata?.originalContent ?? ''
 })
 const contentEnabledActions = computed(() =>
-  originalContent.value.trim().length > 0 ? ['diff'] as ('diff')[] : []
+  originalContent.value.trim().length > 0 ? (['diff'] as 'diff'[]) : [],
 )
 
 const subModeLabel = computed(() => {
@@ -798,7 +799,9 @@ const formatDate = (timestamp: number) => {
     const hours = Math.floor(diff / (1000 * 60 * 60))
     if (hours === 0) {
       const minutes = Math.floor(diff / (1000 * 60))
-      return minutes <= 1 ? t('favorites.manager.time.justNow') : t('favorites.manager.time.minutesAgo', { minutes })
+      return minutes <= 1
+        ? t('favorites.manager.time.justNow')
+        : t('favorites.manager.time.minutesAgo', { minutes })
     }
     return t('favorites.manager.time.hoursAgo', { hours })
   }
@@ -1029,7 +1032,8 @@ const handleApplyExample = (options: { exampleId?: string; exampleIndex: number 
   margin-top: 0;
 }
 
-.favorite-detail-panel__sections :deep(.favorite-reproducibility-display__parameter-row + .favorite-reproducibility-display__parameter-row) {
+.favorite-detail-panel__sections
+  :deep(.favorite-reproducibility-display__parameter-row + .favorite-reproducibility-display__parameter-row) {
   border-top: 1px solid var(--ui-divider);
   padding-top: var(--ui-space-2);
 }
@@ -1087,7 +1091,8 @@ const handleApplyExample = (options: { exampleId?: string; exampleIndex: number 
   padding: var(--ui-space-2) 10px;
   font-size: var(--ui-text-sm);
 }
-.favorite-detail-panel--compact :deep(.favorite-surface-section:not(.favorite-surface-section--flush) > .n-card-content) {
+.favorite-detail-panel--compact
+  :deep(.favorite-surface-section:not(.favorite-surface-section--flush) > .n-card-content) {
   padding: 10px;
 }
 </style>

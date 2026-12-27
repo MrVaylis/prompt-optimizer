@@ -14,7 +14,11 @@
 
 import { defineStore } from 'pinia'
 import { ref, watch, type Ref } from 'vue'
-import { UI_SETTINGS_KEYS, GLOBAL_SETTINGS_STORAGE_KEY, type GlobalSettingsSnapshot } from '@prompt-optimizer/core'
+import {
+  UI_SETTINGS_KEYS,
+  GLOBAL_SETTINGS_STORAGE_KEY,
+  type GlobalSettingsSnapshot,
+} from '@prompt-optimizer/core'
 import { sanitizeSupportedLocale } from '../../i18n/locale'
 import { getPiniaServices } from '../../plugins/pinia'
 
@@ -40,11 +44,9 @@ const createDefaultState = (): GlobalSettingsState => ({
 const isFunctionMode = (value: unknown): value is FunctionMode =>
   value === 'basic' || value === 'pro' || value === 'image' || value === 'video' || value === 'arena'
 
-const isBasicSubMode = (value: unknown): value is BasicSubMode =>
-  value === 'system' || value === 'user'
+const isBasicSubMode = (value: unknown): value is BasicSubMode => value === 'system' || value === 'user'
 
-const isProSubMode = (value: unknown): value is ProSubMode =>
-  value === 'multi' || value === 'variable'
+const isProSubMode = (value: unknown): value is ProSubMode => value === 'multi' || value === 'variable'
 
 const normalizeLegacyProSubMode = (value: unknown): ProSubMode | null => {
   if (value === 'multi' || value === 'variable') return value
@@ -180,17 +182,14 @@ export const useGlobalSettings = defineStore('globalSettings', () => {
         mode === 'override-defaults' ? current === fallback : !current
 
       if (shouldOverride(state.value.selectedThemeId, defaults.selectedThemeId)) {
-        const themeId = await $services.preferenceService.get<string>(
-          UI_SETTINGS_KEYS.THEME_ID,
-          ''
-        )
+        const themeId = await $services.preferenceService.get<string>(UI_SETTINGS_KEYS.THEME_ID, '')
         if (themeId) state.value.selectedThemeId = themeId
       }
 
       if (shouldOverride(state.value.preferredLanguage, defaults.preferredLanguage)) {
         const language = await $services.preferenceService.get<string>(
           UI_SETTINGS_KEYS.PREFERRED_LANGUAGE,
-          ''
+          '',
         )
         if (language) state.value.preferredLanguage = sanitizeSupportedLocale(language)
       }
@@ -198,32 +197,23 @@ export const useGlobalSettings = defineStore('globalSettings', () => {
       if (shouldOverride(state.value.builtinTemplateLanguage, defaults.builtinTemplateLanguage)) {
         const language = await $services.preferenceService.get<string>(
           UI_SETTINGS_KEYS.BUILTIN_TEMPLATE_LANGUAGE,
-          ''
+          '',
         )
         if (language) state.value.builtinTemplateLanguage = language
       }
 
       if (shouldOverride(state.value.functionMode, defaults.functionMode)) {
-        const mode = await $services.preferenceService.get<string>(
-          UI_SETTINGS_KEYS.FUNCTION_MODE,
-          ''
-        )
+        const mode = await $services.preferenceService.get<string>(UI_SETTINGS_KEYS.FUNCTION_MODE, '')
         if (isFunctionMode(mode)) state.value.functionMode = mode
       }
 
       if (shouldOverride(state.value.basicSubMode, defaults.basicSubMode)) {
-        const mode = await $services.preferenceService.get<string>(
-          UI_SETTINGS_KEYS.BASIC_SUB_MODE,
-          ''
-        )
+        const mode = await $services.preferenceService.get<string>(UI_SETTINGS_KEYS.BASIC_SUB_MODE, '')
         if (isBasicSubMode(mode)) state.value.basicSubMode = mode
       }
 
       if (shouldOverride(state.value.proSubMode, defaults.proSubMode)) {
-        const mode = await $services.preferenceService.get<string>(
-          UI_SETTINGS_KEYS.PRO_SUB_MODE,
-          ''
-        )
+        const mode = await $services.preferenceService.get<string>(UI_SETTINGS_KEYS.PRO_SUB_MODE, '')
         const normalized = normalizeLegacyProSubMode(mode)
         if (normalized) {
           state.value.proSubMode = normalized
@@ -234,10 +224,7 @@ export const useGlobalSettings = defineStore('globalSettings', () => {
       }
 
       if (shouldOverride(state.value.imageSubMode, defaults.imageSubMode)) {
-        const mode = await $services.preferenceService.get<string>(
-          UI_SETTINGS_KEYS.IMAGE_SUB_MODE,
-          ''
-        )
+        const mode = await $services.preferenceService.get<string>(UI_SETTINGS_KEYS.IMAGE_SUB_MODE, '')
         if (isImageSubMode(mode)) state.value.imageSubMode = mode
       }
     } catch (error) {
@@ -279,17 +266,13 @@ export const useGlobalSettings = defineStore('globalSettings', () => {
           state.value = {
             ...defaults,
             ...parsed,
-            preferredLanguage: sanitizeSupportedLocale(parsed.preferredLanguage ?? defaults.preferredLanguage),
-            functionMode: isFunctionMode(parsed.functionMode)
-              ? parsed.functionMode
-              : defaults.functionMode,
-            basicSubMode: isBasicSubMode(parsed.basicSubMode)
-              ? parsed.basicSubMode
-              : defaults.basicSubMode,
+            preferredLanguage: sanitizeSupportedLocale(
+              parsed.preferredLanguage ?? defaults.preferredLanguage,
+            ),
+            functionMode: isFunctionMode(parsed.functionMode) ? parsed.functionMode : defaults.functionMode,
+            basicSubMode: isBasicSubMode(parsed.basicSubMode) ? parsed.basicSubMode : defaults.basicSubMode,
             proSubMode: normalizeLegacyProSubMode(parsed.proSubMode) ?? defaults.proSubMode,
-            imageSubMode: isImageSubMode(parsed.imageSubMode)
-              ? parsed.imageSubMode
-              : defaults.imageSubMode,
+            imageSubMode: isImageSubMode(parsed.imageSubMode) ? parsed.imageSubMode : defaults.imageSubMode,
             lastActiveAt: Date.now(),
           }
         } else {
@@ -348,7 +331,7 @@ export const useGlobalSettings = defineStore('globalSettings', () => {
     () => {
       void saveGlobalSettings()
     },
-    { deep: true }
+    { deep: true },
   )
 
   return {

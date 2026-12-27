@@ -12,7 +12,7 @@ interface Props {
 }
 
 withDefaults(defineProps<Props>(), {
-  size: 'w-4 h-4'
+  size: 'w-4 h-4',
 })
 </script>
 

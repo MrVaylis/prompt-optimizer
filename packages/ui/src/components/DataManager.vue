@@ -31,11 +31,7 @@
           : t(isExporting ? 'common.exporting' : 'common.importing')
       }}</NText>
     </div>
-    <div
-      ref="scrollShell"
-      class="data-manager-scroll-shell task-stack"
-      data-testid="data-manager-overview"
-    >
+    <div ref="scrollShell" class="data-manager-scroll-shell task-stack" data-testid="data-manager-overview">
       <NAlert
         v-if="showBackupReminderBanner"
         type="warning"
@@ -82,25 +78,26 @@
         data-testid="remote-import-code-web-address"
       />
       <NText depth="3">{{ t('dataManager.remote.importCode.webAddressHelp') }}</NText>
-      <div
-        v-if="remoteImportQrUrl"
-        class="remote-import-code-qr"
-        data-testid="remote-import-code-qr"
-      >
-        <NQrCode
-          :value="remoteImportQrUrl"
-          :size="256"
-          :padding="16"
-          type="svg"
-          error-correction-level="M"
-        />
+      <div v-if="remoteImportQrUrl" class="remote-import-code-qr" data-testid="remote-import-code-qr">
+        <NQrCode :value="remoteImportQrUrl" :size="256" :padding="16" type="svg" error-correction-level="M" />
       </div>
       <NText v-else depth="3">{{ t('dataManager.remote.importCode.qrUnavailable') }}</NText>
     </div>
   </NModal>
 </template>
 <script setup lang="ts">
-import { computed, inject, onMounted, onUnmounted, provide, reactive, ref, toRefs, watch, type Ref } from 'vue'
+import {
+  computed,
+  inject,
+  onMounted,
+  onUnmounted,
+  provide,
+  reactive,
+  ref,
+  toRefs,
+  watch,
+  type Ref,
+} from 'vue'
 import { NAlert, NButton, NText, NProgress, NInput, NQrCode } from 'naive-ui'
 import NModal from './common/AdaptiveModal.vue'
 import ManagementModalShell from './common/ManagementModalShell.vue'
@@ -108,11 +105,7 @@ import DocHelpButton from './common/DocHelpButton.vue'
 import DeviceOverview from './data-manager/DeviceOverview.vue'
 import LocalFilesPanel from './data-manager/LocalFilesPanel.vue'
 import CloudBackupsPanel from './data-manager/CloudBackupsPanel.vue'
-import {
-  useDataManager,
-  type DataManagerProps,
-  type DataManagerEmits,
-} from './data-manager/useDataManager'
+import { useDataManager, type DataManagerProps, type DataManagerEmits } from './data-manager/useDataManager'
 import { dataManagerKey } from './data-manager/context'
 import type { AppServices } from '../types/services'
 import {

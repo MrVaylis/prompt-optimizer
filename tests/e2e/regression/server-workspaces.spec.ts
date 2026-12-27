@@ -36,6 +36,36 @@ test.use({ serviceWorkers: 'block', viewport: { width: 1440, height: 960 } })
 
 const strip = (p: Page) => p.getByTestId('workspace-sessions')
 const selected = (p: Page) => strip(p).locator('button[aria-current="page"]')
+// The shared MainLayout grows its direct children. Check the actual built page,
+// not just the navigation's declared wrap rules: a compact intrinsic strip must
+// not claim a share of the remaining viewport from the editor below it.
+async function expectCompactStrip(p: Page, singleLine: boolean) {
+  await expect
+    .poll(() =>
+      strip(p).evaluate((el, singleLine) => {
+        const nav = el.getBoundingClientRect()
+        const boxes = Array.from(el.querySelectorAll('.session-pill, .session-add')).map((node) =>
+          node.getBoundingClientRect(),
+        )
+        const top = Math.min(...boxes.map((r) => r.top)),
+          bottom = Math.max(...boxes.map((r) => r.bottom))
+        return {
+          intrinsic: nav.height - (bottom - top) <= 18,
+          fullyVisible: boxes.every((r) => r.top >= nav.top - 1 && r.bottom <= nav.bottom + 1),
+          noVerticalClipping: el.scrollHeight <= el.clientHeight + 1,
+          noHorizontalScroll: el.scrollWidth <= el.clientWidth + 1,
+          compact: !singleLine || nav.height <= 60,
+        }
+      }, singleLine),
+    )
+    .toEqual({
+      intrinsic: true,
+      fullyVisible: true,
+      noVerticalClipping: true,
+      noHorizontalScroll: true,
+      compact: true,
+    })
+}
 const input = (p: Page) =>
   p.getByTestId('basic-user-input').locator('textarea:visible,[contenteditable="true"]:visible').first()
 async function draft(p: Page, text: string) {
@@ -130,6 +160,7 @@ test('real storage: separate new tabs, persisted drafts, reload, rename, delete/
     )
   expect(boxes.every((r) => r.left >= 0 && r.right <= 321)).toBeTruthy()
   expect(new Set(boxes.map((r) => r.y)).size).toBeGreaterThan(1)
+  await expectCompactStrip(a, false)
 })
 test('concurrent edits of an explicitly shared session are retained in two server revisions, never silently overwritten', async ({
   context,
@@ -344,7 +375,7 @@ test('all nine modes retain a strip above the editor without horizontal session 
   page,
   context,
 }) => {
-  test.setTimeout(75000)
+  test.setTimeout(100_000)
   await context.route(
     (url) => url.origin !== origin,
     (route) => route.abort(),
@@ -360,23 +391,29 @@ test('all nine modes retain a strip above the editor without horizontal session 
     'video/create',
     'arena',
   ]
-  for (const [index, path] of paths.entries()) {
-    await page.setViewportSize({ width: [320, 390, 768, 1440][index % 4]!, height: 900 })
+  for (const path of paths) {
     await page.goto(origin + '/#/' + path)
     await expect(strip(page)).toBeVisible()
     const workspace = page
       .locator('[data-testid="workspace"],[data-testid="video-workspace"],[data-testid="arena-workspace"]')
       .first()
     await expect(workspace).toBeVisible()
-    expect(
-      await strip(page).evaluate((el) => ({
-        wrap: getComputedStyle(el).flexWrap,
-        direction: getComputedStyle(el).flexDirection,
-        overflow: el.scrollWidth > el.clientWidth + 1,
-      })),
-    ).toEqual({ wrap: 'wrap', direction: 'row-reverse', overflow: false })
-    const row = await strip(page).boundingBox(),
-      body = await workspace.boundingBox()
-    expect(row!.y + row!.height).toBeLessThanOrEqual(body!.y + 2)
+    for (const width of [2560, 1440, 768, 390, 320]) {
+      await page.setViewportSize({
+        width,
+        height: width === 2560 ? 1279 : 900,
+      })
+      await expectCompactStrip(page, true)
+      expect(
+        await strip(page).evaluate((el) => ({
+          wrap: getComputedStyle(el).flexWrap,
+          direction: getComputedStyle(el).flexDirection,
+        })),
+      ).toEqual({ wrap: 'wrap', direction: 'row-reverse' })
+      const row = await strip(page).boundingBox(),
+        body = await workspace.boundingBox()
+      expect(row!.y + row!.height).toBeLessThanOrEqual(body!.y + 2)
+      expect(body!.y - (row!.y + row!.height)).toBeLessThanOrEqual(24)
+    }
   }
 })

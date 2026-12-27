@@ -186,10 +186,16 @@ onBeforeUnmount(() => {
   flex-flow: row-reverse wrap;
   justify-content: flex-start;
   align-items: center;
+  align-content: flex-start;
   gap: 6px;
   min-width: 0;
-  padding: 4px 0 8px;
-  flex-shrink: 0;
+  min-height: min-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 4px 4px 8px;
+  /* MainLayout gives workspace children the remaining vertical space.
+     This navigation instead occupies only its wrapped content height. */
+  flex: 0 0 auto;
 }
 .session-pill,
 .session-add {

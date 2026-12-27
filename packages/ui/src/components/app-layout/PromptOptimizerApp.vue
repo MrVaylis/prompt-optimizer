@@ -1779,7 +1779,8 @@ const refreshTextModels = async () => {
     const fallbackValue = textModelOptions.value[0]?.value || ''
     const selectionReady = modelManager.isModelSelectionReady
 
-    if (fallbackValue && selectionReady && hasRestoredInitialState.value) {
+    // Basic workspaces own their selections, including encoded per-role parameters and defaults.
+    if (routeFunctionMode.value !== 'basic' && fallbackValue && selectionReady && hasRestoredInitialState.value) {
       if (selectedOptimizeModelKey.value && !availableKeys.has(selectedOptimizeModelKey.value)) {
         selectedOptimizeModelKey.value = fallbackValue
       }

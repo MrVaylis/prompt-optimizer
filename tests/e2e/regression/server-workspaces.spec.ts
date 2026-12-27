@@ -977,3 +977,56 @@ test.describe('Russian default language across editor realms', () => {
     })
   }
 })
+
+test('new server sessions inherit the author role without losing explicit local model parameters', async ({ context }) => {
+  await context.route((url) => url.origin !== origin, async (route) => {
+    const url = new URL(route.request().url())
+    if (url.hostname === 'api.openai.com' && route.request().method() === 'GET' && url.pathname === '/v1/models') {
+      return route.fulfill({ json: { object: 'list', data: [{ id: 'gpt-5.6-terra', object: 'model' }] } })
+    }
+    await route.abort()
+  })
+  await context.route(origin + '/config.js', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: 'window.runtime_config={SERVER_WORKSPACES:true,VITE_OPENAI_API_KEY:"synthetic-role-test-only"}',
+    }),
+  )
+  const page = await context.newPage()
+  await page.goto(origin + '/#/basic/user')
+  const original = await editor(page)
+  const author = () => original.getByTestId('basic-user-model-select')
+  await expect(author()).toContainText('GPT-5.6 Terra')
+  await original.getByRole('button', { name: 'Подключения моделей' }).click()
+  await original.getByText('Модели по функциям', { exact: true }).click()
+  for (const [id, effort] of [
+    ['function-basicAuthor', 'Средняя'],
+    ['function-basicReviewer', 'Очень высокая'],
+  ] as const) {
+    const field = original.getByTestId(id)
+    await field.click()
+    const menu = original.locator('.text-model-menu:visible')
+    await menu.getByRole('button', { name: 'GPT-5.6 Terra', exact: true }).click()
+    await expect(menu).toBeHidden()
+    await field.click()
+    await menu.getByTestId('local-reasoning-select').click()
+    await menu.locator('.n-base-select-option').getByText(effort, { exact: true }).click()
+    await field.click()
+    await expect(menu).toBeHidden()
+    await expect(field).toContainText(effort)
+  }
+  await original.getByRole('button', { name: 'Закрыть', exact: true }).click()
+  await expect(author()).not.toContainText('Средняя')
+  await strip(original).getByRole('button', { name: 'Новая сессия' }).click()
+  await expect.poll(async () => selected(await editor(page)).innerText()).toBe('Сессия 2')
+  const active = await editor(page)
+  await expect(active.getByTestId('basic-user-model-select')).toContainText('Средняя')
+  await expect(active.getByTestId('basic-user-reviewer-select')).toContainText('Очень высокая')
+  await active.getByRole('button', { name: 'Подключения моделей' }).click()
+  await active.getByRole('button', { name: 'Закрыть', exact: true }).click()
+  await expect(active.getByTestId('basic-user-model-select')).toContainText('Средняя')
+  await page.reload()
+  const restored = await editor(page)
+  await expect(restored.getByTestId('basic-user-model-select')).toContainText('Средняя')
+  await expect(restored.getByTestId('basic-user-reviewer-select')).toContainText('Очень высокая')
+})

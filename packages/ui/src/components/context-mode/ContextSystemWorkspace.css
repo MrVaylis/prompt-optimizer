@@ -1,0 +1,154 @@
+.context-system-workspace {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: visible;
+}
+
+.multi-optimize-controls {
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border-top: 1px solid var(--ui-divider);
+  background: var(--ui-surface-subtle);
+}
+
+.compact-two-region .multi-optimize-controls {
+  padding: var(--ui-space-2) 0;
+  background: transparent;
+}
+
+.context-system-workspace:not(.compact-two-region) .variant-result-card {
+  border-color: var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+}
+
+.test-area-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.test-area-label {
+  white-space: nowrap;
+}
+
+.variant-deck {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+
+.variant-cell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.variant-cell__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.variant-cell__controls--stacked {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+}
+
+.variant-cell__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.variant-cell__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.variant-cell__label {
+  flex-shrink: 0;
+}
+
+.variant-cell__role {
+  flex-shrink: 0;
+}
+
+.variant-cell__stale {
+  flex-shrink: 0;
+}
+
+.variant-cell__model {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.variant-cell__run {
+  flex-shrink: 0;
+}
+
+.output-evaluation-entry {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  margin-right: -2px;
+}
+
+.variant-results-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.variant-results {
+  display: grid;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+}
+
+.variant-result-card {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.variant-result-card :deep(.n-card__content) {
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.result-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.result-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.tool-calls-section {
+  flex: 0 0 auto;
+}

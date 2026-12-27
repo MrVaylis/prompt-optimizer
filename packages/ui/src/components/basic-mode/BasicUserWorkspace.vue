@@ -1,470 +1,533 @@
 <template>
-    <div
-        class="basic-user-workspace"
-        :class="{ 'compact-two-region': isCompact }"
-        data-testid="workspace"
-        data-mode="basic-user"
+  <div
+    class="basic-user-workspace"
+    :class="{ 'compact-two-region': isCompact }"
+    data-testid="workspace"
+    data-mode="basic-user"
+  >
+    <WorkspaceSplitShell
+      ref="splitShellRef"
+      :compact="isCompact"
+      :mobile-region="mobileRegion"
+      :left-pct="session.layout.mainSplitLeftPct"
+      split-class="basic-user-split"
+      @update:left-pct="session.setMainSplitLeftPct($event)"
     >
-        <WorkspaceSplitShell
-            ref="splitShellRef"
-            :compact="isCompact"
-            :mobile-region="mobileRegion"
-            :left-pct="session.layout.mainSplitLeftPct"
-            split-class="basic-user-split"
-            @update:left-pct="session.setMainSplitLeftPct($event)"
-        >
-            <template #left>
-                <OptimizeWorkspaceLayout ref="optimizeLayoutRef" :compact="isCompact"
-                    @scroll="rememberOptimizeScroll">
-                <template #original>
-                <QuickModelSetupCard
-                    v-if="isCompact && showQuickModelSetup"
-                    compact
-                    @configured="handleQuickModelConfigured"
-                    @open-model-manager="handleOpenModelManager"
-                />
-                <!-- 输入控制区域（可折叠） -->
-                <CollapsibleSourceCard
-                    v-model:collapsed="isInputPanelCollapsed"
-                    :title="t('promptOptimizer.originalPrompt')"
-                    :summary="promptSummary"
-                    :feedback-key="sourceAreaFeedback.original.key"
-                    :feedback-tone="sourceAreaFeedback.original.tone"
-                    :source-tone="sourceAreaFeedback.original.sourceTone"
-                >
-                    <InputPanelUI
-                        ref="inputPanelRef"
-                        :compact="isCompact"
-                        v-model="promptModel"
-                        test-id-prefix="basic-user"
-                        :selected-model="selectedOptimizeModelKeyModel"
-                        :label="t('promptOptimizer.originalPrompt')"
-                        :placeholder="t('promptOptimizer.userPromptPlaceholder')"
-                        :model-label="t('promptOptimizer.optimizeModel')"
-                        :template-label="t('promptOptimizer.templateLabel')"
-                        :button-text="t('promptOptimizer.optimize')"
-                        :loading-text="t('common.loading')"
-                        :loading="unwrappedLogicProps.isOptimizing"
-                        :disabled="unwrappedLogicProps.isOptimizing || optimizationReview.busy.value"
-                        :show-preview="false"
-                        :show-analyze-button="!isCompact"
-                        :analyze-loading="analyzing"
-                        @submit="handleOptimizeSafely"
-                        @analyze="handleAnalyze"
-                        @configModel="handleOpenModelManager"
-                    >
-                        <template #input-extra>
-                            <QualityReviewBudget v-if="selectedTemplateIdModel === PROFESSIONAL_90_TEMPLATE_ID"
-                              v-model="qualityBudget" v-model:extended="extended" :disabled="optimizationReview.busy.value" />
-                        </template>
-                        <!-- 模型选择 -->
-
-
-                        <template #model-select>
-                            <TextModelSelector parameters
-                                v-model="selectedOptimizeModelKeyModel"
-                                data-testid="basic-user-model-select"
-                                :options="modelSelection.textModelOptions"
-                                :placeholder="t('model.select.placeholder')"
-                                size="medium"
-                                :disabled="unwrappedLogicProps.isOptimizing || optimizationReview.busy.value"
-                                @focus="modelSelection.refreshTextModels"
-                                @config="handleOpenModelManager"
-                            />
-                        </template>
-
-                        <!-- 模板选择 -->
-                        <template #template-select>
-                            <SelectWithConfig
-                                v-model="selectedTemplateIdModel"
-                                :options="templateSelection.templateOptions"
-                                :getPrimary="OptionAccessors.getPrimary"
-                                :getSecondary="OptionAccessors.getSecondary"
-                                :getValue="OptionAccessors.getValue"
-                                :placeholder="t('template.select')"
-                                size="medium"
-                                :disabled="unwrappedLogicProps.isOptimizing || optimizationReview.busy.value"
-                                filterable
-                                :show-config-action="true"
-                                :show-empty-config-c-t-a="true"
-                                @focus="templateSelection.refreshOptimizeTemplates"
-                                @config="() => handleOpenTemplateManager('userOptimize')"
-                            />
-                        </template>
-
-                        <!-- 标题栏折叠按钮 -->
-                        <template #header-extra>
-                            <NButton
-                                quaternary
-                                size="small"
-                                @click="isInputPanelCollapsed = true"
-                                :title="t('common.collapse')"
-                            >
-                                <template #icon>
-                                    <NIcon :size="16">
-                                        <UiChevronUp />
-                                    </NIcon>
-                                </template>
-                            </NButton>
-                        </template>
-                    </InputPanelUI>
-                </CollapsibleSourceCard>
-                <ParallelProfessional ref="parallelProfessionalRef" :origin="promptModel" :default-model="selectedOptimizeModelKeyModel" :options="modelSelection.textModelOptions.value"
-                  :blocked="unwrappedLogicProps.isOptimizing || unwrappedLogicProps.isIterating || optimizationReview.busy.value"
-                  @focus-model="modelSelection.refreshTextModels" @config="handleOpenModelManager" @apply="handleSwitchVersionSafely" />
+      <template #left>
+        <OptimizeWorkspaceLayout ref="optimizeLayoutRef" :compact="isCompact" @scroll="rememberOptimizeScroll">
+          <template #original>
+            <QuickModelSetupCard
+              v-if="isCompact && showQuickModelSetup"
+              compact
+              @configured="handleQuickModelConfigured"
+              @open-model-manager="handleOpenModelManager"
+            />
+            <!-- 输入控制区域（可折叠） -->
+            <CollapsibleSourceCard
+              v-model:collapsed="isInputPanelCollapsed"
+              :title="t('promptOptimizer.originalPrompt')"
+              :summary="promptSummary"
+              :feedback-key="sourceAreaFeedback.original.key"
+              :feedback-tone="sourceAreaFeedback.original.tone"
+              :source-tone="sourceAreaFeedback.original.sourceTone"
+            >
+              <InputPanelUI
+                ref="inputPanelRef"
+                :compact="isCompact"
+                v-model="promptModel"
+                test-id-prefix="basic-user"
+                :selected-model="selectedOptimizeModelKeyModel"
+                :label="t('promptOptimizer.originalPrompt')"
+                :placeholder="t('promptOptimizer.userPromptPlaceholder')"
+                :model-label="t('promptOptimizer.optimizeModel')"
+                :template-label="t('promptOptimizer.templateLabel')"
+                :button-text="t('promptOptimizer.optimize')"
+                :loading-text="t('common.loading')"
+                :loading="unwrappedLogicProps.isOptimizing"
+                :disabled="unwrappedLogicProps.isOptimizing || optimizationReview.busy.value"
+                :show-preview="false"
+                :show-analyze-button="!isCompact"
+                :analyze-loading="analyzing"
+                @submit="handleOptimizeSafely"
+                @analyze="handleAnalyze"
+                @configModel="handleOpenModelManager"
+              >
+                <template #input-extra>
+                  <QualityReviewBudget
+                    v-if="selectedTemplateIdModel === PROFESSIONAL_90_TEMPLATE_ID"
+                    v-model="qualityBudget"
+                    v-model:extended="extended"
+                    :disabled="optimizationReview.busy.value"
+                  />
                 </template>
-                <template #workspace>
-                <QualityReviewStatus v-if="optimizationReview.busy.value || visibleReview"
-                  :busy="optimizationReview.busy.value" :message="visibleReviewMessage" :progress="visibleReview" @cancel="optimizationReview.cancel()" />
-                <!-- 优化工作区 -->
-                <TestSourceLinkedCard class="compact-result-card"
-                    :style="{ flex: 1, minHeight: '200px', overflow: 'hidden' }"
-                    content-style="height: 100%; max-height: 100%; overflow: hidden;"
-                    :feedback-key="sourceAreaFeedback.workspace.key"
-                    :feedback-tone="sourceAreaFeedback.workspace.tone"
-                    :source-tone="sourceAreaFeedback.workspace.sourceTone"
-                >
-                    <PromptPanelUI
-                        :mobile-layout="isCompact"
-                        show-unrated :evaluation-type-override="evaluation.state['prompt-only'].isEvaluating || evaluation.state['prompt-only'].error || (evaluation.state['prompt-only'].result && !evaluation.state['prompt-iterate'].result) ? 'prompt-only' : undefined"
-                        :enable-evaluation="!isCompact && (!optimizationReview.busy.value || evaluation.state['prompt-only'].isEvaluating)"
-                        test-id="basic-user"
-                        ref="promptPanelRef"
-                        v-model:optimized-prompt="optimizedPromptModel"
-                        :reasoning="unwrappedLogicProps.optimizedReasoning"
-                        :output-record="unwrappedLogicProps.outputRecord"
-                        :original-prompt="promptModel"
-                        :is-optimizing="unwrappedLogicProps.isOptimizing"
-                        :is-iterating="unwrappedLogicProps.isIterating"
-                        v-model:selected-iterate-template="selectedIterateTemplate"
-                        :versions="unwrappedLogicProps.currentVersions"
-                        :current-version-id="unwrappedLogicProps.currentVersionId"
-                        :source-feedback-key="sourceAreaFeedback.workspace.key"
-                        :source-feedback-tone="sourceAreaFeedback.workspace.tone"
-                        :source-feedback-version="sourceAreaFeedback.workspace.resolvedVersion"
-                        optimization-mode="user"
-                        :advanced-mode-enabled="false"
-                        :show-preview="false"
-                        @iterate="handleIterate"
-                        @openTemplateManager="handleOpenTemplateManager"
-                        @switchVersion="handleSwitchVersionSafely"
-                        @switchToV0="handleSwitchToV0Safely"
-                        @save-favorite="handleSaveFavorite"
-                        @apply-improvement="handleApplyImprovement"
-                        @apply-patch="handleApplyPatch"
-                        @save-local-edit="handleSaveLocalEdit"
-                    />
-                </TestSourceLinkedCard>
+                <!-- 模型选择 -->
+
+                <template #model-select>
+                  <TextModelSelector
+                    parameters
+                    v-model="selectedOptimizeModelKeyModel"
+                    data-testid="basic-user-model-select"
+                    :options="modelSelection.textModelOptions"
+                    :placeholder="t('model.select.placeholder')"
+                    size="medium"
+                    :disabled="unwrappedLogicProps.isOptimizing || optimizationReview.busy.value"
+                    @focus="modelSelection.refreshTextModels"
+                    @config="handleOpenModelManager"
+                  />
                 </template>
-                </OptimizeWorkspaceLayout>
-            </template>
-            <template #right>
-                <TestWorkspaceLayout ref="testLayoutRef" :compact="isCompact" v-model:config-expanded="testConfigExpanded" :running="isAnyVariantRunning" :has-results="activeVariantIds.some(id => variantResults[id].requestPrompt !== undefined)"
-                    @scroll="rememberTestScroll">
-                    <template v-if="!isCompact && showQuickModelSetup" #banner>
-                        <QuickModelSetupCard
-                            docked
-                            @configured="handleQuickModelConfigured"
-                            @open-model-manager="handleOpenModelManager"
-                        />
+
+                <!-- 模板选择 -->
+                <template #template-select>
+                  <SelectWithConfig
+                    v-model="selectedTemplateIdModel"
+                    :options="templateSelection.templateOptions"
+                    :getPrimary="OptionAccessors.getPrimary"
+                    :getSecondary="OptionAccessors.getSecondary"
+                    :getValue="OptionAccessors.getValue"
+                    :placeholder="t('template.select')"
+                    size="medium"
+                    :disabled="unwrappedLogicProps.isOptimizing || optimizationReview.busy.value"
+                    filterable
+                    :show-config-action="true"
+                    :show-empty-config-c-t-a="true"
+                    @focus="templateSelection.refreshOptimizeTemplates"
+                    @config="() => handleOpenTemplateManager('userOptimize')"
+                  />
+                </template>
+
+                <!-- 标题栏折叠按钮 -->
+                <template #header-extra>
+                  <NButton quaternary size="small" @click="isInputPanelCollapsed = true" :title="t('common.collapse')">
+                    <template #icon>
+                      <NIcon :size="16">
+                        <UiChevronUp />
+                      </NIcon>
                     </template>
-                    <template #global-controls>
-                    <!-- 顶部：列数与全局操作 -->
-                    <TestWorkspaceToolbar v-model:count="testColumnCountModel"
-                      :compact="isCompact" :running="isAnyVariantRunning" :can-use-four-columns="canUseFourColumns"
-                      :run-disabled="!hasAnyTestPrompt" :run-secondary="true"
-                      run-test-id="basic-user-test-run-all"
-                      @run="runAllVariants">
-                      <template #actions>
-                        <SaveTestResultExamplesBatchButton
+                  </NButton>
+                </template>
+              </InputPanelUI>
+            </CollapsibleSourceCard>
+            <ParallelProfessional
+              ref="parallelProfessionalRef"
+              :origin="promptModel"
+              :default-model="selectedOptimizeModelKeyModel"
+              :options="modelSelection.textModelOptions.value"
+              :blocked="unwrappedLogicProps.isOptimizing || unwrappedLogicProps.isIterating || optimizationReview.busy.value"
+              @focus-model="modelSelection.refreshTextModels"
+              @config="handleOpenModelManager"
+              @apply="handleSwitchVersionSafely"
+            />
+          </template>
+          <template #workspace>
+            <QualityReviewStatus
+              v-if="optimizationReview.busy.value || visibleReview"
+              :busy="optimizationReview.busy.value"
+              :message="visibleReviewMessage"
+              :progress="visibleReview"
+              @cancel="optimizationReview.cancel()"
+            />
+            <!-- 优化工作区 -->
+            <TestSourceLinkedCard
+              class="compact-result-card"
+              :style="{ flex: 1, minHeight: '200px', overflow: 'hidden' }"
+              content-style="height: 100%; max-height: 100%; overflow: hidden;"
+              :feedback-key="sourceAreaFeedback.workspace.key"
+              :feedback-tone="sourceAreaFeedback.workspace.tone"
+              :source-tone="sourceAreaFeedback.workspace.sourceTone"
+            >
+              <PromptPanelUI
+                :mobile-layout="isCompact"
+                show-unrated
+                :evaluation-type-override="evaluation.state['prompt-only'].isEvaluating || evaluation.state['prompt-only'].error || (evaluation.state['prompt-only'].result && !evaluation.state['prompt-iterate'].result) ? 'prompt-only' : undefined"
+                :enable-evaluation="!isCompact && (!optimizationReview.busy.value || evaluation.state['prompt-only'].isEvaluating)"
+                test-id="basic-user"
+                ref="promptPanelRef"
+                v-model:optimized-prompt="optimizedPromptModel"
+                :reasoning="unwrappedLogicProps.optimizedReasoning"
+                :output-record="unwrappedLogicProps.outputRecord"
+                :original-prompt="promptModel"
+                :is-optimizing="unwrappedLogicProps.isOptimizing"
+                :is-iterating="unwrappedLogicProps.isIterating"
+                v-model:selected-iterate-template="selectedIterateTemplate"
+                :versions="unwrappedLogicProps.currentVersions"
+                :current-version-id="unwrappedLogicProps.currentVersionId"
+                :source-feedback-key="sourceAreaFeedback.workspace.key"
+                :source-feedback-tone="sourceAreaFeedback.workspace.tone"
+                :source-feedback-version="sourceAreaFeedback.workspace.resolvedVersion"
+                optimization-mode="user"
+                :advanced-mode-enabled="false"
+                :show-preview="false"
+                @iterate="handleIterate"
+                @openTemplateManager="handleOpenTemplateManager"
+                @switchVersion="handleSwitchVersionSafely"
+                @switchToV0="handleSwitchToV0Safely"
+                @save-favorite="handleSaveFavorite"
+                @apply-improvement="handleApplyImprovement"
+                @apply-patch="handleApplyPatch"
+                @save-local-edit="handleSaveLocalEdit"
+              />
+            </TestSourceLinkedCard>
+          </template>
+        </OptimizeWorkspaceLayout>
+      </template>
+      <template #right>
+        <TestWorkspaceLayout
+          ref="testLayoutRef"
+          :compact="isCompact"
+          v-model:config-expanded="testConfigExpanded"
+          :running="isAnyVariantRunning"
+          :has-results="activeVariantIds.some(id => variantResults[id].requestPrompt !== undefined)"
+          @scroll="rememberTestScroll"
+        >
+          <template v-if="!isCompact && showQuickModelSetup" #banner>
+            <QuickModelSetupCard
+              docked
+              @configured="handleQuickModelConfigured"
+              @open-model-manager="handleOpenModelManager"
+            />
+          </template>
+          <template #global-controls>
+            <!-- 顶部：列数与全局操作 -->
+            <TestWorkspaceToolbar
+              v-model:count="testColumnCountModel"
+              :compact="isCompact"
+              :running="isAnyVariantRunning"
+              :can-use-four-columns="canUseFourColumns"
+              :run-disabled="!hasAnyTestPrompt"
+              :run-secondary="true"
+              run-test-id="basic-user-test-run-all"
+              @run="runAllVariants"
+            >
+              <template #actions>
+                <SaveTestResultExamplesBatchButton
+                  sub-mode-key="basic-user"
+                  :content="logic.optimizedPrompt.value || logic.prompt.value"
+                  :original-content="logic.prompt.value"
+                  function-mode="basic"
+                  optimization-mode="user"
+                  :variant-ids="saveExampleReadyVariantIds"
+                  :disabled="isAnyVariantRunning"
+                  test-id="save-test-examples-batch-basic-user"
+                />
+              </template>
+              <template #comparison>
+                <CompareRoleSummary
+                  :entries="compareRoleConfig.entries.value"
+                  :warning="compareToolbarStatus?.label"
+                  :disabled="isAnyVariantRunning"
+                  @click="openCompareRoleConfig"
+                />
+              </template>
+              <template #evaluation>
+                <template v-if="!isCompact && (hasCompareCandidates || hasCompareEvaluation)">
+                  <EvaluationScoreBadge
+                    v-if="hasCompareEvaluation || isEvaluatingCompare"
+                    :score="compareScore"
+                    :level="compareScoreLevel"
+                    :loading="isEvaluatingCompare"
+                    :result="compareEvaluationResult"
+                    type="compare"
+                    :stale="isCompareEvaluationStale"
+                    :stale-message="t('evaluation.stale.compare')"
+                    :disable-evaluate="!canEvaluateCompare"
+                    :disable-evaluate-reason="compareDisabledReason"
+                    size="small"
+                    @show-detail="() => showDetail('compare')"
+                    @evaluate="() => handleEvaluate('compare')"
+                    @evaluate-with-feedback="handleEvaluateWithFeedback"
+                    @apply-improvement="handleApplyImprovement"
+                    @apply-patch="handleApplyPatch"
+                  />
+                  <FocusAnalyzeButton
+                    v-else
+                    type="compare"
+                    :label="t('evaluation.compareEvaluate')"
+                    :disabled="!canEvaluateCompare"
+                    :disabled-reason="compareDisabledReason"
+                    :loading="isEvaluatingCompare"
+                    :button-props="{ size: 'small', type: 'tertiary' }"
+                    @evaluate="() => handleEvaluate('compare')"
+                    @evaluate-with-feedback="handleEvaluateWithFeedback"
+                  >
+                    <template #icon>
+                      <AnalyzeActionIcon />
+                    </template>
+                  </FocusAnalyzeButton>
+                </template>
+              </template>
+              <template #utility>
+                <WorkspaceUtilityMenu
+                  docked
+                  :compact="isCompact"
+                  :disabled="unwrappedLogicProps.isOptimizing || unwrappedLogicProps.isIterating || isAnyVariantRunning"
+                  :source="resolveSourceAssetRef(session.origin, session.assetBinding)"
+                  test-id="basic-user-workspace-utility-menu"
+                  @clear="handleClearContent"
+                />
+              </template>
+            </TestWorkspaceToolbar>
+          </template>
+          <!-- 配置区：与结果列对齐 -->
+          <template #variant-controls>
+            <NCard size="small" v-if="isCompact" class="test-variant-controls" :style="{ flexShrink: 0 }">
+              <div class="variant-deck" :style="{ gridTemplateColumns: testGridTemplateColumns }">
+                <div v-for="id in activeVariantIds" :key="id" class="variant-cell">
+                  <div
+                    class="variant-cell__controls"
+                    :class="{ 'variant-cell__controls--stacked': useStackedVariantControls }"
+                  >
+                    <div class="variant-cell__actions">
+                      <button
+                        v-if="isCompact"
+                        type="button"
+                        class="test-config-group-label"
+                        :aria-label="t('workspace.viewPrompt') + ' ' + id.toUpperCase()"
+                        @click="previewVariantSource(id)"
+                        >{{ id.toUpperCase() }}</button
+                      >
+                      <div class="variant-cell__version">
+                        <NText
+                          v-if="isCompact"
+                          depth="2"
+                          class="test-settings-label"
+                          >{{ t('workspace.promptVersion') }}</NText
+                        >
+                        <TestPanelVersionSelect
+                          :preview-source="() => readVariantSource(id)"
+                          @preview="openSourcePreview(id)"
+                          :value="variantVersionModels[id].value"
+                          :options="versionOptions"
+                          :disabled="variantRunning[id] || isAnyVariantRunning"
+                          :test-id="getVariantVersionTestId(id)"
+                          @update:value="(value) => handleVariantVersionChange(id, value)"
+                        />
+                      </div>
+                      <div class="variant-cell__model">
+                        <NText v-if="isCompact" depth="2" class="test-settings-label">{{ t('test.model') }}</NText>
+                        <TextModelSelector
+                          parameters
+                          :data-testid="getVariantModelTestId(id)"
+                          :model-value="variantModelKeyModels[id].value"
+                          @update:model-value="(value) => { variantModelKeyModels[id].value = String(value ?? '') }"
+                          :options="modelSelection.textModelOptions"
+                          :placeholder="t('model.select.placeholder')"
+                          size="medium"
+                          :disabled="variantRunning[id] || isAnyVariantRunning"
+                          @focus="modelSelection.refreshTextModels"
+                          @config="handleOpenModelManager"
+                          style="min-width: 0; width: 100%;"
+                        />
+                      </div>
+
+                      <div v-if="!isCompact" class="variant-cell__run">
+                        <ThemedTooltip :label="t('test.layout.runThisColumn')">
+                          <NButton
+                            type="primary"
+                            size="small"
+                            circle
+                            :loading="variantRunning[id]"
+                            :disabled="(isAnyVariantRunning && !variantRunning[id]) || !hasVariantPrompt(id)"
+                            @click="() => runVariant(id)"
+                            :data-testid="getVariantRunTestId(id)"
+                            :aria-label="t('test.layout.runThisColumn')"
+                          >
+                            <template #icon>
+                              <UiPlay />
+                            </template>
+                          </NButton>
+                        </ThemedTooltip>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 单列评估入口移动到输出列工具栏（见 OutputDisplay slot） -->
+                </div>
+              </div>
+            </NCard>
+          </template>
+          <template #config-actions>
+            <div class="test-run-controls">
+              <NButton
+                type="primary"
+                :loading="isAnyVariantRunning"
+                :disabled="isAnyVariantRunning || !hasAnyTestPrompt"
+                data-testid="basic-user-test-run-all"
+                @click="runAllVariants"
+              >
+                {{ t('test.layout.runAll') }}
+              </NButton>
+            </div>
+          </template>
+          <template #results>
+            <!-- 结果区：多列网格（无横向滚动） -->
+            <div class="variant-results-wrap">
+              <div class="variant-results" :style="{ gridTemplateColumns: testGridTemplateColumns }">
+                <NCard
+                  v-for="id in activeVariantIds"
+                  :key="id"
+                  size="small"
+                  class="variant-result-card"
+                  content-style="padding: 0; height: 100%; max-height: 100%; overflow: hidden;"
+                >
+                  <div v-if="!isCompact" class="ui-column-header">
+                    <TestVariantConfig
+                      :preview-source="() => readVariantSource(id)"
+                      :label="getVariantLabel(id)"
+                      :version="variantVersionModels[id].value"
+                      :version-options="versionOptions"
+                      :model-key="variantModelKeyModels[id].value"
+                      :options="modelSelection.textModelOptions.value"
+                      :running="variantRunning[id]"
+                      :disabled="isAnyVariantRunning"
+                      :run-disabled="(isAnyVariantRunning && !variantRunning[id]) || !hasVariantPrompt(id)"
+                      :feedback-tone="variantSourceFeedback[id].tone"
+                      :feedback-key="variantSourceFeedback[id].key"
+                      :refresh-models="modelSelection.refreshTextModels"
+                      :version-test-id="getVariantVersionTestId(id)"
+                      :model-test-id="getVariantModelTestId(id)"
+                      :run-test-id="getVariantRunTestId(id)"
+                      @update:version="handleVariantVersionChange(id, $event)"
+                      @update:model-key="variantModelKeyModels[id].value = $event"
+                      @preview="openSourcePreview(id)"
+                      @run="runVariant(id)"
+                      @config="handleOpenModelManager"
+                    />
+                  </div>
+                  <MobileTestResultHeader
+                    v-if="isCompact"
+                    :variant="{ id, sourceLabel: getVariantVersionLabel(id), running: variantRunning[id],
+                                        promptContent: variantResults[id].requestPrompt ?? resolveTestPrompt(variantVersionModels[id].value).text,
+                                        hasPromptSnapshot: variantResults[id].requestPrompt !== undefined }"
+                    :busy="isAnyVariantRunning"
+                    @run="runVariant(id)"
+                  />
+                  <p
+                    v-if="variantFailed[id]"
+                    role="alert"
+                    class="compact-test-error"
+                    >{{ t('workspace.testFailed') }}</p
+                  >
+                  <OutputDisplay
+                    :fit-content="isCompact"
+                    :show-toolbar="Boolean(getVariantResult(id).result || getVariantResult(id).reasoning || variantRunning[id])"
+                    :test-id="getVariantOutputTestId(id)"
+                    :content="getVariantResult(id).result"
+                    :output-record="getVariantResult(id)"
+                    :reasoning="getVariantResult(id).reasoning"
+                    :placeholder="t('test.emptyHint.basicUser')"
+                    :streaming="variantRunning[id]"
+                    :token-usage="getVariantResult(id)?.tokenUsage"
+                    :enableCopy="true"
+                    :enableFullscreen="true"
+                    :enableEdit="false"
+                    :enableDiff="false"
+                    :enableFavorite="false"
+                    reasoningMode="auto"
+                    mode="readonly"
+                    :style="{ height: '100%', minHeight: '0' }"
+                  >
+                    <template #toolbar-right-extra>
+                      <div v-if="hasVariantResult(id)" class="output-evaluation-entry">
+                        <SaveTestResultExampleButton
                           sub-mode-key="basic-user"
+                          :variant-id="id"
                           :content="logic.optimizedPrompt.value || logic.prompt.value"
                           :original-content="logic.prompt.value"
                           function-mode="basic"
                           optimization-mode="user"
-                          :variant-ids="saveExampleReadyVariantIds"
-                          :disabled="isAnyVariantRunning"
-                          test-id="save-test-examples-batch-basic-user"
+                          :disabled="variantRunning[id] || variantFailed[id]"
+                          :test-id="`save-test-example-basic-user-${id}`"
                         />
-                      </template>
-                      <template #comparison>
-                        <CompareRoleSummary :entries="compareRoleConfig.entries.value"
-                          :warning="compareToolbarStatus?.label" :disabled="isAnyVariantRunning" @click="openCompareRoleConfig" />
-                      </template>
-                      <template #evaluation>
-                        <template v-if="!isCompact && (hasCompareCandidates || hasCompareEvaluation)">
-                          <EvaluationScoreBadge
-                            v-if="hasCompareEvaluation || isEvaluatingCompare"
-                            :score="compareScore"
-                            :level="compareScoreLevel"
-                            :loading="isEvaluatingCompare"
-                            :result="compareEvaluationResult"
-                            type="compare"
-                            :stale="isCompareEvaluationStale"
-                            :stale-message="t('evaluation.stale.compare')"
-                            :disable-evaluate="!canEvaluateCompare"
-                            :disable-evaluate-reason="compareDisabledReason"
-                            size="small"
-                            @show-detail="() => showDetail('compare')"
-                            @evaluate="() => handleEvaluate('compare')"
-                            @evaluate-with-feedback="handleEvaluateWithFeedback"
-                            @apply-improvement="handleApplyImprovement"
-                            @apply-patch="handleApplyPatch"
-                          />
-                          <FocusAnalyzeButton
-                            v-else
-                            type="compare"
-                            :label="t('evaluation.compareEvaluate')"
-                            :disabled="!canEvaluateCompare"
-                            :disabled-reason="compareDisabledReason"
-                            :loading="isEvaluatingCompare"
-                            :button-props="{ size: 'small', type: 'tertiary' }"
-                            @evaluate="() => handleEvaluate('compare')"
-                            @evaluate-with-feedback="handleEvaluateWithFeedback"
-                          >
-                            <template #icon>
-                              <AnalyzeActionIcon />
-                            </template>
-                          </FocusAnalyzeButton>
-                        </template>
-                      </template>
-                      <template #utility>
-                        <WorkspaceUtilityMenu docked :compact="isCompact"
-                          :disabled="unwrappedLogicProps.isOptimizing || unwrappedLogicProps.isIterating || isAnyVariantRunning"
-                          :source="resolveSourceAssetRef(session.origin, session.assetBinding)"
-                          test-id="basic-user-workspace-utility-menu"
-                          @clear="handleClearContent"
+                        <EvaluationScoreBadge
+                          v-if="!isCompact && (getResultEvaluationProps(id).hasEvaluation || getResultEvaluationProps(id).isEvaluating)"
+                          :score="getResultEvaluationProps(id).score"
+                          :level="getResultEvaluationProps(id).scoreLevel"
+                          :loading="getResultEvaluationProps(id).isEvaluating"
+                          :result="getResultEvaluationProps(id).evaluationResult"
+                          type="result"
+                          :stale="isResultEvaluationStale(id)"
+                          :stale-message="t('evaluation.stale.result')"
+                          :disable-evaluate="!canEvaluateResult"
+                          size="small"
+                          @show-detail="() => showResultDetail(id)"
+                          @evaluate="() => handleEvaluateResult(id)"
+                          @evaluate-with-feedback="handleResultEvaluateWithFeedbackEvent(id, $event)"
+                          @apply-improvement="handleApplyImprovement"
+                          @apply-patch="handleApplyPatch"
                         />
-                      </template>
-                    </TestWorkspaceToolbar>
-
+                        <FocusAnalyzeButton
+                          v-else-if="!isCompact"
+                          type="result"
+                          variant="toolbar"
+                          :label="t('evaluation.evaluate')"
+                          :disabled="!canEvaluateResult"
+                          :loading="getResultEvaluationProps(id).isEvaluating"
+                          :button-props="{ size: 'small', quaternary: true, circle: true }"
+                          @evaluate="() => handleEvaluateResult(id)"
+                          @evaluate-with-feedback="handleResultEvaluateWithFeedbackEvent(id, $event)"
+                        >
+                          <template #icon>
+                            <AnalyzeActionIcon />
+                          </template>
+                        </FocusAnalyzeButton>
+                      </div>
                     </template>
-                    <!-- 配置区：与结果列对齐 -->
-                    <template #variant-controls>
-                    <NCard size="small" v-if="isCompact" class="test-variant-controls" :style="{ flexShrink: 0 }">
-                        <div class="variant-deck" :style="{ gridTemplateColumns: testGridTemplateColumns }">
-                            <div
-                                v-for="id in activeVariantIds"
-                                :key="id"
-                                class="variant-cell"
-                            >
-                                <div
-                                    class="variant-cell__controls"
-                                    :class="{ 'variant-cell__controls--stacked': useStackedVariantControls }"
-                                >
+                  </OutputDisplay>
+                </NCard>
+              </div>
+            </div>
+          </template>
+        </TestWorkspaceLayout>
+      </template>
+    </WorkspaceSplitShell>
 
-                                    <div class="variant-cell__actions">
-                                        <button v-if="isCompact" type="button" class="test-config-group-label" :aria-label="t('workspace.viewPrompt') + ' ' + id.toUpperCase()" @click="previewVariantSource(id)">{{ id.toUpperCase() }}</button>
-                                        <div class="variant-cell__version">
-                                        <NText v-if="isCompact" depth="2" class="test-settings-label">{{ t('workspace.promptVersion') }}</NText>
-                                        <TestPanelVersionSelect :preview-source="() => readVariantSource(id)" @preview="openSourcePreview(id)"
-                                            :value="variantVersionModels[id].value"
-                                            :options="versionOptions"
-                                            :disabled="variantRunning[id] || isAnyVariantRunning"
-                                            :test-id="getVariantVersionTestId(id)"
-                                            @update:value="(value) => handleVariantVersionChange(id, value)"
-                                        />
-                                        </div>
-                                        <div class="variant-cell__model">
-                                            <NText v-if="isCompact" depth="2" class="test-settings-label">{{ t('test.model') }}</NText>
-                                            <TextModelSelector parameters
-                                                :data-testid="getVariantModelTestId(id)"
-                                                :model-value="variantModelKeyModels[id].value"
-                                                @update:model-value="(value) => { variantModelKeyModels[id].value = String(value ?? '') }"
-                                                :options="modelSelection.textModelOptions"
-                                                :placeholder="t('model.select.placeholder')"
-                                                size="medium"
-                                                :disabled="variantRunning[id] || isAnyVariantRunning"
-                                                @focus="modelSelection.refreshTextModels"
-                                                @config="handleOpenModelManager"
-                                                style="min-width: 0; width: 100%;"
-                                            />
-                                        </div>
-
-                                        <div v-if="!isCompact" class="variant-cell__run">
-                                            <ThemedTooltip :label="t('test.layout.runThisColumn')">
-                                                <NButton
-                                                    type="primary"
-                                                    size="small"
-                                                    circle
-                                                    :loading="variantRunning[id]"
-                                                    :disabled="(isAnyVariantRunning && !variantRunning[id]) || !hasVariantPrompt(id)"
-                                                    @click="() => runVariant(id)"
-                                                    :data-testid="getVariantRunTestId(id)"
-                                                    :aria-label="t('test.layout.runThisColumn')"
-                                                >
-                                                    <template #icon>
-                                                        <UiPlay />
-                                                    </template>
-                                                </NButton>
-                                            </ThemedTooltip>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- 单列评估入口移动到输出列工具栏（见 OutputDisplay slot） -->
-                            </div>
-                        </div>
-                    </NCard>
-
-                    </template>
-                    <template #config-actions>
-                        <div class="test-run-controls">
-                            <NButton type="primary" :loading="isAnyVariantRunning" :disabled="isAnyVariantRunning || !hasAnyTestPrompt"
-                                data-testid="basic-user-test-run-all" @click="runAllVariants">
-                                {{ t('test.layout.runAll') }}
-                            </NButton>
-                        </div>
-                    </template>
-                    <template #results>
-                    <!-- 结果区：多列网格（无横向滚动） -->
-                    <div class="variant-results-wrap">
-                        <div class="variant-results" :style="{ gridTemplateColumns: testGridTemplateColumns }">
-                            <NCard
-                                v-for="id in activeVariantIds"
-                                :key="id"
-                                size="small"
-                                class="variant-result-card"
-                                content-style="padding: 0; height: 100%; max-height: 100%; overflow: hidden;"
-                            >
-                                <div v-if="!isCompact" class="ui-column-header">
-                                  <TestVariantConfig :preview-source="() => readVariantSource(id)"
-                                    :label="getVariantLabel(id)" :version="variantVersionModels[id].value"
-                                    :version-options="versionOptions" :model-key="variantModelKeyModels[id].value"
-                                    :options="modelSelection.textModelOptions.value"
-                                    :running="variantRunning[id]" :disabled="isAnyVariantRunning"
-                                    :run-disabled="(isAnyVariantRunning && !variantRunning[id]) || !hasVariantPrompt(id)"
-                                    :feedback-tone="variantSourceFeedback[id].tone" :feedback-key="variantSourceFeedback[id].key"
-                                    :refresh-models="modelSelection.refreshTextModels"
-                                    :version-test-id="getVariantVersionTestId(id)"
-                                    :model-test-id="getVariantModelTestId(id)" :run-test-id="getVariantRunTestId(id)"
-                                    @update:version="handleVariantVersionChange(id, $event)"
-                                    @update:model-key="variantModelKeyModels[id].value = $event"
-                                    @preview="openSourcePreview(id)" @run="runVariant(id)"
-                                    @config="handleOpenModelManager" />
-                                </div>
-                                <MobileTestResultHeader v-if="isCompact"
-                                    :variant="{ id, sourceLabel: getVariantVersionLabel(id), running: variantRunning[id],
-                                        promptContent: variantResults[id].requestPrompt ?? resolveTestPrompt(variantVersionModels[id].value).text,
-                                        hasPromptSnapshot: variantResults[id].requestPrompt !== undefined }"
-                                    :busy="isAnyVariantRunning" @run="runVariant(id)" />
-                                <p v-if="variantFailed[id]" role="alert" class="compact-test-error">{{ t('workspace.testFailed') }}</p>
-                                <OutputDisplay
-                                    :fit-content="isCompact"
-                                    :show-toolbar="Boolean(getVariantResult(id).result || getVariantResult(id).reasoning || variantRunning[id])"
-                                    :test-id="getVariantOutputTestId(id)"
-                                    :content="getVariantResult(id).result"
-                                    :output-record="getVariantResult(id)"
-                                    :reasoning="getVariantResult(id).reasoning"
-                                    :placeholder="t('test.emptyHint.basicUser')"
-                                    :streaming="variantRunning[id]"
-                                    :token-usage="getVariantResult(id)?.tokenUsage"
-                                    :enableCopy="true"
-                                    :enableFullscreen="true"
-                                    :enableEdit="false"
-                                    :enableDiff="false"
-                                    :enableFavorite="false"
-                                    reasoningMode="auto"
-                                    mode="readonly"
-                                    :style="{ height: '100%', minHeight: '0' }"
-                                >
-                                  <template #toolbar-right-extra>
-                                    <div
-                                      v-if="hasVariantResult(id)"
-                                      class="output-evaluation-entry"
-                                    >
-                                      <SaveTestResultExampleButton
-                                        sub-mode-key="basic-user"
-                                        :variant-id="id"
-                                        :content="logic.optimizedPrompt.value || logic.prompt.value"
-                                        :original-content="logic.prompt.value"
-                                        function-mode="basic"
-                                        optimization-mode="user"
-                                        :disabled="variantRunning[id] || variantFailed[id]"
-                                        :test-id="`save-test-example-basic-user-${id}`"
-                                      />
-                                      <EvaluationScoreBadge
-                                        v-if="!isCompact && (getResultEvaluationProps(id).hasEvaluation || getResultEvaluationProps(id).isEvaluating)"
-                                        :score="getResultEvaluationProps(id).score"
-                                        :level="getResultEvaluationProps(id).scoreLevel"
-                                        :loading="getResultEvaluationProps(id).isEvaluating"
-                                        :result="getResultEvaluationProps(id).evaluationResult"
-                                        type="result"
-                                        :stale="isResultEvaluationStale(id)"
-                                        :stale-message="t('evaluation.stale.result')"
-                                        :disable-evaluate="!canEvaluateResult"
-                                        size="small"
-                                        @show-detail="() => showResultDetail(id)"
-                                        @evaluate="() => handleEvaluateResult(id)"
-                                        @evaluate-with-feedback="handleResultEvaluateWithFeedbackEvent(id, $event)"
-                                        @apply-improvement="handleApplyImprovement"
-                                        @apply-patch="handleApplyPatch"
-                                      />
-                                       <FocusAnalyzeButton
-                                          v-else-if="!isCompact"
-                                          type="result"
-                                          variant="toolbar"
-                                          :label="t('evaluation.evaluate')"
-                                          :disabled="!canEvaluateResult"
-                                          :loading="getResultEvaluationProps(id).isEvaluating"
-                                          :button-props="{ size: 'small', quaternary: true, circle: true }"
-                                          @evaluate="() => handleEvaluateResult(id)"
-                                          @evaluate-with-feedback="handleResultEvaluateWithFeedbackEvent(id, $event)"
-                                        >
-                                          <template #icon>
-                                            <AnalyzeActionIcon />
-                                          </template>
-                                        </FocusAnalyzeButton>
-                                    </div>
-                                  </template>
-                                </OutputDisplay>
-                            </NCard>
-                        </div>
-                    </div>
-                    </template>
-                </TestWorkspaceLayout>
-            </template>
-        </WorkspaceSplitShell>
-
-        <TestSourcePreview v-model:show="sourcePreviewOpen" :title="sourcePreviewTitle"
-          :content="sourcePreviewContent" :editable="sourcePreviewEditable" @edit="editPreviewSource" />
-        <WorkspaceRegionSwitch v-if="isCompact" v-model="mobileRegion"
-            :optimizing="unwrappedLogicProps.isOptimizing || unwrappedLogicProps.isIterating"
-            :testing="isAnyVariantRunning" />
-        <EvaluationPanel
-            v-model:show="evaluation.isPanelVisible.value"
-            :is-evaluating="panelProps.isEvaluating"
-            :result="panelProps.result"
-            :submitted-prompt="panelProps.submittedPrompt"
-            :stream-content="panelProps.streamContent"
-            :output-record="panelProps.outputRecord"
-            :error="panelProps.error"
-            :current-type="panelProps.currentType"
-            :score-level="panelProps.scoreLevel"
-            :rewrite-recommendation="panelProps.rewriteRecommendation"
-            :rewrite-reasons="panelProps.rewriteReasons"
-            :stale="activeEvaluationStale"
-            :stale-message="activeEvaluationStaleMessage"
-            :disable-evaluate="activeEvaluationDisableEvaluate"
-            :disable-evaluate-reason="activeEvaluationDisableReason"
-            :can-rewrite-from-evaluation="!optimizationReview.busy.value"
-            @re-evaluate="handleReEvaluateActive"
-            @evaluate-with-feedback="handleEvaluateActiveWithFeedback"
-            @apply-local-patch="handleApplyPatch"
-            @apply-improvement="handleApplyImprovement"
-            @rewrite-from-evaluation="handleRewriteFromEvaluation"
-            @clear="handleClearEvaluation"
-            @retry="handleReEvaluateActive"
-        />
-        <CompareRoleConfigDialog
-            :model-labels="Object.fromEntries(modelSelection.textModelOptions.value.map(option => [option.value, option.primary]))"
-            v-model="compareRoleConfig.showDialog.value"
-            :entries="compareRoleConfig.entries.value"
-            :manual-roles="compareRoleConfig.validManualRoles.value"
-            :require-target-selection="compareRoleConfig.requiresExplicitTargetSelection.value"
-            @confirm="handleCompareRoleConfigConfirm"
-        />
-    </div>
+    <TestSourcePreview
+      v-model:show="sourcePreviewOpen"
+      :title="sourcePreviewTitle"
+      :content="sourcePreviewContent"
+      :editable="sourcePreviewEditable"
+      @edit="editPreviewSource"
+    />
+    <WorkspaceRegionSwitch
+      v-if="isCompact"
+      v-model="mobileRegion"
+      :optimizing="unwrappedLogicProps.isOptimizing || unwrappedLogicProps.isIterating"
+      :testing="isAnyVariantRunning"
+    />
+    <EvaluationPanel
+      v-model:show="evaluation.isPanelVisible.value"
+      :is-evaluating="panelProps.isEvaluating"
+      :result="panelProps.result"
+      :submitted-prompt="panelProps.submittedPrompt"
+      :stream-content="panelProps.streamContent"
+      :output-record="panelProps.outputRecord"
+      :error="panelProps.error"
+      :current-type="panelProps.currentType"
+      :score-level="panelProps.scoreLevel"
+      :rewrite-recommendation="panelProps.rewriteRecommendation"
+      :rewrite-reasons="panelProps.rewriteReasons"
+      :stale="activeEvaluationStale"
+      :stale-message="activeEvaluationStaleMessage"
+      :disable-evaluate="activeEvaluationDisableEvaluate"
+      :disable-evaluate-reason="activeEvaluationDisableReason"
+      :can-rewrite-from-evaluation="!optimizationReview.busy.value"
+      @re-evaluate="handleReEvaluateActive"
+      @evaluate-with-feedback="handleEvaluateActiveWithFeedback"
+      @apply-local-patch="handleApplyPatch"
+      @apply-improvement="handleApplyImprovement"
+      @rewrite-from-evaluation="handleRewriteFromEvaluation"
+      @clear="handleClearEvaluation"
+      @retry="handleReEvaluateActive"
+    />
+    <CompareRoleConfigDialog
+      :model-labels="Object.fromEntries(modelSelection.textModelOptions.value.map(option => [option.value, option.primary]))"
+      v-model="compareRoleConfig.showDialog.value"
+      :entries="compareRoleConfig.entries.value"
+      :manual-roles="compareRoleConfig.validManualRoles.value"
+      :require-target-selection="compareRoleConfig.requiresExplicitTargetSelection.value"
+      @confirm="handleCompareRoleConfigConfirm"
+    />
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -482,9 +545,17 @@ import { useTestVariantBindings } from '../../composables/workspaces/useTestVari
 import { useWorkspaceEvaluationActions } from '../../composables/workspaces/useWorkspaceEvaluationActions'
 import { useTestSourcePreview } from '../../composables/workspaces/useTestSourcePreview'
 const {
-  isCompact, mobileRegion, testConfigExpanded, inputCollapsed: isInputPanelCollapsed,
-  optimizeLayoutRef, testLayoutRef, rememberOptimizeScroll, rememberTestScroll,
-  resetTestScroll, showOptimizationSection, resetMobileView,
+  isCompact,
+  mobileRegion,
+  testConfigExpanded,
+  inputCollapsed: isInputPanelCollapsed,
+  optimizeLayoutRef,
+  testLayoutRef,
+  rememberOptimizeScroll,
+  rememberTestScroll,
+  resetTestScroll,
+  showOptimizationSection,
+  resetMobileView,
 } = useWorkspacePresentation('user')
 
 /**
@@ -598,7 +669,7 @@ const logic = useBasicWorkspaceLogic({
   },
   onLocalEditComplete: (_chain) => {
     window.dispatchEvent(new CustomEvent('prompt-optimizer:history-refresh'))
-  }
+  },
 })
 
 // 模型选择
@@ -606,26 +677,21 @@ const modelSelection = useWorkspaceModelSelection(services, session)
 const parallelProfessionalRef = ref<{ isUpdateBusy: () => boolean } | null>(null)
 const inputPanelRef = ref<{ focusInput?: () => void } | null>(null)
 const showQuickModelSetup = computed(
-    () =>
-        modelSelection.modelsLoaded.value &&
-        modelSelection.textModelOptions.value.length === 0 &&
-        !quickModelSetupDismissed.value &&
-        !hasTestVariantOutput(session.testVariantResults)
+  () =>
+    modelSelection.modelsLoaded.value &&
+    modelSelection.textModelOptions.value.length === 0 &&
+    !quickModelSetupDismissed.value &&
+    !hasTestVariantOutput(session.testVariantResults),
 )
 const handleQuickModelConfigured = async () => {
-    await modelSelection.refreshTextModels()
-    isInputPanelCollapsed.value = false
-    await nextTick()
-    inputPanelRef.value?.focusInput?.()
+  await modelSelection.refreshTextModels()
+  isInputPanelCollapsed.value = false
+  await nextTick()
+  inputPanelRef.value?.focusInput?.()
 }
 
 // 模板选择（templateType: 'userOptimize', iterateTemplateType: 'iterate'）
-const templateSelection = useWorkspaceTemplateSelection(
-  services,
-  session,
-  'userOptimize',
-  'iterate'
-)
+const templateSelection = useWorkspaceTemplateSelection(services, session, 'userOptimize', 'iterate')
 
 // 迭代模板（从 session 派生，持久化）
 const selectedIterateTemplate = computed<Template | null>({
@@ -633,17 +699,20 @@ const selectedIterateTemplate = computed<Template | null>({
   set: (value) => {
     templateSelection.selectedIterateTemplateId.value = value?.id ?? ''
     templateSelection.selectedIterateTemplate.value = value ?? null
-  }
+  },
 })
 
 const {
-  testColumnCountModel, activeVariantIds, variantVersionModels, variantModelKeyModels,
+  testColumnCountModel,
+  activeVariantIds,
+  variantVersionModels,
+  variantModelKeyModels,
   allVariantIds: ALL_VARIANT_IDS,
 } = useTestVariantBindings({
   getVariants: () => session.testVariants,
   getCount: () => session.layout.testColumnCount,
   setVariant: (id, patch) => session.updateTestVariant(id, patch),
-  setCount: count => session.setTestColumnCount(count),
+  setCount: (count) => session.setTestColumnCount(count),
 })
 const originalTestModelKeyModel = variantModelKeyModels.a
 const optimizedTestModelKeyModel = variantModelKeyModels.b
@@ -658,15 +727,11 @@ const getTestPanelVersionLabels = () => ({
 // 版本选项：默认显示“工作区”与“原始(v0)”；
 // 存在可用上一版时显示“上一版(vN)”动态别名。
 const versionOptions = computed(() => {
-  return buildTestPanelVersionOptions(
-    logic.currentVersions.value || [],
-    getTestPanelVersionLabels(),
-    {
-      currentVersionId: logic.currentVersionId.value,
-      workspacePrompt: logic.optimizedPrompt.value || '',
-      originalPrompt: logic.prompt.value || '',
-    },
-  )
+  return buildTestPanelVersionOptions(logic.currentVersions.value || [], getTestPanelVersionLabels(), {
+    currentVersionId: logic.currentVersionId.value,
+    workspacePrompt: logic.optimizedPrompt.value || '',
+    originalPrompt: logic.prompt.value || '',
+  })
 })
 
 // 确保测试列的模型选择始终有效：
@@ -677,7 +742,7 @@ watch(
   (opts) => {
     const fallback = opts?.[0]?.value || ''
     if (!fallback) return
-    const keys = new Set((opts || []).map(o => o.value))
+    const keys = new Set((opts || []).map((o) => o.value))
 
     const legacy = logic.selectedTestModelKey.value
     const seed = legacy && keys.has(getTextModelSelectionConfigId(legacy)) ? legacy : fallback
@@ -689,16 +754,22 @@ watch(
       }
     }
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 // Retain the desktop width limit; mobile renders all enabled groups in two columns.
 const { width: testPaneWidth } = useElementSize(testPaneRef)
 const canUseFourColumns = computed(() => isCompact.value || testPaneWidth.value >= 1000)
-watch(canUseFourColumns, (ok) => {
-  if (!ok && testColumnCountModel.value === 4) testColumnCountModel.value = 3
-}, { immediate: true })
-const testGridTemplateColumns = computed(() => `repeat(${isCompact.value ? 2 : testColumnCountModel.value}, minmax(0, 1fr))`)
+watch(
+  canUseFourColumns,
+  (ok) => {
+    if (!ok && testColumnCountModel.value === 4) testColumnCountModel.value = 3
+  },
+  { immediate: true },
+)
+const testGridTemplateColumns = computed(
+  () => `repeat(${isCompact.value ? 2 : testColumnCountModel.value}, minmax(0, 1fr))`,
+)
 
 type ResolvedTestPrompt = { text: string; resolvedVersion: number }
 
@@ -722,10 +793,8 @@ const resolveTestPrompt = (selection: TestPanelVersionValue): ResolvedTestPrompt
 // Pinia setup store 会自动解包 refs。
 // testVariantResults / testVariantLastRunFingerprint 在 restoreSession 时会被整对象替换，
 // 这里必须通过 storeToRefs 持有 Ref，避免组件继续写入旧对象。
-const {
-  testVariantResults: variantResults,
-  testVariantLastRunFingerprint: variantLastRunFingerprint,
-} = storeToRefs(session)
+const { testVariantResults: variantResults, testVariantLastRunFingerprint: variantLastRunFingerprint } =
+  storeToRefs(session)
 
 const variantFailed = reactive<Record<TestVariantId, boolean>>({ a: false, b: false, c: false, d: false })
 
@@ -736,17 +805,15 @@ const variantRunning = reactive<Record<TestVariantId, boolean>>({
   d: false,
 })
 
-const { variantSourceFeedback, pulseVariantSource } =
-  useTestVariantSourceFeedback<TestVariantId>(['a', 'b', 'c', 'd'])
-const { sourceAreaFeedback, pulseSourceAreaForSelection } =
-  useTestSourceAreaFeedback()
+const { variantSourceFeedback, pulseVariantSource } = useTestVariantSourceFeedback<TestVariantId>(['a', 'b', 'c', 'd'])
+const { sourceAreaFeedback, pulseSourceAreaForSelection } = useTestSourceAreaFeedback()
 
 const isAnyVariantRunning = computed(() => activeVariantIds.value.some((id) => !!variantRunning[id]))
 
-const getVariantLabel = (id: TestVariantId) => ({ a: 'A', b: 'B', c: 'C', d: 'D' }[id])
+const getVariantLabel = (id: TestVariantId) => ({ a: 'A', b: 'B', c: 'C', d: 'D' })[id]
 // 可批量保存为示例的测试列：与单列保存按钮的可用条件保持一致
 const saveExampleReadyVariantIds = computed(() =>
-  activeVariantIds.value.filter((id) => hasVariantResult(id) && !variantRunning[id] && !variantFailed[id])
+  activeVariantIds.value.filter((id) => hasVariantResult(id) && !variantRunning[id] && !variantFailed[id]),
 )
 
 const handleVariantVersionChange = (id: TestVariantId, value: string | number) => {
@@ -763,9 +830,13 @@ const activateVariantSource = (id: TestVariantId) => {
 }
 
 const {
-  show: sourcePreviewOpen, selectedId: sourcePreviewId,
-  content: sourcePreviewContent, title: sourcePreviewTitle, editable: sourcePreviewEditable,
-  preview: openSourcePreview, edit: editPreviewSource,
+  show: sourcePreviewOpen,
+  selectedId: sourcePreviewId,
+  content: sourcePreviewContent,
+  title: sourcePreviewTitle,
+  editable: sourcePreviewEditable,
+  preview: openSourcePreview,
+  edit: editPreviewSource,
   read: readVariantSource,
 } = useTestSourcePreview({
   mode: 'live',
@@ -834,15 +905,11 @@ const isVariantStale = (id: TestVariantId) => {
 const getVariantVersionLabel = (id: TestVariantId): string => {
   const selection = variantVersionModels[id].value
   const resolved = resolveTestPrompt(selection)
-  return formatTestPanelVersionSelectionLabel(
-    selection,
-    resolved.resolvedVersion,
-    getTestPanelVersionLabels(),
-  )
+  return formatTestPanelVersionSelectionLabel(selection, resolved.resolvedVersion, getTestPanelVersionLabels())
 }
 
 const compareReadyVariantIds = computed(() =>
-  activeVariantIds.value.filter((id) => hasVariantResult(id) && !isVariantStale(id))
+  activeVariantIds.value.filter((id) => hasVariantResult(id) && !isVariantStale(id)),
 )
 
 const hasCompareCandidates = computed(() => compareReadyVariantIds.value.length >= 2)
@@ -854,7 +921,7 @@ const compareRoleCandidates = computed(() =>
     promptText: resolveTestPrompt(variantVersionModels[id].value).text,
     modelKey: variantModelKeyModels[id].value,
     versionLabel: getVariantVersionLabel(id),
-  }))
+  })),
 )
 const compareRoleConfig = useCompareRoleConfig({
   candidates: compareRoleCandidates,
@@ -869,7 +936,7 @@ const compareToolbarStatus = computed(() =>
         compareRoleConfig.requiresExplicitTargetSelection.value,
         compareRoleConfig.requiresManualRoleReview.value,
       )
-    : null
+    : null,
 )
 const resultEvaluationFingerprint = reactive<Record<TestVariantId, string>>({
   a: '',
@@ -880,9 +947,7 @@ const resultEvaluationFingerprint = reactive<Record<TestVariantId, string>>({
 const compareEvaluationFingerprint = ref('')
 
 const buildCompareEvaluationFingerprint = () =>
-  compareReadyVariantIds.value
-    .map((id) => `${id}:${getVariantFingerprint(id)}`)
-    .join('|')
+  compareReadyVariantIds.value.map((id) => `${id}:${getVariantFingerprint(id)}`).join('|')
 
 const isResultEvaluationStale = (id: TestVariantId) => {
   const props = getResultEvaluationProps(id)
@@ -901,7 +966,7 @@ const isCompareEvaluationStale = computed(() => {
 })
 
 const hasWorkspaceCompareCandidate = computed(() =>
-  compareReadyVariantIds.value.some((id) => buildVariantPromptRef(id).kind === 'workspace')
+  compareReadyVariantIds.value.some((id) => buildVariantPromptRef(id).kind === 'workspace'),
 )
 
 type VariantTestInput = { prompt: string; modelKey: string; resolvedVersion: number }
@@ -918,11 +983,12 @@ const getVariantTestInput = (id: TestVariantId): VariantTestInput | null => {
 
   const resolved = resolveTestPrompt(variantVersionModels[id].value)
   if (!resolved.text?.trim()) {
-    const key = variantVersionModels[id].value === 'workspace'
-      ? 'test.error.noWorkspacePrompt'
-      : resolved.resolvedVersion === 0
-        ? 'test.error.noOriginalPrompt'
-        : 'test.error.noOptimizedPrompt'
+    const key =
+      variantVersionModels[id].value === 'workspace'
+        ? 'test.error.noWorkspacePrompt'
+        : resolved.resolvedVersion === 0
+          ? 'test.error.noOriginalPrompt'
+          : 'test.error.noOptimizedPrompt'
     toast.error(t(key))
     pulseVariantSource(id, 'error')
     pulseSourceAreaForSelection(variantVersionModels[id].value, resolved.resolvedVersion, 'error')
@@ -939,9 +1005,7 @@ const getVariantTestInput = (id: TestVariantId): VariantTestInput | null => {
 const hasVariantPrompt = (id: TestVariantId): boolean =>
   Boolean(resolveTestPrompt(variantVersionModels[id].value).text.trim())
 
-const hasAnyTestPrompt = computed(() =>
-  activeVariantIds.value.some((id) => hasVariantPrompt(id))
-)
+const hasAnyTestPrompt = computed(() => activeVariantIds.value.some((id) => hasVariantPrompt(id)))
 
 const runVariant = async (
   id: TestVariantId,
@@ -951,7 +1015,7 @@ const runVariant = async (
     skipClearEvaluation?: boolean
     persist?: boolean
     allowParallel?: boolean
-  }
+  },
 ): Promise<boolean> => {
   // 防止同一列重复触发；是否允许与其他列并发由 allowParallel 控制。
   if (variantRunning[id]) return false
@@ -993,7 +1057,7 @@ const runVariant = async (
   try {
     await promptService.testPromptStream('', input.prompt, input.modelKey, {
       signal: stream.signal,
-                onToken: stream.onToken,
+      onToken: stream.onToken,
       onReasoningToken: stream.onReasoningToken,
       onComplete: (response) => {
         if (!stream.signal.aborted) {
@@ -1077,7 +1141,7 @@ type PromptPanelExpose = {
   confirmDiscardChanges?: () => Promise<boolean>
 } | null
 const promptPanelRef = ref<PromptPanelExpose>(null)
-providePatchVisibility(operation => promptPanelRef.value?.isPatchApplied?.(operation) ?? false)
+providePatchVisibility((operation) => promptPanelRef.value?.isPatchApplied?.(operation) ?? false)
 
 // 提示词摘要（折叠态显示）
 const promptSummary = computed(() => {
@@ -1121,23 +1185,31 @@ const unwrappedLogicProps = computed(() => ({
 // 🔧 为 v-model 创建解包的 computed（支持双向绑定）
 const promptModel = computed({
   get: () => logic.prompt.value,
-  set: (value) => { logic.prompt.value = value }
+  set: (value) => {
+    logic.prompt.value = value
+  },
 })
 
 const optimizedPromptModel = computed({
   get: () => logic.optimizedPrompt.value,
-  set: (value) => { logic.optimizedPrompt.value = value }
+  set: (value) => {
+    logic.optimizedPrompt.value = value
+  },
 })
 
 // 🔧 为 SelectWithConfig 的 v-model 创建解包的 computed
 const selectedOptimizeModelKeyModel = computed({
   get: () => logic.selectedOptimizeModelKey.value,
-  set: (value) => { logic.selectedOptimizeModelKey.value = value }
+  set: (value) => {
+    logic.selectedOptimizeModelKey.value = value
+  },
 })
 
 const selectedTemplateIdModel = computed({
   get: () => logic.selectedTemplateId.value,
-  set: (value) => { logic.selectedTemplateId.value = value }
+  set: (value) => {
+    logic.selectedTemplateId.value = value
+  },
 })
 
 const buildEvaluationTarget = () => {
@@ -1147,10 +1219,7 @@ const buildEvaluationTarget = () => {
 
   return {
     workspacePrompt,
-    referencePrompt:
-      referencePrompt && referencePrompt !== normalizedWorkspacePrompt
-        ? logic.prompt.value
-        : undefined,
+    referencePrompt: referencePrompt && referencePrompt !== normalizedWorkspacePrompt ? logic.prompt.value : undefined,
   }
 }
 
@@ -1206,8 +1275,8 @@ const resultEvaluationTargets = computed(() =>
           versionLabel: getVariantVersionLabel(id),
         },
       },
-    ])
-  )
+    ]),
+  ),
 )
 
 const comparePayload = computed(() =>
@@ -1226,7 +1295,7 @@ const comparePayload = computed(() =>
       modelKey: variantModelKeyModels[id].value,
       versionLabel: getVariantVersionLabel(id),
     })),
-  })
+  }),
 )
 
 const hasEvaluationWorkspacePrompt = computed(() => !!logic.optimizedPrompt.value.trim())
@@ -1244,15 +1313,22 @@ const compareDisabledReason = computed(() => {
   return ''
 })
 
-const versionRatings = versionAssessments({ id: toRef(session, 'versionId'), origin: logic.prompt,
-  text: logic.optimizedPrompt, versions: logic.currentVersions, services, drafts: toRef(session, 'draftAssessments'), persistDraft: session.saveSession })
+const versionRatings = versionAssessments({
+  id: toRef(session, 'versionId'),
+  origin: logic.prompt,
+  text: logic.optimizedPrompt,
+  versions: logic.currentVersions,
+  services,
+  drafts: toRef(session, 'draftAssessments'),
+  persistDraft: session.saveSession,
+})
 const evaluationHandler = useEvaluationHandler({
   captureAssessment: versionRatings.capture,
   services,
   analysisOptimizedPrompt: computed(() => logic.optimizedPrompt.value || ''),
   resultTargets: resultEvaluationTargets,
-  evaluationModelKey: computed(() =>
-    optimizedTestModelKeyModel.value || originalTestModelKeyModel.value || logic.selectedTestModelKey.value || ''
+  evaluationModelKey: computed(
+    () => optimizedTestModelKeyModel.value || originalTestModelKeyModel.value || logic.selectedTestModelKey.value || '',
   ),
   functionMode: computed(() => 'basic'),
   subMode: computed(() => 'user'),
@@ -1261,9 +1337,9 @@ const evaluationHandler = useEvaluationHandler({
   currentIterateRequirement: computed(() => {
     const versionId = logic.currentVersionId.value
     if (!versionId || !logic.currentVersions.value) return ''
-    const currentVersion = logic.currentVersions.value.find(v => v.id === versionId)
+    const currentVersion = logic.currentVersions.value.find((v) => v.id === versionId)
     return currentVersion?.iterationNote || ''
-  })
+  }),
 })
 
 // 提供评估上下文
@@ -1281,7 +1357,7 @@ const compareScore = computed(() => evaluationHandler.compareEvaluation.compareS
 const hasCompareEvaluation = evaluationHandler.compareEvaluation.hasCompareResult
 const compareEvaluationResult = computed(() => evaluation.state['compare'].result)
 const compareScoreLevel = computed(() =>
-  evaluation.getScoreLevel(evaluationHandler.compareEvaluation.compareScore.value ?? null)
+  evaluation.getScoreLevel(evaluationHandler.compareEvaluation.compareScore.value ?? null),
 )
 const activeEvaluationStale = computed(() => {
   if (panelProps.value.currentType === 'compare') {
@@ -1289,9 +1365,9 @@ const activeEvaluationStale = computed(() => {
   }
 
   if (
-    panelProps.value.currentType === 'result'
-    && panelProps.value.currentVariantId
-    && panelProps.value.currentVariantId in resultEvaluationFingerprint
+    panelProps.value.currentType === 'result' &&
+    panelProps.value.currentVariantId &&
+    panelProps.value.currentVariantId in resultEvaluationFingerprint
   ) {
     return isResultEvaluationStale(panelProps.value.currentVariantId as TestVariantId)
   }
@@ -1350,10 +1426,7 @@ const ensureCompareEvaluationReady = (): boolean => {
     return false
   }
 
-  if (
-    compareRoleConfig.requiresExplicitTargetSelection.value ||
-    compareRoleConfig.requiresManualRoleReview.value
-  ) {
+  if (compareRoleConfig.requiresExplicitTargetSelection.value || compareRoleConfig.requiresManualRoleReview.value) {
     compareRoleConfig.openDialog({ runCompareAfterConfirm: true })
     return false
   }
@@ -1363,15 +1436,36 @@ const ensureCompareEvaluationReady = (): boolean => {
 
 // ==================== 事件处理 ====================
 
-const { extended, qualityBudget, optimizationReview, optimizationReviewMessage, handleOptimizeSafely,
-  handleSwitchVersionSafely, handleSwitchToV0Safely, handleIterate } = useBasicUserOptimizationWorkflow({
-  logic, evaluation, services, isCompact, promptPanelRef, saveWorkspace: () => session.saveSession(),
-})
-const { visibleReview, visibleReviewMessage } = useQualityJournal(session, logic.prompt, optimizationReview, optimizationReviewMessage)
 const {
-  handleEvaluateResult, handleResultEvaluateWithFeedbackEvent,
-  handleEvaluate, handleEvaluateWithFeedback,
-  handleReEvaluateActive, handleEvaluateActiveWithFeedback,
+  extended,
+  qualityBudget,
+  optimizationReview,
+  optimizationReviewMessage,
+  handleOptimizeSafely,
+  handleSwitchVersionSafely,
+  handleSwitchToV0Safely,
+  handleIterate,
+} = useBasicUserOptimizationWorkflow({
+  logic,
+  evaluation,
+  services,
+  isCompact,
+  promptPanelRef,
+  saveWorkspace: () => session.saveSession(),
+})
+const { visibleReview, visibleReviewMessage } = useQualityJournal(
+  session,
+  logic.prompt,
+  optimizationReview,
+  optimizationReviewMessage,
+)
+const {
+  handleEvaluateResult,
+  handleResultEvaluateWithFeedbackEvent,
+  handleEvaluate,
+  handleEvaluateWithFeedback,
+  handleReEvaluateActive,
+  handleEvaluateActiveWithFeedback,
 } = useWorkspaceEvaluationActions({
   handler: evaluationHandler,
   getActiveDetail: () => evaluation.state.activeDetail,
@@ -1402,16 +1496,11 @@ const openCompareRoleConfig = () => {
   compareRoleConfig.openDialog()
 }
 
-const handleCompareRoleConfigConfirm = async (
-  roles: PersistedCompareSnapshotRoles<TestVariantId>
-) => {
+const handleCompareRoleConfigConfirm = async (roles: PersistedCompareSnapshotRoles<TestVariantId>) => {
   const requiresTargetSelectionOnConfirm =
     compareRoleCandidates.value.filter((candidate) => candidate.promptRef.kind === 'workspace').length > 1
 
-  if (
-    requiresTargetSelectionOnConfirm &&
-    !Object.values(roles).includes('target')
-  ) {
+  if (requiresTargetSelectionOnConfirm && !Object.values(roles).includes('target')) {
     toast.warning(t('evaluation.compareConfig.targetRequired'))
     return
   }
@@ -1433,7 +1522,12 @@ const handleApplyImprovement = (payload: { improvement: string; type: string }) 
 const handleRewriteFromEvaluation = evaluationHandler.createRewriteFromEvaluationHandler(promptPanelRef)
 
 // 应用补丁
-const { apply: handleApplyPatch } = useBasicPatchReview(logic, evaluation, promptPanelRef, () => optimizationReview.busy.value)
+const { apply: handleApplyPatch } = useBasicPatchReview(
+  logic,
+  evaluation,
+  promptPanelRef,
+  () => optimizationReview.busy.value,
+)
 
 const handleClearEvaluation = () => {
   evaluation.closePanel()
@@ -1454,7 +1548,8 @@ const handleClearContent = () => {
 }
 
 const handleSaveLocalEdit = async (payload: { note?: string }) => {
-  const previous = session.versionId, text = logic.optimizedPrompt.value
+  const previous = session.versionId,
+    text = logic.optimizedPrompt.value
   await logic.handleSaveLocalEdit({
     optimizedPrompt: text,
     note: payload.note,
@@ -1466,7 +1561,7 @@ const handleSaveLocalEdit = async (payload: { note?: string }) => {
 // 保存收藏（从顶层 App 注入）
 const globalHandleSaveFavorite = inject<((data: { content: string; originalContent?: string }) => void) | null>(
   'handleSaveFavorite',
-  null
+  null,
 )
 
 const handleSaveFavorite = () => {
@@ -1477,7 +1572,7 @@ const handleSaveFavorite = () => {
 
   const data = {
     content: logic.optimizedPrompt.value || logic.prompt.value,
-    originalContent: logic.prompt.value
+    originalContent: logic.prompt.value,
   }
 
   if (!data.content && !data.originalContent) {
@@ -1530,160 +1625,38 @@ const refreshTemplatesHandler = async () => {
   await templateSelection.refreshIterateTemplates()
   await refreshIterateSelectHandler()
 }
-const refreshIterateSelectHandler = async () => { await nextTick(); promptPanelRef.value?.refreshIterateTemplateSelect?.() }
+const refreshIterateSelectHandler = async () => {
+  await nextTick()
+  promptPanelRef.value?.refreshIterateTemplateSelect?.()
+}
 
 // chainId 变化时加载版本
-watch(() => session.chainId, async (newChainId) => {
-  if (newChainId) {
-    await logic.loadVersions()
-  } else {
-    logic.currentVersions.value = []
-    logic.currentChainId.value = ''
-    logic.currentVersionId.value = ''
-  }
-})
+watch(
+  () => session.chainId,
+  async (newChainId) => {
+    if (newChainId) {
+      await logic.loadVersions()
+    } else {
+      logic.currentVersions.value = []
+      logic.currentChainId.value = ''
+      logic.currentVersionId.value = ''
+    }
+  },
+)
 
 defineExpose({
-  isUpdateBusy: () => logic.isOptimizing.value || logic.isIterating.value || isAnyVariantRunning.value || evaluation.isAnyEvaluating.value || optimizationReview.busy.value || !!parallelProfessionalRef.value?.isUpdateBusy(),
+  isUpdateBusy: () =>
+    logic.isOptimizing.value ||
+    logic.isIterating.value ||
+    isAnyVariantRunning.value ||
+    evaluation.isAnyEvaluating.value ||
+    optimizationReview.busy.value ||
+    !!parallelProfessionalRef.value?.isUpdateBusy(),
   promptPanelRef,
   openIterateDialog: (initialContent?: string) => {
     promptPanelRef.value?.openIterateDialog?.(initialContent)
-  }
+  },
 })
 </script>
 
-<style scoped>
-.basic-user-workspace {
-    width: 100%;
-    height: 100%;
-    position: relative;
-    flex: 1;
-    min-height: 0;
-    overflow: visible;
-}
-
-.basic-user-workspace:not(.compact-two-region) .variant-result-card {
-    border-color: var(--ui-border);
-    border-radius: var(--ui-radius-lg);
-}
-
-.test-area-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    width: 100%;
-}
-
-.test-area-label {
-    white-space: nowrap;
-}
-
-.variant-deck {
-    display: grid;
-    gap: 12px;
-    width: 100%;
-}
-
-.variant-cell {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.variant-cell__controls {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-width: 0;
-    flex-wrap: wrap;
-}
-
-.variant-cell__controls--stacked {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    flex-wrap: nowrap;
-}
-
-.variant-cell__meta {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    flex-wrap: wrap;
-}
-
-.variant-cell__actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    flex: 1 1 auto;
-}
-
-.variant-cell__label {
-    flex-shrink: 0;
-}
-
-.variant-cell__role {
-    flex-shrink: 0;
-}
-
-.variant-cell__stale {
-    flex-shrink: 0;
-}
-
-.variant-cell__model {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-.variant-cell__run {
-    flex-shrink: 0;
-}
-
-.output-evaluation-entry {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    white-space: nowrap;
-    margin-right: -2px;
-}
-
-.variant-results-wrap {
-    flex: 1;
-    min-height: 0;
-    overflow: hidden;
-}
-
-.variant-results {
-    display: grid;
-    gap: 12px;
-    height: 100%;
-    min-height: 0;
-}
-
-.variant-result-card {
-    height: 100%;
-    min-height: 0;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-}
-
-.variant-result-card :deep(.n-card__content) {
-    height: 100%;
-    max-height: 100%;
-    overflow: hidden;
-}
-.basic-user-workspace:not(.compact-two-region) .test-area-top { gap: 6px; }
-.basic-user-workspace:not(.compact-two-region) .test-group-count { flex-shrink: 0; gap: 6px !important; }
-.basic-user-workspace:not(.compact-two-region) .test-area-label { font-size: 12px; }
-.basic-user-workspace:not(.compact-two-region) .test-group-count :deep(.n-radio-button) { padding: 0 9px; font-size: 13px; }
-.test-comparison-entry { flex: 1 1 0; min-width: 28px; }
-.test-global-actions { flex-shrink: 0; }
-.test-global-actions :deep(.n-button) { font-size: 13px; }
-</style>
+<style scoped src="./BasicUserWorkspace.css"></style>

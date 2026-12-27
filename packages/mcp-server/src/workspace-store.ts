@@ -57,7 +57,7 @@ export class WorkspaceStore {
   expire() {
     this.db.prepare('DELETE FROM sessions WHERE ttl>0 AND updated+ttl*3600000<=?').run(this.now())
   }
-  private atomic<T>(fn: () => T) {
+  private runTransaction<T>(fn: () => T) {
     this.db.exec('BEGIN IMMEDIATE')
     try {
       const result = fn()
@@ -68,10 +68,10 @@ export class WorkspaceStore {
       throw e
     }
   }
-  private owner(id: string) {
+  private ensureOwner(id: string) {
     this.db.prepare('INSERT OR IGNORE INTO owners(id) VALUES (?)').run(id)
   }
-  private row(owner: string, id: string) {
+  private requireOwnedSession(owner: string, id: string) {
     const row = this.db
       .prepare('SELECT id,number,name,ttl,updated,revision FROM sessions WHERE owner=? AND id=?')
       .get(owner, id)
@@ -80,7 +80,7 @@ export class WorkspaceStore {
   }
   catalog(owner: string) {
     this.expire()
-    this.owner(owner)
+    this.ensureOwner(owner)
     return {
       ttl: this.db.prepare('SELECT ttl FROM owners WHERE id=?').get(owner)!.ttl,
       sessions: this.db
@@ -90,11 +90,11 @@ export class WorkspaceStore {
   }
   policy(owner: string, ttl: number) {
     if (!lifetimes.includes(ttl as 0)) throw new SessionFault(400)
-    this.owner(owner)
+    this.ensureOwner(owner)
     this.db.prepare('UPDATE owners SET ttl=? WHERE id=?').run(ttl, owner)
   }
-  private add(owner: string, id: string) {
-    this.owner(owner)
+  private insertNewSession(owner: string, id: string) {
+    this.ensureOwner(owner)
     if (Number(this.db.prepare('SELECT count(*) AS n FROM sessions WHERE owner=?').get(owner)!.n) >= 512)
       throw new SessionFault(429)
     const { seq, ttl } = this.db
@@ -106,20 +106,20 @@ export class WorkspaceStore {
   }
   create(owner: string, id: string) {
     this.expire()
-    return this.atomic(() => {
+    return this.runTransaction(() => {
       if (!this.db.prepare('SELECT id FROM sessions WHERE owner=? AND id=?').get(owner, id))
-        this.add(owner, id)
-      return this.row(owner, id)
+        this.insertNewSession(owner, id)
+      return this.requireOwnedSession(owner, id)
     })
   }
   touch(owner: string, id: string) {
     this.expire()
-    this.row(owner, id)
+    this.requireOwnedSession(owner, id)
     this.db.prepare('UPDATE sessions SET updated=? WHERE owner=? AND id=?').run(this.now(), owner, id)
   }
   load(owner: string, id: string) {
     this.touch(owner, id)
-    const info = this.row(owner, id)
+    const info = this.requireOwnedSession(owner, id)
     return {
       info,
       snapshots: Object.fromEntries(
@@ -139,9 +139,9 @@ export class WorkspaceStore {
     if (!entries.length || entries.length > modes.size || entries.some(([key]) => !modes.has(key)))
       throw new SessionFault(400)
     this.expire()
-    return this.atomic(() => {
+    return this.runTransaction(() => {
       if (!this.db.prepare('SELECT id FROM sessions WHERE owner=? AND id=?').get(owner, id)) {
-        this.add(owner, id)
+        this.insertNewSession(owner, id)
         for (const [key, value] of entries)
           this.db
             .prepare('INSERT INTO snapshots(session,mode,revision,value) VALUES(?,?,1,?)')
@@ -152,8 +152,8 @@ export class WorkspaceStore {
   }
   edit(owner: string, id: string, revision: number, patch: { name?: string; ttl?: number }) {
     this.expire()
-    return this.atomic(() => {
-      const row = this.row(owner, id)
+    return this.runTransaction(() => {
+      const row = this.requireOwnedSession(owner, id)
       if (row.revision !== revision) throw new SessionFault(409)
       if (
         patch.name !== undefined &&
@@ -164,12 +164,12 @@ export class WorkspaceStore {
       this.db
         .prepare('UPDATE sessions SET name=?,ttl=?,updated=?,revision=revision+1 WHERE id=? AND owner=?')
         .run(patch.name?.trim() ?? row.name, patch.ttl ?? row.ttl, this.now(), id, owner)
-      return this.row(owner, id)
+      return this.requireOwnedSession(owner, id)
     })
   }
   remove(owner: string, id: string, revision: number) {
-    this.atomic(() => {
-      const row = this.row(owner, id)
+    this.runTransaction(() => {
+      const row = this.requireOwnedSession(owner, id)
       if (row.revision !== revision) throw new SessionFault(409)
       this.db.prepare('DELETE FROM sessions WHERE owner=? AND id=? AND revision=?').run(owner, id, revision)
     })
@@ -178,8 +178,8 @@ export class WorkspaceStore {
     if (!modes.has(mode) || !Number.isSafeInteger(expected) || expected < 0 || value === undefined)
       throw new SessionFault(400)
     this.expire()
-    return this.atomic(() => {
-      this.row(owner, id)
+    return this.runTransaction(() => {
+      this.requireOwnedSession(owner, id)
       const row = this.db
         .prepare('SELECT revision,value FROM snapshots WHERE session=? AND mode=?')
         .get(id, mode)

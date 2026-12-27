@@ -1,0 +1,129 @@
+.image-multiimage-workspace {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  overflow: visible;
+}
+.image-multiimage-workspace.compact-two-region :deep(.image-upload-card--empty) {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
+  min-height: 60px;
+}
+
+.image-multiimage-workspace:not(.compact-two-region) .variant-result-card {
+  border-color: var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+}
+
+.image-multiimage-workspace:not(.compact-two-region) .image-result-prompt {
+  border: 0;
+  background-color: var(--ui-surface-subtle);
+  border-radius: var(--ui-radius-lg);
+}
+
+.ui-panel-title {
+  color: var(--ui-text-1);
+}
+
+.test-area-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.test-area-label {
+  white-space: nowrap;
+}
+.variant-deck {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+.variant-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.variant-cell__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.variant-cell__controls--stacked {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+}
+.variant-cell__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.variant-cell__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.variant-cell__label {
+  flex-shrink: 0;
+}
+.variant-cell__model {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.variant-cell__support {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.variant-cell__run {
+  flex-shrink: 0;
+}
+.variant-cell__run-trigger {
+  display: inline-flex;
+}
+.variant-results-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.variant-results {
+  display: grid;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+}
+.variant-result-card {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.variant-result-card :deep(.n-card__content) {
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+.result-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.result-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}

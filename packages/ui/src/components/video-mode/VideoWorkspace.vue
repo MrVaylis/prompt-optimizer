@@ -1,6 +1,11 @@
 <template>
-  <section class="video-workspace" :class="{ 'compact-two-region': isCompact }"
-    data-testid="video-workspace" data-mode="video-create" :aria-label="t('video.title')">
+  <section
+    class="video-workspace"
+    :class="{ 'compact-two-region': isCompact }"
+    data-testid="video-workspace"
+    data-mode="video-create"
+    :aria-label="t('video.title')"
+  >
     <WorkspaceSplitShell
       ref="splitShellRef"
       :compact="isCompact"
@@ -24,11 +29,22 @@
               <template #summary-extra>
                 <VideoReverseAction :disabled="workspaceBusy" :compact="isCompact" />
               </template>
-              <InputPanel v-model="state.originalPrompt" test-id-prefix="video" :compact="isCompact"
-                :label="t('video.promptLabel')" :placeholder="t('video.placeholder')"
-                :selected-model="selectedTextModelKey" :model-label="t('promptOptimizer.optimizeModel')" :template-label="t('imageWorkspace.input.optimizeTemplate')"
-                :button-text="t('imageWorkspace.input.optimizePrompt')" :compact-button-text="t('common.optimize')" :loading-text="t('common.loading')" :loading="session.optimizing"
-                :disabled="!selectedTextModelKey || !selectedTemplateId || !templateOptions.length || !!uploading || session.iterating" @submit="writePrompt()">
+              <InputPanel
+                v-model="state.originalPrompt"
+                test-id-prefix="video"
+                :compact="isCompact"
+                :label="t('video.promptLabel')"
+                :placeholder="t('video.placeholder')"
+                :selected-model="selectedTextModelKey"
+                :model-label="t('promptOptimizer.optimizeModel')"
+                :template-label="t('imageWorkspace.input.optimizeTemplate')"
+                :button-text="t('imageWorkspace.input.optimizePrompt')"
+                :compact-button-text="t('common.optimize')"
+                :loading-text="t('common.loading')"
+                :loading="session.optimizing"
+                :disabled="!selectedTextModelKey || !selectedTemplateId || !templateOptions.length || !!uploading || session.iterating"
+                @submit="writePrompt()"
+              >
                 <template #header-actions>
                   <VideoReverseAction v-if="!inputCollapsed" :disabled="workspaceBusy" :compact="isCompact" />
                 </template>
@@ -40,8 +56,13 @@
                 <template #input-extra>
                   <div class="video-image-input">
                     <div class="video-image-mode">
-                      <NRadioGroup :value="state.capabilityMode" size="small" :disabled="imageInputBusy"
-                        :aria-label="t('video.imageMode')" @update:value="setCapabilityMode">
+                      <NRadioGroup
+                        :value="state.capabilityMode"
+                        size="small"
+                        :disabled="imageInputBusy"
+                        :aria-label="t('video.imageMode')"
+                        @update:value="setCapabilityMode"
+                      >
                         <NRadioButton value="text2video" data-testid="video-input-mode-text2video">{{ t('video.textMode') }}</NRadioButton>
                         <NRadioButton value="frames" data-testid="video-input-mode-frames">{{ t('video.frameMode') }}</NRadioButton>
                         <NRadioButton value="references" data-testid="video-input-mode-references">{{ t('video.referenceMode') }}</NRadioButton>
@@ -49,59 +70,125 @@
                       <NText v-if="state.capabilityMode === 'references'" depth="2" class="video-note">
                         {{ t('video.refLimit', { count: referenceItems.length, max: refLimit }) }}
                       </NText>
-                      <NButton v-else-if="state.capabilityMode === 'frames' && session.firstFrame && session.lastFrame" size="tiny" text
-                        data-testid="video-frame-swap" :disabled="imageInputBusy" @click="swapFrames">
+                      <NButton
+                        v-else-if="state.capabilityMode === 'frames' && session.firstFrame && session.lastFrame"
+                        size="tiny"
+                        text
+                        data-testid="video-frame-swap"
+                        :disabled="imageInputBusy"
+                        @click="swapFrames"
+                      >
                         <template #icon><ArrowLeftRight /></template>
                         {{ t('video.swapFrames') }}
                       </NButton>
                     </div>
-                    <ReferenceImagePicker v-if="state.capabilityMode === 'references'"
-                      :items="referenceItems" :hint="referenceItems.length ? t('video.refsHint') : ''"
-                      accept="image/png,image/jpeg,image/webp" :max="refLimit" reorderable
-                      :compact="isCompact" :disabled="imageInputBusy" :loading="uploading === 'reference_image'"
-                      upload-test-id="video-reference-upload" list-test-id="video-reference-list"
-                      card-test-id-prefix="video-reference-card" upload-card-test-id="video-reference-upload-card"
+                    <ReferenceImagePicker
+                      v-if="state.capabilityMode === 'references'"
+                      :items="referenceItems"
+                      :hint="referenceItems.length ? t('video.refsHint') : ''"
+                      accept="image/png,image/jpeg,image/webp"
+                      :max="refLimit"
+                      reorderable
+                      :compact="isCompact"
+                      :disabled="imageInputBusy"
+                      :loading="uploading === 'reference_image'"
+                      upload-test-id="video-reference-upload"
+                      list-test-id="video-reference-list"
+                      card-test-id-prefix="video-reference-card"
+                      upload-card-test-id="video-reference-upload-card"
                       @select-files="uploadFiles"
-                      @remove="index => removeImage(session.referenceImages[index])" @reorder="reorderReferences" />
+                      @remove="index => removeImage(session.referenceImages[index])"
+                      @reorder="reorderReferences"
+                    />
                     <div v-else-if="state.capabilityMode === 'frames'" class="video-frame-grid">
-                      <ReferenceImagePicker v-for="slot in frameSlots" :key="slot.role" :items="slot.items"
-                        :label="slot.label" :upload-text="slot.uploadText" :disabled="slot.disabled || imageInputBusy"
-                        :loading="uploading === slot.role" accept="image/png,image/jpeg,image/webp" :max="1"
-                        :multiple="false" replaceable preview-fit="contain" :compact="isCompact"
-                        :upload-test-id="slot.testId + '-upload'" :preview-test-id="slot.testId + '-preview'"
-                        @select-files="files => uploadFiles(files, slot.role)" @remove="removeImage(slot.image)" />
+                      <ReferenceImagePicker
+                        v-for="slot in frameSlots"
+                        :key="slot.role"
+                        :items="slot.items"
+                        :label="slot.label"
+                        :upload-text="slot.uploadText"
+                        :disabled="slot.disabled || imageInputBusy"
+                        :loading="uploading === slot.role"
+                        accept="image/png,image/jpeg,image/webp"
+                        :max="1"
+                        :multiple="false"
+                        replaceable
+                        preview-fit="contain"
+                        :compact="isCompact"
+                        :upload-test-id="slot.testId + '-upload'"
+                        :preview-test-id="slot.testId + '-preview'"
+                        @select-files="files => uploadFiles(files, slot.role)"
+                        @remove="removeImage(slot.image)"
+                      />
                     </div>
                   </div>
                 </template>
                 <template #model-select>
-                  <TextModelSelector v-model="selectedTextModelKey" :options="textModelOptions" parameters
-                    :aria-label="t('promptOptimizer.optimizeModel')" :disabled="session.optimizing || session.iterating" size="medium"
-                    @focus="refreshTextModels" @config="id => openModels('text', id)" />
+                  <TextModelSelector
+                    v-model="selectedTextModelKey"
+                    :options="textModelOptions"
+                    parameters
+                    :aria-label="t('promptOptimizer.optimizeModel')"
+                    :disabled="session.optimizing || session.iterating"
+                    size="medium"
+                    @focus="refreshTextModels"
+                    @config="id => openModels('text', id)"
+                  />
                 </template>
                 <template #template-select>
-                  <SelectWithConfig data-testid="video-template-select" :model-value="selectedTemplateId" :options="templateOptions"
-                    :get-primary="OptionAccessors.getPrimary" :get-secondary="OptionAccessors.getSecondary" :get-value="OptionAccessors.getValue"
-                    :aria-label="t('imageWorkspace.input.optimizeTemplate')" :placeholder="t('template.select')" :config-text="t('template.configure')"
-                    :disabled="session.optimizing || session.iterating" size="medium" filterable show-config-action show-empty-config-c-t-a
+                  <SelectWithConfig
+                    data-testid="video-template-select"
+                    :model-value="selectedTemplateId"
+                    :options="templateOptions"
+                    :get-primary="OptionAccessors.getPrimary"
+                    :get-secondary="OptionAccessors.getSecondary"
+                    :get-value="OptionAccessors.getValue"
+                    :aria-label="t('imageWorkspace.input.optimizeTemplate')"
+                    :placeholder="t('template.select')"
+                    :config-text="t('template.configure')"
+                    :disabled="session.optimizing || session.iterating"
+                    size="medium"
+                    filterable
+                    show-config-action
+                    show-empty-config-c-t-a
                     @update:model-value="id => session.updateTemplate(typeof id === 'string' ? id : null)"
-                    @focus="refreshTemplates" @config="openTemplates('videoOptimize')" />
+                    @focus="refreshTemplates"
+                    @config="openTemplates('videoOptimize')"
+                  />
                 </template>
               </InputPanel>
             </CollapsibleSourceCard>
           </template>
 
           <template #workspace>
-            <TestSourceLinkedCard class="compact-result-card video-editor-card"
-              content-style="height: 100%; max-height: 100%; overflow: hidden;">
+            <TestSourceLinkedCard
+              class="compact-result-card video-editor-card"
+              content-style="height: 100%; max-height: 100%; overflow: hidden;"
+            >
               <div class="video-editor">
-                <PromptPanel ref="panel" v-model:optimized-prompt="state.optimizedPrompt"
-                  test-id="video" initial-view-mode="source" :mobile-layout="isCompact" :enable-evaluation="false"
-                  :original-prompt="state.originalPrompt" :versions="session.versions" :current-version-id="state.currentVersionId || ''"
-                  :is-optimizing="session.optimizing" :is-iterating="session.iterating" optimization-mode="user"
-                  iterate-template-type="videoIterate" :selected-iterate-template="iterateTemplate"
+                <PromptPanel
+                  ref="panel"
+                  v-model:optimized-prompt="state.optimizedPrompt"
+                  test-id="video"
+                  initial-view-mode="source"
+                  :mobile-layout="isCompact"
+                  :enable-evaluation="false"
+                  :original-prompt="state.originalPrompt"
+                  :versions="session.versions"
+                  :current-version-id="state.currentVersionId || ''"
+                  :is-optimizing="session.optimizing"
+                  :is-iterating="session.iterating"
+                  optimization-mode="user"
+                  iterate-template-type="videoIterate"
+                  :selected-iterate-template="iterateTemplate"
                   @update:selected-iterate-template="template => session.updateIterateTemplate(template?.id ?? null)"
-                  @iterate="payload => writePrompt(payload)" @open-template-manager="openTemplates"
-                  @switch-version="selectVersion" @switch-to-v0="selectOriginal" @save-local-edit="saveLocalEdit" @save-favorite="favorite" />
+                  @iterate="payload => writePrompt(payload)"
+                  @open-template-manager="openTemplates"
+                  @switch-version="selectVersion"
+                  @switch-to-v0="selectOriginal"
+                  @save-local-edit="saveLocalEdit"
+                  @save-favorite="favorite"
+                />
                 <NText v-if="imageListOnly" depth="2" class="video-note" role="status">{{ t('video.warning.imageListOnly') }}</NText>
               </div>
             </TestSourceLinkedCard>
@@ -109,17 +196,36 @@
         </OptimizeWorkspaceLayout>
       </template>
       <template #right>
-        <VideoTestPanel ref="testLayoutRef" v-model:config-expanded="testConfigExpanded" @reference-limit="refLimit = $event" :compact="isCompact"
-          :edit-source="editTestSource" :input-pending="!!uploading" @scroll="rememberTestScroll">
+        <VideoTestPanel
+          ref="testLayoutRef"
+          v-model:config-expanded="testConfigExpanded"
+          @reference-limit="refLimit = $event"
+          :compact="isCompact"
+          :edit-source="editTestSource"
+          :input-pending="!!uploading"
+          @scroll="rememberTestScroll"
+        >
           <template #utility>
-            <WorkspaceUtilityMenu docked :compact="isCompact" test-id="video-workspace-utility-menu"
-              :disabled="workspaceBusy || !!session.activeRun" :actions="evaluationActions" @action="handleUtilityAction" @clear="clearWorkspace" />
+            <WorkspaceUtilityMenu
+              docked
+              :compact="isCompact"
+              test-id="video-workspace-utility-menu"
+              :disabled="workspaceBusy || !!session.activeRun"
+              :actions="evaluationActions"
+              @action="handleUtilityAction"
+              @clear="clearWorkspace"
+            />
           </template>
         </VideoTestPanel>
       </template>
     </WorkspaceSplitShell>
     <WorkspaceRegionSwitch v-if="isCompact" v-model="mobileRegion" :optimizing="session.optimizing || session.iterating" :testing="testing" />
-    <TestSourcePreview v-model:show="showEvaluation" :title="t('video.viewEvaluation')" :content="currentEvaluation?.text || ''" :editable="false" />
+    <TestSourcePreview
+      v-model:show="showEvaluation"
+      :title="t('video.viewEvaluation')"
+      :content="currentEvaluation?.text || ''"
+      :editable="false"
+    />
   </section>
 </template>
 <script setup lang="ts">
@@ -129,8 +235,14 @@ import { NButton, NRadioButton, NRadioGroup, NText } from 'naive-ui'
 import { ArrowLeftRight, ChevronUp } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { v4 as uuid } from 'uuid'
-import { MAX_STORED_VIDEO_REFERENCES, type ImageInputRef, type PromptRecord, type TemplateType,
-  type VideoImageRef, type VideoReferenceRole } from '@prompt-optimizer/core'
+import {
+  MAX_STORED_VIDEO_REFERENCES,
+  type ImageInputRef,
+  type PromptRecord,
+  type TemplateType,
+  type VideoImageRef,
+  type VideoReferenceRole,
+} from '@prompt-optimizer/core'
 import { OptionAccessors } from '../../utils/data-transformer'
 import { useWorkspaceTemplatePicker } from '../../composables/workspaces/useWorkspaceTemplateSelection'
 import SelectWithConfig from '../SelectWithConfig.vue'
@@ -165,8 +277,16 @@ const openModels = inject<(tab: 'text', id?: string) => void>('openModelManager'
 const openTemplates = inject<(type: TemplateType) => void>('openTemplateManager', () => {})
 const saveFavorite = inject<(data: SaveFavoriteData) => void>('handleSaveFavorite')
 const {
-  isCompact, mobileRegion, testConfigExpanded, inputCollapsed, optimizeLayoutRef, testLayoutRef,
-  rememberOptimizeScroll, rememberTestScroll, showOptimizationSection, resetMobileView,
+  isCompact,
+  mobileRegion,
+  testConfigExpanded,
+  inputCollapsed,
+  optimizeLayoutRef,
+  testLayoutRef,
+  rememberOptimizeScroll,
+  rememberTestScroll,
+  showOptimizationSection,
+  resetMobileView,
 } = useWorkspacePresentation('video-create')
 const editTestSource = async (view: 'original' | 'workspace') => {
   if (view === 'original') inputCollapsed.value = false
@@ -175,22 +295,34 @@ const editTestSource = async (view: 'original' | 'workspace') => {
 const splitShellRef = ref<InstanceType<typeof WorkspaceSplitShell> | null>(null)
 const servicesRef = inject<Ref<AppServices | null>>('services', ref(null))
 const { textModelOptions, selectedTextModelKey, refreshTextModels } = useWorkspaceTextModelSelection(servicesRef, {
-  get selectedTextModelKey() { return state.value.selectedTextModelKey },
-  updateTextModel: key => { state.value.selectedTextModelKey = key },
+  get selectedTextModelKey() {
+    return state.value.selectedTextModelKey
+  },
+  updateTextModel: (key) => {
+    state.value.selectedTextModelKey = key
+  },
 })
 const selectedTemplateId = computed({
   get: () => state.value.selectedTemplateId ?? '',
   set: (id: string) => session.updateTemplate(id || null),
 })
-const { options: templateOptions, refresh: refreshTemplates } =
-  useWorkspaceTemplatePicker(servicesRef, 'videoOptimize', selectedTemplateId, true)
+const { options: templateOptions, refresh: refreshTemplates } = useWorkspaceTemplatePicker(
+  servicesRef,
+  'videoOptimize',
+  selectedTemplateId,
+  true,
+)
 const panel = ref<InstanceType<typeof PromptPanel> | null>(null)
 const iterateTemplateId = computed({
   get: () => state.value.selectedIterateTemplateId ?? '',
   set: (id: string) => session.updateIterateTemplate(id || null),
 })
-const { selected: iterateTemplate, refresh: refreshIterateTemplates } =
-  useWorkspaceTemplatePicker(servicesRef, 'videoIterate', iterateTemplateId, true)
+const { selected: iterateTemplate, refresh: refreshIterateTemplates } = useWorkspaceTemplatePicker(
+  servicesRef,
+  'videoIterate',
+  iterateTemplateId,
+  true,
+)
 const refreshAllTemplates = async () => {
   await Promise.all([refreshTemplates(), refreshIterateTemplates()])
   panel.value?.refreshIterateTemplateSelect()
@@ -204,22 +336,29 @@ const currentEvaluation = computed(() => {
   const { evaluation, optimizedPrompt } = state.value
   return evaluation?.prompt === optimizedPrompt ? evaluation : null
 })
-const evaluationActions = computed(() => state.value.optimizedPrompt.trim() ? [
-  { key: 'evaluate-prompt', label: t('video.evaluate'), disabled: !selectedTextModelKey.value },
-  ...(currentEvaluation.value ? [{ key: 'view-evaluation', label: t('video.viewEvaluation') }] : []),
-] : [])
+const evaluationActions = computed(() =>
+  state.value.optimizedPrompt.trim()
+    ? [
+        { key: 'evaluate-prompt', label: t('video.evaluate'), disabled: !selectedTextModelKey.value },
+        ...(currentEvaluation.value ? [{ key: 'view-evaluation', label: t('video.viewEvaluation') }] : []),
+      ]
+    : [],
+)
 const handleUtilityAction = (key: string) => {
   if (key === 'view-evaluation') showEvaluation.value = true
   if (key === 'evaluate-prompt') void evaluate()
 }
 const uploading = ref<VideoReferenceRole>()
 const imageInputBusy = computed(() => !!uploading.value || session.optimizing || session.iterating)
-const thumbnails = ref<Record<string,string>>({})
+const thumbnails = ref<Record<string, string>>({})
 let thumbnailRevision = 0
 const { prepareInputRefs } = useImageInputPreparation()
-const report = (e: unknown) => { const m = e instanceof Error ? e.message : String(e); toast.error(m.startsWith('video.error.') ? t(m) : m) }
+const report = (e: unknown) => {
+  const m = e instanceof Error ? e.message : String(e)
+  toast.error(m.startsWith('video.error.') ? t(m) : m)
+}
 const workspaceBusy = computed(() => session.busy || evaluating.value || !!uploading.value)
-const testing = computed(() => session.submitting || session.activeRuns.some(run => run.status === 'queued' || run.status === 'running'))
+const testing = computed(() => session.submitting || session.activeRuns.some((run) => run.status === 'queued' || run.status === 'running'))
 const clearWorkspace = async () => {
   if (workspaceBusy.value || session.activeRun) return
   session.applyPrompt('', '')
@@ -229,7 +368,11 @@ const clearWorkspace = async () => {
   }
   imageListOnly.value = false
   resetMobileView()
-  try { if (!await session.saveSession()) throw new Error('video.error.save') } catch (e) { report(e) }
+  try {
+    if (!(await session.saveSession())) throw new Error('video.error.save')
+  } catch (e) {
+    report(e)
+  }
 }
 onMounted(() => {
   window.addEventListener('video-workspace-refresh-models', refreshTextModels)
@@ -243,17 +386,25 @@ onUnmounted(() => {
   window.removeEventListener('prompt-optimizer:history-refresh', refreshHistory)
   thumbnailRevision++
 })
-watch(() => state.value.images.map(i => i.id), async () => {
-  const revision = ++thumbnailRevision
-  const imgs = [...state.value.images]
-  try {
-    const entries = await Promise.all(imgs.map(async i => {
-      const stored = await getPiniaServices()?.imageStorageService?.getImage(i.id)
-      return [i.id, stored ? `data:${stored.metadata.mimeType};base64,${stored.data}` : '']
-    }))
-    if (revision === thumbnailRevision) thumbnails.value = Object.fromEntries(entries)
-  } catch (e) { report(e) }
-}, { immediate: true })
+watch(
+  () => state.value.images.map((i) => i.id),
+  async () => {
+    const revision = ++thumbnailRevision
+    const imgs = [...state.value.images]
+    try {
+      const entries = await Promise.all(
+        imgs.map(async (i) => {
+          const stored = await getPiniaServices()?.imageStorageService?.getImage(i.id)
+          return [i.id, stored ? `data:${stored.metadata.mimeType};base64,${stored.data}` : '']
+        }),
+      )
+      if (revision === thumbnailRevision) thumbnails.value = Object.fromEntries(entries)
+    } catch (e) {
+      report(e)
+    }
+  },
+  { immediate: true },
+)
 const imageItem = (image: VideoImageRef, label: string): ReferenceImageItem => ({
   id: image.id,
   src: thumbnails.value[image.id] || '',
@@ -264,28 +415,42 @@ const imageItem = (image: VideoImageRef, label: string): ReferenceImageItem => (
   removeAriaLabel: t('video.removeRef', { name: image.name }),
 })
 const refLimit = ref(MAX_STORED_VIDEO_REFERENCES)
-const referenceItems = computed(() => session.referenceImages.map((image, index) => ({
-  ...imageItem(image, t('imageWorkspace.input.imageLabel', { index: index + 1 })),
-  key: index + ':' + image.id,
-})))
-const frameSlots = computed(() => [
-  {
-    role: 'first_frame' as const, image: session.firstFrame, testId: 'video-first-frame',
-    label: t('video.roles.first_frame'), disabled: false, uploadText: '',
-  },
-  {
-    role: 'last_frame' as const, image: session.lastFrame, testId: 'video-last-frame',
-    label: t('video.optionalLastFrame'), disabled: !session.firstFrame,
-    uploadText: session.firstFrame ? '' : t('video.addFirstFrame'),
-  },
-].map(slot => ({ ...slot, items: slot.image ? [imageItem(slot.image, slot.image.name)] : [] })))
+const referenceItems = computed(() =>
+  session.referenceImages.map((image, index) => ({
+    ...imageItem(image, t('imageWorkspace.input.imageLabel', { index: index + 1 })),
+    key: index + ':' + image.id,
+  })),
+)
+const frameSlots = computed(() =>
+  [
+    {
+      role: 'first_frame' as const,
+      image: session.firstFrame,
+      testId: 'video-first-frame',
+      label: t('video.roles.first_frame'),
+      disabled: false,
+      uploadText: '',
+    },
+    {
+      role: 'last_frame' as const,
+      image: session.lastFrame,
+      testId: 'video-last-frame',
+      label: t('video.optionalLastFrame'),
+      disabled: !session.firstFrame,
+      uploadText: session.firstFrame ? '' : t('video.addFirstFrame'),
+    },
+  ].map((slot) => ({ ...slot, items: slot.image ? [imageItem(slot.image, slot.image.name)] : [] })),
+)
 const persistImageInput = async () => {
   try {
-    if (!await session.saveSession()) throw new Error('video.error.save')
-  } catch (e) { report(e) }
+    if (!(await session.saveSession())) throw new Error('video.error.save')
+  } catch (e) {
+    report(e)
+  }
 }
 const setCapabilityMode = async (mode: string | number | boolean) => {
-  if ((mode !== 'references' && mode !== 'frames' && mode !== 'text2video') || mode === state.value.capabilityMode || imageInputBusy.value) return
+  if ((mode !== 'references' && mode !== 'frames' && mode !== 'text2video') || mode === state.value.capabilityMode || imageInputBusy.value)
+    return
   state.value.capabilityMode = mode
   await persistImageInput()
 }
@@ -300,9 +465,16 @@ const uploadFiles = async (files: File[], role: VideoReferenceRole = 'reference_
   try {
     const inputs = await prepareInputRefs(files)
     if (inputs && draft === state.value) {
-      await session.addImages(inputs.map((payload, i) => ({ payload, name: files[i].name })), role)
+      await session.addImages(
+        inputs.map((payload, i) => ({ payload, name: files[i].name })),
+        role,
+      )
     }
-  } catch (e) { report(e) } finally { uploading.value = undefined }
+  } catch (e) {
+    report(e)
+  } finally {
+    uploading.value = undefined
+  }
 }
 const removeImage = async (image?: VideoImageRef) => {
   if (!image || imageInputBusy.value) return
@@ -352,15 +524,25 @@ let autoEvaluationController: AbortController | null = null
 let autoEvaluationState: typeof state.value | null = null
 const evaluationTargetValues = () => {
   const s = state.value
-  return [s, s.originalPrompt, s.currentVersionId, s.selectedTextModelKey, s.selectedTemplateId,
-    s.capabilityMode, JSON.stringify(session.activeImages)]
+  return [
+    s,
+    s.originalPrompt,
+    s.currentVersionId,
+    s.selectedTextModelKey,
+    s.selectedTemplateId,
+    s.capabilityMode,
+    JSON.stringify(session.activeImages),
+  ]
 }
 const completedAnalysis = useCompletedOptimizationAnalysis({
   services: servicesRef,
   prompt: () => state.value.optimizedPrompt,
   dependencies: evaluationTargetValues,
   isBusy: () => evaluating.value,
-  clearPrevious: () => { state.value.evaluation = null; showEvaluation.value = false },
+  clearPrevious: () => {
+    state.value.evaluation = null
+    showEvaluation.value = false
+  },
   reviewIdentity: () => evaluationIdentity,
   cancelReview: () => {
     autoEvaluationController?.abort()
@@ -380,11 +562,23 @@ const writePrompt = async (revision?: Revision) => {
   const base = revision?.optimizedPrompt ?? previous
   const modelKey = s.selectedTextModelKey
   const templateId = revision ? s.selectedIterateTemplateId : s.selectedTemplateId
-  if (!modelKey) { report(new Error('video.error.textModel')); return }
+  if (!modelKey) {
+    report(new Error('video.error.textModel'))
+    return
+  }
   if (!templateId || (revision ? !base.trim() || !revision.iterateInput.trim() : !brief)) return
-  if (!revision && previous && previous !== s.lastGeneratedPrompt && !await dialog.warning({
-    title: t('video.replace'), content: t('video.replaceHint'), positiveText: t('imageWorkspace.input.optimizePrompt'), negativeText: t('common.cancel'),
-  })) return
+  if (
+    !revision &&
+    previous &&
+    previous !== s.lastGeneratedPrompt &&
+    !(await dialog.warning({
+      title: t('video.replace'),
+      content: t('video.replaceHint'),
+      positiveText: t('imageWorkspace.input.optimizePrompt'),
+      negativeText: t('common.cancel'),
+    }))
+  )
+    return
   if (imageInputBusy.value || s !== state.value) return
   const ticket = !revision ? completedAnalysis.begin() : undefined
   let completed: string | null = null
@@ -400,7 +594,7 @@ const writePrompt = async (revision?: Revision) => {
     const chainId = selectedVersion?.chainId ?? session.versions[0]?.chainId
     const rootTemplateId = s.selectedTemplateId ?? ''
     const { capabilityMode } = s
-    const refs = session.activeImages.map(image => ({ ...image }))
+    const refs = session.activeImages.map((image) => ({ ...image }))
     const variables = {
       hasReferenceImages: capabilityMode === 'references' && refs.length ? 'true' : '',
       hasFrameImages: capabilityMode === 'frames' && refs.length ? 'true' : '',
@@ -408,10 +602,17 @@ const writePrompt = async (revision?: Revision) => {
     }
     const model = await services.modelManager.getModel(modelKey)
     if (!model) throw new Error('video.error.textModel')
-    const generate = (images?: ImageInputRef[]) => revision
-      ? services.promptService.iteratePrompt(brief, base, revision.iterateInput, modelKey, templateId, { variables, inputImages: images })
-      : services.promptService.optimizePrompt({ optimizationMode: 'user', modelKey, templateId, targetPrompt: brief,
-          advancedContext: { variables }, inputImages: images })
+    const generate = (images?: ImageInputRef[]) =>
+      revision
+        ? services.promptService.iteratePrompt(brief, base, revision.iterateInput, modelKey, templateId, { variables, inputImages: images })
+        : services.promptService.optimizePrompt({
+            optimizationMode: 'user',
+            modelKey,
+            templateId,
+            targetPrompt: brief,
+            advancedContext: { variables },
+            inputImages: images,
+          })
 
     const images = await session.resolveImages(refs)
     let prompt: string
@@ -424,11 +625,17 @@ const writePrompt = async (revision?: Revision) => {
       prompt = await generate()
     }
 
-    const createRoot = (text: string) => services.historyManager.createNewChain({
-      id: uuid(), type: 'videoOptimize', originalPrompt: brief || base, optimizedPrompt: text,
-      modelKey: revision ? '' : modelKey, modelName: revision ? undefined : model.name,
-      templateId: revision ? '' : rootTemplateId, timestamp: Date.now(),
-    })
+    const createRoot = (text: string) =>
+      services.historyManager.createNewChain({
+        id: uuid(),
+        type: 'videoOptimize',
+        originalPrompt: brief || base,
+        optimizedPrompt: text,
+        modelKey: revision ? '' : modelKey,
+        modelName: revision ? undefined : model.name,
+        templateId: revision ? '' : rootTemplateId,
+        timestamp: Date.now(),
+      })
     let record: PromptRecord
     if (revision) {
       // A pasted draft needs a saved starting version so it can be compared with its first revision.
@@ -437,25 +644,51 @@ const writePrompt = async (revision?: Revision) => {
       if (!targetChainId) throw new Error('video.error.save')
       const fromOriginal = !parent
       const chain = await services.historyManager.addIteration({
-        chainId: targetChainId, previousId: parent?.id,
-        originalPrompt: brief || base, optimizedPrompt: prompt, modelKey, templateId, iterationNote: revision.iterateInput,
-        metadata: { ...(fromOriginal ? { iterationBaseVersion: 0 } : {}),
-          ...(base === parent?.optimizedPrompt ? {} : { iterationBasePrompt: base }) },
+        chainId: targetChainId,
+        previousId: parent?.id,
+        originalPrompt: brief || base,
+        optimizedPrompt: prompt,
+        modelKey,
+        templateId,
+        iterationNote: revision.iterateInput,
+        metadata: {
+          ...(fromOriginal ? { iterationBaseVersion: 0 } : {}),
+          ...(base === parent?.optimizedPrompt ? {} : { iterationBasePrompt: base }),
+        },
       })
       record = chain.currentRecord
     } else {
       record = (await createRoot(prompt)).currentRecord
     }
 
-    const unchanged = s === state.value && s.optimizedPrompt === previous && s.originalPrompt.trim() === brief &&
-      s.currentVersionId === versionId && s.selectedTextModelKey === modelKey && s.capabilityMode === capabilityMode && JSON.stringify(session.activeImages) === JSON.stringify(refs) &&
+    const unchanged =
+      s === state.value &&
+      s.optimizedPrompt === previous &&
+      s.originalPrompt.trim() === brief &&
+      s.currentVersionId === versionId &&
+      s.selectedTextModelKey === modelKey &&
+      s.capabilityMode === capabilityMode &&
+      JSON.stringify(session.activeImages) === JSON.stringify(refs) &&
       (revision ? s.selectedIterateTemplateId : s.selectedTemplateId) === templateId
     window.dispatchEvent(new Event('prompt-optimizer:history-refresh'))
-    if (!unchanged) { toast.info(t('video.historyOnly')); return }
+    if (!unchanged) {
+      toast.info(t('video.historyOnly'))
+      return
+    }
     selectVersion(record)
     imageListOnly.value = usedImageListOnly
-    if (!await session.saveSession()) throw new Error('video.error.save')
-    if (!revision && s === state.value && s.optimizedPrompt === prompt && s.currentVersionId === record.id && s.originalPrompt.trim() === brief && s.selectedTextModelKey === modelKey && s.selectedTemplateId === templateId && s.capabilityMode === capabilityMode && JSON.stringify(session.activeImages) === JSON.stringify(refs)) {
+    if (!(await session.saveSession())) throw new Error('video.error.save')
+    if (
+      !revision &&
+      s === state.value &&
+      s.optimizedPrompt === prompt &&
+      s.currentVersionId === record.id &&
+      s.originalPrompt.trim() === brief &&
+      s.selectedTextModelKey === modelKey &&
+      s.selectedTemplateId === templateId &&
+      s.capabilityMode === capabilityMode &&
+      JSON.stringify(session.activeImages) === JSON.stringify(refs)
+    ) {
       completed = prompt
       completedVersion = record.id
     }
@@ -463,7 +696,13 @@ const writePrompt = async (revision?: Revision) => {
       inputCollapsed.value = true
       await showOptimizationSection('workspace')
     }
-  } catch (error) { report(error); completed = null } finally { session.optimizing = false; session.iterating = false }
+  } catch (error) {
+    report(error)
+    completed = null
+  } finally {
+    session.optimizing = false
+    session.iterating = false
+  }
   if (ticket !== undefined && s === state.value && s.currentVersionId === completedVersion) void completedAnalysis.complete(ticket, completed)
 }
 const saveLocalEdit = async ({ note }: { note?: string }) => {
@@ -474,30 +713,49 @@ const saveLocalEdit = async ({ note }: { note?: string }) => {
   const text = s.optimizedPrompt
   const versionId = s.currentVersionId
   try {
-    const chain = await history.addIteration({ chainId: s.currentChainId, previousId: versionId ?? undefined,
-      originalPrompt: s.originalPrompt.trim() || text, optimizedPrompt: text, templateId: '', modelKey: '', iterationNote: note })
+    const chain = await history.addIteration({
+      chainId: s.currentChainId,
+      previousId: versionId ?? undefined,
+      originalPrompt: s.originalPrompt.trim() || text,
+      optimizedPrompt: text,
+      templateId: '',
+      modelKey: '',
+      iterationNote: note,
+    })
     window.dispatchEvent(new Event('prompt-optimizer:history-refresh'))
     if (s === state.value && s.optimizedPrompt === text && s.currentVersionId === versionId) {
       selectVersion(chain.currentRecord)
-      if (!await session.saveSession()) throw new Error('video.error.save')
+      if (!(await session.saveSession())) throw new Error('video.error.save')
     }
-  } catch (error) { report(error) } finally { session.iterating = false }
+  } catch (error) {
+    report(error)
+  } finally {
+    session.iterating = false
+  }
 }
-const favorite = () => saveFavorite?.({ content: state.value.optimizedPrompt, originalContent: state.value.originalPrompt,
-  prefill: { functionMode: 'video' } })
+const favorite = () =>
+  saveFavorite?.({ content: state.value.optimizedPrompt, originalContent: state.value.originalPrompt, prefill: { functionMode: 'video' } })
 const evaluate = async (openPanel = true) => {
   const service = getPiniaServices()?.evaluationService
   if (!service || evaluating.value) return
   const identity = Symbol('video-evaluation')
   evaluationIdentity = identity
   evaluating.value = true
-  const s = state.value, prompt = s.optimizedPrompt
+  const s = state.value,
+    prompt = s.optimizedPrompt
   const targetSnapshot = evaluationTargetValues()
-  const current = () => state.value === s && s.optimizedPrompt === prompt &&
-    evaluationIdentity === identity && evaluationTargetValues().every((value, i) => value === targetSnapshot[i])
-  const request = { type: 'prompt-only' as const, mode: { functionMode: 'video' as const, subMode: 'create' as const },
+  const current = () =>
+    state.value === s &&
+    s.optimizedPrompt === prompt &&
+    evaluationIdentity === identity &&
+    evaluationTargetValues().every((value, i) => value === targetSnapshot[i])
+  const request = {
+    type: 'prompt-only' as const,
+    mode: { functionMode: 'video' as const, subMode: 'create' as const },
     target: { workspacePrompt: prompt, referencePrompt: s.originalPrompt },
-    evaluationModelKey: s.selectedTextModelKey, responseLocale: locale.value }
+    evaluationModelKey: s.selectedTextModelKey,
+    responseLocale: locale.value,
+  }
   const controller = openPanel ? null : new AbortController()
   if (controller) {
     autoEvaluationState = s
@@ -518,7 +776,9 @@ const evaluate = async (openPanel = true) => {
         signal: controller.signal,
         onToken: () => {},
         onComplete: apply,
-        onError: error => { throw error },
+        onError: (error) => {
+          throw error
+        },
       })
     }
   } catch (e) {
@@ -530,30 +790,4 @@ const evaluate = async (openPanel = true) => {
 }
 defineExpose({ isUpdateBusy: () => workspaceBusy.value })
 </script>
-<style scoped>
-.video-workspace { width: 100%; height: 100%; min-height: 0; position: relative; flex: 1; }
-
-.video-image-input { display: grid; min-width: 0; gap: var(--ui-space-2); container-type: inline-size; }
-.video-image-mode {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--ui-space-2);
-  padding: var(--ui-space-2);
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-surface-subtle);
-}
-.video-image-mode .video-note { color: var(--ui-text-2); }
-.video-frame-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.video-frame-grid :deep(.image-card) { width: 100%; min-width: 0; }
-.video-frame-grid :deep(.image-card__preview-wrap) { height: 84px; aspect-ratio: auto; }
-.video-frame-grid :deep(.image-upload-card--empty) { min-height: 84px; min-width: 0; }
-@container (max-width: 380px) {
-  .video-frame-grid { grid-template-columns: minmax(0, 1fr); }
-  .video-frame-grid :deep(.image-upload-card--empty) { min-height: 60px; }
-}
-.video-note { font-size: var(--ui-text-xs); }
-.video-editor-card { flex: 1; min-height: 200px; overflow: hidden; }
-.video-editor { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-</style>
+<style scoped src="./VideoWorkspace.css"></style>

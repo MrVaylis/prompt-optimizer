@@ -230,6 +230,7 @@
 </template>
 
 <script setup lang="ts">
+import { isVideoFile, isValidHttpUrl } from './video-source-validation'
 import { computed, inject, nextTick, onBeforeUnmount, ref, shallowRef, watch, type Ref } from 'vue'
 import { defaultWindow, useEventListener } from '@vueuse/core'
 import { NAlert, NButton, NInput, NRadioButton, NRadioGroup, NSlider, NSpace, NSpin, NText } from 'naive-ui'
@@ -266,7 +267,6 @@ type ReverseAnalysisMode = 'native' | 'frames'
 type ReverseBusyStage = 'downloading' | 'analyzing' | 'trimming' | 'sampling'
 
 const LARGE_VIDEO_WARNING_BYTES = 20 * 1024 * 1024
-const VIDEO_FILE_EXTENSION_RE = /\.(?:mp4|webm|mov|m4v|mkv|avi|mpeg|mpg|ogv|3gp|flv|ts|wmv)$/i
 const KNOWN_REVERSE_ERROR_KEYS = new Set([
   'video.reverse.urlCorsBlocked',
   'video.reverse.urlNotVideo',
@@ -409,22 +409,6 @@ const clipSummaryText = computed(() => {
     duration: `${span.toFixed(1)}s`,
   })
 })
-
-function isVideoFile(candidate: File): boolean {
-  if (candidate.type && candidate.type !== 'application/octet-stream') {
-    return candidate.type.startsWith('video/')
-  }
-  return VIDEO_FILE_EXTENSION_RE.test(candidate.name)
-}
-
-function isValidHttpUrl(value: string): boolean {
-  try {
-    const parsed = new URL(value)
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
-  } catch {
-    return false
-  }
-}
 
 function hasVideoModel(): boolean {
   return Boolean(models.effectiveVideoUnderstandingModel?.value)

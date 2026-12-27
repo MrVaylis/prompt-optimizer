@@ -67,6 +67,8 @@ describe('diagnostic replacements after an edit', () => {
       text,
       () => {
         state['prompt-only'].result = null
+        // Version assessment hydration restores the same receipt on exact undo.
+        if (text.value === 'A A B') state['prompt-only'].result = result
       },
       { flush: 'sync' },
     )
@@ -116,7 +118,8 @@ describe('diagnostic replacements after an edit', () => {
       expect(current.value?.result.score.overall).toBe(82)
       expect(record).toHaveBeenCalledTimes(3)
       expect(current.value?.result.score.dimensions).toEqual(result.score.dimensions)
-      text.value = 'X X B' // undo
+      text.value = 'A A B' // undo to the exactly assessed version
+      expect(state['prompt-only'].result).not.toBeNull()
       expect(current.value?.result.score.dimensions).toEqual(result.score.dimensions)
       expect(current.value?.operations).toEqual([])
       text.value = 'X X Y' // redo

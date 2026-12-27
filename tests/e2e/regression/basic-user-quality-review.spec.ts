@@ -887,6 +887,45 @@ test.describe('Basic User professional quality review with an isolated synthetic
     }
   })
 
+  test('keeps all previous criteria after undo restores a rated version and redo reapplies a replacement', async ({ page }) => {
+    const original = 'Prepare a neutral note.',
+      optimized = 'List reading. Include notes.',
+      patched = 'List ordered reading. Include notes.'
+    const fixture = await installFixture(page, [
+      { stage: 'optimize', evidence: original, response: optimized },
+      {
+        stage: 'evaluate',
+        evidence: optimized,
+        evaluationTarget: optimized,
+        response: assessment([78, 57, 86, 45, 60], 68, [patch('List reading.', 'List ordered reading.')]),
+      },
+    ])
+    await prepare(page)
+    await selectTemplate(page, professional)
+    await optimize(page, original)
+    const badge = getWorkspace(page, mode).getByTestId('score-badge-prompt-only')
+    await expect(badge.getByTestId('score-value')).toHaveText('68')
+    await badge.click()
+    const drawer = page.getByTestId('evaluation-panel-drawer')
+    await drawer.locator('.patch-apply-btn').click()
+    await expect(drawer.getByTestId('previous-dimensions').locator('.dimension-score')).toHaveText(['78', '57', '86', '45', '60'])
+    await page.keyboard.press('Escape')
+    await expectOutput(page, patched)
+    const editor = page.getByTestId('basic-user-output').locator('textarea')
+    await editor.focus()
+    await page.keyboard.press('Control+z')
+    await expectOutput(page, optimized)
+    await expect(badge.getByTestId('score-value')).toHaveText('68')
+    await editor.focus()
+    await page.keyboard.press('Control+y')
+    await expectOutput(page, patched)
+    await expect(badge).toHaveAttribute('aria-label', /Предыдущая оценка: 68/)
+    await badge.click()
+    await expect(drawer.getByTestId('previous-dimensions').locator('.dimension-score')).toHaveText(['78', '57', '86', '45', '60'])
+    await expect(drawer.getByTestId('diagnostic-patch-item')).toHaveCount(0)
+    fixture.assertComplete()
+  })
+
   test('keeps the previous score and remaining diagnosis through cancellation and failure without leaking to a new prompt', async ({ page }) => {
     test.info().annotations.push({ type: 'expected-synthetic-optimizer-error' })
     const original = 'Prepare a checklist.', optimized = 'Read. Write.', patched = 'Read carefully. Write.'

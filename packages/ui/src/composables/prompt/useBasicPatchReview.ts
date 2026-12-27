@@ -27,6 +27,16 @@ export function usePreviousDiagnosis() {
 }
 const sameInstance = (a: PatchOperation, b: PatchOperation) => toRaw(a) === toRaw(b)
 
+function sameAssessment(left: EvaluationResponse, right: EvaluationResponse): boolean {
+  if (toRaw(left) === toRaw(right)) return true
+  return (
+    left.metadata?.timestamp !== undefined &&
+    left.metadata.timestamp === right.metadata?.timestamp &&
+    left.metadata.model === right.metadata?.model &&
+    JSON.stringify(toRaw(left)) === JSON.stringify(toRaw(right))
+  )
+}
+
 // Rebase by the original exact range, never by blindly reusing an occurrence
 // number. A sibling occurrence survives if its original span was not touched.
 export function remainingCompatible(
@@ -102,8 +112,18 @@ export function useBasicPatchReview(
   watch(
     () => kinds.map((kind) => evaluation.state[kind].result),
     (results, old) => {
-      // Neither starting, cancelling nor failing an analysis creates a new score.
-      if (results.some((result, index) => result && result !== old[index])) carry.value = undefined
+      // Undo can restore the same immutable assessment from version history.
+      // Keep that receipt for redo; only a genuinely new evaluation supersedes it.
+      const previous = carry.value
+      if (
+        previous &&
+        results.some(
+          (result, index) =>
+            result && result !== old[index] && (kinds[index] !== previous.type || !sameAssessment(previous.result, result)),
+        )
+      ) {
+        carry.value = undefined
+      }
     },
     { flush: 'sync' },
   )

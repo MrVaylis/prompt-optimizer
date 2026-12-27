@@ -65,7 +65,14 @@ self.addEventListener('message', (event) => {
     (async () => {
       const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
       // Another open tab could be generating or editing. Never take control behind its back.
-      if (hasOtherAppWindows(clients, sourceId, scope)) {
+      if (
+        hasOtherAppWindows(
+          clients,
+          sourceId,
+          scope,
+          Array.isArray(event.data.ownedFrames) ? event.data.ownedFrames : [],
+        )
+      ) {
         event.ports[0]?.postMessage({ accepted: false, reason: 'other-tabs' })
         return
       }

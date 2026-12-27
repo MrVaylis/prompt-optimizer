@@ -48,13 +48,17 @@ export function isPublicShellResponse(
 }
 
 export function hasOtherAppWindows(
-  clients: ReadonlyArray<{ id: string; url: string }>,
+  clients: ReadonlyArray<{ id: string; url: string; frameType?: string }>,
   sourceId: string,
   scope: string,
+  ownedFrames: readonly string[] = [],
 ): boolean {
   const base = new URL(scope)
   return clients.some((client) => {
     const url = new URL(client.url)
+    // Keep blocking other top-level tabs and independently hosted embeds.
+    const nonce = url.searchParams.get('poEditor')
+    if (client.frameType === 'nested' && nonce && ownedFrames.includes(nonce)) return false
     return client.id !== sourceId && url.origin === base.origin && url.pathname.startsWith(base.pathname)
   })
 }

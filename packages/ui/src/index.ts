@@ -118,6 +118,8 @@ export { AppHeaderActions, AppCoreNav, PromptOptimizerApp } from './components/a
 
 // Router（由 UI 包提供，应用层应安装此 router 以避免多实例/注入不一致）
 export { router } from './router'
+export { hostedWorkspace, usesServerWorkspaces, type WorkspaceHost, type WorkspaceView, type WorkspaceController } from './stores/session/workspaceHost'
+export { serverWorkspaces, discardWorkspaceWrites, refreshWorkspaceList, selectWorkspacePointer } from './stores/session/serverWorkspaces'
 
 // 评估组件
 export { EvaluationPanel, EvaluateButton, EvaluationScoreBadge } from './components/evaluation'

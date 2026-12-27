@@ -1,6 +1,7 @@
 import { ref, shallowRef } from 'vue'
 import type { IPreferenceService } from '@prompt-optimizer/core'
 import { SESSION_STORAGE_KEYS } from './sessionKeys'
+import { hostedWorkspace, usesServerWorkspaces } from './workspaceHost'
 
 export type WorkspaceRow = {
   id: string
@@ -113,12 +114,27 @@ export async function touchWorkspace() {
     await requestWorkspaceApi('POST', '/' + serverWorkspaces.active.value + '/touch')
 }
 let navigatingAway = false
-export function switchWorkspace(id: string) {
+export function discardWorkspaceWrites() {
   navigatingAway = true
+}
+export function switchWorkspace(id: string) {
+  const view = hostedWorkspace()
+  if (!view) throw new Error('Workspace host unavailable')
+  return view.select(id)
+}
+export function selectWorkspacePointer(id: string) {
   sessionStorage.setItem(WORKSPACE_POINTER_KEY, id)
-  window.location.reload()
 }
 async function initServerSession() {
+  const boundId = hostedWorkspace()?.id()
+  if (boundId) {
+    // Additional editors do not create a tab/lease or change the tab's selected pointer.
+    const sheet = await requestWorkspaceApi<WorkspaceSheet>('GET', '/' + boundId)
+    activeSnapshots = sheet.snapshots
+    serverWorkspaces.active.value = boundId
+    await refreshWorkspaceList()
+    return
+  }
   const prior = sessionStorage.getItem(WORKSPACE_POINTER_KEY)
   const navigation = (
     performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
@@ -179,20 +195,22 @@ async function persistSnapshot(mode: string, value: unknown) {
   })
   activeSnapshots = recovered.snapshots
   serverWorkspaces.active.value = recovered.info.id
-  sessionStorage.setItem(WORKSPACE_POINTER_KEY, recovered.info.id)
+  const view = hostedWorkspace()
+  if (view) view.recovered(recovered.info.id)
+  else selectWorkspacePointer(recovered.info.id)
   serverWorkspaces.recovered.value = true
   broadcastCatalogUpdate()
   await refreshWorkspaceList()
 }
 export async function connectServerWorkspaces(service: IPreferenceService): Promise<IPreferenceService> {
-  if (
-    typeof window === 'undefined' ||
-    (window as Window & { runtime_config?: { SERVER_WORKSPACES?: boolean } }).runtime_config
-      ?.SERVER_WORKSPACES !== true
-  )
-    return service
+  if (!usesServerWorkspaces()) return service
   listenForCatalogUpdates()
-  await initServerSession()
+  try {
+    await initServerSession()
+  } catch (error) {
+    hostedWorkspace()?.failed()
+    throw error
+  }
   serverWorkspaces.enabled.value = true
   // Only workspace modes and their explicit editing/run receipts reach the server. Credentials, history,
   // user assets and the complete legacy export stay in the original browser store.

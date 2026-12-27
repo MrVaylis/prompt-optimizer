@@ -33,6 +33,7 @@
     </ActionButtonUI>
     <ActionButtonUI
       :text="$t('nav.history')"
+      data-testid="header-history"
       @click="emit('open-history')"
       type="default"
       size="small"

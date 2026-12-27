@@ -241,6 +241,9 @@ import { useArenaSession } from '../../stores/session/useArenaSession'
 import { ref, watch, watchEffect, provide, computed, shallowRef, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { flushEditorCheckpoints } from '../../stores/session/editorCheckpoints'
 import SiteToolsDialogs from './SiteToolsDialogs.vue'
+import { GLOBAL_SETTINGS_STORAGE_KEY, type GlobalSettingsSnapshot } from '@prompt-optimizer/core'
+import { useAutoAnalyzePreference } from '../../composables/prompt/useAutoAnalyzePreference'
+import { hostedWorkspace } from '../../stores/session/workspaceHost'
 import WorkspaceSessionStrip from './WorkspaceSessionStrip.vue'
 import AppWorkspaceOutlet from './AppWorkspaceOutlet.vue'
 import { setLucideProps } from '@lucide/vue'
@@ -433,7 +436,7 @@ const promptRefreshForNewDeploy = async (reason: unknown) => {
     }
 
     const checkpoint = !isReady.value && !sessionManager.hasUnsavedSessions ? 'ready' : await prepareForUpdate()
-    if (checkpoint !== 'ready') {
+    if (checkpoint !== 'ready' || !(await (hostedWorkspace()?.otherEditorsReady() ?? true))) {
       console.warn('[PromptOptimizerApp] Refresh deferred by application checkpoint:', checkpoint)
       window.sessionStorage.removeItem(CHUNK_LOAD_REFRESH_GUARD_KEY)
       toast.warning(t('toast.warning.chunkLoadRefreshDeclined'), 8000)
@@ -1852,7 +1855,9 @@ watch(services, async (newServices) => {
 const handleDataImported = () => {
   // Writes remain frozen for the old stores until the imported data is loaded.
   window.removeEventListener('beforeunload', warnBeforeUnload)
-  window.location.reload()
+  const host = hostedWorkspace()
+  if (host) host.reloadAfterImport()
+  else window.location.reload()
 }
 
 // 监听变量管理器关闭
@@ -2163,7 +2168,7 @@ const isWorkspaceBusy = () =>
   hasSessionConflicts(services.value?.preferenceService) ||
   !!activeWorkspaceRef.value?.isUpdateBusy?.()
 const prepareSessionRestore = async (): Promise<(() => void) | null> => {
-  if (isWorkspaceBusy()) return null
+  if (isWorkspaceBusy() || !(await (hostedWorkspace()?.otherEditorsReady() ?? true))) return null
   const resume = await sessionManager.beginSessionRestore()
   if (isWorkspaceBusy()) {
     resume()
@@ -2235,7 +2240,28 @@ const prepareForUpdate = createAppUpdatePreparation({
   subscribeToChanges: sessionManager.subscribeToSessionChanges,
   flush: sessionManager.saveAllSessions,
 })
-defineExpose({ prepareForUpdate })
+const sharedSettings = useGlobalSettings()
+const autoAnalysis = useAutoAnalyzePreference(services)
+async function refreshShared() {
+  const preference = services.value?.preferenceService
+  if (!preference) return
+  const saved = await preference.get<string>(GLOBAL_SETTINGS_STORAGE_KEY, '')
+  if (saved) {
+    const appearance = JSON.parse(saved) as Partial<GlobalSettingsSnapshot>
+    if (appearance.selectedThemeId) sharedSettings.updateThemeId(appearance.selectedThemeId)
+    if (appearance.preferredLanguage) {
+      sharedSettings.updatePreferredLanguage(appearance.preferredLanguage)
+      i18n.locale.value = sharedSettings.state.preferredLanguage as typeof i18n.locale.value
+    }
+    if (appearance.builtinTemplateLanguage) {
+      sharedSettings.updateBuiltinTemplateLanguage(appearance.builtinTemplateLanguage)
+    }
+  }
+  await Promise.all([promptHistory.initHistory(), refreshTextModels(), autoAnalysis.initialize()])
+  dispatchTextModelRefreshEvents()
+  window.dispatchEvent(new Event('image-workspace-refresh-image-models'))
+}
+defineExpose({ prepareForUpdate, sessionCheckpoint, isReady, refreshShared })
 
 // ⚠️ 具名函数：pagehide 事件处理器（Codex 建议）
 const handlePagehide = () => {

@@ -81,6 +81,7 @@
 </template>
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount, ref } from 'vue'
+import { hostedWorkspace } from '../../stores/session/workspaceHost'
 import { NInput, NModal } from 'naive-ui'
 import { Pencil, Plus, X } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
@@ -124,12 +125,12 @@ async function ready() {
 function select(id: string) {
   if (id !== active.value)
     void run(async () => {
-      if (await ready()) switchWorkspace(id)
+      await switchWorkspace(id)
     })
 }
 function add() {
   void run(async () => {
-    if (await ready()) switchWorkspace((await createWorkspace()).id)
+    await switchWorkspace((await createWorkspace()).id)
   })
 }
 function rename(row: WorkspaceRow) {
@@ -148,7 +149,10 @@ function commitName() {
 }
 function confirmClose(row: WorkspaceRow) {
   void run(async () => {
-    if (row.id === active.value && !(await ready())) return
+    if (!(await (hostedWorkspace()?.canClose(row.id) ?? (row.id !== active.value || ready())))) {
+      toast.warning(t('sessions.busy'))
+      return
+    }
     await refreshWorkspaceList()
     closing.value = rows.value.find((r) => r.id === row.id) ?? null
   })
@@ -157,9 +161,16 @@ function remove() {
   const row = closing.value
   if (!row) return false
   void run(async () => {
-    await closeWorkspace(row)
+    const view = hostedWorkspace()
+    if (view && !(await view.canClose(row.id))) {
+      closing.value = null
+      toast.warning(t('sessions.busy'))
+      return
+    }
+    const replacement = async () => [...rows.value].reverse().find((other) => other.id !== row.id)?.id ?? (await createWorkspace()).id
+    if (view) await view.close(row.id, replacement, () => closeWorkspace(row))
+    else await closeWorkspace(row)
     closing.value = null
-    if (row.id === active.value) switchWorkspace(rows.value.at(-1)?.id ?? (await createWorkspace()).id)
   })
   return false
 }

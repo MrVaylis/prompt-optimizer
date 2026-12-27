@@ -46,7 +46,13 @@ export function requestWorkerUpdate(worker: ServiceWorker, timeoutMs = 5000): Pr
       )
     }
     try {
-      worker.postMessage({ type: 'PROMPT_OPTIMIZER_APPLY_UPDATE' }, [channel.port2])
+      const ownedFrames = [...document.querySelectorAll<HTMLIFrameElement>('iframe.session-editor')]
+        .map((frame) => new URL(frame.src).searchParams.get('poEditor'))
+        .filter((nonce): nonce is string => !!nonce)
+      worker.postMessage(
+        { type: 'PROMPT_OPTIMIZER_APPLY_UPDATE', ...(ownedFrames.length && { ownedFrames }) },
+        [channel.port2],
+      )
     } catch {
       finish('failed')
     }

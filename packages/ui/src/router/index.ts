@@ -1,4 +1,5 @@
-import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHashHistory, createMemoryHistory, type RouteRecordRaw } from 'vue-router'
+import { usesServerWorkspaces } from '../stores/session/workspaceHost'
 import { beforeRouteSwitch } from './guards'
 import RootBootstrapRoute from './RootBootstrapRoute'
 import ContextSystemWorkspace from '../components/context-mode/ContextSystemWorkspace.vue'
@@ -74,7 +75,8 @@ const routes: RouteRecordRaw[] = [
 ]
 
 export const router = createRouter({
-  history: createWebHashHistory(),
+  // A parked editor must not see the foreground editor's route changes.
+  history: usesServerWorkspaces() ? createMemoryHistory() : createWebHashHistory(),
   routes,
 })
 

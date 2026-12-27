@@ -37,6 +37,7 @@
     "check:architecture": "node scripts/check-architecture-guardrails.mjs",
     "check:extension-release-secrets": "node scripts/check-extension-release-secrets.mjs packages/extension/dist",
     "test:e2e": "playwright test",
+    "test:e2e:sessions": "pnpm build:core && pnpm -F @prompt-optimizer/ui run build:bundle && pnpm build:web && playwright test --config playwright.sessions.config.ts",
     "test:e2e:smart": "node scripts/smart-e2e.js",
     "test:e2e:ui-smoke": "cross-env E2E_VCR_MODE=live E2E_EMPTY_MODEL_CONFIG=1 node scripts/run-e2e-group.js uiSmoke",
     "test:e2e:workspace-regression": "cross-env E2E_VCR_MODE=live E2E_EMPTY_MODEL_CONFIG=1 node scripts/run-e2e-group.js workspaceRegression",
@@ -86,7 +87,7 @@
     "typecheck:extension": "pnpm -F @prompt-optimizer/extension typecheck",
     "typecheck:mcp-server": "pnpm -F @prompt-optimizer/mcp-server type-check",
     "kill:dev": "node scripts/kill-dev.js",
-    "test:gate:mcp": "pnpm -F @prompt-optimizer/core test:asset-reader && pnpm -F @prompt-optimizer/mcp-server build && pnpm -F @prompt-optimizer/mcp-server test:desktop-readonly && pnpm -F @prompt-optimizer/mcp-server test:desktop-stdio && pnpm -F @prompt-optimizer/mcp-server test:desktop-business && pnpm -F @prompt-optimizer/mcp-server test:browser && pnpm -F @prompt-optimizer/mcp-server build:docker && node --test packages/mcp-server/tests/docker-http.acceptance.mjs",
+    "test:gate:mcp": "pnpm -F @prompt-optimizer/core test:asset-reader && pnpm -F @prompt-optimizer/mcp-server build && pnpm -F @prompt-optimizer/mcp-server test:desktop-readonly && pnpm -F @prompt-optimizer/mcp-server test:desktop-stdio && pnpm -F @prompt-optimizer/mcp-server test:desktop-business && pnpm -F @prompt-optimizer/mcp-server test:browser && pnpm -F @prompt-optimizer/mcp-server build:docker && node --test packages/mcp-server/tests/docker-http.acceptance.mjs packages/mcp-server/tests/workspace-bundle.acceptance.mjs",
     "test:gate:mcp:packed": "bash scripts/test-packed-mcp.sh",
     "release:verify": "node scripts/release-preflight.js"
   },

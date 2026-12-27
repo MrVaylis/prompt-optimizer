@@ -33,6 +33,7 @@ export interface ApiActivityRun {
   startedAt: number
   events: readonly ApiActivityEvent[]
   providerDispatchCount: number
+  serviceTier?: string
   terminal?: ApiActivityTerminal
   failure?: ApiActivityFailure
 }
@@ -45,6 +46,7 @@ export interface ApiActivityJournal {
 
 interface ActivityHandle {
   mark(phase: 'serviceDispatch' | 'providerDispatch' | 'progress'): void
+  tier(value:string):void
   finish(terminal: ApiActivityTerminal, failure?: ApiActivityFailure): void
 }
 
@@ -146,6 +148,9 @@ export function createApiActivityJournal() {
           }
         })
       },
+      tier(value) {
+        if (['priority','fast','default','auto','scale','flex'].includes(value)) update(run => ({...run,serviceTier:value}))
+      },
       finish(terminal, failure) {
         update(run => ({
           ...run,
@@ -182,6 +187,7 @@ export function createApiActivityJournal() {
 
   interface ObservableCallbacks<Args extends unknown[]> {
     signal?: AbortSignal
+    onServiceTier?: (tier:string)=>void
     onProviderDispatch?: () => void
     onToken: (token: string) => void
     onComplete: (...args: Args) => void | Promise<void>
@@ -210,6 +216,7 @@ export function createApiActivityJournal() {
       run.mark('serviceDispatch')
       await invoke({
         ...callbacks,
+        onServiceTier: (tier:string) => {run.tier(tier); callbacks.onServiceTier?.(tier)},
         onProviderDispatch: () => {
           run.mark('providerDispatch')
           callbacks.onProviderDispatch?.()

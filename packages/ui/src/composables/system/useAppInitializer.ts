@@ -59,6 +59,8 @@ import {
   type ContextMode,
   DEFAULT_CONTEXT_MODE
 } from '@prompt-optimizer/core';
+import { initializeEditorCheckpoints } from '../../stores/session/editorCheckpoints';
+import { connectServerWorkspaces } from '../../stores/session/serverWorkspaces';
 import type { AppServices } from '../../types/services';
 import { createApiActivityJournal } from '../../services/api-activity';
 import { scheduleImageStorageGc } from '../../stores/session/imageStorageMaintenance'
@@ -282,7 +284,8 @@ export function useAppInitializer(): {
         await writeStartupRepairReport(storageProvider, stage1StartupRepairReport)
 
         // 创建基于存储提供器的偏好设置服务，使用core包中的createPreferenceService
-        preferenceService = createPreferenceService(storageProvider);
+        preferenceService = await connectServerWorkspaces(createPreferenceService(storageProvider));
+        await initializeEditorCheckpoints(preferenceService);
         startupRepairReport.value = await consumeStartupRepairReport(preferenceService)
 
         const languageService = createTemplateLanguageService(preferenceService);

@@ -1,4 +1,5 @@
 import type { IImageStorageService, IPreferenceService } from '@prompt-optimizer/core'
+import { scopedServerPreferences } from './serverWorkspaces'
 import { hasSessionLocks, withSessionMaintenance } from './sessionConcurrency'
 
 // Session snapshot keys (single source of truth)
@@ -318,7 +319,8 @@ export function scheduleImageStorageGc(
   // LAN HTTP can use IndexedDB CAS without Web Locks. Keep orphan images rather
   // than race another window importing assets whose references are not saved yet.
   // Explicit storage-management actions remain available; this GC is best-effort.
-  if (preferenceService.compareAndSet && !hasSessionLocks()) return
+  // Other server sessions and the preserved legacy workspace may reference this browser asset.
+  if (scopedServerPreferences(preferenceService) || (preferenceService.compareAndSet && !hasSessionLocks())) return
   const hasFavoritesProviderOverride = !!opts && Object.prototype.hasOwnProperty.call(opts, 'getFavoritesPayload')
   if (hasFavoritesProviderOverride) {
     defaultFavoritesPayloadProvider = opts?.getFavoritesPayload ?? null

@@ -79,11 +79,11 @@ describe('mobile navigation panels', () => {
     } finally { wrapper.unmount() }
   })
 
-  it('keeps the six management actions and collapses help by default', async () => {
+  it('retains management actions, adds Logs before History and collapses help by default', async () => {
     const wrapper = createNavigation()
     try {
       await wrapper.get('[data-testid="compact-global-menu"]').trigger('click')
-      expect(wrapper.findAll('.compact-function-tile')).toHaveLength(6)
+      expect(wrapper.findAll('.compact-function-tile').map(button => button.attributes('data-testid'))).toEqual(['favorites','logs','history','templates','models','variables','data'].map(key => 'compact-menu-' + key))
       expect(wrapper.get('.compact-menu-help').attributes('open')).toBeUndefined()
       await wrapper.get('[data-testid="compact-menu-models"]').trigger('click')
       expect(wrapper.emitted('action')).toEqual([['models']])

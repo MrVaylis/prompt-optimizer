@@ -18,14 +18,14 @@
     <div class="compact-function-grid">
       <button v-for="item in entries" :key="item.action" type="button" class="compact-function-tile"
         :data-testid="`compact-menu-${item.action}`" @click="open(item.action)">
-        <span aria-hidden="true" style="font-size: 20px; line-height: 1">{{ item.icon }}</span><span>{{ t(item.label) }}</span>
+        <span aria-hidden="true" style="font-size: 20px; line-height: 1"><ListTree v-if="item.action==='logs'" :size="18" /><template v-else>{{ item.icon }}</template></span><span>{{ t(item.label) }}</span>
         <NBadge v-if="item.action === 'data' && backupReminderDue" :show="true" dot type="warning" />
       </button>
     </div>
     <div class="compact-menu-preferences">
       <div class="compact-menu-preference"><span class="compact-menu-preference-label">{{ t('workspace.theme') }}</span><ThemeToggleUI /></div>
       <div class="compact-menu-preference"><span class="compact-menu-preference-label">{{ t('workspace.language') }}</span><LanguageSwitchDropdown /></div>
-      <AutoAnalyzeSetting />
+      <button type="button" class="compact-menu-row" @click="open('settings')"><Settings :size="16" /><span>{{ t('sessions.settings') }}</span></button>
     </div>
     <details class="compact-menu-help">
       <summary>{{ t('workspace.helpAbout') }}</summary>
@@ -56,13 +56,12 @@ import BrandGithub from '../icons/GitHubIcon.vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { NButton, NIcon, NBadge } from 'naive-ui'
-import { Menu as Menu2, ChevronDown, ChevronRight, Undo2 as ArrowBackUp, Book, Globe as World, ExternalLink, Check } from '@lucide/vue'
+import { Menu as Menu2, ChevronDown, ChevronRight, Undo2 as ArrowBackUp, Book, Globe as World, ExternalLink, Check, Settings, ListTree } from '@lucide/vue'
 import { router } from '../../router'
 import { releaseCompactOverlayHistory } from '../../composables/ui/useCompactModalBack'
 import AdaptiveModal from '../common/AdaptiveModal.vue'
 import ThemeToggleUI from '../ThemeToggleUI.vue'
 import LanguageSwitchDropdown from '../LanguageSwitchDropdown.vue'
-import AutoAnalyzeSetting from '../common/AutoAnalyzeSetting.vue'
 import UpdaterIcon from '../UpdaterIcon.vue'
 
 const props = defineProps<{ workspacePath: string; appVersion: string; backupReminderDue?: boolean }>()
@@ -102,6 +101,7 @@ const isFavorites = computed(() => router.currentRoute.value.path === '/favorite
 const currentLabel = computed(() => t(isFavorites.value ? 'nav.favorites' : labels[router.currentRoute.value.path] || labels[props.workspacePath] || 'workspace.title'))
 const entries = [
   { action: 'favorites', label: 'nav.favorites', icon: '⭐' },
+  { action: 'logs', label: 'sessions.logs', icon: '' },
   { action: 'history', label: 'nav.history', icon: '📜' },
   { action: 'templates', label: 'nav.templates', icon: '📝' },
   { action: 'models', label: 'nav.modelManager', icon: '⚙️' },

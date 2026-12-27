@@ -19,6 +19,10 @@
     </div>
 
     <div class="modal-action-group" data-testid="header-modal-actions">
+        <ActionButtonUI :text="$t('sessions.logs')" @click="emit('open-logs')" type="default" size="small"
+            :ghost="false" :round="false" :quaternary="true" data-testid="header-logs">
+            <template #icon><ListTree :size="15" aria-hidden="true" /></template>
+        </ActionButtonUI>
         <ActionButtonUI
             :text="$t('nav.history')"
             @click="emit('open-history')"
@@ -110,7 +114,11 @@
                         data-testid="header-tools-data-dot"
                     />
                 </NButton>
-                <AutoAnalyzeSetting />
+                <NButton quaternary block size="small" class="header-tools-item" data-testid="header-settings"
+                    @click="showToolsPopover=false;emit('open-settings')">
+                    <template #icon><Settings :size="15" aria-hidden="true" /></template>
+                    <span class="header-tools-item-label">{{ $t('sessions.settings') }}</span>
+                </NButton>
             </div>
         </NPopover>
     </div>
@@ -173,14 +181,13 @@
 
 <script setup lang="ts">
 import { DOCS_URL_LABEL } from '../../docs/site-docs'
-import { ArrowUpRight as UiArrowUpRight, Braces, ChevronDown, Database, FileText, History, Info as UiInfo, LayoutGrid, SlidersHorizontal, Star } from '@lucide/vue'
+import { ArrowUpRight as UiArrowUpRight, Braces, ChevronDown, Database, FileText, History, Info as UiInfo, LayoutGrid, SlidersHorizontal, Star, Settings, ListTree } from '@lucide/vue'
 import GitHubIcon from '../icons/GitHubIcon.vue'
 import { ref } from 'vue'
 
 import ActionButtonUI from '../ActionButton.vue'
 import ThemeToggleUI from '../ThemeToggleUI.vue'
 import LanguageSwitchDropdown from '../LanguageSwitchDropdown.vue'
-import AutoAnalyzeSetting from '../common/AutoAnalyzeSetting.vue'
 import UpdaterIcon from '../UpdaterIcon.vue'
 import { NBadge, NButton, NPopover, NTag } from 'naive-ui'
 
@@ -198,6 +205,8 @@ withDefaults(defineProps<Props>(), {
 const emit = defineEmits<{
     'open-templates': []
     'open-history': []
+    'open-settings': []
+    'open-logs': []
     'open-model-manager': []
     'open-favorites': []
     'open-data-manager': []

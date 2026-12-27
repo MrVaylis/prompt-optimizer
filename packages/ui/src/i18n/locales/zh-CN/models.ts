@@ -438,6 +438,7 @@ const messages = {
       "label": "包含思考过程",
       "description": "是否在响应中包含模型的思考过程(仅 Gemini 2.5+)。启用后可以看到模型的推理步骤。"
     },
+    "service_tier": {"label":"处理速度 (Fast Mode)","description":"fast 可能增加费用，不会改变推理深度。可用性取决于模型和提供商。"},
     "reasoning_effort": {
       "label": "推理强度",
       "description": "控制支持思考模式的模型投入的推理强度。"

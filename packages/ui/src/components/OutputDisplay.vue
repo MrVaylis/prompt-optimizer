@@ -59,6 +59,7 @@
 </template>
 
 <script setup lang="ts">
+import { attachEditorCheckpoint } from '../stores/session/editorCheckpoints'
 import { computed, ref, inject, watch, type Ref } from 'vue'
 
 import { EditorHistory } from '../utils/editor-history'
@@ -130,6 +131,8 @@ const emit = defineEmits<{
 }>()
 
 const editHistory = new EditorHistory(props.content)
+attachEditorCheckpoint(editHistory, () => props.mode==='editable' && !props.streaming && !props.loading && props.testId
+  ? props.testId+':'+(props.editScope??'current') : undefined)
 watch(() => [props.editScope, props.streaming, props.loading, props.mode] as const, () => {
   editHistory.reset(props.content || '')
 })

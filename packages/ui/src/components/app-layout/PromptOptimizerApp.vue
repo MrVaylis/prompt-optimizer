@@ -56,6 +56,8 @@
                 <template #actions>
                     <AppHeaderActions
                         @open-templates="openTemplateManager"
+                        @open-settings="showSiteSettings=true"
+                        @open-logs="showLogs=true"
                         @open-history="historyManager.showHistory = true"
                         @open-model-manager="openNavModelManager"
                         @open-favorites="openFavoritesPage"
@@ -77,8 +79,8 @@
                             {{ t('common.retry') }}
                         </NButton>
                     </NAlert>
+                    <WorkspaceSessionStrip v-if="!isFavoritesRoute" :checkpoint="sessionCheckpoint" :in-flight="isWorkspaceBusy" />
                     <AppWorkspaceOutlet
-                        :journal="services.apiActivity"
                         :set-workspace-ref="setWorkspaceRef"
                     />
                 </template>
@@ -86,6 +88,7 @@
             <BrowserBridgePanel v-if="services.browserBridge" :host="services.browserBridge" :product-version="appVersion" />
 
             <!-- Modals and Drawers that are conditionally rendered -->
+            <SiteToolsDialogs v-model:logs="showLogs" v-model:settings="showSiteSettings" :journal="services.apiActivity" />
             <ModelManagerUI
                 ref="modelManagerDialogRef"
                 v-if="isReady"
@@ -243,6 +246,9 @@ import {
     onBeforeUnmount,
     nextTick,
 } from "vue";
+import { flushEditorCheckpoints } from '../../stores/session/editorCheckpoints';
+import SiteToolsDialogs from "./SiteToolsDialogs.vue";
+import WorkspaceSessionStrip from "./WorkspaceSessionStrip.vue";
 import AppWorkspaceOutlet from "./AppWorkspaceOutlet.vue";
 import { setLucideProps } from '@lucide/vue';
 import { createProductResourceHandler, startDesktopResourceWorker } from '../../utils/desktop-resource-worker';
@@ -789,8 +795,12 @@ if (typeof window !== "undefined") {
 }
 
 // 变量管理状态
+const showSiteSettings=ref(false),showLogs=ref(false);
+const sessionCheckpoint=async()=>{if(isWorkspaceBusy())return false;await flushEditorCheckpoints();return await sessionManager.saveAllSessions() && !sessionManager.hasUnsavedSessions;};
 const handleMobileAction = (action: string) => {
     if (action === 'favorites') openFavoritesPage();
+    else if (action === 'settings') showSiteSettings.value=true;
+    else if (action === 'logs') showLogs.value=true;
     else if (action === 'history') historyManager.showHistory = true;
     else if (action === 'templates') openTemplateManager();
     else if (action === 'models') openNavModelManager(true);

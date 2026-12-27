@@ -7,7 +7,7 @@ import AppWorkspaceOutlet from '../../../src/components/app-layout/AppWorkspaceO
 import { createApiActivityJournal } from '../../../src/services/api-activity'
 
 describe('AppWorkspaceOutlet', () => {
-  it('keeps the journal mounted and registers the current routed workspace instance', async () => {
+  it('keeps the journal out of the workbench and registers the current routed workspace instance', async () => {
     const activity = createApiActivityJournal()
     const prompt = activity.observePromptService({
       optimizePrompt: async () => 'Synthetic result',
@@ -28,20 +28,20 @@ describe('AppWorkspaceOutlet', () => {
     await router.isReady()
     const setWorkspaceRef = vi.fn()
     const wrapper = mount(AppWorkspaceOutlet, {
-      props: { journal: activity.journal, setWorkspaceRef },
+      props: { setWorkspaceRef },
       global: { plugins: [router] },
     })
     await flushPromises()
     expect(wrapper.get('[data-testid="workspace"]').text()).toBe('A')
     expect(setWorkspaceRef).toHaveBeenLastCalledWith(expect.any(Object), 'first')
-    const journalElement = wrapper.get('[data-testid="api-activity-journal"]').element
-    expect(journalElement.textContent).toContain('optimizePrompt')
+    expect(activity.journal.getRuns()[0]?.method).toBe('optimizePrompt')
+    expect(wrapper.find('[data-testid="api-activity-journal"]').exists()).toBe(false)
 
     await router.push('/second')
     await flushPromises()
     expect(wrapper.get('[data-testid="workspace"]').text()).toBe('B')
     expect(setWorkspaceRef).toHaveBeenLastCalledWith(expect.any(Object), 'second')
-    expect(wrapper.get('[data-testid="api-activity-journal"]').element).toBe(journalElement)
+    expect(wrapper.find('[data-testid="api-activity-journal"]').exists()).toBe(false)
     wrapper.unmount()
   })
 })

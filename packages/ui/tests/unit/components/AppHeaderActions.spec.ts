@@ -152,6 +152,13 @@ describe('AppHeaderActions about menu layout hooks', () => {
 
     expect(pageGroup.exists()).toBe(true)
     expect(modalGroup.exists()).toBe(true)
+    const buttons=modalGroup.findAll('button')
+    expect(buttons[0].attributes('data-testid')).toBe('header-logs')
+    expect(buttons[1].text()).toBe('History')
+    await buttons[0].trigger('click')
+    expect(wrapper.emitted('open-logs')).toHaveLength(1)
+    await wrapper.get('[data-testid="header-settings"]').trigger('click')
+    expect(wrapper.emitted('open-settings')).toHaveLength(1)
     expect(pageGroup.text()).toContain('Favorite Library')
     expect(modalGroup.text()).not.toContain('Favorite Library')
     const favoritesAction = pageGroup.find('[data-testid="header-favorites-page-action"]')

@@ -1,9 +1,11 @@
 import { EditorState, type EditorSelection, Transaction } from '@codemirror/state'
-import { history, isolateHistory, undo, redo } from '@codemirror/commands'
+import { history, historyField, undoDepth, redoDepth, isolateHistory, undo, redo } from '@codemirror/commands'
 import { shallowRef, type ShallowRef } from 'vue'
 import type { PatchOperation } from '@prompt-optimizer/core'
 import { diagnosticReceiptField, diagnosticReceiptHistory, diagnosticTransaction, hasDiagnosticReceipt } from './diagnostic-patch-history'
 
+export interface EditorReceipt { doc:string;selection:unknown;history:unknown }
+const editorExtensions=()=>[EditorState.lineSeparator.of("\n"),history(),diagnosticReceiptField,diagnosticReceiptHistory]
 type Direction = 'undo' | 'redo'
 export type TextSelection = { anchor: number; head?: number }
 interface TextEdit { text: string; selection: TextSelection }
@@ -48,6 +50,11 @@ export const textareaOffset = (text: string, offset: number) => textareaText(tex
 /** Per-document, in-memory history shared by source/preview/fullscreen representations.
  * It never writes to the model by itself and never crosses a document/version boundary. */
 export class EditorHistory {
+  checkpoints?: {restore:(text:string)=>EditorReceipt|undefined;changed:()=>void}
+  snapshot():EditorReceipt|undefined {
+    if(!undoDepth(this.state)&&!redoDepth(this.state))return
+    return this.state.toJSON({history:historyField}) as EditorReceipt
+  }
   private readonly stateRef: ShallowRef<EditorState>
   private get state(): EditorState { return this.stateRef.value }
   private set state(value: EditorState) { this.stateRef.value = value }
@@ -57,7 +64,11 @@ export class EditorHistory {
   }
 
   private initialState(text: string) {
-    return EditorState.create({ doc: text, extensions: [EditorState.lineSeparator.of("\n"), history(), diagnosticReceiptField, diagnosticReceiptHistory] })
+    const saved=this.checkpoints?.restore(text),extensions=editorExtensions()
+    if(saved&&saved.doc===text){
+      try{return EditorState.fromJSON(saved,{extensions},{history:historyField})}catch{/* Discard only an incompatible optional editing trail. */}
+    }
+    return EditorState.create({doc:text,extensions})
   }
 
   get text() { return this.state.doc.toString() }
@@ -98,6 +109,7 @@ export class EditorHistory {
       userEvent: options.userEvent ?? 'input',
       annotations: options.isolated ? isolateHistory.of('full') : [],
     }).state
+    this.checkpoints?.changed()
   }
 
   move(direction: Direction, currentText: string): TextEdit | undefined {
@@ -108,6 +120,7 @@ export class EditorHistory {
     const before = this.state
     const command = direction === 'undo' ? undo : redo
     if (!command({ state: before, dispatch: tr => { this.state = tr.state } })) return
+    this.checkpoints?.changed()
     return { text: this.text, selection: this.selection(this.state.selection) }
   }
 

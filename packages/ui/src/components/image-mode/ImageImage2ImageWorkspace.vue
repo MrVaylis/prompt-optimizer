@@ -516,6 +516,7 @@
             v-model:show="evaluation.isPanelVisible.value"
             :is-evaluating="panelProps.isEvaluating"
             :result="panelProps.result"
+            :submitted-prompt="panelProps.submittedPrompt"
             :stream-content="panelProps.streamContent"
             :output-record="panelProps.outputRecord"
             :error="panelProps.error"

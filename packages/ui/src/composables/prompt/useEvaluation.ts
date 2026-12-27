@@ -51,6 +51,7 @@ export type ScoreLevel = 'excellent' | 'good' | 'acceptable' | 'poor' | 'very-po
  */
 export interface SingleEvaluationState {
   outputRecord?: OutputRecord
+  submittedPrompt?: string
   targetFingerprint?: string
   isEvaluating: boolean
   result: EvaluationResponse | null
@@ -133,6 +134,7 @@ export interface UseEvaluationReturn {
   isAnyEvaluating: ComputedRef<boolean>
   activeResult: ComputedRef<EvaluationResponse | null>
   activeStreamContent: ComputedRef<string>
+  activeSubmittedPrompt?: ComputedRef<string>
   activeOutputRecord?: ComputedRef<OutputRecord | undefined>
   activeError: ComputedRef<string | null>
   activeScoreLevel: ComputedRef<ScoreLevel | null>
@@ -326,6 +328,8 @@ export function useEvaluation(
     const requestId = Symbol('evaluation')
     getOutputDocument(targetState.outputRecord)?.interrupt()
     activeRequests.set(targetState, requestId)
+    // Display only the submitted, user-editable target, never the evaluator envelope.
+    targetState.submittedPrompt = request.target.workspacePrompt
     targetState.isEvaluating = true
     targetState.result = null
     targetState.targetFingerprint = undefined
@@ -589,6 +593,7 @@ export function useEvaluation(
     isAnyEvaluating,
     activeResult,
     activeStreamContent,
+    activeSubmittedPrompt: computed(() => activeTargetState.value?.submittedPrompt ?? ''),
     activeOutputRecord,
     activeError,
     activeScoreLevel,

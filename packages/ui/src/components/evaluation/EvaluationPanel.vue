@@ -14,8 +14,9 @@
           <NText depth="3" class="loading-text">{{ t('evaluation.loading') }}</NText>
           <!-- 流式内容预览 -->
           <NButton v-if="outputRecord" size="small" @click="getOutputDocument(outputRecord)?.interrupt()">{{ t('common.outputStop') }}</NButton>
-          <div v-if="streamContent || outputRecord" class="stream-preview">
+          <div v-if="submittedPrompt || streamContent || outputRecord" class="stream-preview">
             <NText depth="3" class="stream-label">{{ t('evaluation.analyzing') }}</NText>
+            <pre v-if="submittedPrompt" class="submitted-prompt" data-testid="analysis-submitted-prompt" :aria-label="t('sessions.submitted')">{{ analysisPreview(submittedPrompt) }}</pre>
             <OutputSourceView :document="getOutputDocument(outputRecord)" :content="streamContent" class="stream-source" />
           </div>
         </div>
@@ -381,6 +382,7 @@
 </template>
 
 <script setup lang="ts">
+import { analysisPreview } from '../../utils/analysis-preview'
 import { translateCompareLabel } from './compare-ui'
 import { localizeRewriteReason } from './rewrite-hints'
 import EvaluationPanelFooter from './EvaluationPanelFooter.vue'
@@ -446,6 +448,7 @@ const props = defineProps<{
   isEvaluating: boolean
   currentType: EvaluationType | null
   result: EvaluationResponse | null
+  submittedPrompt?: string
   streamContent: string
   outputRecord?: OutputRecord
   error: string | null
@@ -1110,6 +1113,7 @@ watch(() => props.show, (visible) => {
 </script>
 
 <style scoped>
+.submitted-prompt{width:100%;box-sizing:border-box;max-height:30vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;text-align:start;padding:8px 12px;border-inline-start:2px solid var(--ui-border);font:inherit;margin:0;}
 .stream-preview .stream-source {
   height: 200px;
   flex: none;

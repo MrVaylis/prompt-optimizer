@@ -108,6 +108,7 @@ export interface UseEvaluationHandlerReturn {
     show: boolean
     isEvaluating: boolean
     result: EvaluationResponse | null
+    submittedPrompt?: string
     streamContent: string
     outputRecord?: import('../../utils/output-document').OutputRecord
     error: string | null
@@ -524,6 +525,7 @@ export function useEvaluationHandler(
       show: evaluation.isPanelVisible.value,
       isEvaluating: getIsEvaluatingForActive(),
       result: activeResult,
+      submittedPrompt: evaluation.activeSubmittedPrompt?.value,
       streamContent: evaluation.activeStreamContent.value,
       outputRecord: evaluation.activeOutputRecord?.value,
       error: evaluation.activeError.value,

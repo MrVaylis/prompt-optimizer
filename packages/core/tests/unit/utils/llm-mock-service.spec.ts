@@ -12,7 +12,7 @@ describe('LLM Mock Service (MSW)', () => {
     // Own the mock for this contract; it must never depend on an external VCR
     // recording, provider configuration, or another suite's interceptor lease.
     const server = setupServer(...createLLMMockService({ useVCR: false, baseDelay: 0 }).getHandlers())
-    server.listen({ onUnhandledRequest: 'error' })
+    server.listen({ onUnhandledFrame: 'error' })
     try {
       const response = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',

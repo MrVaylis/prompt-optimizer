@@ -223,8 +223,8 @@ export function createStreamSimulator(
  */
 export function createStreamFromFixture(
   fixture:
-    | { response: { type: 'streaming'; chunks?: StreamChunk[] } }
-    | { type: 'streaming'; chunks?: StreamChunk[] },
+    | { response: { type: 'streaming' | 'single'; chunks?: StreamChunk[] } }
+    | { type: 'streaming' | 'single'; chunks?: StreamChunk[] },
   options?: StreamSimulatorOptions,
 ): StreamSimulator | null {
   const response = 'response' in fixture ? fixture.response : fixture

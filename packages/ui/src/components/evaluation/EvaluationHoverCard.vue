@@ -40,10 +40,11 @@
               :stroke-width="8"
               :circle-gap="0"
               :show-indicator="true"
-              :indicator-text-color="undefined"
               :processing="false"
               class="overall-progress"
-            />
+            >
+              <span class="overall-value">{{ result.score.overall }}%</span>
+            </NProgress>
             <div class="score-info">
               <NTag
                 :type="getScorePresentation(result.score.overall).tone"
@@ -359,7 +360,13 @@ const handleApplyPatch = (operation: PatchOperation) => {
 .hover-card-scroll {
   flex: 1;
   min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding-inline-end: 8px;
 }
 
 .meta-text {
@@ -414,6 +421,18 @@ const handleApplyPatch = (operation: PatchOperation) => {
 
 .overall-progress {
   width: 56px;
+  flex: 0 0 56px;
+}
+
+.overall-value {
+  display: inline-block;
+  max-width: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  text-align: center;
 }
 
 .score-info {
@@ -440,18 +459,28 @@ const handleApplyPatch = (operation: PatchOperation) => {
 }
 
 .dimension-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 45%) minmax(0, 1fr) minmax(30px, max-content);
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .dimension-label {
-  min-width: 56px;
+  min-width: 0;
   font-size: 11px;
+  overflow-wrap: anywhere;
 }
 
 .dimension-progress {
-  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dimension-progress :deep(.n-progress-graph) {
+  min-width: 0;
 }
 
 .score-tag,
@@ -461,9 +490,15 @@ const handleApplyPatch = (operation: PatchOperation) => {
 }
 
 .dimension-score {
-  min-width: 24px;
-  text-align: right;
+  display: inline-flex;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 30px;
+  padding: 2px 4px;
+  border-radius: var(--ui-radius-sm);
+  white-space: nowrap;
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
 
 .patch-instruction {

@@ -66,8 +66,6 @@ interface SelectionPalette {
   colorActive: string
   border: string
   borderHover: string
-  borderActive: string
-  boxShadowActive: string
   placeholderColor: string
   menuColor: string
   optionColorPending: string
@@ -85,10 +83,10 @@ const createSelectionComponents = (
     colorActive: p.colorActive,
     border: p.border,
     borderHover: p.borderHover,
-    borderActive: p.borderActive,
-    borderFocus: p.borderActive,
-    boxShadowActive: p.boxShadowActive,
-    boxShadowFocus: p.boxShadowActive,
+    borderActive: p.borderHover,
+    borderFocus: p.borderHover,
+    boxShadowActive: 'none',
+    boxShadowFocus: 'none',
     placeholderColor: p.placeholderColor,
   }
   return {
@@ -334,8 +332,6 @@ export const naiveThemeConfigs: Record<string, ThemeConfig> = {
         colorActive: '#f5f6f9',
         border: '1px solid #d3d8e4',
         borderHover: '1px solid #bcc4d6',
-        borderActive: '1px solid #6366f1',
-        boxShadowActive: '0 0 0 2px rgba(76, 64, 212, 0.14)',
         placeholderColor: '#5c657a',
         menuColor: '#f5f6f9',
         optionColorPending: '#eaecef',
@@ -560,8 +556,6 @@ export const naiveThemeConfigs: Record<string, ThemeConfig> = {
         colorActive: '#12151e',
         border: '1px solid #282f40',
         borderHover: '1px solid #3a435a',
-        borderActive: '1px solid #818cf8',
-        boxShadowActive: '0 0 0 2px rgba(129, 140, 248, 0.22)',
         placeholderColor: '#848fa4',
         menuColor: '#171b27',
         optionColorPending: '#222838',
@@ -736,8 +730,6 @@ export const naiveThemeConfigs: Record<string, ThemeConfig> = {
         colorActive: '#eff4fb',
         border: '1px solid #bfd3ea',
         borderHover: '1px solid #a1bee0',
-        borderActive: '1px solid #1d4ed8',
-        boxShadowActive: '0 0 0 2px rgba(29, 78, 216, 0.15)',
         placeholderColor: '#4a6384',
         menuColor: '#eff4fb',
         optionColorPending: '#e2ebf6',
@@ -913,8 +905,6 @@ export const naiveThemeConfigs: Record<string, ThemeConfig> = {
         colorActive: '#f4eee3',
         border: '1px solid #d3c5ae',
         borderHover: '1px solid #c0af95',
-        borderActive: '1px solid #94401c',
-        boxShadowActive: '0 0 0 2px rgba(148, 64, 28, 0.14)',
         placeholderColor: '#695b4a',
         menuColor: '#f4eee3',
         optionColorPending: '#eae1d2',
@@ -1065,8 +1055,6 @@ export const naiveThemeConfigs: Record<string, ThemeConfig> = {
         colorActive: '#0e1d18',
         border: '1px solid #214237',
         borderHover: '1px solid #2e5c4c',
-        borderActive: '1px solid #34d399',
-        boxShadowActive: '0 0 0 2px rgba(52, 211, 153, 0.20)',
         placeholderColor: '#76a896',
         menuColor: '#132620',
         optionColorPending: '#1b362d',
@@ -1217,8 +1205,6 @@ export const naiveThemeConfigs: Record<string, ThemeConfig> = {
         colorActive: '#141024',
         border: '1px solid #312652',
         borderHover: '1px solid #453670',
-        borderActive: '1px solid #a78bfa',
-        boxShadowActive: '0 0 0 2px rgba(167, 139, 250, 0.22)',
         placeholderColor: '#9485ba',
         menuColor: '#1c1632',
         optionColorPending: '#282047',

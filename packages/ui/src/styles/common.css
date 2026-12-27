@@ -172,6 +172,20 @@ svg.app-icon {
   }
 }
 
+/* Select triggers keep their normal neutral hover border on mouse interaction.
+   A keyboard focus remains visible without the blue active ring. */
+.n-base-selection:focus-visible {
+  outline: 1px dashed var(--ui-text-2);
+  outline-offset: 2px;
+}
+
+@supports selector(:has(*)) {
+  .n-base-selection:has(:focus-visible) {
+    outline: 1px dashed var(--ui-text-2);
+    outline-offset: 2px;
+  }
+}
+
 /* Clean focus visibility across interactive Naive buttons */
 .n-button {
   transition:

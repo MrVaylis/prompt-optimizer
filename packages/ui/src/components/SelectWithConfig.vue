@@ -118,8 +118,10 @@ const selectTheme = {
       placeholderColor: 'var(--ui-text-3)',
       border: '1px solid var(--ui-border)',
       borderHover: '1px solid var(--ui-border-strong)',
-      borderFocus: '1px solid var(--ui-accent)',
-      borderActive: '1px solid var(--ui-accent)',
+      borderFocus: '1px solid var(--ui-border-strong)',
+      borderActive: '1px solid var(--ui-border-strong)',
+      boxShadowFocus: 'none',
+      boxShadowActive: 'none',
     },
     InternalSelectMenu: {
       borderRadius: 'var(--ui-radius-lg)',

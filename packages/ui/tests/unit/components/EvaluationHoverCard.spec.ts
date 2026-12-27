@@ -22,7 +22,7 @@ const naiveStubs = {
   },
   NProgress: {
     name: 'NProgress',
-    template: '<div class="n-progress" />',
+    template: '<div class="n-progress"><slot /></div>',
     props: ['percentage', 'status', 'showIndicator', 'height'],
   },
   NButton: {
@@ -131,6 +131,7 @@ describe('EvaluationHoverCard feedback editor interaction', () => {
         },
       },
     })
+    expect(wrapper.get('.overall-value').text()).toBe('88%')
     expect((wrapper.get('.score-tag').element as HTMLElement).style.getPropertyValue('--score-color'))
       .toBe('var(--ui-info)')
     expect(wrapper.findAll('.dimension-row').map((row) =>

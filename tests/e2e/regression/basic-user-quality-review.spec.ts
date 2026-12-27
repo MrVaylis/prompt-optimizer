@@ -277,6 +277,76 @@ async function chooseBudget(page: Page, count: number) {
 test.describe('Basic User professional quality review with an isolated synthetic provider', () => {
   test.describe.configure({ timeout: 90000 })
 
+  test('keeps hover score values inside the card and the select trigger neutral', async ({ page }) => {
+    const original = 'Prepare a brief note.'
+    const output = 'Prepare a clear note with one example.'
+    const fixture = await installFixture(page, [
+      { stage: 'optimize', evidence: original, response: output },
+      {
+        stage: 'evaluate',
+        evidence: output,
+        evaluationTarget: output,
+        response: assessment([88, 82, 86, 73, 78], 83, [
+          patch(output, 'Prepare a concise note with one detailed example.'),
+        ]),
+      },
+    ])
+    await prepare(page)
+    const template = getWorkspace(page, mode).locator('.optimization-controls__field').nth(1).locator('.n-select')
+    const selection = template.locator('.n-base-selection')
+    await selection.click()
+    await expect(page.locator('.swc-select-menu:visible')).toBeVisible()
+    const readActiveBorder = () => selection.locator('.n-base-selection__state-border').evaluate((element) => {
+      const style = getComputedStyle(element)
+      const triggerStyle = getComputedStyle(element.parentElement!)
+      const probe = document.createElement('span')
+      probe.style.color = triggerStyle.getPropertyValue('--ui-border-strong')
+      element.parentElement!.appendChild(probe)
+      const expected = getComputedStyle(probe).color
+      probe.remove()
+      return { shadow: style.boxShadow, color: style.borderTopColor, expected }
+    })
+    await expect.poll(async () => {
+      const border = await readActiveBorder()
+      return border.shadow === 'none' && border.color === border.expected
+    }).toBe(true)
+    await page.keyboard.press('Escape')
+    await selectTemplate(page, professional)
+    await optimize(page, original)
+    const badge = getWorkspace(page, mode).getByTestId('score-badge-prompt-only')
+    await expect(badge.getByTestId('score-value')).toHaveText('83', { timeout: 25000 })
+    await badge.hover()
+    const card = page.locator('.evaluation-hover-card')
+    await expect(card).toBeVisible()
+    await expect(card.locator('.overall-value')).toHaveText('83%')
+    for (const width of [1440, 1200, 1024]) {
+      await page.setViewportSize({ width, height: 900 })
+      await expect(badge).toBeVisible()
+      await badge.hover({ timeout: 5000 })
+      await expect(card).toBeVisible()
+      const geometry = await card.evaluate((element) => {
+        const scroll = element.querySelector<HTMLElement>('.hover-card-scroll')!
+        const cardRect = element.getBoundingClientRect()
+        const scrollRect = scroll.getBoundingClientRect()
+        const scrollRight = scrollRect.left + scroll.clientWidth
+        const scoreBounds = [...scroll.querySelectorAll<HTMLElement>('.dimension-score')].map((score) =>
+          score.getBoundingClientRect(),
+        )
+        const circle = scroll.querySelector<HTMLElement>('.overall-progress')!.getBoundingClientRect()
+        const value = scroll.querySelector<HTMLElement>('.overall-value')!.getBoundingClientRect()
+        return {
+          count: scoreBounds.length,
+          fits: scoreBounds.every((score) => score.right <= scrollRight - 3 && score.left >= scrollRect.left),
+          noHorizontalOverflow: scroll.scrollWidth <= scroll.clientWidth + 1,
+          valueFitsCircle: value.left >= circle.left + 4 && value.right <= circle.right - 4,
+          cardFitsViewport: cardRect.left >= 0 && cardRect.right <= innerWidth,
+        }
+      })
+      expect(geometry).toEqual({ count: 5, fits: true, noHorizontalOverflow: true, valueFitsCircle: true, cardFitsViewport: true })
+    }
+    fixture.assertComplete()
+  })
+
   test('matches badge, hover and detailed score colors at 88 overall', async ({ page }) => {
     const original = 'Prepare an example note.'
     const output = 'Prepare one example note with a clear title.'

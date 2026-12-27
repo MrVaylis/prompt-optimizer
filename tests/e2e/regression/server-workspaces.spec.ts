@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Page, type FrameLocator } from '@playwright/test'
 import { createRequire } from 'node:module'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -15,6 +15,15 @@ let server: Server, origin: string, release: () => void, directory: string
 test.beforeAll(async () => {
   directory = mkdtempSync(join(tmpdir(), 'optimizer-browser-'))
   const app = express()
+  // Match production framing/access restrictions; never relax CSP to mount session editors.
+  app.use((_req, res, next) => {
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN')
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'self' https: http: data: blob: 'unsafe-inline'; connect-src 'self' https: http: ws: wss:",
+    )
+    next()
+  })
   release = registerWorkspaceRoutes(app, directory)
   app.get('/config.js', (_req, res) => {
     res.type('js').send('window.runtime_config={SERVER_WORKSPACES:true}')
@@ -34,8 +43,18 @@ test.afterAll(async () => {
 })
 test.use({ serviceWorkers: 'block', viewport: { width: 1440, height: 960 } })
 
-const strip = (p: Page) => p.getByTestId('workspace-sessions')
-const selected = (p: Page) => strip(p).locator('button[aria-current="page"]')
+const activeEditorFrame = 'iframe[data-active-workspace="true"]'
+type EditorSurface = Page | FrameLocator
+async function editor(page: Page): Promise<EditorSurface> {
+  // All interactions go through the visible UI; inactive/parked editors are never selected.
+  await page.waitForFunction(() => {
+    const frame = document.querySelector<HTMLIFrameElement>('iframe[data-active-workspace="true"]')
+    return !(frame?.contentDocument ?? document).querySelector('.session-add:disabled')
+  })
+  return (await page.locator(activeEditorFrame).count()) ? page.frameLocator(activeEditorFrame) : page
+}
+const strip = (p: EditorSurface) => p.getByTestId('workspace-sessions')
+const selected = (p: EditorSurface) => strip(p).locator('button[aria-current="page"]')
 // The shared MainLayout grows its direct children. Check the actual built page,
 // not just the navigation's declared wrap rules: a compact intrinsic strip must
 // not claim a share of the remaining viewport from the editor below it.
@@ -66,10 +85,10 @@ async function expectCompactStrip(p: Page, singleLine: boolean) {
       compact: true,
     })
 }
-const input = (p: Page) =>
+const input = (p: EditorSurface) =>
   p.getByTestId('basic-user-input').locator('textarea:visible,[contenteditable="true"]:visible').first()
 async function draft(p: Page, text: string) {
-  const field = input(p)
+  const field = input(await editor(p))
   await field.fill(text)
   await expect
     .poll(async () => {
@@ -81,7 +100,7 @@ async function draft(p: Page, text: string) {
     .toContain(text)
 }
 async function value(p: Page) {
-  return input(p).evaluate((e) => (e as HTMLTextAreaElement).value ?? e.textContent ?? '')
+  return input(await editor(p)).evaluate((e) => (e as HTMLTextAreaElement).value ?? e.textContent ?? '')
 }
 test('real storage: separate new tabs, persisted drafts, reload, rename, delete/cancel, settings and narrow rows', async ({
   context,
@@ -178,13 +197,15 @@ test('concurrent edits of an explicitly shared session are retained in two serve
   await expect(selected(a)).toHaveText('Сессия 1')
   await draft(a, 'До параллельной правки')
   await b.goto(origin + '/#/basic/user')
-  await expect(selected(b)).toHaveText('Сессия 2')
-  await strip(b).getByRole('button', { name: 'Сессия 1', exact: true }).click()
-  await expect(selected(b)).toHaveText('Сессия 1')
+  await expect(selected(await editor(b))).toHaveText('Сессия 2')
+  await strip(await editor(b))
+    .getByRole('button', { name: 'Сессия 1', exact: true })
+    .click()
+  await expect(selected(await editor(b))).toHaveText('Сессия 1')
   await expect.poll(() => value(b)).toContain('До параллельной правки')
   await draft(a, 'Первая независимая версия')
   await draft(b, 'Вторая независимая версия')
-  await expect(selected(b)).toHaveText('Сессия 3')
+  await expect(selected(await editor(b))).toHaveText('Сессия 3')
   expect(await value(a)).toContain('Первая независимая версия')
   await a.reload()
   await expect.poll(() => value(a)).toContain('Первая независимая версия')
@@ -192,10 +213,7 @@ test('concurrent edits of an explicitly shared session are retained in two serve
   await expect.poll(() => value(b)).toContain('Вторая независимая версия')
 })
 
-test('parallel model requests in distinct tabs keep their own output, analysis and Logs', async ({
-  context,
-}) => {
-  test.setTimeout(75000)
+async function delayedModel(context: import('@playwright/test').BrowserContext) {
   await context.route(
     (url) => url.origin !== origin,
     (route) => route.abort(),
@@ -215,7 +233,7 @@ test('parallel model requests in distinct tabs keep their own output, analysis a
   )
   const pending = new Map<string, () => void>(),
     seen: string[] = []
-  let hold = true
+  const state = { hold: true }
   await context.route(origin + '/model/v1/**', async (route) => {
     const req = route.request()
     if (req.method() === 'GET') {
@@ -231,7 +249,7 @@ test('parallel model requests in distinct tabs keep their own output, analysis a
     }
     const stage = user.includes('workspacePrompt') ? 'evaluate' : 'optimize'
     seen.push(letter + ':' + stage)
-    if (stage === 'optimize' && hold) await new Promise<void>((done) => pending.set(letter, done))
+    if (stage === 'optimize' && state.hold) await new Promise<void>((done) => pending.set(letter, done))
     const result =
       stage === 'optimize'
         ? 'План для ' + letter + ': проверь формат.'
@@ -279,6 +297,14 @@ test('parallel model requests in distinct tabs keep their own output, analysis a
         },
       })
   })
+  return { pending, seen, state }
+}
+
+test('parallel model requests in distinct tabs keep their own output, analysis and Logs', async ({
+  context,
+}) => {
+  test.setTimeout(75000)
+  const { pending, seen, state } = await delayedModel(context)
   const a = await context.newPage(),
     b = await context.newPage()
   try {
@@ -327,10 +353,12 @@ test('parallel model requests in distinct tabs keep their own output, analysis a
         )
         .toContain('План для ' + letter + ': проверь формат.')
     }
-    hold = false
+    state.hold = false
     const to = async (page: Page, name: string) => {
-      await strip(page).getByRole('button', { name, exact: true }).click()
-      await expect(selected(page)).toHaveText(name)
+      await strip(await editor(page))
+        .getByRole('button', { name, exact: true })
+        .click()
+      await expect(selected(await editor(page))).toHaveText(name)
     }
     // Same named session, same optimizer run and measured score after a round-trip.
     await to(a, 'Сессия 2')
@@ -354,19 +382,25 @@ test('parallel model requests in distinct tabs keep their own output, analysis a
     await source().press('Control+y')
     await expect(source()).toHaveValue(after)
     // Four parallel candidates and their replay pointer belong to B; A cannot inherit them.
-    await b.getByTestId('parallel-professional-open').click()
-    await b.getByTestId('parallel-professional-run').click()
-    await expect(b.getByTestId('parallel-professional-best')).toContainText('94/100')
-    await expect(b.getByTestId('parallel-professional-best')).toBeEnabled()
-    await b.getByTestId('parallel-professional-panel').locator('.n-card-header__close').click()
+    await (await editor(b)).getByTestId('parallel-professional-open').click()
+    await (await editor(b)).getByTestId('parallel-professional-run').click()
+    await expect((await editor(b)).getByTestId('parallel-professional-best')).toContainText('94/100')
+    await expect((await editor(b)).getByTestId('parallel-professional-best')).toBeEnabled()
+    await (await editor(b))
+      .getByTestId('parallel-professional-panel')
+      .locator('.n-card-header__close')
+      .click()
     await to(b, 'Сессия 1')
-    await b.getByTestId('parallel-professional-open').click()
-    await expect(b.getByTestId('parallel-professional-best')).toHaveCount(0)
-    await b.getByTestId('parallel-professional-panel').locator('.n-card-header__close').click()
+    await (await editor(b)).getByTestId('parallel-professional-open').click()
+    await expect((await editor(b)).getByTestId('parallel-professional-best')).toHaveCount(0)
+    await (await editor(b))
+      .getByTestId('parallel-professional-panel')
+      .locator('.n-card-header__close')
+      .click()
     await to(b, 'Сессия 2')
     const requestCount = seen.length
-    await b.getByTestId('parallel-professional-open').click()
-    await expect(b.getByTestId('parallel-professional-best')).toContainText('94/100')
+    await (await editor(b)).getByTestId('parallel-professional-open').click()
+    await expect((await editor(b)).getByTestId('parallel-professional-best')).toContainText('94/100')
     expect(seen).toHaveLength(requestCount)
   } finally {
     for (const unblock of pending.values()) unblock()
@@ -513,7 +547,7 @@ test('the selected pill uses theme tokens and the pencil fill stays white throug
   const inactive = strip(page).locator('.session-pill:not(.active)')
   await expect(active.locator('.label')).toHaveText('Сессия 1')
   await expect(inactive.locator('.label')).toHaveText('Сессия 2')
-  const paint = async () =>
+  const paintActive = async (active: ReturnType<Page['locator']>) =>
     active.evaluate((pill) => {
       const label = pill.querySelector('.label')!
       const reference = document.createElement('span')
@@ -557,7 +591,7 @@ test('the selected pill uses theme tokens and the pencil fill stays white throug
       await page.locator('.n-dropdown-option').filter({ hasText: label }).click()
       await expect(page.locator('html')).toHaveAttribute('data-ui-theme', themeId)
     }
-    await expect.poll(paint).toBe(true)
+    await expect.poll(() => paintActive(active)).toBe(true)
     const a = active.getByRole('button', { name: /Переименовать/ })
     const b = inactive.getByRole('button', { name: /Переименовать/ })
     const neutral = await pencilPaint(b)
@@ -599,6 +633,143 @@ test('the selected pill uses theme tokens and the pencil fill stays white throug
   }
   await inactive.locator('.label').focus()
   await page.keyboard.press('Enter')
-  await expect(selected(page)).toHaveText('Сессия 2')
-  await expect.poll(paint).toBe(true)
+  await expect(selected(await editor(page))).toHaveText('Сессия 2')
+  const awaitedSurface = await editor(page)
+  await expect.poll(() => paintActive(strip(awaitedSurface).locator('.session-pill.active'))).toBe(true)
+})
+
+test('one tab keeps overlapping sessions isolated; switches never navigate the top document', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(120_000)
+  const { pending, seen } = await delayedModel(context)
+  await page.goto(origin + '/#/basic/user')
+  try {
+    await expect(selected(page)).toHaveText('Сессия 1')
+    const stamp = await page.evaluate(() => performance.timeOrigin)
+    const go = async (label: string, add = false) => {
+      const current = strip(await editor(page))
+      if (add) await current.locator('.session-add').click()
+      else await current.getByRole('button', { name: label, exact: true }).click()
+      await expect.poll(async () => selected(await editor(page)).innerText()).toBe(label)
+    }
+    const start = async (letter: string) => {
+      await draft(page, 'План для ' + letter)
+      await (await editor(page)).getByTestId('basic-user-optimize-button').click()
+      await expect.poll(() => pending.has(letter)).toBe(true)
+      return page.evaluate(() => sessionStorage.getItem('po:server-workspace'))
+    }
+    const saved = async (id: string | null) =>
+      JSON.stringify(
+        await (await page.request.get(origin + '/api/workspaces/' + id, { headers: client })).json(),
+      )
+    const a = await start('A')
+    await go('Сессия 2', true)
+    const b = await start('B')
+    expect(b).not.toBe(a)
+    for (const id of [1, 2]) {
+      const current = await editor(page)
+      await strip(current)
+        .getByRole('button', { name: 'Закрыть сессию: Сессия ' + id })
+        .click()
+      await expect(current.getByRole('dialog')).toHaveCount(0)
+    }
+    pending.get('B')!()
+    const badge = async () =>
+      (await editor(page)).getByTestId('score-badge-prompt-only').getByTestId('score-value')
+    await expect(await badge()).toHaveText('94')
+    await expect.poll(() => saved(b)).toContain('План для B: проверь формат.')
+    await expect.poll(() => saved(a)).not.toContain('План для B')
+    pending.get('A')!()
+    await expect.poll(() => saved(a)).toContain('План для A: проверь формат.')
+    await expect.poll(() => saved(b)).not.toContain('План для A')
+    await go('Сессия 1')
+    await expect(await badge()).toHaveText('94')
+    const current = await editor(page)
+    await current.getByTestId('header-history').click()
+    await expect(current.getByText('План для B', { exact: false }).first()).toBeVisible()
+    await page.keyboard.press('Escape')
+    const elapsed: number[] = []
+    for (let n = 0; n < 20; n++) {
+      const before = performance.now()
+      await go('Сессия ' + (n % 2 === 0 ? 2 : 1))
+      elapsed.push(performance.now() - before)
+    }
+    elapsed.sort((a, b) => a - b)
+    console.log(
+      'Warm same-document switch, real click → active label (20):',
+      JSON.stringify({
+        p50Ms: Math.round(elapsed[9]!),
+        p95Ms: Math.round(elapsed[18]!),
+      }),
+    )
+    expect(await page.evaluate(() => performance.timeOrigin)).toBe(stamp)
+    expect(seen.sort()).toEqual(['A:evaluate', 'A:optimize', 'B:evaluate', 'B:optimize'])
+    await page.reload()
+    await expect(selected(page)).toHaveText('Сессия 1')
+    await expect(await badge()).toHaveText('94')
+    await expect.poll(() => value(page)).toContain('План для A')
+    await go('Сессия 2')
+    await expect.poll(() => value(page)).toContain('План для B')
+    await expect(await badge()).toHaveText('94')
+  } finally {
+    for (const unblock of pending.values()) unblock()
+  }
+})
+
+test('opening failure never deletes the selected draft; idle and closed editor contexts are released', async ({
+  context,
+  page,
+}) => {
+  test.setTimeout(75_000)
+  await context.route(
+    (url) => url.origin !== origin,
+    (r) => r.abort(),
+  )
+  await page.goto(origin + '/#/basic/user')
+  await expect(selected(page)).toHaveText('Сессия 1')
+  await draft(page, 'Сохранить до успешного открытия')
+  const other = await page.request.post(origin + '/api/workspaces', {
+    headers: client,
+    data: { id: await page.evaluate(() => crypto.randomUUID()) },
+  })
+  const { id } = await other.json()
+  await page.reload()
+  await expect(strip(page).locator('.session-pill')).toHaveCount(2)
+  const sheetUrl = origin + '/api/workspaces/' + id
+  await page.route(sheetUrl, (r) => r.fulfill({ status: 503, json: { error: 'temporarily unavailable' } }))
+  await strip(page).getByRole('button', { name: 'Закрыть сессию: Сессия 1' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Закрыть сессию', exact: true }).click()
+  await expect(strip(page).locator('.session-add')).toBeEnabled()
+  await expect(selected(page)).toHaveText('Сессия 1')
+  await expect(strip(page).locator('.session-pill')).toHaveCount(2)
+  await page.keyboard.press('Escape')
+  await draft(page, 'Редактор остаётся доступен')
+  await page.unroute(sheetUrl)
+  await strip(page).getByRole('button', { name: 'Закрыть сессию: Сессия 1' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Закрыть сессию', exact: true }).click()
+  await expect.poll(async () => selected(await editor(page)).innerText()).toBe('Сессия 2')
+  await expect
+    .poll(async () =>
+      strip(await editor(page))
+        .locator('.session-pill')
+        .count(),
+    )
+    .toBe(1)
+  await expect(page.locator('.web-workspace [data-testid="workspace-sessions"]')).toHaveCount(0)
+  for (let i = 3; i <= 7; i++) {
+    await strip(await editor(page))
+      .locator('.session-add')
+      .click()
+    await expect.poll(async () => selected(await editor(page)).innerText()).toBe('Сессия ' + i)
+  }
+  await expect.poll(() => page.locator('iframe.session-editor').count()).toBeLessThanOrEqual(2)
+  await expect
+    .poll(async () =>
+      strip(await editor(page))
+        .locator('.session-pill')
+        .count(),
+    )
+    .toBe(6)
 })

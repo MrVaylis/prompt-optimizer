@@ -5,6 +5,10 @@ const fixture = vi.hoisted(() => ({ prepare: vi.fn(), requestWorker: vi.fn() }))
 vi.mock('@prompt-optimizer/ui', async () => {
   const { defineComponent, h, ref } = await import('vue')
   return {
+    hostedWorkspace: () => undefined,
+    usesServerWorkspaces: () => false,
+    discardWorkspaceWrites: vi.fn(),
+    serverWorkspaces: { active: ref('') },
     i18n: { global: { locale: ref('zh-CN') } },
     PromptOptimizerApp: defineComponent({
       setup(_, { expose }) {

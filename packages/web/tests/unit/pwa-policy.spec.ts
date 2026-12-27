@@ -84,4 +84,15 @@ describe('PWA shell cache boundaries', () => {
       hasOtherAppWindows([own, { id: 'other-app', url: 'https://example.test/another-app/' }], own.id, scope),
     ).toBe(false)
   })
+  it('only exempts prepared nested workspaces of the initiating tab from the update guard', () => {
+    const scope = 'https://optimizer.test/'
+    const root = { id: 'tab', url: scope }
+    const sibling = { id: 'editor', url: scope + '?poEditor=tab-nonce', frameType: 'nested' }
+    expect(hasOtherAppWindows([root, sibling], root.id, scope, ['tab-nonce'])).toBe(false)
+    expect(hasOtherAppWindows([root, sibling], root.id, scope, ['other-nonce'])).toBe(true)
+    expect(
+      hasOtherAppWindows([root, { ...sibling, frameType: 'top-level' }], root.id, scope, ['tab-nonce']),
+    ).toBe(true)
+    expect(hasOtherAppWindows([root, sibling], root.id, scope)).toBe(true)
+  })
 })

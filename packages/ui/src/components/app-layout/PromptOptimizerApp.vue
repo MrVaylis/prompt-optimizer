@@ -239,10 +239,8 @@ import { useArenaSession } from '../../stores/session/useArenaSession'
  * 包含所有状态管理、composables 和事件处理。
  */
 import { ref, watch, watchEffect, provide, computed, shallowRef, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import { flushEditorCheckpoints } from '../../stores/session/editorCheckpoints'
 import SiteToolsDialogs from './SiteToolsDialogs.vue'
-import { GLOBAL_SETTINGS_STORAGE_KEY, type GlobalSettingsSnapshot } from '@prompt-optimizer/core'
-import { useAutoAnalyzePreference } from '../../composables/prompt/useAutoAnalyzePreference'
+import { useWorkspaceLifecycle } from '../../composables/app/useWorkspaceLifecycle'
 import { hostedWorkspace } from '../../stores/session/workspaceHost'
 import WorkspaceSessionStrip from './WorkspaceSessionStrip.vue'
 import AppWorkspaceOutlet from './AppWorkspaceOutlet.vue'
@@ -794,11 +792,6 @@ if (typeof window !== 'undefined') {
 // 变量管理状态
 const showSiteSettings = ref(false),
   showLogs = ref(false)
-const sessionCheckpoint = async () => {
-  if (isWorkspaceBusy()) return false
-  await flushEditorCheckpoints()
-  return (await sessionManager.saveAllSessions()) && !sessionManager.hasUnsavedSessions
-}
 const handleMobileAction = (action: string) => {
   if (action === 'favorites') openFavoritesPage()
   else if (action === 'settings') showSiteSettings.value = true
@@ -2167,16 +2160,18 @@ const isWorkspaceBusy = () =>
   (!isVideoExtension() && !!videoSession.activeRun) ||
   hasSessionConflicts(services.value?.preferenceService) ||
   !!activeWorkspaceRef.value?.isUpdateBusy?.()
-const prepareSessionRestore = async (): Promise<(() => void) | null> => {
-  if (isWorkspaceBusy() || !(await (hostedWorkspace()?.otherEditorsReady() ?? true))) return null
-  const resume = await sessionManager.beginSessionRestore()
-  if (isWorkspaceBusy()) {
-    resume()
-    return null
-  }
-  autosave.cancelPending()
-  return resume
-}
+const { sessionCheckpoint, prepareSessionRestore, refreshShared } = useWorkspaceLifecycle({
+  services,
+  sessionManager,
+  isWorkspaceBusy,
+  cancelAutosave: autosave.cancelPending,
+  setLocale: (locale) => {
+    i18n.locale.value = locale as typeof i18n.locale.value
+  },
+  refreshHistory: promptHistory.initHistory,
+  refreshTextModels,
+  dispatchTextModelRefreshEvents,
+})
 let stopProductResources: (() => void) | undefined
 watch(
   isReady,
@@ -2240,27 +2235,6 @@ const prepareForUpdate = createAppUpdatePreparation({
   subscribeToChanges: sessionManager.subscribeToSessionChanges,
   flush: sessionManager.saveAllSessions,
 })
-const sharedSettings = useGlobalSettings()
-const autoAnalysis = useAutoAnalyzePreference(services)
-async function refreshShared() {
-  const preference = services.value?.preferenceService
-  if (!preference) return
-  const saved = await preference.get<string>(GLOBAL_SETTINGS_STORAGE_KEY, '')
-  if (saved) {
-    const appearance = JSON.parse(saved) as Partial<GlobalSettingsSnapshot>
-    if (appearance.selectedThemeId) sharedSettings.updateThemeId(appearance.selectedThemeId)
-    if (appearance.preferredLanguage) {
-      sharedSettings.updatePreferredLanguage(appearance.preferredLanguage)
-      i18n.locale.value = sharedSettings.state.preferredLanguage as typeof i18n.locale.value
-    }
-    if (appearance.builtinTemplateLanguage) {
-      sharedSettings.updateBuiltinTemplateLanguage(appearance.builtinTemplateLanguage)
-    }
-  }
-  await Promise.all([promptHistory.initHistory(), refreshTextModels(), autoAnalysis.initialize()])
-  dispatchTextModelRefreshEvents()
-  window.dispatchEvent(new Event('image-workspace-refresh-image-models'))
-}
 defineExpose({ prepareForUpdate, sessionCheckpoint, isReady, refreshShared })
 
 // ⚠️ 具名函数：pagehide 事件处理器（Codex 建议）

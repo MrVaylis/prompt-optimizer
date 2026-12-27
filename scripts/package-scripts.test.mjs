@@ -106,7 +106,7 @@ test('full local gate checks built Core entrypoints, SQLite, MCP runtimes and pa
   assert.deepEqual(mcp, ['pnpm -F @prompt-optimizer/core test:asset-reader',
     ...['build', 'test:desktop-readonly', 'test:desktop-stdio', 'test:desktop-business', 'test:browser', 'build:docker']
       .map(task => 'pnpm -F @prompt-optimizer/mcp-server ' + task),
-    'node --test packages/mcp-server/tests/docker-http.acceptance.mjs'])
+    'node --test packages/mcp-server/tests/docker-http.acceptance.mjs packages/mcp-server/tests/workspace-bundle.acceptance.mjs'])
   assert.match(scripts['test:gate:mcp:packed'], /test-packed-mcp\.sh$/)
   assert.ok(fs.existsSync('scripts/test-packed-mcp.sh'))
 })

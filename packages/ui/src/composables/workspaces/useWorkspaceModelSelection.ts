@@ -29,6 +29,7 @@ type WorkspaceModelSessionStore = {
 export function useWorkspaceModelSelection<T extends WorkspaceModelSessionStore>(
   services: Ref<AppServices | null>,
   sessionStore: T,
+  defaultAuthor?: () => Promise<string>,
 ) {
   const { t } = useI18n()
   const textModelOptions = ref<ModelSelectOption[]>([])
@@ -91,7 +92,10 @@ export function useWorkspaceModelSelection<T extends WorkspaceModelSessionStore>
     try {
       await ensureInitializedIfSupported(mgr)
 
-      const enabledModels = await mgr.getEnabledModels()
+      const [enabledModels, author] = await Promise.all([
+        mgr.getEnabledModels(),
+        defaultAuthor?.() ?? '',
+      ])
       if (token !== refreshModelToken) return
 
       textModelOptions.value = DataTransformer.modelsToSelectOptions(enabledModels, {
@@ -106,6 +110,7 @@ export function useWorkspaceModelSelection<T extends WorkspaceModelSessionStore>
 
       // 优化模型
       if (
+        (!defaultAuthor || (!author && getTextModelSelectionConfigId(selectedOptimizeModelKey.value) === selectedOptimizeModelKey.value)) &&
         selectedOptimizeModelKey.value &&
         !modelKeys.has(getTextModelSelectionConfigId(selectedOptimizeModelKey.value))
       ) {
@@ -121,7 +126,7 @@ export function useWorkspaceModelSelection<T extends WorkspaceModelSessionStore>
 
       // 只在完全没有选中模型时设置默认值
       if (!selectedOptimizeModelKey.value && fallback) {
-        selectedOptimizeModelKey.value = fallback
+        selectedOptimizeModelKey.value = author || fallback
       }
       if (!selectedTestModelKey.value && fallback) {
         selectedTestModelKey.value = fallback

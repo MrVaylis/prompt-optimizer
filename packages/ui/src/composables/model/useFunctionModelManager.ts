@@ -15,6 +15,12 @@ import type { AppServices } from '../../types/services'
  */
 export interface UseFunctionModelManagerReturn {
   /** 评估模型 */
+  isBasicAuthorAvailable: ComputedRef<boolean>
+  isBasicReviewerAvailable: ComputedRef<boolean>
+  basicAuthor: Ref<string>
+  basicReviewer: Ref<string>
+  setBasicAuthor: (key: string) => Promise<void>
+  setBasicReviewer: (key: string) => Promise<void>
   evaluationModel: Ref<string>
   /** 已设置的评估模型是否仍启用 */
   isEvaluationModelAvailable: ComputedRef<boolean>
@@ -87,6 +93,8 @@ export function useFunctionModelManager(
 
   const isLoading = ref(false)
   const isInitialized = ref(false)
+  const basicAuthor = ref('')
+  const basicReviewer = ref('')
   const evaluationModel = ref('')
   const imageRecognitionModel = ref('')
   const videoUnderstandingModel = ref('')
@@ -167,12 +175,16 @@ export function useFunctionModelManager(
       try {
         await refreshAvailableModels()
 
-        const [savedEvaluationModel, savedImageRecognitionModel, savedVideoUnderstandingModel] =
+        const [savedEvaluationModel, savedImageRecognitionModel, savedVideoUnderstandingModel, author, reviewer] =
           await Promise.all([
             getPreference(FUNCTION_MODEL_KEYS.EVALUATION_MODEL, ''),
             getPreference(FUNCTION_MODEL_KEYS.IMAGE_RECOGNITION_MODEL, ''),
             getPreference(FUNCTION_MODEL_KEYS.VIDEO_UNDERSTANDING_MODEL, ''),
+            getPreference(FUNCTION_MODEL_KEYS.BASIC_AUTHOR, ''),
+            getPreference(FUNCTION_MODEL_KEYS.BASIC_REVIEWER, ''),
           ])
+        basicAuthor.value = typeof author === 'string' ? author : ''
+        basicReviewer.value = typeof reviewer === 'string' ? reviewer : ''
         evaluationModel.value = savedEvaluationModel
         imageRecognitionModel.value = savedImageRecognitionModel
         videoUnderstandingModel.value = savedVideoUnderstandingModel
@@ -249,6 +261,12 @@ export function useFunctionModelManager(
   )
 
   instance = {
+    isBasicAuthorAvailable: isSelectionAvailable(basicAuthor),
+    isBasicReviewerAvailable: isSelectionAvailable(basicReviewer),
+    basicAuthor,
+    basicReviewer,
+    setBasicAuthor: saveSelection(FUNCTION_MODEL_KEYS.BASIC_AUTHOR, basicAuthor),
+    setBasicReviewer: saveSelection(FUNCTION_MODEL_KEYS.BASIC_REVIEWER, basicReviewer),
     evaluationModel,
     isEvaluationModelAvailable,
     effectiveEvaluationModel,

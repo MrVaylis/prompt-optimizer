@@ -26,6 +26,8 @@
         <TextModelSelector
           parameters
           :options="options"
+          clearable
+          :clear-label="t('model.selector.followDefault')"
           :model-value="judge"
           :aria-label="t('parallelProfessional.judge')"
           data-testid="parallel-professional-judge"
@@ -169,6 +171,7 @@ import {
 const props = defineProps<{
   origin: string
   defaultModel: string
+  defaultReviewer?: string
   options: ModelSelectOption[]
   applyBlocked: boolean
 }>()
@@ -181,7 +184,8 @@ const visible = ref(false),
   saving = ref(false),
   warning = ref(false)
 const models = ref<string[]>([]),
-  judge = ref('')
+  judgeOverride = ref('')
+const judge = computed(() => judgeOverride.value || props.defaultReviewer || props.defaultModel)
 const last = shallowRef<Run>()
 const detailOpen = ref<Record<string, boolean>>({})
 let active: ReturnType<typeof executeRun> | undefined
@@ -223,7 +227,7 @@ async function open() {
     models.value = COLUMNS.map(
       (_, i) => (typeof saved?.models?.[i] === 'string' && saved.models[i]) || props.defaultModel,
     )
-    judge.value = (typeof saved?.judge === 'string' && saved.judge) || props.defaultModel
+    judgeOverride.value = typeof saved?.judge === 'string' ? saved.judge : ''
     const pointer = await preferenceService.get<ReturnType<typeof receipt> | null>(PREF + ':last', null)
     const previous = pointer && (await replayRun(pointer, historyManager, origin))
     if (!disposed && prefix === generation && origin === props.origin && previous) last.value = previous
@@ -237,7 +241,7 @@ let configWrite = Promise.resolve()
 function remember() {
   const target = services.value?.preferenceService
   if (!target) return
-  const data = { models: [...models.value], judge: judge.value }
+  const data = { models: [...models.value], judge: judgeOverride.value }
   configWrite = configWrite
     .then(() => target.set(PREF + ':models', data))
     .catch(() => {
@@ -245,7 +249,7 @@ function remember() {
     })
 }
 function updateJudge(key: string) {
-  judge.value = key
+  judgeOverride.value = key
   remember()
 }
 function setModel(i: number, key: string) {

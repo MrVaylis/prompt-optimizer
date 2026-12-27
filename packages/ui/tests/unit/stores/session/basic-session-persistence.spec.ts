@@ -5,6 +5,28 @@ import { createPreferenceServiceStub, createTestPinia } from '../../../utils/pin
 import { TEMPLATE_SELECTION_KEYS } from '@prompt-optimizer/core'
 
 describe('Session stores (basic) persistence', () => {
+  it.each([useBasicSystemSession, useBasicUserSession])('round-trips author and independent reviewer, preserving older sessions', async (useStore) => {
+    const values = new Map<string, unknown>()
+    const svc = createPreferenceServiceStub({
+      get: async <T>(key: string, fallback: T) => (values.get(key) ?? fallback) as T,
+      set: async (key: string, value: unknown) => { values.set(key, value) },
+    })
+    const first = useStore(createTestPinia({ preferenceService: svc }).pinia)
+    first.updateOptimizeModel('author')
+    first.updateEvaluationModel('reviewer')
+    await first.saveSession()
+    const restored = useStore(createTestPinia({ preferenceService: svc }).pinia)
+    await restored.restoreSession()
+    expect([restored.selectedOptimizeModelKey, restored.selectedEvaluationModelKey]).toEqual(['author', 'reviewer'])
+    const entry = [...values.keys()].find((key) => key.startsWith('session/v1/basic-'))!
+    const legacy = { ...(values.get(entry) as Record<string, unknown>) }
+    delete legacy.selectedEvaluationModelKey
+    values.set(entry, legacy)
+    await restored.restoreSession()
+    expect(restored.selectedEvaluationModelKey).toBe('')
+    expect(restored.selectedOptimizeModelKey).toBe('author')
+  })
+
   it('basic-system clearContent removes derived content and test image while preserving workspace selections', async () => {
     const { pinia } = createTestPinia()
     const store = useBasicSystemSession(pinia)

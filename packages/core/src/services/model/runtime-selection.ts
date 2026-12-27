@@ -127,6 +127,16 @@ export function resolveRuntimeTextModel(
         existingModelMeta: base.modelMeta,
       })
   const schema = metadata.modelMeta.parameterDefinitions
+  // An old local choice may no longer be valid after a catalog refresh. Reject a
+  // declared, incompatible reasoning level rather than falling back without notice.
+  // Leave arbitrary gateway parameters outside the advertised schema alone.
+  for (const { name, allowedValues } of schema) {
+    if (!['reasoning_effort', 'thinkingLevel', 'effort'].includes(name) || !allowedValues?.length) continue
+    const requested = selection.paramOverrides?.[name]
+    if (requested !== undefined && (typeof requested !== 'string' || !allowedValues.includes(requested))) {
+      throw new Error(`Unsupported ${name} for ${modelId}; choose a supported reasoning level.`)
+    }
+  }
   const inherited = inheritParameters(base, base.modelMeta.parameterDefinitions, schema)
   return {
     ...base,

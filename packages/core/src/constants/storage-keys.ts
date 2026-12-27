@@ -54,6 +54,8 @@ export const IMAGE_MODE_KEYS = {
 export const FUNCTION_MODEL_KEYS = {
   // 全局评估模型
   EVALUATION_MODEL: 'app:function-model:evaluation-model',
+  BASIC_AUTHOR: 'app:function-model:basic-author',
+  BASIC_REVIEWER: 'app:function-model:basic-reviewer',
   // 全局图片识别模型
   IMAGE_RECOGNITION_MODEL: 'app:function-model:image-recognition-model',
   VIDEO_UNDERSTANDING_MODEL: 'app:function-model:video-understanding-model',

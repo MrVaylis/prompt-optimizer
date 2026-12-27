@@ -151,6 +151,7 @@ export interface UseEvaluationReturn {
     focus?: string
   }) => Promise<void>
   evaluatePromptOnly: (params: {
+    evaluationModelKey?: string
     target: EvaluationTarget
     focus?: string
     variables?: Record<string, string>
@@ -352,7 +353,7 @@ export function useEvaluation(
     }
 
     try {
-      const evaluationModelKey = await getModelKey(type)
+      const evaluationModelKey = request.evaluationModelKey || (await getModelKey(type))
       const modelConfig = scope
         ? await services.value?.modelManager?.getModel?.(evaluationModelKey)
         : undefined
@@ -494,6 +495,7 @@ export function useEvaluation(
   }
 
   const evaluatePromptOnly = async (params: {
+    evaluationModelKey?: string
     target: EvaluationTarget
     focus?: string
     variables?: Record<string, string>
@@ -503,7 +505,7 @@ export function useEvaluation(
     const request: PromptOnlyEvaluationRequest = {
       type: 'prompt-only',
       target: params.target,
-      evaluationModelKey: '',
+      evaluationModelKey: params.evaluationModelKey || '',
       variables: {
         ...(params.variables || {}),
         language: getLanguage(),

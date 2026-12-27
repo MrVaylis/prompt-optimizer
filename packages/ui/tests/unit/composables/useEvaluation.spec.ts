@@ -69,6 +69,22 @@ describe('useEvaluation model selection', () => {
     resetFunctionModelManagerSingleton()
   })
 
+  it('uses the captured reviewer even when another route is selected before automatic analysis', async () => {
+    const evaluateStream = vi.fn(async (_request, handlers) => handlers.onComplete({ summary: 'done' }))
+    const resolveEvaluationModelKey = vi.fn(async () => 'new-reviewer')
+    const evaluation = useEvaluation(createServices(evaluateStream), {
+      functionMode: ref('basic'),
+      subMode: ref('user'),
+      resolveEvaluationModelKey,
+    })
+    await evaluation.evaluatePromptOnly({
+      evaluationModelKey: 'original-reviewer',
+      target: { workspacePrompt: 'Captured result' },
+    })
+    expect(evaluateStream.mock.calls[0][0].evaluationModelKey).toBe('original-reviewer')
+    expect(resolveEvaluationModelKey).not.toHaveBeenCalled()
+  })
+
   it('passes the current interface locale independently of prompt/template language', async () => {
     const evaluateStream = vi.fn(async (_request, handlers) => handlers.onComplete({ summary: 'done' }))
     const evaluation = useEvaluation(createServices(evaluateStream), {

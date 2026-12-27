@@ -114,6 +114,7 @@ export interface BasicSystemSessionState {
 
   // 模型和模板选择（只存 ID/key，不存对象）
   selectedOptimizeModelKey: string
+  selectedEvaluationModelKey?: string
   selectedTestModelKey: string
   selectedTemplateId: string | null
   selectedIterateTemplateId: string | null
@@ -165,6 +166,7 @@ const createDefaultState = (): BasicSystemSessionState => ({
   compareSnapshotRoles: createDefaultCompareSnapshotRoles<TestVariantId>(),
   compareSnapshotRoleSignatures: createDefaultCompareSnapshotRoleSignatures<TestVariantId>(),
   selectedOptimizeModelKey: '',
+  selectedEvaluationModelKey: '',
   selectedTestModelKey: '',
   selectedTemplateId: null,
   selectedIterateTemplateId: null,
@@ -227,6 +229,7 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
 
   // 模型和模板选择（只存 ID/key，不存对象）
   const selectedOptimizeModelKey = ref('')
+  const selectedEvaluationModelKey = ref('')
   const selectedTestModelKey = ref('')
   const selectedTemplateId = ref<string | null>(null)
   const selectedIterateTemplateId = ref<string | null>(null)
@@ -325,6 +328,13 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
     lastActiveAt.value = Date.now()
     // 异步保存完整状态（best-effort）
     saveSession()
+  }
+
+  const updateEvaluationModel = (modelKey: string) => {
+    if (selectedEvaluationModelKey.value === modelKey) return
+    selectedEvaluationModelKey.value = modelKey
+    lastActiveAt.value = Date.now()
+    void saveSession()
   }
 
   /**
@@ -474,6 +484,7 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
     compareSnapshotRoles.value = defaultState.compareSnapshotRoles
     compareSnapshotRoleSignatures.value = defaultState.compareSnapshotRoleSignatures
     selectedOptimizeModelKey.value = defaultState.selectedOptimizeModelKey
+    selectedEvaluationModelKey.value = ''
     selectedTestModelKey.value = defaultState.selectedTestModelKey
     selectedTemplateId.value = defaultState.selectedTemplateId
     selectedIterateTemplateId.value = defaultState.selectedIterateTemplateId
@@ -555,6 +566,7 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
           compareSnapshotRoles: compareSnapshotRoles.value,
           compareSnapshotRoleSignatures: compareSnapshotRoleSignatures.value,
           selectedOptimizeModelKey: selectedOptimizeModelKey.value,
+          selectedEvaluationModelKey: selectedEvaluationModelKey.value,
           selectedTestModelKey: selectedTestModelKey.value,
           selectedTemplateId: selectedTemplateId.value,
           selectedIterateTemplateId: selectedIterateTemplateId.value,
@@ -731,6 +743,7 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
             : {}),
         }
         selectedOptimizeModelKey.value = parsed.selectedOptimizeModelKey
+        selectedEvaluationModelKey.value = typeof parsed.selectedEvaluationModelKey === 'string' ? parsed.selectedEvaluationModelKey : ''
         selectedTestModelKey.value = parsed.selectedTestModelKey
         selectedTemplateId.value = parsed.selectedTemplateId
         selectedIterateTemplateId.value = parsed.selectedIterateTemplateId
@@ -783,6 +796,7 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
     compareSnapshotRoles,
     compareSnapshotRoleSignatures,
     selectedOptimizeModelKey,
+    selectedEvaluationModelKey,
     selectedTestModelKey,
     selectedTemplateId,
     selectedIterateTemplateId,
@@ -800,6 +814,7 @@ export const useBasicSystemSession = defineStore('basicSystemSession', () => {
     updateTestContent,
     updateTestImage,
     updateOptimizeModel,
+    updateEvaluationModel,
     updateTestModel,
     updateTemplate,
     updateIterateTemplate,

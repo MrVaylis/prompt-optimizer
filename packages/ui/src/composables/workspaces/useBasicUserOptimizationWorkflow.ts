@@ -11,6 +11,7 @@ import type { useBasicWorkspaceLogic } from './useBasicWorkspaceLogic'
 import type { IteratePayload } from '../../types/workspace'
 
 interface Options {
+  reviewer: Readonly<Ref<string>>
   logic: ReturnType<typeof useBasicWorkspaceLogic>
   evaluation: UseEvaluationReturn
   services: Ref<AppServices | null>
@@ -25,6 +26,7 @@ interface Options {
 }
 
 export function useBasicUserOptimizationWorkflow({
+  reviewer,
   logic,
   evaluation,
   services,
@@ -37,6 +39,9 @@ export function useBasicUserOptimizationWorkflow({
   const preference = useAutoAnalyzePreference(services)
   const qualityBudget = ref(PROFESSIONAL_DEFAULT_EVALUATIONS)
   const extended = ref(false)
+  // Snapshot both role keys for the whole run, including delayed reviews and 90+ iterations.
+  let authorAtStart = ''
+  let reviewerAtStart = ''
   const optimizationReview = useBasicOptimizationReview({
     input: logic.prompt,
     output: logic.optimizedPrompt,
@@ -55,7 +60,7 @@ export function useBasicUserOptimizationWorkflow({
         previousId: sourceVersionId || currentVersion?.id,
         originalPrompt: logic.prompt.value,
         optimizedPrompt: text,
-        modelKey: method === 'patch' ? '' : logic.selectedOptimizeModelKey.value,
+        modelKey: method === 'patch' ? '' : authorAtStart,
         templateId: method === 'patch' ? '' : logic.selectedIterateTemplateId.value || '',
         iterationNote: t('qualityReview.method.' + method),
         metadata: { functionMode: 'basic', optimizationMode: 'user', qualityMethod: method, sourceVersionId },
@@ -85,7 +90,7 @@ export function useBasicUserOptimizationWorkflow({
         logic.prompt.value,
         text,
         request,
-        logic.selectedOptimizeModelKey.value,
+        authorAtStart,
         {
           signal,
           onToken: (token) => {
@@ -110,7 +115,11 @@ export function useBasicUserOptimizationWorkflow({
       logic.optimizedReasoning.value = ''
       return true
     },
-    optimize: logic.handleOptimize,
+    optimize: () => {
+      authorAtStart = logic.selectedOptimizeModelKey.value
+      reviewerAtStart = reviewer.value
+      return logic.handleOptimize()
+    },
     cancelOptimize: logic.cancelOptimize,
     clearAnalysis: () => {
       evaluation.clearResult('prompt-only')
@@ -120,6 +129,7 @@ export function useBasicUserOptimizationWorkflow({
     evaluate: async (text, original) => {
       let result: EvaluationResponse | null = null
       await evaluation.evaluatePromptOnly({
+        evaluationModelKey: reviewerAtStart,
         target: { workspacePrompt: text, ...(original === text ? {} : { referencePrompt: original }) },
         openPanel: false,
         onResult: (completed) => {

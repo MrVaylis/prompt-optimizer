@@ -54,6 +54,22 @@
               >
                 <!-- 模型选择 -->
 
+                <template #reviewer-select>
+                  <TextModelSelector
+                    parameters
+                    clearable
+                    :model-value="basicReviewer"
+                    data-testid="basic-system-reviewer-select"
+                    :options="modelSelection.textModelOptions"
+                    :aria-label="t('functionModel.basicReviewer')"
+                    :placeholder="t('model.selector.followDefault')"
+                    :clear-label="t('model.selector.followDefault')"
+                    :disabled="unwrappedLogicProps.isOptimizing"
+                    @update:model-value="session.updateEvaluationModel"
+                    @focus="modelSelection.refreshTextModels"
+                    @config="handleOpenModelManager"
+                  />
+                </template>
                 <template #model-select>
                   <TextModelSelector
                     parameters
@@ -596,6 +612,7 @@ import {
 import { buildCompareToolbarStatus } from '../evaluation/compare-ui'
 import SelectWithConfig from '../SelectWithConfig.vue'
 import TextModelSelector from '../TextModelSelector.vue'
+import { useBasicModelRoles } from '../../composables/workspaces/useBasicModelRoles'
 import TestPanelVersionSelect from '../TestPanelVersionSelect.vue'
 import WorkspaceSplitShell from '../common/WorkspaceSplitShell.vue'
 import CollapsibleSourceCard from '../common/CollapsibleSourceCard.vue'
@@ -649,7 +666,12 @@ const logic = useBasicWorkspaceLogic({
 })
 
 // 模型选择
-const modelSelection = useWorkspaceModelSelection(services, session)
+const {
+  reviewer: basicReviewer,
+  loadAuthorDefault,
+  resolveReviewer: resolveBasicReviewer,
+} = useBasicModelRoles(services, session)
+const modelSelection = useWorkspaceModelSelection(services, session, loadAuthorDefault)
 const inputPanelRef = ref<{ focusInput?: () => void } | null>(null)
 const showQuickModelSetup = computed(
   () =>
@@ -1407,6 +1429,7 @@ const versionRatings = versionAssessments({
   persistDraft: session.saveSession,
 })
 const evaluationHandler = useEvaluationHandler({
+  resolveEvaluationModelKey: resolveBasicReviewer,
   captureAssessment: versionRatings.capture,
   services,
   analysisOptimizedPrompt: computed(() => logic.optimizedPrompt.value || ''),
@@ -1555,6 +1578,7 @@ const completedAnalysis = useWorkspaceCompletedAnalysis(
     logic.prompt.value,
     logic.currentVersionId.value,
     logic.selectedOptimizeModelKey.value,
+    basicReviewer.value,
     logic.selectedTemplateId.value,
     optimizedTestModelKeyModel.value,
     originalTestModelKeyModel.value,

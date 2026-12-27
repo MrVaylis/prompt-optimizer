@@ -2,7 +2,7 @@
   <div class="optimization-controls-container">
     <div
       class="optimization-controls"
-      :class="{ 'optimization-controls--compact': compact, 'optimization-controls--single': !$slots.template }"
+      :class="{ 'optimization-controls--compact': compact, 'optimization-controls--single': !$slots.template, 'optimization-controls--roles': !!$slots.reviewer }"
     >
       <div class="optimization-controls__field">
         <div class="optimization-controls__label-row">
@@ -20,6 +20,10 @@
           >{{ templateLabel || t('promptOptimizer.templateLabel') }}</span
         >
         <slot name="template" />
+      </div>
+      <div v-if="$slots.reviewer" class="optimization-controls__field">
+        <span class="optimization-controls__label ui-section-label">{{ t('functionModel.basicReviewer') }}</span>
+        <slot name="reviewer" />
       </div>
       <div class="optimization-controls__actions">
         <slot name="extra" />
@@ -110,5 +114,27 @@ const { t } = useI18n()
   min-width: 48px;
   height: 44px;
   padding: 0 10px;
+}
+.optimization-controls--roles,
+.optimization-controls--roles.optimization-controls--compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.optimization-controls--roles .optimization-controls__actions {
+  grid-column: auto;
+  flex-wrap: wrap;
+}
+@container (max-width: 460px) {
+  .optimization-controls--roles:not(.optimization-controls--compact) .optimization-controls__actions,
+  .optimization-controls--roles .optimization-controls__actions {
+    grid-column: 1 / -1;
+  }
+  .optimization-controls--roles .optimization-controls__field:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  .optimization-controls--roles .optimization-controls__label,
+  .optimization-controls--roles .optimization-controls__label-row {
+    display: block;
+    white-space: normal;
+  }
 }
 </style>

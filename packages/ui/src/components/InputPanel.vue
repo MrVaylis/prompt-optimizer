@@ -147,6 +147,7 @@
     <!-- 控制面板 -->
     <OptimizationControls :compact="compact" :model-label="modelLabel" :template-label="templateLabel">
       <template #model><slot name="model-select" /></template>
+      <template v-if="$slots['reviewer-select']" #reviewer><slot name="reviewer-select" /></template>
       <template #model-label-extra><slot name="model-label-extra" /></template>
       <template v-if="templateLabel" #template><slot name="template-select" /></template>
       <template v-if="$slots['control-buttons']" #extra><slot name="control-buttons" /></template>

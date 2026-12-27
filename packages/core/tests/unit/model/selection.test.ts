@@ -4,6 +4,10 @@ import { TextAdapterRegistry } from '../../../src/services/llm/adapters/registry
 import { MemoryStorageProvider } from '../../../src/services/storage/memoryStorageProvider'
 import { CORE_SERVICE_KEYS } from '../../../src/constants/storage-keys'
 import { decodeTextModelSelection, encodeTextModelSelection } from '../../../src/services/model/selection'
+import { PromptService } from '../../../src/services/prompt/service'
+import { EvaluationService } from '../../../src/services/evaluation/service'
+import type { ITemplateManager } from '../../../src/services/template/types'
+import type { IHistoryManager } from '../../../src/services/history/types'
 import { LLMService } from '../../../src/services/llm/service'
 import { ElectronModelManagerProxy } from '../../../src/services/model/electron-proxy'
 import {
@@ -66,6 +70,58 @@ describe('workspace-local text model selections', () => {
     expect(encodeTextModelSelection('connection', models[0].id, {})).toBe(
       encodeTextModelSelection('connection', models[0].id),
     )
+  })
+
+  it.each(['openai', 'openai-compatible'] as const)(
+    'dispatches author medium and reviewer xhigh through independent %s routing without mutating connections',
+    async (reviewProvider) => {
+      const { manager, registry, adapter } = await setup()
+      const modelId = 'gpt-5.6-terra'
+      const reviewAdapter = registry.getAdapter(reviewProvider)
+      const reviewerId = reviewProvider === 'openai' ? 'connection' : 'review-connection'
+      if (reviewerId !== 'connection') {
+        await manager.addModel(reviewerId, {
+          id: reviewerId, enabled: true, name: 'Isolated test reviewer',
+          providerId: reviewProvider, providerMeta: reviewAdapter.getProvider(),
+          modelId, modelMeta: reviewAdapter.buildDefaultModel(modelId),
+          connectionConfig: { apiKey: 'fixture', baseURL: 'http://localhost:9999/v1' },
+        })
+      }
+      const author = encodeTextModelSelection('connection', modelId, { reasoning_effort: 'medium' })
+      const reviewer = encodeTextModelSelection(reviewerId, modelId, { reasoning_effort: 'xhigh' })
+      const calls: unknown[] = []
+      for (const transport of new Set([adapter, reviewAdapter])) {
+        vi.spyOn(transport, 'sendMessageStream').mockImplementation(async (_messages, config, handlers) => {
+          calls.push([config.id, config.providerMeta.id, config.modelMeta.id, config.paramOverrides?.reasoning_effort])
+          const content = config.paramOverrides?.reasoning_effort === 'medium' ? 'Written prompt' :
+            JSON.stringify({ score: { overall: 80, dimensions: [] }, improvements: [], patchPlan: [], summary: 'Rated' })
+          handlers.onToken(content)
+          await handlers.onComplete({ content })
+        })
+      }
+      const llm = new LLMService(manager, registry)
+      const templates = { getTemplate: async () => ({ id: 'template', content: [{ role: 'user', content: 'Test request: {{originalPrompt}} {{workspacePrompt}}' }] }) } as unknown as ITemplateManager
+      const prompt = new PromptService(manager, llm, templates, {} as IHistoryManager)
+      const evaluate = new EvaluationService(llm, manager, templates)
+      const callbacks = { onToken: vi.fn(), onComplete: vi.fn(), onError: (e: Error) => { throw e } }
+      await prompt.optimizePromptStream({ targetPrompt: 'Original prompt', optimizationMode: 'user', modelKey: author, templateId: 'template' }, callbacks)
+      await evaluate.evaluateStream({ type: 'prompt-only', mode: { functionMode: 'basic', subMode: 'user' }, target: { workspacePrompt: 'Written prompt' }, evaluationModelKey: reviewer }, callbacks)
+      expect(calls).toEqual([
+        ['connection', 'openai', modelId, 'medium'],
+        [reviewerId, reviewProvider, modelId, 'xhigh'],
+      ])
+      expect((await manager.getModel('connection'))?.paramOverrides?.reasoning_effort).toBeUndefined()
+    },
+  )
+
+  it('rejects a stale reasoning level outside the configured model enum before dispatch', async () => {
+    const { registry, adapter, manager } = await setup()
+    const send = vi.spyOn(adapter, 'sendMessageStream').mockResolvedValue()
+    const key = encodeTextModelSelection('connection', 'gpt-5.6-terra', { reasoning_effort: 'not-an-effort' })
+    await expect(new LLMService(manager, registry).sendMessageStream([{ role: 'user', content: 'Test' }], key, {
+      onToken() {}, onComplete() {}, onError() {},
+    })).rejects.toThrow('Unsupported reasoning_effort')
+    expect(send).not.toHaveBeenCalled()
   })
 
   it('round-trips local image parameters without persisting a configuration or adding animation defaults', async () => {

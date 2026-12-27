@@ -17,11 +17,11 @@ function deferred<T>() {
   })
   return { promise, resolve, reject }
 }
-const createSelection = (mode: string) => {
+const createSelection = (mode: string, defaultAuthor?: () => Promise<string>, initialAuthor = 'selected') => {
   const getEnabledModels = vi.fn().mockResolvedValue([model])
   const services = ref<AppServices | null>({ modelManager: { getEnabledModels } } as unknown as AppServices)
   const session = reactive({
-    selectedOptimizeModelKey: 'selected',
+    selectedOptimizeModelKey: initialAuthor,
     selectedTestModelKey: 'selected',
     selectedTextModelKey: 'selected',
     updateOptimizeModel(key: string) {
@@ -36,7 +36,7 @@ const createSelection = (mode: string) => {
   })
   const selection =
     mode === 'pro'
-      ? useWorkspaceModelSelection(services, session)
+      ? useWorkspaceModelSelection(services, session, defaultAuthor)
       : useWorkspaceTextModelSelection(services, session)
   return { getEnabledModels, services, session, selection }
 }
@@ -108,5 +108,28 @@ describe.each(['pro', 'image'])('%s workspace model refresh', (mode) => {
     older.resolve([model])
     await staleRefresh
     expect(selection.textModelOptions.value).toEqual([])
+  })
+})
+
+describe('Basic author routing', () => {
+  const preferred = encodeTextModelSelection('selected', 'gpt-5.6-terra', { reasoning_effort: 'medium' })
+
+  it('initializes an empty workspace without replacing an explicit session choice', async () => {
+    const { session, selection } = createSelection('pro', async () => preferred, '')
+    await flushPromises()
+    expect(session.selectedOptimizeModelKey).toBe(preferred)
+    expect(session.selectedTestModelKey).toBe('selected')
+    session.selectedOptimizeModelKey = 'selected'
+    await selection.refreshTextModels()
+    expect(session.selectedOptimizeModelKey).toBe('selected')
+  })
+
+  it('does not replace a restored choice while a default is loading', async () => {
+    const pending = deferred<string>()
+    const { session } = createSelection('pro', () => pending.promise, '')
+    session.selectedOptimizeModelKey = 'selected'
+    pending.resolve(preferred)
+    await flushPromises()
+    expect(session.selectedOptimizeModelKey).toBe('selected')
   })
 })

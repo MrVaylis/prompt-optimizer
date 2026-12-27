@@ -62,6 +62,22 @@
                 </template>
                 <!-- 模型选择 -->
 
+                <template #reviewer-select>
+                  <TextModelSelector
+                    parameters
+                    clearable
+                    :model-value="basicReviewer"
+                    data-testid="basic-user-reviewer-select"
+                    :options="modelSelection.textModelOptions"
+                    :aria-label="t('functionModel.basicReviewer')"
+                    :placeholder="t('model.selector.followDefault')"
+                    :clear-label="t('model.selector.followDefault')"
+                    :disabled="unwrappedLogicProps.isOptimizing || optimizationReview.busy.value"
+                    @update:model-value="session.updateEvaluationModel"
+                    @focus="modelSelection.refreshTextModels"
+                    @config="handleOpenModelManager"
+                  />
+                </template>
                 <template #model-select>
                   <TextModelSelector
                     parameters
@@ -111,6 +127,7 @@
               ref="parallelProfessionalRef"
               :origin="promptModel"
               :default-model="selectedOptimizeModelKeyModel"
+              :default-reviewer="basicReviewer"
               :options="modelSelection.textModelOptions.value"
               :apply-blocked="unwrappedLogicProps.isOptimizing || unwrappedLogicProps.isIterating || optimizationReview.busy.value || evaluation.isAnyEvaluating.value"
               @focus-model="modelSelection.refreshTextModels"
@@ -619,6 +636,7 @@ import {
 import { buildCompareToolbarStatus } from '../evaluation/compare-ui'
 import SelectWithConfig from '../SelectWithConfig.vue'
 import TextModelSelector from '../TextModelSelector.vue'
+import { useBasicModelRoles } from '../../composables/workspaces/useBasicModelRoles'
 import TestPanelVersionSelect from '../TestPanelVersionSelect.vue'
 import WorkspaceSplitShell from '../common/WorkspaceSplitShell.vue'
 import CollapsibleSourceCard from '../common/CollapsibleSourceCard.vue'
@@ -674,7 +692,13 @@ const logic = useBasicWorkspaceLogic({
 })
 
 // 模型选择
-const modelSelection = useWorkspaceModelSelection(services, session)
+const {
+  reviewer: basicReviewer,
+  loadAuthorDefault,
+  resolveReviewer: resolveBasicReviewer,
+  reviewerForRun,
+} = useBasicModelRoles(services, session)
+const modelSelection = useWorkspaceModelSelection(services, session, loadAuthorDefault)
 const parallelProfessionalRef = ref<{ isUpdateBusy: () => boolean } | null>(null)
 const inputPanelRef = ref<{ focusInput?: () => void } | null>(null)
 const showQuickModelSetup = computed(
@@ -1323,14 +1347,16 @@ const versionRatings = versionAssessments({
   drafts: toRef(session, 'draftAssessments'),
   persistDraft: session.saveSession,
 })
+const legacyReviewer = computed(
+  () => optimizedTestModelKeyModel.value || originalTestModelKeyModel.value || logic.selectedTestModelKey.value || '',
+)
 const evaluationHandler = useEvaluationHandler({
+  resolveEvaluationModelKey: resolveBasicReviewer,
   captureAssessment: versionRatings.capture,
   services,
   analysisOptimizedPrompt: computed(() => logic.optimizedPrompt.value || ''),
   resultTargets: resultEvaluationTargets,
-  evaluationModelKey: computed(
-    () => optimizedTestModelKeyModel.value || originalTestModelKeyModel.value || logic.selectedTestModelKey.value || '',
-  ),
+  evaluationModelKey: legacyReviewer,
   functionMode: computed(() => 'basic'),
   subMode: computed(() => 'user'),
   comparePayload,
@@ -1447,6 +1473,7 @@ const {
   handleSwitchToV0Safely,
   handleIterate,
 } = useBasicUserOptimizationWorkflow({
+  reviewer: computed(() => reviewerForRun(legacyReviewer.value)),
   logic,
   evaluation,
   services,

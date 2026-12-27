@@ -6,6 +6,7 @@ import {
   resetFunctionModelManagerSingleton,
   useFunctionModelManager,
 } from '../../../src/composables/model/useFunctionModelManager'
+import { useBasicModelRoles } from '../../../src/composables/workspaces/useBasicModelRoles'
 import type { AppServices } from '../../../src/types/services'
 
 const createServices = () => {
@@ -53,6 +54,28 @@ describe('useFunctionModelManager recovery and availability', () => {
     expect(restored.imageRecognitionModel.value).toBe(recognition)
     expect(restored.videoUnderstandingModel.value).toBe(video)
   })
+  it('restores independent Basic role defaults and snapshots a session override before asynchronous routing', async () => {
+    const { services, saved } = createServices()
+    const defaults = useFunctionModelManager(services)
+    const author = encodeTextModelSelection('global', 'gpt-5.6-terra', { reasoning_effort: 'medium' })
+    const reviewer = encodeTextModelSelection('global', 'gpt-5.6-terra', { reasoning_effort: 'xhigh' })
+    await defaults.setBasicAuthor(author)
+    await defaults.setBasicReviewer(reviewer)
+    expect(saved.get(FUNCTION_MODEL_KEYS.EVALUATION_MODEL)).toBeUndefined()
+    resetFunctionModelManagerSingleton()
+    const session = ref({ selectedEvaluationModelKey: '' })
+    const routes = useBasicModelRoles(services, session.value)
+    expect(await routes.loadAuthorDefault()).toBe(author)
+    expect(await routes.resolveReviewer()).toBe(reviewer)
+    session.value.selectedEvaluationModelKey = 'another-provider'
+    const captured = routes.resolveReviewer()
+    session.value.selectedEvaluationModelKey = ''
+    expect(await captured).toBe('another-provider')
+    expect(await routes.resolveReviewer()).toBe(reviewer)
+    await useFunctionModelManager(services).setBasicReviewer('')
+    expect(await routes.resolveReviewer()).toBe('') // legacy function resolver takes over
+  })
+
   it('requires reconfiguration when the selected video connection is disabled or deleted', async () => {
     const { services, models } = createServices()
     const manager = useFunctionModelManager(services)

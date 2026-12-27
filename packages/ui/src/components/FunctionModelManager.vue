@@ -11,7 +11,7 @@
         </div>
         <p class="section-hint">{{ t('functionModel.' + role.key + 'Hint') }}</p>
         <p v-if="!role.available" class="section-hint section-warning">
-          {{ t('functionModel.' + role.key + 'Unavailable') }}
+          {{ t(role.basic ? 'functionModel.basicRoleUnavailable' : 'functionModel.' + role.key + 'Unavailable') }}
         </p>
       </div>
       <div class="model-select-row">
@@ -21,7 +21,8 @@
           :options="modelOptions"
           :placeholder="role.key === 'evaluationModel' ? t('functionModel.evaluationModelPlaceholder') : t('model.select.placeholder')"
           size="medium"
-          :clearable="role.key === 'evaluationModel'"
+          :clearable="role.key === 'evaluationModel' || role.basic"
+          :parameters="role.basic"
           :clear-label="t('model.selector.followDefault')"
           @focus="refreshModels"
           @config="handleOpenModelManager"
@@ -70,23 +71,33 @@ const servicesRef: Ref<AppServices | null> =
 const functionModelManager = useFunctionModelManager(servicesRef)
 const roles = computed(() => [
   {
+    basic: false,
     key: 'evaluationModel',
     model: functionModelManager.evaluationModel.value,
     available: functionModelManager.isEvaluationModelAvailable.value,
     save: functionModelManager.setEvaluationModel,
   },
   {
+    basic: false,
     key: 'imageRecognitionModel',
     model: functionModelManager.imageRecognitionModel.value,
     available: functionModelManager.isImageRecognitionModelAvailable.value,
     save: functionModelManager.setImageRecognitionModel,
   },
   {
+    basic: false,
     key: 'videoUnderstandingModel',
     model: functionModelManager.videoUnderstandingModel.value,
     available: functionModelManager.isVideoUnderstandingModelAvailable.value,
     save: functionModelManager.setVideoUnderstandingModel,
   },
+  ...(['basicAuthor', 'basicReviewer'] as const).map((key) => ({
+    basic: true,
+    key,
+    model: functionModelManager[key].value,
+    available: key === 'basicAuthor' ? functionModelManager.isBasicAuthorAvailable.value : functionModelManager.isBasicReviewerAvailable.value,
+    save: key === 'basicAuthor' ? functionModelManager.setBasicAuthor : functionModelManager.setBasicReviewer,
+  })),
 ])
 
 // 模型选项列表

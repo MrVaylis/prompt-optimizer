@@ -77,6 +77,7 @@ const buildTextSnapshot = (
     testVariantResults: session.testVariantResults,
     testVariantLastRunFingerprint: session.testVariantLastRunFingerprint,
     selectedOptimizeModelKey: session.selectedOptimizeModelKey,
+    selectedEvaluationModelKey: session.selectedEvaluationModelKey,
     selectedTestModelKey: session.selectedTestModelKey,
     selectedTemplateId: session.selectedTemplateId,
     selectedIterateTemplateId: session.selectedIterateTemplateId,

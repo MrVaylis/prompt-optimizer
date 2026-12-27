@@ -54,6 +54,7 @@ const stringFields = [
   'testContent',
   'selectedMessageId',
   'selectedOptimizeModelKey',
+  'selectedEvaluationModelKey',
   'selectedTestModelKey',
   'selectedTextModelKey',
   'selectedImageModelKey',

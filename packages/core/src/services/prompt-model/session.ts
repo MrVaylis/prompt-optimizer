@@ -84,6 +84,7 @@ export interface LegacyPromptSessionSnapshot {
   testVariants?: LegacyPromptSessionTestVariant[]
   testVariantResults?: Record<string, LegacyTextTestVariantResult | LegacyImageResult | null>
   testVariantLastRunFingerprint?: Record<string, string>
+  selectedEvaluationModelKey?: string
   selectedOptimizeModelKey?: string
   selectedTestModelKey?: string
   selectedTextModelKey?: string
@@ -586,6 +587,7 @@ export const promptSessionFromLegacySnapshot = (
     origin: snapshot.origin ?? { kind: 'workspace' },
     ui: {
       ...(snapshot.ui ?? {}),
+      ...(snapshot.selectedEvaluationModelKey ? { selectedEvaluationModelKey: snapshot.selectedEvaluationModelKey } : {}),
       ...(snapshot.selectedOptimizeModelKey
         ? { selectedOptimizeModelKey: snapshot.selectedOptimizeModelKey }
         : {}),

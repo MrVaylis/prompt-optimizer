@@ -45,6 +45,8 @@ test.use({ serviceWorkers: 'block', viewport: { width: 1440, height: 960 } })
 
 const activeEditorFrame = 'iframe[data-active-workspace="true"]'
 type EditorSurface = Page | FrameLocator
+const workspaceScore = (surface: EditorSurface) =>
+  surface.locator('.evaluation-entry').getByTestId('score-badge-prompt-only').getByTestId('score-value')
 async function editor(page: Page): Promise<EditorSurface> {
   // All interactions go through the visible UI; inactive/parked editors are never selected.
   await page.waitForFunction(() => {
@@ -235,7 +237,8 @@ async function delayedModel(
     }),
   )
   const pending = new Map<string, () => void>(),
-    seen: string[] = []
+    seen: string[] = [],
+    sourceSeen: string[] = []
   const state = { hold: true }
   await context.route(origin + '/model/v1/**', async (route) => {
     const req = route.request()
@@ -251,21 +254,25 @@ async function delayedModel(
       return
     }
     const stage = user.includes('workspacePrompt') ? 'evaluate' : 'optimize'
-    seen.push(letter + ':' + stage)
-    if (stage === holdStage && state.hold) await new Promise<void>((done) => pending.set(letter, done))
+    const target = user.match(/^\s*"workspacePrompt":\s*("(?:\\.|[^"\\])*")\s*,?$/mu)?.[1]
+    const sourceLane = stage === 'evaluate' && target && JSON.parse(target) === 'План для ' + letter
+    if (sourceLane) sourceSeen.push(letter)
+    else seen.push(letter + ':' + stage)
+    if (!sourceLane && stage === holdStage && state.hold) await new Promise<void>((done) => pending.set(letter, done))
+    const score = sourceLane ? 63 : 94
     const result =
       stage === 'optimize'
         ? 'План для ' + letter + ': проверь формат.'
         : JSON.stringify({
             score: {
-              overall: 94,
+              overall: score,
               dimensions: [
                 'goalClarity',
                 'instructionCompleteness',
                 'structuralExecutability',
                 'ambiguityControl',
                 'robustness',
-              ].map((key) => ({ key, label: key, score: 94 })),
+              ].map((key) => ({ key, label: key, score })),
             },
             summary: 'Проверено',
             improvements: [],
@@ -300,14 +307,14 @@ async function delayedModel(
         },
       })
   })
-  return { pending, seen, state }
+  return { pending, seen, sourceSeen, state }
 }
 
 test('parallel model requests in distinct tabs keep their own output, analysis and Logs', async ({
   context,
 }) => {
   test.setTimeout(75000)
-  const { pending, seen, state } = await delayedModel(context)
+  const { pending, seen, sourceSeen, state } = await delayedModel(context)
   const a = await context.newPage(),
     b = await context.newPage()
   try {
@@ -334,15 +341,16 @@ test('parallel model requests in distinct tabs keep their own output, analysis a
       await expect.poll(() => pending.has(letter)).toBe(true)
     }
     pending.get('B')!()
-    await expect(b.getByTestId('score-badge-prompt-only').getByTestId('score-value')).toHaveText('94')
-    await expect(a.getByTestId('score-badge-prompt-only').getByTestId('score-value')).toHaveCount(0)
+    await expect(workspaceScore(b)).toHaveText('94')
+    await expect(workspaceScore(a)).toHaveCount(0)
     await b.getByTestId('header-logs').click()
     await expect(b.getByTestId('api-activity-journal')).toBeVisible()
     await expect(b.getByTestId('actual-service-tier').first()).toContainText('priority')
     await b.keyboard.press('Escape')
     pending.get('A')!()
-    await expect(a.getByTestId('score-badge-prompt-only').getByTestId('score-value')).toHaveText('94')
+    await expect(workspaceScore(a)).toHaveText('94')
     expect(seen).toEqual(['A:optimize', 'B:optimize', 'B:evaluate', 'A:evaluate'])
+    expect([...sourceSeen].sort()).toEqual(['A', 'B'])
     for (const [page, letter] of [
       [a, 'A'],
       [b, 'B'],
@@ -366,7 +374,7 @@ test('parallel model requests in distinct tabs keep their own output, analysis a
     // Same named session, same optimizer run and measured score after a round-trip.
     await to(a, 'Сессия 2')
     await to(a, 'Сессия 1')
-    await expect(a.getByTestId('score-badge-prompt-only').getByTestId('score-value')).toHaveText('94')
+    await expect(workspaceScore(a)).toHaveText('94')
     await expect(a.getByTestId('basic-user-quality-review')).toContainText('94')
     // A real source editor edit; this is the same transaction history used by diagnostic replacements.
     const source = () =>
@@ -387,7 +395,7 @@ test('parallel model requests in distinct tabs keep their own output, analysis a
     // Four parallel candidates and their replay pointer belong to B; A cannot inherit them.
     await (await editor(b)).getByTestId('parallel-professional-open').click()
     await (await editor(b)).getByTestId('parallel-professional-run').click()
-    await expect((await editor(b)).getByTestId('parallel-professional-best')).toContainText('94/100')
+    await expect((await editor(b)).getByTestId('parallel-score-A')).toHaveText('94')
     await expect((await editor(b)).getByTestId('parallel-professional-best')).toBeEnabled()
     await (await editor(b))
       .getByTestId('parallel-professional-panel')
@@ -403,7 +411,7 @@ test('parallel model requests in distinct tabs keep their own output, analysis a
     await to(b, 'Сессия 2')
     const requestCount = seen.length
     await (await editor(b)).getByTestId('parallel-professional-open').click()
-    await expect((await editor(b)).getByTestId('parallel-professional-best')).toContainText('94/100')
+    await expect((await editor(b)).getByTestId('parallel-score-A')).toHaveText('94')
     expect(seen).toHaveLength(requestCount)
   } finally {
     for (const unblock of pending.values()) unblock()
@@ -449,10 +457,14 @@ test('all nine modes retain a strip above the editor without horizontal session 
           direction: getComputedStyle(el).flexDirection,
         })),
       ).toEqual({ wrap: 'wrap', direction: 'row' })
-      const row = await strip(page).boundingBox(),
-        body = await workspace.boundingBox()
-      expect(row!.y + row!.height).toBeLessThanOrEqual(body!.y + 2)
-      expect(body!.y - (row!.y + row!.height)).toBeLessThanOrEqual(24)
+      // Both the session strip and workspace respond asynchronously to ResizeObserver.
+      // Wait for their joint layout, without relaxing either geometric bound.
+      await expect.poll(async () => {
+        const row = await strip(page).boundingBox(), body = await workspace.boundingBox()
+        if (!row || !body) return false
+        const gap = body.y - (row.y + row.height)
+        return gap >= -2 && gap <= 24
+      }, { message: `${path} at ${width}px: session strip must remain above workspace` }).toBe(true)
     }
   }
 })
@@ -680,7 +692,7 @@ test('one tab keeps overlapping sessions isolated; switches never navigate the t
     }
     pending.get('B')!()
     const badge = async () =>
-      (await editor(page)).getByTestId('score-badge-prompt-only').getByTestId('score-value')
+      workspaceScore(await editor(page))
     await expect(await badge()).toHaveText('94')
     await expect.poll(() => saved(b)).toContain('План для B: проверь формат.')
     await expect.poll(() => saved(a)).not.toContain('План для B')
@@ -817,7 +829,7 @@ test('an in-flight evaluation can finish after selecting a different empty sessi
   context,
   page,
 }) => {
-  const { pending, seen } = await delayedModel(context, 'evaluate')
+  const { pending, seen, sourceSeen } = await delayedModel(context, 'evaluate')
   await page.goto(origin + '/#/basic/user')
   try {
     await draft(page, 'План для A')
@@ -828,14 +840,15 @@ test('an in-flight evaluation can finish after selecting a different empty sessi
     await expect.poll(async () => selected(await editor(page)).innerText()).toBe('Сессия 2')
     const b = await editor(page)
     pending.get('A')!()
-    await expect(page.getByTestId('score-badge-prompt-only').getByTestId('score-value')).toHaveText('94')
-    await expect(b.getByTestId('score-badge-prompt-only').getByTestId('score-value')).toHaveCount(0)
+    await expect(workspaceScore(page)).toHaveText('94')
+    await expect(workspaceScore(b)).toHaveCount(0)
     expect(await value(page)).toBe('')
     await strip(b).getByRole('button', { name: 'Сессия 1', exact: true }).click()
     await expect(selected(page)).toHaveText('Сессия 1')
-    await expect(page.getByTestId('score-badge-prompt-only').getByTestId('score-value')).toBeVisible()
+    await expect(workspaceScore(page)).toBeVisible()
     expect(await page.evaluate(() => performance.timeOrigin)).toBe(stamp)
     expect(seen).toEqual(['A:optimize', 'A:evaluate'])
+    expect(sourceSeen).toEqual(['A'])
   } finally {
     for (const unblock of pending.values()) unblock()
   }

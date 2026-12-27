@@ -40,6 +40,7 @@ import { loadConfig, type MCPServerConfig } from './config/environment.js';
 import * as logger from './utils/logging.js';
 import { ParameterValidator } from './adapters/parameter-adapter.js';
 import { getTemplateOptions, getDefaultTemplateId } from './config/templates.js';
+import { registerWorkspaceRoutes } from './workspace-http.js';
 import { registerHealthzRoute } from './health.js';
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import express from 'express';
@@ -404,6 +405,17 @@ async function main() {
     logger.info(`Node.js runtime: ${process.version}`);
     logger.info(`Transport: ${transport}, Port: ${port}`);
 
+    // Browser credentials stay in the browser. The workspace must not require a
+    // fictitious server-side LLM key or turn a missing model into a working MCP.
+    if (transport === 'http' && process.env.WORKSPACE_DATA_DIR &&
+        !Object.values((await import('@prompt-optimizer/core')).defaultModels).some(model => model.enabled)) {
+      const storageOnly = express();
+      registerWorkspaceRoutes(storageOnly, process.env.WORKSPACE_DATA_DIR);
+      storageOnly.get('/healthz', (_req,res) => res.json({ workspace: 'ready', mcp: 'unconfigured' }));
+      storageOnly.use('/mcp', (_req,res) => { res.status(503).json({error:'model_not_configured'}); });
+      storageOnly.listen(port, DEFAULT_HTTP_HOST, () => logger.info('Workspace HTTP ready; no server-side LLM configured'));
+      return;
+    }
     // 初始化 Core 服务（一次性，用于验证配置）
     logger.info('Initializing Core services...');
     const coreServices = CoreServicesManager.getInstance();
@@ -415,6 +427,7 @@ async function main() {
       logger.info('Starting HTTP server with session management...');
       // 使用 Express 和会话管理支持多客户端连接
       const app = express();
+      if (process.env.WORKSPACE_DATA_DIR) registerWorkspaceRoutes(app, process.env.WORKSPACE_DATA_DIR);
       app.use(express.json());
       registerHealthzRoute(app, coreServices);
       logger.info('Express app configured');

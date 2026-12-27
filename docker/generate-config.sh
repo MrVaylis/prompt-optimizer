@@ -17,6 +17,8 @@ fi
 
 # 构建包含全部 VITE_* 变量的运行时配置（同时注入带前缀与不带前缀的键）
 CONFIG_BODY=""
+WORKSPACE_ENABLED=false
+if [ -n "${WORKSPACE_DATA_DIR:-}" ]; then WORKSPACE_ENABLED=true; fi
 COUNT=0
 
 # 仅打印变量名，避免将 VITE_* 密钥值明文输出到容器日志
@@ -51,6 +53,7 @@ cat > "$CONFIG_FILE" << EOF || exit 1
 // 此文件由容器启动时生成，用于在运行时向前端注入环境变量
 // 同时提供带前缀与不带前缀的两个副本，方便不同读取策略
 window.runtime_config = Object.assign({}, (window.runtime_config || {}), {
+  SERVER_WORKSPACES: ${WORKSPACE_ENABLED},
 ${CONFIG_BODY}
 });
 console.log("运行时配置已加载，共注入 ${COUNT} 个 VITE_* 变量（双份键）");

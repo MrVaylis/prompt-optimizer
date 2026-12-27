@@ -417,3 +417,181 @@ test('all nine modes retain a strip above the editor without horizontal session 
     }
   }
 })
+
+test('numbered session pills occupy every row from the physical right edge in all workspace modes', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(100_000)
+  await context.route(
+    (url) => url.origin !== origin,
+    (route) => route.abort(),
+  )
+  await page.goto(origin + '/#/basic/user')
+  await expect(selected(page)).toHaveText('Сессия 1')
+  // Six numbered rows through the real fixture HTTP API, not an injected DOM.
+  for (let i = 2; i <= 6; i++) {
+    const request = await page.request.post(origin + '/api/workspaces', {
+      headers: client,
+      data: { id: await page.evaluate(() => crypto.randomUUID()) },
+    })
+    expect(request.ok()).toBe(true)
+  }
+  await page.reload()
+  const pills = strip(page).locator('.session-pill')
+  await expect(pills).toHaveCount(6)
+  const names = Array.from({ length: 6 }, (_v, i) => `Сессия ${i + 1}`)
+  await expect(pills.locator('.label')).toHaveText(names)
+  for (const path of [
+    'basic/user',
+    'basic/system',
+    'pro/variable',
+    'pro/multi',
+    'image/text2image',
+    'image/image2image',
+    'image/multiimage',
+    'video/create',
+    'arena',
+  ]) {
+    await page.goto(origin + '/#/' + path)
+    await expect(pills.locator('.label')).toHaveText(names)
+    for (const width of [2560, 1440, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: width === 2560 ? 1279 : 900 })
+      await expectCompactStrip(page, width >= 1440)
+      const geometry = await strip(page).evaluate((nav) => {
+        const box = nav.getBoundingClientRect()
+        const rightEdge = box.right - Number.parseFloat(getComputedStyle(nav).paddingRight)
+        const nodes = Array.from(nav.querySelectorAll('.session-pill, .session-add'))
+        const boxes = nodes.map((node) => {
+          const rect = node.getBoundingClientRect()
+          return { left: rect.left, right: rect.right, midY: (rect.top + rect.bottom) / 2 }
+        })
+        let lines = 0
+        const valid = boxes.every((rect, index) => {
+          const previous = boxes[index - 1]
+          if (!previous || rect.midY > previous.midY + 10) {
+            lines++
+            return Math.abs(rect.right - rightEdge) <= 1
+          }
+          return Math.abs(rect.midY - previous.midY) <= 2 && rect.right <= previous.left + 1
+        })
+        return { valid, lines, count: nodes.length, noHorizontalScroll: nav.scrollWidth <= nav.clientWidth + 1 }
+      })
+      expect(geometry.valid, `${path} @ ${width}px: ${JSON.stringify(geometry)}`).toBe(true)
+      expect(geometry.count).toBe(7)
+      expect(geometry.noHorizontalScroll).toBe(true)
+      if (width <= 390) expect(geometry.lines).toBeGreaterThan(1)
+    }
+  }
+})
+
+test('the selected pill uses theme tokens and the pencil fill stays white through interaction states', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(60_000)
+  await context.route(
+    (url) => url.origin !== origin,
+    (route) => route.abort(),
+  )
+  await page.goto(origin + '/#/basic/user')
+  await expect(selected(page)).toHaveText('Сессия 1')
+  const request = await page.request.post(origin + '/api/workspaces', {
+    headers: client,
+    data: { id: await page.evaluate(() => crypto.randomUUID()) },
+  })
+  expect(request.ok()).toBe(true)
+  await page.reload()
+  const active = strip(page).locator('.session-pill.active')
+  const inactive = strip(page).locator('.session-pill:not(.active)')
+  await expect(active.locator('.label')).toHaveText('Сессия 1')
+  await expect(inactive.locator('.label')).toHaveText('Сессия 2')
+  const paint = async () =>
+    active.evaluate((pill) => {
+      const label = pill.querySelector('.label')!
+      const reference = document.createElement('span')
+      reference.style.backgroundColor = 'var(--ui-primary)'
+      reference.style.borderColor = 'var(--ui-primary-border)'
+      reference.style.color = 'var(--ui-primary-fg)'
+      reference.style.borderRadius = 'var(--ui-radius-pill)'
+      reference.style.fontSize = 'var(--ui-text-sm)'
+      pill.append(reference)
+      const expected = getComputedStyle(reference)
+      const actual = getComputedStyle(pill)
+      const style = getComputedStyle(label)
+      const matched =
+        actual.backgroundColor === expected.backgroundColor &&
+        actual.borderTopColor === expected.borderTopColor &&
+        style.color === expected.color &&
+        actual.borderTopLeftRadius === expected.borderTopLeftRadius &&
+        style.fontSize === expected.fontSize &&
+        style.fontWeight === '600'
+      reference.remove()
+      return matched
+    })
+  const pencilPaint = (button: ReturnType<Page['locator']>) =>
+    button.evaluate((el) => {
+      const svg = el.querySelector('svg')!
+      return {
+        fill: getComputedStyle(svg).fill,
+        pathsWhite: [...svg.querySelectorAll('path')].every(
+          (path) => getComputedStyle(path).fill === 'rgb(255, 255, 255)',
+        ),
+        stroke: getComputedStyle(svg).stroke,
+        opacity: getComputedStyle(el).opacity,
+      }
+    })
+  for (const [themeId, label] of [
+    ['dark', 'Тёмная'],
+    ['light', 'Светлая'],
+  ] as const) {
+    if ((await page.locator('html').getAttribute('data-ui-theme')) !== themeId) {
+      await page.locator('.theme-toggle').click()
+      await page.locator('.n-dropdown-option').filter({ hasText: label }).click()
+      await expect(page.locator('html')).toHaveAttribute('data-ui-theme', themeId)
+    }
+    await expect.poll(paint).toBe(true)
+    const a = active.getByRole('button', { name: /Переименовать/ })
+    const b = inactive.getByRole('button', { name: /Переименовать/ })
+    const neutral = await pencilPaint(b)
+    expect(neutral).toMatchObject({ fill: 'rgb(255, 255, 255)', pathsWhite: true, opacity: '1' })
+    expect(await pencilPaint(a)).toEqual(neutral)
+    for (const button of [a, b]) {
+      await button.hover()
+      expect(await pencilPaint(button)).toEqual(neutral)
+      await button.locator('xpath=preceding-sibling::button[1]').focus()
+      await page.keyboard.press('Tab')
+      await expect(button).toBeFocused()
+      expect(await pencilPaint(button)).toEqual(neutral)
+      const outline = await button.evaluate((el) => getComputedStyle(el).outlineStyle)
+      expect(outline).toBe('solid')
+    }
+    // The real close-confirmation request briefly disables all buttons. Verify
+    // both active and inactive pencil paint during that actual busy state.
+    let unblock!: () => void
+    const pending = new Promise<void>((done) => {
+      unblock = done
+    })
+    const catalogUrl = origin + '/api/workspaces'
+    const holdCatalog = async (route: import('@playwright/test').Route) => {
+      if (route.request().method() === 'GET') await pending
+      await route.continue()
+    }
+    await page.route(catalogUrl, holdCatalog)
+    try {
+      await inactive.getByRole('button', { name: /Закрыть сессию/ }).click()
+      await expect(a).toBeDisabled()
+      await expect(b).toBeDisabled()
+      expect(await pencilPaint(a)).toEqual(neutral)
+      expect(await pencilPaint(b)).toEqual(neutral)
+    } finally {
+      unblock()
+    }
+    await page.getByRole('dialog').getByRole('button', { name: 'Отмена', exact: true }).click()
+    await page.unroute(catalogUrl, holdCatalog)
+  }
+  await inactive.locator('.label').focus()
+  await page.keyboard.press('Enter')
+  await expect(selected(page)).toHaveText('Сессия 2')
+  await expect.poll(paint).toBe(true)
+})

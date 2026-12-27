@@ -18,12 +18,12 @@
       </button>
       <button
         type="button"
-        class="icon"
+        class="icon rename"
         :aria-label="t('sessions.rename') + ': ' + name(row)"
         :disabled="busy"
         @click="rename(row)"
       >
-        <Pencil :size="14" />
+        <Pencil :size="14" class="session-pencil" fill="#fff" aria-hidden="true" />
       </button>
       <button
         type="button"
@@ -183,6 +183,8 @@ onBeforeUnmount(() => {
 <style scoped>
 .session-wrap {
   display: flex;
+  /* Session numbering has a physical right-to-left order in every locale. */
+  direction: ltr;
   flex-flow: row-reverse wrap;
   justify-content: flex-start;
   align-items: center;
@@ -204,13 +206,17 @@ onBeforeUnmount(() => {
   color: var(--ui-text-1);
   background: var(--ui-surface);
   border: 1px solid var(--ui-border);
-  border-radius: 999px;
+  border-radius: var(--ui-radius-pill);
   max-width: 100%;
   min-width: 0;
 }
 .session-pill.active {
-  color: var(--ui-primary-color, var(--n-primary-color, #159669));
-  border-color: currentColor;
+  background: var(--ui-primary);
+  border-color: var(--ui-primary-border);
+  color: var(--ui-primary-fg);
+}
+.session-pill.active .label {
+  font-weight: 600;
 }
 .session-pill button,
 .session-add {
@@ -221,6 +227,9 @@ onBeforeUnmount(() => {
   color: inherit;
   background: transparent;
   border: 0;
+  font: inherit;
+  font-size: var(--ui-text-sm);
+  line-height: 1.4;
 }
 .label {
   padding: 0 6px 0 12px;
@@ -236,18 +245,26 @@ onBeforeUnmount(() => {
   place-items: center;
   min-width: 30px;
 }
+/* Keep the pencil's white fill independent of active, hover, keyboard focus
+   and disabled states. Its neutral outline stays legible in light themes. */
+.session-pill .rename {
+  color: var(--ui-text-1);
+}
 .session-pill .danger {
   color: var(--ui-error, #d03050);
   margin-inline-end: 3px;
 }
 .session-wrap button:focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--ui-accent);
   outline-offset: 1px;
-  border-radius: 999px;
+  border-radius: var(--ui-radius-pill);
 }
 .session-wrap button:disabled {
   opacity: 0.55;
   cursor: default;
+}
+.session-pill .rename:disabled {
+  opacity: 1;
 }
 .session-note {
   flex-basis: 100%;

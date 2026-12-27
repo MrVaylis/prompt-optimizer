@@ -744,7 +744,8 @@ test('opening failure never deletes the selected draft; idle and closed editor c
   await expect(strip(page).locator('.session-add')).toBeEnabled()
   await expect(selected(page)).toHaveText('Сессия 1')
   await expect(strip(page).locator('.session-pill')).toHaveCount(2)
-  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await input(page).click()
   await draft(page, 'Редактор остаётся доступен')
   await page.unroute(sheetUrl)
   await strip(page).getByRole('button', { name: 'Закрыть сессию: Сессия 1' }).click()
@@ -772,4 +773,39 @@ test('opening failure never deletes the selected draft; idle and closed editor c
         .count(),
     )
     .toBe(6)
+})
+
+test('theme and auto-analysis settings stay browser-wide between mounted editors', async ({
+  context,
+  page,
+}) => {
+  await context.route(
+    (url) => url.origin !== origin,
+    (r) => r.abort(),
+  )
+  await page.goto(origin + '/#/basic/user')
+  await expect(selected(page)).toHaveText('Сессия 1')
+  await strip(page).locator('.session-add').click()
+  await expect.poll(async () => selected(await editor(page)).innerText()).toBe('Сессия 2')
+  const b = await editor(page)
+  const theme = (await b.locator('html').getAttribute('data-ui-theme')) === 'dark' ? 'light' : 'dark'
+  await b.locator('.theme-toggle').click()
+  await b
+    .locator('.n-dropdown-option')
+    .filter({ hasText: theme === 'dark' ? 'Тёмная' : 'Светлая' })
+    .click()
+  await expect(b.locator('html')).toHaveAttribute('data-ui-theme', theme)
+  await b.getByTestId('header-tools-menu-trigger').click()
+  await b.getByTestId('header-settings').click()
+  const toggle = b.getByTestId('auto-analyze-setting')
+  await expect(toggle).toHaveAttribute('aria-checked', 'true')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-checked', 'false')
+  await page.keyboard.press('Escape')
+  await strip(b).getByRole('button', { name: 'Сессия 1', exact: true }).click()
+  await expect(selected(page)).toHaveText('Сессия 1')
+  await expect(page.locator('html')).toHaveAttribute('data-ui-theme', theme)
+  await page.getByTestId('header-tools-menu-trigger').click()
+  await page.getByTestId('header-settings').click()
+  await expect(page.getByTestId('auto-analyze-setting')).toHaveAttribute('aria-checked', 'false')
 })

@@ -167,10 +167,11 @@ function remove() {
       toast.warning(t('sessions.busy'))
       return
     }
-    const replacement = async () => [...rows.value].reverse().find((other) => other.id !== row.id)?.id ?? (await createWorkspace()).id
+    closing.value = null
+    const replacement = async () =>
+      [...rows.value].reverse().find((other) => other.id !== row.id)?.id ?? (await createWorkspace()).id
     if (view) await view.close(row.id, replacement, () => closeWorkspace(row))
     else await closeWorkspace(row)
-    closing.value = null
   })
   return false
 }

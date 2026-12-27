@@ -1,5 +1,6 @@
 import { Template } from './types'
 import { Message } from '../llm/types'
+import { toModelMessage } from '../llm/messages'
 import { Mustache } from './minimal'
 import { TemplateValidationError } from './errors'
 import type { OptimizationMode, ConversationMessage, ToolDefinition } from '../prompt/types'
@@ -207,10 +208,7 @@ export class TemplateProcessor {
         this.PLAIN_TEXT_RENDER_OPTIONS,
       )
 
-      return {
-        role: msg.role,
-        content: processedContent,
-      }
+      return toModelMessage({ ...msg, content: processedContent })
     })
   }
 

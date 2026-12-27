@@ -28,6 +28,11 @@ export class DesktopRunRepositoryError extends Error {
   }
 }
 
+// Recompute conditional patches on every compare-and-set attempt. A null
+// patch leaves the revision of a run that already finished unchanged.
+type RunUpdate =
+  Partial<DesktopRun> | ((current: Readonly<DesktopRun>) => Partial<DesktopRun> | null)
+
 export function createDesktopRunRepository(storage: IStorageProvider) {
   const parse = (raw: string | null): DesktopRun[] => {
     if (raw === null) return []
@@ -63,15 +68,21 @@ export function createDesktopRunRepository(storage: IStorageProvider) {
     return parsed as DesktopRun[]
   }
   const list = async () => parse(await storage.getItem(DESKTOP_RUNS_KEY))
-  const change = async <Result>(modifier: (runs: DesktopRun[]) => Result): Promise<Result> => {
+  const change = async <Result,>(
+    modifier: (runs: DesktopRun[]) => Result,
+    options?: { allowOverLimit?: boolean },
+  ): Promise<Result> => {
     if (!storage.compareAndSetItem) throw new DesktopRunRepositoryError('ATOMIC_STORAGE_REQUIRED')
     for (let attempt = 0; attempt < 12; attempt++) {
       const original = await storage.getItem(DESKTOP_RUNS_KEY)
       const runs = parse(original)
       const result = modifier(runs)
       const value = JSON.stringify(runs)
+      if (value === (original ?? '[]')) return result
       parse(value)
-      if (value.length > 32 * 1024 * 1024) throw new DesktopRunRepositoryError('RUN_STORE_FULL')
+      if (!options?.allowOverLimit && value.length > 32 * 1024 * 1024) {
+        throw new DesktopRunRepositoryError('RUN_STORE_FULL')
+      }
       if (await storage.compareAndSetItem(DESKTOP_RUNS_KEY, original, value)) return result
     }
     throw new DesktopRunRepositoryError('RUN_STORE_CONFLICT')
@@ -99,51 +110,87 @@ export function createDesktopRunRepository(storage: IStorageProvider) {
         runs.push(run)
         return run
       }),
-    interrupt: (id: string, ownerId: string, error: NonNullable<DesktopRun['error']>) =>
-      change((runs) => {
-        const run = runs.find((item) => item.id === id)
-        if (!run || run.deleted) throw new DesktopRunRepositoryError('RUN_NOT_FOUND')
-        if (run.status === 'running' && run.ownerId === ownerId) {
-          run.status = 'interrupted'
-          run.error = error
-          run.updatedAt++
+    interrupt: async (id: string, ownerId: string, error: NonNullable<DesktopRun['error']>) => {
+      for (const detail of ['full', 'status'] as const) {
+        try {
+          return await change((runs) => {
+            const run = runs.find((item) => item.id === id)
+            if (!run || run.deleted) throw new DesktopRunRepositoryError('RUN_NOT_FOUND')
+            if (run.status === 'running' && run.ownerId === ownerId) {
+              run.status = 'interrupted'
+              if (detail === 'full') {
+                run.error = error
+              } else {
+                delete run.error
+                delete run.partial
+                delete run.reasoning
+              }
+              run.updatedAt++
+            }
+            return run
+          })
+        } catch (cause) {
+          if (!(cause instanceof DesktopRunRepositoryError) || cause.code !== 'RUN_STORE_FULL')
+            throw cause
         }
-        return run
-      }),
-    update: (id: string, updates: Partial<DesktopRun>) =>
+      }
+      return change(
+        (runs) => {
+          const run = runs.find((item) => item.id === id)
+          if (!run || run.deleted) throw new DesktopRunRepositoryError('RUN_NOT_FOUND')
+          if (run.status === 'running' && run.ownerId === ownerId) {
+            run.status = 'interrupted'
+            delete run.error
+            delete run.partial
+            delete run.reasoning
+            run.updatedAt++
+          }
+          return run
+        },
+        { allowOverLimit: true },
+      )
+    },
+    update: (id: string, updates: RunUpdate, options?: { allowOverLimit?: boolean }) =>
       change((runs) => {
         const run = runs.find((item) => item.id === id)
         if (!run) throw new DesktopRunRepositoryError('RUN_NOT_FOUND')
         if (run.deleted) throw new DesktopRunRepositoryError('RUN_DELETED')
-        Object.assign(run, updates, { id, updatedAt: Math.max(Date.now(), run.updatedAt + 1) })
+        const patch = typeof updates === 'function' ? updates(run) : updates
+        if (patch)
+          Object.assign(run, patch, { id, updatedAt: Math.max(Date.now(), run.updatedAt + 1) })
         return run
-      }),
+      }, options),
     delete: (id: string, expectedUpdatedAt: number) =>
-      change((runs) => {
-        const position = runs.findIndex((item) => item.id === id)
-        if (position < 0) return
-        if (runs[position].status === 'running') throw new DesktopRunRepositoryError('RUN_ACTIVE')
-        if (runs[position].updatedAt !== expectedUpdatedAt)
-          throw new DesktopRunRepositoryError('REVISION_CONFLICT')
-        const run = runs[position]
-        runs[position] = {
-          id: run.id,
-          requestKey: run.requestKey,
-          requestHash: run.requestHash,
-          ownerId: run.ownerId,
-          kind: run.kind,
-          status: run.status,
-          createdAt: run.createdAt,
-          updatedAt: Date.now(),
-          saved: false,
-          input: null,
-          deleted: true,
-        }
-      }),
+      change(
+        (runs) => {
+          const position = runs.findIndex((item) => item.id === id)
+          if (position < 0) return
+          if (runs[position].status === 'running') throw new DesktopRunRepositoryError('RUN_ACTIVE')
+          if (runs[position].updatedAt !== expectedUpdatedAt)
+            throw new DesktopRunRepositoryError('REVISION_CONFLICT')
+          const run = runs[position]
+          runs[position] = {
+            id: run.id,
+            requestKey: run.requestKey,
+            requestHash: run.requestHash,
+            ownerId: run.ownerId,
+            kind: run.kind,
+            status: run.status,
+            createdAt: run.createdAt,
+            updatedAt: Date.now(),
+            saved: false,
+            input: null,
+            deleted: true,
+          }
+        },
+        { allowOverLimit: true },
+      ),
     async exportData() {
       return {
         version: 1,
-        runs: (await list()).filter((run) => run.deleted || (run.saved && run.status !== 'running')),
+        runs: (await list()).filter(
+          (run) => run.deleted || (run.saved && run.status !== 'running'),
+        ),
       }
     },
     async getDataType() {
@@ -179,7 +226,9 @@ export function createDesktopRunRepository(storage: IStorageProvider) {
     for (const run of incoming) {
       if (run.status === 'running' || (!run.deleted && !run.saved))
         throw new DesktopRunRepositoryError('RUN_BACKUP_INVALID')
-      const previous = merged.find((item) => item.id === run.id || item.requestKey === run.requestKey)
+      const previous = merged.find(
+        (item) => item.id === run.id || item.requestKey === run.requestKey,
+      )
       if (previous && JSON.stringify(previous) !== JSON.stringify(run))
         throw new DesktopRunRepositoryError('RUN_IMPORT_CONFLICT')
       if (!previous) merged.push(run)

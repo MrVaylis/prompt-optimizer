@@ -642,6 +642,14 @@ function onUrlEnter() {
   if (source.value && !busy.value) void generate()
 }
 
+function registerCancel(at: number, cancel: () => Promise<void>) {
+  if (at !== revision) {
+    void cancel().catch(() => {})
+    return
+  }
+  activeCancel = cancel
+}
+
 function cancelActiveProcessing() {
   if (!activeCancel) return
   const cancel = activeCancel
@@ -757,11 +765,9 @@ async function generate() {
       if (typeof selected === 'string') {
         busyStage.value = 'downloading'
         targetFile = await fetchReferenceVideoFile(selected, {
-          onCancelRegister: (cancel) => {
-            activeCancel = cancel
-          },
+          onCancelRegister: (cancel) => registerCancel(at, cancel),
         })
-        activeCancel = null
+        if (at === revision) activeCancel = null
         if (at !== revision) return
       } else {
         targetFile = selected
@@ -770,11 +776,9 @@ async function generate() {
       const { frames, effectiveRange } = await extractSampledVideoFrames(targetFile, {
         range: typeof selected === 'string' ? null : clip,
         isCancelled: () => at !== revision,
-        onCancelRegister: (cancel) => {
-          activeCancel = cancel
-        },
+        onCancelRegister: (cancel) => registerCancel(at, cancel),
       })
-      activeCancel = null
+      if (at === revision) activeCancel = null
       if (at !== revision) return
 
       busyStage.value = 'analyzing'
@@ -804,12 +808,10 @@ async function generate() {
           : readOrTrimReferenceVideo(selected, {
               range: clip,
               duration: durationSeconds.value,
-              onCancelRegister: (cancel) => {
-                activeCancel = cancel
-              },
+              onCancelRegister: (cancel) => registerCancel(at, cancel),
             }),
       ])
-      activeCancel = null
+      if (at === revision) activeCancel = null
       if (at !== revision) return
       busyStage.value = 'analyzing'
       const [instruction] = TemplateProcessor.processTemplate(template, {})
@@ -825,8 +827,8 @@ async function generate() {
   } catch (cause) {
     if (at === revision) error.value = resolveErrorText(cause)
   } finally {
-    activeCancel = null
     if (at === revision) {
+      activeCancel = null
       busy.value = false
       busyStage.value = 'analyzing'
     }

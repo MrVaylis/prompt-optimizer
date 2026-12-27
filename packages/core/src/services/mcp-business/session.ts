@@ -263,11 +263,26 @@ export function createProductBusiness(
     )
     const response = { revision: snapshotRevision(stage.values, sourceId), result }
     options.assertActive?.()
-    await stage.commit(
-      storage,
-      { key: receiptKey, value: JSON.stringify({ signature, result: response }) },
-      options.assertActive,
-    )
+    try {
+      await stage.commit(
+        storage,
+        { key: receiptKey, value: JSON.stringify({ signature, result: response }) },
+        options.assertActive,
+      )
+    } catch (error) {
+      if (
+        error instanceof DesktopBusinessError &&
+        ['REVISION_CONFLICT', 'REQUEST_ALREADY_COMMITTED'].includes(error.code)
+      ) {
+        const committed = await storage.getItem(receiptKey)
+        if (committed) {
+          const receipt = JSON.parse(committed) as { signature: string; result: unknown }
+          if (receipt.signature !== signature) throw new DesktopBusinessError('REQUEST_KEY_REUSED')
+          return receipt.result
+        }
+      }
+      throw error
+    }
     return response
   }
   return { call, close: () => runs.close() }

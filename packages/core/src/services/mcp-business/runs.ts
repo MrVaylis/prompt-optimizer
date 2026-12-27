@@ -2,7 +2,11 @@ import { v4 as randomUUID } from 'uuid'
 import { jsonrepair } from 'jsonrepair'
 import { hashText } from '../../utils/portable-crypto'
 import { extractBalancedJson, extractJsonFence } from '../../utils/json-response'
-import { createDesktopRunRepository, type DesktopRun } from '../desktop-runs/repository'
+import {
+  createDesktopRunRepository,
+  DesktopRunRepositoryError,
+  type DesktopRun,
+} from '../desktop-runs/repository'
 import { createRunArchive } from '../desktop-runs/archive'
 import { createComparisonRepository } from '../text-comparison/repository'
 import { decodeTextModelSelection } from '../model/selection'
@@ -107,6 +111,7 @@ export interface RunInput {
   timeoutMs?: number
 }
 type ActiveRun = { controller: AbortController; task: Promise<void>; state: DesktopRun }
+type RunResult = Pick<DesktopRun, 'status' | 'output' | 'error'>
 
 export class ProductRuns {
   readonly repository
@@ -134,18 +139,30 @@ export class ProductRuns {
       !input.request ||
       typeof input.request !== 'object' ||
       Array.isArray(input.request) ||
-      Object.keys(input).some((key) => !['kind', 'request', 'source', 'promptField', 'inputRunId', 'timeoutMs'].includes(key))
+      Object.keys(input).some(
+        (key) =>
+          !['kind', 'request', 'source', 'promptField', 'inputRunId', 'timeoutMs'].includes(key),
+      )
     ) {
       throw new DesktopBusinessError('INVALID_INPUT')
     }
-    if (input.promptField !== undefined && !['systemPrompt', 'userPrompt'].includes(input.promptField))
+    if (
+      input.promptField !== undefined &&
+      !['systemPrompt', 'userPrompt'].includes(input.promptField)
+    )
       throw new DesktopBusinessError('INVALID_INPUT')
-    if (input.source && (!input.source.expectedRevision || typeof input.source.expectedRevision !== 'string')) {
+    if (
+      input.source &&
+      (!input.source.expectedRevision || typeof input.source.expectedRevision !== 'string')
+    ) {
       throw new DesktopBusinessError('ASSET_REVISION_REQUIRED')
     }
     if ('configSnapshot' in input.request || 'modelConfig' in input.request)
       throw new DesktopBusinessError('USE_SAVED_MODEL_CONFIGURATION')
-    if (input.timeoutMs !== undefined && (!Number.isInteger(input.timeoutMs) || input.timeoutMs < 100 || input.timeoutMs > 600_000)) {
+    if (
+      input.timeoutMs !== undefined &&
+      (!Number.isInteger(input.timeoutMs) || input.timeoutMs < 100 || input.timeoutMs > 600_000)
+    ) {
       throw new DesktopBusinessError('INVALID_TIMEOUT')
     }
     const requestHash = hashText(JSON.stringify(input))
@@ -161,9 +178,11 @@ export class ProductRuns {
     const request = structuredClone(input.request)
     if (input.inputRunId) {
       const dependency = await this.get(input.inputRunId)
-      if (dependency.status !== 'succeeded') throw new DesktopBusinessError('INPUT_RUN_NOT_SUCCEEDED')
+      if (dependency.status !== 'succeeded')
+        throw new DesktopBusinessError('INPUT_RUN_NOT_SUCCEEDED')
       const output = dependency.output ?? dependency.partial
-      if (typeof output !== 'string' || !output.trim()) throw new DesktopBusinessError('INPUT_RUN_NOT_TEXT')
+      if (typeof output !== 'string' || !output.trim())
+        throw new DesktopBusinessError('INPUT_RUN_NOT_TEXT')
       const original = (dependency.input as { request?: Record<string, unknown> })?.request ?? {}
       if (input.kind === 'test') request[input.promptField ?? 'systemPrompt'] = output
       else if (input.kind === 'optimize') request.targetPrompt ??= output
@@ -175,7 +194,10 @@ export class ProductRuns {
       } else if (input.kind === 'evaluate') {
         if (request.type === 'result') {
           request.target ??= {
-            workspacePrompt: dependency.kind === 'optimize' ? output : original.systemPrompt || original.userPrompt,
+            workspacePrompt:
+              dependency.kind === 'optimize'
+                ? output
+                : original.systemPrompt || original.userPrompt,
           }
           request.testCase = {
             id: dependency.id,
@@ -199,7 +221,9 @@ export class ProductRuns {
           request.target = {
             ...baseTarget,
             workspacePrompt: baseTarget.workspacePrompt ?? output,
-            ...(typeof refPrompt === 'string' && refPrompt && baseTarget.referencePrompt === undefined
+            ...(typeof refPrompt === 'string' &&
+            refPrompt &&
+            baseTarget.referencePrompt === undefined
               ? { referencePrompt: refPrompt }
               : {}),
           }
@@ -207,14 +231,19 @@ export class ProductRuns {
       } else throw new DesktopBusinessError('INPUT_RUN_NOT_SUPPORTED')
     }
     if (input.source) {
-      const reader = createReadonlyAssetReader(stage, { sourceId: this.sourceId, sourceEpoch: 'business-v1' }, this.revisionKeys)
+      const reader = createReadonlyAssetReader(
+        stage,
+        { sourceId: this.sourceId, sourceEpoch: 'business-v1' },
+        this.revisionKeys,
+      )
       const version = await reader.getAssetVersion(input.source)
       const text = version.content.text
       if (input.kind === 'optimize') request.targetPrompt = text
       else if (input.kind === 'iterate') request.originalPrompt = text
       else if (input.kind === 'test') request[input.promptField ?? 'systemPrompt'] = text
       else if (input.kind === 'image' || input.kind === 'video') request.prompt = text
-      else if (input.kind === 'evaluate') request.target = { ...((request.target as object) ?? {}), workspacePrompt: text }
+      else if (input.kind === 'evaluate')
+        request.target = { ...((request.target as object) ?? {}), workspacePrompt: text }
       else throw new DesktopBusinessError('SOURCE_NOT_SUPPORTED_FOR_RUN')
     }
     const prepareTest = async (candidate: Record<string, unknown>) => {
@@ -230,13 +259,24 @@ export class ProductRuns {
       if (candidate.source) {
         const selection = candidate.source as AssetVersionSelection
         if (!selection.expectedRevision) throw new DesktopBusinessError('ASSET_REVISION_REQUIRED')
-        const reader = createReadonlyAssetReader(stage, { sourceId: this.sourceId, sourceEpoch: 'business-v1' }, this.revisionKeys)
+        const reader = createReadonlyAssetReader(
+          stage,
+          { sourceId: this.sourceId, sourceEpoch: 'business-v1' },
+          this.revisionKeys,
+        )
         const version = await reader.getAssetVersion(selection)
-        if (candidate.promptField !== undefined && !['systemPrompt', 'userPrompt'].includes(candidate.promptField as string))
+        if (
+          candidate.promptField !== undefined &&
+          !['systemPrompt', 'userPrompt'].includes(candidate.promptField as string)
+        )
           throw new DesktopBusinessError('INVALID_INPUT')
         candidate[(candidate.promptField as string) ?? 'systemPrompt'] = version.content.text
       }
-      if (candidate.variables !== undefined || candidate.source || (input.kind === 'test' && input.source)) {
+      if (
+        candidate.variables !== undefined ||
+        candidate.source ||
+        (input.kind === 'test' && input.source)
+      ) {
         const supplied = candidate.variables === undefined ? {} : candidate.variables
         if (
           !supplied ||
@@ -255,15 +295,25 @@ export class ProductRuns {
         ]) {
           const prompt = candidate[field]
           if (typeof prompt !== 'string') continue
-          const available = { ...defaults, ...supplied, currentPrompt: prompt, userQuestion: prompt }
+          const available = {
+            ...defaults,
+            ...supplied,
+            currentPrompt: prompt,
+            userQuestion: prompt,
+          }
           const variables = Object.fromEntries(
             scanVariableNames(prompt)
-              .filter((key) => Object.prototype.hasOwnProperty.call(available, key) && typeof available[key] === 'string')
+              .filter(
+                (key) =>
+                  Object.prototype.hasOwnProperty.call(available, key) &&
+                  typeof available[key] === 'string',
+              )
               .map((key) => [key, available[key]]),
           )
           const rendered = buildPromptExecutionContext(prompt, variables, 1024 * 1024)
           if (rendered.missingVariables.length) throw new DesktopBusinessError('MISSING_VARIABLES')
-          if (rendered.forbiddenTemplateSyntax.length) throw new DesktopBusinessError('FORBIDDEN_TEMPLATE_SYNTAX')
+          if (rendered.forbiddenTemplateSyntax.length)
+            throw new DesktopBusinessError('FORBIDDEN_TEMPLATE_SYNTAX')
           candidate[rawField] = prompt
           candidate[field] = rendered.renderedContent
           Object.assign(used, variables)
@@ -274,28 +324,40 @@ export class ProductRuns {
     }
     if (input.kind === 'test') await prepareTest(request)
     if (input.kind === 'test-batch') {
-      if (!Array.isArray(request.candidates) || request.candidates.length < 2 || request.candidates.length > 4)
+      if (
+        !Array.isArray(request.candidates) ||
+        request.candidates.length < 2 ||
+        request.candidates.length > 4
+      )
         throw new DesktopBusinessError('INVALID_CANDIDATES')
-      request.candidates = await Promise.all(request.candidates.map((candidate) => prepareTest(candidate)))
+      request.candidates = await Promise.all(
+        request.candidates.map((candidate) => prepareTest(candidate)),
+      )
     }
-    const candidates = input.kind === 'test-batch' ? (request.candidates as Record<string, unknown>[]) : [request]
+    const candidates =
+      input.kind === 'test-batch' ? (request.candidates as Record<string, unknown>[]) : [request]
     const executionModels = []
     const imageKind = ['image', 'image-model-list', 'image-model-test'].includes(input.kind)
     const videoKind = ['video', 'video-model-test'].includes(input.kind)
     for (const candidate of candidates) {
       if (videoKind) {
         const key = candidate.configId ?? candidate.modelKey
-        if (typeof key !== 'string' || !key.trim()) throw new DesktopBusinessError('INVALID_MODEL_KEY')
-        const config = (await (await stage.service('videoModels')).getConfig(key)) as VideoModelConfig
+        if (typeof key !== 'string' || !key.trim())
+          throw new DesktopBusinessError('INVALID_MODEL_KEY')
+        const config = (await (
+          await stage.service('videoModels')
+        ).getConfig(key)) as VideoModelConfig
         if (input.kind === 'video') {
           if (!config.enabled) throw new DesktopBusinessError('MODEL_DISABLED')
           if (
             candidate.modelId !== undefined &&
-            (typeof candidate.modelId !== 'string' || !resolveVideoConfigModel(config, candidate.modelId))
+            (typeof candidate.modelId !== 'string' ||
+              !resolveVideoConfigModel(config, candidate.modelId))
           ) {
             throw new DesktopBusinessError('MODEL_NOT_FOUND')
           }
-          if (typeof candidate.prompt !== 'string' || !candidate.prompt.trim()) throw new DesktopBusinessError('INVALID_INPUT')
+          if (typeof candidate.prompt !== 'string' || !candidate.prompt.trim())
+            throw new DesktopBusinessError('INVALID_INPUT')
         }
         executionModels.push(
           redactConfiguration({
@@ -316,9 +378,12 @@ export class ProductRuns {
         candidate.configId
       if (typeof key !== 'string') throw new DesktopBusinessError('INVALID_MODEL_KEY')
       if (input.kind === 'image' && !candidate.configId) candidate.configId = key
-      const stored = JSON.parse(snapshot.get(imageKind ? 'image-models' : 'models') ?? '{}') as Record<string, unknown>
+      const stored = JSON.parse(
+        snapshot.get(imageKind ? 'image-models' : 'models') ?? '{}',
+      ) as Record<string, unknown>
       const configKey = imageKind ? key : (decodeTextModelSelection(key)?.configId ?? key)
-      if (!Object.prototype.hasOwnProperty.call(stored, configKey)) throw new DesktopBusinessError('MODEL_NOT_CONFIGURED')
+      if (!Object.prototype.hasOwnProperty.call(stored, configKey))
+        throw new DesktopBusinessError('MODEL_NOT_CONFIGURED')
       const config = (await (
         await stage.service(imageKind ? 'imageModels' : 'models')
       )[imageKind ? 'getConfig' : 'getModel'](key)) as Record<string, unknown> | null
@@ -352,7 +417,11 @@ export class ProductRuns {
       (request.video as { kind?: unknown }).kind === 'inline'
         ? {
             ...request,
-            video: { kind: 'inline', mimeType: (request.video as { mimeType?: unknown }).mimeType, data: '[INLINE_VIDEO_OMITTED]' },
+            video: {
+              kind: 'inline',
+              mimeType: (request.video as { mimeType?: unknown }).mimeType,
+              data: '[INLINE_VIDEO_OMITTED]',
+            },
           }
         : request
     const state: DesktopRun = {
@@ -375,12 +444,12 @@ export class ProductRuns {
       reasoning: '',
     }
     if (this.closing) throw new DesktopBusinessError('SOURCE_CLOSING')
-    for (const run of runs) await this.reconcile(run, true)
+    for (const run of await this.repository.list()) await this.reconcile(run, true)
     if (this.closing) throw new DesktopBusinessError('SOURCE_CLOSING')
     const persisted = await this.repository.create(state)
     if (persisted.id !== state.id) return this.get(persisted.id)
     if (this.closing)
-      return this.repository.update(state.id, {
+      return this.finish(state, {
         status: 'cancelled',
         error: publicBusinessError(new DesktopBusinessError('SOURCE_CLOSING')),
       })
@@ -388,10 +457,49 @@ export class ProductRuns {
     const active: ActiveRun = { controller, state, task: Promise.resolve() }
     this.active.set(state.id, active)
     const defaultTimeoutMs = input.kind === 'video' ? 300_000 : 180_000
-    active.task = this.execute(stage, input.kind, request, controller, state, input.timeoutMs ?? defaultTimeoutMs).finally(() => {
+    active.task = this.execute(
+      stage,
+      input.kind,
+      request,
+      controller,
+      state,
+      input.timeoutMs ?? defaultTimeoutMs,
+    ).finally(() => {
       if (state.error?.code !== 'RUN_PERSISTENCE_FAILED') this.active.delete(state.id)
     })
     return structuredClone(state)
+  }
+
+  private async finish(state: DesktopRun, result: RunResult): Promise<DesktopRun> {
+    // A run can fit at admission but exceed the shared limit once it has output.
+    // Always recheck ownership and peer cancellation against the latest revision.
+    for (const detail of ['full', 'error', 'status'] as const) {
+      try {
+        return await this.repository.update(state.id, (current) => {
+          if (current.status !== 'running' || current.ownerId !== state.ownerId) return null
+          const outcome: RunResult = current.cancelRequested
+            ? {
+                status: 'cancelled',
+                error: publicBusinessError(new DesktopBusinessError('RUN_CANCELLED')),
+              }
+            : result
+          if (detail === 'full') return { ...state, ...outcome }
+
+          const status = outcome.status === 'cancelled' ? 'cancelled' : 'failed'
+          // Even at the exact limit, dropping the two empty stream fields frees
+          // enough space to release the slot without changing the original input.
+          if (detail === 'status') return { status, partial: undefined, reasoning: undefined }
+          return {
+            status,
+            error: outcome.error ?? publicBusinessError(new DesktopBusinessError('RUN_STORE_FULL')),
+          }
+        })
+      } catch (error) {
+        if (!(error instanceof DesktopRunRepositoryError) || error.code !== 'RUN_STORE_FULL')
+          throw error
+      }
+    }
+    throw new DesktopRunRepositoryError('RUN_STORE_FULL')
   }
 
   private async execute(
@@ -402,7 +510,10 @@ export class ProductRuns {
     state: DesktopRun,
     timeoutMs: number,
   ): Promise<void> {
-    const timer = setTimeout(() => controller.abort(new DesktopBusinessError('RUN_TIMEOUT')), timeoutMs)
+    const timer = setTimeout(
+      () => controller.abort(new DesktopBusinessError('RUN_TIMEOUT')),
+      timeoutMs,
+    )
     let pollPending = false
     const cancellationTimer = setInterval(() => {
       if (pollPending) return
@@ -440,6 +551,7 @@ export class ProductRuns {
         throw error
       },
     }
+    let result: RunResult
     try {
       let onAbort: (() => void) | undefined
       const interrupted = new Promise<never>((_resolve, reject) => {
@@ -449,26 +561,32 @@ export class ProductRuns {
       })
       let output: unknown
       try {
-        output = await Promise.race([this.perform(stage, kind, request, handlers, state), interrupted])
+        output = await Promise.race([
+          this.perform(stage, kind, request, handlers, state),
+          interrupted,
+        ])
       } finally {
         if (onAbort) controller.signal.removeEventListener('abort', onAbort)
       }
       controller.signal.throwIfAborted()
-      state.status = 'succeeded'
-      state.output = output ?? state.partial
+      result = { status: 'succeeded', output: output ?? state.partial }
     } catch (error) {
-      state.status = controller.signal.aborted ? 'cancelled' : 'failed'
-      state.error = publicBusinessError(controller.signal.aborted ? controller.signal.reason : error)
+      result = {
+        status: controller.signal.aborted ? 'cancelled' : 'failed',
+        error: publicBusinessError(controller.signal.aborted ? controller.signal.reason : error),
+      }
     } finally {
       clearTimeout(timer)
       clearInterval(cancellationTimer)
+    }
+    // Readers of the active run must see the same outcome as the stored run.
+    try {
+      Object.assign(state, await this.finish(state, result))
+    } catch {
+      Object.assign(state, result)
       state.updatedAt = Date.now()
-      try {
-        Object.assign(state, await this.repository.update(state.id, state))
-      } catch {
-        state.error = publicBusinessError(new DesktopBusinessError('RUN_PERSISTENCE_FAILED'))
-        state.status = 'failed'
-      }
+      state.error = publicBusinessError(new DesktopBusinessError('RUN_PERSISTENCE_FAILED'))
+      state.status = 'failed'
     }
   }
 
@@ -479,11 +597,21 @@ export class ProductRuns {
     handlers: StreamHandlers,
     state?: DesktopRun,
   ): Promise<unknown> {
-    if (kind === 'extract-variables') return (await stage.service('variableExtraction')).extract(request)
-    if (kind === 'generate-variable-values') return (await stage.service('variableValues')).generate(request)
+    handlers.signal?.throwIfAborted()
+    if (kind === 'extract-variables') {
+      const service = await stage.service('variableExtraction')
+      handlers.signal?.throwIfAborted()
+      return service.extract(request)
+    }
+    if (kind === 'generate-variable-values') {
+      const service = await stage.service('variableValues')
+      handlers.signal?.throwIfAborted()
+      return service.generate(request)
+    }
     if (kind === 'model-list' || kind === 'model-test') {
       if (typeof request.modelKey !== 'string') throw new DesktopBusinessError('INVALID_MODEL_KEY')
       const service = await stage.service('llm')
+      handlers.signal?.throwIfAborted()
       if (kind === 'model-list') return service.fetchModelList(request.modelKey)
       await service.testConnection(request.modelKey)
       return { connected: true }
@@ -497,6 +625,7 @@ export class ProductRuns {
       } | null
       if (!config) throw new DesktopBusinessError('MODEL_NOT_FOUND')
       const service = await stage.service('image')
+      handlers.signal?.throwIfAborted()
       return kind === 'image-model-list'
         ? service.getDynamicModels(config.providerId, config.connectionConfig)
         : service.testConnection(config)
@@ -505,56 +634,87 @@ export class ProductRuns {
       const configId = request.configId ?? request.modelKey
       if (typeof configId !== 'string') throw new DesktopBusinessError('INVALID_MODEL_KEY')
       const preferences = (await stage.service('settings')) as unknown as IPreferenceService
-      const videoService = createVideoService(preferences, (url, init) => globalThis.fetch(url, init))
+      handlers.signal?.throwIfAborted()
+      const videoService = createVideoService(preferences, (url, init) =>
+        globalThis.fetch(url, init),
+      )
       await videoService.testConnection(configId)
       return { connected: true }
     }
     if (kind === 'video-understand') {
       if (typeof request.modelKey !== 'string') throw new DesktopBusinessError('INVALID_MODEL_KEY')
-      const customPrompt = typeof request.prompt === 'string' && request.prompt.trim() ? request.prompt : undefined
+      const customPrompt =
+        typeof request.prompt === 'string' && request.prompt.trim() ? request.prompt : undefined
       let prompt = customPrompt
       if (!prompt) {
-        const tpl = (await (await stage.service('templates')).getTemplate('video-prompt-from-reference')) as {
+        const tpl = (await (
+          await stage.service('templates')
+        ).getTemplate('video-prompt-from-reference')) as {
           content: string | Array<{ content: string }>
         }
         prompt = typeof tpl.content === 'string' ? tpl.content : (tpl.content[0]?.content ?? '')
       }
-      const response = (await (
-        await stage.service('llm')
-      ).sendVideoUnderstanding({ prompt, video: request.video }, request.modelKey)) as { content?: string }
+      const llm = await stage.service('llm')
+      handlers.signal?.throwIfAborted()
+      const response = (await llm.sendVideoUnderstanding(
+        { prompt, video: request.video },
+        request.modelKey,
+      )) as { content?: string }
       const text = String(response?.content ?? '')
       return customPrompt ? text : extractReplicatedVideoPrompt(text)
     }
     if (kind === 'video') {
       const configId = (request.configId ?? request.modelKey) as string
       const preferences = (await stage.service('settings')) as unknown as IPreferenceService
-      const saved = (await (await stage.service('videoModels')).getConfig(configId)) as VideoModelConfig
-      const effective = typeof request.modelId === 'string' ? resolveVideoConfigModel(saved, request.modelId) : saved
+      const saved = (await (
+        await stage.service('videoModels')
+      ).getConfig(configId)) as VideoModelConfig
+      const effective =
+        typeof request.modelId === 'string'
+          ? resolveVideoConfigModel(saved, request.modelId)
+          : saved
       if (!effective) throw new DesktopBusinessError('MODEL_NOT_FOUND')
       const wireModel = videoWireModel(effective)
-      const identity = { providerId: effective.providerId, modelId: effective.modelId, configModelId: saved.modelId, model: wireModel }
-      const videoService = createVideoService(preferences, (url, init) => globalThis.fetch(url, init))
-      const references = Array.isArray(request.references) ? (request.references as VideoReference[]) : []
-      const params =
-        request.params && typeof request.params === 'object' && !Array.isArray(request.params) ? (request.params as VideoParams) : {}
-      const taskId = await videoService.create({
-        model: wireModel,
+      const identity = {
+        providerId: effective.providerId,
         modelId: effective.modelId,
         configModelId: saved.modelId,
-        providerId: effective.providerId,
-        capabilityMode: request.capabilityMode as VideoCapabilityMode | undefined,
-        prompt: request.prompt as string,
-        params,
-        references,
-        configId,
-        baseURL: effective.baseURL,
-      })
+        model: wireModel,
+      }
+      const videoService = createVideoService(preferences, (url, init) =>
+        globalThis.fetch(url, init),
+      )
+      const references = Array.isArray(request.references)
+        ? (request.references as VideoReference[])
+        : []
+      const params =
+        request.params && typeof request.params === 'object' && !Array.isArray(request.params)
+          ? (request.params as VideoParams)
+          : {}
+      const taskId = await videoService.create(
+        {
+          model: wireModel,
+          modelId: effective.modelId,
+          configModelId: saved.modelId,
+          providerId: effective.providerId,
+          capabilityMode: request.capabilityMode as VideoCapabilityMode | undefined,
+          prompt: request.prompt as string,
+          params,
+          references,
+          configId,
+          baseURL: effective.baseURL,
+        },
+        handlers.signal,
+      )
       let finished = false
       const onAbort = () => {
-        if (!finished) void videoService.cancel(taskId, configId, effective.baseURL, identity).catch(() => {})
+        if (!finished)
+          void videoService.cancel(taskId, configId, effective.baseURL, identity).catch(() => {})
       }
       handlers.signal?.addEventListener('abort', onAbort, { once: true })
       try {
+        // A cancellation during create predates this listener and the provider task ID.
+        if (handlers.signal?.aborted) onAbort()
         const delays = [200, 500, 1000, 2000]
         let attempt = 0
         while (true) {
@@ -563,6 +723,7 @@ export class ProductRuns {
           await abortableDelay(waitMs, handlers.signal)
           handlers.signal?.throwIfAborted()
           const result = await videoService.query(taskId, configId, effective.baseURL, identity)
+          handlers.signal?.throwIfAborted()
           if (state) state.partial = result.status
           if (result.status === 'succeeded') {
             finished = true
@@ -580,7 +741,9 @@ export class ProductRuns {
           }
           if (result.status === 'failed' || result.status === 'expired') {
             finished = true
-            throw new DesktopBusinessError(result.status === 'expired' ? 'VIDEO_TASK_EXPIRED' : 'VIDEO_GENERATION_FAILED')
+            throw new DesktopBusinessError(
+              result.status === 'expired' ? 'VIDEO_TASK_EXPIRED' : 'VIDEO_GENERATION_FAILED',
+            )
           }
         }
       } finally {
@@ -591,11 +754,14 @@ export class ProductRuns {
     if (kind === 'image-understand') {
       if (typeof request.modelKey !== 'string') throw new DesktopBusinessError('INVALID_MODEL_KEY')
       const modelConfig = await (await stage.service('models')).getModel(request.modelKey)
-      await (await stage.service('imageUnderstanding')).understandStream({ ...request, modelConfig }, handlers)
+      const imageUnderstanding = await stage.service('imageUnderstanding')
+      handlers.signal?.throwIfAborted()
+      await imageUnderstanding.understandStream({ ...request, modelConfig }, handlers)
       return undefined
     }
     if (kind === 'evaluate') {
       const service = await stage.service('evaluation')
+      handlers.signal?.throwIfAborted()
       let output: unknown
       await service.evaluateStream(request, {
         ...handlers,
@@ -608,6 +774,7 @@ export class ProductRuns {
     }
     if (kind === 'image') {
       const service = await stage.service('image')
+      handlers.signal?.throwIfAborted()
       return service.generate(request)
     }
     if (kind === 'test-batch') {
@@ -626,13 +793,15 @@ export class ProductRuns {
         for (const result of results) if (result.status === 'running') result.status = 'cancelled'
       }
       handlers.signal?.addEventListener('abort', cancel, { once: true })
+      if (handlers.signal?.aborted) cancel()
       try {
         await Promise.all(
           candidates.map(async (candidate, index) => {
             const result = results[index]
             function append(field: 'output' | 'reasoning', token: string) {
               handlers.signal?.throwIfAborted()
-              if (result[field].length + token.length > 1024 * 1024) throw new DesktopBusinessError('OUTPUT_LIMIT_REACHED')
+              if (result[field].length + token.length > 1024 * 1024)
+                throw new DesktopBusinessError('OUTPUT_LIMIT_REACHED')
               result[field] += token
             }
             try {
@@ -655,9 +824,11 @@ export class ProductRuns {
       }
     }
     const service = await stage.service('prompt')
+    handlers.signal?.throwIfAborted()
     if (kind === 'optimize') await service.optimizePromptStream(request, handlers)
     else if (kind === 'optimize-message') await service.optimizeMessageStream(request, handlers)
-    else if (kind === 'test-conversation') await service.testCustomConversationStream(request, handlers)
+    else if (kind === 'test-conversation')
+      await service.testCustomConversationStream(request, handlers)
     else if (kind === 'test')
       await service.testPromptStream(
         request.systemPrompt ?? '',
@@ -681,7 +852,12 @@ export class ProductRuns {
   }
 
   private async reconcile(state: DesktopRun, persist: boolean): Promise<DesktopRun> {
-    if (state.status !== 'running' || state.ownerId === this.owner.id || !(await this.owner.isGone(state.ownerId))) return state
+    if (
+      state.status !== 'running' ||
+      state.ownerId === this.owner.id ||
+      !(await this.owner.isGone(state.ownerId))
+    )
+      return state
     const error = publicBusinessError(new DesktopBusinessError('RUN_INTERRUPTED'))
     if (!persist) return { ...state, status: 'interrupted', error, updatedAt: state.updatedAt + 1 }
     return this.repository.interrupt(state.id, state.ownerId, error)
@@ -696,7 +872,11 @@ export class ProductRuns {
     const state = (await this.repository.list()).find((run) => run.id === id)
     if (state?.status === 'running') {
       const current = await this.reconcile(state, true)
-      if (current.status === 'interrupted' && expectedUpdatedAt === state.updatedAt && current.updatedAt === state.updatedAt + 1) {
+      if (
+        current.status === 'interrupted' &&
+        expectedUpdatedAt === state.updatedAt &&
+        current.updatedAt === state.updatedAt + 1
+      ) {
         expectedUpdatedAt = current.updatedAt
       }
     }
@@ -704,7 +884,10 @@ export class ProductRuns {
   }
 
   async get(id: string, recover = true): Promise<DesktopRun> {
-    const state = await this.reconcile(this.active.get(id)?.state ?? (await this.archive.get(id)), recover)
+    const state = await this.reconcile(
+      this.active.get(id)?.state ?? (await this.archive.get(id)),
+      recover,
+    )
     const output = structuredClone(state)
     if (output.status === 'succeeded' && output.output === undefined) output.output = output.partial
     return output
@@ -713,9 +896,26 @@ export class ProductRuns {
   async cancel(id: string): Promise<DesktopRun> {
     const run = await this.get(id)
     if (run.status !== 'running') return run
-    const active = this.active.get(id)
-    await this.repository.update(id, { cancelRequested: true })
-    active?.controller.abort(new DesktopBusinessError('RUN_CANCELLED'))
+    let stored: DesktopRun
+    try {
+      stored = await this.repository.update(id, (current) =>
+        current.status === 'running' && !current.cancelRequested ? { cancelRequested: true } : null,
+      )
+    } catch (error) {
+      if (!(error instanceof DesktopRunRepositoryError) || error.code !== 'RUN_STORE_FULL')
+        throw error
+      // Drop the two empty stream fields so cancelRequested still fits at the 32 MiB limit.
+      stored = await this.repository.update(
+        id,
+        (current) =>
+          current.status === 'running' && !current.cancelRequested
+            ? { cancelRequested: true, partial: undefined, reasoning: undefined }
+            : null,
+        { allowOverLimit: true },
+      )
+    }
+    if (stored.status === 'running')
+      this.active.get(id)?.controller.abort(new DesktopBusinessError('RUN_CANCELLED'))
     return this.get(id)
   }
 
@@ -731,6 +931,11 @@ export class ProductRuns {
       )
         throw new DesktopBusinessError('RUN_NOT_HISTORY_COMPATIBLE')
       const stage = new BusinessStage(new Map(await this.provider.getAllEntries()))
+      // A peer may have saved this run between get() and the history snapshot.
+      const stagedRuns = createDesktopRunRepository(stage)
+      const current = await stagedRuns.get(id)
+      if (current.historyChainId) return current
+      if (current.status !== run.status) throw new DesktopBusinessError('REVISION_CONFLICT')
       const input = (run.input as { request: Record<string, unknown> }).request
       const templateId = typeof input.templateId === 'string' ? input.templateId : ''
       let recordType: PromptRecordType =
@@ -741,15 +946,19 @@ export class ProductRuns {
             : 'optimize'
       if (templateId) {
         try {
-          const tpl = (await (await stage.service('templates')).getTemplate(templateId)) as { metadata?: { templateType?: string } }
+          const tpl = (await (await stage.service('templates')).getTemplate(templateId)) as {
+            metadata?: { templateType?: string }
+          }
           const tplType = tpl?.metadata?.templateType
-          if (tplType === 'videoOptimize' || tplType === 'videoIterate') recordType = 'videoOptimize'
+          if (tplType === 'videoOptimize' || tplType === 'videoIterate')
+            recordType = 'videoOptimize'
           else if (tplType === 'text2imageOptimize') recordType = 'text2imageOptimize'
           else if (tplType === 'image2imageOptimize') recordType = 'image2imageOptimize'
           else if (tplType === 'multiimageOptimize') recordType = 'multiimageOptimize'
           else if (tplType === 'imageIterate') recordType = 'imageOptimize'
           else if (tplType === 'contextUserOptimize') recordType = 'contextUserOptimize'
-          else if (tplType === 'conversationMessageOptimize') recordType = 'conversationMessageOptimize'
+          else if (tplType === 'conversationMessageOptimize')
+            recordType = 'conversationMessageOptimize'
         } catch {
           /* Fallback to optimizationMode when template is no longer present. */
         }
@@ -766,12 +975,28 @@ export class ProductRuns {
         templateId,
         metadata: { desktopRunId: run.id },
       })) as { chainId: string }
-      const saved = await createDesktopRunRepository(stage).update(id, { saved: true, historyChainId: chain.chainId })
-      await stage.commit(this.provider)
+      const saved = await stagedRuns.update(id, { saved: true, historyChainId: chain.chainId })
+      try {
+        await stage.commit(this.provider)
+      } catch (error) {
+        // If another save won after the snapshot, return its committed chain.
+        // Changes to other runs or history still require a fresh request.
+        if (error instanceof DesktopBusinessError && error.code === 'REVISION_CONFLICT') {
+          const winner = (await this.repository.list()).find(
+            (item) => item.id === id && !item.deleted,
+          )
+          if (winner?.historyChainId) return winner
+        }
+        throw error
+      }
       return saved
     }
     if (run.saved) return run
-    return this.repository.update(id, { ...run, saved: true, input: redactConfiguration(run.input) })
+    return this.repository.update(id, (current) => {
+      if (current.status === 'running') throw new DesktopBusinessError('RUN_ACTIVE')
+      if (current.saved) return null
+      return { saved: true, input: redactConfiguration(current.input) }
+    })
   }
 
   async close(): Promise<void> {

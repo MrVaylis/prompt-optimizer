@@ -17,6 +17,7 @@ import { resolveTextModelMetadata } from '../model/metadata-resolver'
 import { validateTextModelConfig as validateTextModelDraftConfig } from '../model/validation'
 import { APIError, ModelConfigError, RequestConfigError } from './errors'
 import { isExpectedStreamAbort } from './stream-abort'
+import { toolMessageFields } from './messages'
 import { isRunningInElectron } from '../../utils/environment'
 import { CHATGPT_SUBSCRIPTION_PROVIDER } from './adapters/chatgpt-subscription-adapter'
 import { ElectronLLMProxy } from './electron-proxy'
@@ -47,7 +48,7 @@ export class LLMService implements ILLMService {
       throw new RequestConfigError('Messages array cannot be empty')
     }
     messages.forEach((msg) => {
-      if (!msg.role || !msg.content) {
+      if (!msg.role || (!msg.content && !toolMessageFields(msg))) {
         throw new RequestConfigError('Invalid message format: missing required fields')
       }
       if (!['system', 'user', 'assistant', 'tool'].includes(msg.role)) {

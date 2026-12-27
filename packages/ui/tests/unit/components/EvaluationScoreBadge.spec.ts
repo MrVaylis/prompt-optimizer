@@ -81,6 +81,17 @@ const baseResult = {
 }
 
 describe('EvaluationScoreBadge popover focus interaction', () => {
+  it('colors a good score blue even if an obsolete level is passed', async () => {
+    const wrapper = mount(EvaluationScoreBadge, { props: { score: 88, level: 'excellent' } })
+    const badge = wrapper.get('[data-testid="score-badge-result"]')
+    expect((badge.element as HTMLElement).style.getPropertyValue('--score-color')).toBe('var(--ui-info)')
+    await wrapper.setProps({ score: 90 })
+    expect((badge.element as HTMLElement).style.getPropertyValue('--score-color')).toBe('var(--ui-success)')
+    await wrapper.setProps({ stale: true })
+    expect((badge.element as HTMLElement).style.getPropertyValue('--score-color')).toBe('')
+    wrapper.unmount()
+  })
+
   afterEach(() => {
     vi.useRealTimers()
   })

@@ -16,12 +16,14 @@
       <NButton
         secondary
         :type="badgeType"
+        :style="ratedStyle"
         :size="buttonSize"
         :aria-busy="loading"
         :aria-label="loading ? $t('evaluation.loading') : undefined"
         class="evaluation-score-badge-btn"
         :class="{
           'evaluation-score-badge-btn--stale': stale,
+          'evaluation-score-badge-btn--rated': !!ratedStyle,
           'evaluation-score-badge-btn--interactive': loading || !!result || detailOnly,
         }"
         :data-testid="`score-badge-${type}`"
@@ -67,6 +69,7 @@ import { NButton, NPopover, NSpin } from 'naive-ui'
 import EvaluationHoverCard from './EvaluationHoverCard.vue'
 import type { EvaluationResponse, EvaluationType, PatchOperation } from '@prompt-optimizer/core'
 import type { ScoreLevel } from './types'
+import { calculateScoreLevel, scorePresentation, scoreStyle } from './scorePresentation'
 
 type PopoverInst = {
   syncPosition?: () => void
@@ -179,13 +182,7 @@ const scheduleClose = () => {
 
 // 计算等级（如果未提供则根据分数计算）
 const computedLevel = computed<ScoreLevel | null>(() => {
-  if (props.level) return props.level
-  if (props.score === null || props.score === undefined) return null
-  if (props.score >= 90) return 'excellent'
-  if (props.score >= 80) return 'good'
-  if (props.score >= 60) return 'acceptable'
-  if (props.score >= 40) return 'poor'
-  return 'very-poor'
+  return calculateScoreLevel(props.score) ?? props.level ?? null
 })
 
 const displayText = computed(() => {
@@ -195,25 +192,11 @@ const displayText = computed(() => {
 
 const buttonSize = computed(() => (props.size === 'small' ? 'tiny' : 'small'))
 
-const badgeType = computed(() => {
-  if (props.stale) {
-    return 'default'
-  }
+const badgeType = computed(() => scorePresentation(props.stale ? null : computedLevel.value).tone)
 
-  switch (computedLevel.value) {
-    case 'excellent':
-    case 'good':
-      return 'success'
-    case 'acceptable':
-      return 'info'
-    case 'poor':
-      return 'warning'
-    case 'very-poor':
-      return 'error'
-    default:
-      return 'default'
-  }
-})
+const ratedStyle = computed(() =>
+  props.stale || props.loading || !computedLevel.value ? undefined : scoreStyle(computedLevel.value),
+)
 
 // 点击处理 - 显示/隐藏悬浮预览
 const handleClick = () => {
@@ -338,6 +321,14 @@ const handleApplyPatch = (payload: { operation: PatchOperation }) => {
     transform 0.16s ease,
     box-shadow 0.16s ease,
     filter 0.16s ease;
+}
+
+.evaluation-score-badge-btn--rated,
+.evaluation-score-badge-btn--rated:not(:disabled):hover,
+.evaluation-score-badge-btn--rated:not(:disabled):active,
+.evaluation-score-badge-btn--rated:not(:disabled):focus-visible {
+  background: var(--score-fill);
+  color: var(--score-text);
 }
 
 .evaluation-score-badge-btn--stale {

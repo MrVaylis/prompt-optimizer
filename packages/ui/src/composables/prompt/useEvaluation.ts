@@ -8,6 +8,8 @@
  */
 
 import { reactive, ref, computed, type Ref, type ComputedRef } from 'vue'
+import { calculateScoreLevel } from '../../components/evaluation/scorePresentation'
+import type { ScoreLevel } from '../../components/evaluation/types'
 import { beginOutputStream, getOutputDocument, type OutputRecord } from '../../utils/output-document'
 import { useToast } from '../ui/useToast'
 import { useI18n } from 'vue-i18n'
@@ -40,11 +42,12 @@ import {
   type StructuredCompareRole,
 } from '@prompt-optimizer/core'
 
+export type { ScoreLevel } from '../../components/evaluation/types'
+
 export const evaluationTargetFingerprint = (workspacePrompt: string, iterateRequirement?: string): string =>
   hashText(JSON.stringify([workspacePrompt, iterateRequirement ?? null]))
 
 /** 评分等级类型 */
-export type ScoreLevel = 'excellent' | 'good' | 'acceptable' | 'poor' | 'very-poor'
 
 /**
  * 单个评估类型的状态
@@ -183,14 +186,6 @@ function createInitialSingleState(): SingleEvaluationState {
   }
 }
 
-function calculateScoreLevel(score: number | null): ScoreLevel | null {
-  if (score === null || score === undefined) return null
-  if (score >= 90) return 'excellent'
-  if (score >= 80) return 'good'
-  if (score >= 60) return 'acceptable'
-  if (score >= 40) return 'poor'
-  return 'very-poor'
-}
 
 export function useEvaluation(
   services: Ref<AppServices | null>,

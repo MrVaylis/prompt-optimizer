@@ -277,6 +277,56 @@ async function chooseBudget(page: Page, count: number) {
 test.describe('Basic User professional quality review with an isolated synthetic provider', () => {
   test.describe.configure({ timeout: 90000 })
 
+  test('matches badge, hover and detailed score colors at 88 overall', async ({ page }) => {
+    const original = 'Prepare an example note.'
+    const output = 'Prepare one example note with a clear title.'
+    const fixture = await installFixture(page, [
+      { stage: 'optimize', evidence: original, response: output },
+      {
+        stage: 'evaluate',
+        evidence: output,
+        evaluationTarget: output,
+        response: assessment([93, 89, 88, 78, 86], 88),
+      },
+    ])
+    await prepare(page)
+    await selectTemplate(page, professional)
+    await optimize(page, original)
+    const badge = getWorkspace(page, mode).getByTestId('score-badge-prompt-only')
+    await expect(badge.getByTestId('score-value')).toHaveText('88', { timeout: 25000 })
+    await badge.hover()
+    const hover = page.getByTestId('evaluation-hover-score-summary')
+    await expect(hover).toBeVisible()
+    const appearance = (element: Element) => {
+      const style = getComputedStyle(element)
+      return [style.color, style.backgroundColor]
+    }
+    const semanticTone = (element: Element) => (element as HTMLElement).style.getPropertyValue('--score-color').trim()
+    const badgeColor = await badge.evaluate(appearance)
+    const hoverTag = hover.locator('.score-tag')
+    const hoverColor = await hoverTag.evaluate(appearance)
+    const hoverTone = await hoverTag.evaluate(semanticTone)
+    const hoverDims = await page.locator('.evaluation-hover-card .dimension-row').evaluateAll(
+      (elements) => elements.map((element) => (element as HTMLElement).style.getPropertyValue('--score-color').trim()),
+    )
+    await hover.click()
+    const drawer = page.getByTestId('evaluation-panel-drawer')
+    await expect(drawer).toBeVisible()
+    const detailColor = await drawer.locator('.score-level-text').evaluate(appearance)
+    const detailTone = await drawer.locator('.score-section').evaluate(semanticTone)
+    const detailDims = await drawer.locator('.dimension-item').evaluateAll(
+      (elements) => elements.map((element) => (element as HTMLElement).style.getPropertyValue('--score-color').trim()),
+    )
+    expect(hoverTone).toBe('var(--ui-info)')
+    expect(detailTone).toBe(hoverTone)
+    expect(detailDims).toEqual(['var(--ui-success)', 'var(--ui-info)', 'var(--ui-info)', 'var(--ui-warning)', 'var(--ui-info)'])
+    expect(hoverDims).toEqual(detailDims)
+    expect(hoverColor).toEqual(detailColor)
+    expect(badgeColor).toEqual(detailColor)
+    fixture.assertComplete()
+  })
+
+
   test('uses the five weighted dimensions, patches once, preserves the report, and stops above 90', async ({
     page,
   }) => {

@@ -120,6 +120,25 @@ const createWrapper = () =>
   })
 
 describe('EvaluationHoverCard feedback editor interaction', () => {
+  it('uses the detailed palette for the screenshot scores', async () => {
+    const wrapper = createWrapper()
+    await wrapper.setProps({
+      result: {
+        ...baseResult,
+        score: {
+          overall: 88,
+          dimensions: [93, 89, 88, 78, 86].map((score, i) => ({ key: String(i), label: String(i), score })),
+        },
+      },
+    })
+    expect((wrapper.get('.score-tag').element as HTMLElement).style.getPropertyValue('--score-color'))
+      .toBe('var(--ui-info)')
+    expect(wrapper.findAll('.dimension-row').map((row) =>
+      (row.element as HTMLElement).style.getPropertyValue('--score-color'),
+    )).toEqual(['var(--ui-success)', 'var(--ui-info)', 'var(--ui-info)', 'var(--ui-warning)', 'var(--ui-info)'])
+    wrapper.unmount()
+  })
+
   it('clicking the score summary should emit show-detail', async () => {
     const wrapper = createWrapper()
 

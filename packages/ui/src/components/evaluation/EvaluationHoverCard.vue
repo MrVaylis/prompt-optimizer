@@ -35,6 +35,8 @@
               type="circle"
               :percentage="result.score.overall"
               :status="getDimensionStatus(result.score.overall)"
+              :color="getScorePresentation(result.score.overall).color"
+              rail-color="var(--ui-surface-muted)"
               :stroke-width="8"
               :circle-gap="0"
               :show-indicator="true"
@@ -43,7 +45,14 @@
               class="overall-progress"
             />
             <div class="score-info">
-              <NTag :type="getScoreLevelType(result.score.overall)" size="small" round>
+              <NTag
+                :type="getScorePresentation(result.score.overall).tone"
+                :style="scoreStyle(calculateScoreLevel(result.score.overall))"
+                class="score-tag"
+                :bordered="false"
+                size="small"
+                round
+              >
                 {{ getScoreLevelText(result.score.overall) }}
               </NTag>
             </div>
@@ -57,11 +66,13 @@
           </template>
           <NList :show-divider="false" class="compact-list">
             <NListItem v-for="dim in result.score.dimensions" :key="dim.key" class="compact-list-item">
-              <div class="dimension-row">
+              <div class="dimension-row" :style="scoreStyle(calculateScoreLevel(dim.score))">
                 <NText depth="2" class="dimension-label">{{ evaluationDimensionLabel(dim, t, te) }}</NText>
                 <NProgress
                   :percentage="dim.score"
                   :status="getDimensionStatus(dim.score)"
+                  color="var(--score-color)"
+                  rail-color="var(--ui-surface-muted)"
                   :show-indicator="false"
                   :height="6"
                   class="dimension-progress"
@@ -231,6 +242,7 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { evaluationDimensionLabel } from '../../utils/evaluation-dimension-label'
+import { calculateScoreLevel, scorePresentation, scoreStyle, scoreLevelLabel } from './scorePresentation'
 import { usePendingDiagnosticPatches } from '../../composables/prompt/usePatchVisibility'
 import {
   NAlert,
@@ -286,28 +298,14 @@ watch(
 )
 
 // 获取分数等级标签类型
-const getScoreLevelType = (score: number): 'success' | 'info' | 'warning' | 'error' => {
-  if (score >= 80) return 'success'
-  if (score >= 60) return 'info'
-  if (score >= 40) return 'warning'
-  return 'error'
-}
+const getScorePresentation = (score: number) => scorePresentation(calculateScoreLevel(score))
 
-// 获取分数等级文本
 const getScoreLevelText = (score: number): string => {
-  if (score >= 90) return t('evaluation.level.excellent')
-  if (score >= 80) return t('evaluation.level.good')
-  if (score >= 60) return t('evaluation.level.acceptable')
-  if (score >= 40) return t('evaluation.level.poor')
-  return t('evaluation.level.veryPoor')
+  const level = calculateScoreLevel(score)
+  return level ? t(scoreLevelLabel(level)) : ''
 }
 
-// 获取维度进度条状态
-const getDimensionStatus = (score: number): 'success' | 'warning' | 'error' | 'default' => {
-  if (score >= 80) return 'success'
-  if (score >= 60) return 'warning'
-  return 'error'
-}
+const getDimensionStatus = (score: number) => getScorePresentation(score).progressStatus
 
 // 处理查看详情
 const handleShowDetail = () => {
@@ -454,6 +452,12 @@ const handleApplyPatch = (operation: PatchOperation) => {
 
 .dimension-progress {
   flex: 1;
+}
+
+.score-tag,
+.dimension-score {
+  background: var(--score-fill);
+  color: var(--score-text);
 }
 
 .dimension-score {

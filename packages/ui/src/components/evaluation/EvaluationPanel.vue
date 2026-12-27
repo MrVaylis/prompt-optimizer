@@ -74,7 +74,12 @@
             </NAlert>
 
             <!-- 总分展示 -->
-            <div v-if="result" class="score-section" :class="scoreLevelClass">
+            <div
+              v-if="result"
+              class="score-section"
+              :class="scoreLevelClass"
+              :style="scoreStyle(actualScoreLevel)"
+            >
               <div class="overall-score">
                 <span class="score-label">{{ t('evaluation.overallScore') }}</span>
                 <strong class="score-value">{{ result.score.overall }}</strong>
@@ -250,6 +255,7 @@
                   :key="dim.key"
                   class="dimension-item"
                   :class="getDimensionScoreClass(dim.score)"
+                  :style="scoreStyle(calculateScoreLevel(dim.score))"
                 >
                   <div class="dimension-header">
                     <NText>{{ evaluationDimensionLabel(dim, t, te) }}</NText>
@@ -408,6 +414,7 @@ import OutputSourceView from '../OutputSourceView.vue'
 import { getOutputDocument, type OutputRecord } from '../../utils/output-document'
 import { useI18n } from 'vue-i18n'
 import { evaluationDimensionLabel } from '../../utils/evaluation-dimension-label'
+import { calculateScoreLevel, scorePresentation, scoreStyle, scoreLevelLabel } from './scorePresentation'
 import { usePreviousDiagnosis } from '../../composables/prompt/useBasicPatchReview'
 import { usePendingDiagnosticPatches } from '../../composables/prompt/usePatchVisibility'
 import {
@@ -1001,44 +1008,14 @@ const panelTitle = computed(() => {
 })
 
 // 评分等级样式类
-const scoreLevelClass = computed(() => {
-  if (!props.scoreLevel) return ''
-  return `score-${props.scoreLevel}`
-})
+const actualScoreLevel = computed(() =>
+  calculateScoreLevel(props.result?.score.overall) ?? props.scoreLevel,
+)
+const scoreLevelClass = computed(() => (actualScoreLevel.value ? `score-${actualScoreLevel.value}` : ''))
+const scoreLevelText = computed(() => (actualScoreLevel.value ? t(scoreLevelLabel(actualScoreLevel.value)) : ''))
 
-// 评分等级文本
-const scoreLevelText = computed(() => {
-  switch (props.scoreLevel) {
-    case 'excellent':
-      return t('evaluation.level.excellent')
-    case 'good':
-      return t('evaluation.level.good')
-    case 'acceptable':
-      return t('evaluation.level.acceptable')
-    case 'poor':
-      return t('evaluation.level.poor')
-    case 'very-poor':
-      return t('evaluation.level.veryPoor')
-    default:
-      return ''
-  }
-})
-
-// 获取维度分数样式类
-const getDimensionScoreClass = (score: number): string => {
-  if (score >= 90) return 'score-excellent'
-  if (score >= 80) return 'score-good'
-  if (score >= 60) return 'score-acceptable'
-  if (score >= 40) return 'score-poor'
-  return 'score-very-poor'
-}
-
-// 获取进度条状态
-const getDimensionStatus = (score: number): 'success' | 'warning' | 'error' | 'default' => {
-  if (score >= 80) return 'success'
-  if (score >= 60) return 'warning'
-  return 'error'
-}
+const getDimensionScoreClass = (score: number) => `score-${calculateScoreLevel(score)}`
+const getDimensionStatus = (score: number) => scorePresentation(calculateScoreLevel(score)).progressStatus
 
 // 处理显示更新
 const handleUpdateShow = (value: boolean) => {
@@ -1242,28 +1219,10 @@ watch(
   padding: var(--ui-space-1) var(--ui-space-2);
   border-radius: var(--ui-radius-sm);
   background: var(--score-fill);
-  color: color-mix(in srgb, var(--score-color) 55%, var(--ui-text-1));
+  color: var(--score-text);
   font-size: var(--ui-text-xs);
   font-weight: 600;
   line-height: 1.4;
-}
-
-.score-excellent {
-  --score-color: var(--ui-success);
-  --score-fill: var(--ui-success-soft);
-}
-.score-good {
-  --score-color: var(--ui-info);
-  --score-fill: var(--ui-info-soft);
-}
-.score-acceptable {
-  --score-color: var(--ui-warning);
-  --score-fill: var(--ui-warning-soft);
-}
-.score-poor,
-.score-very-poor {
-  --score-color: var(--ui-error);
-  --score-fill: var(--ui-error-soft);
 }
 
 .dimension-score {

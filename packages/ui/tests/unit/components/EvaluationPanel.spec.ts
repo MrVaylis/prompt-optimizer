@@ -138,6 +138,10 @@ describe('EvaluationPanel stale state', () => {
       },
     })
 
+    expect((wrapper.get('.score-section').element as HTMLElement).style.getPropertyValue('--score-color'))
+      .toBe('var(--ui-info)')
+    expect((wrapper.get('.dimension-item').element as HTMLElement).style.getPropertyValue('--score-color'))
+      .toBe('var(--ui-success)')
     expect(wrapper.text()).toContain('当前测试配置或工作区内容已变更，这份对比评估基于旧快照。')
     expect(wrapper.find('.n-alert').exists()).toBe(true)
   })

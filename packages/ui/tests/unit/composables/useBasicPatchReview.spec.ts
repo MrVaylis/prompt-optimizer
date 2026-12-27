@@ -51,7 +51,9 @@ describe('diagnostic replacements after an edit', () => {
       second = patch('A', 'X', 2),
       third = patch('B', 'Y')
     const text = ref('A A B')
+    const origin = ref('origin')
     const result = {
+      score: { overall: 82, dimensions: [] },
       patchPlan: [first, second, { ...second }, { ...second }, { ...second }, third, patch('A', 'Z', 1)],
     }
     const state = reactive({
@@ -80,7 +82,7 @@ describe('diagnostic replacements after an edit', () => {
     const Host = defineComponent({
       setup() {
         const review = useBasicPatchReview(
-          { optimizedPrompt: text, prompt: ref('origin'), currentVersionId: ref('v1') } as never,
+          { optimizedPrompt: text, prompt: origin, currentVersionId: ref('v1') } as never,
           { state, isPanelVisible: ref(true), showDetail: vi.fn() } as never,
           ref({ recordTextReplacement: record }),
         )
@@ -93,6 +95,13 @@ describe('diagnostic replacements after an edit', () => {
       apply({ operation: state['prompt-only'].result!.patchPlan[0] })
       expect(text.value).toBe('X A B')
       expect(current.value?.operations).toEqual([{ ...second, occurrence: 1 }, third])
+      expect(current.value?.result.score.overall).toBe(82)
+      expect(state['prompt-only'].result).toBeNull()
+      state['prompt-only'].isEvaluating = true
+      apply({ operation: current.value!.operations[0] })
+      expect(text.value).toBe('X A B')
+      expect(current.value?.result.score.overall).toBe(82)
+      state['prompt-only'].isEvaluating = false
       apply({ operation: first })
       expect(text.value).toBe('X A B')
       expect(record).toHaveBeenCalledTimes(1)
@@ -104,7 +113,16 @@ describe('diagnostic replacements after an edit', () => {
       apply({ operation: current.value!.operations[0] })
       expect(text.value).toBe('X X Y')
       expect(current.value?.operations).toEqual([])
+      expect(current.value?.result.score.overall).toBe(82)
       expect(record).toHaveBeenCalledTimes(3)
+      state['prompt-only'].result = { ...result, score: { overall: 93, dimensions: [] } }
+      expect(current.value).toBeUndefined()
+      expect(state['prompt-only'].result.score.overall).toBe(93)
+      state['prompt-only'].result = { ...result, patchPlan: [patch('Y', 'Z')] }
+      apply({ operation: state['prompt-only'].result!.patchPlan[0] })
+      expect(current.value?.result.score.overall).toBe(82)
+      origin.value = 'new unrelated prompt'
+      expect(current.value).toBeUndefined()
     } finally {
       host.unmount()
     }

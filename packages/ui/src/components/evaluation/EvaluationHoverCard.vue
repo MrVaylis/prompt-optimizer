@@ -142,9 +142,8 @@
               <NText depth="2" class="section-title">{{ t('evaluation.improvements') }}</NText>
             </NSpace>
           </template>
-          <NList :show-divider="false" class="compact-list">
-            <NListItem v-for="(item, idx) in result.improvements" :key="idx" class="compact-list-item">
-              <NSpace justify="space-between" align="start" :size="10" class="full-width">
+          <div class="improvement-list" role="list" data-testid="hover-improvements">
+            <div v-for="(item, idx) in result.improvements" :key="idx" class="improvement-card" role="listitem">
                 <NText depth="2" class="improvement-text">{{ item }}</NText>
                 <NButton
                   size="tiny"
@@ -155,9 +154,8 @@
                 >
                   {{ t('evaluation.applyToIterate') }}
                 </NButton>
-              </NSpace>
-            </NListItem>
-          </NList>
+            </div>
+          </div>
         </NCard>
 
         <!-- 一句话总结 -->
@@ -518,10 +516,28 @@ const handleApplyPatch = (operation: PatchOperation) => {
 
 .improvement-apply-btn {
   white-space: nowrap;
+  align-self: flex-end;
 }
 
 .improvement-text {
-  word-break: break-word;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.improvement-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}
+
+.improvement-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
 }
 
 .section-divider {

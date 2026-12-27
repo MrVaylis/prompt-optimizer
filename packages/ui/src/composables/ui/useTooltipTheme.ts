@@ -9,6 +9,13 @@ export type TooltipVariant = 'auto' | TooltipDensity
 const COMPACT_LABEL_MAX_LENGTH = 18
 const COMPACT_TOOLTIP_PADDING = '4px 8px'
 const RICH_TOOLTIP_PADDING = '10px 12px'
+const VIEWPORT_WIDTH = 'calc(100vw - 32px)'
+const VIEWPORT_HEIGHT = 'calc(100vh - 32px)'
+
+const constrainSize = (value: string | number | undefined, viewport: string) => {
+  if (value === undefined || value === 'none') return viewport
+  return `min(${typeof value === 'number' ? `${value}px` : value}, ${viewport})`
+}
 
 interface UseTooltipThemeOptions {
   density?: MaybeRef<TooltipDensity>
@@ -78,13 +85,16 @@ export function useTooltipTheme(options: UseTooltipThemeOptions = {}) {
 
   const tooltipOverlayStyle = computed<CSSProperties>(() => ({
     color: themeVars.value.textColor2,
-    maxWidth: options.maxWidth ?? 'calc(100vw - 32px)',
-    maxHeight: options.maxHeight ?? 'calc(100vh - 32px)',
+    maxWidth: constrainSize(options.maxWidth ?? (density.value === 'rich' ? '420px' : undefined), VIEWPORT_WIDTH),
+    maxHeight: constrainSize(options.maxHeight, VIEWPORT_HEIGHT),
+    whiteSpace: options.whiteSpace ?? (density.value === 'compact' ? 'nowrap' : 'pre-wrap'),
+    overflowWrap: options.overflowWrap ?? 'anywhere',
+    boxSizing: 'border-box',
   }))
 
   const tooltipContentStyle = computed<CSSProperties>(() => ({
     maxWidth: '100%',
-    maxHeight: options.maxHeight ?? 'calc(100vh - 32px)',
+    maxHeight: constrainSize(options.maxHeight, VIEWPORT_HEIGHT),
     whiteSpace: options.whiteSpace ?? (density.value === 'compact' ? 'nowrap' : 'pre-wrap'),
     wordBreak: options.wordBreak ?? 'break-word',
     overflowWrap: options.overflowWrap ?? 'anywhere',

@@ -1,6 +1,8 @@
 const messages = {
   'qualityReview': {
-    'previousDiagnosis': '当前版本尚未评估。这里只显示上一次分析中仍适用的修改；请重新分析以取得当前评分。',
+    'previousDiagnosis': '当前版本尚未评估。显示上一次评分及仍适用的修改；请重新分析以取得当前评分。',
+    'previousRating': '上一次评分',
+    'previousRatingShort': '上次',
     'unrated': '未评分',
     'best': '最佳',
     'modelScore': '模型原始得分',

@@ -1630,7 +1630,7 @@ const handleApplyImprovement = (payload: { improvement: string; type: string }) 
 const handleRewriteFromEvaluation = evaluationHandler.createRewriteFromEvaluationHandler(promptPanelRef)
 
 // 应用补丁
-const { apply: handleApplyPatch } = useBasicPatchReview(
+const { apply: handleApplyPatch, clear: clearPreviousDiagnosis } = useBasicPatchReview(
   logic,
   evaluation,
   promptPanelRef,
@@ -1638,6 +1638,7 @@ const { apply: handleApplyPatch } = useBasicPatchReview(
 )
 
 const handleClearEvaluation = () => {
+  clearPreviousDiagnosis()
   evaluation.closePanel()
   evaluation.clearAllResults()
   resultEvaluationFingerprint.a = ''

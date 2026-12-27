@@ -3,6 +3,9 @@
     :show="show"
     width="min(840px, 100vw)"
     placement="right"
+    :show-mask="!nonModal"
+    :trap-focus="!nonModal"
+    :block-scroll="!nonModal"
     :on-update:show="handleUpdateShow"
     data-testid="evaluation-panel-drawer"
   >
@@ -12,10 +15,14 @@
         <div class="evaluation-loading">
           <NSpin size="large" />
           <NText depth="3" class="loading-text">{{ t('evaluation.loading') }}</NText>
+          <NText v-if="previousAssessment" data-testid="previous-rating-loading">
+            {{ t('qualityReview.previousRating') }}: {{ previousAssessment.score.overall }}
+          </NText>
           <!-- 流式内容预览 -->
           <NButton
             v-if="outputRecord"
             size="small"
+            data-testid="evaluation-panel-stop"
             @click="getOutputDocument(outputRecord)?.interrupt()"
             >{{ t('common.outputStop') }}</NButton
           >
@@ -38,7 +45,7 @@
       </template>
 
       <!-- 错误状态 -->
-      <template v-else-if="error">
+      <template v-else-if="error && !previousAssessment">
         <NResult status="error" :title="t('evaluation.error.title')">
           <template #default>
             <NText depth="3">{{ error }}</NText>
@@ -50,17 +57,14 @@
       </template>
 
       <!-- 评估结果 -->
-      <div v-else-if="result || previousDiagnosis.length" class="evaluation-results-body">
-        <div
-          v-show="!result"
-          role="status"
-          class="previous-diagnosis-notice"
-          data-testid="previous-diagnosis-notice"
-          >{{ t('qualityReview.previousDiagnosis') }}</div
-        >
+      <div v-else-if="result || previousAssessment" class="evaluation-results-body">
         <NScrollbar class="evaluation-results">
           <div class="evaluation-sections">
-            <NAlert v-if="stale" type="info" :show-icon="false" :bordered="false" class="stale-alert">
+            <div v-if="previousAssessment" role="status" class="previous-diagnosis-notice" data-testid="previous-diagnosis-notice">
+              {{ t('qualityReview.previousDiagnosis') }}
+            </div>
+            <NAlert v-if="error" type="error" :show-icon="false">{{ error }}</NAlert>
+            <NAlert v-if="stale && !previousAssessment" type="info" :show-icon="false" :bordered="false" class="stale-alert">
               {{ staleMessage || t('evaluation.stale.default') }}
             </NAlert>
             <NAlert
@@ -75,16 +79,16 @@
 
             <!-- 总分展示 -->
             <div
-              v-if="result"
+              v-if="displayedScore !== null"
               class="score-section"
-              :class="scoreLevelClass"
-              :style="scoreStyle(actualScoreLevel)"
+              :class="previousAssessment ? 'score-section--previous' : scoreLevelClass"
+              :style="previousAssessment ? undefined : scoreStyle(actualScoreLevel)"
             >
               <div class="overall-score">
-                <span class="score-label">{{ t('evaluation.overallScore') }}</span>
-                <strong class="score-value">{{ result.score.overall }}</strong>
+                <span class="score-label">{{ t(previousAssessment ? 'qualityReview.previousRating' : 'evaluation.overallScore') }}</span>
+                <strong class="score-value">{{ displayedScore }}</strong>
               </div>
-              <span v-if="scoreLevelText" class="score-level-text">{{ scoreLevelText }}</span>
+              <span v-if="!previousAssessment && scoreLevelText" class="score-level-text">{{ scoreLevelText }}</span>
             </div>
 
             <NCard
@@ -384,7 +388,7 @@
       <!-- 底部操作栏 -->
       <template #footer>
         <EvaluationPanelFooter
-          :clearable="!!result"
+          :clearable="!!result || !!previousAssessment"
           :show-rewrite="canShowRewriteAction"
           :rewrite-soft="rewriteButtonIsSoft"
           :rewrite-disabled="isRewriteDisabled"
@@ -409,7 +413,7 @@ import { analysisPreview } from '../../utils/analysis-preview'
 import { translateCompareLabel } from './compare-ui'
 import { localizeRewriteReason } from './rewrite-hints'
 import EvaluationPanelFooter from './EvaluationPanelFooter.vue'
-import { computed, ref, watch, watchPostEffect } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch, watchPostEffect } from 'vue'
 import OutputSourceView from '../OutputSourceView.vue'
 import { getOutputDocument, type OutputRecord } from '../../utils/output-document'
 import { useI18n } from 'vue-i18n'
@@ -469,6 +473,7 @@ type CompareReasonCard = {
 // Props
 const props = defineProps<{
   show: boolean
+  nonModal?: boolean
   isEvaluating: boolean
   currentType: EvaluationType | null
   result: EvaluationResponse | null
@@ -515,6 +520,10 @@ const carried = usePreviousDiagnosis()
 const previousDiagnosis = computed(() =>
   carried.value?.type === props.currentType ? (carried.value?.operations ?? []) : [],
 )
+const previousAssessment = computed(() =>
+  !props.result && carried.value?.type === props.currentType ? carried.value?.result : undefined,
+)
+const displayedScore = computed(() => props.result?.score.overall ?? previousAssessment.value?.score.overall ?? null)
 const pendingPatches = usePendingDiagnosticPatches(() => props.result?.patchPlan ?? previousDiagnosis.value)
 const drawerContent = ref<InstanceType<typeof NDrawerContent> | null>(null)
 // The upstream BaseClose has a hardcoded English label and no label prop.
@@ -523,7 +532,18 @@ watchPostEffect(() => {
   if (!props.show) return
   const root = drawerContent.value?.$el as HTMLElement | undefined
   root?.querySelector(':scope > .n-drawer-header > .n-drawer-header__close')?.setAttribute('aria-label', name)
+  root?.closest('[role="dialog"]')?.setAttribute('aria-modal', String(!props.nonModal))
 })
+
+// Naive's non-modal drawer has no focus trap, and consequently no Escape hook.
+// Leave Escape to a modal above it (e.g. the parallel comparison).
+function closeNonModalOnEscape(event: KeyboardEvent) {
+  if (!props.show || !props.nonModal || event.key !== 'Escape' || event.defaultPrevented) return
+  if (event.target instanceof Element && event.target.closest('.n-modal')) return
+  emit('update:show', false)
+}
+onMounted(() => window.addEventListener('keydown', closeNonModalOnEscape))
+onBeforeUnmount(() => window.removeEventListener('keydown', closeNonModalOnEscape))
 
 const { tooltipThemeOverrides, tooltipOverlayStyle, tooltipContentStyle } = useTooltipTheme({
   maxWidth: '320px',
@@ -1460,7 +1480,7 @@ watch(
   opacity: 0.85;
 }
 
-.stale-alert {
-  margin-bottom: -4px;
+.score-section--previous {
+  background: var(--ui-surface-subtle);
 }
 </style>

@@ -125,8 +125,8 @@
               >{{ t('qualityReview.unrated') }}</small
             >
             <EvaluationScoreBadge
-              v-if="hasEvaluationResult || isEvaluating || hasEvaluationError || (previousDiagnosis?.operations.length || 0)"
-              :detail-only="hasEvaluationError || !!previousDiagnosis?.operations.length"
+              v-if="hasEvaluationResult || isEvaluating || hasEvaluationError"
+              :detail-only="hasEvaluationError"
               :score="evaluationScore"
               :level="evaluationScoreLevel"
               :loading="isEvaluating"
@@ -471,7 +471,7 @@ const evaluationType = computed<'prompt-only' | 'prompt-iterate'>(() => {
   if (props.evaluationTypeOverride) {
     return props.evaluationTypeOverride
   }
-  if (previousDiagnosis.value?.operations.length) return previousDiagnosis.value.type
+  if (previousDiagnosis.value) return previousDiagnosis.value.type
   const hasIterateNote = currentIterationNote.value.trim().length > 0
   return hasIterateNote ? 'prompt-iterate' : 'prompt-only'
 })
@@ -486,9 +486,10 @@ const isEvaluating = computed(() => {
 
 const evaluationScore = computed(() => {
   if (!evaluation) return null
-  return evaluationType.value === 'prompt-iterate'
+  const score = evaluationType.value === 'prompt-iterate'
     ? evaluation.promptIterateScore.value
     : evaluation.promptOnlyScore.value
+  return score ?? carriedEvaluation.value?.result.score.overall ?? null
 })
 
 const evaluationScoreLevel = computed(() => {
@@ -498,31 +499,38 @@ const evaluationScoreLevel = computed(() => {
     : evaluation.promptOnlyLevel.value
 })
 
-const hasEvaluationResult = computed(() => {
-  if (!evaluation) return false
-  return evaluationType.value === 'prompt-iterate'
-    ? evaluation.hasPromptIterateResult.value
-    : evaluation.hasPromptOnlyResult.value
-})
-
-const evaluationResult = computed(() => {
+const currentEvaluationResult = computed(() => {
   if (!evaluation) return null
   return evaluationType.value === 'prompt-iterate'
     ? evaluation.state['prompt-iterate'].result
     : evaluation.state['prompt-only'].result
 })
+const carriedEvaluation = computed(() =>
+  !currentEvaluationResult.value && previousDiagnosis.value?.type === evaluationType.value
+    ? previousDiagnosis.value
+    : undefined,
+)
+const evaluationResult = computed(() => {
+  if (currentEvaluationResult.value) return currentEvaluationResult.value
+  const previous = carriedEvaluation.value
+  return previous ? { ...previous.result, patchPlan: [...previous.operations], improvements: [] } : null
+})
+const hasEvaluationResult = computed(() => !!evaluationResult.value)
 
-const { isEvaluationStale, recordLegacyEvaluation } = usePromptEvaluationFreshness({
+const freshness = usePromptEvaluationFreshness({
   prompt: () => props.optimizedPrompt || '',
   iterationNote: () => currentIterationNote.value,
   type: () => evaluationType.value,
-  hasResult: () => hasEvaluationResult.value,
+  hasResult: () => !!currentEvaluationResult.value,
   completedTarget: (type) => evaluation?.state[type].targetFingerprint,
 })
+const recordLegacyEvaluation = freshness.recordLegacyEvaluation
+const isEvaluationStale = computed(() => !!carriedEvaluation.value || freshness.isEvaluationStale.value)
 
-const evaluationStaleMessage = computed(() =>
-  evaluationType.value === 'prompt-iterate' ? t('evaluation.stale.promptIterate') : t('evaluation.stale.promptOnly'),
-)
+const evaluationStaleMessage = computed(() => {
+  if (carriedEvaluation.value) return t('qualityReview.previousDiagnosis')
+  return evaluationType.value === 'prompt-iterate' ? t('evaluation.stale.promptIterate') : t('evaluation.stale.promptOnly')
+})
 
 const buildDesignContextBlock = (): EvaluationContentBlock | undefined => {
   const context = proContextRef?.value

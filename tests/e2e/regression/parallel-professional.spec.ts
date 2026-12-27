@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
-import { fillOriginalPrompt } from '../helpers/optimize'
+import { clickOptimizeButton, fillOriginalPrompt } from '../helpers/optimize'
 import { selectModelConfiguration } from '../helpers/model-selector'
 
 const ids = ['A', 'B', 'C', 'D'] as const
@@ -26,10 +26,12 @@ function deferred() {
   return { wait, release }
 }
 
-async function setup(page: Page) {
+async function setup(page: Page, concurrentWorkspace = false) {
   const calls: string[] = [],
     unexpected: string[] = []
   const hold = deferred()
+  const workspaceEvaluation = deferred()
+  const workspaceOutput = 'Independent workspace candidate with its own assessment.'
   // The only network allowed is the local test application; all other hosts are intercepted.
   await page.route('**/*', async (route) => {
     const req = route.request(),
@@ -59,11 +61,13 @@ async function setup(page: Page) {
     const evalTarget = user.match(/^\s*"workspacePrompt":\s*("(?:\\.|[^"\\])*")\s*,?$/mu)?.[1]
     let response: string
     if (evalTarget) {
+      const isWorkspace = concurrentWorkspace && JSON.parse(evalTarget) === workspaceOutput
       const col = ids.find((c) => JSON.parse(evalTarget) === output(c))
-      if (id !== 'A' || !col || !body.stream)
+      if ((!isWorkspace && (id !== 'A' || !col)) || !body.stream)
         unexpected.push('Wrong evaluation target, judge or streaming mode')
-      calls.push('eval:' + col)
-      const n = [68, 91, 80, 74][ids.indexOf(col!)]
+      calls.push('eval:' + (isWorkspace ? 'workspace' : col))
+      if (isWorkspace) await workspaceEvaluation.wait
+      const n = isWorkspace ? 86 : [68, 91, 80, 74][ids.indexOf(col!)]
       response = JSON.stringify({
         score: { overall: 1, dimensions: keys.map((key) => ({ key, label: key, score: n })) },
         summary: 'Synthetic evaluation',
@@ -78,9 +82,14 @@ async function setup(page: Page) {
       ) {
         unexpected.push('Not a streaming optimization against the original')
       }
-      calls.push('opt:' + id)
-      await hold.wait
-      response = output(id)
+      if (concurrentWorkspace && !calls.includes('opt:workspace')) {
+        calls.push('opt:workspace')
+        response = workspaceOutput
+      } else {
+        calls.push('opt:' + id)
+        await hold.wait
+        response = output(id)
+      }
     }
     const chunk = { id: 'fx', object: 'chat.completion.chunk', created: 1, model }
     const parts = [
@@ -125,7 +134,7 @@ async function setup(page: Page) {
     )
   await expect(page.getByTestId('parallel-professional-judge')).toContainText('Parallel A')
   expect(calls).toEqual([])
-  return { calls, unexpected, hold }
+  return { calls, unexpected, hold, workspaceEvaluation }
 }
 
 // Match the workspace admission hook actually consulted by PWA and session restore.
@@ -259,4 +268,41 @@ test('Parallel Professional: individual and batch cancellation discard late repl
   await expect(page.getByTestId('parallel-professional-best')).toHaveCount(0)
   expect(calls).toHaveLength(4)
   expect(unexpected).toEqual([])
+})
+
+test('four independent optimizations run while the workspace assessment is pending; only applying the winner waits', async ({ page }) => {
+  test.setTimeout(80000)
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  const { calls, unexpected, hold, workspaceEvaluation } = await setup(page, true)
+  try {
+    await page.keyboard.press('Escape')
+    await clickOptimizeButton(page, 'basic-user')
+    await expect.poll(() => calls).toEqual(['opt:workspace', 'eval:workspace'])
+    const badge = page.getByTestId('score-badge-prompt-only')
+    await expect(badge.getByTestId('score-loading')).toBeVisible()
+    await badge.click()
+    const drawer = page.getByTestId('evaluation-panel-drawer')
+    await expect(drawer.locator('.evaluation-loading')).toBeVisible()
+    await page.getByTestId('parallel-professional-open').click()
+    await expect(page.getByTestId('parallel-professional-run')).toBeEnabled()
+    await page.getByTestId('parallel-professional-run').click()
+    await expect.poll(() => calls.filter((entry) => entry !== 'opt:workspace' && entry.startsWith('opt:')).sort())
+      .toEqual(ids.map((id) => 'opt:' + id))
+    hold.release()
+    const best = page.getByTestId('parallel-professional-best')
+    await expect(best).toContainText('91')
+    await expect(best).toBeDisabled()
+    await expect(badge.getByTestId('score-loading')).toBeVisible()
+    workspaceEvaluation.release()
+    await expect(best).toBeEnabled()
+    await expect(badge.getByTestId('score-value')).toHaveText('86')
+    expect(await workspaceBusy(page)).toBe(false)
+    await best.click()
+    await expect(badge.getByTestId('score-value')).toHaveText('91')
+    expect(calls).toHaveLength(10)
+    expect(unexpected).toEqual([])
+  } finally {
+    hold.release()
+    workspaceEvaluation.release()
+  }
 })

@@ -3,6 +3,7 @@ import {
   applyPatchOperationsToText,
   diagnosticPatchKey,
   uniqueDiagnosticPatches,
+  type EvaluationResponse,
   type PatchOperation,
 } from '@prompt-optimizer/core'
 import type { UseEvaluationReturn } from './useEvaluation'
@@ -12,9 +13,12 @@ import { useToast } from '../ui/useToast'
 
 const kinds = ['prompt-only', 'prompt-iterate'] as const
 type PromptKind = (typeof kinds)[number]
-const key: InjectionKey<
-  Readonly<Ref<{ type: PromptKind; operations: readonly PatchOperation[] } | undefined>>
-> = Symbol('previous basic prompt diagnosis')
+interface PreviousDiagnosis {
+  type: PromptKind
+  operations: readonly PatchOperation[]
+  result: EvaluationResponse
+}
+const key: InjectionKey<Readonly<Ref<PreviousDiagnosis | undefined>>> = Symbol('previous basic prompt diagnosis')
 export function usePreviousDiagnosis() {
   return inject(
     key,
@@ -77,11 +81,7 @@ export function useBasicPatchReview(
     toast = useToast()
   const snapshot = () =>
     [logic.prompt.value, logic.currentVersionId.value, logic.optimizedPrompt.value] as const
-  const carry = shallowRef<{
-    scope: ReturnType<typeof snapshot>
-    type: (typeof kinds)[number]
-    operations: PatchOperation[]
-  }>()
+  const carry = shallowRef<PreviousDiagnosis & { scope: ReturnType<typeof snapshot> }>()
   provide(key, carry)
   watch(
     snapshot,
@@ -91,19 +91,24 @@ export function useBasicPatchReview(
     { flush: 'sync' },
   )
   watch(
-    () => kinds.some((kind) => evaluation.state[kind].isEvaluating),
-    (running) => {
-      if (running) carry.value = undefined
+    () => kinds.map((kind) => evaluation.state[kind].result),
+    (results, old) => {
+      // Neither starting, cancelling nor failing an analysis creates a new score.
+      if (results.some((result, index) => result && result !== old[index])) carry.value = undefined
     },
     { flush: 'sync' },
   )
   const apply = ({ operation }: { operation: PatchOperation }) => {
-    if (blocked() || !operation) return
+    if (blocked() || !operation || kinds.some((kind) => evaluation.state[kind].isEvaluating)) return
     const source = kinds.find((kind) =>
       evaluation.state[kind].result?.patchPlan?.some((op) => sameInstance(op, operation)),
     )
     const prior = source
-      ? { type: source, operations: evaluation.state[source].result!.patchPlan }
+      ? {
+          type: source,
+          operations: evaluation.state[source].result!.patchPlan,
+          result: evaluation.state[source].result!,
+        }
       : carry.value?.operations.some((op) => sameInstance(op, operation))
         ? carry.value
         : undefined
@@ -134,10 +139,15 @@ export function useBasicPatchReview(
     panel.value?.recordTextReplacement?.(before, change.text, [operation])
     logic.optimizedPrompt.value = change.text
     if (prior) {
-      carry.value = { type: prior.type, scope: snapshot(), operations }
+      carry.value = { type: prior.type, scope: snapshot(), operations, result: prior.result }
       if (keepOpen) evaluation.showDetail(prior.type)
     }
     toast.success(t('evaluation.diagnose.applyFix'))
   }
-  return { apply }
+  return {
+    apply,
+    clear: () => {
+      carry.value = undefined
+    },
+  }
 }

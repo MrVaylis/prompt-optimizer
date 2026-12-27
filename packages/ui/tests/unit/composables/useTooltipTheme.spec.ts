@@ -62,13 +62,22 @@ describe('useTooltipTheme', () => {
   })
 
   it('keeps richer content styles for explanatory tooltips', () => {
-    const { tooltipThemeOverrides, tooltipContentStyle } = useTooltipTheme({ density: 'rich' })
+    const { tooltipThemeOverrides, tooltipContentStyle, tooltipOverlayStyle } = useTooltipTheme({ density: 'rich' })
 
     expect(tooltipThemeOverrides.value.boxShadow).toBe('0 12px 28px rgba(0, 0, 0, 0.16)')
     expect(tooltipThemeOverrides.value.padding).toBe('0')
     expect(tooltipContentStyle.value.padding).toBe('10px 12px')
     expect(tooltipContentStyle.value.border).toBe('1px solid #eef1f4')
     expect(tooltipContentStyle.value.whiteSpace).toBe('pre-wrap')
+    expect(tooltipOverlayStyle.value.maxWidth).toBe('min(420px, calc(100vw - 32px))')
+    expect(tooltipOverlayStyle.value.whiteSpace).toBe('pre-wrap')
+  })
+
+  it('constrains caller-supplied sizes to the viewport without wrapping short labels', () => {
+    const { tooltipOverlayStyle } = useTooltipTheme({ density: 'compact', maxWidth: 240, maxHeight: '280px' })
+    expect(tooltipOverlayStyle.value.maxWidth).toBe('min(240px, calc(100vw - 32px))')
+    expect(tooltipOverlayStyle.value.maxHeight).toBe('min(280px, calc(100vh - 32px))')
+    expect(tooltipOverlayStyle.value.whiteSpace).toBe('nowrap')
   })
 
   it('applies custom padding through tooltip theme overrides', () => {

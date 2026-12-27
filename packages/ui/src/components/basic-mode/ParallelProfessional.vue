@@ -52,7 +52,7 @@
         v-if="best"
         secondary
         data-testid="parallel-professional-best"
-        :disabled="busy || blocked || stale || !best.recordId"
+        :disabled="busy || applyBlocked || stale || !best.recordId"
         @click="applyBest"
       >
         {{ t('parallelProfessional.apply') }}: {{ best.id }} ·
@@ -170,7 +170,7 @@ const props = defineProps<{
   origin: string
   defaultModel: string
   options: ModelSelectOption[]
-  blocked: boolean
+  applyBlocked: boolean
 }>()
 const emit = defineEmits<{ apply: [record: PromptRecord]; 'focus-model': []; config: [] }>()
 const services = inject<Ref<AppServices | null>>('services', ref(null))
@@ -195,7 +195,6 @@ const configured = computed(
 const canRun = computed(
   () =>
     configured.value &&
-    !props.blocked &&
     !busy.value &&
     !loading.value &&
     !!services.value?.evaluationService &&
@@ -293,10 +292,10 @@ async function start() {
 async function applyBest() {
   const row = best.value,
     run = last.value
-  if (!row?.recordId || !run || stale.value || busy.value || props.blocked) return
+  if (!row?.recordId || !run || stale.value || busy.value || props.applyBlocked) return
   try {
     const record = await services.value?.historyManager.getRecord(row.recordId)
-    if (disposed || last.value !== run || stale.value || busy.value || props.blocked) return
+    if (disposed || last.value !== run || stale.value || busy.value || props.applyBlocked) return
     if (
       record?.originalPrompt !== run.origin ||
       record.optimizedPrompt !== row.text ||

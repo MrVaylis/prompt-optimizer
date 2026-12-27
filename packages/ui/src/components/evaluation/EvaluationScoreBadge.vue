@@ -19,7 +19,8 @@
         :style="ratedStyle"
         :size="buttonSize"
         :aria-busy="loading"
-        :aria-label="loading ? $t('evaluation.loading') : undefined"
+        :aria-label="stale && score != null ? $t('qualityReview.previousRating') + ': ' + score : loading ? $t('evaluation.loading') : undefined"
+        :title="stale ? staleMessage : undefined"
         class="evaluation-score-badge-btn"
         :class="{
           'evaluation-score-badge-btn--stale': stale,
@@ -33,7 +34,8 @@
         @mouseleave="handleMouseLeave"
       >
         <NSpin v-if="loading" :size="14" data-testid="score-loading" aria-hidden="true" />
-        <span v-else data-testid="score-value">{{ displayText }}</span>
+        <span v-if="stale && score != null" class="previous-score-label">{{ $t('qualityReview.previousRatingShort') }}</span>
+        <span v-if="!loading || (stale && score != null)" data-testid="score-value">{{ displayText }}</span>
       </NButton>
     </template>
     <div
@@ -334,6 +336,9 @@ const handleApplyPatch = (payload: { operation: PatchOperation }) => {
 .evaluation-score-badge-btn--stale {
   opacity: 0.72;
   filter: saturate(0.2);
+}
+.previous-score-label {
+  margin-inline-end: 0.3em;
 }
 
 .evaluation-score-badge-btn--interactive:not(:disabled) {

@@ -40,6 +40,7 @@ const assessment = (
   values: [number, number, number, number, number],
   overall: number,
   patchPlan: Patch[] = [],
+  improvements: string[] = [],
 ) =>
   JSON.stringify({
     score: {
@@ -47,7 +48,7 @@ const assessment = (
       dimensions: dimensions.map((key, index) => ({ key, label: key, score: values[index] })),
     },
     summary: 'Синтетическая оценка только для проверки',
-    improvements: [],
+    improvements,
     patchPlan,
   })
 
@@ -684,7 +685,7 @@ test.describe('Basic User professional quality review with an isolated synthetic
     await expect(row('Второе совпадение')).toContainText('Вхождение №2')
     await row('Первое совпадение').locator('.patch-apply-btn').click()
     await expect(drawer.getByTestId('previous-diagnosis-notice')).toBeVisible()
-    await expect(drawer.locator('.score-value')).toHaveCount(0)
+    await expect(drawer.locator('.score-section--previous .score-value')).toHaveText('82')
     await expect(rows).toHaveCount(2)
     await expect(row('Первое совпадение')).toHaveCount(0)
     await expect(row('Второе совпадение')).toHaveCount(1)
@@ -695,6 +696,7 @@ test.describe('Basic User professional quality review with an isolated synthetic
     await row('Пример').locator('.patch-apply-btn').click()
     await expect(rows).toHaveCount(0)
     await expect(drawer).toBeVisible()
+    await expect(drawer.locator('.score-section--previous .score-value')).toHaveText('82')
     await page.keyboard.press('Escape')
     await expectOutput(page, 'Blue. Green. Examples.')
     fixture.assertComplete()
@@ -757,7 +759,7 @@ test.describe('Basic User professional quality review with an isolated synthetic
     await expect(rows).toHaveCount(1)
     await rows.filter({ hasText: 'Последняя правка' }).locator('.patch-apply-btn').click()
     await expect(rows).toHaveCount(0)
-    await expect(drawer.locator('.score-value')).toHaveCount(0)
+    await expect(drawer.locator('.score-section--previous .score-value')).toHaveText('80')
     await page.keyboard.press('Escape')
     await expectOutput(page, 'Start. Green. Examples.')
     fixture.assertComplete()
@@ -809,27 +811,137 @@ test.describe('Basic User professional quality review with an isolated synthetic
       await drawer.locator('.patch-apply-btn').first().click()
       await expect(drawer).toBeVisible()
       await expect(drawer.getByTestId('previous-diagnosis-notice')).toBeVisible()
-      await expect(drawer.locator('.score-value')).toHaveCount(0)
+      await expect(drawer.locator('.score-section--previous .score-value')).toHaveText('82')
+      const gap = await drawer.locator('.evaluation-sections').evaluate((element) => {
+        const panels = [...element.children].filter((child) => child.getBoundingClientRect().height > 0)
+        return panels.slice(1).map((child, i) => child.getBoundingClientRect().top - panels[i].getBoundingClientRect().bottom)
+      })
+      expect(gap.length).toBeGreaterThanOrEqual(2)
+      expect(gap.every((space) => Math.abs(space - 16) <= 1)).toBe(true)
       await expect(drawer.getByTestId('diagnostic-patch-item')).toHaveCount(1)
       await expect(drawer.getByTestId('diagnostic-patch-item')).toContainText('Include notes.')
       await page.keyboard.press('Escape')
       await expect(drawer).not.toBeVisible()
       await expectOutput(page, patched)
+      await expect(badge.getByTestId('score-value')).toHaveText('82')
+      await expect(badge).toHaveClass(/--stale/)
+      await expect(badge).toHaveAttribute('aria-label', /Предыдущая оценка: 82/)
       await badge.click()
       await expect(drawer.getByTestId('diagnostic-patch-item')).toHaveCount(1)
       await drawer.locator('.patch-apply-btn').click()
       await expect(drawer).toBeVisible()
       await expect(drawer.getByTestId('diagnostic-patch-item')).toHaveCount(0)
-      await expect(drawer.locator('.score-value')).toHaveCount(0)
+      await expect(drawer.locator('.score-section--previous .score-value')).toHaveText('82')
       expect(fixture.requests).toEqual(['optimize', 'evaluate'])
       await drawer.getByTestId('evaluation-panel-re-evaluate').click()
       await expect(drawer.locator('.score-value')).toHaveText('93')
+      await expect(drawer.getByTestId('previous-diagnosis-notice')).toHaveCount(0)
       await page.keyboard.press('Escape')
       await expectOutput(page, final)
       fixture.assertComplete()
     } finally {
       delayed.release()
     }
+  })
+
+  test('keeps the previous score and remaining diagnosis through cancellation and failure without leaking to a new prompt', async ({ page }) => {
+    test.info().annotations.push({ type: 'expected-synthetic-optimizer-error' })
+    const original = 'Prepare a checklist.', optimized = 'Read. Write.', patched = 'Read carefully. Write.'
+    const gate = deferred()
+    const fixture = await installFixture(page, [
+      { stage: 'optimize', evidence: original, response: optimized },
+      { stage: 'evaluate', evidence: optimized, response: assessment([82, 82, 82, 82, 82], 1, [patch('Read.', 'Read carefully.'), patch('Write.', 'Write notes.')]) },
+      { stage: 'evaluate', evidence: patched, gate: gate.promise, response: assessment([97, 97, 97, 97, 97], 1) },
+      { stage: 'evaluate', evidence: patched, response: '', fail: true },
+    ])
+    try {
+      await prepare(page)
+      await selectTemplate(page, professional)
+      await optimize(page, original)
+      const badge = getWorkspace(page, mode).getByTestId('score-badge-prompt-only')
+      await expect(badge.getByTestId('score-value')).toHaveText('82')
+      await badge.click()
+      const drawer = page.getByTestId('evaluation-panel-drawer')
+      await drawer.locator('.patch-apply-btn').first().click()
+      await drawer.getByTestId('evaluation-panel-re-evaluate').click()
+      await expect(drawer.getByTestId('previous-rating-loading')).toContainText('82')
+      await expect(badge.getByTestId('score-value')).toHaveText('82')
+      await expect.poll(() => fixture.requests.length).toBe(3)
+      await drawer.getByTestId('evaluation-panel-stop').click()
+      gate.release()
+      await expect(drawer.locator('.score-section--previous .score-value')).toHaveText('82')
+      await expect(drawer.getByTestId('diagnostic-patch-item')).toHaveCount(1)
+      await drawer.getByTestId('evaluation-panel-re-evaluate').click()
+      await expect.poll(() => fixture.requests.length).toBe(4)
+      await expect(drawer.locator('.score-section--previous .score-value')).toHaveText('82')
+      await expect(drawer.getByTestId('diagnostic-patch-item')).toHaveCount(1)
+      await page.keyboard.press('Escape')
+      await fillOriginalPrompt(page, mode, 'Entirely new unrelated prompt.')
+      await expect(badge.getByTestId('score-value')).toHaveCount(0)
+      fixture.assertComplete()
+    } finally {
+      gate.release()
+    }
+  })
+
+  test('wraps long version tooltips inside the viewport and spaces separate improvement cards', async ({ page }) => {
+    const original = 'Explain a subject.', optimized = 'Explain context and an example.'
+    const suggestions = ['Specify a concrete example for readers. '.repeat(5), 'Use a distinct format for the second suggestion. '.repeat(4), 'Keep the conclusion short.']
+    const fixture = await installFixture(page, [
+      { stage: 'optimize', evidence: original, response: optimized },
+      { stage: 'evaluate', evidence: optimized, response: assessment([85, 85, 85, 85, 85], 1, [], suggestions) },
+    ])
+    await prepare(page)
+    await selectTemplate(page, professional)
+    await optimize(page, original)
+    const v0 = page.getByTestId('prompt-panel-version-tag-v0')
+    const badge = getWorkspace(page, mode).getByTestId('score-badge-prompt-only')
+    await expect(badge.getByTestId('score-value')).toHaveText('85')
+    // At 1024px the workspace switches to a mobile version picker, not a tooltip.
+    for (const width of [2560, 1200]) {
+      await page.setViewportSize({ width, height: 1000 })
+      await expect(v0).toBeVisible({ timeout: 8000 })
+      await v0.hover()
+      const tooltip = page.locator('.n-tooltip:visible').last()
+      await expect(tooltip).toBeVisible()
+      const bounds = await tooltip.evaluate((element) => {
+        const box = element.getBoundingClientRect()
+        return { width: box.width, left: box.left, right: box.right, height: box.height,
+          overflowing: element.scrollWidth > element.clientWidth + 1, viewport: innerWidth }
+      })
+      expect(bounds.width).toBeLessThanOrEqual(421)
+      expect(bounds.left).toBeGreaterThanOrEqual(-1)
+      expect(bounds.right).toBeLessThanOrEqual(bounds.viewport + 1)
+      expect(bounds.height).toBeGreaterThan(32)
+      expect(bounds.overflowing).toBe(false)
+      await page.mouse.move(10, 10)
+      await expect(tooltip).not.toBeVisible()
+    }
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    await v0.focus()
+    await expect(page.locator('.n-tooltip:visible').last()).toBeVisible()
+    await page.keyboard.press('Escape')
+    await badge.hover()
+    const list = page.getByTestId('hover-improvements')
+    const cards = list.getByRole('listitem')
+    await expect(cards).toHaveCount(3)
+    for (let i = 0; i < 3; i++) {
+      const metrics = await cards.nth(i).evaluate((element) => {
+        const card = element.getBoundingClientRect(), button = element.querySelector('button')!.getBoundingClientRect()
+        const next = element.nextElementSibling?.getBoundingClientRect()
+        const text = element.querySelector('.improvement-text')!.getBoundingClientRect()
+        return { border: parseFloat(getComputedStyle(element).borderTopWidth), innerGap: button.top - text.bottom,
+          outerGap: next ? next.top - card.bottom : null, overflow: element.scrollWidth > element.clientWidth + 1 }
+      })
+      expect(metrics.border).toBe(1)
+      expect(metrics.innerGap).toBeGreaterThanOrEqual(4)
+      if (metrics.outerGap !== null) expect(metrics.outerGap).toBeGreaterThan(metrics.innerGap)
+      expect(metrics.overflow).toBe(false)
+    }
+    await cards.nth(1).getByRole('button').click()
+    await expect(page.getByTestId('prompt-panel-iterate-input').locator('textarea')).toHaveValue(suggestions[1])
+    // Opening the iterate editor is local; it must never make another provider call.
+    fixture.assertComplete()
   })
 
   test('cancelled ordinary optimization does not start an evaluation even if its delayed response arrives', async ({

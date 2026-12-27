@@ -59,6 +59,8 @@ const props = withDefaults(
     trigger: 'hover',
     placement: 'top',
     disabled: false,
+    flip: true,
+    keepAliveOnHover: true,
   },
 )
 

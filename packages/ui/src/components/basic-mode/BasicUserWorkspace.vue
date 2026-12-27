@@ -112,7 +112,7 @@
               :origin="promptModel"
               :default-model="selectedOptimizeModelKeyModel"
               :options="modelSelection.textModelOptions.value"
-              :blocked="unwrappedLogicProps.isOptimizing || unwrappedLogicProps.isIterating || optimizationReview.busy.value"
+              :apply-blocked="unwrappedLogicProps.isOptimizing || unwrappedLogicProps.isIterating || optimizationReview.busy.value || evaluation.isAnyEvaluating.value"
               @focus-model="modelSelection.refreshTextModels"
               @config="handleOpenModelManager"
               @apply="handleSwitchVersionSafely"
@@ -496,6 +496,7 @@
     />
     <EvaluationPanel
       v-model:show="evaluation.isPanelVisible.value"
+      :non-modal="!isCompact"
       :is-evaluating="panelProps.isEvaluating"
       :result="panelProps.result"
       :submitted-prompt="panelProps.submittedPrompt"
@@ -1522,7 +1523,7 @@ const handleApplyImprovement = (payload: { improvement: string; type: string }) 
 const handleRewriteFromEvaluation = evaluationHandler.createRewriteFromEvaluationHandler(promptPanelRef)
 
 // 应用补丁
-const { apply: handleApplyPatch } = useBasicPatchReview(
+const { apply: handleApplyPatch, clear: clearPreviousDiagnosis } = useBasicPatchReview(
   logic,
   evaluation,
   promptPanelRef,
@@ -1530,6 +1531,7 @@ const { apply: handleApplyPatch } = useBasicPatchReview(
 )
 
 const handleClearEvaluation = () => {
+  clearPreviousDiagnosis()
   evaluation.closePanel()
   evaluation.clearAllResults()
   resultEvaluationFingerprint.a = ''

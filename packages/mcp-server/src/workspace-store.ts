@@ -1,4 +1,7 @@
-import { DatabaseSync } from 'node:sqlite'
+import type { DatabaseSync } from 'node:sqlite'
+// tsup normalizes even node:-only builtins to bare imports; SQLite has no
+// bare "sqlite" alias. Resolve it through Node itself, never through npm.
+const SqliteDatabase=(process.getBuiltinModule('node:sqlite') as typeof import('node:sqlite')).DatabaseSync
 import { mkdirSync, chmodSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -32,7 +35,7 @@ export class WorkspaceStore {
   constructor(directory: string, now: () => number = Date.now) {
     mkdirSync(directory, { recursive: true, mode: 0o700 })
     const file = join(directory, 'workspaces.sqlite')
-    this.db = new DatabaseSync(file)
+    this.db = new SqliteDatabase(file)
     chmodSync(file, 0o600)
     this.now = now
     this.db

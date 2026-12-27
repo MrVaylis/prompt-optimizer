@@ -10,7 +10,7 @@
   },
   "scripts": {
     "build": "tsup src/index.ts --format esm --dts --out-dir dist/product --clean",
-    "build:docker": "tsup src/start.ts --format cjs --out-dir dist/docker --clean",
+    "build:docker": "tsup src/start.ts --target node24 --format cjs --out-dir dist/docker --clean",
     "pack:npm": "node scripts/pack-npm.mjs",
     "dev": "node bin/prompt-optimizer-product-mcp.cjs",
     "start": "node bin/prompt-optimizer-product-mcp.cjs",

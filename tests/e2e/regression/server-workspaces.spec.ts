@@ -1030,3 +1030,40 @@ test('new server sessions inherit the author role without losing explicit local 
   await expect(restored.getByTestId('basic-user-model-select')).toContainText('Средняя')
   await expect(restored.getByTestId('basic-user-reviewer-select')).toContainText('Очень высокая')
 })
+
+for (const mode of ['user', 'system'] as const) {
+  test(`basic/${mode}: the pane separator is quiet at rest and usable by mouse and keyboard`, async ({
+    page,
+  }) => {
+    await page.goto(origin + '/#/basic/' + mode)
+    const split = page.locator(`.basic-${mode}-split`)
+    const divider = split.getByRole('separator')
+    const color = () => divider.evaluate((el) => getComputedStyle(el, '::before').backgroundColor)
+    const clear = 'rgba(0, 0, 0, 0)'
+
+    await expect(divider).toBeVisible()
+    await page.mouse.move(0, 0)
+    await expect.poll(color).toBe(clear)
+    await divider.hover()
+    await expect.poll(color).not.toBe(clear)
+    await page.mouse.move(0, 0)
+    await expect.poll(color).toBe(clear)
+    await divider.focus()
+    await page.keyboard.press('Home')
+    await page.keyboard.press('ArrowRight')
+    await expect(divider).toHaveAttribute('aria-valuenow', '26')
+    await expect.poll(color).not.toBe(clear)
+
+    const box = (await divider.boundingBox())!
+    const width = (await split.boundingBox())!.width
+    await page.mouse.move(box.x + box.width / 2, box.y + 20)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width / 2 + width * 0.1, box.y + 20)
+    await page.mouse.up()
+    await expect(divider).toHaveAttribute('aria-valuenow', '36')
+
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(split).toBeVisible()
+    await expect(divider).toHaveCount(0)
+  })
+}

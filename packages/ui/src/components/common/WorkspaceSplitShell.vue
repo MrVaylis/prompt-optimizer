@@ -105,11 +105,17 @@ defineExpose({
   margin: 6px 0;
 }
 
+/* The basic workspace has a draggable gutter, not a persistent scroll track. */
+.basic-user-split,
+.basic-system-split {
+  --workspace-divider-rest-color: transparent;
+}
+
 .split-divider::before {
   content: '';
   width: 3px;
   border-radius: var(--ui-radius-pill);
-  background-color: var(--ui-border);
+  background-color: var(--workspace-divider-rest-color, var(--ui-border));
   transition: background-color var(--ui-duration-fast) var(--ui-ease);
 }
 

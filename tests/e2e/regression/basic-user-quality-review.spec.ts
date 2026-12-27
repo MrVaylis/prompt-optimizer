@@ -361,13 +361,15 @@ test.describe('Basic User professional quality review with an isolated synthetic
         const value = scroll.querySelector<HTMLElement>('.overall-value')!.getBoundingClientRect()
         return {
           count: scoreBounds.length,
+          minVerticalGap: Math.min(...scoreBounds.slice(1).map((score, i) => score.top - scoreBounds[i].bottom)),
           fits: scoreBounds.every((score) => score.right <= scrollRight - 3 && score.left >= scrollRect.left),
           noHorizontalOverflow: scroll.scrollWidth <= scroll.clientWidth + 1,
           valueFitsCircle: value.left >= circle.left + 4 && value.right <= circle.right - 4,
           cardFitsViewport: cardRect.left >= 0 && cardRect.right <= innerWidth,
         }
       })
-      expect(geometry).toEqual({ count: 5, fits: true, noHorizontalOverflow: true, valueFitsCircle: true, cardFitsViewport: true })
+      expect(geometry).toMatchObject({ count: 5, fits: true, noHorizontalOverflow: true, valueFitsCircle: true, cardFitsViewport: true })
+      expect(geometry.minVerticalGap).toBeGreaterThanOrEqual(7)
     }
     fixture.assertComplete()
   })
@@ -805,7 +807,10 @@ test.describe('Basic User professional quality review with an isolated synthetic
         evaluationTarget: optimized,
         gate: delayed.promise,
         response: assessment([82, 82, 82, 82, 82], 99, [
-          patch('List reading.', 'List ordered reading.'),
+          {
+            ...patch('List reading.', 'List ordered reading.'),
+            instruction: 'Уточните порядок чтения, чтобы получился понятный и воспроизводимый план для ученика. '.repeat(3),
+          },
           patch('Include notes.', 'Include examples.'),
         ]),
       },
@@ -832,10 +837,18 @@ test.describe('Basic User professional quality review with an isolated synthetic
       delayed.release()
       await expect(drawer.locator('.score-value')).toHaveText('82')
       await expect(drawer.getByTestId('diagnostic-patch-item')).toHaveCount(2)
+      const centering = await drawer.locator('.patch-header').first().evaluate((header) => {
+        const tag = header.firstElementChild!.getBoundingClientRect()
+        const instruction = header.querySelector('.patch-instruction')!.getBoundingClientRect()
+        return { delta: Math.abs(tag.top + tag.height / 2 - instruction.top - instruction.height / 2), textHeight: instruction.height }
+      })
+      expect(centering.textHeight).toBeGreaterThan(24)
+      expect(centering.delta).toBeLessThanOrEqual(1)
       await drawer.locator('.patch-apply-btn').first().click()
       await expect(drawer).toBeVisible()
       await expect(drawer.getByTestId('previous-diagnosis-notice')).toBeVisible()
       await expect(drawer.locator('.score-section--previous .score-value')).toHaveText('82')
+      await expect(drawer.getByTestId('previous-dimensions').locator('.dimension-score')).toHaveText(['82', '82', '82', '82', '82'])
       const gap = await drawer.locator('.evaluation-sections').evaluate((element) => {
         const panels = [...element.children].filter((child) => child.getBoundingClientRect().height > 0)
         return panels.slice(1).map((child, i) => child.getBoundingClientRect().top - panels[i].getBoundingClientRect().bottom)
@@ -850,6 +863,10 @@ test.describe('Basic User professional quality review with an isolated synthetic
       await expect(badge.getByTestId('score-value')).toHaveText('82')
       await expect(badge).toHaveClass(/--stale/)
       await expect(badge).toHaveAttribute('aria-label', /Предыдущая оценка: 82/)
+      await badge.hover()
+      const hover = page.locator('.evaluation-hover-card:visible')
+      await expect(hover.locator('.stale-alert')).toBeVisible()
+      await expect(hover.locator('.dimension-score')).toHaveText(['82', '82', '82', '82', '82'])
       await badge.click()
       await expect(drawer.getByTestId('diagnostic-patch-item')).toHaveCount(1)
       await drawer.locator('.patch-apply-btn').click()
@@ -859,6 +876,8 @@ test.describe('Basic User professional quality review with an isolated synthetic
       expect(fixture.requests).toEqual(['optimize', 'evaluate'])
       await drawer.getByTestId('evaluation-panel-re-evaluate').click()
       await expect(drawer.locator('.score-value')).toHaveText('93')
+      await expect(drawer.getByTestId('previous-dimensions')).toHaveCount(0)
+      await expect(drawer.getByTestId('current-dimensions').locator('.dimension-score')).toHaveText(['93', '93', '93', '93', '93'])
       await expect(drawer.getByTestId('previous-diagnosis-notice')).toHaveCount(0)
       await page.keyboard.press('Escape')
       await expectOutput(page, final)
@@ -889,6 +908,7 @@ test.describe('Basic User professional quality review with an isolated synthetic
       await drawer.locator('.patch-apply-btn').first().click()
       await drawer.getByTestId('evaluation-panel-re-evaluate').click()
       await expect(drawer.getByTestId('previous-rating-loading')).toContainText('82')
+      await expect(drawer.getByTestId('previous-dimensions-loading').locator('li')).toHaveCount(5)
       await expect(badge.getByTestId('score-value')).toHaveText('82')
       await expect.poll(() => fixture.requests.length).toBe(3)
       await drawer.getByTestId('evaluation-panel-stop').click()
@@ -1120,6 +1140,9 @@ test.describe('Basic User professional quality review with an isolated synthetic
     await optimize(page, original)
     await expectOutput(page, output)
     await expect(page.getByTestId('basic-user-quality-review')).toHaveCount(0)
+    const evaluationEntry = getWorkspace(page, mode).locator('.evaluation-entry')
+    await expect(evaluationEntry.getByText('Не оценено', { exact: true })).toHaveCount(0)
+    await expect(evaluationEntry.getByRole('button', { name: 'Анализировать' })).toBeEnabled()
     await expect.poll(() => fixture.sourceRequests).toEqual([original])
     fixture.assertComplete()
   })

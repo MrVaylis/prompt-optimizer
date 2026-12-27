@@ -623,8 +623,7 @@ import { useEvaluationHandler } from '../../composables/prompt/useEvaluationHand
 import ParallelProfessional from './ParallelProfessional.vue'
 import OriginalReviewBadge from './OriginalReviewBadge.vue'
 import OriginalReviewPanel from './OriginalReviewPanel.vue'
-import { useBasicOriginalReview } from '../../composables/prompt/useBasicOriginalReview'
-import { serverWorkspaces } from '../../stores/session/serverWorkspaces'
+import { useOriginalWorkspaceReview } from '../../composables/workspaces/useOriginalWorkspaceReview'
 import { useQualityJournal } from '../../composables/workspaces/useQualityJournal'
 import { versionAssessments } from '../../composables/workspaces/useVersionAssessments'
 import { useBasicUserOptimizationWorkflow } from '../../composables/workspaces/useBasicUserOptimizationWorkflow'
@@ -1196,16 +1195,6 @@ const promptSummary = computed(() => {
   return prompt.length > 50 ? prompt.slice(0, 50) + '...' : prompt
 })
 
-// 分析评估（prompt-only）：收起输入区后触发评估
-const handleAnalyze = () => {
-  const target = originalReview.authorTarget.value
-  if (!target.source.trim()) return
-  // Preserve the initial manual V0 workspace without replacing an existing optimized version.
-  if (!logic.optimizedPrompt.value && !logic.isOptimizing.value) logic.handleAnalyze()
-  originalReview.start(target)
-  originalReview.open(target)
-}
-
 // 🔧 解包 logic 中的 ref，用于传递给子组件（避免 Vue prop 类型警告）
 const unwrappedLogicProps = computed(() => ({
   isOptimizing: logic.isOptimizing.value,
@@ -1359,27 +1348,6 @@ const versionRatings = versionAssessments({
 const legacyReviewer = computed(
   () => optimizedTestModelKeyModel.value || originalTestModelKeyModel.value || logic.selectedTestModelKey.value || '',
 )
-const originalReview = useBasicOriginalReview({
-  services,
-  source: toRef(session, 'prompt'),
-  workspaceId: serverWorkspaces.active,
-  chain: toRef(session, 'chainId'),
-  chainSource: computed(() => logic.currentVersions.value[0]?.originalPrompt ?? ''),
-  records: toRef(session, 'originalReviews'),
-  save: session.saveSession,
-  model: legacyReviewer,
-  resolveModel: resolveBasicReviewer,
-  reviewerSnapshot: () => reviewerForRun(legacyReviewer.value),
-})
-const showOriginalInWorkspace = computed(() => {
-  const first = logic.currentVersions.value[0]
-  return (
-    !!first &&
-    (!session.versionId || first.version === 0) &&
-    !logic.isOptimizing.value &&
-    logic.optimizedPrompt.value === first.originalPrompt
-  )
-})
 const evaluationHandler = useEvaluationHandler({
   resolveEvaluationModelKey: resolveBasicReviewer,
   captureAssessment: versionRatings.capture,
@@ -1405,11 +1373,10 @@ provideEvaluation(evaluationHandler.evaluation)
 
 // 评估状态
 const { evaluation } = evaluationHandler
-watch(originalReview.opened, (target) => {
-  if (target) evaluation.closePanel()
-})
-watch(evaluation.isPanelVisible, (show) => {
-  if (show) originalReview.close()
+const { originalReview, showOriginalInWorkspace, handleAnalyze } = useOriginalWorkspaceReview({
+  services, session, logic, evaluation, model: legacyReviewer,
+  resolveModel: resolveBasicReviewer,
+  reviewerSnapshot: () => reviewerForRun(legacyReviewer.value),
 })
 const panelProps = evaluationHandler.panelProps
 const getResultEvaluationProps = (variantId: string) => evaluationHandler.getResultEvaluationProps(variantId)

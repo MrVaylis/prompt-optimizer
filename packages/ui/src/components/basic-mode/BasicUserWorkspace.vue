@@ -47,7 +47,6 @@
                 :disabled="unwrappedLogicProps.isOptimizing || optimizationReview.busy.value"
                 :show-preview="false"
                 :show-analyze-button="!isCompact"
-                :analyze-loading="analyzing"
                 @submit="handleOptimizeSafely"
                 @analyze="handleAnalyze"
                 @configModel="handleOpenModelManager"
@@ -112,6 +111,14 @@
                 </template>
 
                 <!-- 标题栏折叠按钮 -->
+                <template #header-actions>
+                  <OriginalReviewBadge
+                    :review="originalReview"
+                    :target="originalReview.authorTarget.value"
+                    allow-stale
+                    test-id="original-review-entry"
+                  />
+                </template>
                 <template #header-extra>
                   <NButton quaternary size="small" @click="isInputPanelCollapsed = true" :title="t('common.collapse')">
                     <template #icon>
@@ -182,7 +189,15 @@
                 @apply-improvement="handleApplyImprovement"
                 @apply-patch="handleApplyPatch"
                 @save-local-edit="handleSaveLocalEdit"
-              />
+              >
+                <template v-if="showOriginalInWorkspace" #original-assessment>
+                  <OriginalReviewBadge
+                    :review="originalReview"
+                    :target="originalReview.versionZero.value"
+                    test-id="workspace-original-review-entry"
+                  />
+                </template>
+              </PromptPanelUI>
             </TestSourceLinkedCard>
           </template>
         </OptimizeWorkspaceLayout>
@@ -537,6 +552,7 @@
       @clear="handleClearEvaluation"
       @retry="handleReEvaluateActive"
     />
+    <OriginalReviewPanel v-if="originalReview.opened.value" :review="originalReview" />
     <CompareRoleConfigDialog
       :model-labels="Object.fromEntries(modelSelection.textModelOptions.value.map(option => [option.value, option.primary]))"
       v-model="compareRoleConfig.showDialog.value"
@@ -605,6 +621,10 @@ import QuickModelSetupCard from '../common/QuickModelSetupCard.vue'
 import { useWorkspaceTemplateSelection } from '../../composables/workspaces/useWorkspaceTemplateSelection'
 import { useEvaluationHandler } from '../../composables/prompt/useEvaluationHandler'
 import ParallelProfessional from './ParallelProfessional.vue'
+import OriginalReviewBadge from './OriginalReviewBadge.vue'
+import OriginalReviewPanel from './OriginalReviewPanel.vue'
+import { useBasicOriginalReview } from '../../composables/prompt/useBasicOriginalReview'
+import { serverWorkspaces } from '../../stores/session/serverWorkspaces'
 import { useQualityJournal } from '../../composables/workspaces/useQualityJournal'
 import { versionAssessments } from '../../composables/workspaces/useVersionAssessments'
 import { useBasicUserOptimizationWorkflow } from '../../composables/workspaces/useBasicUserOptimizationWorkflow'
@@ -679,7 +699,8 @@ const logic = useBasicWorkspaceLogic({
   sessionStore: session,
   optimizationMode: 'user',
   promptRecordType: 'userOptimize',
-  onOptimizeComplete: (_chain) => {
+  onOptimizationDispatched: (source) => originalReview.afterAuthorDispatch(source),
+  onOptimizeComplete: () => {
     // 发送历史刷新事件
     window.dispatchEvent(new CustomEvent('prompt-optimizer:history-refresh'))
   },
@@ -1176,25 +1197,13 @@ const promptSummary = computed(() => {
 })
 
 // 分析评估（prompt-only）：收起输入区后触发评估
-const handleAnalyze = async () => {
-  if (!logic.prompt.value?.trim()) return
-  if (logic.isOptimizing.value || optimizationReview.busy.value) return
-  if (analyzing.value) return
-
-  analyzing.value = true
-  try {
-    // 分析应重置当前工作区链，创建仅存在于内存中的虚拟 V0，
-    // 避免下方提示词工作区和右侧测试继续沿用旧的优化链。
-    logic.handleAnalyze()
-    evaluation.clearResult('prompt-only')
-    evaluation.clearResult('prompt-iterate')
-
-    isInputPanelCollapsed.value = true
-    await nextTick()
-    await handleEvaluateInternal('prompt-only')
-  } finally {
-    analyzing.value = false
-  }
+const handleAnalyze = () => {
+  const target = originalReview.authorTarget.value
+  if (!target.source.trim()) return
+  // Preserve the initial manual V0 workspace without replacing an existing optimized version.
+  if (!logic.optimizedPrompt.value && !logic.isOptimizing.value) logic.handleAnalyze()
+  originalReview.start(target)
+  originalReview.open(target)
 }
 
 // 🔧 解包 logic 中的 ref，用于传递给子组件（避免 Vue prop 类型警告）
@@ -1350,6 +1359,27 @@ const versionRatings = versionAssessments({
 const legacyReviewer = computed(
   () => optimizedTestModelKeyModel.value || originalTestModelKeyModel.value || logic.selectedTestModelKey.value || '',
 )
+const originalReview = useBasicOriginalReview({
+  services,
+  source: toRef(session, 'prompt'),
+  workspaceId: serverWorkspaces.active,
+  chain: toRef(session, 'chainId'),
+  chainSource: computed(() => logic.currentVersions.value[0]?.originalPrompt ?? ''),
+  records: toRef(session, 'originalReviews'),
+  save: session.saveSession,
+  model: legacyReviewer,
+  resolveModel: resolveBasicReviewer,
+  reviewerSnapshot: () => reviewerForRun(legacyReviewer.value),
+})
+const showOriginalInWorkspace = computed(() => {
+  const first = logic.currentVersions.value[0]
+  return (
+    !!first &&
+    (!session.versionId || first.version === 0) &&
+    !logic.isOptimizing.value &&
+    logic.optimizedPrompt.value === first.originalPrompt
+  )
+})
 const evaluationHandler = useEvaluationHandler({
   resolveEvaluationModelKey: resolveBasicReviewer,
   captureAssessment: versionRatings.capture,
@@ -1374,7 +1404,13 @@ versionRatings.bind(evaluationHandler.evaluation)
 provideEvaluation(evaluationHandler.evaluation)
 
 // 评估状态
-const { evaluation, handleEvaluate: handleEvaluateInternal } = evaluationHandler
+const { evaluation } = evaluationHandler
+watch(originalReview.opened, (target) => {
+  if (target) evaluation.closePanel()
+})
+watch(evaluation.isPanelVisible, (show) => {
+  if (show) originalReview.close()
+})
 const panelProps = evaluationHandler.panelProps
 const getResultEvaluationProps = (variantId: string) => evaluationHandler.getResultEvaluationProps(variantId)
 
@@ -1432,8 +1468,6 @@ const activeEvaluationDisableReason = computed(() => {
 
   return ''
 })
-
-const analyzing = ref(false)
 
 const ensureEvaluationWorkspaceReady = (): boolean => {
   if (!hasEvaluationWorkspacePrompt.value) {
@@ -1569,6 +1603,7 @@ const handleClearEvaluation = () => {
 }
 
 const handleClearContent = () => {
+  originalReview.close()
   optimizationReview.cancel()
   for (const id of ALL_VARIANT_IDS) variantFailed[id] = false
   resetMobileView()
@@ -1678,6 +1713,7 @@ defineExpose({
     logic.isOptimizing.value ||
     logic.isIterating.value ||
     isAnyVariantRunning.value ||
+    originalReview.isBusy.value ||
     evaluation.isAnyEvaluating.value ||
     optimizationReview.busy.value ||
     !!parallelProfessionalRef.value?.isUpdateBusy(),

@@ -1,3 +1,4 @@
+import { restoreOriginalReviews, type OriginalReview } from '../../utils/original-review'
 import { weightedAssessment } from '../../utils/version-assessment'
 import type { QualityReviewProgress } from '../../composables/prompt/professionalQualityReview'
 import { restoreTestVariantMetadata, type TestVariantResult } from '../../utils/output-document'
@@ -95,6 +96,7 @@ export interface BasicUserSessionState {
   testVariantLastRunFingerprint: TestVariantLastRunFingerprint
 
   // 评估结果（分类型持久化，用于重启恢复）
+  originalReviews?: OriginalReview[]
   draftAssessments?: VersionAssessment[]
   qualityJournal?: { origin: string; chain: string; progress: QualityReviewProgress }
   evaluationResults: PersistedEvaluationResults
@@ -209,6 +211,7 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
   })
 
   // 评估结果
+  const originalReviews = ref<OriginalReview[]>([])
   const draftAssessments = ref<VersionAssessment[]>([])
   const qualityJournal = ref<BasicUserSessionState['qualityJournal']>()
   const evaluationResults = ref<PersistedEvaluationResults>(createDefaultEvaluationResults())
@@ -341,6 +344,7 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
     testContent.value = defaultState.testContent
     testVariantResults.value = defaultState.testVariantResults
     testVariantLastRunFingerprint.value = defaultState.testVariantLastRunFingerprint
+    originalReviews.value = []
     draftAssessments.value = []
     qualityJournal.value = undefined
     evaluationResults.value = defaultState.evaluationResults
@@ -447,6 +451,7 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
     testVariants.value = defaultState.testVariants
     testVariantResults.value = defaultState.testVariantResults
     testVariantLastRunFingerprint.value = defaultState.testVariantLastRunFingerprint
+    originalReviews.value = []
     draftAssessments.value = []
     qualityJournal.value = undefined
     evaluationResults.value = defaultState.evaluationResults
@@ -491,6 +496,7 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
         testVariantResults: testVariantResults.value,
         testVariantLastRunFingerprint: testVariantLastRunFingerprint.value,
         qualityJournal: qualityJournal.value,
+        originalReviews: originalReviews.value,
         draftAssessments: draftAssessments.value,
         evaluationResults: evaluationResults.value,
         compareSnapshotRoles: compareSnapshotRoles.value,
@@ -535,6 +541,7 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
           typeof saved === 'string'
             ? (JSON.parse(saved) as BasicUserSessionState)
             : (saved as BasicUserSessionState)
+        originalReviews.value = restoreOriginalReviews(parsed.originalReviews)
         draftAssessments.value = (Array.isArray(parsed.draftAssessments) ? parsed.draftAssessments : [])
           .filter(
             (v) =>
@@ -733,6 +740,7 @@ export const useBasicUserSession = defineStore('basicUserSession', () => {
     testVariantResults,
     testVariantLastRunFingerprint,
     qualityJournal,
+    originalReviews,
     draftAssessments,
     evaluationResults,
     compareSnapshotRoles,

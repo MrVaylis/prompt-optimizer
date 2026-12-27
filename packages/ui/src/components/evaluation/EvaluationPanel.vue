@@ -306,6 +306,7 @@
                     <NButton
                       size="tiny"
                       type="primary"
+                      v-if="!readonlyTarget"
                       class="patch-apply-btn"
                       :disabled="isActionDisabled"
                       @click="handleApplyPatchLocal(op)"
@@ -327,7 +328,7 @@
                 <NListItem v-for="(item, index) in result.improvements" :key="index">
                   <div class="improvement-item">
                     <NText type="info" class="improvement-text">{{ item }}</NText>
-                    <NButton size="tiny" type="primary" @click="handleApplyImprovement(item)">
+                    <NButton v-if="!readonlyTarget" size="tiny" type="primary" @click="handleApplyImprovement(item)">
                       {{ t('evaluation.applyToIterate') }}
                     </NButton>
                   </div>
@@ -388,7 +389,7 @@
       <!-- 底部操作栏 -->
       <template #footer>
         <EvaluationPanelFooter
-          :clearable="!!result || !!previousAssessment"
+          :clearable="(!!result || !!previousAssessment) && !(readonlyTarget && stale)"
           :show-rewrite="canShowRewriteAction"
           :rewrite-soft="rewriteButtonIsSoft"
           :rewrite-disabled="isRewriteDisabled"
@@ -486,6 +487,7 @@ const props = defineProps<{
   staleMessage?: string
   disableEvaluate?: boolean
   disableEvaluateReason?: string
+  readonlyTarget?: boolean
   canRewriteFromEvaluation?: boolean
   rewriteRecommendation?: 'skip' | 'minor-rewrite' | 'rewrite' | null
   rewriteReasons?: string[]
@@ -518,10 +520,10 @@ const emit = defineEmits<{
 const { t, te } = useI18n()
 const carried = usePreviousDiagnosis()
 const previousDiagnosis = computed(() =>
-  carried.value?.type === props.currentType ? (carried.value?.operations ?? []) : [],
+  !props.readonlyTarget && carried.value?.type === props.currentType ? (carried.value?.operations ?? []) : [],
 )
 const previousAssessment = computed(() =>
-  !props.result && carried.value?.type === props.currentType ? carried.value?.result : undefined,
+  !props.readonlyTarget && !props.result && carried.value?.type === props.currentType ? carried.value?.result : undefined,
 )
 const displayedScore = computed(() => props.result?.score.overall ?? previousAssessment.value?.score.overall ?? null)
 const pendingPatches = usePendingDiagnosticPatches(() => props.result?.patchPlan ?? previousDiagnosis.value)

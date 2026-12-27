@@ -27,7 +27,7 @@
           'evaluation-score-badge-btn--rated': !!ratedStyle,
           'evaluation-score-badge-btn--interactive': loading || !!result || detailOnly,
         }"
-        :data-testid="`score-badge-${type}`"
+        :data-testid="readonlyTarget ? `original-score-badge-${type}` : `score-badge-${type}`"
         :data-eval-type="type"
         @click="handleClick"
         @mouseenter="handleMouseEnter"
@@ -47,6 +47,7 @@
       @focusout.capture="handlePopoverFocusOut"
     >
       <EvaluationHoverCard
+        :readonly-target="readonlyTarget"
         :result="result"
         :type="type"
         :loading="loading"
@@ -86,6 +87,7 @@ const props = withDefaults(
     /** 是否正在加载 */
     loading?: boolean
     detailOnly?: boolean
+    readonlyTarget?: boolean
     /** 尺寸 */
     size?: 'small' | 'medium'
     /** 评估结果（用于悬浮预览） */

@@ -71,6 +71,7 @@ interface UseBasicWorkspaceLogicOptions {
   sessionStore: BasicSessionStore
   optimizationMode: 'system' | 'user'
   promptRecordType: PromptRecordType
+  onOptimizationDispatched?: (source: string) => ((chainId: string) => void) | void
   onOptimizeComplete?: (chain: PromptRecordChain) => void
   onIterateComplete?: (chain: PromptRecordChain) => void
   onLocalEditComplete?: (chain: PromptRecordChain) => void
@@ -222,6 +223,7 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
       stream.document.isCurrent &&
       prompt.value === originalPrompt
     let completedText: string | null = null
+    let bindOriginal: ((chainId: string) => void) | void
     try {
       const request: OptimizationRequest = {
         optimizationMode,
@@ -230,7 +232,7 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
         modelKey,
       }
 
-      await promptService.optimizePromptStream(request, {
+      const optimization = promptService.optimizePromptStream(request, {
         signal: stream.signal,
         onToken: (token) => {
           if (current()) stream.onToken(token)
@@ -267,6 +269,7 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
               }
               const chain = await historyManager.createNewChain(recordData)
               if (!stillCurrent()) return
+              bindOriginal?.(chain.chainId)
               currentChainId.value = chain.chainId
               currentVersions.value = chain.versions
               currentVersionId.value = chain.currentRecord.id
@@ -313,6 +316,8 @@ export function useBasicWorkspaceLogic(options: UseBasicWorkspaceLogicOptions) {
           throw error
         },
       })
+      bindOriginal = options.onOptimizationDispatched?.(originalPrompt)
+      await optimization
       return current() && completedText !== null && optimizedPrompt.value === completedText
         ? completedText
         : null

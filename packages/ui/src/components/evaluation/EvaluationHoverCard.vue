@@ -116,6 +116,7 @@
                   size="tiny"
                   type="primary"
                   ghost
+                  v-if="!readonlyTarget"
                   class="patch-apply-btn"
                   @click.stop="handleApplyPatch(op)"
                 >
@@ -149,6 +150,7 @@
                   size="tiny"
                   type="primary"
                   ghost
+                  v-if="!readonlyTarget"
                   class="improvement-apply-btn"
                   @click.stop="handleApplyImprovement(item)"
                 >
@@ -269,6 +271,7 @@ const props = defineProps<{
   loading?: boolean
   stale?: boolean
   staleMessage?: string
+  readonlyTarget?: boolean
   disableEvaluate?: boolean
   disableEvaluateReason?: string
   /** 由父组件传入，用于在 popover 关闭时重置内部编辑器状态 */

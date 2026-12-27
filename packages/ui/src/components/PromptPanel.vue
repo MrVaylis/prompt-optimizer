@@ -118,7 +118,8 @@
             {{ t("prompt.applyToConversation") }}
           </NButton>
           <!-- 评估入口：分数徽章或评估按钮 -->
-          <div v-if="showEvaluation && optimizedPrompt" key="evaluation-action" class="evaluation-entry">
+          <slot v-if="$slots['original-assessment']" name="original-assessment" />
+          <div v-else-if="showEvaluation && optimizedPrompt" key="evaluation-action" class="evaluation-entry">
             <small
               v-if="showUnrated && !hasEvaluationResult && !isEvaluating"
               data-testid="prompt-version-unrated"

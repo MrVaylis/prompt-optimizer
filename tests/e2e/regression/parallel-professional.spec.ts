@@ -27,6 +27,7 @@ function deferred() {
 }
 
 async function setup(page: Page, concurrentWorkspace = false) {
+  const sourceRequests: string[] = []
   const calls: string[] = [],
     unexpected: string[] = []
   const hold = deferred()
@@ -61,13 +62,16 @@ async function setup(page: Page, concurrentWorkspace = false) {
     const evalTarget = user.match(/^\s*"workspacePrompt":\s*("(?:\\.|[^"\\])*")\s*,?$/mu)?.[1]
     let response: string
     if (evalTarget) {
-      const isWorkspace = concurrentWorkspace && JSON.parse(evalTarget) === workspaceOutput
-      const col = ids.find((c) => JSON.parse(evalTarget) === output(c))
-      if ((!isWorkspace && (id !== 'A' || !col)) || !body.stream)
+      const target = JSON.parse(evalTarget)
+      const isOriginal = concurrentWorkspace && target === original
+      const isWorkspace = concurrentWorkspace && target === workspaceOutput
+      const col = ids.find((c) => target === output(c))
+      if ((!isWorkspace && (id !== 'A' || (!isOriginal && !col))) || !body.stream)
         unexpected.push('Wrong evaluation target, judge or streaming mode')
-      calls.push('eval:' + (isWorkspace ? 'workspace' : col))
+      if (isOriginal) sourceRequests.push(target)
+      else calls.push('eval:' + (isWorkspace ? 'workspace' : col))
       if (isWorkspace) await workspaceEvaluation.wait
-      const n = isWorkspace ? 86 : [68, 91, 80, 74][ids.indexOf(col!)]
+      const n = isOriginal ? 63 : isWorkspace ? 86 : [68, 91, 80, 74][ids.indexOf(col!)]
       response = JSON.stringify({
         score: { overall: 1, dimensions: keys.map((key) => ({ key, label: key, score: n })) },
         summary: 'Synthetic evaluation',
@@ -134,7 +138,7 @@ async function setup(page: Page, concurrentWorkspace = false) {
     )
   await expect(page.getByTestId('parallel-professional-judge')).toContainText('Parallel A')
   expect(calls).toEqual([])
-  return { calls, unexpected, hold, workspaceEvaluation }
+  return { calls, sourceRequests, unexpected, hold, workspaceEvaluation }
 }
 
 // Match the workspace admission hook actually consulted by PWA and session restore.
@@ -273,7 +277,7 @@ test('Parallel Professional: individual and batch cancellation discard late repl
 test('four independent optimizations run while the workspace assessment is pending; only applying the winner waits', async ({ page }) => {
   test.setTimeout(80000)
   await page.setViewportSize({ width: 1440, height: 1000 })
-  const { calls, unexpected, hold, workspaceEvaluation } = await setup(page, true)
+  const { calls, sourceRequests, unexpected, hold, workspaceEvaluation } = await setup(page, true)
   try {
     await page.keyboard.press('Escape')
     await clickOptimizeButton(page, 'basic-user')
@@ -300,6 +304,7 @@ test('four independent optimizations run while the workspace assessment is pendi
     await best.click()
     await expect(badge.getByTestId('score-value')).toHaveText('91')
     expect(calls).toHaveLength(10)
+    expect(sourceRequests).toEqual([original])
     expect(unexpected).toEqual([])
   } finally {
     hold.release()

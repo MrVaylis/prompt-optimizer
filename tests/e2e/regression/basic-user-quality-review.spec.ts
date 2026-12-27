@@ -91,7 +91,12 @@ const chatReply = (content: string, id: number, stream: boolean) => {
  * parser, weighted scorer and workspace. Only the exact synthetic HTTP provider
  * is substituted. Never record/modify a real-provider VCR cassette or use a key.
  */
+const sourceSubmissions = new WeakMap<Page, string[]>()
+
 async function installFixture(page: Page, plan: Reply[]) {
+  const submitted: string[] = []
+  const sourceRequests: string[] = []
+  sourceSubmissions.set(page, submitted)
   const requests: Reply['stage'][] = []
   const problems: string[] = []
   const aborted: number[] = []
@@ -147,7 +152,7 @@ async function installFixture(page: Page, plan: Reply[]) {
     }
     const index = requests.length
     const reply = plan[index]
-    if (url.pathname !== apiPath || request.method() !== 'POST' || !reply) {
+    if (url.pathname !== apiPath || request.method() !== 'POST') {
       problems.push('Unexpected fixture request: ' + request.method() + ' ' + url.pathname)
       await route.abort('blockedbyclient')
       return
@@ -167,6 +172,23 @@ async function installFixture(page: Page, plan: Reply[]) {
       !json.messages?.some((m) => m.role === 'user')
     ) {
       problems.push('Invalid request model, streaming mode or message roles at index ' + index)
+    }
+    // V0 scores have a distinct request lane, even when optimized-output review is disabled.
+    const lastUser = (json.messages || []).filter(m => m.role === 'user').at(-1)?.content || ''
+    const marker = lastUser.match(/^\s*"workspacePrompt":\s*("(?:\\.|[^"\\])*")\s*,?$/mu)?.[1]
+    const source = marker ? JSON.parse(marker) : undefined
+    if (submitted.includes(source)) {
+      sourceRequests.push(source)
+      await route.fulfill({
+        headers: cors,
+        contentType: 'text/event-stream; charset=utf-8',
+        body: chatReply(assessment([63, 63, 63, 63, 63], 63), 1000 + sourceRequests.length, true),
+      })
+      return
+    }
+    if (!reply) {
+      problems.push('Unexpected request beyond the planned optimizer/output lane')
+      return route.abort('blockedbyclient')
     }
     if (!includes(reply.evidence)) problems.push('Incorrect ' + reply.stage + ' evidence at index ' + index)
     if (reply.evaluationTarget !== undefined) {
@@ -221,6 +243,7 @@ async function installFixture(page: Page, plan: Reply[]) {
   await page.route(fixtureOrigin + '/**', handleRoute)
   return {
     requests,
+    sourceRequests,
     aborted,
     assertComplete() {
       expect(problems).toEqual([])
@@ -246,6 +269,7 @@ async function selectTemplate(page: Page, label: string) {
 
 async function optimize(page: Page, text: string) {
   await fillOriginalPrompt(page, mode, text)
+  sourceSubmissions.get(page)?.push(text)
   await clickOptimizeButton(page, mode)
 }
 
@@ -1064,7 +1088,7 @@ test.describe('Basic User professional quality review with an isolated synthetic
     fixture.assertComplete()
   })
 
-  test('persists opt-out through the real settings control and reload; ordinary optimization sends no evaluation', async ({
+  test('persists opt-out through the real settings control and reload; ordinary optimization reviews only the original', async ({
     page,
   }) => {
     const original = 'Опиши выставочный стенд.'
@@ -1096,6 +1120,7 @@ test.describe('Basic User professional quality review with an isolated synthetic
     await optimize(page, original)
     await expectOutput(page, output)
     await expect(page.getByTestId('basic-user-quality-review')).toHaveCount(0)
+    await expect.poll(() => fixture.sourceRequests).toEqual([original])
     fixture.assertComplete()
   })
 

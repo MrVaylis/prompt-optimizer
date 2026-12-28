@@ -74,7 +74,7 @@ export interface RunInput {
   timeoutMs?: number
 }
 type ActiveRun = { controller: AbortController; task: Promise<void>; state: DesktopRun }
-type RunResult = Pick<DesktopRun, 'status' | 'output' | 'error'>
+type RunResult = Pick<DesktopRun, 'status' | 'output' | 'toolCalls' | 'error'>
 
 export class ProductRuns {
   readonly repository
@@ -491,6 +491,7 @@ export class ProductRuns {
           pollPending = false
         })
     }, 500)
+    let toolCalls: DesktopRun['toolCalls']
     const handlers: StreamHandlers = {
       signal: controller.signal,
       onToken: (token) => {
@@ -509,7 +510,13 @@ export class ProductRuns {
         }
         state.reasoning += token
       },
-      onComplete: () => {},
+      onComplete: (response) => {
+        if (kind === 'test-conversation' && response?.toolCalls?.length) {
+          toolCalls = response.toolCalls.map(({ id, type, function: fn }) => ({
+            id, type, function: { name: fn.name, arguments: fn.arguments },
+          }))
+        }
+      },
       onError: (error) => {
         throw error
       },
@@ -533,6 +540,7 @@ export class ProductRuns {
       }
       controller.signal.throwIfAborted()
       result = { status: 'succeeded', output: output ?? state.partial }
+      if (toolCalls) result.toolCalls = toolCalls
     } catch (error) {
       result = {
         status: controller.signal.aborted ? 'cancelled' : 'failed',
@@ -547,6 +555,7 @@ export class ProductRuns {
       Object.assign(state, await this.finish(state, result))
     } catch {
       Object.assign(state, result)
+      delete state.toolCalls
       state.updatedAt = Date.now()
       state.error = publicBusinessError(new DesktopBusinessError('RUN_PERSISTENCE_FAILED'))
       state.status = 'failed'

@@ -390,7 +390,27 @@ onBeforeUnmount(() => {
 
 .markdown-content :is(ul, ol) {
   margin: var(--ui-space-2) 0;
-  padding-left: 1.5em;
+  list-style-position: outside;
+  padding-inline-start: 1.5em;
+}
+
+/* Tailwind preflight resets all list markers. Restore semantic Markdown
+   markers locally; keep the rest of the application lists unchanged. */
+.markdown-content ul {
+  list-style-type: disc;
+}
+
+.markdown-content ul ul {
+  list-style-type: circle;
+}
+
+.markdown-content ul ul ul {
+  list-style-type: square;
+}
+
+.markdown-content ol {
+  list-style-type: decimal;
+  padding-inline-start: 2.5em;
 }
 
 .markdown-content li {

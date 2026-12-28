@@ -112,3 +112,60 @@ test('workspace preview preserves lines and the wider evaluation sidebar keeps a
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
   }
 })
+
+test('workspace preview shows nested list markers despite the CSS reset', async ({ page }) => {
+  const prompt = [
+    '9. First numbered item',
+    '10. Second numbered item',
+    '    - Nested bullet',
+    '      - Deeper bullet',
+    '',
+    '- First bullet',
+    '- Second bullet',
+    '',
+    'a) Literal letter marker',
+    'b) Another letter marker',
+  ].join('\n')
+  await page.goto('/#/basic/user')
+  await expect(page.getByTestId('workspace')).toBeVisible({ timeout: 25000 })
+  await page.evaluate(async (content) => {
+    const app = (document.querySelector('#app') as any).__vue_app__
+    const session = app.config.globalProperties.$pinia._s.get('basicUserSession')
+    session.updatePrompt('Synthetic source for list preview')
+    session.updateOptimizedResult({ optimizedPrompt: content, reasoning: '', chainId: '', versionId: '' })
+    await session.saveSession()
+  }, prompt)
+  await page.reload()
+  const output = page.getByTestId('basic-user-output')
+  await output.getByTestId('output-view-preview').click()
+  const rendered = output.locator('.markdown-content')
+  await expect(rendered.locator('ol')).toHaveAttribute('start', '9')
+  await expect(rendered.locator('ol > li')).toHaveCount(2)
+  await expect(rendered.locator('ol > li > ul > li > ul > li')).toHaveText('Deeper bullet')
+  await expect(rendered).toContainText('a) Literal letter marker')
+  await expect(rendered).toContainText('b) Another letter marker')
+  for (const width of [1440, 430, 320]) {
+    await page.setViewportSize({ width, height: 900 })
+    const markers = await rendered.locator('li').evaluateAll((items) =>
+      items.map((item) => ({
+        display: getComputedStyle(item).display,
+        type: getComputedStyle(item).listStyleType,
+        position: getComputedStyle(item).listStylePosition,
+        markerColor: getComputedStyle(item, '::marker').color,
+        textColor: getComputedStyle(item).color,
+      })),
+    )
+    expect(markers.map((marker) => marker.type)).toEqual([
+      'decimal', 'decimal', 'disc', 'circle', 'disc', 'disc',
+    ])
+    expect(markers.every((marker) =>
+      marker.display === 'list-item' &&
+      marker.position === 'outside' &&
+      marker.markerColor === marker.textColor,
+    )).toBe(true)
+    expect(await rendered.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+  }
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await output.getByTestId('basic-user-output-view-source').click()
+  await expect(output).toContainText('9. First numbered item')
+})

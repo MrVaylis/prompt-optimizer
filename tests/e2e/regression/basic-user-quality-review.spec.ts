@@ -799,6 +799,7 @@ test.describe('Basic User professional quality review with an isolated synthetic
       patched = 'List ordered reading. Include notes.',
       final = 'List ordered reading. Include examples.'
     const delayed = deferred()
+    const reEvaluation = deferred()
     const fixture = await installFixture(page, [
       { stage: 'optimize', evidence: original, response: optimized },
       {
@@ -818,6 +819,7 @@ test.describe('Basic User professional quality review with an isolated synthetic
         stage: 'evaluate',
         evidence: final,
         evaluationTarget: final,
+        gate: reEvaluation.promise,
         response: assessment([93, 93, 93, 93, 93], 1),
       },
     ])
@@ -875,6 +877,15 @@ test.describe('Basic User professional quality review with an isolated synthetic
       await expect(drawer.locator('.score-section--previous .score-value')).toHaveText('82')
       expect(fixture.requests).toEqual(['optimize', 'evaluate'])
       await drawer.getByTestId('evaluation-panel-re-evaluate').click()
+      await expect(badge.getByTestId('score-loading')).toBeVisible()
+      const spacing = await badge.evaluate((element) => {
+        const spinner = element.querySelector('[data-testid="score-loading"]')!.getBoundingClientRect()
+        const label = element.querySelector('.score-badge-value')!.getBoundingClientRect()
+        return label.left - spinner.right
+      })
+      expect(spacing).toBeGreaterThanOrEqual(5)
+      await expect(badge.getByTestId('score-value')).toHaveText('82')
+      reEvaluation.release()
       await expect(drawer.locator('.score-value')).toHaveText('93')
       await expect(drawer.getByTestId('previous-dimensions')).toHaveCount(0)
       await expect(drawer.getByTestId('current-dimensions').locator('.dimension-score')).toHaveText(['93', '93', '93', '93', '93'])
@@ -884,6 +895,7 @@ test.describe('Basic User professional quality review with an isolated synthetic
       fixture.assertComplete()
     } finally {
       delayed.release()
+      reEvaluation.release()
     }
   })
 

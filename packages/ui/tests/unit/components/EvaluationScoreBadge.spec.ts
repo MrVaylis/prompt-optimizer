@@ -111,6 +111,23 @@ describe('EvaluationScoreBadge popover focus interaction', () => {
     wrapper.unmount()
   })
 
+  it('keeps the previous score separate from the spinner during re-evaluation', async () => {
+    const wrapper = mount(EvaluationScoreBadge, { props: { score: 95, stale: true, loading: true } })
+    const content = wrapper.get('.score-badge-content')
+    const spinner = content.get('.score-loading-indicator')
+    const value = content.get('.score-badge-value')
+
+    expect(spinner.find('[data-testid="score-loading"]').exists()).toBe(true)
+    expect(value.find('[data-testid="score-loading"]').exists()).toBe(false)
+    expect(value.get('[data-testid="score-value"]').text()).toBe('95')
+    expect(spinner.element.nextElementSibling).toBe(value.element)
+
+    await wrapper.setProps({ loading: false, stale: false, score: 96 })
+    expect(content.find('.score-loading-indicator').exists()).toBe(false)
+    expect(value.get('[data-testid="score-value"]').text()).toBe('96')
+    wrapper.unmount()
+  })
+
   it('clicking the score badge should open detail directly when a result exists', async () => {
     const wrapper = mount(EvaluationScoreBadge, {
       props: {

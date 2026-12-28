@@ -33,9 +33,15 @@
         @mouseenter="handleMouseEnter"
         @mouseleave="handleMouseLeave"
       >
-        <NSpin v-if="loading" :size="14" data-testid="score-loading" aria-hidden="true" />
-        <span v-if="stale && score != null" class="previous-score-label">{{ $t('qualityReview.previousRatingShort') }}</span>
-        <span v-if="!loading || (stale && score != null)" data-testid="score-value">{{ displayText }}</span>
+        <span class="score-badge-content">
+          <span v-if="loading" class="score-loading-indicator">
+            <NSpin :size="14" data-testid="score-loading" aria-hidden="true" />
+          </span>
+          <span v-if="!loading || (stale && score != null)" class="score-badge-value">
+            <span v-if="stale && score != null" class="previous-score-label">{{ $t('qualityReview.previousRatingShort') }}</span>
+            <span data-testid="score-value">{{ displayText }}</span>
+          </span>
+        </span>
       </NButton>
     </template>
     <div
@@ -339,8 +345,26 @@ const handleApplyPatch = (payload: { operation: PatchOperation }) => {
   opacity: 0.72;
   filter: saturate(0.2);
 }
-.previous-score-label {
-  margin-inline-end: 0.3em;
+.score-badge-content,
+.score-badge-value {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.score-badge-content {
+  gap: 6px;
+}
+
+.score-loading-indicator {
+  display: inline-flex;
+  flex: 0 0 14px;
+  align-items: center;
+  justify-content: center;
+}
+
+.score-badge-value {
+  gap: 0.3em;
 }
 
 .evaluation-score-badge-btn--interactive:not(:disabled) {

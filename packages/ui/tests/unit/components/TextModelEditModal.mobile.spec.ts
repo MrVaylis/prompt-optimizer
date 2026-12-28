@@ -145,6 +145,26 @@ afterEach(() => {
 })
 
 describe('mobile text model editor draft lifecycle', () => {
+  it('toggles Fast in the provider section without changing other overrides', async () => {
+    const { wrapper, manager } = renderEditor()
+    const speed = wrapper.getComponent({ name: 'Switch' })
+    const overrides: Record<string, unknown> = { temperature: 0.6, reasoning_effort: 'xhigh' }
+    manager.form.value.paramOverrides = overrides as typeof manager.form.value.paramOverrides
+    await nextTick()
+    expect(speed.props('value')).toBe(false)
+    speed.vm.$emit('update:value', true)
+    expect(manager.updateParamOverrides).toHaveBeenLastCalledWith({ ...overrides, service_tier: 'fast' })
+    Object.assign(manager.form.value.paramOverrides, { service_tier: 'priority' })
+    await nextTick()
+    expect(speed.props('value')).toBe(true)
+    speed.vm.$emit('update:value', false)
+    expect(manager.updateParamOverrides).toHaveBeenLastCalledWith({ temperature: 0.6, reasoning_effort: 'xhigh' })
+    manager.currentProviderType.value = 'anthropic'
+    await nextTick()
+    expect(wrapper.find('[data-testid="text-model-fast-mode"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   it('edits a subscription using its catalog, tests the unsaved choice and saves the same connection', async () => {
     mocks.compact.current = ref(true)
     const registry = new TextAdapterRegistry({ access: vi.fn() })

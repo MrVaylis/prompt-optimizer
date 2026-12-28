@@ -69,6 +69,12 @@
             />
           </NFormItem>
 
+          <ProviderFastMode
+            :provider="currentProviderType"
+            :overrides="form.paramOverrides"
+            @update:overrides="updateParamOverrides"
+          />
+
           <NText v-if="currentProviderHint" depth="3" class="provider-hint">
             {{ currentProviderHint }}
           </NText>
@@ -394,6 +400,7 @@ import {
   useDialog,
 } from 'naive-ui'
 import ModelAdvancedSection from './ModelAdvancedSection.vue'
+import ProviderFastMode from './ProviderFastMode.vue'
 import ProviderPillSelect from './ProviderPillSelect.vue'
 import ExternalLinkIcon from './icons/ExternalLinkIcon.vue'
 import ThemedTooltip from './common/ThemedTooltip.vue'

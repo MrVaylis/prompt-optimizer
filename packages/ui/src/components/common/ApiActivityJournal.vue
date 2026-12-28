@@ -39,14 +39,9 @@
                 {{ t('apiActivity.stages.' + event.phase) }}
               </li>
             </ol>
-            <span v-if="run.serviceTier" data-testid="actual-service-tier"
-              >{{ t('sessions.actualTier') }}:
-              {{ run.serviceTier
-
-              }}<template v-if="run.serviceTier==='fast'||run.serviceTier==='priority'">
-                · Fast Mode</template
-              ></span
-            >
+            <span v-if="run.serviceTier" data-testid="actual-service-tier">
+              {{ t('sessions.actualTier') }}: {{ run.serviceTier }}<template v-if="run.serviceTier === 'priority'"> · Fast Mode</template>
+            </span>
             <span v-else-if="run.terminal==='succeeded'">{{ t('sessions.unreportedTier') }}</span>
             <span
               v-if="run.providerDispatchCount > 1"

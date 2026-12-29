@@ -111,6 +111,20 @@ test(
           `pwa-test:{SHA}${createHash('sha1').update(credential.slice('pwa-test:'.length)).digest('base64')}\n`,
         ),
       ])
+      // Test assets are public synthetic files, not private workspace data.
+      // fs.cp preserves source modes; Nginx workers must be able to read a
+      // fixture copied from a checkout created with a restrictive umask.
+      async function allowFixtureReads(directory) {
+        await fs.chmod(directory, 0o755)
+        for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+          const filename = path.join(directory, entry.name)
+          if (entry.isDirectory()) await allowFixtureReads(filename)
+          else if (entry.isFile()) await fs.chmod(filename, 0o644)
+        }
+      }
+      await allowFixtureReads(html)
+      await fs.chmod(path.join(temp, 'htpasswd'), 0o644)
+
       const configuration = (
         await fs.readFile(path.join(repository, 'docker/nginx.conf'), 'utf8')
       ).replaceAll('${NGINX_PORT}', '80')

@@ -40,6 +40,7 @@ test('repo gate includes Docker PWA and docs build-context regressions', () => {
   const repoCommand = scripts['test:repo'].split(/\s+/)
   for (const spec of [
     'scripts/check-architecture-guardrails.test.mjs',
+    'scripts/check-workspace-deploy.test.mjs',
     'scripts/docker-pwa.test.mjs',
     'scripts/docker-docs-context.test.mjs',
   ]) {

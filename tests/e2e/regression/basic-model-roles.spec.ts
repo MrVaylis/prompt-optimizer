@@ -22,6 +22,15 @@ async function chooseEffort(page: Page, selector: Locator, level: string) {
   const menu = page.locator('.text-model-menu:visible')
   await menu.getByTestId('local-reasoning-select').click()
   await menu.locator('.n-base-select-option').getByText(level, { exact: true }).click()
+  await expect(menu.getByTestId('local-parameters-reset')).toBeVisible()
+  const actions = menu.locator('.local-model-parameters__actions')
+  await expect.poll(async () => actions.evaluate((row) => {
+    const bounds = row.getBoundingClientRect()
+    return [...row.querySelectorAll('.n-button, .n-button__content')].every((item) => {
+      const rect = item.getBoundingClientRect()
+      return rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1
+    }) && row.scrollWidth <= row.clientWidth + 1
+  })).toBe(true)
   await selector.click()
   await expect(menu).toBeHidden()
   await expect(selector).toContainText(level)

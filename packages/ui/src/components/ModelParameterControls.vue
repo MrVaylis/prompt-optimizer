@@ -406,9 +406,26 @@ watch(
 }
 .local-model-parameters__actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-width: 0;
+}
+.local-model-parameters__actions :deep(.n-button) {
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: var(--n-height);
+  padding-block: 4px;
+  white-space: normal;
+  line-height: 1.4;
+}
+.local-model-parameters__actions :deep(.n-button__content) {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 .local-model-parameters :deep(.model-advanced-section) {
   max-height: 200px;

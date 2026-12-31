@@ -68,6 +68,8 @@
       :show="!!closing"
       preset="dialog"
       type="warning"
+      :positive-button-props="{ type: 'error' }"
+      :theme-overrides="{ peers: { Dialog: { iconColorWarning: themeVars.errorColor } } }"
       :title="t('sessions.close')"
       :content="t('sessions.confirmClose', { name: closing ? name(closing) : '' })"
       :positive-text="t('sessions.close')"
@@ -82,7 +84,7 @@
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount, ref } from 'vue'
 import { hostedWorkspace } from '../../stores/session/workspaceHost'
-import { NInput, NModal } from 'naive-ui'
+import { NInput, NModal, useThemeVars } from 'naive-ui'
 import { Pencil, Plus, X } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from '../../composables/ui/useToast'
@@ -98,6 +100,7 @@ import {
 } from '../../stores/session/serverWorkspaces'
 const props = defineProps<{ checkpoint: () => Promise<boolean>; inFlight: () => boolean }>()
 const { active, rows, enabled, recovered } = serverWorkspaces
+const themeVars = useThemeVars()
 const { t } = useI18n(),
   toast = useToast()
 const busy = ref(false),

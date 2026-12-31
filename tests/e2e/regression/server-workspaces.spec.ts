@@ -153,6 +153,13 @@ test('real storage: separate new tabs, persisted drafts, reload, rename, delete/
   await expect(strip(c)).toBeVisible()
   await strip(a).getByRole('button', { name: 'Закрыть сессию: Сессия 2' }).click()
   await expect(dialog).toContainText('Записи в истории останутся')
+  const closeConfirmation = dialog.getByRole('button', { name: 'Закрыть сессию', exact: true })
+  await expect(closeConfirmation).toHaveClass(/n-button--error-type/)
+  await expect.poll(async () => {
+    const iconColor = await dialog.locator('.n-dialog__icon').evaluate((el) => getComputedStyle(el).color)
+    const buttonColor = await closeConfirmation.evaluate((el) => getComputedStyle(el).backgroundColor)
+    return iconColor === buttonColor
+  }).toBe(true)
   await dialog.getByRole('button', { name: 'Отмена', exact: true }).click()
   await expect(strip(a).getByRole('button', { name: 'Сессия 2', exact: true })).toBeVisible()
   await strip(a).getByRole('button', { name: 'Закрыть сессию: Сессия 2' }).click()

@@ -1,19 +1,20 @@
 import { describe, it, expect, vi } from 'vitest'
 import { effectScope, ref } from 'vue'
-import { flushPromises } from '@vue/test-utils'
-import type { EvaluationRequest, EvaluationResponse } from '@prompt-optimizer/core'
+import { flushPromises, mount } from '@vue/test-utils'
+import type { EvaluationRequest, EvaluationResponse, PatchOperation } from '@prompt-optimizer/core'
 import type { AppServices } from '../../../src/types/services'
 import { useBasicOriginalReview } from '../../../src/composables/prompt/useBasicOriginalReview'
+import OriginalReviewPanel from '../../../src/components/basic-mode/OriginalReviewPanel.vue'
 import { useEvaluation } from '../../../src/composables/prompt/useEvaluation'
 import { restoreOriginalReviews, type OriginalReview } from '../../../src/utils/original-review'
 
 vi.mock('vue-i18n', async (original) => ({
   ...(await original<typeof import('vue-i18n')>()),
-  useI18n: () => ({ t: (key: string) => key, locale: ref('ru') }),
+  useI18n: () => ({ t: (key: string) => key, te: () => false, locale: ref('ru') }),
 }))
 
 function make(records = ref<OriginalReview[]>([])) {
-  const calls: { req: EvaluationRequest; finish: (score: number) => void; signal: AbortSignal }[] = []
+  const calls: { req: EvaluationRequest; finish: (score: number, patchPlan?: PatchOperation[]) => void; signal: AbortSignal }[] = []
   const services = ref({
     modelManager: { getAllModels: async () => [] },
     preferenceService: { get: async (_key: string, value: unknown) => value, set: async () => {} },
@@ -26,13 +27,13 @@ function make(records = ref<OriginalReview[]>([])) {
           calls.push({
             req,
             signal: cb.signal,
-            finish: (n) => {
+            finish: (n, patchPlan = []) => {
               cb.onComplete({
                 type: 'prompt-only',
-                score: { overall: n, dimensions: [] },
+                score: { overall: n, dimensions: [{ key: 'goalClarity', label: 'Goal', score: n }] },
                 summary: req.target.workspacePrompt,
                 improvements: [],
-                patchPlan: [],
+                patchPlan,
               } as EvaluationResponse)
               resolve()
             },
@@ -44,12 +45,15 @@ function make(records = ref<OriginalReview[]>([])) {
     source = ref('  exact\nsource  '),
     first = ref(''),
     realm = ref('session1')
+  const blocked = ref(false)
   const reviewer = ref('fixture-high'),
     scope = effectScope(),
     save = vi.fn(async () => true)
   const review = scope.run(() =>
     useBasicOriginalReview({
       services,
+      updateDraft: (text) => { source.value = text },
+      patchBlocked: () => blocked.value,
       source,
       chain,
       chainSource: first,
@@ -69,7 +73,7 @@ function make(records = ref<OriginalReview[]>([])) {
     chain.value = 'chain-A'
     review.attachChain(chain.value, source.value)
   }
-  return { calls, records, scope, source, first, realm, chain, review, output, start, bind, reviewer, save }
+  return { calls, records, scope, source, first, realm, chain, review, output, start, bind, reviewer, save, blocked }
 }
 
 describe('Basic original review: real evaluation controller with delayed transports', () => {
@@ -152,4 +156,68 @@ describe('Basic original review: real evaluation controller with delayed transpo
     expect(f.save).not.toHaveBeenCalled()
     f.scope.stop()
   })
+})
+
+it('applies exact edits in the original drawer, retains the score and never edits a historical V0', async () => {
+  const f = make()
+  const draft = '- alpha\n- alpha\n- beta'
+  f.source.value = draft
+  f.start()
+  f.bind()
+  const op = (oldText: string, newText: string, occurrence?: number): PatchOperation =>
+    ({ op: 'replace', instruction: oldText, oldText, newText, occurrence })
+  const plan = [op('- alpha', '- first', 1), op('- alpha', '- second', 2), op('- beta', '- end'),
+    op('alpha', 'ambiguous'), op('absent', 'wrong')]
+  await flushPromises()
+  f.calls[0].finish(76, plan)
+  await flushPromises()
+  const assessment = JSON.stringify(f.records.value)
+  f.review.open(f.review.authorTarget.value, true)
+  const wrapper = mount(OriginalReviewPanel, {
+    props: { review: f.review },
+    global: { stubs: {
+      NDrawer: { props: ['show'], template: '<div v-if="show"><slot /></div>' },
+      NDrawerContent: { template: '<section><slot /></section>' },
+      NScrollbar: { template: '<div><slot /></div>' },
+      FeedbackEditor: true, InlineDiff: true,
+    } },
+  })
+  const buttons = () => wrapper.findAll<HTMLButtonElement>('button.patch-apply-btn')
+  try {
+    expect(buttons().map(b => b.element.disabled)).toEqual([false, false, false, true, true])
+    f.blocked.value = true
+    await flushPromises()
+    expect(buttons().every(b => b.element.disabled)).toBe(true)
+    f.blocked.value = false
+    await flushPromises()
+    await buttons()[0].trigger('click')
+    expect(f.source.value).toBe('- first\n- alpha\n- beta')
+    expect(f.review.opened.value).toEqual(f.review.authorTarget.value)
+    expect(wrapper.get('.stale-alert').text()).toContain('evaluation.stale.promptOnly')
+    expect(wrapper.get('.dimension-score').text()).toBe('76')
+    expect(buttons()).toHaveLength(2)
+    f.review.applyDraftPatch(f.review.authorTarget.value, plan[0])
+    expect(f.source.value).toBe('- first\n- alpha\n- beta')
+    await buttons()[0].trigger('click')
+    await buttons()[0].trigger('click')
+    expect(f.source.value).toBe('- first\n- second\n- end')
+    expect(buttons()).toHaveLength(0)
+    expect(f.review.versionZero.value.source).toBe(draft)
+    expect(JSON.stringify(f.records.value)).toBe(assessment)
+    expect(f.output.promptOnlyScore.value).toBeNull()
+    expect(f.calls).toHaveLength(1)
+    f.review.open(f.review.versionZero.value)
+    await flushPromises()
+    expect(wrapper.findAll('[data-testid="diagnostic-patch-item"]')).toHaveLength(5)
+    expect(buttons()).toHaveLength(0)
+    f.source.value += ' edited manually'
+    f.review.open(f.review.authorTarget.value, true)
+    await flushPromises()
+    expect(buttons()).toHaveLength(5)
+    expect(buttons().every(b => b.element.disabled)).toBe(true)
+    expect(f.review.view(f.review.authorTarget.value, true).stale).toBe(true)
+  } finally {
+    wrapper.unmount()
+    f.scope.stop()
+  }
 })

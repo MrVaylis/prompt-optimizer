@@ -321,9 +321,10 @@
                     <NButton
                       size="tiny"
                       type="primary"
-                      v-if="!readonlyTarget"
+                      v-if="!readonlyTarget || canApplyPatch"
                       class="patch-apply-btn"
-                      :disabled="isActionDisabled"
+                      :disabled="isActionDisabled || canApplyPatch?.(op) === false"
+                      :title="canApplyPatch?.(op) === false ? t('toast.warning.patchApplyFailed') : undefined"
                       @click="handleApplyPatchLocal(op)"
                     >
                       {{ t('evaluation.diagnose.replaceNow') }}
@@ -503,6 +504,7 @@ const props = defineProps<{
   disableEvaluate?: boolean
   disableEvaluateReason?: string
   readonlyTarget?: boolean
+  canApplyPatch?: (operation: PatchOperation) => boolean
   canRewriteFromEvaluation?: boolean
   rewriteRecommendation?: 'skip' | 'minor-rewrite' | 'rewrite' | null
   rewriteReasons?: string[]

@@ -6,7 +6,7 @@ import type { useBasicUserSession } from '../../stores/session/useBasicUserSessi
 import { serverWorkspaces } from '../../stores/session/serverWorkspaces'
 
 type OriginalOptions = Parameters<typeof useBasicOriginalReview>[0]
-type WorkspaceBindings = Pick<OriginalOptions, 'services' | 'model' | 'resolveModel' | 'reviewerSnapshot'> & {
+type WorkspaceBindings = Pick<OriginalOptions, 'services' | 'model' | 'resolveModel' | 'reviewerSnapshot' | 'patchBlocked'> & {
   session: ReturnType<typeof useBasicUserSession>
   logic: Pick<ReturnType<typeof useBasicWorkspaceLogic>, 'currentVersions' | 'isOptimizing' | 'optimizedPrompt' | 'handleAnalyze'>
   evaluation: Pick<ReturnType<typeof useEvaluation>, 'closePanel' | 'isPanelVisible'>
@@ -14,11 +14,13 @@ type WorkspaceBindings = Pick<OriginalOptions, 'services' | 'model' | 'resolveMo
 
 /** Bind the source-only review lane to the Basic User workspace and its two score entry points. */
 export function useOriginalWorkspaceReview({
-  services, session, logic, evaluation, model, resolveModel, reviewerSnapshot,
+  services, session, logic, evaluation, model, resolveModel, reviewerSnapshot, patchBlocked,
 }: WorkspaceBindings) {
   const originalReview = useBasicOriginalReview({
     services,
     source: toRef(session, 'prompt'),
+    updateDraft: session.updatePrompt,
+    patchBlocked,
     workspaceId: serverWorkspaces.active,
     chain: toRef(session, 'chainId'),
     chainSource: computed(() => logic.currentVersions.value[0]?.originalPrompt ?? ''),
@@ -44,7 +46,7 @@ export function useOriginalWorkspaceReview({
     // Preserve the initial manual V0 workspace without replacing an existing optimized version.
     if (!logic.optimizedPrompt.value && !logic.isOptimizing.value) logic.handleAnalyze()
     originalReview.start(target)
-    originalReview.open(target)
+    originalReview.open(target, true)
   }
 
   watch(originalReview.opened, (target) => {

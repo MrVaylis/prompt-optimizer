@@ -116,8 +116,10 @@
                   size="tiny"
                   type="primary"
                   ghost
-                  v-if="!readonlyTarget"
+                  v-if="!readonlyTarget || canApplyPatch"
                   class="patch-apply-btn"
+                  :disabled="canApplyPatch?.(op) === false"
+                  :title="canApplyPatch?.(op) === false ? t('toast.warning.patchApplyFailed') : undefined"
                   @click.stop="handleApplyPatch(op)"
                 >
                   {{ t('evaluation.diagnose.replaceNow') }}
@@ -272,6 +274,7 @@ const props = defineProps<{
   stale?: boolean
   staleMessage?: string
   readonlyTarget?: boolean
+  canApplyPatch?: (operation: PatchOperation) => boolean
   disableEvaluate?: boolean
   disableEvaluateReason?: string
   /** 由父组件传入，用于在 popover 关闭时重置内部编辑器状态 */

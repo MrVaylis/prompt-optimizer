@@ -5,13 +5,15 @@
       type="prompt-only"
       size="small"
       readonly-target
+      :can-apply-patch="state.canApplyPatch"
+      @apply-patch="draft && review.applyDraftPatch(target, $event.operation)"
       detail-only
       :result="state.result"
       :score="state.result?.score.overall"
       :stale="state.stale"
       :stale-message="t('evaluation.stale.promptOnly')"
       :loading="state.loading"
-      @show-detail="review.open(target)"
+      @show-detail="review.open(target, draft)"
       @evaluate="review.start(target)"
       @evaluate-with-feedback="review.start(target, { focus: $event.feedback })"
     />
@@ -37,14 +39,14 @@ import type { useBasicOriginalReview, OriginalTarget } from '../../composables/p
 const props = defineProps<{
   review: ReturnType<typeof useBasicOriginalReview>
   target: OriginalTarget
-  allowStale?: boolean
+  draft?: boolean
   testId: string
 }>()
 const { t } = useI18n()
 providePatchVisibility(() => false)
-const state = computed(() => props.review.view(props.target, props.allowStale))
+const state = computed(() => props.review.view(props.target, props.draft))
 const analyze = (focus?: string) => {
   props.review.start(props.target, { focus })
-  props.review.open(props.target)
+  props.review.open(props.target, props.draft)
 }
 </script>

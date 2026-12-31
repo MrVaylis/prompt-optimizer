@@ -54,6 +54,7 @@
     >
       <EvaluationHoverCard
         :readonly-target="readonlyTarget"
+        :can-apply-patch="canApplyPatch"
         :result="result"
         :type="type"
         :loading="loading"
@@ -94,6 +95,7 @@ const props = withDefaults(
     loading?: boolean
     detailOnly?: boolean
     readonlyTarget?: boolean
+    canApplyPatch?: (operation: PatchOperation) => boolean
     /** 尺寸 */
     size?: 'small' | 'medium'
     /** 评估结果（用于悬浮预览） */

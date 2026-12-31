@@ -115,7 +115,7 @@
                   <OriginalReviewBadge
                     :review="originalReview"
                     :target="originalReview.authorTarget.value"
-                    allow-stale
+                    draft
                     test-id="original-review-entry"
                   />
                 </template>
@@ -1374,6 +1374,7 @@ provideEvaluation(evaluationHandler.evaluation)
 const { evaluation } = evaluationHandler
 const { originalReview, showOriginalInWorkspace, handleAnalyze } = useOriginalWorkspaceReview({
   services, session, logic, evaluation, model: legacyReviewer,
+  patchBlocked: () => logic.isOptimizing.value || logic.isIterating.value || optimizationReview.busy.value || evaluation.isAnyEvaluating.value,
   resolveModel: resolveBasicReviewer,
   reviewerSnapshot: () => reviewerForRun(legacyReviewer.value),
 })

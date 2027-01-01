@@ -625,6 +625,7 @@ import OriginalReviewPanel from './OriginalReviewPanel.vue'
 import { useOriginalWorkspaceReview } from '../../composables/workspaces/useOriginalWorkspaceReview'
 import { useQualityJournal } from '../../composables/workspaces/useQualityJournal'
 import { versionAssessments } from '../../composables/workspaces/useVersionAssessments'
+import { serverWorkspaces } from '../../stores/session/serverWorkspaces'
 import { useBasicUserOptimizationWorkflow } from '../../composables/workspaces/useBasicUserOptimizationWorkflow'
 import QualityReviewBudget from './QualityReviewBudget.vue'
 import QualityReviewStatus from './QualityReviewStatus.vue'
@@ -1336,6 +1337,7 @@ const compareDisabledReason = computed(() => {
 })
 
 const versionRatings = versionAssessments({
+  workspace: serverWorkspaces.active,
   id: toRef(session, 'versionId'),
   origin: logic.prompt,
   text: logic.optimizedPrompt,
@@ -1556,10 +1558,12 @@ const { apply: handleApplyPatch, clear: clearPreviousDiagnosis } = useBasicPatch
   evaluation,
   promptPanelRef,
   () => optimizationReview.busy.value,
+  { previous: versionRatings.previous, workspace: () => serverWorkspaces.active.value },
 )
 
 const handleClearEvaluation = () => {
   clearPreviousDiagnosis()
+  versionRatings.clearPrevious()
   evaluation.closePanel()
   evaluation.clearAllResults()
   resultEvaluationFingerprint.a = ''

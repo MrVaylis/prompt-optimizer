@@ -13,7 +13,7 @@ import { useToast } from '../ui/useToast'
 
 const kinds = ['prompt-only', 'prompt-iterate'] as const
 type PromptKind = (typeof kinds)[number]
-interface PreviousDiagnosis {
+export interface PreviousDiagnosis {
   type: PromptKind
   operations: readonly PatchOperation[]
   result: EvaluationResponse
@@ -86,21 +86,25 @@ export function useBasicPatchReview(
     } | null>
   >,
   blocked: () => boolean = () => false,
+  context?: {
+    previous?: Readonly<Ref<PreviousDiagnosis | undefined>>
+    workspace?: () => string
+  },
 ) {
   const { t } = useI18n(),
     toast = useToast()
   const snapshot = () =>
-    [logic.prompt.value, logic.currentVersionId.value, logic.optimizedPrompt.value] as const
+    [logic.prompt.value, logic.currentVersionId.value, logic.optimizedPrompt.value, context?.workspace?.()] as const
   const carry = shallowRef<PreviousDiagnosis & { scope: ReturnType<typeof snapshot> }>()
-  provide(key, carry)
+  provide(key, computed(() => carry.value ?? context?.previous?.value))
   watch(
     snapshot,
     (scope) => {
       const previous = carry.value
       if (!previous) return
-      if (scope[0] !== previous.scope[0] || scope[1] !== previous.scope[1]) {
+      if (scope[1] !== previous.scope[1] || scope[3] !== previous.scope[3]) {
         carry.value = undefined
-      } else if (scope[2] !== previous.scope[2]) {
+      } else if (scope[0] !== previous.scope[0] || scope[2] !== previous.scope[2]) {
         // Undo, redo or an independent text edit does not produce a new score.
         // Old patch coordinates cannot safely follow arbitrary edits; keep only
         // the previous assessment until a new analysis supplies fresh actions.

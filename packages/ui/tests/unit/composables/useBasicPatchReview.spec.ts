@@ -52,6 +52,7 @@ describe('diagnostic replacements after an edit', () => {
       third = patch('B', 'Y')
     const text = ref('A A B')
     const origin = ref('origin')
+    const version = ref('v1')
     const result = {
       score: { overall: 82, dimensions: [91, 83, 82, 79, 76].map((score, i) => ({ key: String(i), label: String(i), score })) },
       patchPlan: [first, second, { ...second }, { ...second }, { ...second }, third, patch('A', 'Z', 1)],
@@ -84,7 +85,7 @@ describe('diagnostic replacements after an edit', () => {
     const Host = defineComponent({
       setup() {
         const review = useBasicPatchReview(
-          { optimizedPrompt: text, prompt: origin, currentVersionId: ref('v1') } as never,
+          { optimizedPrompt: text, prompt: origin, currentVersionId: version } as never,
           { state, isPanelVisible: ref(true), showDetail: vi.fn() } as never,
           ref({ recordTextReplacement: record }),
         )
@@ -130,7 +131,10 @@ describe('diagnostic replacements after an edit', () => {
       state['prompt-only'].result = { ...result, patchPlan: [patch('Y', 'Z')] }
       apply({ operation: state['prompt-only'].result!.patchPlan[0] })
       expect(current.value?.result.score.overall).toBe(82)
-      origin.value = 'new unrelated prompt'
+      origin.value = 'edited source'
+      expect(current.value?.result.score.overall).toBe(82)
+      expect(current.value?.operations).toEqual([])
+      version.value = 'other-version'
       expect(current.value).toBeUndefined()
     } finally {
       host.unmount()

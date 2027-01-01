@@ -938,7 +938,7 @@ test.describe('Basic User professional quality review with an isolated synthetic
     fixture.assertComplete()
   })
 
-  test('keeps the previous score and remaining diagnosis through cancellation and failure without leaking to a new prompt', async ({ page }) => {
+  test('keeps the previous score after cancellation, failure and source edit without carrying obsolete patches', async ({ page }) => {
     test.info().annotations.push({ type: 'expected-synthetic-optimizer-error' })
     const original = 'Prepare a checklist.', optimized = 'Read. Write.', patched = 'Read carefully. Write.'
     const gate = deferred()
@@ -971,12 +971,41 @@ test.describe('Basic User professional quality review with an isolated synthetic
       await expect(drawer.locator('.score-section--previous .score-value')).toHaveText('82')
       await expect(drawer.getByTestId('diagnostic-patch-item')).toHaveCount(1)
       await page.keyboard.press('Escape')
-      await fillOriginalPrompt(page, mode, 'Entirely new unrelated prompt.')
-      await expect(badge.getByTestId('score-value')).toHaveCount(0)
+      await fillOriginalPrompt(page, mode, 'Edited checklist source.')
+      await expect(badge).toHaveAttribute('aria-label', /Предыдущая оценка: 82/)
+      await expect(badge.getByTestId('score-value')).toHaveText('82')
+      await badge.click()
+      await expect(drawer.locator('.score-section--previous .score-value')).toHaveText('82')
+      await expect(drawer.getByTestId('diagnostic-patch-item')).toHaveCount(0)
       fixture.assertComplete()
     } finally {
       gate.release()
     }
+  })
+
+  test('source edit preserves both previous ratings without sending another model request', async ({ page }) => {
+    const original = 'Prepare a project checklist.'
+    const optimized = 'List three tasks and a deadline.'
+    const fixture = await installFixture(page, [
+      { stage: 'optimize', evidence: original, response: optimized },
+      { stage: 'evaluate', evidence: optimized, evaluationTarget: optimized,
+        response: assessment([88, 88, 88, 88, 88], 88, [patch('deadline', 'date')]) },
+    ])
+    await prepare(page)
+    await selectTemplate(page, professional)
+    await optimize(page, original)
+    const badge = getWorkspace(page, mode).getByTestId('score-badge-prompt-only')
+    const originalBadge = page.getByTestId('original-review-entry').getByTestId('original-score-badge-prompt-only')
+    await expect(badge.getByTestId('score-value')).toHaveText('88')
+    await expect(originalBadge.getByTestId('score-value')).toHaveText('63')
+    await fillOriginalPrompt(page, mode, original + ' Include an owner.')
+    await expect(badge).toHaveAttribute('aria-label', /Предыдущая оценка: 88/)
+    await expect(originalBadge).toHaveAttribute('aria-label', /Предыдущая оценка: 63/)
+    await badge.click()
+    const drawer = page.getByTestId('evaluation-panel-drawer')
+    await expect(drawer.getByTestId('diagnostic-patch-item')).toHaveCount(0)
+    await expect(drawer.locator('.score-section--previous .score-value')).toHaveText('88')
+    fixture.assertComplete()
   })
 
   test('wraps long version tooltips inside the viewport and spaces separate improvement cards', async ({ page }) => {

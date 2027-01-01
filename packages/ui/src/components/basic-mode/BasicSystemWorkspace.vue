@@ -579,6 +579,7 @@ import { hasTestVariantOutput, quickModelSetupDismissed } from '../../composable
 import QuickModelSetupCard from '../common/QuickModelSetupCard.vue'
 import { useWorkspaceTemplateSelection } from '../../composables/workspaces/useWorkspaceTemplateSelection'
 import { versionAssessments } from '../../composables/workspaces/useVersionAssessments'
+import { serverWorkspaces } from '../../stores/session/serverWorkspaces'
 import { useBasicPatchReview } from '../../composables/prompt/useBasicPatchReview'
 import { useEvaluationHandler } from '../../composables/prompt/useEvaluationHandler'
 import {
@@ -1419,6 +1420,7 @@ const compareDisabledReason = computed(() => {
 })
 
 const versionRatings = versionAssessments({
+  workspace: serverWorkspaces.active,
   id: toRef(session, 'versionId'),
   origin: logic.prompt,
   text: logic.optimizedPrompt,
@@ -1658,10 +1660,12 @@ const { apply: handleApplyPatch, clear: clearPreviousDiagnosis } = useBasicPatch
   evaluation,
   promptPanelRef,
   () => logic.isOptimizing.value || logic.isIterating.value,
+  { previous: versionRatings.previous, workspace: () => serverWorkspaces.active.value },
 )
 
 const handleClearEvaluation = () => {
   clearPreviousDiagnosis()
+  versionRatings.clearPrevious()
   evaluation.closePanel()
   evaluation.clearAllResults()
   resultEvaluationFingerprint.a = ''

@@ -1,12 +1,14 @@
-import { watch, type Ref } from 'vue'
+import { shallowRef, watch, type Ref } from 'vue'
 import { hashText, type PromptRecord, type VersionAssessment } from '@prompt-optimizer/core'
 import type { UseEvaluationReturn } from '../prompt/useEvaluation'
 import type { AppServices } from '../../types/services'
 import { exactAssessment } from '../../utils/version-assessment'
+import type { PreviousDiagnosis } from '../prompt/useBasicPatchReview'
 
 /** One scope per request. A manual draft is not attributed to the old immutable version. */
 export function versionAssessments(options: {
   id: Readonly<Ref<string>>
+  workspace?: Readonly<Ref<string>>
   origin: Readonly<Ref<string>>
   text: Readonly<Ref<string>>
   drafts?: Ref<VersionAssessment[]>
@@ -15,6 +17,15 @@ export function versionAssessments(options: {
   services: Ref<AppServices | null>
 }) {
   const values = new Map<string, VersionAssessment>()
+  const previous = shallowRef<PreviousDiagnosis>()
+  const clearPrevious = () => { previous.value = undefined }
+  const rememberPrevious = (result: VersionAssessment['result']) => {
+    previous.value = {
+      type: result.type as PreviousDiagnosis['type'],
+      result: { ...result, patchPlan: [], improvements: [] },
+      operations: [],
+    }
+  }
   const key = (entry: VersionAssessment) =>
     [entry.originHash, entry.contentHash, entry.versionId, entry.result.type].join(':')
   const capture = () => {
@@ -87,16 +98,53 @@ export function versionAssessments(options: {
         if (!item || state.result === item.result) continue
         state.result = item.result
         state.targetFingerprint = item.targetFingerprint
+        if (previous.value?.type === kind) clearPrevious()
       }
     }
-    // Changes in text, origin or selected version invalidate both types synchronously,
-    // including the transport generation. Delayed responses cannot repopulate them.
-    watch([options.id, options.origin, options.text], () => refresh(true), { flush: 'sync', immediate: true })
+    // Keep an old score for display only when the current output is unchanged and
+    // its source is edited in the same workspace. Never hydrate it as fresh state.
+    const restorePrevious = () => {
+      if (previous.value || !options.text.value || !options.id.value) return
+      if (evaluation.state['prompt-only'].result || evaluation.state['prompt-iterate'].result) return
+      const record = options.versions.value.find(
+        (v) => v.id === options.id.value && v.optimizedPrompt === options.text.value &&
+          v.originalPrompt !== options.origin.value,
+      )
+      if (!record) return
+      const item = [exactAssessment(record), exactAssessment(record, 'prompt-iterate')]
+        .filter((entry): entry is VersionAssessment => !!entry)
+        .sort((a, b) => b.evaluatedAt - a.evaluatedAt)[0]
+      if (item) rememberPrevious(item.result)
+    }
+    const snapshot = () => [options.id.value, options.origin.value, options.text.value, options.workspace?.value] as const
+    watch(snapshot, (next, old) => {
+      const sameOutput = old && next[0] === old[0] && next[2] === old[2] &&
+        next[3] === old[3] && !!next[2]
+      if (sameOutput && next[1] !== old[1]) {
+        const result = evaluation.state['prompt-iterate'].result ?? evaluation.state['prompt-only'].result
+        if (result) rememberPrevious(result)
+      } else {
+        clearPrevious()
+      }
+      if (old && next[3] !== old[3]) values.clear()
+      refresh(true)
+      if (!old || sameOutput) restorePrevious()
+    }, { flush: 'sync', immediate: true })
+    watch(
+      () => [evaluation.state['prompt-only'].result, evaluation.state['prompt-iterate'].result],
+      (results, old) => {
+        if (results.some((result, index) => result && result !== old[index])) clearPrevious()
+      },
+      { flush: 'sync' },
+    )
     if (options.drafts) watch(options.drafts, () => refresh(false))
     watch(
       () => options.versions.value.map((v) => v.metadata?.assessments),
-      () => refresh(false),
+      () => {
+        refresh(false)
+        restorePrevious()
+      },
     )
   }
-  return { capture, bind, promoteDraft }
+  return { capture, bind, promoteDraft, previous, clearPrevious }
 }

@@ -81,6 +81,57 @@ describe('immutable workspace assessments', () => {
     ).toEqual(['prompt-only', 'prompt-iterate'])
     expect(bestAssessedVersion(versions.value)?.id).toBe('V2')
   })
+  it('shows the previous score after a source-only edit without restoring stale patches as current', () => {
+    const versions = ref([record('V1', 'same output', 82)])
+    const id = ref('V1'), text = ref('same output'), origin = ref('origin'), workspace = ref('one')
+    const empty = () => ({
+      isEvaluating: false,
+      result: null as VersionAssessment['result'] | null,
+      targetFingerprint: '',
+    })
+    const state = { 'prompt-only': empty(), 'prompt-iterate': empty() }
+    const clearResult = vi.fn((type: keyof typeof state) => Object.assign(state[type], empty()))
+    const ratings = versionAssessments({ id, text, origin, versions, workspace, services: ref(null) })
+    ratings.bind({ state, clearResult } as never)
+    expect(state['prompt-only'].result?.score.overall).toBe(82)
+
+    origin.value = 'edited source'
+    expect(state['prompt-only'].result).toBeNull()
+    expect(ratings.previous.value?.result.score.overall).toBe(82)
+    expect(ratings.previous.value?.operations).toEqual([])
+    expect(ratings.previous.value?.result.improvements).toEqual([])
+    expect(ratings.previous.value?.result.patchPlan).toEqual([])
+    origin.value += ' again'
+    expect(ratings.previous.value?.result.score.overall).toBe(82)
+
+    origin.value = 'origin'
+    expect(state['prompt-only'].result?.score.overall).toBe(82)
+    expect(ratings.previous.value).toBeUndefined()
+    origin.value = 'changed'
+    expect(ratings.previous.value?.result.score.overall).toBe(82)
+    workspace.value = 'another'
+    expect(ratings.previous.value).toBeUndefined()
+    expect(state['prompt-only'].result).toBeNull()
+  })
+
+  it('restores an immutable historical score only as previous after reopening the edited source', () => {
+    const versions = ref([record('V1', 'same output', 82)])
+    const id = ref('V1'), text = ref('same output'), origin = ref('edited source')
+    const empty = () => ({
+      isEvaluating: false,
+      result: null as VersionAssessment['result'] | null,
+      targetFingerprint: '',
+    })
+    const state = { 'prompt-only': empty(), 'prompt-iterate': empty() }
+    const clearResult = vi.fn((type: keyof typeof state) => Object.assign(state[type], empty()))
+    const ratings = versionAssessments({ id, text, origin, versions, services: ref(null) })
+    ratings.bind({ state, clearResult } as never)
+    expect(state['prompt-only'].result).toBeNull()
+    expect(ratings.previous.value?.result.score.overall).toBe(82)
+    text.value = 'different output'
+    expect(ratings.previous.value).toBeUndefined()
+  })
+
   it('restores V2 after V3 and reload, clears both diagnostics and ratings after editing and cannot inherit older evidence', async () => {
     const versions = ref([record('V2', 'two', 92), record('V3', 'three', 89), record('V4', 'legacy')])
     const id = ref('V3'),
